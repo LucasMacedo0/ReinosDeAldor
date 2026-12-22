@@ -1,23 +1,35 @@
-/* Os 12 trajes do arqueiro (v41) — gerado por ferramentas_arte/r3d/empacota41.py. Cada traje traz o seu próprio arco (campo arco). */
-[["arq_celestial", "Guardião Celestial", 15000, 1, "#fbf8f0", "#fff0a0", "div", "celestial"],
-  ["arq_arconte", "Arconte Divino", 15000, 0, "#fff8ea", "#ffe27a", "div", "arconte"],
-  ["arq_astral", "Astral Divina", 15000, 0, "#dfe9fb", "#8fe6ff", "div", "astral"],
-  ["arq_fenixsagrada", "Fênix Sagrada", 15000, 1, "#f4a63a", "#ffb02a", "div", "fenixsagrada"],
-  ["arq_senhor", "Senhor Sombrio", 15000, 1, "#54506a", "#b45cff", "som", "senhor"],
-  ["arq_ceifador", "Ceifador Sombrio", 15000, 1, "#46544f", "#3affa8", "som", "ceifador"],
-  ["arq_pesadelo", "Arqueiro Pesadelo", 15000, 1, "#48465c", "#b04cff", "som", "pesadelo"],
-  ["arq_abismo", "Fantasma do Abismo", 15000, 1, "#5a7078", "#4affe6", "som", "abismo"],
-  ["arq_monarca", "Monarca de Sangue", 12000, 0, "#5c5260", "#ff3a44", "san", "monarca"],
-  ["arq_carrasco", "Carrasco de Sangue", 12000, 1, "#54484c", "#ff4a2e", "san", "carrasco"],
-  ["arq_cacador", "Caçador de Sangue", 12000, 1, "#7c2a34", "#ff3a34", "san", "cacador"],
-  ["arq_carmim", "Senhor do Carmim", 12000, 1, "#8c8c9c", "#ff3a44", "san", "carmim"]].forEach(([id, n, p, semCab, c, br, tipo, arco]) => { const t = { id, n, cls: 'arqueira', p, lend: 1, semCab, c, br, tipo, arco }; if (tipo === 'div') t.div = 1; if (tipo === 'som') t.som = 1; TRAJES.push(t); TRAJE[id] = t });
-Object.assign(PACOTE, {"trajes/arq_celestial":["p41_arqueira_1",0,81534],"trajes/a_arqueira_celestial":["p41_arqueira_1",81534,18740],"trajes/arq_arconte":["p41_arqueira_1",100274,79720],"trajes/a_arqueira_arconte":["p41_arqueira_1",179994,18722],"trajes/arq_astral":["p41_arqueira_1",198716,84402],"trajes/a_arqueira_astral":["p41_arqueira_1",283118,18668],"trajes/arq_fenixsagrada":["p41_arqueira_1",301786,91040],"trajes/a_arqueira_fenixsagrada":["p41_arqueira_1",392826,19054],"trajes/arq_senhor":["p41_arqueira_2",0,76238],"trajes/a_arqueira_senhor":["p41_arqueira_2",76238,19294],"trajes/arq_ceifador":["p41_arqueira_2",95532,71082],"trajes/a_arqueira_ceifador":["p41_arqueira_2",166614,18740],"trajes/arq_pesadelo":["p41_arqueira_2",185354,74390],"trajes/a_arqueira_pesadelo":["p41_arqueira_2",259744,19296],"trajes/arq_abismo":["p41_arqueira_2",279040,74624],"trajes/a_arqueira_abismo":["p41_arqueira_2",353664,18738],"trajes/arq_monarca":["p41_arqueira_3",0,64446],"trajes/a_arqueira_monarca":["p41_arqueira_3",64446,18368],"trajes/arq_carrasco":["p41_arqueira_3",82814,75156],"trajes/a_arqueira_carrasco":["p41_arqueira_3",157970,18350],"trajes/arq_cacador":["p41_arqueira_3",176320,72710],"trajes/a_arqueira_cacador":["p41_arqueira_3",249030,18982],"trajes/arq_carmim":["p41_arqueira_3",268012,78392],"trajes/a_arqueira_carmim":["p41_arqueira_3",346404,19086]});
-/* trajes antigos do arqueiro: 5 continuam só como roupa de NPC; quem comprou recebe as fichas de volta */
-const ARQ_VELHO = { arq_batedora: 0, arq_noite: 900, arq_neve: 1200, arq_pirata: 1500, arq_falcoeira: 2000, arq_fenix: 6000, arq_elfa: 1000, arq_dragoa: 1200, arq_floresta: 1200, arq_raposa: 1400, arq_rosas: 1500, arq_real: 1600, arq_falcao: 1800, arq_amazona: 2000, arq_norte: 2200, arq_outono: 2500, arq_divina: 0, arq_sombria: 0 };
-const ARQ_TROCA = { arq_divina: 'arq_celestial', arq_sombria: 'arq_senhor' };   // ganhos do rei e do mestre: viram o novo da mesma linha
-for (const t of TRAJES) if (t.id in ARQ_VELHO) t.tipo = 'npc';
-function trocaArq(c) {
-  if (!c || c.cls !== 'arqueira') return c; const novo = v => v in ARQ_VELHO ? ARQ_TROCA[v] || null : v, w = c.ward;
-  if (w && w.o && w.o.some(v => v in ARQ_VELHO)) { let f = 0; const o = []; for (const v of w.o) { if (!(v in ARQ_VELHO)) { if (!o.includes(v)) o.push(v); continue } f += ARQ_VELHO[v]; const n = ARQ_TROCA[v]; if (n && !o.includes(n)) o.push(n) } w.o = o; if (f) { c.fichas = (c.fichas || 0) + f; c._arqf = f } }
+/* Trajes lendários por classe — gerado por ferramentas_arte/r3d/empacota_lendarios.py. Cada traje traz a sua própria arma (campo arma). */
+[["arq_celestial", "Guardião Celestial", "arqueira", 15000, 1, "#fbf8f0", "#fff0a0", "div", "celestial"],
+  ["arq_arconte", "Arconte Divino", "arqueira", 15000, 0, "#fff8ea", "#ffe27a", "div", "arconte"],
+  ["arq_astral", "Astral Divina", "arqueira", 15000, 0, "#dfe9fb", "#8fe6ff", "div", "astral"],
+  ["arq_fenixsagrada", "Fênix Sagrada", "arqueira", 15000, 1, "#f4a63a", "#ffb02a", "div", "fenixsagrada"],
+  ["arq_senhor", "Senhor Sombrio", "arqueira", 15000, 1, "#54506a", "#b45cff", "som", "senhor"],
+  ["arq_ceifador", "Ceifador Sombrio", "arqueira", 15000, 1, "#46544f", "#3affa8", "som", "ceifador"],
+  ["arq_pesadelo", "Arqueiro Pesadelo", "arqueira", 15000, 1, "#48465c", "#b04cff", "som", "pesadelo"],
+  ["arq_abismo", "Fantasma do Abismo", "arqueira", 15000, 1, "#5a7078", "#4affe6", "som", "abismo"],
+  ["arq_monarca", "Monarca de Sangue", "arqueira", 12000, 0, "#5c5260", "#ff3a44", "san", "monarca"],
+  ["arq_carrasco", "Carrasco de Sangue", "arqueira", 12000, 1, "#54484c", "#ff4a2e", "san", "carrasco"],
+  ["arq_cacador", "Caçador de Sangue", "arqueira", 12000, 1, "#7c2a34", "#ff3a34", "san", "cacador"],
+  ["arq_carmim", "Senhor do Carmim", "arqueira", 12000, 1, "#8c8c9c", "#ff3a44", "san", "carmim"],
+  ["mag_solar", "Arconte Solar", "mago", 15000, 0, "#fff4d6", "#ffe884", "div", "solar"],
+  ["mag_cosmico", "Sábio Cósmico", "mago", 15000, 0, "#2c3c94", "#9adcff", "div", "cosmico"],
+  ["mag_julgamento", "Sábio do Julgamento", "mago", 15000, 1, "#fff2d2", "#ffe884", "div", "julgamento"],
+  ["mag_trovao", "Chamador do Trovão", "mago", 15000, 1, "#f2f4fc", "#8af0ff", "div", "trovao"],
+  ["mag_vazio", "Feiticeiro do Vazio", "mago", 15000, 1, "#4c4666", "#b85cff", "som", "vazio"],
+  ["mag_abissal", "Necromante Abissal", "mago", 15000, 1, "#48564e", "#46ffa4", "som", "abissal"],
+  ["mag_pesadelo", "Invocador do Pesadelo", "mago", 15000, 1, "#5a5064", "#c060ff", "som", "pesadelo"],
+  ["mag_peste", "Alquimista da Peste", "mago", 15000, 1, "#4a5a4c", "#7aff3a", "som", "peste"],
+  ["mag_alquimista", "Alquimista de Sangue", "mago", 12000, 0, "#6c6672", "#ff3a44", "san", "alquimista"],
+  ["mag_carmesim", "Feiticeiro Carmesim", "mago", 12000, 1, "#524448", "#ff5a2a", "san", "carmesim"],
+  ["mag_ceifador", "Ceifador Carmesim", "mago", 12000, 1, "#5a565e", "#ff3a34", "san", "ceifador"],
+  ["mag_vampiro", "Rei Vampiro", "mago", 12000, 0, "#54484e", "#ff3a48", "san", "vampiro"]].forEach(([id, n, cls, p, semCab, c, br, tipo, arma]) => { const t = { id, n, cls, p, lend: 1, semCab, c, br, tipo, arma }; if (tipo === 'div') t.div = 1; if (tipo === 'som') t.som = 1; TRAJES.push(t); TRAJE[id] = t });
+Object.assign(PACOTE, {"trajes/arq_celestial":["p41_arqueira_1",0,81534],"trajes/a_arqueira_celestial":["p41_arqueira_1",81534,18740],"trajes/arq_arconte":["p41_arqueira_1",100274,79720],"trajes/a_arqueira_arconte":["p41_arqueira_1",179994,18722],"trajes/arq_astral":["p41_arqueira_1",198716,84402],"trajes/a_arqueira_astral":["p41_arqueira_1",283118,18668],"trajes/arq_fenixsagrada":["p41_arqueira_1",301786,91040],"trajes/a_arqueira_fenixsagrada":["p41_arqueira_1",392826,19054],"trajes/arq_senhor":["p41_arqueira_2",0,76238],"trajes/a_arqueira_senhor":["p41_arqueira_2",76238,19294],"trajes/arq_ceifador":["p41_arqueira_2",95532,71082],"trajes/a_arqueira_ceifador":["p41_arqueira_2",166614,18740],"trajes/arq_pesadelo":["p41_arqueira_2",185354,74390],"trajes/a_arqueira_pesadelo":["p41_arqueira_2",259744,19296],"trajes/arq_abismo":["p41_arqueira_2",279040,74624],"trajes/a_arqueira_abismo":["p41_arqueira_2",353664,18738],"trajes/arq_monarca":["p41_arqueira_3",0,64446],"trajes/a_arqueira_monarca":["p41_arqueira_3",64446,18368],"trajes/arq_carrasco":["p41_arqueira_3",82814,75156],"trajes/a_arqueira_carrasco":["p41_arqueira_3",157970,18350],"trajes/arq_cacador":["p41_arqueira_3",176320,72710],"trajes/a_arqueira_cacador":["p41_arqueira_3",249030,18982],"trajes/arq_carmim":["p41_arqueira_3",268012,78392],"trajes/a_arqueira_carmim":["p41_arqueira_3",346404,19086],"trajes/mag_solar":["p41_mago_1",0,81154],"trajes/a_mago_solar":["p41_mago_1",81154,29834],"trajes/mag_cosmico":["p41_mago_1",110988,71268],"trajes/a_mago_cosmico":["p41_mago_1",182256,30134],"trajes/mag_julgamento":["p41_mago_1",212390,75976],"trajes/a_mago_julgamento":["p41_mago_1",288366,30736],"trajes/mag_trovao":["p41_mago_1",319102,80008],"trajes/a_mago_trovao":["p41_mago_1",399110,34438],"trajes/mag_vazio":["p41_mago_2",0,80518],"trajes/a_mago_vazio":["p41_mago_2",80518,27006],"trajes/mag_abissal":["p41_mago_2",107524,68282],"trajes/a_mago_abissal":["p41_mago_2",175806,28386],"trajes/mag_pesadelo":["p41_mago_2",204192,75964],"trajes/a_mago_pesadelo":["p41_mago_2",280156,24994],"trajes/mag_peste":["p41_mago_2",305150,77844],"trajes/a_mago_peste":["p41_mago_2",382994,23404],"trajes/mag_alquimista":["p41_mago_3",0,59678],"trajes/a_mago_alquimista":["p41_mago_3",59678,25990],"trajes/mag_carmesim":["p41_mago_3",85668,82568],"trajes/a_mago_carmesim":["p41_mago_3",168236,28152],"trajes/mag_ceifador":["p41_mago_3",196388,69852],"trajes/a_mago_ceifador":["p41_mago_3",266240,25294],"trajes/mag_vampiro":["p41_mago_3",291534,73334],"trajes/a_mago_vampiro":["p41_mago_3",364868,29550]});
+/* trajes antigos dessas classes: alguns continuam só como roupa de NPC; quem comprou recebe as fichas de volta */
+const TRAJE_VELHO = {"arqueira":{"arq_batedora":0,"arq_noite":900,"arq_neve":1200,"arq_pirata":1500,"arq_falcoeira":2000,"arq_fenix":6000,"arq_elfa":1000,"arq_dragoa":1200,"arq_floresta":1200,"arq_raposa":1400,"arq_rosas":1500,"arq_real":1600,"arq_falcao":1800,"arq_amazona":2000,"arq_norte":2200,"arq_outono":2500,"arq_divina":0,"arq_sombria":0},"mago":{"mag_aprendiz":0,"mag_real":900,"mag_piromante":1200,"mag_sombras":1500,"mag_gelo":2000,"mag_astronomo":6000,"mag_corte":1000,"mag_tempestade":1200,"mag_ilusao":1200,"mag_alquimia":1400,"mag_runas":1500,"mag_esmeralda":1600,"mag_livros":1800,"mag_areia":2000,"mag_cristal":5000,"mag_tempo":5000,"mag_divino":0,"mag_sombrio":0}};
+const TRAJE_TROCA = {"arq_divina":"arq_celestial","arq_sombria":"arq_senhor","mag_divino":"mag_solar","mag_sombrio":"mag_vazio"};   // ganhos do rei e do mestre: viram o novo da mesma linha
+for (const c in TRAJE_VELHO) for (const t of TRAJES) if (t.id in TRAJE_VELHO[c]) t.tipo = 'npc';
+function trocaTraje(c) {
+  const V = c && TRAJE_VELHO[c.cls]; if (!V) return c; const novo = v => v in V ? TRAJE_TROCA[v] || null : v, w = c.ward;
+  if (w && w.o && w.o.some(v => v in V)) { let f = 0; const o = []; for (const v of w.o) { if (!(v in V)) { if (!o.includes(v)) o.push(v); continue } f += V[v]; const n = TRAJE_TROCA[v]; if (n && !o.includes(n)) o.push(n) } w.o = o; if (f) { c.fichas = (c.fichas || 0) + f; c._trf = (c._trf || 0) + f } }
   if (c.look && c.look.of) c.look.of = novo(c.look.of); if (w && w.set) for (const s of w.set) if (s && s.of) s.of = novo(s.of); return c;
 }

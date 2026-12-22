@@ -260,4 +260,4 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Guarda-roupa**: miniaturas em `miniLook()` (look.js), montadas uma vez num quadro de 64×64 e guardadas; `folhaDe()` guarda as últimas folhas inteiras do herói.
 
 ### v41
-- **Trajes do arqueiro**: os antigos saíram do guarda-roupa (5 continuam só em NPCs, `tipo: 'npc'`) e entraram 12 novos em `js/data/trajes41.js` (arte: `ferramentas_arte/r3d/arqueiros41.py build`, depois `empacota41.py`). Cada um traz o seu arco (`arco`), usado quando o jogador não escolheu outro visual de arma. `trocaArq(c)` devolve as fichas dos comprados e troca os prêmios do rei e do mestre pelos novos.
+- **Trajes lendários** (arqueiro na v41, mago na v42): os antigos dessas classes saíram do guarda-roupa (alguns continuam só em NPCs, `tipo: 'npc'`) e entraram 12 novos por classe em `js/data/trajes41.js`. Arte em `ferramentas_arte/r3d/arqueiros41.py` e `magos42.py` (`build`), depois `empacota_lendarios.py <jogo> <classe>`. Cada um traz a sua arma (`arma`), usada quando o jogador não escolheu outro visual. `trocaTraje(c)` devolve as fichas dos comprados e troca os prêmios do rei e do mestre pelos novos.
