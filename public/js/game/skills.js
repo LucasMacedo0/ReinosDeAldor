@@ -12,7 +12,7 @@ function castSkill(i, auto) {
   if ((P.cds[s.id] || 0) > now && !SKDEMO) return false;
   const cost = SKDEMO ? 0 : custoOf(s); if (P.mp < cost) { if (!auto) log('Recurso insuficiente.', 'r'); return false }
   let t = P.tgt && P.tgt.hp > 0 ? P.tgt : null; const R = s.range || 1;
-  const needT = ['hit', 'dot', 'leech', 'dash', 'aoeT', 'line', 'chain'].includes(s.k) || (s.k === 'multi' && s.same) || (s.k === 'zone' && !s.self);
+  const needT = ['hit', 'dot', 'leech', 'dash', 'aoeT', 'line', 'chain'].includes(s.k) || (s.k === 'multi' && s.same) || (s.k === 'zone' && !s.self) || (s.k === 'aoe' && s.at && CLASSES[CH.cls].range > 1);   // quem ataca de longe solta a suprema no alvo, nunca em si mesmo
   if (needT) { const t0 = t; if (!t || !alcanca(P, t, R)) t = nearest(P, R)[0]; if (!t) { if (!auto) log(t0 && cheb(P, t0) <= R ? 'Tem uma parede no caminho.' : 'Nenhum alvo ao alcance.', 'r'); return false } }
   if (s.k === 'multi' && !s.same && !nearest(P, R).length) { if (!auto) log('Nenhum alvo ao alcance.', 'r'); return false }
   if (s.k === 'aoe' && s.at && (!t || !alcanca(P, t, R))) t = nearest(P, R)[0] || null;

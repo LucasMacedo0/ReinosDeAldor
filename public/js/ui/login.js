@@ -1,7 +1,7 @@
 /* ---------------- tela de login ---------------- */
 function showcase() { if (P || CH || !MAP) { CH = null; P = null; RUN = null; MONS = []; ALLY = []; MAP = null; NPCE = []; CITIZ = [] } }
 /* cidade ao fundo: só a criação de personagem usa */
-function fundoCidade() { if (!MAP) { MAP = buildCityMap(getCity('aurora')); NPCE = MAP.npcs.map(n => ent({ kind: 'n', ...n, spr: npcSprite(n), n: n.n, role: n.r })); CITIZ = [] } }
+function fundoCidade() { if (!MAP) { MAP = buildCityMap(getCity(CIDADE_INICIAL)); NPCE = MAP.npcs.map(n => ent({ kind: 'n', ...n, spr: npcSprite(n), n: n.n, role: n.r })); CITIZ = [] } }
 function bootLogin() {
   showcase(); show('login'); installUi();
   $('lOn').hidden = !window.ONLINE; $('lOff').hidden = !!window.ONLINE;

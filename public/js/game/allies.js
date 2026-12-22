@@ -2,7 +2,7 @@ function updAllies() {
   for (const a of ALLY) {
     if (a.ah || a.pm) continue;
     if (a.moving && now - a.mt >= a.dur) a.moving = false;
-    const t = (P.tgt && P.tgt.hp > 0 ? P.tgt : null) || nearest(a, 7)[0];
+    const t = (P.tgt && P.tgt.hp > 0 ? P.tgt : null) || nearest(a, 7, 1, m => !m.dummy)[0];
     if (!a.moving && now - a.lastStep > (a.spd || 300)) {
       a.lastStep = now;
       if (t && !alcanca(a, t, a.rng || 1)) stepToward(a, t.x, t.y, a.spd || 260);
@@ -17,14 +17,13 @@ function updAllies() {
 function petStage(o) { return o ? PET_EVOLVE.filter(l => o.lvl >= l).length : 0 }
 function petForm(p, o) { const ev = Math.min(petStage(o), o && o.forma != null ? o.forma : 9); return ev }
 function petName(p, o) { const ev = petForm(p, o); return ev && p.formas ? p.formas[ev - 1] : p.n }
-function petSprite(p, o) { const S = spr(p.spr), ev = petForm(p, o); if (ev && p.cores && S.img) S.img = tintSheet(S.img, p.cores[ev - 1], [0, .35, .5, .55][ev]); return S }
 function spawnPet() {
   if (typeof olHello === 'function') setTimeout(olHello, 0);
   ALLY = ALLY.filter(a => !a.pet); PET = null; const id = CH.pets.active; if (!id) { if (typeof partySpawn === 'function') partySpawn(); return } const p = PETS.find(x => x.id === id), o = CH.pets.owned[id]; if (!p || !o) return;
   const ev = petForm(p, o);
-  PET = ent({ kind: 'a', pet: 1, x: P.x, y: P.y + 1, spr: petSprite(p, o), scale: 1 + ev * .15, aura: ev ? (p.cores ? p.cores[ev - 1] : '#ffd166') : null, trail: ev >= 3, pct: p.dmg + o.lvl, lastAtk: 0, lastStep: 0, spd: 240 });
+  PET = ent({ kind: 'a', pet: 1, x: P.x, y: P.y + 1, spr: petSprite(p, o), scale: 1.22 + ev * .13, aura: ev ? (p.cores ? p.cores[ev - 1] : '#ffd166') : null, trail: ev >= 3, pct: petDano(p, o), lastAtk: 0, lastStep: 0, spd: 240 });
   if (isBlk(PET.x, PET.y)) { PET.x = P.x; PET.y = P.y } ALLY.push(PET); if (typeof partySpawn === 'function') partySpawn();
-  ensureSprites([p.spr]).then(() => { if (PET) PET.spr = petSprite(p, o) });
+  ensureSprites(petKeys(p, o)).then(() => { if (PET) PET.spr = petSprite(p, o) });
 }
 function updCitizens() {
   for (const c of CITIZ) { if (c.moving && now - c.mt >= c.dur) c.moving = false; if (!c.moving && now - c.lastStep > 900 + Math.random() * 1600) { c.lastStep = now; const [dx, dy] = pick(D4), nx = c.x + dx, ny = c.y + dy, R = c.roam; if (nx >= R[0] && nx <= R[2] && ny >= R[1] && ny <= R[3] && !blocked(nx, ny, c)) move(c, nx, ny, 420) } }

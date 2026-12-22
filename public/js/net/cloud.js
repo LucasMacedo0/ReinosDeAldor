@@ -13,7 +13,9 @@ async function api(path, o = {}) {
 }
 function acctFromCloud(me) {
   const d = me.data && Array.isArray(me.data.chars) ? me.data : { v: 3, chars: [] };
-  ACCT = { ...d, v: d.v || 3, user: me.login, adm: !!me.adm, online: true };
+  ACCT = { ...d, v: d.v || 3, user: me.login, online: true }; const souAdm = !!me.adm;
+  /* no servidor, quem não é ADM não consegue ligar as funções de ADM pelo console do navegador (e o servidor confere tudo de novo) */
+  Object.defineProperty(ACCT, 'adm', { value: souAdm, enumerable: true, writable: false, configurable: false }); if (souAdm) { if (Object.isFrozen(ADMF)) location.reload() } else if (!Object.isFrozen(ADMF)) { Object.assign(ADMF, ADMF0); Object.freeze(ADMF) }
   clearTimeout(CLOUD.t); CLOUD.revs = { ...(me.revs || {}) }; CLOUD.sent = {}; CLOUD.del = []; CLOUD.dirty = false; CLOUD.stop = false; CLOUD.fails = 0; CLOUD.last = Date.now();
   for (const c of ACCT.chars) CLOUD.sent[c.id] = JSON.stringify(c); CLOUD.sent._meta = JSON.stringify(cloudMeta()); return ACCT;
 }
@@ -50,7 +52,7 @@ function cloudHalt(title, text) {
   if (CLOUD.stop) return; CLOUD.stop = true; cloudStatus('err'); if (typeof onlineStop === 'function') onlineStop();
   const d = document.createElement('div'); d.className = 'ov'; d.id = 'haltW'; d.style.cssText = 'z-index:9999;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,5,8,.88)';
   d.innerHTML = `<div class="win frame" style="max-width:440px"><h2><span>${esc(title)}</span></h2><p>${esc(text)}</p><div class="acts"><button class="gbtn" id="haltGo">Continuar nesta aba</button></div></div>`;
-  document.body.appendChild(d); d.querySelector('#haltGo').onclick = () => location.reload(); ADMF.ts = 0;
+  document.body.appendChild(d); d.querySelector('#haltGo').onclick = () => location.reload(); CLOUD.halt = 1;
 }
 function cloudFix(f) { if (!CH || f.id !== CH.id) return; for (const k of ['gold', 'lvl', 'xp']) if (typeof f[k] === 'number') CH[k] = f[k]; calcStats(CH); log('O servidor corrigiu valores fora do normal neste personagem.', 'r') }
 function cloudStatus(s) { const el = document.getElementById('cloudS'); if (!el) return; el.dataset.s = s; el.title = s === 'ok' ? 'Salvo no servidor' : s === 'off' ? 'Sem conexão — tentando de novo' : 'Não salvou' }
@@ -85,7 +87,7 @@ async function openRestore(uid, who) {
     } });
 }
 /* ---------- aviso de versão nova ---------- */
-const APPV = '45';
+const APPV = '46';
 function checkVersion(v) {
   if (!v || String(v) === APPV || document.getElementById('newV')) return; const d = document.createElement('button'); d.id = 'newV'; d.className = 'gbtn'; d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:900';
   d.textContent = 'Nova versão do jogo — clique para atualizar'; d.onclick = async () => { d.disabled = true; if (typeof saveAcct === 'function') saveAcct(); await cloudFlush(); location.reload() }; document.body.appendChild(d);

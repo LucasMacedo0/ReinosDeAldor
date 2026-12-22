@@ -6,7 +6,7 @@
    tm (modo da cor: 'color' troca o tom, 'multiply' escurece, 'screen' clareia)
    Sprites "d:nome" vêm do atlas das dungeons (cristais, ossos, estandartes…)
    ===================================================================== */
-function objSrc(s) { if (s.startsWith('x:')) { const r = A.extra && A.extra[s.slice(2)]; return r ? { im: r.at === 3 ? A.extra3Atlas : r.at === 2 ? A.extra2Atlas : A.extraAtlas, r } : null } if (s.startsWith('d:')) { const r = A.dthemes.rects[s.slice(2)]; return r ? { im: A.decor, r } : null } const r = A.city.rects[s]; return r ? { im: A.cityAtlas, r } : null }
+function objSrc(s) { if (s.startsWith('x:')) { const r = A.extra && A.extra[s.slice(2)]; return r ? { im: r.at === 4 ? A.extra4Atlas : r.at === 3 ? A.extra3Atlas : r.at === 2 ? A.extra2Atlas : A.extraAtlas, r } : null } if (s.startsWith('d:')) { const r = A.dthemes.rects[s.slice(2)]; return r ? { im: A.decor, r } : null } const r = A.city.rects[s]; return r ? { im: A.cityAtlas, r } : null }
 function allObjNames() { return [...Object.keys(A.city.rects).filter(n => !/^flame/.test(n)), ...Object.keys(A.dthemes.rects).filter(n => !A.city.rects[n]).map(n => 'd:' + n), ...Object.keys(A.extra || {}).map(n => 'x:' + n)] }
 /* r = [x, y, larg, alt] é a caixa usada nas contas; os 4 números seguintes (opcionais) dizem quanto o desenho passa dela: esquerda, cima, direita, baixo */
 function rFull(r) { return r.length > 4 ? (r.f || (r.f = [r[0] - r[4], r[1] - r[5], r[2] + r[4] + r[6], r[3] + r[5] + r[7]])) : r }

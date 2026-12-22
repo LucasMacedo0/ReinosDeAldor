@@ -48,7 +48,7 @@ function calcStats(ch, now = Date.now()) {
   const nodes = wheelFor(ch.spec), X = emptyX();
   for (const n of nodes) { const r = ch.wheel[n.id] || 0; if (r) somaNo(B, X, n, r) }
   const core = ch.wheel.core || 0; if (core) X.all += WHEEL_CORE.v * core;
-  if (ch.pets.active) { const p = PETS.find(x => x.id === ch.pets.active), o = ch.pets.owned[p.id]; if (o) B[p.stat] = (B[p.stat] || 0) + p.v + p.g * (o.lvl - 1) }
+  petBonus(ch, B);
   for (const f of ch.buffs) if (f.until > now) addB(B, f.b);
   if (ch.house && typeof houseBonus === 'function') addB(B, houseBonus(ch));
   if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > now) addB(B, t.b);

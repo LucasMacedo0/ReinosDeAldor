@@ -53,6 +53,13 @@ function chatRender() {
     document.querySelectorAll('#chat [data-ct]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.ct === CHAT.tab); const n = CHAT.unread[b.dataset.ct] || 0; b.querySelector('i').textContent = n ? n > 9 ? '9+' : n : '' });
   });
 }
+/* o servidor barrou uma ofensa: a mensagem some daqui também e o jogador fica sem falar */
+const mudoFalta = () => { const m = Math.ceil(((CHAT.mudo || 0) - Date.now()) / 60e3); return m > 1 ? m + ' minutos' : 'menos de 1 minuto' };
+function chatMudo(m) {
+  CHAT.mudo = m.ate || 0; if (!m.ate) { log('Você já pode falar no chat de novo.', 'b'); return }
+  if (!m.adm) { const i = CHAT.msgs.findLastIndex(q => q.ch !== 'sys' && q.eu); if (i >= 0 && Date.now() - CHAT.msgs[i].ts < 8000) CHAT.msgs.splice(i, 1); for (let k = BUBBLES.length - 1; k >= 0; k--) if (BUBBLES[k].e === P) BUBBLES.splice(k, 1) }
+  if (m.falou) log(`Você está sem falar no chat. Tempo que falta: ${mudoFalta()}.`, 'r'); else { log(`Você ficou sem falar por ${mudoFalta()}. Motivo: ${m.why || 'regras do chat'}.`, 'r'); alertWin(`<b>Você ficou sem falar no chat por ${mudoFalta()}.</b><br>Motivo: ${esc(m.why || 'regras do chat')}.<br><span class="mut">Racismo, homofobia e xingamentos não são aceitos em Aldor.</span>`) }
+}
 /* ---------- enviar ---------- */
 function chatSubmit(v) {
   if (v.startsWith('/')) {
@@ -62,7 +69,7 @@ function chatSubmit(v) {
     if (['p', 'grupo', 'party'].includes(cmd)) { if (!txt && cmd === 'grupo' && typeof gInvite === 'function') return gInvite(); return txt && chatSend('grupo', txt) }
     { const k = cmd.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (EMOTES.some(q => q[0] === k)) return doEmote(k); if (k === 'macro') return toggleMacro(); if (k === 'amigos') return openFriends(); if (k === 'codigo' || k === 'presente') return openGift() }
     if (['ajuda', 'help', '?'].includes(cmd) && !isAdm()) return log('Chat: /l mensagem (perto de você) · /g mensagem (todos) · /p mensagem (seu grupo) · /grupo (entrar na dungeon do grupo) · /dancar /sentar /acenar /rir · /amigos · /codigo · /macro. Enter abre o chat, Esc fecha.', 'b');
-    if (isAdm() && window.ONLINE && ['banir', 'ban', 'desbanir', 'unban', 'expulsar', 'kick', 'online', 'quem'].includes(cmd)) { modCmd(cmd, rest); return }
+    if (isAdm() && window.ONLINE && ['banir', 'ban', 'desbanir', 'unban', 'expulsar', 'kick', 'online', 'quem', 'mutar', 'mute', 'desmutar', 'unmute'].includes(cmd)) { modCmd(cmd, rest); return }
     if (isAdm() && typeof CMDS !== 'undefined' && CMDS.some(c => c.id === cmd.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) { runCmd(v); return }
     if (isAdm()) { admMsg(`Comando "/${cmd}" não existe. Abra o painel (F10) e veja a aba Comandos.`, 'r'); return }
     log(`"/${cmd}" não é um comando. Para falar, escreva sem a barra. /ajuda mostra os atalhos.`, 'r'); return;
@@ -71,19 +78,19 @@ function chatSubmit(v) {
 }
 /* comandos de moderação do ADM (só no servidor online; o servidor confere se é ADM) */
 async function modCmd(cmd, rest) {
-  const act = { banir: 'ban', ban: 'ban', desbanir: 'unban', unban: 'unban', expulsar: 'kick', kick: 'kick', online: 'list', quem: 'list' }[cmd], q = rest.join(' ').trim(), name = q, why = '';
+  const act = { banir: 'ban', ban: 'ban', desbanir: 'unban', unban: 'unban', expulsar: 'kick', kick: 'kick', online: 'list', quem: 'list', mutar: 'mute', mute: 'mute', desmutar: 'unmute', unmute: 'unmute' }[cmd], q = rest.join(' ').trim(), name = q, why = '';
   if (act !== 'list' && !name) { admMsg(`Use: /${cmd} nome${act === 'unban' ? '' : ' motivo (opcional)'}`, 'r'); return }
   try {
     const r = await api('admin/mod', { method: 'POST', body: { act, name: q.slice(0, 24), q, why } });
-    if (act === 'list') { log(`Online agora (${r.length}): ` + (r.map(a => `${a.name || '?'} [${a.login}] nv ${a.lvl || '?'}`).join(' · ') || 'ninguém'), 'b'); return }
-    admMsg({ ban: `${r.login} foi banido${r.online ? ' e desconectado' : ''}.`, unban: `${r.login} foi desbanido e já pode entrar.`, kick: r.online ? `${r.login} foi expulso.` : `${r.login} não está online.` }[act]);
+    if (act === 'list') { admMsg(`Online agora (${r.length}): ` + (r.map(a => `${a.name || '(escolhendo personagem)'} nv ${a.lvl || '?'}${a.mudo ? ' (sem falar)' : ''}`).join(' · ') || 'ninguém'), 'b'); return }
+    admMsg({ ban: `${r.login} foi banido${r.online ? ' e desconectado' : ''}.`, unban: `${r.login} foi desbanido e já pode entrar.`, kick: r.online ? `${r.login} foi expulso.` : `${r.login} não está online.`, mute: `${r.login} ficou sem falar por ${r.min} minutos.`, unmute: `${r.login} já pode falar de novo.` }[act]);
   } catch (e) { admMsg(e.message, 'r') }
 }
 function chatSend(ch, t) {
-  if (!CH || !P) return; if (Date.now() - CHAT.lastSend < 700) { log('Calma! Espere um instante para mandar outra mensagem.', 'w'); return } CHAT.lastSend = Date.now();
+  if (!CH || !P) return; if (window.ONLINE && (CHAT.mudo || 0) > Date.now()) return log(`Você está sem falar no chat. Tempo que falta: ${mudoFalta()}.`, 'r'); if (Date.now() - CHAT.lastSend < 700) { log('Calma! Espere um instante para mandar outra mensagem.', 'w'); return } CHAT.lastSend = Date.now();
   t = t.slice(0, 160); if (ch === 'grupo' && !partyOn() && !(typeof OL !== 'undefined' && OL.party.length)) { log('Você não está num grupo. Abra o botão Grupo para montar um.', 'w'); return }
   const o = { k: 'chat', ch, from: CH.name, t, map: mapKey(), x: P.x, y: P.y, party: CH.party && CH.party.net };
-  chatPush({ ch, from: CH.name, t }); if (ch === 'local') showBubble(CH.name, t, P.x, P.y, P);
+  chatPush({ ch, from: CH.name, t, eu: 1 }); if (ch === 'local') showBubble(CH.name, t, P.x, P.y, P);
   netSend(o); if (ch === 'grupo' && typeof partyReply === 'function') partyReply(t);
 }
 /* balão de fala em cima da cabeça */

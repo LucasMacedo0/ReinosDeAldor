@@ -81,7 +81,7 @@ function openBag() {
   const isEq = sel && Object.values(CH.eq).includes(sel);
   const gems = Object.entries(CH.gems).filter(([, n]) => n > 0).map(([k, n]) => { const [id, t] = k.split('_'); const G = GEMS.find(x => x.id === id); return `<div class="mcell" style="--rc:${G.c}">${ic(gemIcon(id, +t))}<b>${G.n} ${GEM_TIERS[t - 1]}</b><small>${statLine(G.stat, GEM_VALUES[G.stat][t - 1], 1)}</small><i>×${n}</i></div>` }).join('') || '<p class="mut">Nenhuma gema ainda. Elas caem de chefes e da mineração.</p>';
   const mats = Object.entries(CH.mats).filter(([, n]) => n > 0).map(([k, n]) => `<div class="mcell" style="--rc:${MATS[k].c}">${ic(MATS[k].i)}<b>${MATS[k].n}</b><i>×${fmt(n)}</i></div>`).join('') || '<p class="mut">Nenhum material. Colete na pedreira, na horta e no lago.</p>';
-  const setsOn = Object.entries(S.sets).map(([id, n]) => { const s2 = SETS.find(x => x.id === id); return `<div class="setp" style="--rc:${s2.c}"><b>${s2.n}</b><span>${n}/4</span></div>` }).join('');
+  const setsOn = Object.entries(S.sets).map(([id, n]) => { const s2 = SETS.find(x => x.id === id); return `<div class="setp" style="--rc:${s2.c}"><b>${s2.n}</b><span>${n}/6</span></div>` }).join('');
   const stat = (i, n, v, c) => `<div class="scard"${c ? ` style="--sc:${c}"` : ''}>${ic(i)}<div><small>${n}</small><b>${v}</b></div></div>`;
   const filtered = inv.length !== CH.inv.length, empties = filtered ? 0 : Math.max(0, Math.min(INV_MAX, Math.ceil((CH.inv.length + 1) / 8) * 8 + 8) - CH.inv.length);
   const cap = CH.inv.length / INV_MAX;
@@ -98,8 +98,8 @@ function openBag() {
       <div class="chips bagr">${RARITIES.map((R, i) => `<button data-fr="${i}" aria-pressed="${BAGF.r.includes(i)}" style="--c:${R.c}"><i style="background:${R.c}"></i>${R.n}</button>`).join('')}<button data-fb aria-pressed="${BAGF.better}">▲ Melhores</button><button data-fm aria-pressed="${BAGF.multi}">☑ Vários</button></div>
       <div class="capbar"><i style="width:${cap * 100}%;background:${cap > .9 ? '#e5484d' : cap > .7 ? '#ffb347' : '#5bd06a'}"></i><span>${CH.inv.length}/${INV_MAX} itens${filtered ? ` · mostrando ${inv.length}` : ''}</span></div>
       <div class="igrid i2grid">${inv.map(i => itemCell(i, bagSel === i.uid)).join('')}${'<div class="it slot0"></div>'.repeat(empties)}${!inv.length && filtered ? '<p class="mut" style="grid-column:1/-1">Nada aqui com esses filtros.</p>' : ''}</div>
-      <div class="acts i2foot"><button class="gbtn" id="bQuick">⚡ Venda rápida</button><button class="sbtn" id="bLoot">Saque automático</button></div></section>
-    <section class="i2det">${det}</section></div>` : `<div class="mgrid2">${bagTab === 'gems' ? gems : mats}</div>`}`, { wide: 1, after: b => {
+      <div class="acts i2foot"><button class="gbtn" id="bBest" title="Coloca o item mais forte da mochila em cada espaço">▲ Equipar os melhores</button><button class="sbtn" id="bQuick">⚡ Venda rápida</button><button class="sbtn" id="bLoot">Saque automático</button></div></section>
+    <section class="i2det">${det}</section></div>` : `<div class="mgrid2">${bagTab === 'gems' ? gems : mats}</div>`}`, { cls: 'enorme', after: b => {
     const fig = b.querySelector('#bagFig'); if (fig && P && P.spr && P.spr.img) { const loop = () => { if (!fig.isConnected) return; drawPreview(fig, P.spr.img, 0, performance.now(), false); requestAnimationFrame(loop) }; loop() }
     b.querySelectorAll('.pslot .empty').forEach(x => x.onclick = () => { BAGF.slot = x.closest('.pslot').dataset.ps; openBag() });
 
@@ -122,6 +122,7 @@ function openBag() {
     if (q('#mDis')) q('#mDis').onclick = () => { const S = CH.inv.filter(i => BAGF.picks.has(i.uid)); vendeCerto(S, 'dis', () => { sellItems(S, 'dis'); openBag() }) };
     if (q('#mLock')) q('#mLock').onclick = () => { const L = CH.inv.filter(i => BAGF.picks.has(i.uid)), v = !L.every(i => i.lock); L.forEach(i => i.lock = v); BAGF.picks.clear(); openBag() };
     if (q('#bLockOne')) q('#bLockOne').onclick = () => { sel.lock = !sel.lock; openBag() };
+    if (q('#bBest')) q('#bBest').onclick = () => { const a = power(CH); autoEquip(); refreshLook(); const d = power(CH) - a; sfx(d > 0 ? 'clang' : 'click'); log(d > 0 ? `Equipado! Poder +${fmt(d)}.` : 'Você já usa os melhores itens.', d > 0 ? 'y' : 'w'); saveAcct(); openBag() };
     if (q('#bQuick')) q('#bQuick').onclick = () => openQuickSell();
     if (q('#bDis')) q('#bDis').onclick = () => vendeCerto([sel], 'dis', () => { const n = dismantle(sel); CH.inv = CH.inv.filter(i => i !== sel); bagSel = null; log(`Desmontado: +${n} Fragmentos Arcanos.`, 'p'); sfx('clang'); openBag() });
     if (q('#bLoot')) q('#bLoot').onclick = () => openLootRules();

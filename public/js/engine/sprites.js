@@ -30,6 +30,7 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
     else if (e.moving && now - e.mt < e.dur) col = 1 + Math.floor(now / 70) % 8;
     else if (S.img._lend) col = 9 + Math.floor(now / 190 + (e.ph || 0)) % 4;
     else breathe = Math.sin(now / 420 + (e.ph || 0)) > 0 ? 1 : 0;
+    if (S.img.pronto && !S.img._ok && !S.img._pv) { vulto(c, cx, by, sc); if (alpha < 1) c.globalAlpha = 1; if (lf) c.restore(); return }   // ainda montando: um vulto, nunca vazio
     const w = 64 * sc; let dx = cx - w / 2, dy = by - 62 * sc; const em = e.emo && !e.deadT && at >= A2.d && emotePose(e);
     if (em) { row = em.row; col = em.col; breathe = 0; dy += (em.dy || 0) * sc; dx += em.dx || 0 }
     if (em && em.cut) { pinta(col * 64, row * 64, 64, 64 - em.cut, dx, dy, w, (64 - em.cut) * sc); pinta(col * 64 + 16, row * 64 + 62 - 6, 32, 6, dx + 16 * sc, by - 6 * sc, 32 * sc, 6 * sc) } else
@@ -48,6 +49,8 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
   if (alpha < 1) c.globalAlpha = 1;
   if (lf) c.restore();
 }
+/* silhueta de quem ainda está carregando */
+function vulto(c, x, y, s) { c.save(); c.globalAlpha *= .55 + .12 * Math.sin(now / 260); c.fillStyle = '#5d6f9c'; c.beginPath(); c.arc(x, y - 39 * s, 8 * s, 0, 7); c.fill(); c.beginPath(); c.roundRect(x - 9 * s, y - 31 * s, 18 * s, 20 * s, 6 * s); c.fill(); c.beginPath(); c.roundRect(x - 7 * s, y - 13 * s, 6 * s, 13 * s, 2 * s); c.roundRect(x + 1 * s, y - 13 * s, 6 * s, 13 * s, 2 * s); c.fill(); c.restore() }
 function spriteTop(e) { const sc = e.scale || 1, S = e.spr; if (S && S.type === 'obj') return S.r[3] + 2; if (S && S.type === 'm3') return S.m.h * sc / S.m.ns + 4; return S && S.type === 'st' ? (S.fh * sc - 6 * sc) : 60 * sc }
 /* quadro de pré-visualização (de frente, parado) de qualquer folha */
 function sprPreview(S) {

@@ -1,0 +1,44 @@
+/* =====================================================================
+   EQUIPAMENTO DE PET (v46) — arma, armadura e amuleto.
+   CH.pets.itens = [{ u, s, r, ref }]  (mochila dos pets)   ·   pet.eq = { arma, armadura, amuleto }
+   s = espaço, r = raridade 0–5, ref = melhoria 0–10. A arma e a armadura aparecem no corpo do pet.
+   Conseguir: chefes e monstros de dungeon, baú do pet (ouro) e fusão de 3 iguais.
+   No PvP não conta, como as armaduras do herói.
+   ===================================================================== */
+const PET_SL = {
+  arma: { n: 'Arma', i: ['eq_arma_monge_ferro', 'eq_arma_monge_aco', 'eq_arma_monge_runico', 'eq_arma_monge_mitril', 'eq_arma_monge_draconiano', 'eq_arma_monge_celestial'], v: 'flaming-claw', nomes: ['Garras de Ferro', 'Presas de Aço', 'Lâminas Gêmeas', 'Garras Rúnicas', 'Lâminas do Dragão', 'Fúria Celestial'] },
+  armadura: { n: 'Armadura', i: ['eq_peito_0_ferro', 'eq_peito_0_aco', 'eq_peito_0_runico', 'eq_peito_0_mitril', 'eq_peito_0_draconiano', 'eq_peito_0_celestial'], v: 'breastplate', nomes: ['Colete de Couro', 'Malha de Bronze', 'Placas de Aço', 'Couraça Rúnica', 'Armadura do Dragão', 'Égide Celestial'] },
+  amuleto: { n: 'Amuleto', i: ['eq_amuleto_0_ferro', 'eq_amuleto_0_aco', 'eq_amuleto_0_runico', 'eq_amuleto_0_mitril', 'eq_amuleto_0_draconiano', 'eq_amuleto_0_celestial'], v: 'gem-necklace', nomes: ['Coleira Simples', 'Guizo de Prata', 'Medalha da Sorte', 'Pedra da Alma', 'Coração Dracônico', 'Estrela Eterna'] },
+};
+const PET_V = [3, 5, 8, 12, 18, 26], PET_MAX = 60, PET_REF = 10;
+const petItN = i => PET_SL[i.s].nomes[i.r], petItI = i => PET_SL[i.s].i[i.r], petItV = i => PET_V[i.r] * (1 + .12 * (i.ref || 0));
+/* o que a peça dá: [texto, atributo do herói, valor] */
+function petItB(i) { const v = petItV(i); return i.s === 'arma' ? [['Dano do pet', '_pd', v * 4], ['Ataque', 'atk', v * .5]] : i.s === 'armadura' ? [['Vida', 'hp', v * .6], ['Defesa', 'def', v * .6]] : [['Bônus do pet', '_pp', v * 3], ['Dano crítico', 'critDmg', v * .8]] }
+const petItens = () => CH.pets.itens || (CH.pets.itens = []);
+const petCusto = i => ({ ouro: Math.round(1500 * Math.pow(i.r + 1, 2.2) * Math.pow((i.ref || 0) + 1, 1.7)), fragmento: 2 * (i.r + 1) * ((i.ref || 0) + 1) });
+const petBau = () => 5000 + CH.lvl * 180, petVenda = i => Math.round(400 * Math.pow(i.r + 1, 2.4) * (1 + (i.ref || 0) * .4));
+/* bônus passivo do pet ativo, com o equipamento */
+function petBonus(ch, B) {
+  const id = ch.pets && ch.pets.active; if (!id) return; const p = PETS.find(x => x.id === id), o = ch.pets.owned[id]; if (!p || !o) return; let pp = 1;
+  for (const k in o.eq || {}) if (o.eq[k]) for (const [, st, v] of petItB(o.eq[k])) if (st === '_pp') pp += v / 100; else if (st[0] !== '_') B[st] = (B[st] || 0) + v;
+  B[p.stat] = (B[p.stat] || 0) + (p.v + p.g * (o.lvl - 1)) * pp;
+}
+function petDano(p, o) { let k = 1; const w = o.eq && o.eq.arma; if (w) k += petItB(w)[0][2] / 100; return (p.dmg + o.lvl) * k }
+/* peça nova. pMin = raridade mínima */
+function petPeca(min = 0) { const W = [52, 27, 14, 5.4, 1.4, .2], t = W.slice(min).reduce((a, b) => a + b, 0); let q = Math.random() * t, r = min; for (; r < 5; r++) { q -= W[r]; if (q <= 0) break } return { u: Date.now().toString(36) + (Math.random() * 1e6 | 0).toString(36), s: pick(['arma', 'armadura', 'amuleto']), r, ref: 0 } }
+function petDrop(min, quieto) {
+  const L = petItens(), i = petPeca(min || 0); if (L.length >= PET_MAX) { const v = petVenda(i); CH.gold += v; if (!quieto) log(`Mochila dos pets cheia: ${petItN(i)} vendida por ${fmt(v)} ouro.`, 'w'); return i }
+  L.push(i); if (!quieto) log(`Equipamento de pet: ${petItN(i)} (${RARITIES[i.r].n})`, 'loot', RARITIES[i.r].c); return i;
+}
+/* ---------- desenho: pet + armadura + arma numa folha só ---------- */
+const PETC = new Map();
+function petSprite(p, o) {
+  const S = spr(p.spr), n = p.spr.slice(3), ev = petForm(p, o); if (!S.img) return S;
+  const a = o && (o.a ?? (o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0)), w = o && (o.w ?? (o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0)), ia = a && A.mon[n + '_ar'], iw = w && A.mon[n + '_wp'];
+  const base = ev && p.cores ? tintSheet(S.img, p.cores[ev - 1], [0, .28, .42, .46][ev]) : S.img; if (!ia && !iw) { S.img = base; return S }
+  const k = n + ev + '|' + (ia ? a : 0) + '|' + (iw ? w : 0); let c = PETC.get(k); if (!c) {
+    c = document.createElement('canvas'); c.width = base.width; c.height = base.height; const g = c.getContext('2d'); g.drawImage(base, 0, 0); const cor = r => RARITIES[clamp(r - 1, 0, 5)].c;
+    if (ia) g.drawImage(a > 1 ? tintSheet(ia, cor(a), .45) : ia, 0, 0); if (iw) g.drawImage(w > 1 ? tintSheet(iw, cor(w), .4) : iw, 0, 0); PETC.set(k, c); if (PETC.size > 24) PETC.delete(PETC.keys().next().value) } S.img = c; return S;
+}
+/* imagens que este pet precisa */
+const petKeys = (p, o) => [p.spr, ...(o && (o.a || (o.eq && o.eq.armadura)) ? [p.spr + '_ar'] : []), ...(o && (o.w || (o.eq && o.eq.arma)) ? [p.spr + '_wp'] : [])];

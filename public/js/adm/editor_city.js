@@ -120,7 +120,7 @@ function bindCityEd() {
     all('[data-cf]', i => i.onchange = () => { ceSnap(); const k = i.dataset.cf; let v = i.value; if (k === 'nivel' || k === 'cidadaos') v = Math.max(0, +v || 0); if (k === 'amb') v = [1, 3, 5].map(j => parseInt(i.value.slice(j, j + 2), 16)); MAP.def[k] = v; if (k === 'amb') MAP.amb = v; if (k === 'musica') audioScene(); if (k === 'clima') MAP.clima = v });
     q('#ceStart').onclick = () => { MAP.start = [P.x, P.y]; admMsg('Ponto de início marcado.') };
     q('#ceNew').onclick = () => newCityDialog();
-    if (q('#ceDelCity')) q('#ceDelCity').onclick = () => { const ov = cityOverrides(), id = MAP.id; delete ov[id]; localStorage.setItem(CITY_LS, JSON.stringify(ov)); closeCityEd(); enterCity(null, 'aurora'); admMsg('Cidade excluída deste navegador.') };
+    if (q('#ceDelCity')) q('#ceDelCity').onclick = () => { const ov = cityOverrides(), id = MAP.id; delete ov[id]; localStorage.setItem(CITY_LS, JSON.stringify(ov)); closeCityEd(); enterCity(null, CIDADE_INICIAL); admMsg('Cidade excluída deste navegador.') };
   }
 }
 function cePal() {

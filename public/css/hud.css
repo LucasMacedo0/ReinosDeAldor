@@ -105,7 +105,6 @@
 #chF input:focus{outline:none;border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.25)}
 #chF button{background:#c9a227;border:0;border-radius:6px;color:#1a1206;font-weight:900;width:32px;cursor:pointer}
 #chat.min #log,#chat.min #chF{display:none}
-.isadm #chat{bottom:8px}
 #admCmd{display:none!important}
 #admToast{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;gap:4px;align-items:center;pointer-events:none}
 #admToast .at{font:800 12px 'Nunito Sans',sans-serif;background:rgba(40,8,8,.9);color:#ffd0d0;border:1px solid #a33;border-radius:8px;padding:5px 12px;transition:opacity .5s,transform .5s}#admToast .at.p{background:rgba(30,10,40,.9);color:#e8d0ff;border-color:#7a4aa8}#admToast .at.out{opacity:0;transform:translateY(-8px)}

@@ -50,7 +50,7 @@ function killMon(m) {
   const [x, y] = efeet(m); TX.push({ x, y: y - 50 * m.scale, t: '+' + fmt(gold) + ' ouro', c: '#f2c94c', t0: now, small: 1 });
   const chance = m.boss ? 1 : Math.min(1, .055 * (1 + B.mf / 200) * ADMF.drop * evMul('drop'));
   if (Math.random() < chance) dropItem(m, m.boss ? { min: 2 } : {});
-  if (m.boss) { dropItem(m, { min: 3, set: Math.random() < .35 }); if (Math.random() < .5 * evMul('drop')) dropItem(m, { min: 2 }); giveGem(ri(1, 2)); track('boss') }
+  if (m.boss) { dropItem(m, { min: 3, set: Math.random() < .35 }); if (Math.random() < .5 * evMul('drop')) dropItem(m, { min: 2 }); giveGem(ri(1, 2)); track('boss'); if (Math.random() < .4 * evMul('drop')) petDrop(m.lvl > 500 ? 2 : 1) } else if (RUN && Math.random() < .004 * evMul('drop')) petDrop(0);
   if (RUN && RUN.d.id === 'natal' && Math.random() < .12) { CH.mats.presente = (CH.mats.presente || 0) + 1; log('Você recuperou um Presente Roubado!', 'y') }
   if (m.boss && RUN && RUN.d.id === 'natal' && !CH.pets.owned.rena) { CH.pets.owned.rena = { lvl: 1 }; log('O Krampus deixou cair um sino… Cometa, a Rena, agora é seu pet!', 'y') }
   if (!RUN) return;

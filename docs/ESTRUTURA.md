@@ -269,3 +269,11 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Monstros**: `monStats` (vida, dano e defesa maiores); raide em `src/partidas.js` (`RAIDE`).
 - **Magias**: folhas em `assets/fx/efeitos45.webp` (`fxatlas45.js`, `js/engine/fx5.js`, `MAIOR` = tamanho). Só o desenho cresceu. Geradas por `ferramentas_arte/r3d/fxsim45.py`.
 - **Desempenho**: os efeitos são pintados direto na tela (`drawF3`); a cidade não é limpa quando o chão cobre tudo; entrada e lista de personagens usam uma imagem pronta (`assets/ui/entrada.webp`, feita por `ferramentas_arte/tela/entrada45.py`) e o jogo fica parado.
+
+## v46 — Nevália, estátuas, pets equipados, telas novas e segurança
+- **Cidade inicial**: `CIDADE_INICIAL` em `js/game/cidades46.js`. NPCs, fantoches e monumentos extras entram por `js/data/cidades46.js` (gerado por `ferramentas_arte/cenario/enfeites46.py`). O que o ADM editou continua valendo.
+- **Estátuas**: `assets/extra4.webp` + `extra4.json`, feitas por `ferramentas_arte/r3d/estatuas46.py`.
+- **Pets**: `js/game/petgear.js` (arma, armadura, amuleto, melhoria, fusão, baú). Arte em `ferramentas_arte/r3d/pets46.py`; `_ar` é a armadura e `_wp` a arma.
+- **Telas**: `js/ui/nova46.js` (barra de cima, menu, visual, profissões, missões, pets, grupo, mapa) e `css/v46.css`.
+- **Chat**: `src/moderacao.js` no servidor. Racismo, homofobia e xingamento: 1 hora sem falar. ADM: `/mutar nome minutos motivo` e `/desmutar nome`.
+- **Segurança**: limites de login, cadastro e salvamento; o servidor confere roda, pets, itens e golpes do PvP; cabeçalhos de proteção no `src/worker.js` e em `public/_headers`.

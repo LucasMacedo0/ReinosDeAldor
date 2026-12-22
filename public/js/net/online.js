@@ -14,13 +14,13 @@ function olConnect() {
   let ws; try { ws = new WebSocket(u) } catch (e) { return setTimeout(olConnect, 5000) } OL.ws = ws;
   ws.onopen = () => { OL.tries = 0; OL.last = ''; olHello(); olStatus(true) };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data) } catch (er) { return } olRecv(m) };
-  ws.onclose = e => { if (OL.ws !== ws) return; OL.ws = null; OL.rp.clear(); olStatus(false); if (e.code === 4003) { OL.on = false; if (typeof cloudFlush === 'function') CLOUD.dirty = false; alert('Sua conta foi bloqueada pelo ADM.'); location.reload(); return } if (e.code === 4004) { OL.on = false; alert('Você foi expulso do servidor pelo ADM.'); location.reload(); return } if (e.code === 4000) { OL.on = false; safeClear(); cloudHalt('Sua conta foi aberta em outro lugar', 'Só dá para jogar em uma aba ou aparelho por vez. Seu progresso está no servidor e continua lá.'); return } if (OL.on) setTimeout(olConnect, Math.min(15000, 1500 * ++OL.tries)) };
+  ws.onclose = e => { if (OL.ws !== ws) return; OL.ws = null; OL.rp.clear(); olStatus(false); if (OL.pvp) pvpCaiu(); if (e.code === 4003) { OL.on = false; if (typeof cloudFlush === 'function') CLOUD.dirty = false; alert('Sua conta foi bloqueada pelo ADM.'); location.reload(); return } if (e.code === 4004) { OL.on = false; alert('Você foi expulso do servidor pelo ADM.'); location.reload(); return } if (e.code === 4000) { OL.on = false; safeClear(); cloudHalt('Sua conta foi aberta em outro lugar', 'Só dá para jogar em uma aba ou aparelho por vez. Seu progresso está no servidor e continua lá.'); return } if (OL.on) setTimeout(olConnect, Math.min(15000, 1500 * ++OL.tries)) };
 }
 function olSend(o) { if (OL.ws && OL.ws.readyState === 1) { try { OL.ws.send(JSON.stringify(o)) } catch (e) { } return true } return false }
 function olStatus(on) { const el = document.getElementById('olDot'); if (el) { el.dataset.on = on ? 1 : 0; el.title = on ? `Online · ${OL.online} jogador(es)` : 'Desconectado do online' } }
 function olHello() {
   if (!CH) return; const pt = CH.pets && CH.pets.active, o = pt && CH.pets.owned[pt]; let r = 0; if (gearOn()) for (const k in CH.eq || {}) if (CH.eq[k]) r = Math.max(r, CH.eq[k].r);
-  olSend({ t: 'hello', name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, pet: o ? { id: pt, l: o.lvl, f: o.forma ?? null } : null, r });
+  olSend({ t: 'hello', name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, pet: o ? { id: pt, l: o.lvl, f: o.forma ?? null, a: o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0, w: o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0 } : null, r });
 }
 function olMap() { return MAP && MAP.kind === 'city' && !MAP.arena && (!MAP.inside || MAP.inside.castelo) ? 'c:' + (MAP.id || CH.city) : '' }
 /* manda a posição quando muda (e de vez em quando, para quem acabou de chegar) */
@@ -40,7 +40,7 @@ function olRemote(p) {
   let e = OL.rp.get(p.id); const img = CLASSES[p.cls] ? lookImg(p.cls, p.look) : null;
   if (!e) { e = ent({ kind: 'r', rid: p.id, x: p.x, y: p.y, dir: p.dir || 0, spr: { type: 'lpc', img }, ph: Math.random() * 6, anim: (CLASSES[p.cls] || {}).anim || 'slash', hp: 1 }); OL.rp.set(p.id, e) } else olMove(e, p.x, p.y, p.dir);
   e.name = p.name; e.look = p.look; e.lvl = p.lvl; e.cls = p.cls; e.spec = p.spec; e.cos = p.cos || {}; e.gr = p.r || 0; e.party = p.party; e.anim = (CLASSES[p.cls] || {}).anim || 'slash'; if (img) e.spr = { type: 'lpc', img };
-  const pk = p.pet ? p.pet.id + ':' + p.pet.l + ':' + p.pet.f : ''; if (e.petK !== pk) { e.petK = pk; e.petE = null; const d = p.pet && PETS.find(q => q.id === p.pet.id); if (d) { const o = { lvl: +p.pet.l || 1, forma: p.pet.f }, ev = petForm(d, o); ensureSprites([d.spr]).then(() => { if (e.petK === pk) e.petE = ent({ kind: 'q', x: e.x, y: Math.min(e.y + 1, MAP.H - 1), spr: petSprite(d, o), scale: 1 + ev * .15, aura: ev ? (d.cores ? d.cores[ev - 1] : '#ffd166') : null }) }) } }
+  const pk = p.pet ? [p.pet.id, p.pet.l, p.pet.f, p.pet.a, p.pet.w].join(':') : ''; if (e.petK !== pk) { e.petK = pk; e.petE = null; const d = p.pet && PETS.find(q => q.id === p.pet.id); if (d) { const o = { lvl: +p.pet.l || 1, forma: p.pet.f, a: p.pet.a | 0, w: p.pet.w | 0 }, ev = petForm(d, o); ensureSprites(petKeys(d, o)).then(() => { if (e.petK === pk) e.petE = ent({ kind: 'q', x: e.x, y: Math.min(e.y + 1, MAP.H - 1), spr: petSprite(d, o), scale: 1.22 + ev * .13, aura: ev ? (d.cores ? d.cores[ev - 1] : '#ffd166') : null }) }) } }
 }
 function olMove(e, x, y, dir) { const d = Math.max(Math.abs(x - e.x), Math.abs(y - e.y)); if (d > 3) { e.x = e.fx = x; e.y = e.fy = y; e.moving = false; if (e.petE) { e.petE.x = e.petE.fx = x; e.petE.y = e.petE.fy = y } } else if (d > 0) move(e, x, y, 150); if (dir != null) e.dir = dir }
 /* pet e criaturas dos outros jogadores andam atrás do dono */
@@ -52,7 +52,7 @@ function olShow(e, id, ts) { const L = (ts || []).map(([x, y]) => { const near =
 function remotes() { if (!OL.on) return []; const L = [], hid = OL.pvp && OL.pvp.duel ? OL.pvp.oppSnap.id : 0; for (const e of OL.rp.values()) { if (e.rid !== hid) L.push(e); if (e.petE) L.push(e.petE); if (e.sum) for (const q of e.sum) if (q.end > now) L.push(q) } return L }
 function olRecv(m) {
   switch (m.t) {
-    case 'welcome': checkVersion(m.v); OL.me = m.id; OL.online = m.online; olStatus(true); log(`Conectado ao servidor · ${m.online} jogador(es) online.`, 'b'); break;
+    case 'welcome': checkVersion(m.v); CHAT.mudo = m.mudo || 0; OL.me = m.id; OL.online = m.online; olStatus(true); log(`Conectado ao servidor · ${m.online} jogador(es) online.`, 'b'); break;
     case 'pos': { const novo = m.nv && m.p && !OL.rp.has(m.p.id); olRemote(m.p); const e = novo && OL.rp.get(m.p.id); if (e) Promise.resolve(e.spr.img && e.spr.img.pronto).then(() => entrada(e, (m.p.look || {}).en)); break }
     case 'insp': case 'inspr': inspRecv(m); break;
     case 'leave': OL.rp.delete(m.id); break;
@@ -62,6 +62,7 @@ function olRecv(m) {
     case 'act': { const e = OL.rp.get(m.id); if (e) { if (cheb(e, m) > 1) olMove(e, m.x, m.y, m.d); olShow(e, m.s, m.ts) } else olSend({ t: 'who', id: m.id }); break }
     case 'chat': { if (SOC.mute.has(m.from)) break; chatPush({ ch: m.ch, from: m.from, t: m.text, id: m.id }); if (m.ch === 'local') { const e = OL.rp.get(m.id); showBubble(m.from, m.text, m.x, m.y, e) } break }
     case 'note': log(m.text, 'b'); break;
+    case 'mudo': chatMudo(m); break;
     case 'reload': CLOUD.stop = false; safeClear(); cloudHalt('Personagem restaurado', m.text || 'Seu personagem foi atualizado pelo ADM.'); break;
     case 'pinv': openWin('Convite de grupo', `<p><b>${esc(m.from)}</b> chamou você para o grupo.</p><div class="acts"><button class="gbtn" id="piY">Aceitar</button><button class="sbtn" data-x>Recusar</button></div>`, { after: b => b.querySelector('#piY').onclick = () => { olSend({ t: 'pacc', id: m.id }); uiCloseAll() } }); sfx('bell'); break;
     case 'party': { OL.party = m.members || []; if (OL.party.length) log(`Grupo: ${OL.party.map(x => x.name).join(', ')}`, 'b'); else log('Você saiu do grupo online.', 'w'); break }
@@ -127,6 +128,8 @@ dmgMon = function (m, amount, o = {}) {
 };
 const playerDie0 = playerDie;
 playerDie = function (m) { if (OL.pvp && ARN && ARN.pvp) { if (!P.dead) { P.hp = 0; P.dead = true; P.deadT = now; P.tgt = null; P.path = null; olSend({ t: 'pdead' }) } return } return playerDie0(m) };
+/* a conexão caiu no meio da luta: encerra aqui também, senão o oponente ficava preso na tela */
+function pvpCaiu() { const du = OL.pvp.duel; OL.q = false; log('A conexão caiu e a luta terminou.', 'w'); if (du) { OL.pvp = null; CH._eqLvl = 0; CH._pvp = 0; MONS = MONS.filter(q => !q.pvp); ARN = null; if (P) { P.dead = false; P.deadT = 0; P.tgt = null } calcStats(CH) } else { OL.pvp = null; if (MAP && MAP.arena) leaveArena() } }
 function pvpEnd(m) {
   const p = OL.pvp; OL.pvp = null; CH._eqLvl = 0; CH._pvp = 0; calcStats(CH); if (m.left) log('O oponente saiu da partida. Vitória sua!', 'y');
   if (m.duel || (p && p.duel)) { MONS = MONS.filter(q => !q.pvp); ARN = null; P.dead = false; P.deadT = 0; P.tgt = null; P.tb = []; P.shield = 0; calcStats(CH); P.hp = STATS.mhp; P.mp = STATS.mmp; uiDead(false); banner(m.win ? 'Você venceu o duelo!' : 'Você perdeu o duelo', p && p.oppSnap ? 'contra ' + p.oppSnap.name : ''); sfx(m.win ? 'tadaa' : 'evil', .6); CH.duels = CH.duels || { w: 0, l: 0 }; CH.duels[m.win ? 'w' : 'l']++; return } if (!ARN || !MAP || !MAP.arena) return; ARN.over = 1; if (p && p.opp) { p.opp.hp = m.win ? 0 : p.opp.hp } const R = arenaRec(); if (m.win) { R.w++; sfx('tadaa') } else { R.l++; sfx('evil', .6) } R.pts = Math.max(0, (R.pts || 0) + m.pts); saveAcct();

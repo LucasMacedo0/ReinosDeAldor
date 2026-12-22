@@ -11,8 +11,8 @@ const TUT = [
   { t: 'Use uma habilidade com a tecla 1 (ou toque no primeiro botão da barra).', sel: '#slots', ok: () => TUTS.cast },
   { t: 'Derrote 3 monstros clicando neles.', ok: () => TUTS.kills >= 3 },
   { t: 'Ligue o modo Idle: o herói luta sozinho, até com o jogo fechado.', sel: '#mIdle', ok: () => RUN && RUN.mode === 'idle' },
-  { t: 'Abra a Roda de Habilidades para gastar seus pontos.', sel: '[data-m="wheel"]', ok: () => TUTS.win === 'Roda de habilidades' },
-  { t: 'Pronto! Siga a história no quadro da direita e use a Viagem para conhecer outras cidades. Boa aventura!', sel: '#storyBox', end: 1 },
+  { t: 'Abra a Roda de Habilidades para gastar seus pontos.', sel: '[data-m="wheel"]', ok: () => /^roda de habilidades/i.test(TUTS.win) },
+  { t: 'Pronto! Siga a história no quadro da esquerda e use a Viagem para conhecer outras cidades. Boa aventura!', sel: '#storyBox', end: 1 },
 ];
 const TUTS = { moved: 0, npc: 0, win: '', cast: 0, kills: 0 };
 $('hud').insertAdjacentHTML('beforeend', `<div id="tut" class="frame" hidden role="status" aria-live="polite"><small id="tutN"></small><p id="tutT"></p><div class="acts"><button class="sbtn" id="tutSkip">Pular tutorial</button><button class="gbtn" id="tutOk" hidden>Começar!</button></div></div><div id="tutRing" hidden></div>`);

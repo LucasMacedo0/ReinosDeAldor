@@ -14,6 +14,7 @@ function storyEvent(type, a, n = 1) {
   else if (st.t === 'coletar' && type === 'coletar' && st.k === a && (!st.cidade || MAP.id === st.cidade || true)) { s.prog += 1; hit = s.prog >= st.qtd }
   else if (st.t === 'colher' && type === 'colher') { s.prog += 1; hit = s.prog >= st.qtd }
   else if (st.t === 'cidade' && type === 'cidade' && st.id === a) hit = true;
+  else if (st.t === 'cidade' && type === 'check' && MAP && MAP.kind === 'city' && MAP.id === st.id) hit = true;   // já está na cidade pedida
   else if (st.t === 'nivel' && CH.lvl >= st.qtd) hit = true;
   if (hit) storyAdvance(); else if (s.prog && typeof uiStory === 'function') uiStory();
 }

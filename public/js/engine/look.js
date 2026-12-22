@@ -7,12 +7,19 @@ const FOLW = 832, FOLH = 1088, BMPS = new Map(); let LKT = null, LKF = Promise.r
 /* trajes da v36: vários webp num arquivo só; baixa uma vez e recorta o pedaço */
 const PACS = new Map();
 function pedaco(arq) { const [f, o, n] = PACOTE[arq]; let p = PACS.get(f); if (!p) { p = fetch('assets/trajes/' + f + '.webp?v=36').then(r => { if (!r.ok) throw new Error('pacote'); return r.blob() }); p.catch(() => PACS.delete(f)); PACS.set(f, p) } return p.then(b => b.slice(o, o + n, 'image/webp')) }
+/* uma peça só sai da memória quando nenhum herói está sendo montado com ela. Antes ela saía depois de 20 s: com a aba escondida
+   ou o PC lento, o herói terminava vazio e o jogador aparecia só como uma sombra no chão */
+const USO = new Map(), usa = (q, d) => { if (q && q.close) USO.set(q, Math.max(0, (USO.get(q) || 0) + d)); if (d < 0 && !USO.get(q)) USO.delete(q) };
+function fechaDepois(q) { if (!q || !q.close) return; setTimeout(function tenta() { if (USO.get(q)) setTimeout(tenta, 5000); else q.close() }, 20000) }
+/* pausa que não fica lenta com a aba escondida */
+const PAUSA = { c: new MessageChannel(), L: [] }; PAUSA.c.port1.onmessage = () => { const f = PAUSA.L.shift(); if (f) f() }; const pausaCurta = () => new Promise(r => { PAUSA.L.push(r); PAUSA.c.port2.postMessage(0) });
+const prazo = (p, ms) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(new Error('demorou')), ms))]);
 /* recorta uma faixa do arquivo (fica guardada só por pouco tempo, para não encher a memória) */
 function faixa(arq, i) {
   const k = arq + '#' + i; let b = BMPS.get(k); if (b) { BMPS.delete(k); BMPS.set(k, b); return b }
-  if (typeof PACOTE !== 'undefined' && PACOTE[arq]) { b = pedaco(arq).then(bl => createImageBitmap(bl, 0, i * FOLH, FOLW, FOLH)); b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(q => setTimeout(() => q.close && q.close(), 20000)).catch(() => { }) } return b }
+  if (typeof PACOTE !== 'undefined' && PACOTE[arq]) { b = pedaco(arq).then(bl => createImageBitmap(bl, 0, i * FOLH, FOLW, FOLH)); b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(fechaDepois).catch(() => { }) } return b }
   b = img('assets/' + arq + '.webp?v=36').then(im => typeof createImageBitmap === 'function' ? createImageBitmap(im, 0, i * FOLH, FOLW, FOLH).catch(() => ({ im, y: i * FOLH })) : { im, y: i * FOLH });
-  b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(q => setTimeout(() => q.close && q.close(), 20000)).catch(() => { }) } return b;
+  b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(fechaDepois).catch(() => { }) } return b;
 }
 function camada(f) { const p = A.pack[f]; if (p) return faixa('chars/' + p[0], p[1]); const m = /^(monge|invocador)_(male|female)_(\w+)$/.exec(f); return faixa(`chars/${m[1]}_${m[2]}`, ['legs', 'feet', 'chest', 'det', 'acc', 'hatfix', 'arma'].indexOf(m[3])) }
 function poeFaixa(g, b) { if (b.im) g.drawImage(b.im, 0, b.y, FOLW, FOLH, 0, 0, FOLW, FOLH); else g.drawImage(b, 0, 0) }
@@ -53,18 +60,23 @@ function buildLook(cls, look, urgente) {
   /* as imagens só são pedidas quando chega a vez desta folha: pedir tudo antes fazia algumas serem descartadas na fila, e o herói sumia */
   const pega = () => { const q = L.map(l => l.a ? faixa(l.a, l.i) : camada(l.f)); if (lend) q.push(faixa('trajes/' + tj.id, sx * 3 + 2)); return q };
   /* uma folha de cada vez, com pausa entre as camadas: o jogo não engasga quando chega gente */
-  const antes = urgente ? Promise.resolve() : LKF, feito = antes.then(() => Promise.all(pega().map(q => q.catch(() => null)))).then(async B => {
-    /* a folha urgente usa um rascunho só dela: assim também pode pausar entre as camadas sem misturar com outra */
-    let R = LKT; if (urgente || !R) { R = document.createElement('canvas'); R.width = FOLW; R.height = FOLH; if (!urgente) LKT = R } const t = R.getContext('2d', { willReadFrequently: true }), pausa = () => new Promise(r => setTimeout(r, 0));
-    for (let i = 0; i < L.length; i++) {
-      const l = L[i]; if (!B[i]) continue; const dir = !l.hex && !lend; if (dir) { poeFaixa(g, B[i]); continue }
-      t.clearRect(0, 0, FOLW, FOLH); poeFaixa(t, B[i]); if (l.hex) for (let q = 0; q < 4; q++) { tinge(t, l.hex, FOLW, FOLH / 4, q * FOLH / 4); if (SCREEN === 'game') await pausa() }
-      if (lend && !l.t) for (let q = 9; q < 13; q++) { t.clearRect(q * 64, 0, 64, 256); t.drawImage(R, 0, 0, 64, 256, q * 64, 0, 64, 256) }   // parado com capa ao vento
-      g.drawImage(R, 0, 0);
-    }
-    if (lend && B[L.length]) { const w = c._bri = document.createElement('canvas'); w.width = FOLW; w.height = FOLH; const wg = w.getContext('2d'); poeFaixa(wg, B[L.length]); }
-    c._ok = 1; if (typeof ImageData !== 'undefined' && TINGIDA.has(c)) TINGIDA.delete(c);
-  }).catch(e => { console.warn('aparência', e) });
+  const antes = urgente ? Promise.resolve() : LKF, monta = async () => {
+    let falta = 0; const B = await Promise.all(pega().map(q => prazo(q, 15000).then(b => { usa(b, 1); return b }).catch(() => { falta++; return null })));
+    try {
+      /* a folha urgente usa um rascunho só dela: assim também pode pausar entre as camadas sem misturar com outra */
+      let R = LKT; if (urgente || !R) { R = document.createElement('canvas'); R.width = FOLW; R.height = FOLH; if (!urgente) LKT = R } const t = R.getContext('2d', { willReadFrequently: true }), pausa = pausaCurta; g.clearRect(0, 0, FOLW, FOLH);
+      for (let i = 0; i < L.length; i++) {
+        const l = L[i]; if (!B[i]) continue; const dir = !l.hex && !lend; if (dir) { poeFaixa(g, B[i]); continue }
+        t.clearRect(0, 0, FOLW, FOLH); poeFaixa(t, B[i]); if (l.hex) for (let q = 0; q < 4; q++) { tinge(t, l.hex, FOLW, FOLH / 4, q * FOLH / 4); if (SCREEN === 'game') await pausa() }
+        if (lend && !l.t) for (let q = 9; q < 13; q++) { t.clearRect(q * 64, 0, 64, 256); t.drawImage(R, 0, 0, 64, 256, q * 64, 0, 64, 256) }   // parado com capa ao vento
+        g.drawImage(R, 0, 0);
+      }
+      if (lend && B[L.length]) { const w = c._bri = document.createElement('canvas'); w.width = FOLW; w.height = FOLH; const wg = w.getContext('2d'); poeFaixa(wg, B[L.length]); }
+    } finally { for (const q of B) usa(q, -1) }
+    if (falta < L.length) c._ok = 1; if (falta) throw new Error(falta + ' camada(s) não carregaram'); if (typeof ImageData !== 'undefined' && TINGIDA.has(c)) TINGIDA.delete(c);
+  };
+  /* se algo falhar (internet caiu, peça sumiu), monta de novo mais tarde em vez de deixar o herói invisível para sempre */
+  let vez = 0; const tenta = () => monta().catch(e => { console.warn('aparência', e && e.message); if (++vez < 6) setTimeout(tenta, 1500 * vez) }), feito = antes.then(tenta);
   c.pronto = feito; if (!urgente) LKF = feito; return c;
 }
 /* últimas folhas inteiras do herói: provar, vestir e voltar atrás não monta de novo */

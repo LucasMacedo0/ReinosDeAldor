@@ -5,7 +5,7 @@ const NPC_FN = {
   loja: ['Loja configurável', n => openShop(n.shop || 'suprimentos', n)],
   mordomo: ['Mordomo da casa', n => openShop('mordomo', n)], fala: ['Só conversa', null], missoes: ['Missões', () => openMissions()], dungeons: ['Dungeons', () => openDungeons()], forja: ['Forja', () => openForge()], joias: ['Joalheria', () => openJeweler()],
   pets: ['Adoção de pets', () => openPets(1)], evolucao: ['Evolução de pets', n => openEvolution(n)], alquimia: ['Alquimia', () => openProf('alquimia')], culinaria: ['Culinária', () => openProf('culinaria')],
-  aparencia: ['Aparência', () => openAppearance()], pocoes: ['Loja de poções', n => openNpc({ ...n, id: 'tobias' })], comidas: ['Loja de comidas', n => openNpc({ ...n, id: 'marta' })],
+  aparencia: ['Aparência', () => openAppearance()], pocoes: ['Loja de poções', n => openNpc({ ...n, id: 'tobias', fn: '', fala: null })], comidas: ['Loja de comidas', n => openNpc({ ...n, id: 'marta', fn: '', fala: null })],
   peixes: ['Mercado de peixes', n => openFishMarket(n)], iscas: ['Varas e iscas', n => openBaitShop(n)], fazenda: ['Sementes e fazenda', n => openSeedShop(n)], viagem: ['Portal das cidades', () => openTravel()], historia: ['História', n => openStory()], cassino: ['Cassino (fichas)', () => openCasino('caixa')], minas: ['Minas de Aldor', () => openMines()], arena: ['Arena', () => openArena()],
 };
 function openNpc(n) {

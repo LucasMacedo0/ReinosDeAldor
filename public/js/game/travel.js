@@ -7,7 +7,7 @@ function makePlayer(at) {
 function refreshLook() { if (P) { const k = JSON.stringify(effLook()), im = folhaDe(CH.cls, effLook()); P.lk = k; im.pronto.then(() => { if (P && P.lk === k) P.spr = { type: 'lpc', img: im } }) } if (typeof olHello === 'function') olHello() }
 /* entra numa cidade (id da cidade; padrão = a última visitada) */
 async function enterCity(at, id) {
-  id = id || (CH && CH.city) || 'aurora'; let def = getCity(id); if (!def) { id = 'aurora'; def = getCity('aurora') }
+  id = id || (CH && CH.city) || CIDADE_INICIAL; let def = getCity(id); if (!def) { id = CIDADE_INICIAL; def = getCity(id) }
   if (CH) CH.city = id;
   MAP = buildCityMap(def); MONS = []; ALLY = []; CORPSES = []; ZONES = []; FX.tele = []; RUN = null;
   NPCE = MAP.npcs.map(n => ent({ kind: 'n', ...n, spr: npcSprite(n), n: n.n, role: n.r }));
@@ -54,6 +54,6 @@ function loadFloor() {
 }
 function leaveRun() {
   if (!RUN) return; const r = RUN; log(`Você saiu de ${r.d.nome}. Ganhos: ${fmt(r.gold)} ouro, ${fmt(r.xp)} xp, ${r.items} itens.`, 'y');
-  const def = getCity(CH.city || 'aurora'), dp = def && def.dportal; enterCity(dp ? [dp.tx - 2, dp.ty + 1] : null);
+  const def = getCity(CH.city || CIDADE_INICIAL), dp = def && def.dportal; enterCity(dp ? [dp.tx - 2, dp.ty + 1] : null);
 }
 function setMode(m) { if (!RUN) return; if (RUN.d.mina && m === 'idle') { log('Nas minas você joga no modo manual.', 'w'); return } RUN.mode = m; CH.idle = m === 'idle' ? { id: RUN.d.id, floor: RUN.floor } : null; P.path = null; goal = null; log(m === 'idle' ? 'Modo Idle ligado: seu herói luta sozinho.' : 'Modo Manual: você controla o herói.', 'b') }

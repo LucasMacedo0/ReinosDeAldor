@@ -3,6 +3,7 @@ const SAVE_KEY = 'aldor-v3';
 let ACCT = null, CH = null;
 /* Flags do modo ADM (usadas pelo motor) */
 const ADMF = { god: 0, nocd: 0, infmp: 0, ts: 1, dmg: 1, drop: 1, xp: 1, spd: 1, invis: 0, freeze: 0, hit: 0, fps: 0, zoom: 1, vatq: 0, vhab: 0 };
+const ADMF0 = { ...ADMF };
 const ADM_HASH = '5dc7af4e5cfc17d4f8e02501f31cc4ebfc9eed93ef26b5ea73923f1d5324600d';   // conta adm123 / senha adm123
 function loadStore() {
   let s = null; try { s = JSON.parse(localStorage.getItem(SAVE_KEY)) } catch (e) { }
@@ -23,18 +24,20 @@ function newChar(name, cls, spec, look) {
     inv: [], eq: {}, gems: {}, mats: {}, wheel: {}, pets: { owned: {}, active: null }, buffs: [],
     prof: { min: { l: 1, x: 0 }, erva: { l: 1, x: 0 }, pesca: { l: 1, x: 0 }, alquimia: { l: 1, x: 0 }, culinaria: { l: 1, x: 0 } },
     dung: {}, idle: null, daily: null, weekly: null, login: null, set: { autoSell: 0, autoPot: true, hat: true }, created: Date.now(), lastSeen: Date.now(), krampus: 0,
-    city: 'aurora', fish: {}, rod: 0, bait: null, farm: { plots: [], open: 4 }, seeds: { trigo: 3, cenoura: 2 }, story: { c: 0, p: 0, prog: 0 }, apr: {},
+    city: 'nevalia', nv46: 1, fish: {}, rod: 0, bait: null, farm: { plots: [], open: 4 }, seeds: { trigo: 3, cenoura: 2 }, story: { c: 0, p: 0, prog: 0 }, apr: {},
   };
 }
 function fixChar(c) {   // garante campos de saves antigos
   const d = newChar(c.name, c.cls, c.spec, c.look);
   if (c.apr === undefined) c.apr = null;   // personagem de antes da v36: já sabe todas as habilidades
+  if (c.nv46 === undefined) c.nv46 = 0;
   for (const k in d) if (c[k] === undefined) c[k] = d[k];
   for (const k in d.prof) if (!c.prof[k]) c.prof[k] = { l: 1, x: 0 };
   for (const k in MATS) if (c.mats[k] === undefined) c.mats[k] = 0;
   /* as montarias saíram do jogo: devolve as fichas gastas */
   const MP = { m_cavalo: 600, m_guerra: 1400, m_unicornio: 2200, m_lobo: 800, m_sombras: 1600, m_tigre: 1800, m_javali: 900, m_pegaso: 3000, m_grifo: 3200, m_dragao: 4500, m_dragao_gelo: 4500, m_dragao_ossos: 4800, m_corcel_fogo: 5000 };
   if (c.cosm && c.cosm.owned) { let back = 0; c.cosm.owned = c.cosm.owned.filter(id => { if (MP[id]) { back += MP[id]; return false } return true }); if (c.cosm.on) delete c.cosm.on.montaria; if (back) { c.fichas = (c.fichas || 0) + back; c._mback = back } }
+  if (!c.nv46) { c.city = 'nevalia'; c.nv46 = 1 }   // v46: Nevália é a cidade principal, todos acordam no centro dela
   trocaTraje(c);
   if (!c.wv) { let n = 0; for (const w of [c.wheel, ...Object.values(c.wheelBy || {})]) if (w && w.core) { if (w === c.wheel) n = w.core; w.core = 0 } c.wv = 45; if (n) c._wback = n }   // v45: os pontos do meio voltam para distribuir
   if (c.slotsBy) for (const k in c.slotsBy) if (!SPEC_SKILLS[k] || !c.slotsBy[k].some(id => SPEC_SKILLS[k].some(s => s.id === id))) delete c.slotsBy[k];

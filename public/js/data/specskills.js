@@ -16,7 +16,7 @@ const SPEC_SKILLS = {
     { id: 'mf7', n: 'Escudo de Brasas', i: 'checked-shield', k: 'shield', pct: 30, dur: 10000, mp: 18, cd: 25000, fx: 'emberShield', desc: 'Brasas giram à sua volta e absorvem 30% da vida em dano.' },
     { id: 'mf8', n: 'Combustão', i: 'enrage', k: 'buff', b: { atk: 30, crit: 15 }, dur: 10000, mp: 18, cd: 30000, fx: 'combust', desc: '+30% de dano e +15% de crítico.' },
     { id: 'mf9', n: 'Inferno', i: 'cauldron', k: 'zone', mult: 1.0, rad: 2.2, dur: 5000, tick: 500, range: 6, mp: 34, cd: 22000, fx: 'inferno', desc: 'O chão vira um mar de fogo.' },
-    { id: 'mf10', n: 'Supernova', i: 'sun', k: 'aoe', mult: 6.5, rad: 3.6, mp: 50, cd: 50000, fx: 'supernova', desc: 'Você vira uma estrela e explode.' },
+    { id: 'mf10', n: 'Supernova', i: 'sun', k: 'aoe', at: 1, range: 7, mult: 6.5, rad: 3.6, mp: 50, cd: 50000, fx: 'supernova', desc: 'Uma estrela nasce em cima do alvo e explode.' },
   ],
   gelo: [
     { id: 'mg1', n: 'Lança de Gelo', i: 'ice-bolt', k: 'hit', mult: 2.2, slow: 1, range: 6, mp: 12, cd: 2500, fx: 'frostbolt', desc: 'Perfura e desacelera.' },
@@ -28,7 +28,7 @@ const SPEC_SKILLS = {
     { id: 'mg7', n: 'Nevasca', i: 'snowflake', k: 'zone', mult: .8, rad: 2.6, dur: 4000, tick: 500, slow: 1, range: 6, mp: 30, cd: 18000, fx: 'blizzard', desc: 'Tempestade de gelo contínua.' },
     { id: 'mg8', n: 'Prisão de Gelo', i: 'crystal-growth', k: 'hit', mult: 3.2, slow: 1, range: 6, mp: 24, cd: 14000, fx: 'iceTomb', desc: 'Prende o alvo num bloco de gelo e estilhaça.' },
     { id: 'mg9', n: 'Lança Glacial', i: 'gem-necklace', k: 'aoeT', mult: 3.0, rad: 1.8, slow: 1, range: 6, mp: 30, cd: 16000, fx: 'glacialSpike', desc: 'Um espinho gigante de gelo cai do céu.' },
-    { id: 'mg10', n: 'Zero Absoluto', i: 'cut-diamond', k: 'aoe', mult: 5.6, rad: 3.6, slow: 1, mp: 50, cd: 50000, fx: 'absoluteZero', desc: 'Congela o mundo à sua volta.' },
+    { id: 'mg10', n: 'Zero Absoluto', i: 'cut-diamond', k: 'aoe', at: 1, range: 7, mult: 5.6, rad: 3.6, slow: 1, mp: 50, cd: 50000, fx: 'absoluteZero', desc: 'Congela o alvo e tudo em volta dele.' },
   ],
   arcano: [
     { id: 'ma1', n: 'Mísseis Arcanos', i: 'magic-swirl', k: 'multi', mult: 1.0, cnt: 4, range: 6, mp: 14, cd: 3000, fx: 'arcane', desc: 'Quatro mísseis teleguiados.' },
@@ -127,7 +127,7 @@ const SPEC_SKILLS = {
     { id: 'sl7', n: 'Explosão Sagrada', i: 'sun', k: 'aoe', mult: 2.4, rad: 2.6, mp: 24, cd: 12000, fx: 'holyNova', desc: 'Uma onda de luz em volta.' },
     { id: 'sl8', n: 'Círculo de Luz', i: 'ankh', k: 'zone', self: 1, mult: .5, heal: 4, rad: 2.2, dur: 6000, tick: 1000, mp: 24, cd: 22000, fx: 'lightCircle', desc: 'Um círculo sagrado cura e queima.' },
     { id: 'sl9', n: 'Graça Divina', i: 'holy-grail', k: 'buff', b: { heal: 60, def: 25 }, dur: 12000, mp: 20, cd: 30000, fx: 'grace', desc: '+60% de cura e +25% de defesa.' },
-    { id: 'sl10', n: 'Ascensão', i: 'angel-wings', k: 'aoe', mult: 4.0, rad: 3.4, healPct: 100, mp: 50, cd: 60000, fx: 'ascension', desc: 'Cura total e explosão divina.' },
+    { id: 'sl10', n: 'Ascensão', i: 'angel-wings', k: 'aoe', at: 1, range: 7, mult: 4.0, rad: 3.4, healPct: 100, mp: 50, cd: 60000, fx: 'ascension', desc: 'Um pilar de luz cai no alvo e cura toda a sua vida.' },
   ],
   natureza: [
     { id: 'sn1', n: 'Chicote de Vinhas', i: 'vine-leaf', k: 'hit', mult: 2.1, range: 5, mp: 10, cd: 2500, fx: 'vineWhip', desc: 'Uma vinha chicoteia o alvo.' },
@@ -175,7 +175,7 @@ const SPEC_SKILLS = {
     { id: 'np6', n: 'Enxame de Moscas', i: 'skull-crack', k: 'dot', mult: .9, dur: 6000, tick: 1000, range: 6, mp: 16, cd: 8000, fx: 'flySwarm', desc: 'Moscas pestilentas atacam o alvo.' },
     { id: 'np7', n: 'Explosão Pútrida', i: 'explosion-rays', k: 'aoeT', mult: 2.8, rad: 2, range: 6, mp: 24, cd: 11000, fx: 'rotBurst', desc: 'Uma bolha de podridão explode.' },
     { id: 'np8', n: 'Miasma', i: 'cauldron', k: 'buff', b: { dot: 60, aoe: 20 }, dur: 12000, mp: 18, cd: 28000, fx: 'miasma', desc: '+60% de dano contínuo.' },
-    { id: 'np9', n: 'Peste Negra', i: 'death-skull', k: 'aoe', at: 1, range: 6, mult: 2.6, rad: 2.8, mp: 30, cd: 16000, fx: 'blackPlague', desc: 'Uma onda de peste sai de você.' },
+    { id: 'np9', n: 'Peste Negra', i: 'death-skull', k: 'aoe', at: 1, range: 6, mult: 2.6, rad: 2.8, mp: 30, cd: 16000, fx: 'blackPlague', desc: 'Uma onda de peste explode no alvo.' },
     { id: 'np10', n: 'Apocalipse Sombrio', i: 'overmind', k: 'zone', mult: 1.8, rad: 3.2, dur: 5000, tick: 500, range: 7, mp: 50, cd: 55000, fx: 'apocalypse', desc: 'Caveiras chovem dos céus.' },
   ],
   sangue: [

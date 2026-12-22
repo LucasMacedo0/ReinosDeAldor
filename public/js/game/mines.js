@@ -71,7 +71,7 @@ function afkMineRate() { const pr = CH.prof.min, L = pr.l, pk = pickLv(), sp = 3
   return GATHER.min.drops.filter(([, , l]) => L >= l).map(([m, ch]) => [m, Math.floor(sp * ch / 100 * q)]) }
 function startAfkMine() {
   uiCloseAll(); const go = () => { const nds = (MAP.nodes || []).filter(n => n.k === 'min'); if (!nds.length) { log('Esta cidade não tem pedreira.', 'r'); return } const nd = nds.sort((a, b) => cheb(a, P) - cheb(b, P))[0]; walkToNode(nd); log('Mineração AFK: seu herói vai minerar na pedreira até você mover. Continua rendendo com o jogo fechado (até 12 h).', 'b') };
-  if (RUN || MAP.kind !== 'city' || MAP.inside || !(MAP.nodes || []).some(n => n.k === 'min')) enterCity(null, 'aurora').then(() => setTimeout(go, 300)); else go();
+  if (RUN || MAP.kind !== 'city' || MAP.inside || !(MAP.nodes || []).some(n => n.k === 'min')) enterCity(null, CIDADE_INICIAL).then(() => setTimeout(go, 300)); else go();
 }
 function openMines() {
   const best = mineBest(), rate = afkMineRate(), pk = pickLv(), SELL = ['carvao', 'cobre', 'ferro', 'prata', 'ouro', 'mitril', 'cristal', 'adamantita'].filter(k => (CH.mats[k] || 0) > 0), mult = 1 + CH.lvl * .05;

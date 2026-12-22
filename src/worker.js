@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '45';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '46';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -127,6 +127,12 @@ function checkChar(c, r, now, grant) {   // r = linha anterior (com gold0 e cas0
       if (dg > lim) { F.push(['ouro', `ganhou ${Math.round(dg).toLocaleString('pt-BR')} de ouro em ${Math.round(dt)} s${cas > dg * .8 ? ' (diz que foi no cassino)' : ''}`]); if (dg > lim * 10 && cas < dg * .8) { gold = Math.round(g0 + lim); fix.gold = gold; hard = true } } }
   } else { if (lvl > 60) { F.push(['nivel', `personagem novo já no nível ${lvl}`]); lvl = 20; fix.lvl = 20; fix.xp = 0; hard = true } if (gold > 3e6 + grant) { F.push(['ouro', `personagem novo com ${Math.round(gold).toLocaleString('pt-BR')} de ouro`]); gold = 5000; fix.gold = gold; hard = true } }
   if ('lvl' in fix) { c.lvl = lvl; c.xp = 0 } if ('gold' in fix) c.gold = gold;
+  /* roda, pets, poções e materiais: nada pode passar do que o nível permite */
+  const pts = lvl <= 300 ? lvl - 1 : 299 + Math.floor((lvl - 300) / 10), rodas = [c.wheel, ...Object.values(c.wheelBy && typeof c.wheelBy === 'object' ? c.wheelBy : {})]; for (const w of rodas) if (w && typeof w === 'object') { let t = 0; for (const k in w) { const v = Math.floor(num0(w[k])); w[k] = v > 0 ? v : 0; t += w[k] } if (t > pts + 5) { for (const k in w) w[k] = Math.floor(w[k] * pts / t); F.push(['roda', `roda com ${t} pontos, mas o nível só dá ${pts}`]); hard = true } }
+  for (const k in (c.pets && c.pets.owned) || {}) { const o = c.pets.owned[k]; if (!o || typeof o !== 'object') { delete c.pets.owned[k]; continue } if (!(num0(o.lvl) >= 1)) o.lvl = 1; if (o.lvl > 5000) { o.lvl = 5000; F.push(['pet', 'pet com nível impossível']); hard = true } }
+  for (const L of [c.pets && c.pets.itens, ...Object.values((c.pets && c.pets.owned) || {}).map(o => Object.values((o && o.eq) || {}))]) if (Array.isArray(L)) { if (L.length > 200) L.length = 200; for (const i of L) if (i && typeof i === 'object') { i.r = Math.max(0, Math.min(5, num0(i.r) | 0)); i.ref = Math.max(0, Math.min(10, num0(i.ref) | 0)) } }
+  for (const k of ['ph', 'pm', 'fichas']) if (c[k] != null) c[k] = Math.max(0, Math.min(1e9, num0(c[k]))); for (const g of ['mats', 'gems']) if (c[g] && typeof c[g] === 'object') for (const k in c[g]) c[g][k] = Math.max(0, Math.min(1e7, num0(c[g][k])));
+  if (ofensa(c.name)) c.name = 'Herói';
   let n = 0; if (Array.isArray(c.inv)) for (const i of c.inv) if (fixItem(i, lvl)) n++; for (const k in c.eq || {}) if (fixItem(c.eq[k], lvl)) n++; if (n) { F.push(['item', `${n} item(ns) com atributos impossíveis`]); hard = true }
   return { F, fix: Object.keys(fix).length ? { id: c.id, ...fix } : null, hard };
 }
@@ -140,7 +146,7 @@ async function saveAccount(env, uid, b, now = Date.now(), adm = false) {
     const r = cur.get(c.id); let text = JSON.stringify(c); const base = +(b.revs || {})[c.id] || 0; if (text.length > MAX_SAVE) continue;
     if (r && r.rev !== base && !(sid && r.sid === sid)) { conflict.push(c.id); if (!r.deleted && text !== r.data) bk(c.id, c.name, c.lvl, text, 'outro aparelho'); continue }   // a mesma aba nunca conflita com ela mesma
     if (!adm) { const k = checkChar(c, r, now, grant); for (const [t, w] of k.F) q.push(env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM flags WHERE user_id = ? AND done = 0 AND ts > ? AND substr(what, 1, 5) = ?)').bind(uid, clip(c.name, 40), clip(t.padEnd(5).slice(0, 5) + ': ' + w, 200), now, uid, now - 1800e3, t.padEnd(5).slice(0, 5)));
-      if (k.hard) { if (!r || now - (r.lastbk || 0) > 60e3) bk(c.id, c.name, c.lvl, text, 'suspeito'); text = JSON.stringify(c) } if (k.fix) fix = k.fix }
+      if (k.hard) { if (!r || now - (r.lastbk || 0) > 60e3) bk(c.id, c.name, c.lvl, text, 'suspeito') } text = JSON.stringify(c); if (k.fix) fix = k.fix }
     if (r && now - (r.lastbk || 0) >= BACKUP_MS) bk(c.id, r.name, r.lvl, r.data, r.lastbk ? 'a cada 30 min' : 'primeira cópia');
     const rev = (r ? r.rev : 0) + 1; out[c.id] = rev;
     q.push(env.DB.prepare('INSERT INTO chars (user_id, id, name, cls, lvl, data, rev, sid, updated, deleted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0) ON CONFLICT(user_id, id) DO UPDATE SET name = excluded.name, cls = excluded.cls, lvl = excluded.lvl, data = excluded.data, rev = excluded.rev, sid = excluded.sid, updated = excluded.updated, deleted = 0').bind(uid, c.id, clip(c.name, 40), clip(c.cls, 20), c.lvl | 0 || 1, text, rev, sid, now));
@@ -152,6 +158,8 @@ async function saveAccount(env, uid, b, now = Date.now(), adm = false) {
 }
 /* fala com o mundo em tempo real (Durable Object) */
 async function mundo(env, o) { try { return await (await env.WORLD.get(env.WORLD.idFromName('aldor')).fetch('https://mundo/mod', { method: 'POST', body: JSON.stringify(o) })).json() } catch (e) { return {} } }
+/* nome do personagem mais recente: é o que os outros veem no lugar do login */
+async function apelido(env, uid) { const r = await env.DB.prepare('SELECT name FROM chars WHERE user_id = ? AND deleted = 0 ORDER BY updated DESC LIMIT 1').bind(uid).first(); return (r && r.name) || 'Um jogador' }
 async function admLog(env, u, what) { await env.DB.prepare('INSERT INTO admlog (user_id, login, what, ts) VALUES (?, ?, ?, ?)').bind(u.id, u.login, clip(what, 200), Date.now()).run() }
 const num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d };
 /* prêmio de código: só campos conhecidos, com limites */
@@ -159,7 +167,7 @@ function cleanReward(r) {
   r = r && typeof r === 'object' ? r : {}; const o = {}; if (+r.gold) o.gold = Math.floor(num(r.gold, 0, 1e12)); if (+r.fichas) o.fichas = Math.floor(num(r.fichas, 0, 1e6)); if (+r.ph) o.ph = Math.floor(num(r.ph, 0, 9999)); if (+r.pm) o.pm = Math.floor(num(r.pm, 0, 9999)); if (+r.gemas) o.gemas = Math.floor(num(r.gemas, 0, 100));
   if (r.item != null && r.item !== '') o.item = num(r.item, 0, 5) | 0; if (typeof r.cosm === 'string' && /^[a-z_]{2,30}$/.test(r.cosm)) o.cosm = r.cosm; if (typeof r.mat === 'string' && /^[a-z_]{2,30}$/.test(r.mat) && +r.matN) { o.mat = r.mat; o.matN = Math.floor(num(r.matN, 1, 99999)) } if (r.msg) o.msg = clip(r.msg, 120); return o;
 }
-const MIGR = new Set();
+const MIGR = new Set(), SALVA = new Map();
 async function loadAccountOnce(env, uid) { if (MIGR.has(uid)) return; if (!(await env.DB.prepare('SELECT 1 FROM metas WHERE user_id = ?').bind(uid).first())) await loadAccount(env, uid); MIGR.add(uid) }
 async function api(req, env, url) {
   const m = req.method, p = url.pathname, ip = req.headers.get('cf-connecting-ip') || 'local';
@@ -173,6 +181,7 @@ async function api(req, env, url) {
     if (await tooMany(env, ip)) return err('Muitas tentativas. Espere 15 minutos.', 429);
     let b; try { b = await body(req) } catch (e) { return err('Pedido inválido.') }
     const login = String(b.login || '').trim(), email = String(b.email || '').trim().toLowerCase(), pass = String(b.senha || '');
+    const novas = await env.DB.prepare('SELECT COUNT(*) AS n FROM attempts WHERE ip = ? AND ts > ?').bind('r' + ip, Date.now() - 3600e3).first(); if (ip !== 'local' && novas.n >= 15) return err('Muitas contas novas neste endereço. Tente de novo em uma hora.', 429);
     if (!LOGIN_RE.test(login)) return err('O login precisa ter de 3 a 20 letras, números ou _.');
     if (!EMAIL_RE.test(email) || email.length > 254) return err('E-mail inválido.');
     if (pass.length < 8 || pass.length > 128) return err('A senha precisa ter de 8 a 128 caracteres.');
@@ -180,15 +189,16 @@ async function api(req, env, url) {
     const salt = rand(16), hash = await pbkdf2(pass, salt), first = !(await env.DB.prepare('SELECT 1 FROM users LIMIT 1').first());
     const adm = first || (env.ADMIN_LOGIN && login.toLowerCase() === env.ADMIN_LOGIN.toLowerCase()) ? 1 : 0;   // a primeira conta criada vira ADM
     const r = await env.DB.prepare('INSERT INTO users (login, email, pass, salt, adm, created) VALUES (?, ?, ?, ?, ?, ?)').bind(login, email, hash, salt, adm, Date.now()).run();
-    const uid = r.meta.last_row_id; return json({ login, adm: !!adm, data: null, revs: {} }, 200, { 'set-cookie': await newSession(env, uid, req) });
+    const uid = r.meta.last_row_id; await failed(env, 'r' + ip); return json({ login, adm: !!adm, data: null, revs: {} }, 200, { 'set-cookie': await newSession(env, uid, req) });
   }
   if (p === '/api/login' && m === 'POST') {
     if (await tooMany(env, ip)) return err('Muitas tentativas. Espere 15 minutos.', 429);
     let b; try { b = await body(req) } catch (e) { return err('Pedido inválido.') }
     const id = String(b.id || '').trim(), pass = String(b.senha || ''); if (!id || !pass || id.length > 254 || pass.length > 128) return err('Preencha login e senha.');
+    const alvo = 'l' + clip(id.toLowerCase(), 60); if (await tooMany(env, alvo)) return err('Muitas tentativas nesta conta. Espere 15 minutos.', 429);   // também por conta, para quem troca de endereço
     const u = await env.DB.prepare('SELECT * FROM users WHERE login = ? OR email = ?').bind(id, id.toLowerCase()).first();
     const h = u ? await pbkdf2(pass, u.salt) : await pbkdf2(pass, 'x'.repeat(32));
-    if (!u || !safeEq(h, u.pass)) { await failed(env, ip); return err('Login ou senha incorretos.', 401) }
+    if (!u || !safeEq(h, u.pass)) { await failed(env, ip); await failed(env, alvo); return err('Login ou senha incorretos.', 401) }
     if (u.banned) return err('Esta conta está bloqueada.', 403);
     return json({ login: u.login, adm: await isAdmin(env, u), ...await loadAccount(env, u.id) }, 200, { 'set-cookie': await newSession(env, u.id, req) });
   }
@@ -205,6 +215,7 @@ async function api(req, env, url) {
   const u = await userOf(req, env); if (!u) return err('Entre na sua conta.', 401);
   if (p === '/api/me' && m === 'GET') return json({ login: u.login, adm: await isAdmin(env, u), ...await loadAccount(env, u.id) });
   if (p === '/api/save' && m === 'PUT') {
+    { const k = SALVA.get(u.id) || { t: 0, n: 0 }, n0 = Date.now(); if (n0 - k.t > 60e3) { k.t = n0; k.n = 0 } if (++k.n > 40) return err('Salvando rápido demais. Espere um pouco.', 429); SALVA.set(u.id, k); if (SALVA.size > 2000) SALVA.delete(SALVA.keys().next().value) }
     const t = await req.text(); if (t.length > MAX_SAVE) return err('Save grande demais.', 413);
     let b; try { b = JSON.parse(t) } catch (e) { return err('Save inválido.') } if (!b || typeof b !== 'object') return err('Save inválido.');
     await loadAccountOnce(env, u.id);
@@ -246,7 +257,7 @@ async function api(req, env, url) {
     if ('adm' in b) await env.DB.prepare('UPDATE users SET adm = ? WHERE id = ?').bind(b.adm ? 1 : 0, id).run(); if ('banned' in b) { await env.DB.prepare('UPDATE users SET banned = ? WHERE id = ?').bind(b.banned ? 1 : 0, id).run(); if (b.banned) await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run() } return json({ ok: true }) }
   if (p === '/api/admin/mod' && m === 'POST') {   // banir / desbanir / expulsar / lista de quem está online
     if (!(await isAdmin(env, u))) return err('Só o ADM.', 403); let b; try { b = await body(req) } catch (e) { return err('Inválido.') }
-    const act = String(b.act || ''), name = clip(String(b.name || '').trim(), 24); if (!['ban', 'unban', 'kick', 'list'].includes(act)) return err('Inválido.');
+    const act = String(b.act || ''), name = clip(String(b.name || '').trim(), 24); if (!['ban', 'unban', 'kick', 'list', 'mute', 'unmute'].includes(act)) return err('Inválido.');
     const stub = env.WORLD.get(env.WORLD.idFromName('aldor'));
     const ask = async o => (await stub.fetch('https://mundo/mod', { method: 'POST', body: JSON.stringify(o) })).json();
     if (act === 'list') return json(await ask({ act: 'list' }));
@@ -261,16 +272,16 @@ async function api(req, env, url) {
       if (r.many) return err(`Mais de um jogador online começa com "${n}". Escreva o nome inteiro.`);
       if (r.uid) { t = await env.DB.prepare('SELECT id, login, adm FROM users WHERE id = ?').bind(r.uid).first(); shown = r.name || n; if (b.q) why = words.slice(i).join(' ') } }
     if (!t) return err(`Jogador "${words.join(' ')}" não encontrado. Use o login da conta ou o nome do personagem que está online (veja com /online).`, 404);
-    if (t.id === u.id) return err('Você não pode fazer isso com a sua própria conta.');
-    if ((act === 'ban' || act === 'kick') && (t.adm || (env.ADMIN_LOGIN && t.login.toLowerCase() === env.ADMIN_LOGIN.toLowerCase()))) return err('Não dá para banir ou expulsar outro ADM. Tire o ADM dele antes.');
+    if (t.id === u.id && act !== 'unmute') return err('Você não pode fazer isso com a sua própria conta.');
+    if ((act === 'ban' || act === 'kick' || act === 'mute') && (t.adm || (env.ADMIN_LOGIN && t.login.toLowerCase() === env.ADMIN_LOGIN.toLowerCase()))) return err('Não dá para banir, expulsar ou silenciar outro ADM. Tire o ADM dele antes.');
     if (act === 'ban' || act === 'unban') { await env.DB.prepare('UPDATE users SET banned = ? WHERE id = ?').bind(act === 'ban' ? 1 : 0, t.id).run(); if (act === 'ban') await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(t.id).run() }
-    let on = false; if (act !== 'unban') on = (await ask({ act, uid: t.id, why: clip(why, 120) })).n > 0;
-    return json({ ok: true, login: shown.toLowerCase() === t.login.toLowerCase() ? t.login : `${shown} (conta ${t.login})`, online: on });
+    let min = 60; if (act === 'mute') { const q = /^(\d{1,5})\b\s*(.*)$/.exec(why.trim()); if (q) { min = Math.max(1, Math.min(10080, +q[1])); why = q[2] } } let on = false; if (act !== 'unban') on = (await ask({ act, uid: t.id, min, why: clip(why, 120) })).n > 0; await admLog(env, u, `${{ ban: 'baniu', unban: 'desbaniu', kick: 'expulsou', mute: `silenciou por ${min} min`, unmute: 'deixou falar de novo' }[act]}: ${shown}${why ? ' (' + clip(why, 80) + ')' : ''}`);
+    return json({ ok: true, login: shown, online: on, min });
   }
   /* ---------- amigos ---------- */
   if (p === '/api/friends' && m === 'GET') {
-    const Q = 'SELECT f.friend_id AS id, f.st, u.login, (SELECT name FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS name, (SELECT lvl FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS lvl, (SELECT cls FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS cls FROM friends f JOIN users u ON u.id = f.friend_id WHERE f.user_id = ?';
-    const [a, b] = await env.DB.batch([env.DB.prepare(Q).bind(u.id), env.DB.prepare('SELECT f.user_id AS id, u.login, (SELECT name FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS name FROM friends f JOIN users u ON u.id = f.user_id WHERE f.friend_id = ? AND f.st = 0').bind(u.id)]);
+    const Q = 'SELECT f.friend_id AS id, f.st, (SELECT name FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS name, (SELECT lvl FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS lvl, (SELECT cls FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS cls FROM friends f JOIN users u ON u.id = f.friend_id WHERE f.user_id = ?';
+    const [a, b] = await env.DB.batch([env.DB.prepare(Q).bind(u.id), env.DB.prepare('SELECT f.user_id AS id, (SELECT name FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS name FROM friends f JOIN users u ON u.id = f.user_id WHERE f.friend_id = ? AND f.st = 0').bind(u.id)]);
     const on = (await mundo(env, { act: 'online', ids: a.results.filter(x => x.st).map(x => x.id) })).on || {};
     return json({ friends: a.results.map(x => ({ ...x, on: x.st ? on[x.id] || null : null })), asks: b.results });
   }
@@ -278,12 +289,12 @@ async function api(req, env, url) {
     let b; try { b = await body(req) } catch (e) { return err('Inválido.') } const now = Date.now(); let id = +b.id || 0;
     if (b.act === 'add') {
       if (!id) { const n = clip(String(b.name || '').trim(), 24); if (!n) return err('Escreva o nome do jogador.'); const f = await mundo(env, { act: 'find', name: n }); id = f.uid || ((await env.DB.prepare('SELECT id FROM users WHERE login = ?').bind(n).first()) || {}).id || 0;
-        if (!id) { const r = (await env.DB.prepare('SELECT DISTINCT user_id FROM chars WHERE name = ? COLLATE NOCASE AND deleted = 0 LIMIT 3').bind(n).all()).results; if (r.length > 1) return err('Mais de um jogador usa esse nome. Peça o login dele.'); id = r[0] ? r[0].user_id : 0 } }
-      if (!id || !(await env.DB.prepare('SELECT 1 FROM users WHERE id = ?').bind(id).first())) return err('Jogador não encontrado. Use o login da conta ou o nome do personagem.', 404); if (id === u.id) return err('Esse é você!');
+        if (!id) { const r = (await env.DB.prepare('SELECT DISTINCT user_id FROM chars WHERE name = ? COLLATE NOCASE AND deleted = 0 LIMIT 3').bind(n).all()).results; if (r.length > 1) return err('Mais de um jogador usa esse nome. Clique nele na cidade para adicionar.'); id = r[0] ? r[0].user_id : 0 } }
+      if (!id || !(await env.DB.prepare('SELECT 1 FROM users WHERE id = ?').bind(id).first())) return err('Jogador não encontrado. Confira o nome do personagem.', 404); if (id === u.id) return err('Esse é você!');
       if ((await env.DB.prepare('SELECT COUNT(*) AS n FROM friends WHERE user_id = ?').bind(u.id).first()).n >= 100) return err('Sua lista está cheia (100).');
       const back = await env.DB.prepare('SELECT st FROM friends WHERE user_id = ? AND friend_id = ?').bind(id, u.id).first();
-      if (back) { await env.DB.batch([env.DB.prepare('INSERT INTO friends (user_id, friend_id, st, created) VALUES (?, ?, 1, ?) ON CONFLICT(user_id, friend_id) DO UPDATE SET st = 1').bind(u.id, id, now), env.DB.prepare('UPDATE friends SET st = 1 WHERE user_id = ? AND friend_id = ?').bind(id, u.id)]); await mundo(env, { act: 'fnew', uid: id, from: u.login, ok: 1 }); return json({ ok: true, st: 1 }) }
-      await env.DB.prepare('INSERT OR IGNORE INTO friends (user_id, friend_id, st, created) VALUES (?, ?, 0, ?)').bind(u.id, id, now).run(); await mundo(env, { act: 'fnew', uid: id, from: u.login, by: u.id }); return json({ ok: true, st: 0 });
+      if (back) { await env.DB.batch([env.DB.prepare('INSERT INTO friends (user_id, friend_id, st, created) VALUES (?, ?, 1, ?) ON CONFLICT(user_id, friend_id) DO UPDATE SET st = 1').bind(u.id, id, now), env.DB.prepare('UPDATE friends SET st = 1 WHERE user_id = ? AND friend_id = ?').bind(id, u.id)]); await mundo(env, { act: 'fnew', uid: id, from: await apelido(env, u.id), ok: 1 }); return json({ ok: true, st: 1 }) }
+      await env.DB.prepare('INSERT OR IGNORE INTO friends (user_id, friend_id, st, created) VALUES (?, ?, 0, ?)').bind(u.id, id, now).run(); await mundo(env, { act: 'fnew', uid: id, from: await apelido(env, u.id), by: u.id }); return json({ ok: true, st: 0 });
     }
     if (b.act === 'del' && id) { await env.DB.prepare('DELETE FROM friends WHERE (user_id = ? AND friend_id = ?) OR (user_id = ? AND friend_id = ?)').bind(u.id, id, id, u.id).run(); return json({ ok: true }) }
     return err('Inválido.');
@@ -304,7 +315,7 @@ async function api(req, env, url) {
     const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE by_user = ? AND ts > ?').bind(u.id, Date.now() - 3600e3).first(); if (n.n >= 5) return err('Você já fez 5 denúncias nesta hora.', 429);
     const f = await mundo(env, { act: 'log', uid: +b.id || 0, name: clip(b.name, 24) }); if (!f.uid) return err('Jogador não encontrado. Ele precisa ter falado ou estar online.', 404); if (f.uid === u.id) return err('Esse é você!');
     const me = await mundo(env, { act: 'online', ids: [u.id] });
-    await env.DB.prepare('INSERT INTO reports (by_user, by_name, target, target_name, why, msgs, ts) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(u.id, (me.on && me.on[u.id] && me.on[u.id].name) || u.login, f.uid, f.name || '', why, JSON.stringify(f.msgs || []).slice(0, 6000), Date.now()).run(); await mundo(env, { act: 'adm', text: `Denúncia nova contra ${f.name}: ${why.slice(0, 80)}` }); return json({ ok: true });
+    await env.DB.prepare('INSERT INTO reports (by_user, by_name, target, target_name, why, msgs, ts) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(u.id, (me.on && me.on[u.id] && me.on[u.id].name) || await apelido(env, u.id), f.uid, f.name || '', why, JSON.stringify(f.msgs || []).slice(0, 6000), Date.now()).run(); await mundo(env, { act: 'adm', text: `Denúncia nova contra ${f.name}: ${why.slice(0, 80)}` }); return json({ ok: true });
   }
   /* ---------- ferramentas do ADM ---------- */
   if (p.startsWith('/api/admin/')) {
@@ -335,7 +346,9 @@ async function api(req, env, url) {
   }
   return err('não encontrado', 404);
 }
-const SEC = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin', 'x-frame-options': 'SAMEORIGIN', 'permissions-policy': 'camera=(), microphone=(), geolocation=()' };
+const SEC = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin', 'x-frame-options': 'SAMEORIGIN', 'permissions-policy': 'camera=(), microphone=(), geolocation=()', 'cross-origin-opener-policy': 'same-origin', 'strict-transport-security': 'max-age=31536000',
+  /* só roda código do próprio site: um texto malicioso num nome ou no chat não consegue executar nada nem mandar dados para fora */
+  'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'" };
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -351,15 +364,20 @@ export default {
 import { Invasao, INV, proxInvasao, horasOk } from '../public/js/net/invasao_motor.js';
 import { DurableObject } from 'cloudflare:workers';
 import { Partidas } from './partidas.js';
+import { ofensa, MUTE_MS, MOTIVO } from './moderacao.js';
+/* nome que os outros veem: nunca o login da conta, sem símbolos invisíveis e sem ofensa */
+const nomeOk = (n, uid) => { n = clip(n, 24).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').replace(/\s+/g, ' ').trim(); return n && !ofensa(n) ? n : 'Herói ' + uid };
+const quanto = ms => { const m = Math.max(1, Math.ceil(ms / 60e3)); return m >= 60 ? '1 hora' : `${m} minuto${m > 1 ? 's' : ''}` };
 const LOCAL_R = 14;
 const clip = (s, n) => String(s ?? '').slice(0, n);
 const small = (o, n) => { if (!o || typeof o !== 'object') return null; const t = JSON.stringify(o); return t.length <= n ? JSON.parse(t) : null };
 /* maior golpe possível no PvP, pelos atributos que o jogador podia ter (o resto é cortado) */
-const capOf = (snap, eq) => { const s = snap || {}, L = Math.max(1, Math.min(1e9, +s.lvl || 1)), top = eq ? 1500 : 300 + L * 95; return Math.round(Math.min(+s.atk || 1, top) * 16) };
+const PVP_MAX = { atk: 1100, mhp: 265e3, def: 900 };   // o maior que dá para ter com qualquer classe, nível e roda (medido no jogo)
+const capOf = snap => Math.round(Math.min(+(snap || {}).atk || 1, PVP_MAX.atk) * 16);
 export class World extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.env = env; this.info = new Map(); this.boss = null; this.said = new Map(); this.px = new Partidas(this);
-    ctx.blockConcurrencyWhile(async () => { for (const [k, v] of await ctx.storage.list({ prefix: 'i' })) this.info.set(+k.slice(1), v); this.boss = (await ctx.storage.get('boss')) || null; for (const [k, v] of await ctx.storage.list({ prefix: 'c' })) this.said.set(+k.slice(1), v); this.invH = (await ctx.storage.get('invh')) || ['12:00', '18:00', '21:00']; if (!(await ctx.storage.getAlarm())) await this.agenda() });
+    super(ctx, env); this.env = env; this.info = new Map(); this.boss = null; this.said = new Map(); this.mudo = new Map(); this.px = new Partidas(this);
+    ctx.blockConcurrencyWhile(async () => { for (const [k, v] of await ctx.storage.list({ prefix: 'i' })) this.info.set(+k.slice(1), v); this.boss = (await ctx.storage.get('boss')) || null; for (const [k, v] of await ctx.storage.list({ prefix: 'c' })) this.said.set(+k.slice(1), v); for (const [k, v] of await ctx.storage.list({ prefix: 'm' })) v > Date.now() ? this.mudo.set(+k.slice(1), v) : ctx.storage.delete(k); this.invH = (await ctx.storage.get('invh')) || ['12:00', '18:00', '21:00']; if (!(await ctx.storage.getAlarm())) await this.agenda() });
   }
   async fetch(req) {
     if (new URL(req.url).pathname === '/mod') return await this.mod(await req.json());
@@ -372,7 +390,8 @@ export class World extends DurableObject {
   async mod(o) {   // chamado só pelo próprio servidor (rota já conferida)
     const L = this.all(), r = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } }), nm = x => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
     const all = m => { for (const [ws, a] of L) if (a.name) this.send(ws, m) };
-    if (o.act === 'list') return r(L.map(([, a]) => ({ uid: a.uid, login: a.login, name: a.name, cls: a.cls, lvl: a.lvl, map: a.map, x: a.x, y: a.y })));
+    if (o.act === 'list') return r(L.map(([, a]) => ({ uid: a.uid, login: a.login, name: a.name, cls: a.cls, lvl: a.lvl, map: a.map, x: a.x, y: a.y, mudo: this.mudoAte(a.uid) })));
+    if (o.act === 'mute' || o.act === 'unmute') { const min = Math.min(10080, Math.max(1, +o.min || 60)); if (o.act === 'mute') await this.cala(o.uid, min * 60e3, o.why || 'decisão do ADM', 1); else { this.mudo.delete(o.uid); await this.ctx.storage.delete('m' + o.uid); for (const [ws, a] of L) if (a.uid === o.uid) this.send(ws, { t: 'mudo', ate: 0 }) } return r({ n: L.filter(([, a]) => a.uid === o.uid).length }) }
     if (o.act === 'online') { const on = {}; for (const [, a] of L) if ((o.ids || []).includes(a.uid) && a.name) on[a.uid] = { name: a.name, lvl: a.lvl, cls: a.cls, map: a.map }; return r({ on }) }
     if (o.act === 'find') {   // ignora maiúsculas e espaços repetidos; com "pre", aceita o começo do nome se só um jogador combinar
       const n = nm(o.name); let f = L.filter(([, a]) => nm(a.name) === n || nm(a.login) === n); if (!f.length && o.pre) f = L.filter(([, a]) => nm(a.name).startsWith(n));
@@ -428,9 +447,9 @@ export class World extends DurableObject {
     const t = Date.now(); a.n = (a.nt && t - a.nt < 1000) ? (a.n || 0) + 1 : 1; a.nt = a.n === 1 ? t : a.nt; if (a.n > 50) return save();   // limite de mensagens por segundo
     if (await this.px.msg(ws, a, m, t, save)) return;
     switch (m.t) {
-      case 'hello': { const first = !a.name; a.name = clip(m.name, 24) || a.login; a.cls = clip(m.cls, 16); a.lvl = +m.lvl || 1; save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0 };
+      case 'hello': { const first = !a.name; a.name = nomeOk(m.name, a.uid); a.cls = clip(m.cls, 16); a.lvl = +m.lvl || 1; save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0 };
         const o0 = this.info.get(a.uid) || {}, { snap: sn0, ...rest0 } = o0; if (JSON.stringify(inf) !== JSON.stringify(rest0)) { this.info.set(a.uid, { ...inf, snap: sn0 }); await this.ctx.storage.put('i' + a.uid, inf); this.near(ws, a, { t: 'pos', p: this.pub(a) }) }
-        if (first) { this.send(ws, { t: 'welcome', v: APPV, id: a.uid, online: this.all().length }); this.px.volta(a, ws); this.visita(a); this.send(ws, this.invProx()); if (this.inv) this.send(ws, { t: 'iv', k: 'ini' }); if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() });
+        if (first) { this.send(ws, { t: 'welcome', v: APPV, id: a.uid, online: this.all().length, mudo: this.mudoAte(a.uid) }); this.px.volta(a, ws); this.visita(a); this.send(ws, this.invProx()); if (this.inv) this.send(ws, { t: 'iv', k: 'ini' }); if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() });
           const ev = await this.env.DB.prepare("SELECT v FROM world WHERE k = '_evento'").first(); if (ev && ev.v !== '{}') this.send(ws, { t: 'ev', ev: JSON.parse(ev.v), quiet: 1 });
           const fr = (await this.env.DB.prepare('SELECT friend_id FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()).results.map(x => x.friend_id); if (fr.length) for (const [w, b] of this.all()) if (fr.includes(b.uid)) this.send(w, { t: 'fon', id: a.uid, name: a.name }) } break }
       case 'pos': { const old = a.map; a.map = clip(m.map, 60); a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir | 0; save(); this.px.pos(a); const P = { t: 'pos', p: this.pub(a) }, S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
@@ -447,9 +466,9 @@ export class World extends DurableObject {
       case 'insp': { const to = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map); if (to) { a.insp = to[1].uid; save(); this.send(to[0], { t: 'insp', id: a.uid }) } break }
       case 'inspr': { const to = this.all().find(([, b]) => b.uid === +m.to && b.insp === a.uid), d = small(m.d, 5000); if (to && d) { to[1].insp = 0; to[0].serializeAttachment(to[1]); this.send(to[0], { t: 'inspr', id: a.uid, d }) } break }
       case 'emote': { const e = clip(m.e, 12); if (/^[a-z]+$/.test(e)) this.near(ws, a, { t: 'emote', id: a.uid, e }); break }
-      case 'chat': { const txt = clip(m.text, 160).trim(); if (!txt) break; const ch = ['local', 'global', 'grupo'].includes(m.ch) ? m.ch : 'local'; const o = { t: 'chat', ch, from: a.name, text: txt, x: a.x, y: a.y, id: a.uid, adm: a.adm };
+      case 'chat': { const txt = clip(m.text, 160).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').trim(); if (!txt || !(await this.podeFalar(ws, a, txt, t))) break; const ch = ['local', 'global', 'grupo'].includes(m.ch) ? m.ch : 'local'; const o = { t: 'chat', ch, from: a.name, text: txt, x: a.x, y: a.y, id: a.uid, adm: a.adm };
         for (const [w, b] of this.all()) { if (w === ws) continue; if (ch === 'global' || (ch === 'local' && b.map === a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= LOCAL_R) || (ch === 'grupo' && a.party && b.party === a.party)) this.send(w, o) } await this.remember(a, ch, txt); break }
-      case 'dm': { const txt = clip(m.text, 160).trim(), to = this.all().find(([, b]) => m.to ? b.uid === +m.to : b.name.toLowerCase() === clip(m.name, 24).toLowerCase()); if (!txt) break; if (!to) { this.send(ws, { t: 'note', text: 'Esse jogador não está online.' }); break } this.send(to[0], { t: 'dm', from: a.name, id: a.uid, text: txt }); this.send(ws, { t: 'dmok', to: to[1].name, id: to[1].uid, text: txt }); await this.remember(a, 'para ' + to[1].name, txt); break }
+      case 'dm': { const txt = clip(m.text, 160).trim(); if (!txt || !(await this.podeFalar(ws, a, txt, t))) break; const to = this.all().find(([, b]) => m.to ? b.uid === +m.to : b.name.toLowerCase() === clip(m.name, 24).toLowerCase()); if (!txt) break; if (!to) { this.send(ws, { t: 'note', text: 'Esse jogador não está online.' }); break } this.send(to[0], { t: 'dm', from: a.name, id: a.uid, text: txt }); this.send(ws, { t: 'dmok', to: to[1].name, id: to[1].uid, text: txt }); await this.remember(a, 'para ' + to[1].name, txt); break }
       case 'pinv': { const to = this.all().find(([, b]) => m.id ? b.uid === +m.id : b.name.toLowerCase() === clip(m.to, 24).toLowerCase()); if (!to) { this.send(ws, { t: 'note', text: 'Jogador não encontrado ou fora do jogo.' }); break } this.send(to[0], { t: 'pinv', from: a.name, id: a.uid }); this.send(ws, { t: 'note', text: `Convite enviado para ${to[1].name}.` }); break }
       case 'pacc': { const inv = this.all().find(([, b]) => b.uid === +m.id); if (!inv) break; const pid = inv[1].party || 'p' + inv[1].uid + '_' + t; const mem = this.all().filter(([, b]) => b.party === pid).length; if (mem >= 5) { this.send(ws, { t: 'note', text: 'O grupo está cheio.' }); break }
         inv[1].party = pid; inv[0].serializeAttachment(inv[1]); a.party = pid; save(); this.party(pid); break }
@@ -466,7 +485,11 @@ export class World extends DurableObject {
       case 'dacc': { const o = this.all().find(([, b]) => b.uid === +m.id && b.duel === a.uid && t - b.duelT < 60000); if (!o || o[1].match || a.match || o[1].map !== a.map) { this.send(ws, { t: 'note', text: 'O desafio não vale mais.' }); break } this.snap(a, m.snap); o[1].duel = 0; this.start(o, [ws, a], 'd', true); break }
       case 'dno': { const o = this.all().find(([, b]) => b.uid === +m.id && b.duel === a.uid); if (o) { o[1].duel = 0; o[0].serializeAttachment(o[1]); this.send(o[0], { t: 'note', text: `${a.name} recusou o duelo.` }) } break }
       case 'pa': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); if (!o) break; const d = small(m.d, 1500) || {};
-        if ('hit' in d) d.hit = Math.max(0, Math.min(+d.hit || 0, a.cap || 1)); /* dano máximo para os atributos de quem bateu */ this.send(o[0], { t: 'pa', d }); break }
+        if ('hit' in d) {   // dano máximo por golpe e por segundo; e quem apanha muito mais do que a própria vida e não cai está trapaceando
+          const D = (this.duo = this.duo || new Map()), k = a.match + ':' + a.uid, q = D.get(k) || { t, s: 0, tot: 0 }; if (t - q.t > 1000) { q.s = Math.max(0, q.s - (a.cap || 1) * .7 * (t - q.t) / 1000); q.t = t } d.hit = Math.max(0, Math.min(+d.hit || 0, a.cap || 1, (a.cap || 1) * 4 - q.s)); q.s += d.hit;
+          const so = (this.info.get(o[1].uid) || {}).snap || {}, A = 1.5 * (a.cap || 16) / 16; q.tot += d.hit * A / (A + (+so.def || 0)); D.set(k, q); if (D.size > 200) D.delete(D.keys().next().value);
+          if (q.tot > (+so.mhp || 1e9) * 5) { D.delete(k); this.suspeito(o[1], 'não cai no PvP mesmo depois de tomar 5 vezes a própria vida'); this.send(o[0], { t: 'note', text: 'A luta foi encerrada pelo servidor.' }); await this.finish([ws, a], o); break }
+        } this.send(o[0], { t: 'pa', d }); break }
       case 'pdead': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); await this.finish(o, [ws, a]); break }
       case 'pclaim': { if (!a.match) break; const o = this.all().find(([w, b]) => w !== ws && b.uid === a.opp && b.match === a.match); if (o) break;   // o oponente sumiu: vitória
         const lost = a.opp, du = a.match[0] === 'd'; a.match = ''; a.q = 0; save(); this.send(ws, { t: 'pend', win: true, pts: du ? 0 : 15, left: true, duel: du }); if (du) break;
@@ -479,12 +502,28 @@ export class World extends DurableObject {
       case 'ping': this.send(ws, { t: 'pong' }); break;
     }
   }
+  suspeito(a, what) { this.env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) VALUES (?, ?, ?, ?)').bind(a.uid, clip(a.name, 40), clip('pvp  : ' + what, 200), Date.now()).run().catch(() => { }) }
+  /* ---------- moderação ---------- */
+  mudoAte(uid) { const m = this.mudo.get(uid) || 0; if (m && m <= Date.now()) { this.mudo.delete(uid); this.ctx.storage.delete('m' + uid); return 0 } return m }
+  async cala(uid, ms, why, adm) {
+    const ate = Date.now() + ms; this.mudo.set(uid, ate); await this.ctx.storage.put('m' + uid, ate);
+    for (const [ws, a] of this.all()) if (a.uid === uid) this.send(ws, { t: 'mudo', ate, why, adm: adm ? 1 : 0 });
+  }
+  /* silêncio, repetição rápida e ofensas: a mensagem ofensiva não chega a ninguém e o jogador fica 1 hora sem falar */
+  async podeFalar(ws, a, txt, t) {
+    const ate = this.mudoAte(a.uid); if (ate) { this.send(ws, { t: 'mudo', ate, falou: 1 }); return false }
+    const F = (this.fala = this.fala || new Map()), L = (F.get(a.uid) || []).filter(x => t - x < 20e3); if (L.length >= 12) { this.send(ws, { t: 'note', text: 'Muitas mensagens seguidas. Espere alguns segundos.' }); return false } L.push(t); F.set(a.uid, L); if (F.size > 500) F.delete(F.keys().next().value);
+    const o = ofensa(txt); if (!o) return true;
+    await this.cala(a.uid, MUTE_MS, MOTIVO[o]); await this.remember(a, 'barrada', txt);
+    try { await this.env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) VALUES (?, ?, ?, ?)').bind(a.uid, clip(a.name, 40), clip(`chat : ${MOTIVO[o]}: "${txt}" (sem falar por 1 hora)`, 200), t).run() } catch (e) { }
+    for (const [w, b] of this.all()) if (b.adm && b.uid !== a.uid) this.send(w, { t: 'admn', text: `${a.name} ficou 1 hora sem falar: ${MOTIVO[o]}.` }); return false;
+  }
   /* últimas mensagens de cada jogador (para as denúncias) */
   async remember(a, ch, text) { const L = this.said.get(a.uid) || []; L.push({ n: a.name, ch, text, ts: Date.now() }); while (L.length > 15) L.shift(); this.said.set(a.uid, L); await this.ctx.storage.put('c' + a.uid, L); if (this.said.size > 400) { const k = this.said.keys().next().value; this.said.delete(k); await this.ctx.storage.delete('c' + k) } }
-  snap(a, s) { const i = this.info.get(a.uid) || {}; i.snap = small(s, 4500); this.info.set(a.uid, i) }
+  snap(a, s) { const i = this.info.get(a.uid) || {}, q = small(s, 4500) || {}; for (const k in PVP_MAX) q[k] = Math.max(k === 'mhp' ? 5e4 : 1, Math.min(PVP_MAX[k], +q[k] || 1)); q.name = a.name; q.cls = a.cls; q.lvl = a.lvl; i.snap = q; this.info.set(a.uid, i) }
   start(A1, B1, kind, eq) {
     const [aw, a] = A1, [bw, b] = B1, id = kind + Date.now() + '_' + a.uid, sa = (this.info.get(a.uid) || {}).snap || {}, sb = (this.info.get(b.uid) || {}).snap || {};
-    a.match = b.match = id; a.q = b.q = 0; a.opp = b.uid; b.opp = a.uid; a.cap = capOf(sa, eq); b.cap = capOf(sb, eq); aw.serializeAttachment(a); bw.serializeAttachment(b); const du = kind === 'd';
+    a.match = b.match = id; a.q = b.q = 0; a.opp = b.uid; b.opp = a.uid; a.cap = capOf(sa); b.cap = capOf(sb); a.dv = b.dv = null; aw.serializeAttachment(a); bw.serializeAttachment(b); const du = kind === 'd';
     this.send(aw, { t: 'pm', id, side: 0, eq, duel: du, opp: { ...sb, id: b.uid }, at: [b.x, b.y] }); this.send(bw, { t: 'pm', id, side: 1, eq, duel: du, opp: { ...sa, id: a.uid }, at: [a.x, a.y] });
   }
   party(pid) { const mem = this.all().filter(([, b]) => b.party === pid), names = mem.map(([, b]) => ({ id: b.uid, name: b.name, cls: b.cls, lvl: b.lvl })); for (const [w] of mem) this.send(w, { t: 'party', members: names }) }
@@ -495,6 +534,8 @@ export class World extends DurableObject {
     const [lw, la] = lose, du = la.match[0] === 'd'; la.match = ''; la.q = 0; try { lw.serializeAttachment(la) } catch (e) { } this.send(lw, { t: 'pend', win: false, pts: du ? 0 : -10, duel: du });
     if (win) { const [ww, wa] = win; wa.match = ''; wa.q = 0; ww.serializeAttachment(wa); this.send(ww, { t: 'pend', win: true, pts: du ? 0 : 15, duel: du });
       if (du) { for (const [w, b] of this.all()) if (b.map === wa.map && w !== ww && w !== lw) this.send(w, { t: 'note', text: `${wa.name} venceu ${la.name} num duelo!` }); return }
+      const par = [wa.uid, la.uid].sort().join('_'), PR = (this.pares = this.pares || new Map()), pl = (PR.get(par) || []).filter(x => Date.now() - x < 3600e3); pl.push(Date.now()); PR.set(par, pl); if (PR.size > 500) PR.delete(PR.keys().next().value);
+      if (pl.length > 5) { this.send(ww, { t: 'note', text: 'Vocês já lutaram 5 vezes nesta hora: esta não valeu pontos no ranking.' }); return }   // evita combinar vitórias
       this.placar('arena', [[wa.cls, 1], [la.cls, 0]]);
       await this.env.DB.batch([
         this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 15, 1, 0) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = pts + 15, w = w + 1').bind(wa.uid, wa.name),

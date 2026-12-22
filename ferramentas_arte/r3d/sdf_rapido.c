@@ -54,6 +54,9 @@ static float smin(float a, float b, float k) { if (k <= 0) return fminf(a, b); f
 #include <omp.h>
 #include <string.h>
 #define MG 256
+#ifndef LONGE
+#define LONGE 150.f   /* distância da câmera; peças grandes (estátuas): gcc -DLONGE=600.f */
+#endif
 static float cx_[8192], cy_[8192], cr_[8192]; /* círculo de cada primitiva na tela */
 typedef struct { int n; int *id; } List;
 static float scene(v3 p, int *gid, const int *id, int n) {
@@ -84,8 +87,8 @@ int main(void) {
     for (int i = 0; i < NP; i++) { float dx = cx_[i] - uc, dy = cy_[i] - vc, rr = cr_[i] + hr; if (dx * dx + dy * dy < rr * rr) id[n++] = i; }
     if (!n) continue;
     for (int j = bj * B; j < (bj + 1) * B && j < H; j++) for (int i = bi * B; i < (bi + 1) * B && i < W; i++) {
-      float u = (i + .5f) / S - OX, v = OY - (j + .5f) / S; v3 o = sub(add(mul(R, u), mul(U, v)), mul(D, 150.f)); float t = 0; int hit = 0, g = -1; float *px = out + ((size_t)j * W + i) * 6; px[0] = -1;
-      for (int k = 0; k < 160 && t < 320; k++) { v3 p = add(o, mul(D, t)); float d = scene(p, &g, id, n); if (d < .02f) { hit = 1; break; } t += fmaxf(d * .9f, .02f); }
+      float u = (i + .5f) / S - OX, v = OY - (j + .5f) / S; v3 o = sub(add(mul(R, u), mul(U, v)), mul(D, LONGE)); float t = 0; int hit = 0, g = -1; float *px = out + ((size_t)j * W + i) * 6; px[0] = -1;
+      for (int k = 0; k < 400 && t < 2.2f * LONGE; k++) { v3 p = add(o, mul(D, t)); float d = scene(p, &g, id, n); if (d < .02f) { hit = 1; break; } t += fmaxf(d * .9f, .02f); }
       if (!hit) continue;
       v3 p = add(o, mul(D, t)); float h = .05f;
       v3 N = V(scene(add(p, V(h, 0, 0)), 0, id, n) - scene(sub(p, V(h, 0, 0)), 0, id, n), scene(add(p, V(0, h, 0)), 0, id, n) - scene(sub(p, V(0, h, 0)), 0, id, n), scene(add(p, V(0, 0, h)), 0, id, n) - scene(sub(p, V(0, 0, h)), 0, id, n));
