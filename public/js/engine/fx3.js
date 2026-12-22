@@ -37,17 +37,16 @@ const GLY = {
 const GLYC = new Map();
 function glyph(n, pal) { const k = n + '|' + pal; let c = GLYC.get(k); if (c) return c; c = document.createElement('canvas'); const R = (GLY[n] || GLY.estrela).split(' ').filter(Boolean), p = PAL3[pal] || PAL3.arcano; c.width = c.height = 9; const g = c.getContext('2d'); R.slice(0, 9).forEach((r, y) => [...r].forEach((q, x) => { if (q > '0') { g.fillStyle = p[+q - 1]; g.fillRect(x, y, 1, 1) } })); GLYC.set(k, c); return c }
 /* ---------- lista de efeitos ---------- */
-const F3 = { L: [], g: null, cv: null, gl: [] };
+const F3 = { L: [], gl: [] };
 FX.s3 = F3.L;
 function f3(life, draw, o = {}) { FX.s3.push({ t: -(o.delay || 0), life, draw, gr: o.ground, at: o.at }); if (FX.s3.length > 260) FX.s3.splice(0, FX.s3.length - 260) }
 function updF3(dt) { for (const e of FX.s3) e.t += dt; FX.s3 = FX.s3.filter(e => e.t < e.life) }
+/* v45: pinta direto na tela do jogo. Antes passava por outra tela do mesmo tamanho (limpar + desenhar + colar, duas vezes por quadro). */
 function drawF3(c, ground) {
-  const L = FX.s3.filter(e => !!e.gr === !!ground && e.t >= 0); if (!L.length) return;
-  const K3 = GFX.lvl === 'alta' ? 1.5 : 1, W = Math.ceil((Math.ceil(vw) + 3) * K3), H = Math.ceil((Math.ceil(vh) + 3) * K3); if (!F3.cv) { F3.cv = document.createElement('canvas'); F3.g = F3.cv.getContext('2d') } if (F3.cv.width !== W || F3.cv.height !== H) { F3.cv.width = W; F3.cv.height = H }
-  const g = F3.g, ox = Math.floor(camX) - 1, oy = Math.floor(camY) - 1; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(K3, 0, 0, K3, -ox * K3, -oy * K3); g.imageSmoothingEnabled = true; g.lineJoin = 'round'; g.lineCap = 'butt'; F3.gl.length = 0;
-  for (const e of L) { g.save(); g.globalAlpha = 1; try { e.draw(g, Math.min(1, e.t / e.life), e.t, e) } catch (er) { e.life = 0; window.__fxe = String(er && er.stack).slice(0, 300) } g.restore() }
-  if (gq().glow) { c.save(); c.globalCompositeOperation = 'lighter'; for (const [x, y, r, col, a] of F3.gl) { c.globalAlpha = a; c.drawImage(softTex(col), x - r, y - r * .8, r * 2, r * 1.6) } c.restore() }
-  const s = c.imageSmoothingEnabled; c.imageSmoothingEnabled = K3 > 1; c.drawImage(F3.cv, ox, oy, W / K3, H / K3); c.imageSmoothingEnabled = s;
+  let n = 0; const S = c.imageSmoothingEnabled; F3.gl.length = 0;
+  for (const e of FX.s3) { if (!!e.gr !== !!ground || e.t < 0) continue; if (!n++) { c.imageSmoothingEnabled = GFX.lvl === 'alta'; c.imageSmoothingQuality = 'low' } c.save(); c.globalAlpha = 1; c.lineJoin = 'round'; c.lineCap = 'butt'; try { e.draw(c, Math.min(1, e.t / e.life), e.t, e) } catch (er) { e.life = 0; window.__fxe = String(er && er.stack).slice(0, 300) } c.restore() }
+  if (!n) return; if (gq().glow && F3.gl.length) { c.globalCompositeOperation = 'lighter'; for (const [x, y, r, col, a] of F3.gl) { c.globalAlpha = a; c.drawImage(softTex(col), x - r, y - r * .8, r * 2, r * 1.6) } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 }
+  c.imageSmoothingEnabled = S;
 }
 const SOFT = {};
 function softTex(col) { if (SOFT[col]) return SOFT[col]; const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'), r = g.createRadialGradient(24, 24, 0, 24, 24, 24); r.addColorStop(0, hexA(col, .7)); r.addColorStop(.5, hexA(col, .25)); r.addColorStop(1, hexA(col, 0)); g.fillStyle = r; g.fillRect(0, 0, 48, 48); return SOFT[col] = c }

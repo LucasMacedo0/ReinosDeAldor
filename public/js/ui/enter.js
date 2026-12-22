@@ -6,6 +6,7 @@ async function enterGame(c) {
   setNpcList(); uiSkills(); uiMode(); if (typeof olHello === 'function' && window.ONLINE) { onlineStart(); olHello() }
   log(`Bem-vindo a Aldor, ${CH.name}!`, 'b');
   if (CH._mback) { log(`As montarias saíram do jogo. Você recebeu ${fmt(CH._mback)} fichas de volta.`, 'y'); delete CH._mback }
+  if (CH._wback) { log(`A roda mudou: os nódulos menores aceitam muito mais pontos. Os seus ${fmt(CH._wback)} pontos do meio voltaram para você distribuir.`, 'y'); delete CH._wback }
   if (CH._trf) { log(`Os trajes da sua classe foram trocados por 12 novos. Você recebeu ${fmt(CH._trf)} fichas de volta.`, 'y'); delete CH._trf }
   if (CH.login && !CH.login.claimed) log('Recompensa de login disponível em Missões!', 'y');
   if (isXmas()) log('Evento de Natal ativo! Fale com o Noel na praça.', 'p');
@@ -19,7 +20,7 @@ function offlineGains() {
   if (!id || el < 60e3) return null; const d = DUNGEONS.find(x => x.id === id.id); if (!d) return null;
   const floor = id.floor, L = d.evento && d.evento.escala ? CH.lvl : d.nivel + (floor - 1) * (d.nivelPorAndar || 1), S = calcStats(CH);
   const avgKey = d.monstros[0], st = monStats(avgKey, L, false);
-  const dps = S.atk * (1 + S.crit / 100 * S.critDmg / 100) * 1000 / S.aspd * 2.2, hit = Math.max(1, st.mhp / Math.max(1, dps - st.def));
+  const dps = S.atk * danoRoda(S, { tag: CH.spec }) * (1 + S.crit / 100 * S.critDmg / 100) * 1000 / S.aspd * 2.2, hit = Math.max(1, st.mhp / Math.max(1, dps - st.def));
   const tk = (hit + 1.5) * 1000, kills = Math.floor(el / tk * .6), B = S.B;
   if (kills < 1) return null;
   const gold = kills * st.gold * (1 + B.gold / 100), xpRaw = kills * st.xp * (1 + B.xp / 100);

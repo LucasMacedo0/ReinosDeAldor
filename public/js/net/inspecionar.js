@@ -3,7 +3,7 @@
    Quem é inspecionado responde sozinho com um resumo (sem inventário).
    ===================================================================== */
 const INSP = { id: 0, t: 0, d: null, p: null };
-function inspSnap() { const L = {}; for (const s of SLOTS) { const it = CH.eq[s.id]; if (it) { const { uid, lock, ...r } = it; L[s.id] = r } } return { eq: L, pw: power(CH), hp: STATS.mhp, atk: STATS.atk, def: STATS.def, sp: CH.spec, t: CH.titulo || '' } }
+function inspSnap() { const L = {}; for (const s of SLOTS) { const it = CH.eq[s.id]; if (it) { const { uid, lock, ...r } = it; L[s.id] = r } } return { eq: L, pw: power(CH), hp: STATS.mhp, atk: STATS.atkV, def: STATS.def, sp: CH.spec, t: CH.titulo || '' } }
 function inspect(p) { if (!needNet()) return; INSP.id = p.id; INSP.p = p; INSP.t = Date.now(); INSP.d = null; olSend({ t: 'insp', id: p.id }); setTimeout(() => { if (INSP.id === p.id && !INSP.d) log(`${p.name} não respondeu.`, 'w') }, 4000) }
 function inspRecv(m) {
   if (m.t === 'insp') { if (CH && STATS) olSend({ t: 'inspr', to: m.id, d: inspSnap() }); return }

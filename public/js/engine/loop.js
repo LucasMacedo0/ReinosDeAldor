@@ -9,9 +9,8 @@ function frame(t) {
     macroTick(); autoTarget(); updMonsters(); updArena(); updPlayer(); updAllies(); if (typeof updParty === 'function') updParty(); updZones(); updTele(); updCitizens(); updFishing();
     if (Date.now() - lastSave > 10000) { lastSave = Date.now(); saveAcct() }
   }
-  /* entrada e lista de personagens: a cidade fica escondida atrás do castelo, então nem é desenhada; o castelo anda a 20 quadros */
-  if (SCREEN === 'login' || SCREEN === 'chars') { if (t - titT >= 48) { drawTitle(Math.min(120, t - titT)); titT = t } }
-  else { updFX(dt); updWeather(); if (SCREEN === 'game' || t - titT >= 48) { titT = t; if (MAP) render() } drawTitle(0); drawFishUI() }
+  drawTitle(); if (SCREEN === 'login' || SCREEN === 'chars') { if (SCREEN === 'chars') uiTick(); setTimeout(() => requestAnimationFrame(frame), 90); return }   // imagem parada: quase nada para fazer
+  updFX(dt); updWeather(); if (SCREEN === 'game' || t - titT >= 48) { titT = t; if (MAP) render() } drawFishUI();
   uiTick();
   requestAnimationFrame(frame);
 }

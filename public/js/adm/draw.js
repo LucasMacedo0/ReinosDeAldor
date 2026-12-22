@@ -9,7 +9,7 @@ function admDraw(c) {
 let fpsA = 60, fpsT = performance.now();
 function admHud(c) {
   if (!ADMF.fps || !P) return; const t = performance.now(); fpsA = fpsA * .92 + (1000 / Math.max(1, t - fpsT)) * .08; fpsT = t;
-  const L = [`FPS ${fpsA.toFixed(0)}  ·  x${ADMF.ts} tempo`, `Pos ${P.x}, ${P.y}  ·  monstros ${MONS.length}  ·  partículas ${FX.parts.length}`, `Ataque ${fmt(STATS.atk)}  ·  Defesa ${fmt(STATS.def)}  ·  Vida ${fmt(STATS.mhp)}`, `DPS aprox. ${fmt(STATS.atk * (1 + STATS.crit / 100 * STATS.critDmg / 100) * 1000 / STATS.aspd)}`];
+  const L = [`FPS ${fpsA.toFixed(0)}  ·  x${ADMF.ts} tempo`, `Pos ${P.x}, ${P.y}  ·  monstros ${MONS.length}  ·  partículas ${FX.parts.length}`, `Ataque ${fmt(STATS.atkV)}  ·  Defesa ${fmt(STATS.def)}  ·  Vida ${fmt(STATS.mhp)}`, `DPS aprox. ${fmt(STATS.atkV * (1 + STATS.crit / 100 * STATS.critDmg / 100) * 1000 / STATS.aspd)}`];
   if (RUN) { const h = Math.max(1 / 60, (Date.now() - RUN.t0) / 36e5); L.push(`XP/h ${fmt(RUN.xp / h)}  ·  ouro/h ${fmt(RUN.gold / h)}  ·  abates/h ${fmt(RUN.killsTotal / h)}`) }
   c.font = '800 12px ui-monospace, monospace'; c.textAlign = 'left'; const w = 420, x = cw / 2 - w / 2, y = 120; c.fillStyle = 'rgba(0,0,0,.65)'; c.fillRect(x, y, w, L.length * 17 + 10); c.fillStyle = '#b8f5b8'; L.forEach((s, i) => c.fillText(s, x + 10, y + 20 + i * 17));
 }

@@ -26,8 +26,7 @@ function openArena() {
   const pickRow = (L, i, lbl) => { const q = L[i] || { cls: 'rand' }; return `<div class="arbot"><span>${lbl}</span><select data-bc="${L === c.foes ? 'f' : 'a'}:${i}"><option value="rand">Aleatória</option>${cls.map(k => `<option value="${k}" ${q.cls === k ? 'selected' : ''}>${CLASSES[k].nome}</option>`).join('')}</select>${q.cls && q.cls !== 'rand' ? `<select data-bs="${L === c.foes ? 'f' : 'a'}:${i}">${CLASSES[q.cls].specs.map(s => `<option value="${s.id}" ${q.spec === s.id ? 'selected' : ''}>${s.n}</option>`).join('')}</select>` : ''}</div>` };
   const bots = `<div class="arcfg"><div class="row"><div><b>Formato</b></div><div class="chips">${[1, 3, 5].map(n => `<button data-an="${n}" aria-pressed="${c.n === n}">${n}×${n}</button>`).join('')}</div></div>
     <div class="row"><div><b>Nível dos bots</b><small>Você é nível ${fmt(CH.lvl)}</small></div><div class="fpick"><button class="sbtn fm" data-al="-10">−10</button><button class="sbtn fm" data-al="-1">−</button><input id="arLv" type="number" min="1" max="${MAXLVL}" value="${c.lvl}"><button class="sbtn fm" data-al="1">+</button><button class="sbtn fm" data-al="10">+10</button><button class="sbtn" data-al="me">Meu nível</button></div></div>
-    <div class="row"><div><b>Grau do set</b><small>Equipamento dos bots</small></div><div class="chips">${RARITIES.map((Rr, i) => `<button data-ar2="${i}" aria-pressed="${c.r === i}" style="color:${Rr.c}">${Rr.n}</button>`).join('')}</div></div>
-    <div class="row"><div><b>Refino</b><small>+0 a +15</small></div><div class="fpick"><button class="sbtn fm" data-af="-1">−</button><input id="arRef" type="number" min="0" max="15" value="${c.ref}"><button class="sbtn fm" data-af="1">+</button></div></div>
+    <p class="mut">Como no PvP, a armadura não conta: valem a classe, a roda e um pouco o nível.</p>
     <div class="row"><div><b>Dificuldade</b><small>Rapidez e força dos golpes</small></div><div class="chips">${Object.entries(AR_DIF).map(([k, d]) => `<button data-ad="${k}" aria-pressed="${c.dif === k}">${d.n}</button>`).join('')}</div></div>
     <h4>Inimigos</h4>${Array.from({ length: c.n }, (_, i) => pickRow(c.foes, i, 'Bot ' + (i + 1))).join('')}
     ${c.n > 1 ? `<h4>Seus aliados</h4>${Array.from({ length: c.n - 1 }, (_, i) => pickRow(c.allies, i, 'Aliado ' + (i + 1))).join('')}` : ''}
@@ -41,9 +40,6 @@ function openArena() {
       b.querySelectorAll('[data-an]').forEach(x => x.onclick = () => { c.n = +x.dataset.an; save() });
       b.querySelectorAll('[data-al]').forEach(x => x.onclick = () => { c.lvl = x.dataset.al === 'me' ? CH.lvl : clamp(c.lvl + +x.dataset.al, 1, MAXLVL); save() });
       b.querySelector('#arLv').onchange = e => { c.lvl = clamp(Math.floor(+e.target.value || 1), 1, MAXLVL); save() }; b.querySelector('#arLv').onkeydown = e => e.stopPropagation();
-      b.querySelectorAll('[data-ar2]').forEach(x => x.onclick = () => { c.r = +x.dataset.ar2; save() });
-      b.querySelectorAll('[data-af]').forEach(x => x.onclick = () => { c.ref = clamp(c.ref + +x.dataset.af, 0, 15); save() });
-      b.querySelector('#arRef').onchange = e => { c.ref = clamp(Math.floor(+e.target.value || 0), 0, 15); save() }; b.querySelector('#arRef').onkeydown = e => e.stopPropagation();
       b.querySelectorAll('[data-ad]').forEach(x => x.onclick = () => { c.dif = x.dataset.ad; save() });
       b.querySelectorAll('[data-bc]').forEach(x => x.onchange = () => { const [g, i] = x.dataset.bc.split(':'), L = g === 'f' ? c.foes : c.allies; L[+i] = x.value === 'rand' ? { cls: 'rand' } : { cls: x.value, spec: CLASSES[x.value].specs[0].id }; save() });
       b.querySelectorAll('[data-bs]').forEach(x => x.onchange = () => { const [g, i] = x.dataset.bs.split(':'), L = g === 'f' ? c.foes : c.allies; L[+i].spec = x.value; save() });
@@ -79,15 +75,14 @@ function makeHero(team, cls, x, y, base, spec, cfg) {
   const look = randLook(cls), mhp = Math.round(base * C.hp), cos = randCos(); if (cos.chapeu) look.cosHat = true;
   const e = ent({ kind: team === 'e' ? 'm' : 'a', ah: 1, team, cls, M: { n: name + ' · ' + CLASSES[cls].nome, spd: C.spd, range: C.range, aspd: C.aspd }, x, y, lvl: CH.lvl, hp: mhp, mhp, atk: 0, def: 0, xp: 0, gold: 0,
     spr: { type: 'lpc', img: buildLook(cls, look) }, scale: 1, dots: [], slow: 0, lastStep: 0, lastAtk: now + rnd(300, 900), spT: now + rnd(3000, 6000), dir: team === 'e' ? 2 : 3, end: Infinity, cos, shield: 0, home: { x, y } });
-  if (cfg && !cfg.pvp) { const S = botStats(cls, spec || CLASSES[cls].specs[0].id, cfg.lvl || CH.lvl, cfg.r ?? 3, cfg.ref || 0), D = AR_DIF[cfg.dif || 'normal'];
-    e.bs = S; e.mhp = e.hp = Math.round(S.mhp); e.def = S.def * .85; e.lvl = cfg.lvl; e.dif = D; e.spec = spec; const sp = CLASSES[cls].specs.find(q => q.id === spec); e.M.n = e.M.n.split(' · ')[0] + ' · ' + (sp ? sp.n : CLASSES[cls].nome); e.M.aspd = C.aspd * D.spd }
+  if (cfg && !cfg.pvp) { const S = botStats(cls, spec || CLASSES[cls].specs[0].id, cfg.lvl || CH.lvl), D = AR_DIF[cfg.dif || 'normal'];
+    e.bs = S; e.mhp = e.hp = Math.round(S.mhp); e.def = S.def; e.lvl = cfg.lvl; e.dif = D; e.spec = spec; const sp = CLASSES[cls].specs.find(q => q.id === spec); e.M.n = e.M.n.split(' · ')[0] + ' · ' + (sp ? sp.n : CLASSES[cls].nome); e.M.aspd = C.aspd * D.spd }
   return e;
 }
 /* atributos de um bot montado na tela da arena: nível, set (raridade e refino) e especialização */
 const AR_DIF = { facil: { n: 'Fácil', spd: 1.35, dmg: .75, sp: 1.4 }, normal: { n: 'Normal', spd: 1, dmg: 1, sp: 1 }, dificil: { n: 'Difícil', spd: .8, dmg: 1.15, sp: .7 } };
-function botStats(cls, spec, lvl, r, ref) {
-  const eq = {}; for (const sl of SLOTS) { const it = genItem(lvl, cls, { slot: sl.id, r: Math.min(5, r) }); it.ref = ref; eq[sl.id] = it }
-  const fake = { cls, spec, lvl, eq, wheel: {}, pets: { owned: {}, active: null }, buffs: [], set: {} }, keepS = STATS, keepP = P; P = null; const S = calcStats(fake); STATS = keepS; P = keepP; return S;
+function botStats(cls, spec, lvl) {
+  const fake = { _pvp: 1, cls, spec, lvl, eq: {}, wheel: {}, pets: { owned: {}, active: null }, buffs: [], set: {} }, keepS = STATS, keepP = P; P = null; const S = calcStats(fake); STATS = keepS; P = keepP; return S;
 }
 /* estimativa do dano por segundo do jogador, para equilibrar a vida dos inimigos */
 function playerDps() { let s = 0; for (let i = 0; i < 20; i++) s += rollDmg(1).v; return s / 20 * (1000 / Math.max(400, STATS.aspd || 1000)) * 1.6 }
@@ -103,19 +98,20 @@ function startArena(n, cfg) {
   const backCity = MAP && MAP.kind === 'city' && !MAP.inside && !MAP.arena ? CH.city : CH.city;
   MAP = M; MONS = []; ALLY = []; CORPSES = []; ZONES = []; FX.tele = []; NPCE = []; CITIZ = [];
   ARN = { n, t0: now, over: 0, used: new Set([CH.name]), city: backCity, start: now + 3000, cfg, bot: !cfg.pvp };
-  makePlayer([5, AR_H >> 1]); P.dir = 3; P.hp = STATS.mhp; P.mp = STATS.mmp; spawnPet();
+  CH._pvp = 1; CH._eqLvl = PVP_EQ_LVL; calcStats(CH); makePlayer([5, AR_H >> 1]); P.dir = 3; P.hp = STATS.mhp; P.mp = STATS.mmp; spawnPet();
   const base = Math.max(STATS.mhp * 1.1, playerDps() * 13), clsList = Object.keys(AR_CLS), rows = [AR_H >> 1, (AR_H >> 1) - 2, (AR_H >> 1) + 2, (AR_H >> 1) - 4, (AR_H >> 1) + 4];
   const pickB = (L, i) => { const q = L && L[i]; if (q && q.cls && q.cls !== 'rand') return q; const c = pick(clsList); return { cls: c, spec: pick(CLASSES[c].specs).id } };
   if (!cfg.pvp) { for (let i = 0; i < n; i++) { const f = findFree(AR_W - 6, rows[i]); if (f) { const q = pickB(cfg.foes, i); MONS.push(makeHero('e', q.cls, f[0], f[1], base, q.spec, cfg)) } }
     for (let i = 1; i < n; i++) { const f = findFree(5, rows[i]); if (f) { const q = pickB(cfg.allies, i - 1); ALLY.push(makeHero('a', q.cls, f[0], f[1], base, q.spec, cfg)) } } }
   area = ''; uiMapChanged(); audioScene(); banner(`Arena ${n}×${n}`, 'A luta começa em 3 segundos!'); sfx('boss', .5);
 }
-/* aplica dano de um herói controlado pelo computador */
+/* aplica dano de um herói controlado pelo computador (AR_FORCA: ele não usa as 10 habilidades, então o golpe vale mais) */
+const AR_FORCA = 2.4;
 function arHit(src, tgt, pct, col) {
   if (!tgt || tgt.hp <= 0 && tgt !== P) return;
   if (src.bs) { const C = AR_CLS[src.cls], k = pct / C.hit, atk = src.bs.atk * k * src.dif.dmg * (Math.random() * 100 < src.bs.crit ? 1 + src.bs.critDmg / 100 : 1);
-    if (tgt === P) { if (!P.dead) hurtPlayer(src, atk); return }
-    let v = Math.max(atk * .08, atk * (.85 + Math.random() * .3) - (tgt.def || 0)); if (tgt.kind === 'm') { dmgMon(tgt, v + (tgt.def || 0), { col: col || '#ffffff', ls: false }); return }
+    if (tgt === P) { if (!P.dead) hurtPlayer(src, atk * AR_FORCA * pvpRed(src.bs.atk, STATS.def) + STATS.def * .85); return }
+    let v = atk * AR_FORCA * (.85 + Math.random() * .3) * pvpRed(src.bs.atk, tgt.def || 0); if (tgt.kind === 'm') { dmgMon(tgt, v, { col: col || '#ffffff', ls: false, bot: 1 }); return }
     if (tgt.shield > 0) { const a = Math.min(tgt.shield, v); tgt.shield -= a; v -= a } tgt.hp -= v; tgt.hurtT = now; const [x, y] = ecen(tgt); TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ffb0b0', t0: now, small: 1 }); if (tgt.hp <= 0) arDown(tgt); return }
   if (tgt === P) { if (P.dead) return; hurtPlayer(src, STATS.mhp * pct + STATS.def * .85); return }
   let v = tgt.mhp * pct * (.85 + Math.random() * .3); if (Math.random() < .12) v *= 1.6;
@@ -171,7 +167,7 @@ function arenaEnd(win) {
       <div class="acts"><button class="gbtn" id="arAgain">Lutar de novo</button><button class="sbtn" id="arOut">Voltar para a cidade</button></div>`, { after: b => { b.querySelector('#arAgain').onclick = () => startArena(n, ARN && ARN.cfg); b.querySelector('#arOut').onclick = () => leaveArena() } });
   }, 1400);
 }
-function leaveArena() { if (!MAP || !MAP.arena) return; if (typeof OL !== 'undefined' && OL.pvp) { olSend({ t: 'pdead' }); OL.pvp = null; CH._eqLvl = 0; CH._pvp = 0; calcStats(CH) } uiCloseAll(); P.dead = false; P.deadT = 0; const c = ARN ? ARN.city : CH.city; ARN = null; enterCity(null, c); P.hp = STATS.mhp; P.mp = STATS.mmp }
+function leaveArena() { if (!MAP || !MAP.arena) return; if (typeof OL !== 'undefined' && OL.pvp) { olSend({ t: 'pdead' }); OL.pvp = null } CH._eqLvl = 0; CH._pvp = 0; calcStats(CH); uiCloseAll(); P.dead = false; P.deadT = 0; const c = ARN ? ARN.city : CH.city; ARN = null; enterCity(null, c); P.hp = STATS.mhp; P.mp = STATS.mmp }
 /* painel do placar */
 function arenaHud() {
   const box = $('arenaH'); if (!box) return; const on = MAP && MAP.arena && ARN && SCREEN === 'game'; box.hidden = !on; if (!on) return;

@@ -9,7 +9,7 @@ const CMDS = [
   { id: 'pocoes', c: 'Personagem', n: 'Definir poções', a: [{ k: 'n', def: 999 }], run: a => { CH.ph = CH.pm = Math.max(0, +a.n || 0) } },
   { id: 'materiais', c: 'Personagem', n: 'Todos os materiais', a: [{ k: 'n', def: 500 }], run: a => { for (const k in MATS) CH.mats[k] = +a.n || 0 } },
   { id: 'profissoes', c: 'Personagem', n: 'Nível das profissões', a: [{ k: 'n', def: 50 }], run: a => { for (const k in CH.prof) CH.prof[k] = { l: Math.max(1, +a.n || 1), x: 0 } } },
-  { id: 'roda', c: 'Personagem', n: 'Completar a roda', d: 'Enche todos os nós e põe o resto na Maestria.', run: () => { const ns = wheelFor(CH.spec); CH.wheel = {}; let left = wheelPoints(CH.lvl); for (const n of ns) { const v = Math.min(n.max, left); CH.wheel[n.id] = v; left -= v } CH.wheel.core = Math.max(0, left); calcStats(CH) } },
+  { id: 'roda', c: 'Personagem', n: 'Completar a roda', d: 'Divide todos os pontos por igual entre os nódulos.', run: () => { CH.wheel = {}; rodaIgual(CH); calcStats(CH) } },
   { id: 'resetroda', c: 'Personagem', n: 'Zerar a roda', run: () => { CH.wheel = {}; calcStats(CH) } },
   { id: 'curar', c: 'Personagem', n: 'Curar tudo', run: () => { P.hp = STATS.mhp; P.mp = STATS.mmp; P.cds = {}; FXP.heal(P) } },
   { id: 'deus', c: 'Personagem', n: 'Modo deus', d: 'Não recebe dano.', flag: 'god', a: [{ k: 'v', ph: '1/0' }], run: a => tog('god', a.v) },

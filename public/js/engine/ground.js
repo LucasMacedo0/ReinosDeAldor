@@ -123,6 +123,7 @@ function drawGround(c, M) {
     const k = cx + ',' + cy, v = M.chunks.get(k); if (v && !built && (v._k !== kk || v._velho)) { M.chunks.delete(k); built++ } else if (!v && built++ >= Math.max(lim, 1) + 1) continue;   // poucos blocos novos por quadro
     L.push([chunkOf(M, cx, cy), cx, cy]);
   }
+  M._cheio = L.length === (cx1 - cx0 + 1) * (cy1 - cy0 + 1);   // tudo coberto: não precisa limpar a tela antes
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low';
   for (const [im, cx, cy] of L) { const x = Math.round(cx * CPX * q) - ox, y = Math.round(cy * CPX * q) - oy; c.drawImage(im, x, y, Math.round((cx + 1) * CPX * q) - ox - x, Math.round((cy + 1) * CPX * q) - oy - y) }
   c.restore(); c.imageSmoothingEnabled = false;

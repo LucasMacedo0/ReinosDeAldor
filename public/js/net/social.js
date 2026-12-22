@@ -84,7 +84,7 @@ function wbEnd(r) {
   openWin(`${esc(r.name)} foi derrotado!`, `<p>Você ficou em <b>${r.pos}º</b> lugar, com ${Math.round(r.pct * 100)}% do dano.</p>${top}<h4>Seu prêmio</h4>${L.map(t => `<div class="row"><b>${esc(t)}</b></div>`).join('')}<div class="acts"><button class="gbtn" data-x>Continuar</button></div>`);
 }
 setInterval(() => { if (SOC.wbAcc > 0) { olSend({ t: 'wbh', d: Math.min(25, SOC.wbAcc) }); SOC.wbAcc = 0 } }, 400);
-{ const d0 = dmgMon; dmgMon = function (m, amount, o = {}) { if (!m || !m.wb) return d0(m, amount, o); const v = amount; SOC.wbAcc += amount / Math.max(1, STATS.atk); m.hurtT = now; const [x, y] = ecen(m); TX.push({ x: x + rnd(-16, 16), y: y - 20 * m.scale, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small }); if (o.ls !== false && STATS.B.ls > 0 && P) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100); return v } }
+{ const d0 = dmgMon; dmgMon = function (m, amount, o = {}) { if (!m || !m.wb) return d0(m, amount, o); const v = amount; SOC.wbAcc += amount / atkRef(); m.hurtT = now; const [x, y] = ecen(m); TX.push({ x: x + rnd(-16, 16), y: y - 20 * m.scale, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small }); if (o.ls !== false && STATS.B.ls > 0 && P) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100); return v } }
 { const e0 = enterCity; enterCity = async function (...a) { if (OL.pvp && OL.pvp.duel) { olSend({ t: 'pdead' }) } const r = await e0(...a); if (SOC.boss) wbSpawn(SOC.boss); return r } }
 /* ---------- mudanças do mundo ao vivo ---------- */
 async function worldLive(k) {

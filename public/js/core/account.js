@@ -36,6 +36,7 @@ function fixChar(c) {   // garante campos de saves antigos
   const MP = { m_cavalo: 600, m_guerra: 1400, m_unicornio: 2200, m_lobo: 800, m_sombras: 1600, m_tigre: 1800, m_javali: 900, m_pegaso: 3000, m_grifo: 3200, m_dragao: 4500, m_dragao_gelo: 4500, m_dragao_ossos: 4800, m_corcel_fogo: 5000 };
   if (c.cosm && c.cosm.owned) { let back = 0; c.cosm.owned = c.cosm.owned.filter(id => { if (MP[id]) { back += MP[id]; return false } return true }); if (c.cosm.on) delete c.cosm.on.montaria; if (back) { c.fichas = (c.fichas || 0) + back; c._mback = back } }
   trocaTraje(c);
+  if (!c.wv) { let n = 0; for (const w of [c.wheel, ...Object.values(c.wheelBy || {})]) if (w && w.core) { if (w === c.wheel) n = w.core; w.core = 0 } c.wv = 45; if (n) c._wback = n }   // v45: os pontos do meio voltam para distribuir
   if (c.slotsBy) for (const k in c.slotsBy) if (!SPEC_SKILLS[k] || !c.slotsBy[k].some(id => SPEC_SKILLS[k].some(s => s.id === id))) delete c.slotsBy[k];
   return c;
 }

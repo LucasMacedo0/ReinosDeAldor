@@ -3,11 +3,11 @@ function rollDmg(mult, o = {}) {
   const S = STATS, B = S.B; let v = S.atk * mult * (1 + B.all / 100) * (.9 + Math.random() * .2) * ADMF.dmg;
   if (o.tag && o.tag === CH.spec) v *= 1.5 * (1 + B.sk / 100);
   if (o.aoe) v *= 1 + B.aoe / 100; if (o.dot) v *= 1 + B.dot / 100; if (o.summ) v *= 1 + B.summ / 100;
-  const crit = !o.dot && Math.random() * 100 < S.crit; if (crit) v *= 1 + S.critDmg / 100;
+  const crit = !o.dot && Math.random() * 100 < S.crit; if (crit) v *= 1 + S.critDmg / 100; v *= danoRoda(S, o, crit);
   return { v, crit };
 }
 function dmgMon(m, amount, o = {}) {
-  if (m.hp <= 0) return 0; const v = Math.max(amount * .05, amount - m.def * (o.dot ? .3 : 1));
+  if (m.hp <= 0) return 0; const v = m.ah && m.bs ? o.bot ? amount : amount * (PVP_BAL.dmg[CH.spec] || 1) * pvpRed(STATS.atk, m.def) : Math.max(amount * .05, amount - m.def * (o.dot ? .3 : 1));
   m.hp -= v; m.hurtT = now; const [x, y] = ecen(m);
   TX.push({ x: x + rnd(-8, 8), y: y - 20 * m.scale, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small });
   if (o.ls !== false && STATS.B.ls > 0 && P) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100);
@@ -16,9 +16,11 @@ function dmgMon(m, amount, o = {}) {
   if (m.hp <= 0) killMon(m); return v;
 }
 function playerHit(m, mult, sk = {}) { if (!m || m.hp <= 0) return 0; sfx(clsSfx(), .45); const r = rollDmg(mult, sk); let v = r.v; if (sk.exec && m.hp / m.mhp < .3) v *= sk.exec; if (sk.missing && P) v *= 1 + (1 - P.hp / STATS.mhp) * sk.missing; if (sk.slow) m.slow = now + 3500; return dmgMon(m, v, { crit: r.crit, col: sk.col }) }
+/* a defesa nunca segura tudo: pelo menos esta parte do golpe sempre passa */
+const MON_MIN = .2;
 function hurtPlayer(m, atk, pierce) {
   if (!P || P.dead || ADMF.god) return; const S = STATS;
-  let v = Math.max(atk * .08, atk * (.85 + Math.random() * .3) - S.def * (pierce ? .4 : .85));
+  let v = Math.max(atk * MON_MIN, atk * (.85 + Math.random() * .3) - S.def * (pierce ? .4 : .85));
   if (P.shield > 0) { const a = Math.min(P.shield, v); P.shield -= a; v -= a; if (a > 0) TX.push({ x: ecen(P)[0], y: ecen(P)[1] - 30, t: 'absorvido', c: '#ffe08a', t0: now, small: 1 }) }
   if (v <= 0) return; P.hp -= v; P.hurtT = now; const [x, y] = ecen(P); TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now });
   if (m && S.B.refl > 0) dmgMon(m, v * S.B.refl / 100, { col: '#ff9a7a', small: 1, ls: false });

@@ -262,3 +262,10 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 ### v41
 - **Trajes lendários** (arqueiro na v41, mago na v42, sacerdotisa na v43, guardião na v44): os antigos dessas classes saíram do guarda-roupa (alguns continuam só em NPCs, `tipo: 'npc'`) e entraram 12 novos por classe em `js/data/trajes41.js`. Arte em `ferramentas_arte/r3d/arqueiros41.py` , `magos42.py` , `sacerdotisas43.py` e `guardioes44.py` (`build`), depois `empacota_lendarios.py <jogo> <classe>`. Cada um traz a sua arma (`arma`), usada quando o jogador não escolheu outro visual. `trocaTraje(c)` devolve as fichas dos comprados e troca os prêmios do rei e do mestre pelos novos.
 - **/velcombate ‹ataque› ‹habilidades›** (ADM, v44): soma % de velocidade de ataque (`ADMF.vatq`, sem o limite de 200%) e de recarga das habilidades (`ADMF.vhab`), só no próprio personagem e até recarregar a página.
+
+## v45 — PvP, roda, monstros, magias e tela de entrada
+- **PvP** (`js/data/pvpbal.js`, `eqStats` em `js/core/stats.js`): armadura não conta; vale classe + especialização + jeito de dividir a roda. Nível pesa muito pouco (+0,7% de ataque e +1% de vida a cada 10× de nível). Conferir com `ferramentas/pvp_sim.mjs` (modos do arquivo, inclusive `niveis`).
+- **Roda** (`js/data/classes.js`): `WHEEL_MAX` soma 100 milhões nos 23 nódulos menores; centro `WHEEL_CORE.v = .05`. Pontos antigos do centro voltam uma vez (`c.wv = 45`). Atributos com limite passam o excesso para outro (`passa`).
+- **Monstros**: `monStats` (vida, dano e defesa maiores); raide em `src/partidas.js` (`RAIDE`).
+- **Magias**: folhas em `assets/fx/efeitos45.webp` (`fxatlas45.js`, `js/engine/fx5.js`, `MAIOR` = tamanho). Só o desenho cresceu. Geradas por `ferramentas_arte/r3d/fxsim45.py`.
+- **Desempenho**: os efeitos são pintados direto na tela (`drawF3`); a cidade não é limpa quando o chão cobre tudo; entrada e lista de personagens usam uma imagem pronta (`assets/ui/entrada.webp`, feita por `ferramentas_arte/tela/entrada45.py`) e o jogo fica parado.

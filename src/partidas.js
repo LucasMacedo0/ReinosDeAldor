@@ -5,8 +5,8 @@
    O jogo de cada um só mostra e manda onde está e quanto bateu.
    ===================================================================== */
 export const RAIDE = {
-  5: { nome: 'Difícil', hp: 5 * 8.5 * 570, rev: 5, juntos: 2.7, selo: 1, quebra: 3, dano: 1 },
-  10: { nome: 'Pesadelo', hp: 10 * 8.5 * 600, rev: 6, juntos: 5.6, selo: 2, quebra: 6, dano: 1.16 },
+  5: { nome: 'Difícil', hp: 5 * 8.5 * 700, rev: 5, juntos: 2.7, selo: 1, quebra: 3, dano: 1.25 },
+  10: { nome: 'Pesadelo', hp: 10 * 8.5 * 735, rev: 6, juntos: 5.6, selo: 2, quebra: 6, dano: 1.42 },
 };
 const R_W = 38, R_H = 32, CX = 18.5, CY = 8, R_MIN = 12 * 60e3;
 const SELOS = [[8, 14], [29, 14], [18, 27], [7, 25], [30, 25]];

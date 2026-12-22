@@ -224,12 +224,15 @@ const SPEC_WHEELS = {
   sangue: [['Hemofagia', 'ls', .5, 25, 'heart-drop'], ['Sangue Quente', 'atk', 3, 25, 'blood'], ['Ritual', 'sk', 3, 25, 'bleeding-heart'], ['Carne Viva', 'hp', 3, 20, 'heart-plus'], ['Sacrifício', 'critDmg', 3, 20, 'scythe'], ['Couro Rubro', 'def', 2, 20, 'shield'],
     ['Lorde Vampiro', 'ls', .5, 30, 'vampire-dracula'], ['Banquete', 'sk', 4, 30, 'heart-drop'], ['Carmesim', 'atk', 3, 30, 'blood'], ['Dívida de Sangue', 'mf', 3, 20, 'chest'], ['Imortal', 'hp', 4, 30, 'ankh'], ['Arcano Sombrio', 'xp', 2, 20, 'spell-book']],
 };
+/* v45: os 100 milhões de pontos do nível máximo cabem todos nos nódulos menores (7 × 4 mi + 8 × 4 mi + 8 × 5 mi).
+   b = quantos pontos contam como antes (multiplicando); dali em diante cada ponto dá o mesmo valor, somado num só total (ver calcStats). */
+const WHEEL_MAX = { 1: 4e6, 2: 4e6, 3: 5e6 }, WHEEL_C = {};
 function wheelFor(spec) {
-  const r2 = SPEC_WHEELS[spec] || [];
-  return [...WHEEL_RING1.map(n => ({ ...n, ring: 1 })),
+  if (WHEEL_C[spec]) return WHEEL_C[spec]; const r2 = SPEC_WHEELS[spec] || [];
+  return WHEEL_C[spec] = [...WHEEL_RING1.map(n => ({ ...n, ring: 1 })),
     ...r2.slice(0, 6).map((a, i) => ({ id: spec + '_a' + i, n: a[0], stat: a[1], v: a[2], max: a[3], i: a[4], ring: 2 })), ...WHEEL_SPEED[2].map(n => ({ ...n, ring: 2 })),
-    ...r2.slice(6, 12).map((a, i) => ({ id: spec + '_b' + i, n: a[0], stat: a[1], v: a[2], max: a[3], i: a[4], ring: 3 })), ...WHEEL_SPEED[3].map(n => ({ ...n, ring: 3 }))];
+    ...r2.slice(6, 12).map((a, i) => ({ id: spec + '_b' + i, n: a[0], stat: a[1], v: a[2], max: a[3], i: a[4], ring: 3 })), ...WHEEL_SPEED[3].map(n => ({ ...n, ring: 3 }))].map(n => ({ ...n, b: n.max, max: WHEEL_MAX[n.ring] }));
 }
-const WHEEL_CORE = { id: 'core', n: 'Maestria', stat: 'all', v: .15, i: 'star-swirl' };
+const WHEEL_CORE = { id: 'core', n: 'Maestria', stat: 'all', v: .05, i: 'star-swirl' };
 const RING_REQ = { 2: 15, 3: 45 };
 const STAT_NAMES = { hp: 'Vida', atk: 'Ataque', def: 'Defesa', crit: 'Crítico', critDmg: 'Dano crítico', aspd: 'Vel. de ataque', mspd: 'Vel. de movimento', ls: 'Roubo de vida', refl: 'Reflexão', heal: 'Cura', dot: 'Dano contínuo', aoe: 'Dano em área', summ: 'Invocações', mpr: 'Regeneração de recurso', xp: 'Experiência', gold: 'Ouro', mf: 'Sorte (drops)', cdr: 'Redução de recarga', sk: 'Habilidades da especialização', all: 'Todos os danos e vida', regen: 'Regeneração de vida', spd: 'Velocidade' };

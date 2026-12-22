@@ -63,8 +63,8 @@ function updRZones() { for (const z of RZON) if (now >= z.next && now < z.end) {
 /* ajuste só do PvP (curas e escudos valem menos entre jogadores) */
 /* cansaço: quanto mais longa a luta, menos as curas funcionam (senão dois curandeiros lutariam para sempre) */
 const pvpDamp = () => Math.max(.1, 1 - Math.max(0, now - (ARN ? ARN.start : now)) / 45000);
-const inPvp = () => !!(typeof OL !== 'undefined' && OL.pvp);
-const pvpMul = k => inPvp() ? k === 'heal' ? PVP_BAL.heal * pvpDamp() : (PVP_BAL.dmg[CH.spec] || 1) * PVP_BAL.all : 1;
+const inPvp = () => !!(typeof OL !== 'undefined' && OL.pvp), emLuta = () => inPvp() || !!(typeof ARN !== 'undefined' && ARN && ARN.bot && MAP && MAP.arena);
+const pvpMul = k => (k === 'heal' ? emLuta() : inPvp()) ? k === 'heal' ? PVP_BAL.heal * pvpDamp() : (PVP_BAL.dmg[CH.spec] || 1) * PVP_BAL.all : 1;
 function healP(pct, flat = 0) { if (!P) return; const v = (STATS.mhp * pct / 100 + flat) * (1 + STATS.B.heal / 100) * pvpMul('heal'); if (v <= 0) return; P.hp = Math.min(STATS.mhp, P.hp + v); const [x, y] = ecen(P); TX.push({ x, y: y - 34, t: '+' + fmt(v), c: '#86efac', t0: now }); curaGrupo(pct * (1 + STATS.B.heal / 100)) }
 /* a Sacerdotisa cura também quem é do grupo e está perto: cada aliado recebe um terço da porcentagem, sobre a vida dele */
 const CURA_ALI = 1 / 3, CURA_RAIO = 8;

@@ -33,7 +33,7 @@ function ivMonstros(L) {
 }
 function ivMorre(m, meu) { MONS = MONS.filter(q => q !== m); CORPSES.push({ ...m, deadT: now, moving: false }); if (P && P.tgt === m) { P.lastTgt = m; P.tgt = null } if (m.meu > 0) { const xp = m.xp * (m.chefeIv ? 4 : 1); if (xp > 0) gainXp(xp); track('kill'); CH.kills++; const [x, y] = efeet(m); TX.push({ x, y: y - 50, t: '+' + fmt(xp) + ' xp', c: '#d8b4ff', t0: now, small: 1 }) } }
 { const d0 = dmgMon; dmgMon = function (m, amount, o = {}) {
-    if (!m || !m.iv) return d0(m, amount, o); if (m.hp <= 0) return 0; const v = amount; IV.acc[m.iv] = (IV.acc[m.iv] || 0) + v / Math.max(1, STATS.atk); m.meu = (m.meu || 0) + v; m.hurtT = now; const [x, y] = ecen(m);
+    if (!m || !m.iv) return d0(m, amount, o); if (m.hp <= 0) return 0; const v = amount; IV.acc[m.iv] = (IV.acc[m.iv] || 0) + v / atkRef(); m.meu = (m.meu || 0) + v; m.hurtT = now; const [x, y] = ecen(m);
     TX.push({ x: x + rnd(-8, 8), y: y - 20 * m.scale, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small }); if (o.ls !== false && STATS.B.ls > 0 && P) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100); return v } }
 setInterval(() => { const L = Object.entries(IV.acc); if (!L.length) return; IV.acc = {}; if (IV.loc) for (const [id, d] of L) IV.loc.golpe(0, CH.name, +id, d); else olSend({ t: 'ivh', L: L.slice(0, 26).map(([id, d]) => [+id, Math.round(d * 100) / 100]) }) }, 300);
 /* painel no alto da tela */

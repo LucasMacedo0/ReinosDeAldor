@@ -126,7 +126,7 @@ function gRecv(m) {
     case 'floor': if (gGuest() && m.from === OL.dg.host && d.f !== RUN.floor) { RUN.floor = d.f; RUN.kills = 0; const best = CH.dung[RUN.d.id] || 0; if (d.f > best) CH.dung[RUN.d.id] = d.f; flash('#000000', .6); loadFloor(); sfx('door'); banner(`${RUN.fi.nome}`, `Monstros nível ${fmt(monLevel())}${RUN.floor % FLOORS_PER === 0 ? ' · CHEFE!' : ''}`) } break;
     case 'ms': if (OL.dg && m.from === OL.dg.host) gSync(d); break;
     case 'kill': if (gGuest() && m.from === OL.dg.host) { const t = MONS.find(q => q.nid === d.n); if (t) { GDG.allowKill = true; t.hp = 0; try { killMon0(t) } finally { GDG.allowKill = false } } } break;
-    case 'hit': if (gHost() && Array.isArray(d.h)) for (const [n, a, dot, crit] of d.h.slice(0, 60)) { const t = MONS.find(q => q.nid === n); if (t && t.hp > 0) dmgMon0(t, Math.min(+a || 0, STATS.atk * 40 + 1e6), { dot: !!dot, crit: !!crit, small: 1, col: '#9fd3ff', ls: false }) } break;
+    case 'hit': if (gHost() && Array.isArray(d.h)) for (const [n, a, dot, crit] of d.h.slice(0, 60)) { const t = MONS.find(q => q.nid === n); if (t && t.hp > 0) dmgMon0(t, Math.min(+a || 0, atkRef() * 60 + 1e6), { dot: !!dot, crit: !!crit, small: 1, col: '#9fd3ff', ls: false }) } break;
     case 'dmg': if (gGuest() && m.from === OL.dg.host && P && !P.dead) { const t = MONS.find(q => q.nid === d.n); if (t) { t.atkT = now; face(t, P) } hurtPlayer(t || null, +d.a || 0) } break;
   }
 }

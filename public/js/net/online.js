@@ -76,33 +76,32 @@ function olRecv(m) {
 /* chat: no online as mensagens vão para o servidor */
 function netSend(o) { if (window.ONLINE && OL.on) { if (o.k === 'chat') olSend({ t: 'chat', ch: o.ch, text: o.t }); return } try { NET.bc && NET.bc.postMessage({ ...o, sid: NET.id }) } catch (e) { } }
 /* ---------------------------- PvP 1×1 ---------------------------- */
-function pvpSnap(eq) { const keep = CH._eqLvl, kp = CH._pvp; CH._pvp = 1; if (eq) CH._eqLvl = PVP_EQ_LVL; const S = calcStats(CH); const o = { name: CH.name, cls: CH.cls, spec: CH.spec, lvl: eq ? PVP_EQ_LVL : CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, atk: S.atk, def: S.def, mhp: S.mhp }; CH._eqLvl = keep; CH._pvp = kp; calcStats(CH); return o }
+function pvpSnap(eq) { const keep = CH._eqLvl, kp = CH._pvp; CH._pvp = 1; CH._eqLvl = PVP_EQ_LVL; const S = calcStats(CH); const o = { name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, atk: S.atk, def: S.def, mhp: S.mhp }; CH._eqLvl = keep; CH._pvp = kp; calcStats(CH); return o }
 function pvpPanel() {
   if (!window.ONLINE) return '<p class="mut">O PvP online funciona quando o jogo está no servidor (no site publicado).</p>';
-  const eq = CH.set.pvpEq !== false;
   return `<div class="pvpbox"><p>Lute contra outro jogador de verdade. Vitória: <b>+15</b> pontos de ranking · derrota: <b>−10</b>.</p>
     <div class="row"><div><b>Formato</b><small>Batalha 5×5 com torres e bandeira</small></div><div class="chips"><button aria-pressed="true">1×1</button><button id="pv55">5×5</button></div></div>
-    <div class="row"><div><b>Nível igualado</b><small>Todos lutam no nível ${PVP_EQ_LVL} com o mesmo equipamento emprestado: só a classe e a sua mão decidem</small></div><button id="pvEq" aria-pressed="${eq}">${eq ? 'Ligado' : 'Desligado'}</button></div>
+    <div class="row"><div><b>Luta justa</b><small>A armadura não conta. Valem a classe, a sua roda de habilidades e a sua mão. O nível ajuda só um pouco.</small></div></div>
     <div class="acts"><button class="gbtn big" id="pvGo">${OL.q ? 'Procurando oponente… (cancelar)' : '⚔ Procurar partida'}</button></div><p class="mut" id="pvW"></p>
     <h4>Ranking PvP</h4><div id="pvRank" class="mut">Carregando…</div></div>`;
 }
 function pvpBind(b) {
-  const eqB = b.querySelector('#pvEq'); if (!eqB) return; eqB.onclick = () => { CH.set.pvpEq = CH.set.pvpEq === false; saveAcct(); openArena() };
-  b.querySelector('#pvGo').onclick = () => { if (OL.q) { OL.q = false; olSend({ t: 'pcancel' }); openArena(); return } if (!OL.ws || OL.ws.readyState !== 1) { alertWin('Sem conexão com o servidor agora. Tente de novo em alguns segundos.'); return } const eq = CH.set.pvpEq !== false; OL.q = true; olSend({ t: 'pq', eq, snap: pvpSnap(eq) }); openArena() };
+  if (!b.querySelector('#pvGo')) return;
+  b.querySelector('#pvGo').onclick = () => { if (OL.q) { OL.q = false; olSend({ t: 'pcancel' }); openArena(); return } if (!OL.ws || OL.ws.readyState !== 1) { alertWin('Sem conexão com o servidor agora. Tente de novo em alguns segundos.'); return } const eq = true; OL.q = true; olSend({ t: 'pq', eq, snap: pvpSnap(eq) }); openArena() };
   const b5 = b.querySelector('#pv55'); if (b5) b5.onclick = () => openPartidas('batalha');
   api('rank').then(L => { const el = b.querySelector('#pvRank'); if (el) el.innerHTML = L.length ? L.map((r, i) => `<div class="row"><div><b>${i + 1}. ${esc(r.name || '?')}</b></div><span>${fmt(r.pts)} pts · ${r.w}V ${r.l}D</span></div>`).join('') : 'Ninguém lutou ainda. Seja o primeiro!' }).catch(() => { });
 }
 function pvpQueued(n) { const el = document.getElementById('pvW'); if (el) el.textContent = `Na fila… (${n} procurando). A partida começa assim que outro jogador entrar.` }
 function pvpStart(m) {
   OL.q = false; uiCloseAll(); OL.pvp = { id: m.id, eq: m.eq, oppSnap: m.opp };
-  CH._pvp = 1; if (m.eq) CH._eqLvl = PVP_EQ_LVL; calcStats(CH); OL.pvp.duel = !!m.duel;
+  CH._pvp = 1; CH._eqLvl = PVP_EQ_LVL; calcStats(CH); OL.pvp.duel = !!m.duel;
   if (m.duel) { MONS = MONS.filter(q => !q.pvp); ARN = { pvp: OL.pvp, start: now + 3000, duel: 1, cfg: {} }; ALLY = ALLY.filter(q => q.pet); P.tb = []; P.shield = 0; P.cds = {}; P.path = null } else { startArena(1, { pvp: true }); ARN.pvp = OL.pvp; ARN.bot = false }
   calcStats(CH); P.hp = STATS.mhp; P.mp = STATS.mmp;
   const s = m.opp, side = m.side, [ox, oy] = m.duel ? m.at : side === 0 ? [AR_W - 6, AR_H >> 1] : [5, AR_H >> 1];
   if (side === 1 && !m.duel) { P.x = P.fx = AR_W - 6; P.dir = 2 }
   const e = ent({ kind: 'm', pvp: 1, cls: s.cls, M: { n: s.name + ' · ' + (CLASSES[s.cls] ? CLASSES[s.cls].nome : ''), spd: 99999, range: 1, aspd: 1000 }, x: ox, y: oy, lvl: s.lvl, hp: s.mhp, mhp: s.mhp, atk: 0, def: s.def || 0, xp: 0, gold: 0,
     spr: { type: 'lpc', img: lookImg(s.cls, s.look) }, scale: 1, anim: (CLASSES[s.cls] || {}).anim || 'slash', dots: [], slow: 0, lastStep: 0, lastAtk: 0, dir: side === 0 ? 2 : 3, cos: s.cos || {}, home: { x: ox, y: oy } });
-  MONS.push(e); OL.pvp.opp = e; banner((m.duel ? 'Duelo · ' : 'PvP · ') + s.name, m.eq ? `Nível igualado (${PVP_EQ_LVL}) · começa em 3 segundos` : 'Começa em 3 segundos'); sfx('boss', .5);
+  MONS.push(e); OL.pvp.opp = e; banner((m.duel ? 'Duelo · ' : 'PvP · ') + s.name, 'Sem armadura · começa em 3 segundos'); sfx('boss', .5);
 }
 /* no PvP a defesa corta uma porcentagem do golpe (não um valor fixo), assim golpes rápidos e lentos valem igual */
 const pvpRed = (atk, def) => { const A = 1.5 * Math.max(1, atk); return A / (A + Math.max(0, def)) };

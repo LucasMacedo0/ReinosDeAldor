@@ -43,7 +43,7 @@
 .pvw{display:flex;flex-direction:column;align-items:center;gap:8px;position:sticky;top:0}
 #crPv{width:256px;height:256px;image-rendering:pixelated;max-width:100%}
 
-#ttl{position:absolute;inset:0;width:100%;height:100%;z-index:29;image-rendering:pixelated;display:block}#ttl[hidden]{display:none}
+#ttl{position:absolute;inset:0;width:100%;height:100%;z-index:29;display:block;background:#120f34 url(../assets/ui/entrada.webp?v=45) 38% 60%/cover no-repeat;image-rendering:pixelated}#ttl[hidden]{display:none}
 #login,#chars{background:radial-gradient(ellipse at 50% 120%,rgba(0,0,0,0),rgba(0,0,0,.25))}
 #login .card,#chars .card{background:rgba(12,11,16,.9)}
 @media(min-width:861px){#login{justify-content:flex-end;padding-right:7vw}}
