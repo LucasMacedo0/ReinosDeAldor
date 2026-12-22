@@ -27,22 +27,25 @@ $('fUp').addEventListener('submit', async e => { e.preventDefault(); $('uErr').t
   try { const me = await api('register', { method: 'POST', body: { email: $('uEm').value.trim(), login: $('uLg').value.trim(), senha: $('uPw').value } }); $('uPw').value = $('uPw2').value = ''; enterOnline(me); if (me.adm) setTimeout(() => log('Você é o ADM deste servidor (primeira conta criada).', 'p'), 800) } catch (er) { $('uErr').textContent = er.message } $('uGo').disabled = false });
 /* instalar o jogo como app */
 function installUi() {
-  const st = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const st = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), and = /Android/i.test(ua), win = /Windows/.test(ua) && !and;
   const b = $('lInst'), h = $('lInstHelp'); b.hidden = st; h.hidden = true; if (st) return;
+  const online = (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && window.ONLINE;
   b.onclick = async () => {
-    if (!(typeof installEvt !== 'undefined' && installEvt) && !ios) { b.disabled = true; b.textContent = '📲 Preparando…'; for (let i = 0; i < 30 && !installEvt; i++) await new Promise(r => setTimeout(r, 100)); b.disabled = false; b.textContent = '📲 Instalar o jogo' }   // o navegador pode liberar a instalação alguns segundos depois de abrir
+    /* Windows: baixa o instalador (.exe) — funciona em qualquer navegador */
+    if (win && online) {
+      const a = document.createElement('a'); a.href = '/api/instalador'; a.download = 'Instalar Reinos de Aldor.exe'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 5000);
+      h.hidden = false; h.innerHTML = '<b>Baixando o instalador…</b><br>1. Abra o arquivo <b>Instalar Reinos de Aldor</b> quando o download terminar.<br>2. Se o navegador perguntar, escolha <b>Manter</b>.<br>3. Se o Windows mostrar “O Windows protegeu o computador”, clique em <b>Mais informações</b> → <b>Executar assim mesmo</b>.<br>Pronto: o jogo ganha um ícone na Área de Trabalho e no Menu Iniciar e abre em janela própria.<br><small>Para remover: Configurações → Aplicativos → Reinos de Aldor → Desinstalar.</small>';
+      return;
+    }
+    /* celular e outros: instalação do próprio navegador */
+    if (!(typeof installEvt !== 'undefined' && installEvt) && !ios) { b.disabled = true; b.textContent = '📲 Preparando…'; for (let i = 0; i < 30 && !installEvt; i++) await new Promise(r => setTimeout(r, 100)); b.disabled = false; b.textContent = '📲 Instalar o jogo' }
     if (typeof installEvt !== 'undefined' && installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; if (r && r.outcome === 'accepted') b.hidden = true; return }
-    const ua = navigator.userAgent, edge = /Edg\//.test(ua), and = /Android/i.test(ua), embed = /Claude\//.test(ua);
-    h.hidden = false; h.innerHTML = '<b>Como instalar:</b><br>' + (ios ? 'No iPhone/iPad (Safari): toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e depois em <b>Adicionar à Tela de Início</b>.'
-      : embed ? 'Este navegador não instala apps. Abra o endereço do jogo no <b>Edge</b> ou no <b>Chrome</b> e aperte de novo em Instalar.'
+    h.hidden = false; h.innerHTML = '<b>Como instalar:</b><br>' + (ios ? 'No iPhone/iPad, abra o jogo no <b>Safari</b>, toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e depois em <b>Adicionar à Tela de Início</b>.'
       : and ? 'No Android: toque no menu <b>⋮</b> do navegador e depois em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).'
-      : edge ? 'No Edge: clique nos <b>três pontinhos (…)</b> no canto de cima → <b>Aplicativos</b> → <b>Instalar Reinos de Aldor</b>. Ou clique no ícone de app que aparece no fim da barra de endereço.'
-      : 'No Chrome: clique no <b>ícone de instalar</b> no fim da barra de endereço (um monitor com uma seta) ou no menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Instalar página como app</b>.')
-      + '<br><small>Se já estiver instalado, procure “Reinos de Aldor” no menu Iniciar ou na área de trabalho.</small>'
-      + (/Windows/.test(ua) && !embed && !edge && location.protocol === 'https:' ? `<br><a class="sbtn" id="lEdge" href="microsoft-edge:${location.origin}/?instalar=1" style="display:block;margin-top:8px;text-align:center">Abrir no Edge para instalar</a><small>O Edge já vem no Windows e instala o jogo como app, com ícone na área de trabalho.</small>` : '');
+      : 'Clique no ícone de instalar no fim da barra de endereço ou procure <b>Instalar</b> no menu do navegador.')
+      + '<br><small>Se já estiver instalado, procure “Reinos de Aldor” na tela inicial.</small>';
   };
 }
-if (/[?&]instalar=1/.test(location.search)) setTimeout(() => { const b = document.getElementById('lInst'); if (b && !b.hidden) { b.classList.add('pulse'); b.textContent = '📲 Clique aqui para instalar'; b.scrollIntoView({ block: 'center' }) } }, 600);
 addEventListener('appinstalled', () => { const b = document.getElementById('lInst'); if (b) b.hidden = true });
 $('lGo').addEventListener('click', async () => {
   const u = $('lUser').value.trim() || 'Aventureiro', pw = $('lPass').value;

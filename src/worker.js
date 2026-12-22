@@ -84,6 +84,12 @@ async function api(req, env, url) {
     return json({ login: u.login, adm: await isAdmin(env, u), data: s ? JSON.parse(s.data) : null, rev: s ? s.rev : 0 }, 200, { 'set-cookie': await newSession(env, u.id, req) });
   }
   if (p === '/api/logout' && m === 'POST') { const t = cookie(req, 'aldor_s'); if (t) await env.DB.prepare('DELETE FROM sessions WHERE token = ?').bind(await sha(t)).run(); return json({ ok: true }, 200, { 'set-cookie': 'aldor_s=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0' }) }
+  if (p === '/api/instalador' && m === 'GET') {   // instalador do Windows com o endereço deste servidor gravado dentro
+    const r = await env.ASSETS.fetch(new Request(url.origin + '/downloads/ReinosDeAldor-base.exe')); if (!r.ok) return err('Instalador indisponível.', 404);
+    const b = new Uint8Array(await r.arrayBuffer()), mk = new TextEncoder().encode('@@ALDOR_URL@@'), u = new TextEncoder().encode(url.origin + '/');
+    let at = -1; for (let i = 0; i <= b.length - mk.length && at < 0; i++) { let ok = true; for (let j = 0; j < mk.length; j++) if (b[i + j] !== mk[j]) { ok = false; break } if (ok) at = i }
+    if (at >= 0 && u.length < 280) { const s0 = at + mk.length; b.fill(0, s0, at + 300); b.set(u, s0) }
+    return new Response(b, { headers: { 'content-type': 'application/vnd.microsoft.portable-executable', 'content-disposition': 'attachment; filename="Instalar Reinos de Aldor.exe"', 'cache-control': 'no-store' } }) }
   if (p === '/api/world' && m === 'GET') { const r = await env.DB.prepare('SELECT k, v FROM world').all(); const o = {}; for (const x of r.results) o[x.k] = x.v; return json(o) }
   if (p === '/api/rank' && m === 'GET') { const r = await env.DB.prepare('SELECT name, pts, w, l FROM pvp ORDER BY pts DESC, w DESC LIMIT 50').all(); return json(r.results) }
   const u = await userOf(req, env); if (!u) return err('Entre na sua conta.', 401);
