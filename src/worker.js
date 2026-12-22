@@ -84,9 +84,6 @@ async function api(req, env, url) {
     return json({ login: u.login, adm: await isAdmin(env, u), data: s ? JSON.parse(s.data) : null, rev: s ? s.rev : 0 }, 200, { 'set-cookie': await newSession(env, u.id, req) });
   }
   if (p === '/api/logout' && m === 'POST') { const t = cookie(req, 'aldor_s'); if (t) await env.DB.prepare('DELETE FROM sessions WHERE token = ?').bind(await sha(t)).run(); return json({ ok: true }, 200, { 'set-cookie': 'aldor_s=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0' }) }
-  if (p === '/api/atalho' && m === 'GET') {   // atalho do Windows (.url) que abre o jogo com o ícone do Aldor
-    const o = url.origin, txt = `[InternetShortcut]\r\nURL=${o}/\r\nIconFile=${o}/assets/icons/aldor.ico\r\nIconIndex=0\r\n`;
-    return new Response(txt, { headers: { 'content-type': 'application/octet-stream', 'content-disposition': 'attachment; filename="Reinos de Aldor.url"; filename*=UTF-8\'\'Reinos%20de%20Aldor.url', 'cache-control': 'no-store' } }) }
   if (p === '/api/world' && m === 'GET') { const r = await env.DB.prepare('SELECT k, v FROM world').all(); const o = {}; for (const x of r.results) o[x.k] = x.v; return json(o) }
   if (p === '/api/rank' && m === 'GET') { const r = await env.DB.prepare('SELECT name, pts, w, l FROM pvp ORDER BY pts DESC, w DESC LIMIT 50').all(); return json(r.results) }
   const u = await userOf(req, env); if (!u) return err('Entre na sua conta.', 401);
