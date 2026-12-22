@@ -39,13 +39,10 @@ function installUi() {
       : edge ? 'No Edge: clique nos <b>três pontinhos (…)</b> no canto de cima → <b>Aplicativos</b> → <b>Instalar Reinos de Aldor</b>. Ou clique no ícone de app que aparece no fim da barra de endereço.'
       : 'No Chrome: clique no <b>ícone de instalar</b> no fim da barra de endereço (um monitor com uma seta) ou no menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Instalar página como app</b>.')
       + '<br><small>Se já estiver instalado, procure “Reinos de Aldor” no menu Iniciar ou na área de trabalho.</small>'
-      + (/Windows/.test(ua) && !embed && location.protocol === 'https:' ? '<br><button class="sbtn" id="lShort" style="margin-top:8px;width:100%">⬇ Baixar atalho para a área de trabalho</button>' : '');
-    const sc = $('lShort'); if (sc) sc.onclick = () => {   // atalho do Windows (.url): abre o jogo no navegador com o ícone do Aldor
-      const a = document.createElement('a'); a.href = '/api/atalho'; a.download = 'Reinos de Aldor.url'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 5000);
-      h.innerHTML += '<br><small>Pronto! Abra a pasta <b>Downloads</b>, arraste o arquivo <b>Reinos de Aldor</b> para a área de trabalho e abra com dois cliques. Se o Windows perguntar com qual programa abrir, escolha o seu navegador.</small>';
-    };
+      + (/Windows/.test(ua) && !embed && !edge && location.protocol === 'https:' ? `<br><a class="sbtn" id="lEdge" href="microsoft-edge:${location.origin}/?instalar=1" style="display:block;margin-top:8px;text-align:center">Abrir no Edge para instalar</a><small>O Edge já vem no Windows e instala o jogo como app, com ícone na área de trabalho.</small>` : '');
   };
 }
+if (/[?&]instalar=1/.test(location.search)) setTimeout(() => { const b = document.getElementById('lInst'); if (b && !b.hidden) { b.classList.add('pulse'); b.textContent = '📲 Clique aqui para instalar'; b.scrollIntoView({ block: 'center' }) } }, 600);
 addEventListener('appinstalled', () => { const b = document.getElementById('lInst'); if (b) b.hidden = true });
 $('lGo').addEventListener('click', async () => {
   const u = $('lUser').value.trim() || 'Aventureiro', pw = $('lPass').value;
