@@ -180,3 +180,13 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Armadura visível** (`effLook` em `js/engine/look.js`): peito, calça, bota e amuleto mudam as cores conforme a raridade; elmo mostra o capacete; épico+ solta brilho. Menu → "Armadura aparece no visual".
 - **Auto-caminho**: busca e distância na lista de NPCs, lista "Ir até" no Mapa, trilha dourada até o destino.
 - **Avisos** (`js/ui/notify.js`): horta pronta, animais com produto e mineração AFK com 12 h. Menu → "Avisos no celular".
+
+## v19 — online, contas e habilidades
+- **Servidor** (repositório GitHub `ReinosDeAldor`: `src/worker.js`, `wrangler.jsonc`): Cloudflare Workers + banco D1 + sala online (Durable Object). Contas com e-mail/login/senha, senha com PBKDF2, sessão por cookie seguro, salvamento na nuvem. A primeira conta criada vira ADM.
+- **Rede no jogo** (`js/net/boot.js`, `cloud.js`, `online.js`): detecta se está no servidor; sem servidor o jogo funciona offline como antes. Online: ver outros jogadores, chat local/global/grupo, grupo, fila de PvP com nível igualado (100) e ranking.
+- **ADM ao vivo**: salvar em qualquer editor (dungeon, cidade, loja, monstro) grava no servidor e vale para todos, sem copiar código.
+- **Habilidades** (`js/ui/skills_ui.js`): tela com as habilidades da classe/especialização, dano, descrição, e barra 1–0 para arrastar ou trocar.
+- **Dungeons**: escolha do andar por número (− / +), andares nunca alcançados ficam bloqueados.
+- **Arena**: aba PvP online e aba Treino contra bots (nível, grau do set, refino, classe e especialização), sem recompensa.
+- **Magias em área** com alvo agora caem no alvo, não no personagem.
+- **Login**: abas Entrar / Criar conta e botão "Instalar o jogo".
