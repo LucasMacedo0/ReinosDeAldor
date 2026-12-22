@@ -4,7 +4,7 @@ function makePlayer(at) {
   const old = P; P = ent({ kind: 'p', x: at[0], y: at[1], spr: { type: 'lpc', img: old && old.spr && old.lk === JSON.stringify(effLook()) ? old.spr.img : buildLook(CH.cls, effLook(), 1) }, lk: JSON.stringify(effLook()), anim: C.anim, hp: old ? old.hp : STATS.mhp, mp: old ? old.mp : STATS.mmp, cds: old ? old.cds : {}, shield: 0, tb: old ? old.tb : [], lastAtk: 0, path: null, tgt: null, follow: false, talk: null, gather: null, dead: false });
   P.hp = Math.min(P.hp, STATS.mhp); P.mp = Math.min(P.mp, STATS.mmp);
 }
-function refreshLook() { if (P) { const k = JSON.stringify(effLook()), im = buildLook(CH.cls, effLook(), 1); P.lk = k; im.pronto.then(() => { if (P && P.lk === k) P.spr = { type: 'lpc', img: im } }) } if (typeof olHello === 'function') olHello() }
+function refreshLook() { if (P) { const k = JSON.stringify(effLook()), im = folhaDe(CH.cls, effLook()); P.lk = k; im.pronto.then(() => { if (P && P.lk === k) P.spr = { type: 'lpc', img: im } }) } if (typeof olHello === 'function') olHello() }
 /* entra numa cidade (id da cidade; padrão = a última visitada) */
 async function enterCity(at, id) {
   id = id || (CH && CH.city) || 'aurora'; let def = getCity(id); if (!def) { id = 'aurora'; def = getCity('aurora') }

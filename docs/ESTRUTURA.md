@@ -254,4 +254,7 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Mana** (`custoOf`): o custo nunca passa de `s.mp / 320` da barra; regeneração de 5% por segundo. A arena foi rebalanceada (`ferramentas/pvp_sim.mjs ajustar`).
 - **Agilidade** da roda: +2% de velocidade de ataque e +2% de movimento por ponto (`stat2`, `v2`).
 - **Trajes** (`js/data/trajes36.js`, arte em `ferramentas_arte/r3d/outfits36.py`, depois `empacota36.py`): 12 por classe, com `tipo` `div`, `som` ou `npc`. Vários webp num arquivo só (`PACOTE`; `pedaco()` em `look.js`).
-- **Evolução das habilidades** (`js/engine/evolucao.js`): níveis 100, 1.000, 5.000 e 10.000. Só visual. `PALV` troca a paleta da magia; `EVO_HUE` tem a cor Suprema de cada especialização.
+
+### v40
+- A evolução visual das habilidades (cores por nível e por traje) foi removida a pedido: as magias usam sempre a cor da especialização.
+- **Guarda-roupa**: miniaturas em `miniLook()` (look.js), montadas uma vez num quadro de 64×64 e guardadas; `folhaDe()` guarda as últimas folhas inteiras do herói.

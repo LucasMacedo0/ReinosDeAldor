@@ -47,10 +47,8 @@
 #login,#chars{background:radial-gradient(ellipse at 50% 120%,rgba(0,0,0,0),rgba(0,0,0,.25))}
 #login .card,#chars .card{background:rgba(12,11,16,.9)}
 @media(min-width:861px){#login{justify-content:flex-end;padding-right:7vw}}
-#login .logo{text-shadow:none;background:linear-gradient(100deg,var(--gold2) 35%,#fff6d0 50%,var(--gold2) 65%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:logoGlow 3.2s ease-in-out infinite,logoShine 6s linear infinite}
+#login .logo{text-shadow:none;background:linear-gradient(100deg,var(--gold2) 35%,#fff6d0 50%,var(--gold2) 65%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;background-position:50% 0;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 14px rgba(217,180,90,.4))}
 #login .logo small{-webkit-text-fill-color:var(--mut);color:var(--mut)}
-@keyframes logoGlow{0%,100%{filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(217,180,90,.25))}50%{filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 26px rgba(255,214,120,.7))}}
-@keyframes logoShine{0%{background-position:100% 0}60%,100%{background-position:-100% 0}}
 /* login online */
 .ltabs{display:flex;gap:4px;margin:6px 0 10px}.ltabs button{flex:1;padding:9px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--mut);font-weight:800;cursor:pointer}.ltabs button[aria-pressed=true]{background:rgba(201,162,39,.18);border-color:#c9a227;color:#f2d488}
 #login form{display:flex;flex-direction:column}#login label small{font-weight:600;color:var(--mut)}.lerr{color:#ff8f8f;font-weight:800;font-size:13px;min-height:18px;margin:4px 0}

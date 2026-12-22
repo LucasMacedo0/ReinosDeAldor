@@ -126,7 +126,6 @@ button:disabled{filter:grayscale(.6) brightness(.75);cursor:not-allowed}
 .viag{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .mapv{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}
 .msi .skp{font-size:42px}
-.evo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 10px}.evo span{border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 8px;font:700 13px Cinzel,serif;color:var(--mut);text-align:center}.evo span.on{border-color:#c9a227;color:#f2d488;background:rgba(201,162,39,.12)}.evo small{display:block;font:700 11px 'Nunito Sans',sans-serif}
 .gr-f{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.gr-f button{padding:5px 11px;border-radius:14px;font-size:12px}.gr-f button[aria-pressed=true]{border-color:#c9a227;color:#f2d488}
 .gr-c.div{background:radial-gradient(circle at 50% 30%,rgba(255,232,150,.3),rgba(60,48,20,.35));border-color:#e8c860}.gr-c.som{background:radial-gradient(circle at 50% 30%,rgba(168,92,255,.32),rgba(24,12,40,.5));border-color:#8a4ad8}
 .gr-f button{background:rgba(20,16,12,.7);border:1px solid rgba(242,212,136,.28);color:#d8cdb4;font-weight:800}

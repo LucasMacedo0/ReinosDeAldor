@@ -17,13 +17,14 @@ function faixa(arq, i) {
 function camada(f) { const p = A.pack[f]; if (p) return faixa('chars/' + p[0], p[1]); const m = /^(monge|invocador)_(male|female)_(\w+)$/.exec(f); return faixa(`chars/${m[1]}_${m[2]}`, ['legs', 'feet', 'chest', 'det', 'acc', 'hatfix', 'arma'].indexOf(m[3])) }
 function poeFaixa(g, b) { if (b.im) g.drawImage(b.im, 0, b.y, FOLW, FOLH, 0, 0, FOLW, FOLH); else g.drawImage(b, 0, 0) }
 /* pinta as cinzas da camada com a cor escolhida, mantendo luz e sombra */
-function tinge(g, hex) {
-  const d = g.getImageData(0, 0, FOLW, FOLH), a = d.data, u = new Uint32Array(a.buffer), [tr, tg, tb] = hexRGB(hex), lut = new Uint32Array(256);
+function tinge(g, hex, w = FOLW, h = FOLH, y0 = 0) {
+  const d = g.getImageData(0, y0, w, h), a = d.data, u = new Uint32Array(a.buffer), [tr, tg, tb] = hexRGB(hex), lut = new Uint32Array(256);
   for (let l = 0; l < 256; l++) { const k = l / 255 * 2, f = c => k <= 1 ? c * k : c + (255 - c) * (k - 1) * .8; lut[l] = Math.round(f(tr)) | Math.round(f(tg)) << 8 | Math.round(f(tb)) << 16 }
   for (let i = 0; i < u.length; i++) { const p = u[i]; if (p >>> 24) u[i] = lut[((p & 255) * 77 + (p >> 8 & 255) * 151 + (p >> 16 & 255) * 28) >> 8] | (p & 0xff000000) }
-  g.putImageData(d, 0, 0);
+  g.putImageData(d, 0, y0);
 }
-function buildLook(cls, look, urgente) {
+/* lista de camadas de uma aparência, de baixo para cima */
+function listaLook(cls, look) {
   const m = A.meta, C0 = m.classes[cls], C = look.bt && look.bt !== C0.bt && C0.alt ? { ...C0, bt: C0.alt.bt, body: C0.alt.body, head: C0.alt.head, layers: C0.alt.layers } : C0, bt = C.bt, b = m.base[bt], L = [];
   const tj = look.of && TRAJE[look.of] && TRAJE[look.of].cls === cls ? TRAJE[look.of] : null, av = look.arm ? ARMAS_V.findIndex(q => q.id === look.arm) : -1, sx = bt === 'male' ? 0 : 1, cabeca = tj && !look.ofSem && !look.cosHat;
   const add = (list, hex) => list.forEach(e => L.push({ z: e.z, f: e.f, hex }));
@@ -43,23 +44,44 @@ function buildLook(cls, look, urgente) {
     L.push({ z: e.z, f: e.f, hex });
   }
   if (tj) { L.push({ z: 60, a: 'trajes/' + tj.id, i: sx * 3, t: 1 }); if (cabeca) L.push({ z: 131, a: 'trajes/' + tj.id, i: sx * 3 + 1, t: 1 }) }
-  const c = document.createElement('canvas'); c.width = FOLW; c.height = FOLH; const g = c.getContext('2d'); L.sort((a, b) => a.z - b.z);
+  L.sort((a, b) => a.z - b.z); return { L, tj, sx };
+}
+function buildLook(cls, look, urgente) {
+  const { L, tj, sx } = listaLook(cls, look), c = document.createElement('canvas'); c.width = FOLW; c.height = FOLH; const g = c.getContext('2d');
   const lend = tj && tj.lend; if (lend) c._lend = 1;
   /* as imagens só são pedidas quando chega a vez desta folha: pedir tudo antes fazia algumas serem descartadas na fila, e o herói sumia */
   const pega = () => { const q = L.map(l => l.a ? faixa(l.a, l.i) : camada(l.f)); if (lend) q.push(faixa('trajes/' + tj.id, sx * 3 + 2)); return q };
   /* uma folha de cada vez, com pausa entre as camadas: o jogo não engasga quando chega gente */
   const antes = urgente ? Promise.resolve() : LKF, feito = antes.then(() => Promise.all(pega().map(q => q.catch(() => null)))).then(async B => {
-    if (!LKT) { LKT = document.createElement('canvas'); LKT.width = FOLW; LKT.height = FOLH } const t = LKT.getContext('2d', { willReadFrequently: true });
+    /* a folha urgente usa um rascunho só dela: assim também pode pausar entre as camadas sem misturar com outra */
+    let R = LKT; if (urgente || !R) { R = document.createElement('canvas'); R.width = FOLW; R.height = FOLH; if (!urgente) LKT = R } const t = R.getContext('2d', { willReadFrequently: true }), pausa = () => new Promise(r => setTimeout(r, 0));
     for (let i = 0; i < L.length; i++) {
       const l = L[i]; if (!B[i]) continue; const dir = !l.hex && !lend; if (dir) { poeFaixa(g, B[i]); continue }
-      t.clearRect(0, 0, FOLW, FOLH); poeFaixa(t, B[i]); if (l.hex) tinge(t, l.hex);
-      if (lend && !l.t) for (let q = 9; q < 13; q++) { t.clearRect(q * 64, 0, 64, 256); t.drawImage(LKT, 0, 0, 64, 256, q * 64, 0, 64, 256) }   // parado com capa ao vento
-      g.drawImage(LKT, 0, 0); if (l.hex && SCREEN === 'game' && !urgente) await new Promise(r => setTimeout(r, 0));
+      t.clearRect(0, 0, FOLW, FOLH); poeFaixa(t, B[i]); if (l.hex) for (let q = 0; q < 4; q++) { tinge(t, l.hex, FOLW, FOLH / 4, q * FOLH / 4); if (SCREEN === 'game') await pausa() }
+      if (lend && !l.t) for (let q = 9; q < 13; q++) { t.clearRect(q * 64, 0, 64, 256); t.drawImage(R, 0, 0, 64, 256, q * 64, 0, 64, 256) }   // parado com capa ao vento
+      g.drawImage(R, 0, 0);
     }
     if (lend && B[L.length]) { const w = c._bri = document.createElement('canvas'); w.width = FOLW; w.height = FOLH; const wg = w.getContext('2d'); poeFaixa(wg, B[L.length]); }
     c._ok = 1; if (typeof ImageData !== 'undefined' && TINGIDA.has(c)) TINGIDA.delete(c);
   }).catch(e => { console.warn('aparência', e) });
   c.pronto = feito; if (!urgente) LKF = feito; return c;
+}
+/* últimas folhas inteiras do herói: provar, vestir e voltar atrás não monta de novo */
+const FOLHAS = new Map(), chLook = (cls, L) => { const q = { ...L }; delete q.en; delete q.cos; return cls + JSON.stringify(q) };
+function folhaDe(cls, look) { const k = chLook(cls, look); let c = FOLHAS.get(k); if (c) FOLHAS.delete(k); else c = buildLook(cls, look, 1); FOLHAS.set(k, c); if (FOLHAS.size > 6) FOLHAS.delete(FOLHAS.keys().next().value); return c }
+/* miniatura: só o quadro parado de frente (64×64), montada uma vez, uma de cada vez */
+const MINIS = new Map(), PEDS = new Map(); let MINIF = Promise.resolve();
+function pedMini(l) {
+  const arq = l.a, k = arq ? arq + '#' + l.i : l.f; let p = PEDS.get(k); if (p) return p;
+  if (arq && typeof PACOTE !== 'undefined' && PACOTE[arq]) p = pedaco(arq).then(b => createImageBitmap(b, 0, l.i * FOLH + 128, 64, 64));
+  else p = (arq ? faixa(arq, l.i) : camada(l.f)).then(b => { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').drawImage(b.im || b, 0, (b.y || 0) + 128, 64, 64, 0, 0, 64, 64); return c });
+  p.catch(() => PEDS.delete(k)); PEDS.set(k, p); return p;
+}
+function miniLook(cls, look) {
+  const k = chLook(cls, look), m = MINIS.get(k); if (m) return m; const c = document.createElement('canvas'); c.width = c.height = 64; MINIS.set(k, c); if (MINIS.size > 160) MINIS.delete(MINIS.keys().next().value);
+  c.pronto = MINIF = MINIF.then(async () => { const g = c.getContext('2d'), t = document.createElement('canvas'); t.width = t.height = 64; const tg = t.getContext('2d', { willReadFrequently: true });
+    for (const l of listaLook(cls, look).L) { const b = await pedMini(l).catch(() => null); if (!b) continue; if (!l.hex) { g.drawImage(b, 0, 0); continue } tg.clearRect(0, 0, 64, 64); tg.drawImage(b, 0, 0); tinge(tg, l.hex, 64, 64); g.drawImage(t, 0, 0) }
+    c._ok = 1; await new Promise(r => setTimeout(r, 0)) }).catch(() => MINIS.delete(k)); return c;
 }
 function defaultLook(cls) { const C = CLASSES[cls]; return { tone: 'light', hair: A.meta.hair[C.bt][0], hairC: C.cores.hair, chestC: C.cores.chest, legsC: C.cores.legs, feetC: C.cores.feet, accC: C.cores.acc, beard: cls === 'mago', hat: true, eyes: 'normal', eyeC: '#3a2a2e', tatC: '#2a4a9a', brows: false, scar: '', tattoo: '' } }
 /* folha de sprite recolorida (pets evoluídos, monstros com cor do editor ADM)
