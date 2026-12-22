@@ -20,7 +20,7 @@ const PAL3 = new Proxy({   // escuro, médio, claro, brilho
   punho: ['#6a2a08', '#e07a1e', '#ffcf5a', '#fffbe0'], vento: ['#14524e', '#37b39f', '#a8f5e0', '#ffffff'], harmonia: ['#6a2a5a', '#e07ab0', '#ffd0e4', '#fffbe8'],
   elemental: ['#123c5a', '#2f9ac0', '#ffb04a', '#fff6d0'], draconico: ['#4a1030', '#c02a50', '#ff8a4a', '#ffe9a0'], espectral: ['#163a48', '#3f8f9f', '#9ff5e8', '#f0ffff'],
   terra: ['#3a2a18', '#7a5a36', '#b8935c', '#e8d0a0'], agua: ['#123a7a', '#2f7ae0', '#8ad0ff', '#ffffff'], ar: ['#4a6a7a', '#9ac8d8', '#e0f8ff', '#ffffff'],
-}, { get(o, k) { if (!PALV || typeof k !== 'string' || !o[k]) return o[k]; const n = PALV + k; return o[n] || (o[n] = palVar(o[k], PALV)) } });
+}, { get(o, k) { if (!PALV || typeof k !== 'string' || k.includes('~') || !o[k]) return o[k]; const n = PALV + k; return o[n] || (o[n] = palVar(o[k], PALV)) } });
 /* símbolos 9×9: 1 = escuro, 2 = médio, 3 = claro, 4 = brilho */
 const GLY = {
   chama: '....1.... ...12.... ..1231... ..12321.. .1233321. .1234321. .1234421. ..12321.. ...111...', floco: '....3.... .2..3..2. ..2.3.2.. ...343... 333444333 ...343... ..2.3.2.. .2..3..2. ....3....',
@@ -147,4 +147,6 @@ const HEAD = {
   serpente(gl) { return (g, x, y, a, t, p, tr) => { const n = a + Math.PI / 2; for (const [w, c] of [[8, p[0]], [6, p[1]], [2, p[2]]]) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); tr.forEach((q, i) => { const o = Math.sin(i * 1.1 + t / 50) * 6 * (1 - i / tr.length); g[i ? 'lineTo' : 'moveTo'](q[0] + Math.cos(n) * o, q[1] + Math.sin(n) * o) }); g.stroke() } g.save(); g.translate(x, y); g.rotate(a); poly(g, [[12, -2], [3, -7], [-5, -5], [-5, 5], [3, 7], [12, 2], [5, 0]], p[0]); poly(g, [[10, -2], [3, -5.5], [-4, -4], [-4, 0], [5, 0]], p[2]); poly(g, [[10, 2], [3, 5.5], [-4, 4], [-4, 0], [5, 0]], p[1]); g.fillStyle = p[3]; g.fillRect(2, -4, 2, 2); g.restore() } },
   meia(sz) { return (g, x, y, a, t, p) => crescent(g, x, y, sz, t / 45, 3.6, .42, p, sz * .55) },
 };
-const o3pal = p => Object.keys(PAL3).find(k => PAL3[k] === p);
+/* nome da paleta: guardado por objeto (antes procurava na lista toda a cada raio; com as cores da evolução a lista dobrava a cada busca e travava o jogo) */
+const PALN = new WeakMap();
+const o3pal = p => { if (!p || typeof p !== 'object') return; if (PALN.has(p)) return PALN.get(p); const n = Object.keys(PAL3).find(k => !k.includes('~') && PAL3[k] === p); if (n) PALN.set(p, n); return n };
