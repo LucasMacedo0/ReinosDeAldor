@@ -22,8 +22,9 @@ function buildMini() {
   for (let y = 0; y < MAP.H; y++) for (let x = 0; x < MAP.W; x++) { g.fillStyle = MAP.blk[y * MAP.W + x] ? '#0c0b10' : '#4a4658'; g.fillRect(x * 3, y * 3, 3, 3) }
   miniCnv = c;
 }
+let chT = 0;
 function uiTick() {
-  if (SCREEN === 'chars') { document.querySelectorAll('#cList canvas').forEach(c => drawPreview(c, c._img, 0, now)) }
+  if (SCREEN === 'chars' && now - chT > 110) { chT = now; document.querySelectorAll('#cList canvas').forEach(c => drawPreview(c, c._img, 0, now)) }
   if (SCREEN === 'create' && CR && CR.img) drawPreview($('crPv'), CR.img, CR.dir, now, 1);
   if (SCREEN !== 'game' || !CH || !P || now - lastUi < 100) return; lastUi = now;
   if (TUTS.lx !== undefined && (TUTS.lx !== P.x || TUTS.ly !== P.y)) TUTS.moved++; TUTS.lx = P.x; TUTS.ly = P.y; tutTick(); if (now - (TUTS.st || 0) > 1000) { TUTS.st = now; uiStory() }

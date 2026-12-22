@@ -10,9 +10,9 @@ function pedaco(arq) { const [f, o, n] = PACOTE[arq]; let p = PACS.get(f); if (!
 /* recorta uma faixa do arquivo (fica guardada só por pouco tempo, para não encher a memória) */
 function faixa(arq, i) {
   const k = arq + '#' + i; let b = BMPS.get(k); if (b) { BMPS.delete(k); BMPS.set(k, b); return b }
-  if (typeof PACOTE !== 'undefined' && PACOTE[arq]) { b = pedaco(arq).then(bl => createImageBitmap(bl, 0, i * FOLH, FOLW, FOLH)); b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(q => setTimeout(() => q.close && q.close(), 4000)).catch(() => { }) } return b }
+  if (typeof PACOTE !== 'undefined' && PACOTE[arq]) { b = pedaco(arq).then(bl => createImageBitmap(bl, 0, i * FOLH, FOLW, FOLH)); b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(q => setTimeout(() => q.close && q.close(), 20000)).catch(() => { }) } return b }
   b = img('assets/' + arq + '.webp?v=36').then(im => typeof createImageBitmap === 'function' ? createImageBitmap(im, 0, i * FOLH, FOLW, FOLH).catch(() => ({ im, y: i * FOLH })) : { im, y: i * FOLH });
-  b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(q => setTimeout(() => q.close && q.close(), 4000)).catch(() => { }) } return b;
+  b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(q => setTimeout(() => q.close && q.close(), 20000)).catch(() => { }) } return b;
 }
 function camada(f) { const p = A.pack[f]; if (p) return faixa('chars/' + p[0], p[1]); const m = /^(monge|invocador)_(male|female)_(\w+)$/.exec(f); return faixa(`chars/${m[1]}_${m[2]}`, ['legs', 'feet', 'chest', 'det', 'acc', 'hatfix', 'arma'].indexOf(m[3])) }
 function poeFaixa(g, b) { if (b.im) g.drawImage(b.im, 0, b.y, FOLW, FOLH, 0, 0, FOLW, FOLH); else g.drawImage(b, 0, 0) }
@@ -44,9 +44,11 @@ function buildLook(cls, look, urgente) {
   }
   if (tj) { L.push({ z: 60, a: 'trajes/' + tj.id, i: sx * 3, t: 1 }); if (cabeca) L.push({ z: 131, a: 'trajes/' + tj.id, i: sx * 3 + 1, t: 1 }) }
   const c = document.createElement('canvas'); c.width = FOLW; c.height = FOLH; const g = c.getContext('2d'); L.sort((a, b) => a.z - b.z);
-  const pega = L.map(l => l.a ? faixa(l.a, l.i) : camada(l.f)), lend = tj && tj.lend; if (lend) { c._lend = 1; pega.push(faixa('trajes/' + tj.id, sx * 3 + 2)) }
+  const lend = tj && tj.lend; if (lend) c._lend = 1;
+  /* as imagens só são pedidas quando chega a vez desta folha: pedir tudo antes fazia algumas serem descartadas na fila, e o herói sumia */
+  const pega = () => { const q = L.map(l => l.a ? faixa(l.a, l.i) : camada(l.f)); if (lend) q.push(faixa('trajes/' + tj.id, sx * 3 + 2)); return q };
   /* uma folha de cada vez, com pausa entre as camadas: o jogo não engasga quando chega gente */
-  const antes = urgente ? Promise.resolve() : LKF, feito = antes.then(() => Promise.all(pega.map(q => q.catch(() => null)))).then(async B => {
+  const antes = urgente ? Promise.resolve() : LKF, feito = antes.then(() => Promise.all(pega().map(q => q.catch(() => null)))).then(async B => {
     if (!LKT) { LKT = document.createElement('canvas'); LKT.width = FOLW; LKT.height = FOLH } const t = LKT.getContext('2d', { willReadFrequently: true });
     for (let i = 0; i < L.length; i++) {
       const l = L[i]; if (!B[i]) continue; const dir = !l.hex && !lend; if (dir) { poeFaixa(g, B[i]); continue }

@@ -1,6 +1,6 @@
 /* ---------------- criação e aparência ---------------- */
 let CR = null;
-function bootCreate() { CR = { cls: 'guerreiro', spec: 'furia', look: defaultLook('guerreiro'), dir: 0, name: 'Herói' + ri(10, 99) }; show('create'); $('crName').value = CR.name; renderCreate() }
+function bootCreate() { fundoCidade(); CR = { cls: 'guerreiro', spec: 'furia', look: defaultLook('guerreiro'), dir: 0, name: 'Herói' + ri(10, 99) }; show('create'); $('crName').value = CR.name; renderCreate() }
 function renderCreate(edit) {
   const C = CLASSES[CR.cls];
   $('crCls').innerHTML = edit ? '' : Object.entries(CLASSES).map(([k, c]) => `<button data-cls="${k}" aria-pressed="${k === CR.cls}"><b>${c.nome}</b><span>${c.papel}</span></button>`).join('');
