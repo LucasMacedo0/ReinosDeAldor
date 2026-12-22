@@ -20,7 +20,7 @@ function renderCreate(edit) {
     <div class="grp"><h4>Sapato</h4>${sw('feetC', SWATCH)}</div>
     <div class="grp"><h4>Roupa (capa e detalhes)</h4>${sw('accC', SWATCH)}</div>
     <div class="grp"><div class="chips"><button data-k="hat" data-v="${L.hat ? 0 : 1}" aria-pressed="${!!L.hat}">Mostrar capacete ou chapéu</button></div></div>`;
-  CR.img = buildLook(CR.cls, CR.look);
+  { const im = buildLook(CR.cls, CR.look, 1); if (!CR.img) CR.img = im; CR.pend = im; im.pronto.then(() => { if (CR.pend === im) CR.img = im }) }
 }
 $('create').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -29,7 +29,7 @@ $('create').addEventListener('click', e => {
   else if (b.dataset.k) { const k = b.dataset.k, v = b.dataset.v; CR.look[k] = (k === 'beard' || k === 'hat' || k === 'brows') ? v === '1' : v; renderCreate(CR.edit) }
   else if (b.dataset.rot) CR.dir = (CR.dir + 1) % 4;
 });
-$('create').addEventListener('input', e => { const i = e.target; if (i.type === 'color') { CR.look[i.dataset.k] = i.value; CR.img = buildLook(CR.cls, CR.look) } });
+$('create').addEventListener('input', e => { const i = e.target; if (i.type === 'color') { CR.look[i.dataset.k] = i.value; const im = buildLook(CR.cls, CR.look, 1); CR.pend = im; im.pronto.then(() => { if (CR.pend === im) CR.img = im }) } });
 $('crBack').addEventListener('click', () => { if (CR.edit) { show('game'); return } bootChars() });
 $('crGo').addEventListener('click', () => {
   if (CR.edit) { CH.look = { ...CR.look }; refreshLook(); saveAcct(); show('game'); log('Visual atualizado!', 'b'); return }

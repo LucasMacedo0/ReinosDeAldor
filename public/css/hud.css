@@ -91,7 +91,7 @@
 #houseBar .hbl{max-height:260px}
 
 /* ---------- chat novo ---------- */
-#chat{pointer-events:auto;width:340px;padding:0;background:linear-gradient(180deg,rgba(10,8,6,.15),rgba(10,8,6,.72));border:1px solid rgba(201,162,39,.22);border-radius:10px;overflow:hidden;backdrop-filter:blur(2px)}
+#chat{pointer-events:auto;width:340px;padding:0;background:linear-gradient(180deg,rgba(10,8,6,.15),rgba(10,8,6,.72));border:1px solid rgba(201,162,39,.22);border-radius:10px;overflow:hidden}
 #chat .chtabs{display:flex;gap:2px;padding:4px 4px 0;background:rgba(0,0,0,.35)}
 #chat .chtabs button{position:relative;flex:1;font:800 11px 'Nunito Sans',sans-serif;color:#c9bca0;background:transparent;border:0;border-bottom:2px solid transparent;padding:5px 2px;cursor:pointer}
 #chat .chtabs button[aria-pressed=true]{color:#f2d488;border-bottom-color:#c9a227}

@@ -2,17 +2,17 @@
 const LROW = { 0: 2, 1: 0, 2: 1, 3: 3 }, SROW = { 0: 2, 1: 0, 2: 3, 3: 1 };
 const AN = { slash: { r: 8, n: 6, d: 420 }, cast: { r: 4, n: 7, d: 520 }, shoot: { r: 12, n: 13, d: 600, f: 3 } };
 function drawSprite(c, e, fx, fy, alpha = 1) {
-  const S = e.spr; if (S && S.type === 'farm') { const cx = fx + T / 2, by = fy + T - 1; c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(cx, by - 2, S.t === 'galinha' ? 6 : 13, 3.5, 0, 0, 7); c.fill(); drawFarmAnimal(c, e, cx, by); return }
+  const S = e.spr; if (S && S.type === 'farm') { const cx = fx + T / 2, by = fy + T - 1; sombra(c, cx, by - 2, S.t === 'galinha' ? 6 : 13, 3.5); drawFarmAnimal(c, e, cx, by); return }
   if (!S || !S.img) return; const sc = e.scale || 1, cx = fx + T / 2, by = fy + T - 1;
   const shk = S.type === 'm3' ? Math.max(.8, S.m.fw / 64 / S.m.ns * .9) : 1;
-  c.fillStyle = 'rgba(0,0,0,.36)'; c.beginPath(); c.ellipse(cx, by - 2, 12 * sc * shk * (e.lift ? Math.max(.45, 1 - e.lift / 26) : 1), 4.5 * sc * shk * (e.lift ? Math.max(.45, 1 - e.lift / 26) : 1), 0, 0, 7); c.fill();
+  const shl = e.lift ? Math.max(.45, 1 - e.lift / 26) : 1; sombra(c, cx, by - 2, 12 * sc * shk * shl, 4.5 * sc * shk * shl);
   const lf = e.lift || 0; if (lf) { c.save(); c.translate(0, -lf) }
   if (e.aura) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .35 + .15 * Math.sin(now / 260); c.drawImage(glowTex(e.aura), cx - 34 * sc, by - 40 * sc, 68 * sc, 50 * sc); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 }
-  const hurt = now - e.hurtT < 110; if (alpha < 1) c.globalAlpha = alpha; if (hurt) c.filter = 'brightness(2.2) saturate(.4)'; else if (e.kind === 'm' && now < e.slow) c.filter = 'sepia(.5) hue-rotate(160deg) saturate(1.5) brightness(1.12)';
+  const hurt = now - e.hurtT < 110; if (alpha < 1) c.globalAlpha = alpha; const SI = !hurt && e.kind === 'm' && now < e.slow && S.type !== 'obj' ? folhaGelo(S.img) : S.img, pinta = (...a) => { c.drawImage(SI, ...a); if (hurt) { c.globalCompositeOperation = 'lighter'; c.drawImage(SI, ...a); c.globalCompositeOperation = 'source-over' } };
   if (S.type === 'obj') {
     /* objeto como entidade (fantoche): balança quando apanha */
     const [rx, ry, rw, rh] = S.r, k = Math.max(0, 1 - (now - (e.wob || -9e9)) / 600), a = Math.sin((now - (e.wob || 0)) / 45) * .16 * k;
-    c.save(); c.translate(cx, by); c.rotate(a); c.drawImage(S.img, rx, ry, rw, rh, -rw / 2, -rh + 3, rw, rh); c.restore();
+    c.save(); c.translate(cx, by); c.rotate(a); pinta(rx, ry, rw, rh, -rw / 2, -rh + 3, rw, rh); c.restore();
   } else if (S.type === 'm3') {
     /* arte original: andar 0-3, ataque 4-7, morte 8 (quadros fw×fw, desenhada em escala ns) */
     const m = S.m, fw = m.fw, dr = LROW[e.dir] ?? 2, at = now - e.atkT; let row = dr, col = 0, oy = 0;
@@ -22,18 +22,20 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
     else if (!m.fly) oy = Math.sin(now / 420 + (e.ph || 0)) > .3 ? 1 : 0;
     if (m.fly && !e.deadT) oy = Math.sin(now / 220 + (e.ph || 0)) * 2.5;
     const k = sc / m.ns, w = fw * k, dx = cx - w / 2, dy = by - (fw - m.foot) * k + oy;
-    c.drawImage(S.img, col * fw, row * fw, fw, fw, dx, dy, w, w);
+    pinta(col * fw, row * fw, fw, fw, dx, dy, w, w);
   } else if (S.type === 'lpc') {
     const dr = LROW[e.dir] ?? 2, A2 = AN[e.anim || 'slash'], at = now - e.atkT; let row = dr, col = 0, breathe = 0;
     if (e.deadT) { row = 16; col = Math.min(5, Math.floor((now - e.deadT) / 100)) }
     else if (at < A2.d) { row = A2.r + dr; const f = A2.f || 0; col = Math.min(A2.n - 1, f + Math.floor(at / A2.d * (A2.n - f))) }
     else if (e.moving && now - e.mt < e.dur) col = 1 + Math.floor(now / 70) % 8;
+    else if (S.img._lend) col = 9 + Math.floor(now / 190 + (e.ph || 0)) % 4;
     else breathe = Math.sin(now / 420 + (e.ph || 0)) > 0 ? 1 : 0;
     const w = 64 * sc; let dx = cx - w / 2, dy = by - 62 * sc; const em = e.emo && !e.deadT && at >= A2.d && emotePose(e);
     if (em) { row = em.row; col = em.col; breathe = 0; dy += (em.dy || 0) * sc; dx += em.dx || 0 }
-    if (em && em.cut) { c.drawImage(S.img, col * 64, row * 64, 64, 64 - em.cut, dx, dy, w, (64 - em.cut) * sc); c.drawImage(S.img, col * 64 + 16, row * 64 + 62 - 6, 32, 6, dx + 16 * sc, by - 6 * sc, 32 * sc, 6 * sc) } else
-    if (breathe) { c.drawImage(S.img, col * 64, row * 64, 64, 38, dx, dy + sc, w, 38 * sc); c.drawImage(S.img, col * 64, row * 64 + 38, 64, 26, dx, dy + 38 * sc, w, 26 * sc) }
-    else c.drawImage(S.img, col * 64, row * 64, 64, 64, dx, dy, w, w);
+    if (em && em.cut) { pinta(col * 64, row * 64, 64, 64 - em.cut, dx, dy, w, (64 - em.cut) * sc); pinta(col * 64 + 16, row * 64 + 62 - 6, 32, 6, dx + 16 * sc, by - 6 * sc, 32 * sc, 6 * sc) } else
+    if (breathe) { pinta(col * 64, row * 64, 64, 38, dx, dy + sc, w, 38 * sc); pinta(col * 64, row * 64 + 38, 64, 26, dx, dy + 38 * sc, w, 26 * sc) }
+    else pinta(col * 64, row * 64, 64, 64, dx, dy, w, w);
+    if (S.img._bri && !(em && em.cut)) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = alpha * (.35 + .35 * Math.sin(now / 330 + (e.ph || 0))); c.drawImage(S.img._bri, col * 64, row * 64, 64, 64, dx, dy, w, w); c.globalAlpha = alpha; c.globalCompositeOperation = 'source-over'; lendaFx(e, cx, by, sc) }
   } else {
     const row = SROW[e.dir] ?? 2, mv = e.moving && now - e.mt < e.dur; let col = 1, ox = 0, oy = 0, sy = 1;
     if (mv) col = [0, 1, 2, 1][Math.floor(now / 120) % 4];
@@ -41,9 +43,9 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
     if (e.deadT) { const k = Math.min(1, (now - e.deadT) / 400); sy = 1 - k * .6 }
     const bob = e.fly ? Math.sin(now / 200 + (e.ph || 0)) * 4 - 8 : (!mv ? Math.sin(now / 420 + (e.ph || 0)) * .8 : 0);
     const w = S.fw * sc, h = S.fh * sc;
-    c.drawImage(S.img, col * S.fw, row * S.fh, S.fw, S.fh, cx - w / 2 + ox, by - h * sy + oy + bob + 4 * sc, w, h * sy);
+    pinta(col * S.fw, row * S.fh, S.fw, S.fh, cx - w / 2 + ox, by - h * sy + oy + bob + 4 * sc, w, h * sy);
   }
-  if (hurt || c.filter !== 'none') c.filter = 'none'; if (alpha < 1) c.globalAlpha = 1;
+  if (alpha < 1) c.globalAlpha = 1;
   if (lf) c.restore();
 }
 function spriteTop(e) { const sc = e.scale || 1, S = e.spr; if (S && S.type === 'obj') return S.r[3] + 2; if (S && S.type === 'm3') return S.m.h * sc / S.m.ns + 4; return S && S.type === 'st' ? (S.fh * sc - 6 * sc) : 60 * sc }
@@ -54,3 +56,5 @@ function sprPreview(S) {
   if (S.type === 'lpc') return { img: S.img, sx: 0, sy: 128, sw: 64, sh: 64 };
   return { img: S.img, sx: S.fw, sy: 2 * S.fh, sw: S.fw, sh: S.fh };
 }
+/* faíscas suaves do traje lendário, na cor do brilho dele */
+function lendaFx(e, x, y, sc) { if (Math.random() > .07) return; const l = e === P ? CH.look : e.look, t = l && TRAJE[l.of]; part({ x: x + rnd(-14, 14) * sc, y: y - rnd(4, 46) * sc, vy: rnd(-30, -10), vx: rnd(-5, 5), life: rnd(700, 1300), s0: rnd(1.6, 3), col: t ? t.br : '#ffe08a', drag: 1 }) }

@@ -10,11 +10,11 @@ const evMul = k => SOC.ev && SOC.ev.until > Date.now() ? SOC.ev[k] || 1 : 1;
 function openPlayer(p) {   // p = { id, name, lvl, cls }
   const inP = OL.party.some(x => x.id === p.id), near = OL.rp.has(p.id), C = CLASSES[p.cls];
   openWin(esc(p.name), `<p class="mut">${C ? C.nome : 'Aventureiro'}${p.lvl ? ' · nível ' + fmt(p.lvl) : ''}</p><div class="pmenu">
-    <button class="sbtn" data-pm="dm">${ic('scroll-unfurled')}Mensagem</button><button class="sbtn" data-pm="party" ${inP ? 'disabled' : ''}>${ic('triple-yin')}${inP ? 'Já está no grupo' : 'Chamar para o grupo'}</button>
+    <button class="sbtn" data-pm="insp">${ic('beast-eye')}Inspecionar</button><button class="sbtn" data-pm="dm">${ic('scroll-unfurled')}Mensagem</button><button class="sbtn" data-pm="party" ${inP ? 'disabled' : ''}>${ic('triple-yin')}${inP ? 'Já está no grupo' : 'Chamar para o grupo'}</button>
     <button class="sbtn" data-pm="friend">${ic('coracao')}${ic('heart-plus')}Adicionar amigo</button><button class="sbtn" data-pm="duel" ${near && MAP && MAP.kind === 'city' ? '' : 'disabled title="Vocês precisam estar na mesma cidade"'}>${ic('crossed-sabres')}Desafiar para duelo</button>
     <button class="sbtn" data-pm="mute">${ic('shield')}${SOC.mute.has(p.name) ? 'Ouvir de novo' : 'Silenciar'}</button><button class="sbtn" data-pm="rep">${ic('shouting')}Denunciar</button></div>`.replace(ic('coracao'), ''), { after: b => b.querySelectorAll('[data-pm]').forEach(x => x.onclick = () => {
       const k = x.dataset.pm; if (k === 'mute') { SOC.mute.has(p.name) ? SOC.mute.delete(p.name) : SOC.mute.add(p.name); log(`${p.name} ${SOC.mute.has(p.name) ? 'silenciado' : 'pode falar de novo'}.`, 'w'); uiCloseAll(); return }
-      if (!needNet()) return; uiCloseAll();
+      if (!needNet()) return; if (k === 'insp') return inspect(p); uiCloseAll();
       if (k === 'dm') openDm(p); if (k === 'party') olSend({ t: 'pinv', id: p.id }); if (k === 'friend') addFriend({ id: p.id }); if (k === 'rep') openReport(p);
       if (k === 'duel') { if (OL.pvp || RUN || MAP.inside) return log('Você não pode duelar agora.', 'r'); olSend({ t: 'dinv', id: p.id, snap: pvpSnap(true) }) }
     }) });

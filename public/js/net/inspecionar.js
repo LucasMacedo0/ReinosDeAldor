@@ -1,0 +1,17 @@
+/* =====================================================================
+   INSPECIONAR — clicar num jogador e ver o visual e os equipamentos.
+   Quem é inspecionado responde sozinho com um resumo (sem inventário).
+   ===================================================================== */
+const INSP = { id: 0, t: 0, d: null, p: null };
+function inspSnap() { const L = {}; for (const s of SLOTS) { const it = CH.eq[s.id]; if (it) { const { uid, lock, ...r } = it; L[s.id] = r } } return { eq: L, pw: power(CH), hp: STATS.mhp, atk: STATS.atk, def: STATS.def, sp: CH.spec, t: CH.titulo || '' } }
+function inspect(p) { if (!needNet()) return; INSP.id = p.id; INSP.p = p; INSP.t = Date.now(); INSP.d = null; olSend({ t: 'insp', id: p.id }); setTimeout(() => { if (INSP.id === p.id && !INSP.d) log(`${p.name} não respondeu.`, 'w') }, 4000) }
+function inspRecv(m) {
+  if (m.t === 'insp') { if (CH && STATS) olSend({ t: 'inspr', to: m.id, d: inspSnap() }); return }
+  if (m.t !== 'inspr' || m.id !== INSP.id || !m.d) return; INSP.d = m.d; const p = INSP.p, d = m.d, e = OL.rp.get(p.id), C = CLASSES[p.cls] || {}, sp = (C.specs || []).find(s => s.id === d.sp), look = e && e.look || {}, tj = TRAJE[look.of], av = ARMAS_V.find(a => a.id === look.arm);
+  const eq = SLOTS.map(s => { const it = d.eq && d.eq[s.id]; let h = `<div class="ins-v">${ic(s.i)}<span>${s.n}<small>Vazio</small></span></div>`; if (it && RARITIES[it.r]) try { h = `<div class="ins-i" data-s="${s.id}" style="--c:${RARITIES[it.r].c}">${itemCell({ ...it, uid: 0 }, false)}<span><b>${esc(String(it.n || s.n)).slice(0, 60)}</b><small>${RARITIES[it.r].n} · nível ${fmt(+it.ilvl || 1)}${it.ref ? ' · +' + (+it.ref) : ''}</small></span></div>` } catch (er) { } return h }).join('');
+  openWin(esc(p.name), `<div class="ins"><div class="ins-l"><canvas id="insPv" width="256" height="256"></canvas><b>${C.nome || 'Aventureiro'}${sp ? ' · ' + sp.n : ''}</b><small>Nível ${fmt(p.lvl || 1)} · Poder ${fmt(+d.pw || 0)}</small><p class="mut">${[tj && 'Traje: ' + tj.n, av && 'Arma: ' + av.n].filter(Boolean).join('<br>')}</p></div><div class="ins-r"><div class="ins-st"><span>Vida<b>${fmt(+d.hp || 0)}</b></span><span>Ataque<b>${fmt(+d.atk || 0)}</b></span><span>Defesa<b>${fmt(+d.def || 0)}</b></span></div>${eq}</div></div><div class="acts"><button class="sbtn" id="insB">Voltar</button></div>`, { wide: 1, after: b => {
+    b.querySelector('#insB').onclick = () => openPlayer(p);
+    b.querySelectorAll('.ins-i').forEach(x => { x.onmouseenter = () => { try { showItemTip(x, { ...d.eq[x.dataset.s], uid: 0 }) } catch (er) { } }; x.onmouseleave = hideItemTip });
+    const c = b.querySelector('#insPv'), f = () => { if (!c.isConnected || !e) return; const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256, 256); g.imageSmoothingEnabled = false; const mk = 3.6, q = { ...e, kind: 'r', dir: [0, 0, 3, 1, 2][Math.floor(now / 1800) % 5], moving: false, x: 0, y: 0, fx: 0, fy: 0, atkT: -9e3, hurtT: -9e3, pv: 1, emo: null }; g.setTransform(mk, 0, 0, mk, 0, 0); const X = 256 / mk / 2 - 16, Y = 256 / mk - 7 - T; cosBack(g, q, X, Y); drawSprite(g, q, X, Y); cosFront(g, q, X, Y); requestAnimationFrame(f) }; f();
+  } });
+}

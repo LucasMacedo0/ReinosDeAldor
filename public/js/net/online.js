@@ -34,12 +34,12 @@ function olTick() {
 }
 setInterval(olTick, 120);
 const LOOKC = new Map();
-function lookImg(cls, look) { const k = cls + JSON.stringify(look || {}); if (!LOOKC.has(k)) { try { LOOKC.set(k, buildLook(cls, { ...defaultLook(cls), ...(look || {}) })) } catch (e) { LOOKC.set(k, null) } if (LOOKC.size > 60) LOOKC.delete(LOOKC.keys().next().value) } return LOOKC.get(k) }
+function lookImg(cls, look) { const k = cls + JSON.stringify(look || {}); if (!LOOKC.has(k)) { try { LOOKC.set(k, buildLook(cls, { ...defaultLook(cls), ...(look || {}) })) } catch (e) { LOOKC.set(k, null) } if (LOOKC.size > 26) LOOKC.delete(LOOKC.keys().next().value) } return LOOKC.get(k) }
 function olRemote(p) {
   if (!p || !CH || p.map !== olMap() || !p.map) { OL.rp.delete(p && p.id); return }
   let e = OL.rp.get(p.id); const img = CLASSES[p.cls] ? lookImg(p.cls, p.look) : null;
   if (!e) { e = ent({ kind: 'r', rid: p.id, x: p.x, y: p.y, dir: p.dir || 0, spr: { type: 'lpc', img }, ph: Math.random() * 6, anim: (CLASSES[p.cls] || {}).anim || 'slash', hp: 1 }); OL.rp.set(p.id, e) } else olMove(e, p.x, p.y, p.dir);
-  e.name = p.name; e.lvl = p.lvl; e.cls = p.cls; e.spec = p.spec; e.cos = p.cos || {}; e.gr = p.r || 0; e.party = p.party; e.anim = (CLASSES[p.cls] || {}).anim || 'slash'; if (img) e.spr = { type: 'lpc', img };
+  e.name = p.name; e.look = p.look; e.lvl = p.lvl; e.cls = p.cls; e.spec = p.spec; e.cos = p.cos || {}; e.gr = p.r || 0; e.party = p.party; e.anim = (CLASSES[p.cls] || {}).anim || 'slash'; if (img) e.spr = { type: 'lpc', img };
   const pk = p.pet ? p.pet.id + ':' + p.pet.l + ':' + p.pet.f : ''; if (e.petK !== pk) { e.petK = pk; e.petE = null; const d = p.pet && PETS.find(q => q.id === p.pet.id); if (d) { const o = { lvl: +p.pet.l || 1, forma: p.pet.f }, ev = petForm(d, o); ensureSprites([d.spr]).then(() => { if (e.petK === pk) e.petE = ent({ kind: 'q', x: e.x, y: Math.min(e.y + 1, MAP.H - 1), spr: petSprite(d, o), scale: 1 + ev * .15, aura: ev ? (d.cores ? d.cores[ev - 1] : '#ffd166') : null }) }) } }
 }
 function olMove(e, x, y, dir) { const d = Math.max(Math.abs(x - e.x), Math.abs(y - e.y)); if (d > 3) { e.x = e.fx = x; e.y = e.fy = y; e.moving = false; if (e.petE) { e.petE.x = e.petE.fx = x; e.petE.y = e.petE.fy = y } } else if (d > 0) move(e, x, y, 150); if (dir != null) e.dir = dir }
@@ -53,7 +53,8 @@ function remotes() { if (!OL.on) return []; const L = [], hid = OL.pvp && OL.pvp
 function olRecv(m) {
   switch (m.t) {
     case 'welcome': checkVersion(m.v); OL.me = m.id; OL.online = m.online; olStatus(true); log(`Conectado ao servidor · ${m.online} jogador(es) online.`, 'b'); break;
-    case 'pos': olRemote(m.p); break;
+    case 'pos': { const novo = m.nv && m.p && !OL.rp.has(m.p.id); olRemote(m.p); const e = novo && OL.rp.get(m.p.id); if (e) Promise.resolve(e.spr.img && e.spr.img.pronto).then(() => entrada(e, (m.p.look || {}).en)); break }
+    case 'insp': case 'inspr': inspRecv(m); break;
     case 'leave': OL.rp.delete(m.id); break;
     case 'mv': { const e = OL.rp.get(m.id); if (e) olMove(e, m.x, m.y, m.d); else olSend({ t: 'who', id: m.id }); break }
     case 'act': { const e = OL.rp.get(m.id); if (e) { if (cheb(e, m) > 1) olMove(e, m.x, m.y, m.d); olShow(e, m.s, m.ts) } else olSend({ t: 'who', id: m.id }); break }

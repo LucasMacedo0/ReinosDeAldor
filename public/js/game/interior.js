@@ -8,14 +8,14 @@ const INW = 15, INH = 11;
 /* portas: o meio da frente de cada casa, uma linha abaixo dela */
 function cityDoors(M) {
   if (M.doors) return M.doors; M.doors = [];
-  M.objs.forEach((o, i) => { if (!/^house/.test(o.s)) return; const b = objBox(o), x = Math.floor((b.x + b.w / 2) / T), y = Math.round((o.by ?? b.foot) / T); if (y < M.H && !isBlk(x, y)) M.doors.push({ x, y, o, i }) });
+  M.objs.forEach((o, i) => { if (!/^house/.test(o.s)) return; const b = objBox(o), x = Math.floor(b.cx / T), y = Math.round((o.by ?? b.foot) / T); if (y < M.H && !isBlk(x, y)) M.doors.push({ x, y, o, i }) });
   return M.doors;
 }
 function doorAt(x, y) { return MAP && MAP.kind === 'city' && !MAP.inside ? cityDoors(MAP).find(d => d.x === x && d.y === y) : null }
 function doorOfObj(o) { return cityDoors(MAP).find(d => d.o === o) }
 /* qual é a taverna: a casa mais perto do NPC da culinária */
 function isTavern(door) { const h = NPCE.find(n => n.id === 'hiro' || n.fn === 'culinaria'); if (!h) return false; const best = cityDoors(MAP).slice().sort((a, b) => cheb(a, h) - cheb(b, h))[0]; return best === door }
-function houseObjAt(wx, wy) { if (!MAP || MAP.kind !== 'city' || MAP.inside) return null; for (const d of cityDoors(MAP)) { const b = objBox(d.o); if (wx > b.x + 10 && wx < b.x + b.w - 10 && wy > b.y + b.h * .35 && wy < (d.o.by ?? b.foot)) return d } return null }
+function houseObjAt(wx, wy) { if (!MAP || MAP.kind !== 'city' || MAP.inside) return null; for (const d of cityDoors(MAP)) { const b = objBox(d.o); if (wx > b.cx - b.lw / 2 + 10 && wx < b.cx + b.lw / 2 - 10 && wy > b.y + b.h * .35 && wy < (d.o.by ?? b.foot)) return d } return null }
 function walkToDoor(d) { if (!P || P.dead) return; uiCloseAll(); if (P.x === d.x && P.y === d.y) { enterHouse(d); return } P.house = d; P.talk = null; P.follow = false; goal = null; P.gather = null; P.path = findPath(P.x, P.y, (x, y) => x === d.x && y === d.y, 9000); if (!P.path) { P.house = null; log('Não encontrei o caminho até a porta.', 'r') } }
 /* desenha o piso de madeira, as paredes e a janela */
 function interiorGround(seed, tavern, iw = INW, ih = INH, sty = 0) {

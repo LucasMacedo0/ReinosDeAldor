@@ -6,7 +6,7 @@
       no mundo, vendo cada parede e cada tocha aparecer na hora.
    ===================================================================== */
 const DL = { on: false, real: true, tool: 'pen', tile: '#', pend: new Map(), down: null, hov: null, pv: null, pvKey: '' };
-async function dlTheme(t) { if (!A.theme[t]) A.theme[t] = await img('assets/dungeon/' + t + '.jpg') }
+async function dlTheme(t) { if (!A.theme[t]) A.theme[t] = await img('assets/dungeon/' + t + '.webp?v=31') }
 /* desenha o mapa como no jogo dentro de um canvas (para a prévia do painel) */
 function dunRealCanvas(rows, tema) {
   const M = buildDungeon({ ...DE.d, tema, mapa: rows }), c = document.createElement('canvas'); c.width = M.W * T; c.height = M.H * T; const g = c.getContext('2d');

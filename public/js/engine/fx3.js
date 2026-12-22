@@ -45,7 +45,7 @@ function drawF3(c, ground) {
   const L = FX.s3.filter(e => !!e.gr === !!ground && e.t >= 0); if (!L.length) return;
   const W = Math.ceil(vw) + 3, H = Math.ceil(vh) + 3; if (!F3.cv) { F3.cv = document.createElement('canvas'); F3.g = F3.cv.getContext('2d') } if (F3.cv.width !== W || F3.cv.height !== H) { F3.cv.width = W; F3.cv.height = H }
   const g = F3.g, ox = Math.floor(camX) - 1, oy = Math.floor(camY) - 1; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(1, 0, 0, 1, -ox, -oy); g.imageSmoothingEnabled = false; g.lineJoin = 'round'; g.lineCap = 'butt'; F3.gl.length = 0;
-  for (const e of L) { g.save(); g.globalAlpha = 1; try { e.draw(g, Math.min(1, e.t / e.life), e.t, e) } catch (er) { e.life = 0 } g.restore() }
+  for (const e of L) { g.save(); g.globalAlpha = 1; try { e.draw(g, Math.min(1, e.t / e.life), e.t, e) } catch (er) { e.life = 0; window.__fxe = String(er && er.stack).slice(0, 300) } g.restore() }
   if (gq().glow) { c.save(); c.globalCompositeOperation = 'lighter'; for (const [x, y, r, col, a] of F3.gl) { c.globalAlpha = a; c.drawImage(softTex(col), x - r, y - r * .8, r * 2, r * 1.6) } c.restore() }
   const s = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false; c.drawImage(F3.cv, ox, oy); c.imageSmoothingEnabled = s;
 }

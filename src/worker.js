@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '30';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '31';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -389,11 +389,14 @@ export class World extends DurableObject {
           const fr = (await this.env.DB.prepare('SELECT friend_id FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()).results.map(x => x.friend_id); if (fr.length) for (const [w, b] of this.all()) if (fr.includes(b.uid)) this.send(w, { t: 'fon', id: a.uid, name: a.name }) } break }
       case 'pos': { const old = a.map; a.map = clip(m.map, 60); a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir | 0; save(); const P = { t: 'pos', p: this.pub(a) }, S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
         for (const [w, b] of this.all()) { if (w === ws) continue;
-          if (b.map === a.map && a.map) { this.send(w, old === a.map && !m.full ? S : P); if (old !== a.map) this.send(ws, { t: 'pos', p: this.pub(b) }) }
+          if (b.map === a.map && a.map) { this.send(w, old === a.map && !m.full ? S : old !== a.map ? { ...P, nv: 1 } : P); if (old !== a.map) this.send(ws, { t: 'pos', p: this.pub(b) }) }
           else if (b.map === old && old && old !== a.map) this.send(w, { t: 'leave', id: a.uid }) } break }
       case 'who': { const b = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map); if (b) this.send(ws, { t: 'pos', p: this.pub(b[1]) }); break }   // quem chegou pede o visual completo
       /* habilidade ou ataque: os outros veem o efeito */
       case 'act': { const ts = Array.isArray(m.ts) ? m.ts.slice(0, 8).map(q => [q[0] | 0, q[1] | 0]) : []; this.near(ws, a, { t: 'act', id: a.uid, s: clip(m.s, 8), x: m.x | 0, y: m.y | 0, d: m.d | 0, ts }); break }
+      /* inspecionar: pede e devolve o resumo do equipamento */
+      case 'insp': { const to = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map); if (to) { a.insp = to[1].uid; save(); this.send(to[0], { t: 'insp', id: a.uid }) } break }
+      case 'inspr': { const to = this.all().find(([, b]) => b.uid === +m.to && b.insp === a.uid), d = small(m.d, 5000); if (to && d) { to[1].insp = 0; to[0].serializeAttachment(to[1]); this.send(to[0], { t: 'inspr', id: a.uid, d }) } break }
       case 'emote': { const e = clip(m.e, 12); if (/^[a-z]+$/.test(e)) this.near(ws, a, { t: 'emote', id: a.uid, e }); break }
       case 'chat': { const txt = clip(m.text, 160).trim(); if (!txt) break; const ch = ['local', 'global', 'grupo'].includes(m.ch) ? m.ch : 'local'; const o = { t: 'chat', ch, from: a.name, text: txt, x: a.x, y: a.y, id: a.uid, adm: a.adm };
         for (const [w, b] of this.all()) { if (w === ws) continue; if (ch === 'global' || (ch === 'local' && b.map === a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= LOCAL_R) || (ch === 'grupo' && a.party && b.party === a.party)) this.send(w, o) } await this.remember(a, ch, txt); break }

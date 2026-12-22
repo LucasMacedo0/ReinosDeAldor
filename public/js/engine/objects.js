@@ -8,11 +8,13 @@
    ===================================================================== */
 function objSrc(s) { if (s.startsWith('x:')) { const r = A.extra && A.extra[s.slice(2)]; return r ? { im: A.extraAtlas, r } : null } if (s.startsWith('d:')) { const r = A.dthemes.rects[s.slice(2)]; return r ? { im: A.decor, r } : null } const r = A.city.rects[s]; return r ? { im: A.cityAtlas, r } : null }
 function allObjNames() { return [...Object.keys(A.city.rects).filter(n => !/^flame/.test(n)), ...Object.keys(A.dthemes.rects).filter(n => !A.city.rects[n]).map(n => 'd:' + n), ...Object.keys(A.extra || {}).map(n => 'x:' + n)] }
+/* r = [x, y, larg, alt] é a caixa usada nas contas; os 4 números seguintes (opcionais) dizem quanto o desenho passa dela: esquerda, cima, direita, baixo */
+function rFull(r) { return r.length > 4 ? (r.f || (r.f = [r[0] - r[4], r[1] - r[5], r[2] + r[4] + r[6], r[3] + r[5] + r[7]])) : r }
 const OBJC = new Map();
 function objCanvas(o) {
   const S = objSrc(o.s); if (!S) return null; const key = `${o.s}|${o.fl ? 1 : 0}|${o.rot || 0}|${o.sc || 1}|${o.tint || ''}|${o.ta ?? .6}|${o.tm || ''}`;
   let c = OBJC.get(key); if (c) return c;
-  const [rx, ry, rw, rh] = S.r, sc = o.sc || 1, rot = ((o.rot || 0) % 360 + 360) % 360, sw = rot % 180 ? rh : rw, sh = rot % 180 ? rw : rh;
+  const [rx, ry, rw, rh] = rFull(S.r), sc = o.sc || 1, rot = ((o.rot || 0) % 360 + 360) % 360, sw = rot % 180 ? rh : rw, sh = rot % 180 ? rw : rh;
   c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * sc)); c.height = Math.max(1, Math.round(sh * sc)); const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   g.translate(c.width / 2, c.height / 2); g.rotate(rot * Math.PI / 180); if (o.fl) g.scale(-1, 1); g.scale(sc, sc);
   g.drawImage(S.im, rx, ry, rw, rh, -rw / 2, -rh / 2, rw, rh); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -25,10 +27,16 @@ function objCanvas(o) {
 /* caixa onde o objeto é desenhado (mantém o pé no mesmo lugar) */
 function objBox(o) {
   const S = objSrc(o.s); if (!S) return { x: o.x, y: o.y, w: 1, h: 1, foot: o.y };
-  const [, , rw, rh] = S.r, sc = o.sc || 1, rot = ((o.rot || 0) % 360 + 360) % 360, w = (rot % 180 ? rh : rw) * sc, h = (rot % 180 ? rw : rh) * sc;
-  const foot = o.y + rh, cx = o.x + rw / 2; return { x: Math.round(cx - w / 2), y: Math.round(foot - h), w: Math.round(w), h: Math.round(h), foot, cx };
+  const [, , lw, lh] = S.r, [pl, pt, pr, pb] = S.r.length > 4 ? S.r.slice(4) : [0, 0, 0, 0], sc = o.sc || 1, rot = ((o.rot || 0) % 360 + 360) % 360, foot = o.y + lh, cx = o.x + lw / 2;
+  if (rot) { const rw = lw + pl + pr, rh = lh + pt + pb, w = (rot % 180 ? rh : rw) * sc, h = (rot % 180 ? rw : rh) * sc; return { x: Math.round(cx - w / 2), y: Math.round(foot - h), w: Math.round(w), h: Math.round(h), foot, cx, lw: Math.round((rot % 180 ? lh : lw) * sc), lh: Math.round((rot % 180 ? lw : lh) * sc) } }
+  const w = (lw + pl + pr) * sc, h = (lh + pt + pb) * sc; return { x: Math.round(cx - (lw / 2 + (o.fl ? pr : pl)) * sc), y: Math.round(foot - (lh + pt) * sc), w: Math.round(w), h: Math.round(h), foot, cx, lw: Math.round(lw * sc), lh: Math.round(lh * sc) };
 }
-function drawObj(c, o, alpha = 1) { const cv = objCanvas(o); if (!cv) return; const b = objBox(o); if (alpha < 1) c.globalAlpha = alpha; c.drawImage(cv, b.x, b.y); if (alpha < 1) c.globalAlpha = 1 }
+function drawObj(c, o, alpha = 1) {
+  if (alpha < 1) c.globalAlpha = alpha; const b = o._b || objBox(o);
+  if (!o.tint && !o.fl && !o.rot && (o.sc || 1) === 1) { const S = objSrc(o.s); if (S) { const f = rFull(S.r); c.drawImage(S.im, f[0], f[1], f[2], f[3], b.x, b.y, f[2], f[3]) } }   // direto do atlas: a placa de vídeo junta tudo num desenho só
+  else { const cv = objCanvas(o); if (cv) c.drawImage(cv, b.x, b.y) }
+  if (alpha < 1) c.globalAlpha = 1;
+}
 /* desenho animado (dungeons): teia balança presa no topo; cristal pulsa com brilho */
 function drawObjAnim(c, o, alpha = 1) {
   const cv = objCanvas(o); if (!cv) return; const b = objBox(o);
@@ -39,7 +47,7 @@ function drawObjAnim(c, o, alpha = 1) {
 }
 /* quadros que um objeto bloqueia quando é colocado no editor */
 function objFoot(o) {
-  const b = objBox(o), s = o.s.replace(/^[dx]:/, ''), tw = Math.max(1, Math.round(b.w / T)), tiles = [];
+  const b0 = objBox(o), b = { ...b0, w: b0.lw || b0.w, h: b0.lh || b0.h }, s = o.s.replace(/^[dx]:/, ''), tw = Math.max(1, Math.round(b.w / T)), tiles = [];
   let fw = 1, fh = 1;
   if (/^(house|temple|tent|fbed|sfbed)/.test(s)) { fw = Math.max(1, Math.floor(b.w / T) - 1); fh = Math.max(1, Math.round(b.h / T) - 1) }
   else if (/^(stall|crates|carts|fountain|boulder|rcluster|mboulder|big|maple|sword)/.test(s)) { fw = Math.max(1, tw - 1); fh = Math.max(1, Math.round(b.h / T / 2.4)) }
@@ -48,4 +56,10 @@ function objFoot(o) {
   const ftx = Math.floor((b.cx - fw * T / 2 + T / 2) / T), fty = Math.floor((b.foot - 4) / T);
   for (let dy = 0; dy < fh; dy++) for (let dx = 0; dx < fw; dx++) tiles.push([ftx + dx, fty - dy]);
   return tiles;
+}
+/* objetos na tela: guarda os objetos em faixas de 256 px para não percorrer o mapa inteiro a cada quadro */
+function objsVis(M, x0, y0, x1, y1, list) {
+  const n = M.objs.length; if (typeof CE !== 'undefined' && CE.on) M._fx = null;
+  if (!M._fx || M._fxN !== n || M._fxO !== M.objs) { M._fx = new Map(); M._fxN = n; M._fxO = M.objs; for (const o of M.objs) { const b = o._b || (o._b = objBox(o)), k = Math.floor(b.foot / 256); let L = M._fx.get(k); if (!L) M._fx.set(k, L = []); L.push(o) } }
+  for (let k = Math.floor(y0 / 256); k <= Math.floor((y1 + 400) / 256); k++) { const L = M._fx.get(k); if (L) for (const o of L) { const b = o._b || (o._b = objBox(o)); if (b.x < x1 && b.x + b.w > x0 && b.foot > y0 && b.y < y1) list.push({ k: o.by ?? b.foot, o, b }) } }
 }

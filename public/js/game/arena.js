@@ -54,15 +54,16 @@ function arenaGold(n) { return Math.round((40 + CH.lvl * 12) * n) }
 function arenaGround() {
   const W = AR_W * T, H = AR_H * T, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); let s = 77;
   const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  g.fillStyle = '#3a3440'; g.fillRect(0, 0, W, H);
-  for (let y = 0; y < AR_H; y++) for (let x = 0; x < AR_W; x++) { const k = .85 + R() * .25; g.fillStyle = `rgb(${70 * k | 0},${64 * k | 0},${76 * k | 0})`; g.fillRect(x * T + 1, y * T + 1, T - 2, T - 2) }
-  const cx = W / 2, cy = H / 2 + 8, rx = W / 2 - 2.2 * T, ry = H / 2 - 2 * T;
-  g.save(); g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.clip();
-  g.fillStyle = '#c9a56a'; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 2600; i++) { g.fillStyle = R() < .5 ? 'rgba(255,240,200,.18)' : 'rgba(90,60,30,.16)'; g.fillRect(R() * W, R() * H, 1 + R() * 2, 1) }
-  g.strokeStyle = 'rgba(120,80,40,.35)'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, rx * .35, ry * .35, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(cx, cy - ry); g.lineTo(cx, cy + ry); g.stroke();
-  g.restore();
-  g.strokeStyle = '#2a2430'; g.lineWidth = 10; g.beginPath(); g.ellipse(cx, cy, rx + 4, ry + 4, 0, 0, 7); g.stroke(); g.strokeStyle = '#8a7a6a'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, rx + 1, ry + 1, 0, 0, 7); g.stroke();
+  const pis = (n, a = 1) => { const f = FLOORS[n]; g.globalAlpha = a; for (let y = 0; y < H; y += 256) for (let x = 0; x < W; x += 256) g.drawImage(A.floors, (f.i % 8) * 256, (f.i >> 3) * 256, 256, 256, x, y, 256, 256); g.globalAlpha = 1 };
+  pis('laje_escura');
+  const cx = W / 2, cy = H / 2 + 8, rx = W / 2 - 2.2 * T, ry = H / 2 - 2 * T, oval = (k, d = 0) => { g.beginPath(); g.ellipse(cx, cy + d, rx * k, ry * k, 0, 0, 7) };
+  g.save(); oval(1); g.clip(); pis('areia');
+  for (let i = 0; i < 46; i++) { const a = R() * 6.28, q = Math.sqrt(R()), x = cx + Math.cos(a) * rx * q, y = cy + Math.sin(a) * ry * q, r = 26 + R() * 70, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, R() < .5 ? 'rgba(120,76,36,.20)' : 'rgba(255,232,180,.16)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2) }
+  g.strokeStyle = 'rgba(245,232,200,.55)'; g.lineWidth = 4; oval(.35); g.stroke(); g.beginPath(); g.moveTo(cx, cy - ry); g.lineTo(cx, cy + ry); g.stroke();
+  for (let i = 0; i < 26; i++) { const a = R() * 6.28, q = .5 + R() * .45; g.strokeStyle = 'rgba(96,60,30,.35)'; g.lineWidth = 1.5; const x = cx + Math.cos(a) * rx * q, y = cy + Math.sin(a) * ry * q; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8 + R() * 14, y + R() * 8 - 4); g.stroke() }
+  g.strokeStyle = 'rgba(30,16,6,.35)'; g.lineWidth = 26; oval(1, 6); g.stroke(); g.restore();
+  // mureta de blocos de pedra em volta da areia
+  const nb = 92; for (let i = 0; i < nb; i++) { const a = i / nb * 6.2832, b = (i + .9) / nb * 6.2832, k = 128 + R() * 46 | 0, P1 = (q, e, d) => [cx + Math.cos(q) * (rx + e), cy + Math.sin(q) * (ry + e) + d], poly = (e0, e1, d, cor) => { g.fillStyle = cor; g.beginPath(); g.moveTo(...P1(a, e0, d)); g.lineTo(...P1(b, e0, d)); g.lineTo(...P1(b, e1, d)); g.lineTo(...P1(a, e1, d)); g.fill() }; poly(-2, 17, 5, 'rgba(0,0,0,.5)'); poly(0, 15, 0, `rgb(${k * .62 | 0},${k * .56 | 0},${k * .5 | 0})`); poly(1.5, 13, -3, `rgb(${k},${k * .93 | 0},${k * .80 | 0})`); poly(9, 12, -3, 'rgba(255,248,225,.22)') }
   // arquibancada no fundo
   for (let r = 0; r < 3; r++) { g.fillStyle = ['#4a4252', '#564c5e', '#625868'][r]; g.fillRect(0, r * 14, W, 14); for (let x = 6; x < W; x += 12) { g.fillStyle = ['#c0392b', '#2f6fd6', '#c9a227', '#3f7a3a', '#e8e2d0'][(x / 12 + r) % 5 | 0]; g.beginPath(); g.arc(x + (r % 2) * 6, r * 14 + 5, 3.4, 0, 7); g.fill() } }
   return c;

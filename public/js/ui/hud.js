@@ -1,6 +1,6 @@
 /* ---------------- HUD ---------------- */
 function setNpcList() { const L = MAP && MAP.kind === 'city' ? NPCE : []; $('npcL').innerHTML = (L.length > 6 ? '<input id="npcQ" placeholder="Buscar NPC…" autocomplete="off">' : '') + L.map((n, i) => `<button data-n="${i}" title="Clique para ir até ${esc(n.n)}"><b>${esc(n.n)}</b>: ${esc(n.role)}<i class="nd" data-nd="${i}"></i></button>`).join(''); const q = $('npcQ'); if (q) { q.oninput = () => { const v = q.value.toLowerCase(); $('npcL').querySelectorAll('[data-n]').forEach(b => b.hidden = v && !b.textContent.toLowerCase().includes(v)) }; q.onkeydown = e => e.stopPropagation() } }
-function npcDist() { if (!P || !MAP || MAP.kind !== 'city') return; document.querySelectorAll('#npcL [data-nd]').forEach(el => { const n = NPCE[+el.dataset.nd]; if (n) { const d = cheb(P, n); el.textContent = P.talk === n ? '➜' : d <= 1 ? 'aqui' : d + 'm' } }) }
+function npcDist() { if (!P || !MAP || MAP.kind !== 'city') return; document.querySelectorAll('#npcL [data-nd]').forEach(el => { const n = NPCE[+el.dataset.nd]; if (n) { const d = cheb(P, n); poe(el, P.talk === n ? '➜' : d <= 1 ? 'aqui' : d + 'm') } }) }
 $('npcL').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) walkToNpc(NPCE[+b.dataset.n]) });
 $('npcT').addEventListener('click', () => { $('side').classList.toggle('min'); $('npcT').textContent = $('side').classList.contains('min') ? 'mostrar' : 'ocultar' });
 function uiTopIcons() { document.querySelectorAll('#top [data-i]').forEach(s => { if (!s.firstChild) s.innerHTML = ic(s.dataset.i) }) }
@@ -11,7 +11,7 @@ $('runExit').addEventListener('click', () => leaveRun());
 function uiSkills() {
   if (!CH) return; const C = CLASSES[CH.cls];
   $('slots').innerHTML = skillList().map((s, i) => { if (!s) return `<button class="sl empty" data-s="${i}" title="Espaço vazio — monte em Habilidades"><span class="k">${(i + 1) % 10}</span><i class="cd"></i><span class="cs"></span></button>`; const lock = s.lvl > CH.lvl, sp = C.specs.find(x => x.id === s.tag), col = sp ? sp.c : '#f2d488', fav = s.tag === CH.spec;
-    return `<button class="sl${lock ? ' lock' : ''}${fav ? ' fav' : ''}" data-s="${i}" title="${esc(s.n)} — ${esc(s.desc)}${lock ? ' (nível ' + s.lvl + ')' : ''}"><span class="k">${(i + 1) % 10}</span><span style="color:${col}">${ic(s.i)}</span>${lock ? `<span class="lk">${s.lvl}</span>` : ''}<i class="cd"></i><span class="cs"></span></button>` }).join('') +
+    return `<button class="sl${lock ? ' lock' : ''}${fav ? ' fav' : ''}" data-s="${i}" title="${esc(s.n)} — ${esc(s.desc)}${lock ? ' (nível ' + s.lvl + ')' : ''}"><span class="k">${(i + 1) % 10}</span><span style="color:${col}">${skIc(s)}</span>${lock ? `<span class="lk">${s.lvl}</span>` : ''}<i class="cd"></i><span class="cs"></span></button>` }).join('') +
     `<span class="sep"></span><button class="sl pot" data-p="h" title="Poção de vida (Q)"><span class="k">Q</span><span style="color:#ff5a5a">${ic('health-potion')}</span><span class="n" id="ph">0</span></button><button class="sl pot" data-p="m" title="Poção de mana (E)"><span class="k">E</span><span style="color:#5aa0ff">${ic('magic-potion')}</span><span class="n" id="pm">0</span></button>`;
 }
 $('slots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) castSkill(+b.dataset.s); else if (b.dataset.p) usePot(b.dataset.p) });
@@ -28,22 +28,22 @@ function uiTick() {
   if (SCREEN !== 'game' || !CH || !P || now - lastUi < 100) return; lastUi = now;
   if (TUTS.lx !== undefined && (TUTS.lx !== P.x || TUTS.ly !== P.y)) TUTS.moved++; TUTS.lx = P.x; TUTS.ly = P.y; tutTick(); if (now - (TUTS.st || 0) > 1000) { TUTS.st = now; uiStory() }
   const S = STATS, C = S.C;
-  $('bname').innerHTML = `${esc(CH.name)}<small>${C.nome} · ${S.spec.n}</small>`; $('blvl').textContent = 'Nível ' + fmt(CH.lvl);
-  $('hpb').style.width = (100 * Math.max(0, P.hp) / S.mhp) + '%'; $('hpt').textContent = `${fmt(Math.max(0, P.hp))} / ${fmt(S.mhp)}${P.shield > 0 ? '  (+' + fmt(P.shield) + ')' : ''}`;
-  $('mpb').style.width = (100 * P.mp / S.mmp) + '%'; $('mpt').textContent = `${C.res} ${fmt(P.mp)} / ${fmt(S.mmp)}`;
-  const need = xpFor(CH.lvl); $('xpb').style.width = (100 * CH.xp / need) + '%'; $('xpt').textContent = `${(100 * CH.xp / need).toFixed(1).replace('.', ',')}%`;
-  $('gold').textContent = fmt(CH.gold); $('gems').textContent = fmt(Object.values(CH.gems).reduce((a, b) => a + b, 0));
-  const ph = $('ph'), pm = $('pm'); if (ph) { ph.textContent = fmt(CH.ph); pm.textContent = fmt(CH.pm) }
-  skillList().forEach((s, i) => { const b = document.querySelector(`#slots [data-s="${i}"]`); if (!b || !s) return; const left = (P.cds[s.id] || 0) - now, cd = cdOf(s); b.querySelector('.cd').style.height = (left > 0 ? 100 * left / cd : 0) + '%'; b.querySelector('.cs').textContent = left > 0 ? Math.ceil(left / 1000) : ''; b.classList.toggle('off', P.mp < s.mp * (1 + CH.lvl * .02)) });
-  if (CH.lvl >= 2 && skillList().some(s => s && s.lvl <= CH.lvl && document.querySelector(`#slots [data-s="${skillList().indexOf(s)}"].lock`))) uiSkills();
-  const t = P.tgt, tf = $('tf'); if (t && !t.boss) { tf.hidden = false; $('tfn').textContent = t.dummy ? t.M.n : `${t.M.n} · nível ${fmt(t.lvl)}`; $('tfn').style.color = nameCol(t); $('tfb').style.width = (100 * t.hp / t.mhp) + '%'; $('tfh').textContent = t.dummy ? '∞' : fmt(t.hp) } else tf.hidden = true;
+  poeH($('bname'), `${esc(CH.name)}<small>${C.nome} · ${S.spec.n}</small>`); poe($('blvl'), 'Nível ' + fmt(CH.lvl));
+  larg($('hpb'), (100 * Math.max(0, P.hp) / S.mhp)); poe($('hpt'), `${fmt(Math.max(0, P.hp))} / ${fmt(S.mhp)}${P.shield > 0 ? '  (+' + fmt(P.shield) + ')' : ''}`);
+  larg($('mpb'), (100 * P.mp / S.mmp)); poe($('mpt'), `${C.res} ${fmt(P.mp)} / ${fmt(S.mmp)}`);
+  const need = xpFor(CH.lvl); larg($('xpb'), (100 * CH.xp / need)); poe($('xpt'), `${(100 * CH.xp / need).toFixed(1).replace('.', ',')}%`);
+  poe($('gold'), fmt(CH.gold)); poe($('gems'), fmt(Object.values(CH.gems).reduce((a, b) => a + b, 0)));
+  const ph = $('ph'), pm = $('pm'); if (ph) { poe(ph, fmt(CH.ph)); poe(pm, fmt(CH.pm)) }
+  skillList().forEach((s, i) => { const b = document.querySelector(`#slots [data-s="${i}"]`); if (!b || !s) return; const left = (P.cds[s.id] || 0) - now, cd = cdOf(s); const hc = left > 0 ? Math.round(100 * left / cd) : 0; if (b._hc !== hc) { b._hc = hc; b.querySelector('.cd').style.height = hc + '%' } const sc = left > 0 ? Math.ceil(left / 1000) : ''; if (b._sc !== sc) { b._sc = sc; b.querySelector('.cs').textContent = sc } if (left > 0) b._cd = 1; else if (b._cd) { b._cd = 0; b.classList.remove('pronta'); void b.offsetWidth; b.classList.add('pronta') } b.classList.toggle('off', P.mp < s.mp * (1 + CH.lvl * .02)) });
+  if (CH.lvl >= 2 && document.querySelector('#slots .lock') && skillList().some(s => s && s.lvl <= CH.lvl && document.querySelector(`#slots [data-s="${skillList().indexOf(s)}"].lock`))) uiSkills();
+  const t = P.tgt, tf = $('tf'); if (t && !t.boss) { tf.hidden = false; poe($('tfn'), t.dummy ? t.M.n : `${t.M.n} · nível ${fmt(t.lvl)}`); $('tfn').style.color = nameCol(t); larg($('tfb'), (100 * t.hp / t.mhp)); poe($('tfh'), t.dummy ? '∞' : fmt(t.hp)) } else tf.hidden = true;
   if (RUN) {
-    $('runN').textContent = RUN.d.nome; $('runF').textContent = `Andar ${RUN.floor} · nível ${fmt(monLevel())}`;
-    const bossF = RUN.floor % 10 === 0 && !RUN.d.mina; $('runP').style.width = bossF ? '100%' : (100 * RUN.kills / RUN.fi.kills) + '%'; $('runPt').textContent = RUN.d.mina ? `${MINE_LAYERS[RUN.floor - 1].n} · ${RUN.floor < 10 ? 'desça pela escada' : 'fundo da mina'}` : bossF ? 'Derrote o chefe!' : `${RUN.kills} / ${RUN.fi.kills} monstros · ${RUN.fi.nome}`;
-    const hrs = Math.max(1 / 60, (Date.now() - RUN.t0) / 3600e3); $('runS').innerHTML = `<span>${fmt(RUN.killsTotal)} abates</span><span class="gold">${fmt(RUN.gold / hrs)} ouro/h</span><span class="xp">${fmt(RUN.xp / hrs)} xp/h</span>`;
-    const b = RUN.boss; if (b && b.hp > 0) { $('bossbar').hidden = false; $('bbN').textContent = `${b.M.n} · nível ${fmt(b.lvl)}`; $('bbF').style.width = (100 * b.hp / b.mhp) + '%'; $('bbT').textContent = `${fmt(b.hp)} / ${fmt(b.mhp)}` } else $('bossbar').hidden = true;
+    poe($('runN'), RUN.d.nome); poe($('runF'), `Andar ${RUN.floor} · nível ${fmt(monLevel())}`);
+    const bossF = RUN.floor % 10 === 0 && !RUN.d.mina; larg($('runP'), bossF ? 100 : (100 * RUN.kills / RUN.fi.kills)); poe($('runPt'), RUN.d.mina ? `${MINE_LAYERS[RUN.floor - 1].n} · ${RUN.floor < 10 ? 'desça pela escada' : 'fundo da mina'}` : bossF ? 'Derrote o chefe!' : `${RUN.kills} / ${RUN.fi.kills} monstros · ${RUN.fi.nome}`);
+    const hrs = Math.max(1 / 60, (Date.now() - RUN.t0) / 3600e3); poeH($('runS'), `<span>${fmt(RUN.killsTotal)} abates</span><span class="gold">${fmt(RUN.gold / hrs)} ouro/h</span><span class="xp">${fmt(RUN.xp / hrs)} xp/h</span>`);
+    const b = RUN.boss; if (b && b.hp > 0) { $('bossbar').hidden = false; poe($('bbN'), `${b.M.n} · nível ${fmt(b.lvl)}`); larg($('bbF'), (100 * b.hp / b.mhp)); poe($('bbT'), `${fmt(b.hp)} / ${fmt(b.mhp)}`) } else $('bossbar').hidden = true;
   }
-  const h = gameHour(); $('clock').innerHTML = MAP.kind === 'city' ? `${ic(h >= 6 && h < 18 ? 'sun' : 'moon')}${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')}${WX.type !== 'clear' ? ' · ' + (WX.type === 'rain' ? 'chuva' : 'neve') : ''}` : '';
+  const h = gameHour(); poeH($('clock'), MAP.kind === 'city' ? `${ic(h >= 6 && h < 18 ? 'sun' : 'moon')}${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')}${WX.type !== 'clear' ? ' · ' + (WX.type === 'rain' ? 'chuva' : 'neve') : ''}` : '');
   drawMini(); dpsTick(); mineHud(); arenaHud(); npcDist();
   const dl = CH.daily && CH.daily.list.some(m => m.prog >= m.goal && !m.claimed) || CH.weekly && CH.weekly.list.some(m => m.prog >= m.goal && !m.claimed) || (CH.login && !CH.login.claimed);
   $('qDot').hidden = !dl; $('wDot').hidden = !(wheelPoints(CH.lvl) - spentPts() > 0);

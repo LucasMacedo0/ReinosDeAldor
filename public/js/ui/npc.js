@@ -21,7 +21,7 @@ function openNpc(n) {
   if (id === 'kaia') { openPets(1); return }
   if (id === 'lira') { openProf('alquimia'); return }
   if (id === 'hiro') { openProf('culinaria'); return }
-  if (id === 'elandra') { openAppearance(); return }
+  if (id === 'elandra') { openWardrobe('trajes'); return }
   if (id === 'tobias' || id === 'marta') {
     const list = id === 'tobias' ? SHOP_TOBIAS : SHOP_MARTA;
     openWin(n.n, say(id === 'tobias' ? 'Poções fresquinhas! Nas dungeons elas salvam vidas.' : 'Quitutes que dão aquele ânimo pra aventura!') + `<p>Você tem <b class="gold">${fmt(CH.gold)} ouro</b> · ${fmt(CH.ph)} poções de vida · ${fmt(CH.pm)} de mana.</p>` + shopRows(list, id), { after: b => b.querySelectorAll('[data-buy]').forEach(x => x.onclick = () => { const [k, sid] = x.dataset.buy.split(':'), s = list.find(q => q.id === sid), pr = s.price(CH.lvl); if (CH.gold < pr) return; CH.gold -= pr; if (s.pot) CH[s.pot === 'h' ? 'ph' : 'pm'] += s.qty || 1; else { CH.buffs = CH.buffs.filter(q => q.n !== s.n); CH.buffs.push({ n: s.n, b: s.buff, until: Date.now() + s.dur }); calcStats(CH) } openNpc(n) }) }); return;

@@ -3,7 +3,7 @@
    botões com brilho, rolagem fina, listas mais legíveis e telas
    que viram "folha" de baixo para cima no celular.
    ===================================================================== */
-.ov{backdrop-filter:blur(3px) saturate(.9);animation:ovIn .18s ease-out}
+.ov{animation:ovIn .18s ease-out}
 @keyframes ovIn{from{background:rgba(0,0,0,0)}}
 .win{position:relative;border:1px solid #6a5232;border-radius:14px;background:
   radial-gradient(120% 60% at 50% -10%,rgba(242,212,136,.10),transparent 60%),
@@ -98,6 +98,7 @@ button:disabled{filter:grayscale(.6) brightness(.75);cursor:not-allowed}
 .skbar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:8px 0;padding:8px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid #4a3a26}
 .sks{position:relative;aspect-ratio:1;border-radius:9px;border:2px solid #6a5232;background:radial-gradient(circle at 50% 35%,#2a2218,#0e0c09);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .sks .k{position:absolute;left:4px;top:2px;font:900 11px 'Nunito Sans',sans-serif;color:#f2d488}.sks .pi{font-size:32px}.sks.vaz{border-style:dashed;opacity:.7}.sks.vaz i{font:700 10px 'Nunito Sans',sans-serif;color:var(--mut);font-style:normal}
+.sks .k{z-index:3}
 .sks.over,.sks:hover{border-color:#ffd166;box-shadow:0 0 12px rgba(255,209,102,.35)}
 .skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:8px}
 .skc{border:1px solid #4a3a26;border-radius:12px;padding:10px 12px;background:linear-gradient(180deg,rgba(40,32,22,.6),rgba(12,10,8,.7));cursor:grab;transition:border-color .15s,transform .12s}

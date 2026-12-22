@@ -1,38 +1,59 @@
-/* ---------------- aparência (tinge camadas) ---------------- */
-const TINTC = {};
+/* ---------------- aparência ----------------
+   O herói é montado por camadas (corpo, roupa, cabelo, arma…). As imagens só são baixadas quando
+   alguém na tela usa aquela camada. buildLook devolve a folha na hora e pinta assim que as
+   camadas chegam; folha.pronto é a promessa de que terminou. */
 function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }
-function tinted(f, hex) {
-  const k = f + hex; if (TINTC[k]) return TINTC[k];
-  const im = A.layers[f], c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-  if (!hex) return TINTC[k] = c;
-  const d = g.getImageData(0, 0, c.width, c.height), a = d.data, [tr, tg, tb] = hexRGB(hex); let mn = 1, mx = 0;
-  for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 30) { const l = (a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11) / 255; if (l < mn) mn = l; if (l > mx) mx = l }
-  const rg = Math.max(.05, mx - mn), abs = A.meta.tint === 'abs';
-  for (let i = 0; i < a.length; i += 4) {
-    if (!a[i + 3]) continue; const l0 = (a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11) / 255, k2 = abs ? l0 * 2 : .28 + (l0 - mn) / rg * 1.42;
-    if (k2 <= 1) { a[i] = tr * k2; a[i + 1] = tg * k2; a[i + 2] = tb * k2 } else { const e = (k2 - 1) * .8; a[i] = tr + (255 - tr) * e; a[i + 1] = tg + (255 - tg) * e; a[i + 2] = tb + (255 - tb) * e }
-  }
-  g.putImageData(d, 0, 0); return TINTC[k] = c;
+const FOLW = 832, FOLH = 1088, BMPS = new Map(); let LKT = null, LKF = Promise.resolve();
+/* recorta uma faixa do arquivo (fica guardada só por pouco tempo, para não encher a memória) */
+function faixa(arq, i) {
+  const k = arq + '#' + i; let b = BMPS.get(k); if (b) { BMPS.delete(k); BMPS.set(k, b); return b }
+  b = img('assets/' + arq + '.webp?v=31').then(im => typeof createImageBitmap === 'function' ? createImageBitmap(im, 0, i * FOLH, FOLW, FOLH).catch(() => ({ im, y: i * FOLH })) : { im, y: i * FOLH });
+  b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(q => setTimeout(() => q.close && q.close(), 4000)).catch(() => { }) } return b;
 }
-function buildLook(cls, look) {
+function camada(f) { const p = A.pack[f]; if (p) return faixa('chars/' + p[0], p[1]); const m = /^(monge|invocador)_(male|female)_(\w+)$/.exec(f); return faixa(`chars/${m[1]}_${m[2]}`, ['legs', 'feet', 'chest', 'det', 'acc', 'hatfix', 'arma'].indexOf(m[3])) }
+function poeFaixa(g, b) { if (b.im) g.drawImage(b.im, 0, b.y, FOLW, FOLH, 0, 0, FOLW, FOLH); else g.drawImage(b, 0, 0) }
+/* pinta as cinzas da camada com a cor escolhida, mantendo luz e sombra */
+function tinge(g, hex) {
+  const d = g.getImageData(0, 0, FOLW, FOLH), a = d.data, u = new Uint32Array(a.buffer), [tr, tg, tb] = hexRGB(hex), lut = new Uint32Array(256);
+  for (let l = 0; l < 256; l++) { const k = l / 255 * 2, f = c => k <= 1 ? c * k : c + (255 - c) * (k - 1) * .8; lut[l] = Math.round(f(tr)) | Math.round(f(tg)) << 8 | Math.round(f(tb)) << 16 }
+  for (let i = 0; i < u.length; i++) { const p = u[i]; if (p >>> 24) u[i] = lut[((p & 255) * 77 + (p >> 8 & 255) * 151 + (p >> 16 & 255) * 28) >> 8] | (p & 0xff000000) }
+  g.putImageData(d, 0, 0);
+}
+function buildLook(cls, look, urgente) {
   const m = A.meta, C0 = m.classes[cls], C = look.bt && look.bt !== C0.bt && C0.alt ? { ...C0, bt: C0.alt.bt, body: C0.alt.body, head: C0.alt.head, layers: C0.alt.layers } : C0, bt = C.bt, b = m.base[bt], L = [];
-  const add = (list, hex) => list.forEach(e => L.push({ z: e.z, im: tinted(e.f, hex) }));
+  const tj = look.of && TRAJE[look.of] && TRAJE[look.of].cls === cls ? TRAJE[look.of] : null, av = look.arm ? ARMAS_V.findIndex(q => q.id === look.arm) : -1, sx = bt === 'male' ? 0 : 1, cabeca = tj && !look.ofSem && !look.cosHat;
+  const add = (list, hex) => list.forEach(e => L.push({ z: e.z, f: e.f, hex }));
   const BD = C.body || b.body, HD = C.head || b.head;
   add(BD[look.tone] || BD.light); add(HD[look.tone] || HD.light);
-  if (b.eyeSt && b.eyeSt[look.eyes || 'normal']) b.eyeSt[look.eyes || 'normal'].forEach(e => L.push({ z: e.z, im: tinted(e.f, e.g === 'iris' ? (look.eyeC || '#3a2a2e') : null) })); else add(b.eyes);
+  if (b.eyeSt && b.eyeSt[look.eyes || 'normal']) b.eyeSt[look.eyes || 'normal'].forEach(e => L.push({ z: e.z, f: e.f, hex: e.g === 'iris' ? (look.eyeC || '#3a2a2e') : null })); else add(b.eyes);
   if (look.brows && b.brows) add(b.brows, look.hairC);
   if (b.marks) { if (look.scar && b.marks[look.scar]) add(b.marks[look.scar]); if (look.tattoo && b.marks[look.tattoo]) add(b.marks[look.tattoo], look.tatC || '#2a4a9a') }
-  const hidesHair = look.hat && !look.cosHat && (C.hideHair ?? ['guerreiro', 'guardiao'].includes(cls));
+  const hidesHair = tj ? cabeca && tj.semCab : look.hat && !look.cosHat && (C.hideHair ?? ['guerreiro', 'guardiao'].includes(cls));
   if (!hidesHair) add(b.hair[look.hair] || Object.values(b.hair)[0], look.hairC);
-  if (bt === 'male' && look.beard && b.beard) add(b.beard, look.hairC);
+  if (bt === 'male' && look.beard && b.beard && !(hidesHair && tj)) add(b.beard, look.hairC);
   for (const e of C.layers) {
+    const arma = /_arma/.test(e.f); if (tj && !arma) continue; if (arma && av >= 0) { L.push({ z: e.z, a: 'trajes/arma_' + cls, i: av * 2 + sx }); continue }
     if ((e.g === 'hat' || e.g === 'hatfix') && (!look.hat || look.cosHat)) continue;
     const hatT = 'hatTint' in C ? C.hatTint : (['mago', 'necromante'].includes(cls) ? 'acc' : null);
     const hex = e.g === 'chest' ? look.chestC : e.g === 'legs' ? look.legsC : e.g === 'feet' ? look.feetC : e.g === 'acc' ? look.accC : (e.g === 'hat' && hatT) ? look[hatT + 'C'] : null;
-    L.push({ z: e.z, im: tinted(e.f, hex) });
+    L.push({ z: e.z, f: e.f, hex });
   }
-  const c = document.createElement('canvas'); c.width = 832; c.height = 1088; const g = c.getContext('2d');
-  L.sort((a, b) => a.z - b.z).forEach(l => g.drawImage(l.im, 0, 0)); return c;
+  if (tj) { L.push({ z: 60, a: 'trajes/' + tj.id, i: sx * 3, t: 1 }); if (cabeca) L.push({ z: 131, a: 'trajes/' + tj.id, i: sx * 3 + 1, t: 1 }) }
+  const c = document.createElement('canvas'); c.width = FOLW; c.height = FOLH; const g = c.getContext('2d'); L.sort((a, b) => a.z - b.z);
+  const pega = L.map(l => l.a ? faixa(l.a, l.i) : camada(l.f)), lend = tj && tj.lend; if (lend) { c._lend = 1; pega.push(faixa('trajes/' + tj.id, sx * 3 + 2)) }
+  /* uma folha de cada vez, com pausa entre as camadas: o jogo não engasga quando chega gente */
+  const antes = urgente ? Promise.resolve() : LKF, feito = antes.then(() => Promise.all(pega.map(q => q.catch(() => null)))).then(async B => {
+    if (!LKT) { LKT = document.createElement('canvas'); LKT.width = FOLW; LKT.height = FOLH } const t = LKT.getContext('2d', { willReadFrequently: true });
+    for (let i = 0; i < L.length; i++) {
+      const l = L[i]; if (!B[i]) continue; const dir = !l.hex && !lend; if (dir) { poeFaixa(g, B[i]); continue }
+      t.clearRect(0, 0, FOLW, FOLH); poeFaixa(t, B[i]); if (l.hex) tinge(t, l.hex);
+      if (lend && !l.t) for (let q = 9; q < 13; q++) { t.clearRect(q * 64, 0, 64, 256); t.drawImage(LKT, 0, 0, 64, 256, q * 64, 0, 64, 256) }   // parado com capa ao vento
+      g.drawImage(LKT, 0, 0); if (l.hex && SCREEN === 'game' && !urgente) await new Promise(r => setTimeout(r, 0));
+    }
+    if (lend && B[L.length]) { const w = c._bri = document.createElement('canvas'); w.width = FOLW; w.height = FOLH; const wg = w.getContext('2d'); poeFaixa(wg, B[L.length]); }
+    c._ok = 1; if (typeof ImageData !== 'undefined' && TINGIDA.has(c)) TINGIDA.delete(c);
+  }).catch(e => { console.warn('aparência', e) });
+  c.pronto = feito; if (!urgente) LKF = feito; return c;
 }
 function defaultLook(cls) { const C = CLASSES[cls]; return { tone: 'light', hair: A.meta.hair[C.bt][0], hairC: C.cores.hair, chestC: C.cores.chest, legsC: C.cores.legs, feetC: C.cores.feet, accC: C.cores.acc, beard: cls === 'mago', hat: true, eyes: 'normal', eyeC: '#3a2a2e', tatC: '#2a4a9a', brows: false, scar: '', tattoo: '' } }
 /* folha de sprite recolorida (pets evoluídos, monstros com cor do editor ADM)
@@ -51,7 +72,7 @@ const GEAR_PAL = [   // [peito, calça, bota, detalhe] por raridade
 ];
 function gearOn() { return !CH || !CH.set || CH.set.gearLook !== false }
 function effLook(ch = CH) {
-  const L = { ...ch.look }; if (!gearOn()) return L; const E = ch.eq || {}, P0 = i => it => GEAR_PAL[it.r][i];
+  const L = { ...ch.look }; if (!gearOn() || L.of) return L; const E = ch.eq || {}, P0 = i => it => GEAR_PAL[it.r][i];
   const lift = (hex, it) => { if (!it.ref) return hex; const k = 1 + Math.min(.25, it.ref * .018), [r, g, b] = hexRGB(hex); return '#' + [r, g, b].map(v => Math.min(255, Math.round(v * k)).toString(16).padStart(2, '0')).join('') };
   if (E.peito) L.chestC = lift(GEAR_PAL[E.peito.r][0], E.peito);
   if (E.calcas) L.legsC = lift(GEAR_PAL[E.calcas.r][1], E.calcas);

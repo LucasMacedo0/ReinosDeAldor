@@ -2,7 +2,7 @@
 function blankMap(kind, W, H) { return { kind, W, H, blk: new Uint8Array(W * H), objs: [], lights: [], flames: [], smokes: [], water: [], nodes: [], liquid: [], spawns: [], safe: kind === 'city' } }
 function buildDungeon(d) {
   const rows = d.mapa, H = rows.length, W = Math.max(...rows.map(r => r.length)), M = blankMap('dungeon', W, H), th = A.dthemes.themes[d.tema], TI = A.theme[d.tema], DR = A.dthemes.rects;
-  M.theme = d.tema; M.amb = th.amb; M.fog = th.fog; M.glow = th.glow; M.d = d;
+  M.theme = d.tema; M.amb = [th.amb[0], th.amb[1], th.amb[2], th.amb[3] * .9]; M.fog = th.fog; M.glow = th.glow; M.d = d;
   const ch = (x, y) => (y < 0 || y >= H || x < 0 || x >= W) ? '#' : (rows[y][x] || '#');
   const wall = (x, y) => '#T'.includes(ch(x, y));
   const g = document.createElement('canvas'); g.width = W * T; g.height = H * T; const c = g.getContext('2d');
@@ -20,7 +20,11 @@ function buildDungeon(d) {
       else { c.drawImage(TI, px % 256, 256 + (py % 256), 32, 32, px, py, 32, 32); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(px, py, 32, 32) }
       if (wall(x, y + 1) && wall(x, y + 2) && (!wall(x, y - 1) || !wall(x - 1, y) || !wall(x + 1, y))) { c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(px, py, 32, 2) }
     } else {
-      if (k === '~') { M.blk[y * W + x] = 1; M.liquid.push([x, y]); c.drawImage(TI, px % 256, 576 + (py % 256), 32, 32, px, py, 32, 32) }
+      if (k === '~') { M.blk[y * W + x] = 1; { const e = (dx, dy) => ch(x + dx, y + dy) !== '~' ? 9 : 0; M.liquid.push([x, y, e(-1, 0), e(0, -1), e(1, 0), e(0, 1)]) } c.drawImage(TI, px % 256, 576 + (py % 256), 32, 32, px, py, 32, 32);
+        // margem: o chão entra na água com borda irregular, sombra e um fio de espuma
+        const mk = edgeMasks(); [[0, -1, 0], [0, 1, 1], [-1, 0, 2], [1, 0, 3]].forEach(([dx, dy, dir]) => { if (ch(x + dx, y + dy) === '~' || wall(x + dx, y + dy)) return; const m = mk[dir][(x * 7 + y * 13) % 6];
+          const por = (cor, ex, al) => { _tg.globalCompositeOperation = 'source-over'; _tg.clearRect(0, 0, T, T); if (cor) { _tg.fillStyle = cor; _tg.fillRect(0, 0, T, T) } else _tg.drawImage(TI, px % 256, py % 256, 32, 32, 0, 0, 32, 32); _tg.globalCompositeOperation = 'destination-in'; _tg.drawImage(m, dx * ex, dy * ex); _tg.globalCompositeOperation = 'source-over'; c.globalAlpha = al; c.drawImage(_tc, px, py); c.globalAlpha = 1 };
+          por('#000', -5, .4); por('#e8fbff', -1.5, .32); por(null, 1.5, 1) }) }
       else c.drawImage(TI, px % 256, py % 256, 32, 32, px, py, 32, 32);
       if (wall(x, y - 1)) { const gr = c.createLinearGradient(0, py, 0, py + 14); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(px, py, 32, 14) }
       if (wall(x - 1, y)) { const gr = c.createLinearGradient(px, 0, px + 8, 0); gr.addColorStop(0, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(px, py, 8, 32) }

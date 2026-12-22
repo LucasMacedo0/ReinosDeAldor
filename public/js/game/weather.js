@@ -1,6 +1,6 @@
 /* ---------------- dia/noite e clima ---------------- */
 function gameHour() { return ((Date.now() / 60000 + (ADMF.hOff || 0)) % 24 + 24) % 24 }
-function dayDark(h) { if (h >= 7 && h < 17) return .08; if (h >= 17 && h < 20) return .08 + (h - 17) / 3 * .47; if (h >= 20 || h < 5) return .55; return .55 - (h - 5) / 2 * .47 }
+function dayDark(h) { const N = .44, D = 0; if (h >= 7 && h < 17) return D; if (h >= 17 && h < 20) return D + (h - 17) / 3 * (N - D); if (h >= 20 || h < 5) return N; return N - (h - 5) / 2 * (N - D) }
 function updWeather() {
   if (MAP && MAP.inside) { WXP.length = 0; return }
   if (Date.now() > WX.until) { const r = Math.random(), x = isXmas(); WX = { type: x ? (r < .45 ? 'snow' : r < .6 ? 'rain' : 'clear') : (r < .25 ? 'rain' : 'clear'), until: Date.now() + 180000 + Math.random() * 240000 } }

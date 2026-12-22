@@ -1,6 +1,6 @@
 /* =====================================================================
    CIDADES — cada cidade é um objeto de dados (veja js/data/cities/*.js).
-   A Vila Aurora usa a imagem pronta assets/city.jpg como "base" e pode
+   A Vila Aurora usa a imagem pronta assets/city.webp como "base" e pode
    receber pisos e objetos novos por cima, e crescer para qualquer lado.
 
    Formato de uma cidade:
