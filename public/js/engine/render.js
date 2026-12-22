@@ -4,11 +4,23 @@
 const cv = $('cv'), ctx = cv.getContext('2d'), lc = document.createElement('canvas'), lx = lc.getContext('2d');
 const FLC = {};
 let area = '';
+/* ---------- qualidade gráfica: Automático baixa sozinho quando o FPS cai ---------- */
+const GFX_LV = { alta: { dpr: 2, ld: 2, fog: 4, glow: 1, pskip: 0, wx: 1 }, media: { dpr: 1.25, ld: 3, fog: 2, glow: 1, pskip: .4, wx: .6 }, baixa: { dpr: 1, ld: 4, fog: 0, glow: 0, pskip: .7, wx: .3 } };
+const GFX = { mode: (() => { try { return localStorage.getItem('aldor-gfx') || 'auto' } catch (e) { return 'auto' } })(), lvl: 'alta', fps: 60, n: 0, t0: 0, low: 0, showFps: (() => { try { return localStorage.getItem('aldor-fps') === '1' } catch (e) { return false } })() };
+GFX.lvl = GFX.mode !== 'auto' ? GFX.mode : (/Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4 ? 'media' : 'alta');
+const gq = () => GFX_LV[GFX.lvl] || GFX_LV.alta;
+function setGfx(mode) { GFX.mode = mode; try { localStorage.setItem('aldor-gfx', mode) } catch (e) { } GFX.lvl = mode === 'auto' ? 'alta' : mode; GFX.low = 0; resize() }
+function gfxTick(t) {   // mede o FPS a cada 3 s; no Automático desce um degrau se ficar abaixo de 40
+  GFX.n++; if (!GFX.t0) GFX.t0 = t; if (t - GFX.t0 < 3000) return; GFX.fps = GFX.n * 1000 / (t - GFX.t0); GFX.n = 0; GFX.t0 = t;
+  if (GFX.mode !== 'auto' || document.hidden || SCREEN !== 'game') { GFX.low = 0; return }
+  if (GFX.fps < 40) { if (++GFX.low >= 2 && GFX.lvl !== 'baixa') { GFX.lvl = GFX.lvl === 'alta' ? 'media' : 'baixa'; GFX.low = 0; resize(); log(`Gráficos ajustados para ${GFX.lvl === 'media' ? 'Média' : 'Baixa'} para o jogo rodar mais liso (Menu → Gráficos).`, 'b') } } else GFX.low = 0;
+}
+let VIG = null;
 function resize() {
-  const r = cv.getBoundingClientRect(); cw = r.width; ch_ = r.height; dpr = Math.min(2, window.devicePixelRatio || 1);
+  const r = cv.getBoundingClientRect(); cw = r.width; ch_ = r.height; dpr = Math.min(gq().dpr, window.devicePixelRatio || 1); VIG = null;
   cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(ch_ * dpr));
   zoom = cw < 700 ? clamp(cw / (11 * T), 1.15, 1.5) : clamp(cw / (24 * T), 1.35, 2); zoom *= ADMF.zoom; vw = cw / zoom; vh = ch_ / zoom;
-  lc.width = Math.ceil(cw / 2); lc.height = Math.ceil(ch_ / 2);
+  lc.width = Math.ceil(cw / gq().ld); lc.height = Math.ceil(ch_ / gq().ld);
 }
 const ro = new ResizeObserver(resize); ro.observe(cv);
 function flames(kind) {
@@ -83,7 +95,7 @@ function render() {
   for (let i = 0; i < 4; i++) amb[i] += (target[i] - amb[i]) * .05;
   lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, lc.width, lc.height);
   lx.fillStyle = `rgba(${amb[0] | 0},${amb[1] | 0},${amb[2] | 0},${amb[3]})`; lx.fillRect(0, 0, lc.width, lc.height); lx.globalCompositeOperation = 'destination-out';
-  const L2 = zoom / 2, glows = [], night = amb[3];
+  const L2 = zoom / gq().ld, glows = [], night = amb[3];
   const hole = (x, y, r, s) => { const X = (x - camX) * L2, Y = (y - camY) * L2, RR = r * L2; if (X < -RR || Y < -RR || X > lc.width + RR || Y > lc.height + RR) return false; const g = lx.createRadialGradient(X, Y, 0, X, Y, RR); g.addColorStop(0, `rgba(0,0,0,${s})`); g.addColorStop(.55, `rgba(0,0,0,${s * .6})`); g.addColorStop(1, 'rgba(0,0,0,0)'); lx.fillStyle = g; lx.fillRect(X - RR, Y - RR, RR * 2, RR * 2); return true };
   for (const l of MAP.lights) { if (l.n && night < .2) continue; const fl = l.f ? (.88 + Math.sin(now / 95 + l.x) * .06 + Math.sin(now / 37 + l.y) * .04 + (Math.random() < .03 ? -.08 : 0)) : l.p !== undefined ? .8 + .25 * Math.sin(now / 520 + l.p) : 1; if (hole(l.x, l.y, l.r * fl, .95) && !l.lq) glows.push([l, fl]) }
   for (const p of FX.projs) hole(p.x, p.y, 70, .7); if (typeof animLights === 'function') animLights(hole);
@@ -94,6 +106,7 @@ function render() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(lc, 0, 0, cw, ch_);
   ctx.setTransform(q, 0, 0, q, -camX * q, -camY * q);
   ctx.globalCompositeOperation = 'lighter';
+  if (!gq().glow) glows.length = 0;
   for (const [l, fl] of glows) { const r = l.r * .75 * fl, a = (l.f ? .2 : .12) * (.4 + night * .8) * (MAP.kind === 'dungeon' ? .8 : 1), g = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, r); let c = l.c; if (l.x2) c = [[255, 80, 80], [80, 255, 120], [255, 220, 80], [120, 160, 255]][Math.floor(now / 500) % 4]; g.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},${a})`); g.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0)`); ctx.fillStyle = g; ctx.fillRect(l.x - r, l.y - r, r * 2, r * 2) }
   ctx.globalCompositeOperation = 'source-over';
   if (MAP.portals) for (const p of MAP.portals) { if (Math.abs(p.px - camX - vw / 2) > vw || Math.abs(p.py - camY - vh / 2) > vh) continue; for (let i = 0; i < 2; i++) part({ x: p.px + rnd(-26, 26), y: p.py + rnd(-70, 10), vx: rnd(-10, 10), vy: rnd(-40, -10), life: 900, s0: rnd(4, 8), col: pick(['#46d9ff', '#9ff3ff', '#ffffff']) }) }
@@ -102,7 +115,7 @@ function render() {
   drawFX(ctx); if (typeof drawAnims === 'function') drawAnims(ctx, 't');
   if (typeof admDraw === 'function') admDraw(ctx); if (typeof drawBubbles === 'function') drawBubbles(ctx); drawWalkTrail(ctx); if (typeof drawFarmBubbles === 'function' && MAP.id === 'casa') drawFarmBubbles(ctx);
   // neblina das dungeons
-  if (MAP.kind === 'dungeon') { ctx.globalCompositeOperation = 'lighter'; const f = MAP.fog; for (let i = 0; i < 4; i++) { const x = camX + vw * (.5 + .55 * Math.sin(now / 9000 + i * 2.1)), y = camY + vh * (.5 + .45 * Math.cos(now / 11000 + i * 1.7)), r = 320; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${f[0]},${f[1]},${f[2]},.07)`); g.addColorStop(1, `rgba(${f[0]},${f[1]},${f[2]},0)`); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2) } ctx.globalCompositeOperation = 'source-over' }
+  if (MAP.kind === 'dungeon') { ctx.globalCompositeOperation = 'lighter'; const f = MAP.fog; for (let i = 0; i < gq().fog; i++) { const x = camX + vw * (.5 + .55 * Math.sin(now / 9000 + i * 2.1)), y = camY + vh * (.5 + .45 * Math.cos(now / 11000 + i * 1.7)), r = 320; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${f[0]},${f[1]},${f[2]},.07)`); g.addColorStop(1, `rgba(${f[0]},${f[1]},${f[2]},0)`); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2) } ctx.globalCompositeOperation = 'source-over' }
   // nomes e barras
   for (const it of list) {
     const e = it.e; if (!e || e.deadT) continue; const cx = it.x + 16, top = it.y + T - spriteTop(e) - 4 - (e.lift || 0);
@@ -122,8 +135,10 @@ function render() {
   // tela: clima, vinheta, flash
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (WXP.length) { if (WX.type === 'rain') { ctx.strokeStyle = 'rgba(170,200,230,.45)'; ctx.lineWidth = 1; ctx.beginPath(); for (const p of WXP) { ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 3, p.y + 12) } ctx.stroke() } else { ctx.fillStyle = 'rgba(255,255,255,.85)'; for (const p of WXP) { ctx.beginPath(); ctx.arc(p.x, p.y, 1 + p.s * 1.6, 0, 7); ctx.fill() } } }
-  const vg = ctx.createRadialGradient(cw / 2, ch_ / 2, Math.min(cw, ch_) * .35, cw / 2, ch_ / 2, Math.max(cw, ch_) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch_);
+  if (!VIG) { VIG = document.createElement('canvas'); const w = Math.max(1, Math.ceil(cw / 4)), h = Math.max(1, Math.ceil(ch_ / 4)); VIG.width = w; VIG.height = h; const g = VIG.getContext('2d'), vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.max(w, h) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = vg; g.fillRect(0, 0, w, h) }
+  ctx.drawImage(VIG, 0, 0, cw, ch_);
   if (FX.flash) { ctx.globalAlpha = FX.flash.a * (1 - FX.flash.t / FX.flash.life); ctx.fillStyle = FX.flash.col; ctx.fillRect(0, 0, cw, ch_); ctx.globalAlpha = 1 }
+  if (GFX.showFps) { ctx.font = '800 11px "Nunito Sans", sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = GFX.fps < 30 ? '#ff8a8a' : GFX.fps < 45 ? '#ffd166' : '#9ff0c8'; ctx.fillText(`${Math.round(GFX.fps)} FPS · ${GFX.lvl}`, 8, ch_ - 8) }
   if (typeof admHud === 'function') admHud(ctx);
   const z = zoneName(); if (z[0] !== area) { area = z[0]; uiArea(z) }
 }

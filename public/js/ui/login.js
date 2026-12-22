@@ -31,8 +31,13 @@ function installUi() {
   const b = $('lInst'), h = $('lInstHelp'); b.hidden = st; h.hidden = true; if (st) return;
   b.onclick = async () => {
     if (typeof installEvt !== 'undefined' && installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; if (r && r.outcome === 'accepted') b.hidden = true; return }
-    h.hidden = false; h.innerHTML = ios ? 'No iPhone/iPad: toque em <b>Compartilhar</b> (o quadrado com a seta) e depois em <b>Adicionar à Tela de Início</b>.'
-      : 'No computador: clique no ícone de instalar na barra de endereço (um monitor com uma seta) ou no menu do navegador → <b>Instalar Reinos de Aldor</b>. No Android: menu ⋮ → <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.';
+    const ua = navigator.userAgent, edge = /Edg\//.test(ua), and = /Android/i.test(ua), embed = /Claude\//.test(ua);
+    h.hidden = false; h.innerHTML = '<b>Como instalar:</b><br>' + (ios ? 'No iPhone/iPad (Safari): toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e depois em <b>Adicionar à Tela de Início</b>.'
+      : embed ? 'Este navegador não instala apps. Abra o endereço do jogo no <b>Edge</b> ou no <b>Chrome</b> e aperte de novo em Instalar.'
+      : and ? 'No Android: toque no menu <b>⋮</b> do navegador e depois em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).'
+      : edge ? 'No Edge: clique nos <b>três pontinhos (…)</b> no canto de cima → <b>Aplicativos</b> → <b>Instalar Reinos de Aldor</b>. Ou clique no ícone de app que aparece no fim da barra de endereço.'
+      : 'No Chrome: clique no <b>ícone de instalar</b> no fim da barra de endereço (um monitor com uma seta) ou no menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Instalar página como app</b>.')
+      + '<br><small>Se já estiver instalado, procure “Reinos de Aldor” no menu Iniciar ou na área de trabalho.</small>';
   };
 }
 addEventListener('appinstalled', () => { const b = document.getElementById('lInst'); if (b) b.hidden = true });

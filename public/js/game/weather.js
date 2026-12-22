@@ -7,7 +7,7 @@ function updWeather() {
   if (MAP && MAP.kind === 'city' && MAP.clima && MAP.clima !== 'auto') { const t = { limpo: 'clear', chuva: 'rain', neve: 'snow' }[MAP.clima]; if (WX.type !== t) { WX = { type: t, until: Date.now() + 60000 }; WXP.length = 0 } }
   else if (MAP && MAP.kind === 'city' && WX.type === 'snow' && !isXmas() && WX.forced) { WX.until = 0 }
   if (!MAP || MAP.kind !== 'city' || WX.type === 'clear') { WXP.length = 0; return }
-  const n = WX.type === 'rain' ? 140 : 110;
+  const n = Math.round((WX.type === 'rain' ? 140 : 110) * gq().wx); if (WXP.length > n) WXP.length = n;
   while (WXP.length < n) WXP.push({ x: Math.random() * cw, y: Math.random() * ch_, s: Math.random() });
   for (const p of WXP) { if (WX.type === 'rain') { p.y += (10 + p.s * 8) * dt / 16; p.x -= 2 * dt / 16 } else { p.y += (.6 + p.s) * dt / 16; p.x += Math.sin(now / 900 + p.s * 10) * .4 } if (p.y > ch_) { p.y = -10; p.x = Math.random() * cw } if (p.x < -10) p.x = cw }
 }

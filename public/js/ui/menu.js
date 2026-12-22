@@ -4,6 +4,7 @@
 let installEvt = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e });
 function openMenu() {
   openWin('Menu', `<h4>Opções</h4>
+  <h4>Gráficos</h4><div class="chips" id="oGfx">${[['auto', 'Automático'], ['alta', 'Alta'], ['media', 'Média'], ['baixa', 'Baixa']].map(([k, n]) => `<button data-gfx="${k}" aria-pressed="${GFX.mode === k}">${n}</button>`).join('')}<button id="oFps" aria-pressed="${GFX.showFps}">Mostrar FPS</button></div><p class="mut" style="margin:4px 0 10px">Agora: ${Math.round(GFX.fps)} FPS · qualidade ${GFX.lvl === 'media' ? 'Média' : GFX.lvl === 'baixa' ? 'Baixa' : 'Alta'}. No Automático o jogo baixa a qualidade sozinho se ficar travando.</p>
   <div class="chips"><button id="oMute" aria-pressed="${CFG.mute}">Sem som</button><button id="oPot" aria-pressed="${CH.set.autoPot}">Poção automática no idle</button><button id="oGear" aria-pressed="${CH.set.gearLook !== false}">Armadura aparece no visual</button><button id="oNotif" aria-pressed="${!!CH.set.notif}">Avisos no celular</button><button id="oRide" aria-pressed="${!CH.set.noRide}">Usar montaria na cidade</button></div>
   <h4>Controles</h4><div class="ctl"><kbd>Clique</kbd><span>Andar, atacar, falar, coletar</span><kbd>${keyLabel(keyOf('up'))}${keyLabel(keyOf('left'))}${keyLabel(keyOf('down'))}${keyLabel(keyOf('right'))} / setas</kbd><span>Andar</span><kbd>${keyLabel(keyOf('sk1'))} a ${keyLabel(keyOf('sk10'))}</kbd><span>Habilidades</span><kbd>${keyLabel(keyOf('potH'))} · ${keyLabel(keyOf('potM'))}</kbd><span>Poções</span></div>
   <div class="acts"><button class="gbtn" id="oKeys">Mudar atalhos de teclado</button><button class="sbtn" id="oTut">Rever tutorial</button>${installEvt ? '<button class="gbtn" id="oInst">Instalar como app</button>' : ''}</div>
@@ -11,6 +12,7 @@ function openMenu() {
 `, { after: b => {
     const q = s => b.querySelector(s);
     q('#oRide').onclick = () => { toggleRide(); openMenu() };
+    b.querySelectorAll('[data-gfx]').forEach(x => x.onclick = () => { setGfx(x.dataset.gfx); openMenu() }); q('#oFps').onclick = () => { GFX.showFps = !GFX.showFps; try { localStorage.setItem('aldor-fps', GFX.showFps ? '1' : '0') } catch (e) { } openMenu() };
     q('#oMute').onclick = () => { CFG.mute = !CFG.mute; musicVolume(); saveCfg(); openMenu() };
     q('#oPot').onclick = () => { CH.set.autoPot = !CH.set.autoPot; openMenu() };
     q('#oGear').onclick = () => { CH.set.gearLook = CH.set.gearLook === false; refreshLook(); openMenu() };

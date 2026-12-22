@@ -14,7 +14,7 @@ function glowTex(col) {
 }
 function hexA(h, a) { if (h[0] !== '#') return h; const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})` }
 const rnd = (a, b) => a + Math.random() * (b - a);
-function part(o) { FX.parts.push({ x: 0, y: 0, vx: 0, vy: 0, life: 600, t: 0, s0: 8, s1: 0, col: '#ffffff', a: 1, g: 0, drag: .98, shape: 'glow', blend: 'lighter', rot: 0, vr: 0, z: 0, vz: 0, ...o }) }
+function part(o) { if (typeof GFX !== 'undefined' && gq().pskip && !o.keep && Math.random() < gq().pskip) return; FX.parts.push({ x: 0, y: 0, vx: 0, vy: 0, life: 600, t: 0, s0: 8, s1: 0, col: '#ffffff', a: 1, g: 0, drag: .98, shape: 'glow', blend: 'lighter', rot: 0, vr: 0, z: 0, vz: 0, ...o }) }
 function burst(x, y, o = {}) {
   const n = o.n || 14;
   for (let i = 0; i < n; i++) {

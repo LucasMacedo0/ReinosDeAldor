@@ -54,4 +54,4 @@
 /* login online */
 .ltabs{display:flex;gap:4px;margin:6px 0 10px}.ltabs button{flex:1;padding:9px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--mut);font-weight:800;cursor:pointer}.ltabs button[aria-pressed=true]{background:rgba(201,162,39,.18);border-color:#c9a227;color:#f2d488}
 #login form{display:flex;flex-direction:column}#login label small{font-weight:600;color:var(--mut)}.lerr{color:#ff8f8f;font-weight:800;font-size:13px;min-height:18px;margin:4px 0}
-.linst{margin-top:10px;text-align:center}.linst .sbtn{width:100%}.linst .mut{font-size:12.5px;margin-top:6px;text-align:left}
+.linst{margin-top:10px;text-align:center}.linst .sbtn{width:100%}.linst .mut{font-size:12.5px;margin-top:8px;text-align:left;line-height:1.45;padding:9px 11px;border-radius:9px;background:rgba(242,201,76,.08);border:1px solid rgba(242,201,76,.35);color:#efe6cf}

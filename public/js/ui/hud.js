@@ -60,3 +60,10 @@ function openMore() {
   const L = [['quest', 'scroll-unfurled', 'Missões', openMissions], ['skills', 'spell-book', 'Habilidades', () => openSkills()], ['pets', 'paw', 'Pets', () => openPets()], ['prof', 'mining', 'Profissões', () => openProf()], ['map', 'treasure-map', 'Mapa', openMap], ['travel', 'magic-portal', 'Viagem', openTravel], ['party', 'triple-yin', 'Grupo', () => openParty()], ['mine', 'ore', 'Minas', () => openMines()]];
   openWin('Mais', `<div class="mgrid">${L.map(([k, i, n]) => `<button data-mo="${k}">${ic(i)}<span>${n}</span></button>`).join('')}</div>`, { after: b => b.querySelectorAll('[data-mo]').forEach(x => x.onclick = () => L.find(g => g[0] === x.dataset.mo)[3]()) });
 }
+/* desempenho: os textos do HUD só são reescritos quando mudam (antes eram refeitos 10x por segundo) */
+(function () {
+  const dH = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML'), dT = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+  for (const id of ['bbN','bbT','blvl','bname','clock','gems','gold','hpt','mpt','runF','runN','runPt','runS','tfh','tfn','xpt']) { const e = document.getElementById(id); if (!e || e._memo) continue; e._memo = 1; let last = null;
+    Object.defineProperty(e, 'innerHTML', { configurable: true, get() { return dH.get.call(e) }, set(v) { const k = 'h' + v; if (k === last) return; last = k; dH.set.call(e, v) } });
+    Object.defineProperty(e, 'textContent', { configurable: true, get() { return dT.get.call(e) }, set(v) { const k = 't' + v; if (k === last) return; last = k; dT.set.call(e, v) } }) }
+})();
