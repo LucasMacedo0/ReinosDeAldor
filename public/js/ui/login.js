@@ -41,9 +41,8 @@ function installUi() {
       + '<br><small>Se já estiver instalado, procure “Reinos de Aldor” no menu Iniciar ou na área de trabalho.</small>'
       + (/Windows/.test(ua) && !embed && location.protocol === 'https:' ? '<br><button class="sbtn" id="lShort" style="margin-top:8px;width:100%">⬇ Baixar atalho para a área de trabalho</button>' : '');
     const sc = $('lShort'); if (sc) sc.onclick = () => {   // atalho do Windows (.url): abre o jogo no navegador com o ícone do Aldor
-      const o = location.origin, txt = `[InternetShortcut]\r\nURL=${o}/\r\nIconFile=${o}/assets/icons/aldor.ico\r\nIconIndex=0\r\n`;
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/internet-shortcut' })); a.download = 'Reinos de Aldor.url'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000);
-      h.innerHTML += '<br><small>Pronto! Arraste o arquivo <b>Reinos de Aldor</b> dos Downloads para a área de trabalho e abra com dois cliques.</small>';
+      const a = document.createElement('a'); a.href = '/api/atalho'; a.download = 'Reinos de Aldor.url'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 5000);
+      h.innerHTML += '<br><small>Pronto! Abra a pasta <b>Downloads</b>, arraste o arquivo <b>Reinos de Aldor</b> para a área de trabalho e abra com dois cliques. Se o Windows perguntar com qual programa abrir, escolha o seu navegador.</small>';
     };
   };
 }
