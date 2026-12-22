@@ -185,6 +185,9 @@ export class World extends DurableObject {
       case 'pinv': { const to = this.all().find(([, b]) => b.name.toLowerCase() === clip(m.to, 24).toLowerCase()); if (!to) { this.send(ws, { t: 'note', text: 'Jogador não encontrado ou fora do jogo.' }); break } this.send(to[0], { t: 'pinv', from: a.name, id: a.uid }); this.send(ws, { t: 'note', text: `Convite enviado para ${to[1].name}.` }); break }
       case 'pacc': { const inv = this.all().find(([, b]) => b.uid === +m.id); if (!inv) break; const pid = inv[1].party || 'p' + inv[1].uid + '_' + t; const mem = this.all().filter(([, b]) => b.party === pid).length; if (mem >= 5) { this.send(ws, { t: 'note', text: 'O grupo está cheio.' }); break }
         inv[1].party = pid; inv[0].serializeAttachment(inv[1]); a.party = pid; save(); this.party(pid); break }
+      case 'pg': {   // dungeon em grupo: repassa para os outros membros do grupo (ou só para um, com "to")
+        if (!a.party || !m.d || typeof m.d !== 'object') break; const d = JSON.stringify(m.d); if (d.length > 5000) break;
+        for (const [w, b] of this.all()) if (b.party === a.party && b.uid !== a.uid && (!m.to || b.uid === +m.to)) this.send(w, { t: 'pg', from: a.uid, name: a.name, d: m.d }); break }
       case 'pleave': { const pid = a.party; a.party = ''; save(); this.send(ws, { t: 'party', members: [] }); if (pid) this.party(pid); break }
       case 'pq': { if (a.match) break; a.cap = Math.max(1, (+((m.snap || {}).atk) || 1) * 16); a.q = { eq: !!m.eq, snap: m.snap && typeof m.snap === 'object' ? JSON.parse(clip(JSON.stringify(m.snap), 3500)) : null, at: t }; save();
         const opp = this.all().find(([w, b]) => w !== ws && b.q && b.q.eq === a.q.eq && !b.match);

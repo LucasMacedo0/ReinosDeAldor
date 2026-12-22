@@ -41,7 +41,7 @@ function olRemote(p) {
 function remotes() { return OL.on ? [...OL.rp.values()] : [] }
 function olRecv(m) {
   switch (m.t) {
-    case 'welcome': OL.online = m.online; olStatus(true); log(`Conectado ao servidor · ${m.online} jogador(es) online.`, 'b'); break;
+    case 'welcome': OL.me = m.id; OL.online = m.online; olStatus(true); log(`Conectado ao servidor · ${m.online} jogador(es) online.`, 'b'); break;
     case 'pos': olRemote(m.p); break;
     case 'leave': OL.rp.delete(m.id); break;
     case 'chat': { chatPush({ ch: m.ch, from: m.from, t: m.text }); if (m.ch === 'local') { const e = OL.rp.get(m.id); showBubble(m.from, m.text, m.x, m.y, e) } break }
@@ -52,6 +52,7 @@ function olRecv(m) {
     case 'pm': pvpStart(m); break;
     case 'pa': pvpRemote(m.d || {}); break;
     case 'pend': pvpEnd(m); break;
+    case 'pg': if (typeof gRecv === 'function') gRecv(m); break;
   }
 }
 /* chat: no online as mensagens vão para o servidor */

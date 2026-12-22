@@ -58,8 +58,8 @@ function chatSubmit(v) {
     const [w, ...rest] = v.slice(1).split(' '), cmd = w.toLowerCase(), txt = rest.join(' ').trim();
     if (['l', 'local', 's'].includes(cmd)) return txt && chatSend('local', txt);
     if (['g', 'global'].includes(cmd)) return txt && chatSend('global', txt);
-    if (['p', 'grupo', 'party'].includes(cmd)) return txt && chatSend('grupo', txt);
-    if (['ajuda', 'help', '?'].includes(cmd) && !isAdm()) return log('Chat: /l mensagem (perto de você) · /g mensagem (todos) · /p mensagem (seu grupo). Enter abre o chat, Esc fecha.', 'b');
+    if (['p', 'grupo', 'party'].includes(cmd)) { if (!txt && cmd === 'grupo' && typeof gInvite === 'function') return gInvite(); return txt && chatSend('grupo', txt) }
+    if (['ajuda', 'help', '?'].includes(cmd) && !isAdm()) return log('Chat: /l mensagem (perto de você) · /g mensagem (todos) · /p mensagem (seu grupo) · /grupo (entrar na dungeon do grupo). Enter abre o chat, Esc fecha.', 'b');
     if (isAdm() && window.ONLINE && ['banir', 'ban', 'desbanir', 'unban', 'expulsar', 'kick', 'online', 'quem'].includes(cmd)) { modCmd(cmd, rest); return }
     if (isAdm() && typeof CMDS !== 'undefined' && CMDS.some(c => c.id === cmd.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) { runCmd(v); return }
     if (isAdm()) { admMsg(`Comando "/${cmd}" não existe. Abra o painel (F10) e veja a aba Comandos.`, 'r'); return }
