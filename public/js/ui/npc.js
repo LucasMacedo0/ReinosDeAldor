@@ -3,7 +3,7 @@ function shopRows(list, kind) { const L = CH.lvl; return list.map(s => `<div cla
 /* funções que um NPC pode ter (campo "fn" nos dados da cidade; o editor ADM usa esta lista) */
 const NPC_FN = {
   loja: ['Loja configurável', n => openShop(n.shop || 'suprimentos', n)],
-  fala: ['Só conversa', null], missoes: ['Missões', () => openMissions()], dungeons: ['Dungeons', () => openDungeons()], forja: ['Forja', () => openForge()], joias: ['Joalheria', () => openJeweler()],
+  mordomo: ['Mordomo da casa', n => openShop('mordomo', n)], fala: ['Só conversa', null], missoes: ['Missões', () => openMissions()], dungeons: ['Dungeons', () => openDungeons()], forja: ['Forja', () => openForge()], joias: ['Joalheria', () => openJeweler()],
   pets: ['Adoção de pets', () => openPets(1)], evolucao: ['Evolução de pets', n => openEvolution(n)], alquimia: ['Alquimia', () => openProf('alquimia')], culinaria: ['Culinária', () => openProf('culinaria')],
   aparencia: ['Aparência', () => openAppearance()], pocoes: ['Loja de poções', n => openNpc({ ...n, id: 'tobias' })], comidas: ['Loja de comidas', n => openNpc({ ...n, id: 'marta' })],
   peixes: ['Mercado de peixes', n => openFishMarket(n)], iscas: ['Varas e iscas', n => openBaitShop(n)], fazenda: ['Sementes e fazenda', n => openSeedShop(n)], viagem: ['Portal das cidades', () => openTravel()], historia: ['História', n => openStory()], cassino: ['Cassino (fichas)', () => openCasino('caixa')], minas: ['Minas de Aldor', () => openMines()], arena: ['Arena', () => openArena()],
@@ -60,6 +60,6 @@ function openShop(id, n) {
     const sub = s.t === 'buff' ? Object.entries(s.b || {}).map(([k, v]) => statLine(k, v, 1)).join(', ') + ` · ${s.min} min` : s.t === 'equip' ? `${RARITIES[+s.r || 0].n} · nível ${fmt(CH.lvl)}` : s.d || SHOP_T[s.t] || '';
     return `<div class="row shoprow${lk ? ' lk' : ''}"><div>${ic(s.i || 'shop', 'inl')} ${esc(s.n)}<small>${esc(sub)}${lk ? ` · requer nível ${s.lvl}` : ''}</small></div><div class="chips">${own ? '<span class="mut">Já tem</span>' : `<button data-sb="${i}" ${lk || CH.gold < pr ? 'disabled' : ''}>${fmt(pr)} ouro</button>${multi && s.t !== 'buff' ? `<button data-sb="${i}" data-k="10" ${lk || CH.gold < pr * 10 ? 'disabled' : ''}>×10</button>` : ''}`}</div></div>` }).join('') || '<p class="mut">Esta loja ainda não tem produtos. O ADM pode adicionar no painel.</p>';
   openWin(n.n || S.n, `<p class="say">“${esc(S.fala || 'Dê uma olhada!')}”</p><p>Você tem <b class="gold">${fmt(CH.gold)} ouro</b>.</p>${rows}<div class="acts"><button class="sbtn" data-x>Até logo</button></div>`, { after: b => {
-    b.querySelectorAll('[data-sb]').forEach(x => x.onclick = () => { if (shopBuy(S.itens[+x.dataset.sb], +x.dataset.k || 1)) openShop(id, n) });
+    b.querySelectorAll('[data-sb]').forEach(x => x.onclick = () => { if (shopBuy(S.itens[+x.dataset.sb], +x.dataset.k || 1)) openShop(id, n) }); if (S.topo) S.topo(b);
   } });
 }

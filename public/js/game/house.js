@@ -7,11 +7,11 @@
    ===================================================================== */
 const HOUSE_LV = [
   null,
-  { n: 'Cabana', w: 15, h: 11, max: 12, cap: 4, cost: null },
-  { n: 'Casa de pedra', w: 19, h: 12, max: 20, cap: 7, cost: { gold: 25000, cobre: 80, ferro: 60 }, lvl: 20 },
-  { n: 'Casarão', w: 23, h: 13, max: 30, cap: 10, cost: { gold: 150000, ferro: 150, prata: 80, ouro: 30 }, lvl: 60 },
-  { n: 'Solar', w: 27, h: 14, max: 42, cap: 14, cost: { gold: 900000, prata: 200, ouro: 120, mitril: 60 }, lvl: 150 },
-  { n: 'Palacete', w: 31, h: 15, max: 56, cap: 20, cost: { gold: 5e6, ouro: 300, mitril: 200, adamantita: 80, cristal: 60 }, lvl: 400 },
+  { n: 'Cabana', w: 15, h: 11, max: 20, cap: 4, cost: null },
+  { n: 'Casa de pedra', w: 19, h: 12, max: 28, cap: 7, cost: { gold: 25000, cobre: 80, ferro: 60 }, lvl: 20 },
+  { n: 'Casarão', w: 23, h: 13, max: 38, cap: 10, cost: { gold: 150000, ferro: 150, prata: 80, ouro: 30 }, lvl: 60 },
+  { n: 'Solar', w: 27, h: 14, max: 50, cap: 14, cost: { gold: 900000, prata: 200, ouro: 120, mitril: 60 }, lvl: 150 },
+  { n: 'Palacete', w: 31, h: 15, max: 64, cap: 20, cost: { gold: 5e6, ouro: 300, mitril: 200, adamantita: 80, cristal: 60 }, lvl: 400 },
 ];
 /* móveis decorativos: spr = sprite ('x:' = móveis, senão peça da cidade), b = quadros bloqueados, c = conforto, wall = encosta na parede */
 const FURN = {
@@ -46,17 +46,26 @@ const STATIONS = {
     cost: L => ({ gold: 1800 * L ** 3, carvao: 40 * L, cobre: 30 * L, ferro: L > 1 ? 20 * L : 0, prata: L > 3 ? 20 * L : 0 }) },
   altar: { n: 'Altar de Encantamento', spr: 'goddess0', b: [0], d: 'Troca os atributos extras de um item. Com nível alto fica mais barato e pode abrir engastes.',
     cost: L => ({ gold: 4000 * L ** 3, cristal: 4 * L, prata: 20 * L, fragmento: 30 * L }) },
-  bau: { n: 'Baú do Tesouro', spr: 'chest21', b: [-1, 0, 1], d: 'Guarda itens fora da mochila: 30 lugares por nível.',
+  bau: { n: 'Baú pessoal', spr: 'chest21', b: [-1, 0, 1], d: 'Guarda itens fora da mochila: 30 lugares por nível.',
     cost: L => ({ gold: 1000 * L ** 3, ferro: 20 * L, cobre: 20 * L }) },
   cama: { n: 'Cama confortável', spr: 'x:cama', b: [-1, 0, 1], d: 'Descansar dá um bônus de experiência e ouro por 30 minutos (uma vez por hora).',
     cost: L => ({ gold: 1200 * L ** 3, erva: 10 * L, flor: L > 1 ? 10 * L : 0 }) },
 };
 for (const k in FURN) SHOPS_BASE.moveis.itens.push({ t: 'furn', id: k, n: FURN[k].n, i: 'house', p: FURN[k].p, pl: 0, d: `Móvel · conforto +${FURN[k].c}` });
+/* arrumação da casa inicial: sala com lareira, canto de leitura, quarto e despensa */
+const CASA_INI = () => [
+  { id: 'lareira', x: 7, y: 2 }, { id: 'estante', x: 2, y: 2 }, { id: 'armario', x: 13, y: 2 }, { id: 'guirlanda', x: 10, y: 2 }, { id: 'tapete', x: 7, y: 4 }, { id: 'planta', x: 5, y: 3 }, { id: 'flor', x: 9, y: 3 },
+  { id: 'cama', x: 12, y: 5, st: 1 }, { id: 'vaso', x: 10, y: 5 }, { id: 'bau', x: 12, y: 8, st: 1 },
+  { id: 'mesa', x: 3, y: 6 }, { id: 'cadeira', x: 2, y: 6 }, { id: 'cadeira', x: 4, y: 6 }, { id: 'barril', x: 1, y: 9 }, { id: 'caixotes', x: 3, y: 9 }, { id: 'vaso', x: 9, y: 9 },
+];
+const nomeEst = (id, ch = CH) => id === 'bau' ? `Baú de ${ch.name}` : STATIONS[id].n;
 function houseData(ch = CH) {
   const H = ch.house || (ch.house = { lvl: 1, furn: [], stock: {}, st: {}, chest: [] });
   H.furn = H.furn || []; H.stock = H.stock || {}; H.st = H.st || {}; H.chest = H.chest || []; H.lvl = H.lvl || 1;
   if (!H.init) { H.init = 1; H.st.cama = H.st.cama || 1; H.st.bau = H.st.bau || 1;  // toda casa nova já vem com cama, baú, mesa e cadeiras
-    H.furn.push({ id: 'cama', x: 11, y: 5, st: 1 }, { id: 'bau', x: 3, y: 8, st: 1 }, { id: 'mesa', x: 5, y: 6 }, { id: 'cadeira', x: 4, y: 6 }, { id: 'cadeira', x: 6, y: 6 }, { id: 'tapete', x: 7, y: 7 }, { id: 'lareira', x: 7, y: 2 }) }
+    H.furn.push(...CASA_INI()); H.v34 = 1 }
+  if (!H.v34) { H.v34 = 1; const velha = ['cama:11:5', 'bau:3:8', 'mesa:5:6', 'cadeira:4:6', 'cadeira:6:6', 'tapete:7:7', 'lareira:7:2'].sort().join(), tem = H.furn.map(f => `${f.id}:${f.x}:${f.y}`).sort().join();
+    if (tem === velha && H.lvl === 1) H.furn = CASA_INI(); else { for (const k of ['estante', 'armario', 'vaso', 'planta', 'flor', 'barril', 'caixotes']) H.stock[k] = (H.stock[k] || 0) + 1; H.pres = 1 } }   // quem já arrumou a casa não perde nada: ganha as peças novas guardadas
   return H;
 }
 function comfort(ch = CH) { const H = ch.house; if (!H) return 0; return H.furn.reduce((a, f) => a + (f.st ? 3 : (FURN[f.id] ? FURN[f.id].c : 0)), 0) }
@@ -75,20 +84,25 @@ function buildOwnHouse(door) {
     const o = { s: D.spr, x: f.x * T + 16 - src[2] / 2, y: by - src[3], by: flat ? by - 40 : by, furn: f }; objs.push(o);
     for (const dx of D.b) { const x = f.x + dx; if (x > 0 && x < W - 1) bl[f.y] = bl[f.y].slice(0, x) + '1' + bl[f.y].slice(x + 1) }
     if (D.fire) { flames.push({ x: f.x * T + 16, y: by - (f.id === 'lareira' ? 6 : 44), s: f.id === 'lareira' ? .62 : .4 }); lights.push({ x: f.x * T + 16, y: by - 20, r: 240, c: [255, 150, 70], f: 1 }) }
-    if (f.st) { nodes.push({ k: 'st', st: f.id, x: f.x, y: f.y, lbl: `${STATIONS[f.id].n} nv ${H.st[f.id] || 1}` }); lights.push({ x: f.x * T + 16, y: by - 26, r: 90, c: [255, 210, 140], f: 1 }) }
+    if (f.st) { nodes.push({ k: 'st', st: f.id, x: f.x, y: f.y, lbl: `${nomeEst(f.id)} · nv ${H.st[f.id] || 1}` }); lights.push({ x: f.x * T + 16, y: by - 26, r: 90, c: [255, 210, 140], f: 1 }) }
   }
   const G = interiorGround(4242 + H.lvl, false, W, Hh, H.lvl);
   const def = { id: 'interior', nome: `Casa de ${CH.name}`, sub: `${L.n} · nível ${H.lvl} · conforto ${comfort()}`, icone: 'house', W, H: Hh, piso: [], bloqueio: bl, objs, luzes: lights, chamas: flames, coleta: nodes,
     inicio: [W >> 1, Hh - 2], passeio: [[2, 4, W - 3, Hh - 3]], cidadaos: 0, clima: 'limpo', musica: 'lar_doce_lar', amb: [40, 22, 10] };
-  const M = buildCityMap(def); M.auto.fill(0); M.ground = G.c; M.inside = { city: CH.city, door: door ? [door.x, door.y] : (MAP.inside && MAP.inside.door), wins: G.wins, own: 1, owner: CH.name }; M.exitDoor = [W >> 1, Hh - 1];
+  const M = buildCityMap(def); M.auto.fill(0); M.ground = G.c; miniInterior(M); M.inside = { city: CH.city, door: door ? [door.x, door.y] : (MAP.inside && MAP.inside.door), wins: G.wins, own: 1, owner: CH.name }; M.exitDoor = [W >> 1, Hh - 1];
   return M;
 }
-function enterOwnHouse(d) {
-  P.house = null; MAP = buildOwnHouse(d); MONS = []; ALLY = []; CORPSES = []; ZONES = []; FX.tele = []; NPCE = []; CITIZ = [];
-  makePlayer(MAP.start); P.dir = 1; P.inT = now; spawnPet(); area = ''; uiMapChanged(); audioScene(); sfx('door');
-  banner(`Casa de ${CH.name}`, 'Sua propriedade'); log(`Bem-vindo à sua casa, ${CH.name}! Aperte o botão Construir para decorar. Conforto dá bônus de XP e ouro.`, 'b'); uiHouseBar();
+/* o mordomo fica perto da lareira, no quadro livre mais próximo */
+function mordomo() {
+  const L = HOUSE_LV[houseData().lvl], cx = (L.w >> 1) + 2; let b = null; for (let y = 3; y < L.h - 1; y++) for (let x = 1; x < L.w - 1; x++) { if (isBlk(x, y) || (x === L.w >> 1 && y > L.h - 4)) continue; const d = Math.abs(x - cx) + Math.abs(y - 5) * 1.2; if (!b || d < b[2]) b = [x, y, d] }
+  return b ? [ent({ kind: 'n', id: 'mordomo', n: 'Sebastião', role: 'Mordomo', x: b[0], y: b[1], dir: 0, spr: npcSprite({ id: 'mordomo', spr: 'tome' }), fn: 'mordomo' })] : [];
 }
-function rebuildHouse() { const px = P.x, py = P.y; MAP = buildOwnHouse(); P.x = px; P.y = py; if (isBlk(px, py)) { P.x = MAP.start[0]; P.y = MAP.start[1] } uiMapChanged(); uiHouseBar(); saveAcct() }
+function enterOwnHouse(d) {
+  P.house = null; MAP = buildOwnHouse(d); MONS = []; ALLY = []; CORPSES = []; ZONES = []; FX.tele = []; NPCE = mordomo(); CITIZ = [];
+  makePlayer(MAP.start); P.dir = 1; P.inT = now; spawnPet(); area = ''; uiMapChanged(); audioScene(); sfx('door');
+  banner(`Casa de ${CH.name}`, 'Sua propriedade'); log(`Bem-vindo à sua casa, ${CH.name}! Aperte o botão Construir para decorar. Conforto dá bônus de XP e ouro.`, 'b'); if (houseData().pres) { houseData().pres = 0; log('Presente: sua casa ganhou estante, armário, plantas e mais. As peças estão guardadas em Construir.', 'y') } uiHouseBar();
+}
+function rebuildHouse() { const px = P.x, py = P.y; MAP = buildOwnHouse(); P.x = px; P.y = py; if (isBlk(px, py)) { P.x = MAP.start[0]; P.y = MAP.start[1] } NPCE = mordomo(); uiMapChanged(); uiHouseBar(); saveAcct() }
 /* ---------- modo construção ---------- */
 const HB = { on: false, sel: null, hover: null };
 function uiHouseBar() {
@@ -122,9 +136,9 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => { if (!HB.on || !MAP || !MAP.inside) return; const r = cv.getBoundingClientRect(); HB.hover = [Math.floor((camX + (e.clientX - r.left) / zoom) / T), Math.floor((camY + (e.clientY - r.top) / zoom) / T)] });
 /* desenha a placa do dono, a grade e o fantasma do móvel */
 function drawHouseOverlay(c) {
-  if (!MAP.inside || !MAP.inside.own) return; const W = MAP.W, nm = 'Casa de ' + MAP.inside.owner, px = W * T / 2, py = T * 1.1;
+  if (!MAP.inside || !MAP.inside.own) return; const W = MAP.W, nm = 'Casa de ' + MAP.inside.owner, px = W * T / 2, py = -T * .82;   // acima do telhado: nenhum móvel tapa o nome
   c.save(); c.font = '700 13px Cinzel, serif'; const tw = c.measureText(nm).width + 26; c.fillStyle = '#3a2416'; c.fillRect(px - tw / 2 - 3, py - 15, tw + 6, 30); c.fillStyle = '#7a5a34'; c.fillRect(px - tw / 2, py - 12, tw, 24);
-  c.fillStyle = '#c9a227'; c.fillRect(px - tw / 2, py - 12, tw, 2); c.fillRect(px - tw / 2, py + 10, tw, 2); c.fillStyle = '#2a1a0a'; c.fillRect(px - 20, py - 26, 2, 12); c.fillRect(px + 18, py - 26, 2, 12);
+  c.fillStyle = '#c9a227'; c.fillRect(px - tw / 2, py - 12, tw, 2); c.fillRect(px - tw / 2, py + 10, tw, 2); c.fillStyle = '#2a1a0a'; c.fillRect(px - tw / 2 + 12, py + 14, 3, 14); c.fillRect(px + tw / 2 - 15, py + 14, 3, 14);
   c.fillStyle = '#ffe9b0'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#000'; c.shadowBlur = 3; c.fillText(nm, px, py + 1); c.restore();
   if (!HB.on) return; const L = HOUSE_LV[houseData().lvl];
   c.save(); c.strokeStyle = 'rgba(242,212,136,.16)'; c.lineWidth = 1; for (let x = 1; x < L.w; x++) { c.beginPath(); c.moveTo(x * T, 2 * T); c.lineTo(x * T, (L.h - 1) * T); c.stroke() } for (let y = 2; y < L.h; y++) { c.beginPath(); c.moveTo(T, y * T); c.lineTo((L.w - 1) * T, y * T); c.stroke() }
@@ -140,7 +154,7 @@ function canPay(c) { return Object.entries(c).every(([k, v]) => !v || (k === 'go
 function pay(c) { for (const [k, v] of Object.entries(c)) { if (!v) continue; if (k === 'gold') CH.gold -= v; else CH.mats[k] -= v } }
 function openHouseUpgrades() {
   const H = houseData(), nx = HOUSE_LV[H.lvl + 1];
-  const rows = Object.entries(STATIONS).map(([k, S]) => { const L = H.st[k] || 0, c = L < 5 ? S.cost(L + 1) : null; return `<div class="row"><div><b>${S.n}</b> ${L ? `<span class="tag">nível ${L}</span>` : '<span class="mut">não construída</span>'}<small>${S.d}</small>${c ? `<small>${costHtml(c)}</small>` : ''}</div>${c ? `<button data-up="${k}" ${canPay(c) ? '' : 'disabled'}>${L ? 'Melhorar' : 'Construir'}</button>` : '<span class="tag">máximo</span>'}</div>` }).join('');
+  const rows = Object.entries(STATIONS).map(([k, S]) => { const L = H.st[k] || 0, c = L < 5 ? S.cost(L + 1) : null; return `<div class="row"><div><b>${nomeEst(k)}</b> ${L ? `<span class="tag">nível ${L}</span>` : '<span class="mut">não construída</span>'}<small>${S.d}</small>${c ? `<small>${costHtml(c)}</small>` : ''}</div>${c ? `<button data-up="${k}" ${canPay(c) ? '' : 'disabled'}>${L ? 'Melhorar' : 'Construir'}</button>` : '<span class="tag">máximo</span>'}</div>` }).join('');
   openWin('Melhorias da casa', `<div class="row"><div><b>Residência: ${HOUSE_LV[H.lvl].n}</b> (nível ${H.lvl})<small>${HOUSE_LV[H.lvl].w - 2}×${HOUSE_LV[H.lvl].h - 4} quadros · até ${HOUSE_LV[H.lvl].max} peças · bônus de conforto até +${HOUSE_LV[H.lvl].cap}%</small>${nx ? `<small>Próximo: <b>${nx.n}</b> (${nx.w - 2}×${nx.h - 4}, ${nx.max} peças, até +${nx.cap}%) · requer nível ${nx.lvl} · ${costHtml(nx.cost)}</small>` : ''}</div>${nx ? `<button class="gbtn" id="huL" ${canPay(nx.cost) && CH.lvl >= nx.lvl ? '' : 'disabled'}>Ampliar</button>` : '<span class="tag">máximo</span>'}</div>
     <h4>Estações de trabalho</h4><p class="mut">Depois de construir, coloque a estação no modo Construir e clique nela para usar.</p>${rows}`, { after: b => {
       const l = b.querySelector('#huL'); if (l) l.onclick = () => { pay(nx.cost); H.lvl++; sfx('tadaa'); log(`Sua casa agora é um ${nx.n}!`, 'y'); if (MAP.inside && MAP.inside.own) rebuildHouse(); openHouseUpgrades() };
@@ -174,12 +188,22 @@ function openStation(id) {
     bind = b => { b.querySelectorAll('[data-uid]').forEach(x => x.onclick = () => { H.altSel = +x.dataset.uid; openStation(id) }); const r = b.querySelector('#alR'); if (r) r.onclick = () => { pay(c); const nw = genItem(sel.ilvl, sel.cls || CH.cls, { slot: sel.slot, r: sel.r }); sel.aff = nw.aff; const base = sel.name.split(' · ')[0]; if (!sel.set) sel.name = nw.name; calcStats(CH); sfx('magic'); const [x, y] = efeet(P); FXP.loot(x, y, '#c58cff'); openStation(id) }; const s2 = b.querySelector('#alS'); if (s2) s2.onclick = () => { pay(cs); sel.sock.push(null); sfx('magic'); openStation(id) } };
   } else if (id === 'bau') {
     const cap = 30 * L;
-    html = `<p class="mut">Baú: ${H.chest.length}/${cap} · Mochila: ${CH.inv.length}/${INV_MAX}. Clique para mover entre o baú e a mochila.</p><h4>No baú</h4><div class="igrid" id="bauC">${H.chest.map(i => itemCell(i)).join('') || '<span class="mut">Vazio.</span>'}</div><h4>Na mochila</h4><div class="igrid" id="bauI">${CH.inv.map(i => itemCell(i)).join('')}</div>`;
-    bind = b => { b.querySelectorAll('#bauC [data-uid]').forEach(x => x.onclick = () => { if (CH.inv.length >= INV_MAX) return alertWin('Mochila cheia.'); const i = H.chest.findIndex(q => q.uid === +x.dataset.uid); CH.inv.push(H.chest.splice(i, 1)[0]); openStation(id) }); b.querySelectorAll('#bauI [data-uid]').forEach(x => x.onclick = () => { if (H.chest.length >= cap) return alertWin('Baú cheio. Melhore o baú em Melhorias.'); const i = CH.inv.findIndex(q => q.uid === +x.dataset.uid); H.chest.push(CH.inv.splice(i, 1)[0]); openStation(id) }) };
+    html = `${L < 5 ? `<div class="row"><div><b>Próximo nível: ${30 * (L + 1)} lugares</b><small>${costHtml(S.cost(L + 1))}</small></div><button class="gbtn" id="bauUp" ${canPay(S.cost(L + 1)) ? '' : 'disabled'}>Melhorar</button></div>` : '<p class="mut">Seu baú está no nível máximo.</p>'}<p class="mut">Baú: ${H.chest.length}/${cap} · Mochila: ${CH.inv.length}/${INV_MAX}. Clique para mover entre o baú e a mochila.</p><h4>No baú</h4><div class="igrid" id="bauC">${H.chest.map(i => itemCell(i)).join('') || '<span class="mut">Vazio.</span>'}</div><h4>Na mochila</h4><div class="igrid" id="bauI">${CH.inv.map(i => itemCell(i)).join('')}</div>`;
+    bind = b => { const up = b.querySelector('#bauUp'); if (up) up.onclick = () => { const c = S.cost(L + 1); if (!canPay(c)) return; pay(c); H.st.bau = L + 1; sfx('hammer'); log(`${nomeEst('bau')} agora está no nível ${H.st.bau}: ${30 * H.st.bau} lugares.`, 'y'); if (MAP.inside && MAP.inside.own) rebuildHouse(); openStation(id) }; b.querySelectorAll('#bauC [data-uid]').forEach(x => x.onclick = () => { if (CH.inv.length >= INV_MAX) return alertWin('Mochila cheia.'); const i = H.chest.findIndex(q => q.uid === +x.dataset.uid); CH.inv.push(H.chest.splice(i, 1)[0]); openStation(id) }); b.querySelectorAll('#bauI [data-uid]').forEach(x => x.onclick = () => { if (H.chest.length >= cap) return alertWin('Baú cheio. Melhore o baú em Melhorias.'); const i = CH.inv.findIndex(q => q.uid === +x.dataset.uid); H.chest.push(CH.inv.splice(i, 1)[0]); openStation(id) }) };
   } else if (id === 'cama') {
     const ready = Date.now() - (H.rest || 0) > 3600e3, v = 5 * L;
     html = `<p>Uma boa noite de sono dá <b>+${v}% de XP e ouro</b> por 30 minutos.</p>${ready ? '' : `<p class="mut">Você descansou há pouco. Volte em ${Math.ceil((3600e3 - (Date.now() - H.rest)) / 60000)} min.</p>`}<div class="acts"><button class="gbtn" id="rest" ${ready ? '' : 'disabled'}>Descansar</button></div>`;
     bind = b => b.querySelector('#rest').onclick = () => { H.rest = Date.now(); CH.buffs = CH.buffs.filter(q => q.n !== 'Descansado'); CH.buffs.push({ n: 'Descansado', b: { xp: v, gold: v }, until: Date.now() + 1800e3 }); calcStats(CH); flash('#000010', .6); sfx('heal'); log('Você descansou e acordou renovado!', 'y'); uiCloseAll() };
   }
-  openWin(`${S.n} · nível ${L}`, `<p class="mut">${S.d}</p>${html}`, { wide: id === 'altar' || id === 'bau' || id === 'bigorna' ? 1 : 0, after: b => bind(b) });
+  openWin(`${nomeEst(id)} · nível ${L}`, `<p class="mut">${S.d}</p>${html}`, { wide: id === 'altar' || id === 'bau' || id === 'bigorna' ? 1 : 0, after: b => bind(b) });
 }
+
+/* ---------- mordomo: compras úteis e serviços sem sair de casa ---------- */
+SHOPS_BASE.mordomo = { n: 'Sebastião, o mordomo', fala: 'Bem-vindo de volta! Precisa de alguma coisa para a casa ou para a próxima aventura?', itens: [
+  { t: 'pot', pot: 'h', q: 20, n: '20 Poções de Vida', i: 'health-potion', p: 260, pl: 46 }, { t: 'pot', pot: 'm', q: 20, n: '20 Poções de Mana', i: 'magic-potion', p: 260, pl: 46 },
+  { t: 'buff', b: { hp: 8, regen: 1 }, min: 30, n: 'Sopa da casa', i: 'cooking-pot', p: 180, pl: 12 }, { t: 'buff', b: { xp: 10 }, min: 30, n: 'Chá do aventureiro', i: 'elixir_sorte', p: 260, pl: 14 },
+  { t: 'mat', id: 'carvao', q: 40, n: '40× Lenha e carvão', i: 'm_carvao', p: 130, pl: 0 }, { t: 'mat', id: 'cobre', q: 20, n: '20× Pregos e cobre', i: 'm_cobre', p: 150, pl: 0 }, { t: 'mat', id: 'ferro', q: 20, n: '20× Ferragens', i: 'ore', p: 230, pl: 1 },
+  { t: 'mat', id: 'erva', q: 10, n: '10× Ervas secas', i: 'health-potion', p: 160, pl: 0 },
+  ...['planta', 'flor', 'vaso', 'cadeira', 'estante', 'armario'].map(id => ({ t: 'furn', id, n: FURN[id].n, i: 'house', p: Math.round(FURN[id].p * .9), pl: 0, d: `Móvel · conforto +${FURN[id].c}` })) ],
+  topo: b => { b.insertAdjacentHTML('afterbegin', `<div class="acts" id="mdS"><button class="gbtn" data-md="bau">Abrir ${esc(nomeEst('bau'))}</button><button class="sbtn" data-md="up">Melhorias da casa</button><button class="sbtn" data-md="cama">Descansar</button><button class="sbtn" data-md="moveis">Mais móveis</button></div>`); const f = { bau: () => openStation('bau'), up: openHouseUpgrades, cama: () => openStation('cama'), moveis: () => openShop('moveis', { n: 'Catálogo da Vesna' }) }; b.querySelectorAll('[data-md]').forEach(x => x.onclick = () => f[x.dataset.md]()) } };
+

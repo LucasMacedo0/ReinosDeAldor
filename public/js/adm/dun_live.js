@@ -6,11 +6,11 @@
       no mundo, vendo cada parede e cada tocha aparecer na hora.
    ===================================================================== */
 const DL = { on: false, real: true, tool: 'pen', tile: '#', pend: new Map(), down: null, hov: null, pv: null, pvKey: '' };
-async function dlTheme(t) { if (!A.theme[t]) A.theme[t] = await img('assets/dungeon/' + t + '.webp?v=31') }
+async function dlTheme(t) { if (!A.theme[t]) A.theme[t] = await img('assets/dungeon/' + t + '.webp?v=34') }
 /* desenha o mapa como no jogo dentro de um canvas (para a prévia do painel) */
 function dunRealCanvas(rows, tema) {
   const M = buildDungeon({ ...DE.d, tema, mapa: rows }), c = document.createElement('canvas'); c.width = M.W * T; c.height = M.H * T; const g = c.getContext('2d');
-  g.drawImage(M.ground, 0, 0); for (const o of [...M.objs].sort((a, b) => a.by - b.by)) drawObj(g, o);
+  g.drawImage(M.ground, 0, 0, M.W * T, M.H * T); for (const o of [...M.objs].sort((a, b) => a.by - b.by)) drawObj(g, o);
   for (const l of M.lights) { const gr = g.createRadialGradient(l.x, l.y, 0, l.x, l.y, l.r * .6); gr.addColorStop(0, `rgba(${l.c.join(',')},.22)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2) }
   return c;
 }

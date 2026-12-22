@@ -6,7 +6,7 @@ const typing = e => e.target && (e.target.tagName === 'INPUT' || e.target.tagNam
 const ACTIONS = [
   ['up', 'Andar para cima', 'w'], ['down', 'Andar para baixo', 's'], ['left', 'Andar para a esquerda', 'a'], ['right', 'Andar para a direita', 'd'],
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => ['sk' + i, 'Habilidade ' + i, String(i % 10)]),
-  ['potH', 'Poção de vida', 'q'], ['potM', 'Poção de mana', 'e'], ['target', 'Próximo alvo (Shift volta)', 'Tab'], ['near', 'Alvo mais perto', 'v'], ['macro', 'Ligar/desligar macro', 'x'], ['talk', 'Falar / interagir', 'f'], ['idle', 'Ligar/desligar idle', 'z'],
+  ['potH', 'Poção de vida', 'q'], ['potM', 'Poção de mana', 'e'], ['target', 'Próximo alvo (Shift volta)', 'Tab'], ['near', 'Alvo mais perto', 'v'], ['macro', 'Ligar/desligar macro', 'x'], ['atk', 'Ligar/desligar ataque básico', 'c'], ['talk', 'Falar / interagir', 'f'], ['idle', 'Ligar/desligar idle', 'z'],
   ['bag', 'Mochila', 'i'], ['wheel', 'Roda de habilidades', 'r'], ['map', 'Mapa', 'm'], ['dung', 'Dungeons', 'g'], ['quest', 'Missões', 'j'], ['pets', 'Pets', 'p'],
   ['travel', 'Viagem (cidades)', 't'], ['story', 'História', 'h'], ['fish', 'Registro de pesca', 'k'], ['prof', 'Profissões', 'o'], ['friends', 'Amigos', 'l'], ['emote', 'Emotes', 'b'],
 ];
@@ -24,7 +24,7 @@ addEventListener('keydown', e => {
   const a = actionFor(e.key); if (!a) return;
   if (a === 'target' || a === 'talk') e.preventDefault();
   if (a.startsWith('sk')) { castSkill(+a.slice(2) - 1); return }
-  const run = { potH: () => usePot('h'), potM: () => usePot('m'), target: () => nextTarget(e.shiftKey ? 1 : 0), near: nearTarget, macro: () => toggleMacro(), friends: () => openFriends(), emote: () => openEmotes(), talk: () => { const n = NPCE.find(n => cheb(P, n) <= 1); if (n) { face(P, n); openNpc(n) } },
+  const run = { potH: () => usePot('h'), potM: () => usePot('m'), target: () => nextTarget(e.shiftKey ? 1 : 0), near: nearTarget, macro: () => toggleMacro(), atk: () => toggleAtk(), friends: () => openFriends(), emote: () => openEmotes(), talk: () => { const n = NPCE.find(n => cheb(P, n) <= 1); if (n) { face(P, n); openNpc(n) } },
     idle: () => { if (RUN) { setMode(RUN.mode === 'idle' ? 'manual' : 'idle'); uiMode() } }, bag: openBag, wheel: openWheel, map: openMap, dung: openDungeons, quest: openMissions, pets: () => openPets(),
     travel: openTravel, story: openStory, fish: openFishLog, prof: () => openProf() }[a];
   if (run) run();
@@ -39,6 +39,7 @@ cv.addEventListener('pointerdown', e => {
   const n = NPCE.find(n => n.x === tx && (n.y === ty || n.y === ty + 1)); if (n) { walkToNpc(n); return }
   if (typeof olClickAt === 'function' && olClickAt(tx, ty, wx, wy)) return;
   const ca = CITIZ.find(n => n.animal && Math.abs(n.x - tx) <= 1 && (n.y === ty || n.y === ty + 1)); if (ca) { walkToNode({ k: 'animal', e: ca, x: ca.x, y: ca.y }); return }
+  const bi = CITIZ.find(n => n.bicho && Math.abs(n.x - tx) <= (e.pointerType === 'touch' ? 1 : 0) && (n.y === ty || n.y === ty + 1)); if (bi) { bi.lastStep = now + 6000; cheb(P, bi) <= 1 ? carinho(bi) : walkToNode({ k: 'bicho', e: bi, x: bi.x, y: bi.y }); return }
   const c = CITIZ.find(n => n.x === tx && (n.y === ty || n.y === ty + 1)); if (c) { log(pick(['“Que dia lindo em Aurora!”', '“Dizem que o portal leva a lugares terríveis…”', '“Já provou o ensopado do Mestre Hiro?”', '“A Kaia tem um dragãozinho, sabia?”', '“Feliz Natal, aventureiro!”']), 'w'); return }
   if (MAP.nodes) { const nd = MAP.nodes.find(n => n.x === tx && (n.y === ty || n.y === ty + 1)); if (nd) { walkToNode(nd); return } }
   { const hd = houseObjAt(wx, wy); if (hd) { walkToDoor(hd); return } }
@@ -53,5 +54,5 @@ const WALK = { to: null, t0: 0 };
 function walkToNpc(n) { if (!P || P.dead) return; uiCloseAll(); WALK.to = n; WALK.t0 = now; if (cheb(P, n) <= 1) { face(P, n); openNpc(n); return } P.talk = n; P.follow = false; goal = null; P.gather = null; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, n) <= 1, 30000); if (!P.path) { P.talk = null; log('Não encontrei um caminho até ' + n.n + '.', 'r') } }
 function walkToNode(nd) { const t = { node: 1, ...nd }; if (cheb(P, nd) <= 1) { useNode(nd); return } P.talk = t; P.follow = false; goal = null; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, nd) <= 1 && !isBlk(x, y), 9000); if (!P.path) P.talk = null }
 /* chegou num ponto de coleta: pesca, horta ou coleta normal */
-function useNode(n) { if (n.k === 'animal') { collectAnimal(n.e); return } if (n.k === 'celeiro') { openBarn(); return } if (n.k === 'st') { openStation(n.st); return } if (n.k === 'afkmin') { openMines(); return } if (['dados', 'cartas', 'roleta'].includes(n.k)) openCasino(n.k); else if (n.k === 'pesca') startFishing(n); else if (n.k === 'horta') openPlot(n.i); else startGather(n) }
+function useNode(n) { if (n.k === 'bicho') { carinho(n.e); return } if (n.k === 'animal') { collectAnimal(n.e); return } if (n.k === 'celeiro') { openBarn(); return } if (n.k === 'st') { openStation(n.st); return } if (n.k === 'afkmin') { openMines(); return } if (['dados', 'cartas', 'roleta'].includes(n.k)) openCasino(n.k); else if (n.k === 'pesca') startFishing(n); else if (n.k === 'horta') openPlot(n.i); else startGather(n) }
 function walkToPortal(p) { if (cheb(P, { x: p.x, y: p.y + 1 }) <= 1) { openTravel(); return } P.talk = { portal: 1, x: p.x, y: p.y + 1 }; P.follow = false; goal = null; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= 0, 9000) || findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= 1, 9000) }

@@ -62,3 +62,15 @@
 /* teste do ADM */
 .sl-adm{margin-top:12px;padding:10px 12px;border:1px dashed #8c5a3a;border-radius:8px;display:grid;gap:6px}.sl-adm small{opacity:.8}.pt-a{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.pt-a button{font:800 11px 'Nunito Sans',sans-serif;padding:6px 2px;border-radius:6px;border:1px solid #5a4630;background:#241c14;color:#f1ead8;cursor:pointer}.pt-a button:hover{border-color:#ffd76a}
 @media(max-width:760px),(max-height:520px){.pt-a{grid-template-columns:repeat(3,1fr);gap:3px}.pt-a button{padding:5px 1px;font-size:10px}}
+/* resumo da habilidade e regras do macro */
+#skT{position:fixed;z-index:60;width:290px;padding:12px 14px;pointer-events:none;font-size:13px;line-height:1.4;background:linear-gradient(#1d1710fa,#0f0c09fa);box-shadow:0 10px 30px rgba(0,0,0,.6)}#skT[hidden]{display:none}
+#skT .skh{display:flex;gap:10px;align-items:center}#skT .skh .skp{font-size:44px}#skT .skh b{display:block;font:800 16px Cinzel,serif;color:#ffe08a}#skT .skh small{color:var(--mut)}#skT p{margin:8px 0 0}
+#skT dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0 0}#skT dt{color:var(--mut)}#skT dd{margin:0;font-weight:800;text-align:right}#skT .skf{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:#cfe0f5}#skT .skm{font-size:12px;color:#9ff0c8}#skT .ht{font-size:11px}
+@media(pointer:coarse){#skT .ht{display:none}}
+.mci b small{display:block;font-weight:600;color:var(--mut);font-size:12px}.mci.ab{border-bottom-color:transparent}.mcr{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 16px;padding:12px 14px;margin:0 0 8px 46px;border:1px solid #6a5232;border-radius:8px;background:rgba(0,0,0,.28)}
+.mcr label{display:grid;gap:4px;font-size:13px}.mcr label>span:first-child{color:var(--mut)}.mcr .du{display:flex;gap:6px}.mcr select{flex:1;min-width:0}.mcr .acts{grid-column:1/-1;margin:0}
+#qk button.desl{opacity:.6;border-color:#8a4a3a}#qk button.desl::after{content:'';position:absolute;left:4px;right:4px;top:50%;height:2px;background:#ff7a5a;transform:rotate(-45deg)}
+@media(max-width:760px){.mcr{margin-left:0}.mci{flex-wrap:wrap}.mci b{min-width:55%}}
+/* invasão */
+#ivH{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:min(420px,calc(100% - 40px));padding:9px 14px;z-index:4;display:grid;gap:6px;border-color:#a0392a}#ivH[hidden]{display:none}.iv1{display:flex;gap:10px;align-items:baseline;font-size:13px;font-weight:700}.iv1 b{font:800 16px Cinzel,serif;color:#ff9a7a}.iv1 span{flex:1}.iv1 i{font:900 16px 'Nunito Sans',sans-serif;color:#ffe08a}#ivH .tb2{height:16px}#ivH small{color:var(--mut)}
+@media(max-width:760px){#ivH{top:196px;left:8px;transform:none;width:calc(100% - 170px);font-size:11px;padding:6px 9px}}

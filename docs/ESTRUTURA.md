@@ -220,3 +220,14 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - Em Raide e Batalha, o ADM vê "Teste do ADM". O servidor confere o cargo (`a.adm`), a sala (`tst`) só aparece para ADM, começa com qualquer número e nunca dá prêmio. ADM do mesmo grupo entra automaticamente.
 - Raide: vida e golpe dividido na proporção de quem entrou. Botões mandam `xa` (fase, golpe, imune, fim), tratado em `admTeste`.
 - Batalha: `robos` completa o 5×5 e `robosTick` move os robôs pelas estradas (`VIAS`). Se mudar as estradas em `mapaBatalha`, mude também `VIAS`.
+
+## v34 · chão HD, macro com regras, invasão, rotina e números
+- **Chão HD**: `ferramentas_arte/pintura/hd.py` (rode com `HD=2`) pinta pisos com 512 pontos, dungeons e a Vila Aurora em pedaços (`assets/chao/X_Y.webp`, 1024 px = 512 unidades). `ground.js` monta blocos em `chaoK()` pontos por unidade (Alta 2, Média 1,5, Baixa 1). Sempre desenhe textura de piso com `tex()` e crie chão pronto com `telaChao()`: as medidas continuam em 256 por piso. Os blocos vão para pontos inteiros da tela; não volte a desenhá-los com escala quebrada, senão aparecem riscos.
+- **Linha de visão**: `M.op` marca paredes e colunas da dungeon; `vendo(a, b)` e `alcanca(a, b, alcance)` em `maps.js`. Ataques, magias, aliados e monstros usam essas funções.
+- **Ataque básico**: `CH.set.autoAtk` (tecla C). `atkAuto()` diz se ele bate sozinho; no modo Idle sempre bate.
+- **Macro**: `macro.js`. `regraPadrao` sugere a regra pelo tipo; o que o jogador muda fica em `CH.set.macro[espec].cf[id]`; `regraOk` decide.
+- **Cura do grupo**: `curaGrupo` (só Sacerdotisa). Aliado recebe `CURA_ALI` (um terço). Online passa pela mensagem `cura`; na raide por `xr` e na batalha por `bl`.
+- **Arqueira**: receitas em `skfx3.js`.
+- **Invasão**: motor em `public/js/net/invasao_motor.js`, usado pelo servidor e, sem servidor, pelo navegador. Horários no armazenamento do mundo (`invh`); `agenda()` é o único lugar que mexe no despertador do servidor.
+- **Cidade viva**: `vida.js` (rotina dos NPCs e bichos). Com o editor aberto os NPCs voltam ao lugar para o ADM salvar certo.
+- **Números**: tabelas `visitas`, `picos` e `placar`; rota `admin/numeros`; tela em `adm/live.js`.

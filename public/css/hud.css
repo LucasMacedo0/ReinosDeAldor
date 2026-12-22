@@ -124,3 +124,7 @@
 
 #top [data-m=more]{display:none}
 @media(max-width:760px){#top [data-m=more]{display:flex}#top [data-m=skills]{display:none}}
+
+#houseBar{width:236px!important}
+@media(min-width:761px){#houseBar{right:8px}}
+@media(max-width:760px){#houseBar{left:8px;transform:none;width:168px!important;bottom:154px;padding:7px 9px}#houseBar button{min-height:32px;font-size:12px}}

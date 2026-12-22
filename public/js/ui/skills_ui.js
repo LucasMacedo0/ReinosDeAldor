@@ -58,3 +58,20 @@ function openSkills() {
       b.querySelector('#skDef').onclick = () => { delete CH.slotsBy[CH.spec]; skSel = null; uiSkills(); saveAcct(); openSkills() };
     } });
 }
+
+/* ---------- resumo ao passar o mouse na barra (ou segurar o dedo) ---------- */
+const SKT = { el: null, t: 0, longo: 0 };
+function skTip(b) {
+  const s = b && b.dataset.s != null ? skillList()[+b.dataset.s] : null; if (!s || !CH) return skTipOff(); if (!SKT.el) { SKT.el = document.createElement('div'); SKT.el.id = 'skT'; SKT.el.className = 'frame'; SKT.el.setAttribute('role', 'tooltip'); document.body.appendChild(SKT.el) }
+  const K = SK_KIND[s.k] || ['Habilidade', ''], lock = s.lvl > CH.lvl, N = skillNumbers(s), cur = CH.cls === 'sacerdotisa' && (s.pct && s.k !== 'shield' || s.heal && s.k === 'zone' || s.healPct), M = macOf().sk.includes(s.id);
+  SKT.el.innerHTML = `<div class="skh"><span class="ski">${skIc(s)}</span><div><b>${esc(s.n)}</b><small>${K[0]}${lock ? ` · libera no nível ${s.lvl}` : ''}</small></div></div><p>${esc(s.desc || '')} <span class="mut">${K[1]}</span></p>
+    <dl>${N.map(([a, c]) => `<dt>${a}</dt><dd>${c}</dd>`).join('')}${cur ? `<dt>Grupo</dt><dd>aliados a até ${CURA_RAIO} quadros recebem um terço</dd>` : ''}</dl>
+    <div class="skf"><span>${fmt(s.mp * (1 + CH.lvl * .02))} de ${esc(CLASSES[CH.cls].res.toLowerCase())}</span><span>recarga ${secs(cdOf(s))}</span>${s.range ? `<span>alcance ${s.range}</span>` : ''}</div>${M ? `<p class="skm">No macro: ${regraTxt(s, regraDe(s))}</p>` : ''}<p class="mut ht">Botão direito: regras no macro</p>`;
+  SKT.el.hidden = false; const r = b.getBoundingClientRect(), w = SKT.el.offsetWidth, h = SKT.el.offsetHeight; SKT.el.style.left = clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8) + 'px'; SKT.el.style.top = Math.max(8, r.top - h - 10) + 'px';
+}
+function skTipOff() { if (SKT.el) SKT.el.hidden = true }
+{ const S = $('slots'); let th = 0;
+  S.addEventListener('pointerover', e => { if (e.pointerType !== 'touch') { const b = e.target.closest('.sl[data-s]'); b ? skTip(b) : skTipOff() } }); S.addEventListener('pointerleave', skTipOff);
+  S.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; const b = e.target.closest('.sl[data-s]'); clearTimeout(th); SKT.longo = 0; if (b) th = setTimeout(() => { SKT.longo = 1; skTip(b) }, 380) });
+  for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { clearTimeout(th); if (SKT.longo) setTimeout(() => { skTipOff(); SKT.longo = 0 }, 1800) });
+  S.addEventListener('contextmenu', e => { const b = e.target.closest('.sl[data-s]'); e.preventDefault(); if (!b || SKT.longo) return; const s = skillList()[+b.dataset.s]; if (!s) return; skTipOff(); const M = macOf(); if (!M.sk.includes(s.id)) M.sk.push(s.id); openMacro(s.id) }) }

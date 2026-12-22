@@ -48,6 +48,7 @@ function render() {
   let [fx, fy] = P ? pos(P) : [MAP.start[0] * T + Math.sin(now / 16000) * 520, MAP.start[1] * T - 200 + Math.cos(now / 21000) * 260];
   const W = MAP.W * T, H = MAP.H * T;
   camX = vw >= W ? (W - vw) / 2 : clamp(fx + T / 2 - vw / 2, 0, W - vw); camY = vh >= H ? (H - vh) / 2 : clamp(fy + T / 2 - vh / 2, 0, H - vh);
+  if (MAP.inside && MAP.inside.own && vh < H + T * 3.4) camY = clamp(fy + T / 2 - vh / 2, -T * 1.7, Math.max(-T * 1.7, H - vh));   // sobra em cima para a placa com o nome do dono
   if (MAP.raide) camY = clamp(camY - vh * .16, 0, H - vh);   // na raide a câmera olha para cima, para o Colosso aparecer inteiro
   if (FX.shake) { camX += rnd(-FX.shake, FX.shake) / zoom; camY += rnd(-FX.shake, FX.shake) / zoom }
   const q = zoom * dpr; camX = Math.round(camX * q) / q; camY = Math.round(camY * q) / q;
@@ -58,7 +59,7 @@ function render() {
   // líquidos e água
   if (MAP.kind === 'dungeon') {
     const TI = A.theme[MAP.theme], off = Math.floor(now / 90) % 256; ctx.globalAlpha = .5 + .3 * Math.sin(now / 700);
-    for (const [x, y, l = 0, t = 0, r = 0, b = 0] of MAP.liquid) { if (x * T < camX - T || x * T > camX + vw || y * T < camY - T || y * T > camY + vh) continue; ctx.drawImage(TI, (x * T + off) % 224 + l, 576 + 256 + (y * T % 224) + t, 32 - l - r, 32 - t - b, x * T + l, y * T + t, 32 - l - r, 32 - t - b) }
+    for (const [x, y, l = 0, t = 0, r = 0, b = 0] of MAP.liquid) { if (x * T < camX - T || x * T > camX + vw || y * T < camY - T || y * T > camY + vh) continue; tex(ctx, TI, (x * T + off) % 224 + l, 576 + 256 + (y * T % 224) + t, 32 - l - r, 32 - t - b, x * T + l, y * T + t) }
     ctx.globalAlpha = 1;
   } else {
     ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(120,190,230,.16)';

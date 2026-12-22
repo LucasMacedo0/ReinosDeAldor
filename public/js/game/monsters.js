@@ -30,17 +30,17 @@ function updMonsters() {
     if (m.moving && now - m.mt >= m.dur) m.moving = false;
     if (ADMF.freeze) continue;
     if (!m.dummy && onIce(m)) m.slow = Math.max(m.slow, now + 600);
-    const M = m.M, slow = now < m.slow ? 1.8 : 1, d = P && !P.dead && !ADMF.invis ? cheb(m, P) : 99, rng = M.range || 1;
+    const M = m.M, slow = now < m.slow ? 1.8 : 1, d = P && !P.dead && !ADMF.invis ? cheb(m, P) : 99, rng = M.range || 1, ve = d <= rng && vendo(m, P);
     for (const o of m.dots) if (now >= o.next && now < o.end) { o.next += o.tick; dmgMon(m, o.dmg, { col: o.col, small: 1 }) }
     m.dots = m.dots.filter(o => now < o.end); if (m.hp <= 0 || m.dummy || m.ah) continue;
     if (!m.moving && now - m.lastStep >= M.spd * slow) {
       m.lastStep = now; const dur = M.spd * .9 * slow;
-      if (d <= 8 && d > rng) stepToward(m, P.x, P.y, dur);
+      if (d <= 8 && !ve) stepToward(m, P.x, P.y, dur);
       else if (rng > 1 && d <= 1) stepToward(m, P.x, P.y, dur, true);
       else if (d > 8 && Math.random() < .25) { const [dx, dy] = pick(D4); if (!blocked(m.x + dx, m.y + dy, m)) move(m, m.x + dx, m.y + dy, dur * 1.3) }
-      if (d <= rng) face(m, P);
+      if (ve) face(m, P);
     }
-    if (d <= rng && now - m.lastAtk >= M.aspd) {
+    if (ve && now - m.lastAtk >= M.aspd) {
       m.lastAtk = now; m.atkT = now; face(m, P);
       if (rng > 1) (FXP[M.shot] || FXP.shadowShot)(m, P, null, () => hurtPlayer(m, m.atk));
       else setTimeout(() => hurtPlayer(m, m.atk), 160);

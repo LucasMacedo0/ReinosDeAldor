@@ -78,7 +78,7 @@ def flor(img, x, y, r, c, rng, np_=5):
     for k in range(np_): a = a0 + k * 2 * math.pi / np_; q = (int(x + math.cos(a) * r * .75 + 1), int(y + math.sin(a) * r * .65 + 2)); cv2.circle(img, q, int(r * .62), (*(c * .42), 255.), -1, cv2.LINE_AA)
     for k in range(np_): a = a0 + k * 2 * math.pi / np_; q = (int(x + math.cos(a) * r * .75), int(y + math.sin(a) * r * .65)); cv2.circle(img, q, int(r * .55), (*np.clip(c * (1.06 - .25 * math.sin(a)), 0, 255), 255.), -1, cv2.LINE_AA)
     cv2.circle(img, (int(x), int(y)), max(1, int(r * .36)), (238., 196., 70., 255.), -1, cv2.LINE_AA)
-def capim(seed, W, H, w, h, n, cor='#6fa03a', quente='#c8cc62', foot=4, larg=1.5, flores=None, img=None, x0=0, curva=.5):
+def capim(seed, W, H, w, h, n, cor='#6fa03a', quente='#c8cc62', foot=4, larg=1.5, flores=None, img=None, x0=0, curva=.5, ss=SS):
     rng = np.random.default_rng(seed); novo = img is None; img = tela(W, H) if novo else img; OY = H - foot; base = hexc(cor); qh = hexc(quente)
     for i in range(n):
         x = np.clip(rng.normal(0, .45), -1, 1) * w + x0; dz = i / n * 5 - 3; L = h * rng.uniform(.5, 1) * (1 - .35 * abs((x - x0) / w)); bend = ((x - x0) / w * .5 + rng.normal(0, .3)) * L * curva; P0 = np.array([W / 2 + x, OY + dz * .5]); lum = rng.uniform(.62, 1.12) * (.72 + .28 * i / n); c0 = base * .42; pr = P0; lw = larg * rng.uniform(.8, 1.2)
@@ -86,4 +86,4 @@ def capim(seed, W, H, w, h, n, cor='#6fa03a', quente='#c8cc62', foot=4, larg=1.5
             t = s / 6; q = P0 + np.array([bend * t * t, -L * (t - .18 * t * t * abs(bend) / max(L, 1))]); c = c0 * (1 - t) + (base * (1 - t * .45) + qh * t * .45) * lum * t + base * .25 * lum; a = lw * (1 - (s - 1) / 6.2); b = lw * (1 - s / 6.2)
             pg = np.array([pr + (-a, 0), pr + (a, 0), q + (b, 0), q + (-b, 0)]) * SS; poly(img, pg + (SS * .5, SS * .3), (*np.clip(c * .5, 0, 255), 255)) if s < 6 else 0; poly(img, pg, (*np.clip(c, 0, 255), 255)); pr = q
         if flores and i % 3 == 0: flor(img, pr[0] * SS, pr[1] * SS, 1.7 * SS, hexc(PAL.get(flores[i // 3 % len(flores)])), rng)
-    return reduz(borda(img, .4)) if novo else img
+    return reduz(borda(img, .4), ss) if novo else img

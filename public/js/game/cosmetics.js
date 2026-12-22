@@ -62,10 +62,11 @@ function cosItem(id) { return COSM.find(c => c.id === id) }
 function drawWings(c, e, w, x, by, sc) {
   const C = cosItem(w); if (!C) return; if (C.spr) { const im = cosImg(C.spr); if (im) drawWingSprite(c, e, C, x, by, sc, im); return } const t = now / 1000, flap = Math.sin(t * (e.moving ? 9 : 5) + (e.ph || 0)) * (e.moving ? .42 : .3), side = e.dir === 2 || e.dir === 3;
   const cx = x, cy = by - 34 * sc; c.save(); c.translate(cx, cy);
-  if (side) c.translate((e.dir === 2 ? 4 : -4) * sc, 0);
+  if (side) c.translate((e.dir === 2 ? 3 : -3) * sc, 0);
   if (C.glow) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .35 + .15 * Math.sin(t * 3); c.drawImage(glowTex(C.c[0]), -34 * sc, -26 * sc, 68 * sc, 52 * sc); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 }
-  for (const s of side ? [e.dir === 2 ? 1 : -1] : [-1, 1]) {
-    c.save(); c.scale(s * (side ? .55 : 1), 1); c.rotate(-.15 - flap); c.globalAlpha = C.glow ? .82 : 1;
+  const lado = e.dir === 2 ? 1 : -1; let nA = 0;   // de lado: as duas asas saem das costas, para trás (a de longe primeiro, mais apagada)
+  for (const s of side ? [lado, lado] : [-1, 1]) {
+    c.save(); const longe = side && !nA++; if (longe) c.translate(-s * 3 * sc, -5 * sc); c.scale(s * (side ? longe ? .66 : .86 : 1), longe ? .92 : 1); c.rotate(-.15 - flap - (longe ? .22 : 0)); c.globalAlpha = (C.glow ? .82 : 1) * (longe ? .6 : 1);
     if (w === 'asa_anjo' || w === 'asa_fenix') {
       for (let i = 0; i < 5; i++) { c.fillStyle = C.c[i % 2 ? 1 : 0]; c.beginPath(); c.ellipse((6 + i * 4) * sc, (-4 + i * 3.4) * sc, (13 - i * 1.4) * sc, 3.4 * sc, -.5 + i * .18, 0, 7); c.fill() }
       c.fillStyle = C.c[2]; c.beginPath(); c.ellipse(9 * sc, -4 * sc, 9 * sc, 4 * sc, -.4, 0, 7); c.fill();
@@ -89,12 +90,18 @@ const COSIMG = {};
 function cosImg(n) { if (COSIMG[n] !== undefined) return COSIMG[n] && COSIMG[n].complete && COSIMG[n].naturalWidth ? COSIMG[n] : null; const im = new Image(); im.src = 'assets/cos/' + n + '.png?v=14'; COSIMG[n] = im; return null }
 /* batida das asas: 0..1 de fase; mais rápida andando */
 function wingPhase(e) { return (now / (e.moving ? 520 : 1100) + (e.ph || 0)) % 1 }
+/* cópia escurecida da folha de asas (asa do lado de lá) */
+const ASAESC = new WeakMap();
+function asaEscura(im) { let k = ASAESC.get(im); if (!k) { k = document.createElement('canvas'); k.width = im.width; k.height = im.height; const g = k.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(18,14,34,.42)'; g.fillRect(0, 0, k.width, k.height); ASAESC.set(im, k) } return k }
 function drawWingSprite(c, e, C, x, by, sc, im) {
   const fw = im.width / 4, fh = im.height / 2, ph = wingPhase(e), fl = Math.sin(ph * Math.PI * 2), row = e.dir === 1 ? 1 : 0, side = e.dir === 2 || e.dir === 3;
   const fr = fl > .5 ? 2 : fl > -.2 ? 1 : 0; // quadro desenhado mais próximo da batida
   const k = .56 * sc, h = fh * k, ay = (C.ay || 34) * k, hw = fw / 2;
-  c.save(); c.imageSmoothingEnabled = false; c.translate(x + (side ? (e.dir === 2 ? 5 : -5) * sc : 0), by - (row ? 27 : 33) * sc);
-  if (side) { c.scale(.5, 1); c.rotate((e.dir === 2 ? 1 : -1) * fl * .18); c.scale(1, 1 - .1 * fl); c.drawImage(im, fr * fw, row * fh, fw, fh, -hw * k, -ay, fw * k, h) }
+  c.save(); c.imageSmoothingEnabled = false; c.translate(x + (side ? (e.dir === 2 ? 2 : -2) * sc : 0), by - (row ? 27 : 33) * sc);
+  if (side) {   // de lado: as duas asas saem das costas e abrem para trás; a de longe fica mais escura, um pouco acima
+    if (e.dir === 3) c.scale(-1, 1); const esc = asaEscura(im);
+    for (const [I, dx, dy, sx, sy, r] of [[esc, -3, -4, .62, .94, .20 + .24 * fl], [im, 1, 0, .82, 1, -.04 + .30 * fl]]) { c.save(); c.translate(dx * sc, dy * sc); c.rotate(-r); c.scale(sx, sy * (1 - .07 * fl)); c.drawImage(I, fr * fw + hw, row * fh, hw, fh, 0, -ay, hw * k, h); c.restore() }
+  }
   else { const a = .05 + .26 * fl, sy = 1 - .07 * fl;   // cada asa gira a partir das costas: sobe e desce
     for (const s of [-1, 1]) { c.save(); c.rotate(-s * a); c.scale(1, sy); c.drawImage(im, fr * fw + (s < 0 ? 0 : hw), row * fh, hw, fh, s < 0 ? -hw * k : 0, -ay, hw * k, h); c.restore() } }
   c.restore();

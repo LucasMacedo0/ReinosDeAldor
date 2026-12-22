@@ -56,6 +56,8 @@ function olRecv(m) {
     case 'pos': { const novo = m.nv && m.p && !OL.rp.has(m.p.id); olRemote(m.p); const e = novo && OL.rp.get(m.p.id); if (e) Promise.resolve(e.spr.img && e.spr.img.pronto).then(() => entrada(e, (m.p.look || {}).en)); break }
     case 'insp': case 'inspr': inspRecv(m); break;
     case 'leave': OL.rp.delete(m.id); break;
+    case 'iv': ivRecv(m); break;
+    case 'cura': if (P && !P.dead && m.v > 0) { const v = Math.min(STATS.mhp - P.hp, STATS.mhp * Math.min(.35, m.v)); if (v > 0) { P.hp += v; curaVista(P, v) } } break;
     case 'mv': { const e = OL.rp.get(m.id); if (e) olMove(e, m.x, m.y, m.d); else olSend({ t: 'who', id: m.id }); break }
     case 'act': { const e = OL.rp.get(m.id); if (e) { if (cheb(e, m) > 1) olMove(e, m.x, m.y, m.d); olShow(e, m.s, m.ts) } else olSend({ t: 'who', id: m.id }); break }
     case 'chat': { if (SOC.mute.has(m.from)) break; chatPush({ ch: m.ch, from: m.from, t: m.text, id: m.id }); if (m.ch === 'local') { const e = OL.rp.get(m.id); showBubble(m.from, m.text, m.x, m.y, e) } break }

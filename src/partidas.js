@@ -68,7 +68,8 @@ export class Partidas {
         for (const [u, q] of I.P) if (u !== a.uid && !q.dead && dist(q, p.x, p.y) <= 9) { p.heal += Math.min(v, 1 - q.hp); q.hp = Math.min(1, q.hp + v); this.to(u, { t: 'xo', k: 'cura', v, de: a.uid }) } p.heal += v * .5; return true }
       case 'bk': { if (I.k !== 'batalha' || p.dead || I.over || t < I.t0) return true; const q = I.P.get(+m.to); if (!q || q.dead || q.time === p.time || q.prot > t || dist(p, q.x, q.y) > 15) return true;
         if (t - (p.dt || 0) > 1000) { p.dt = t; p.da = 0 } if (++p.da > 30) return true; const A = 1.5 * Math.max(1, p.atk); let h = Math.max(0, Math.min(+m.h || 0, p.cap)) * A / (A + q.def); if (q.sh > 0) { const s = Math.min(q.sh, h); q.sh -= s; h -= s } q.hp -= h; p.dmg += h; q.ult = a.uid; q.ut = t; q.suja = 1; (q.g = q.g || []).push([a.uid, Math.round(h)]); if (m.slow) q.lento = t + 1800; if (q.hp <= 0) this.morre(I, +m.to, q, t); return true }
-      case 'bl': { if (I.k !== 'batalha' || p.dead) return true; if (t - (p.rt || 0) > 1000) { p.rt = t; p.ra = 0 } const v = Math.max(0, Math.min(+m.v || 0, p.mhp * .12 - p.ra)); p.ra += v; p.heal += Math.min(v, p.mhp - p.hp); p.hp = Math.min(p.mhp, p.hp + v); p.suja = 1; return true }
+      case 'bl': { if (I.k !== 'batalha' || p.dead) return true; if (t - (p.rt || 0) > 1000) { p.rt = t; p.ra = 0 } const v = Math.max(0, Math.min(+m.v || 0, p.mhp * .12 - p.ra)); p.ra += v; p.heal += Math.min(v, p.mhp - p.hp); p.hp = Math.min(p.mhp, p.hp + v); p.suja = 1;
+        if (p.cls === 'sacerdotisa' && v > p.mhp * .005) for (const q of I.P.values()) if (q !== p && q.time === p.time && !q.dead && !q.off && q.hp < q.mhp && dist(q, p.x, p.y) <= 9) { const h = Math.min(q.mhp - q.hp, v / p.mhp / 3 * q.mhp); q.hp += h; p.heal += h; q.suja = 1 } return true }
       case 'bs': { if (I.k === 'batalha' && !p.dead && t - (p.st || 0) > 6000) { p.st = t; p.sh = Math.max(0, Math.min(+m.v || 0, p.mhp * .2)) } return true }
     }
     return false;
@@ -182,7 +183,7 @@ export class Partidas {
     if (e.k === 'selos') { const c = e.sel.map(([x, y]) => V.filter(p => at(p, x, y, 1.7)).length), ok = c.every(q => q >= e.nec); this.allIn(I, { t: 'xo', k: ok ? 'selou' : 'falhou', c }); if (ok) { I.tonto = t + 7000; I.next = Math.max(I.next, t + 7200); for (const p of V) if (e.sel.some(([x, y]) => at(p, x, y, 1.7))) p.ab += 1 } else { this.fere(I, V.map(p => [p, .85 * D]), 'selos'); I.hp = Math.min(I.mhp, I.hp + I.mhp * .05) } }
   }
   async raideEnd(I, win, t) {
-    if (I.over) return; I.over = t + 90e3; const L = [...I.P.values(), ...I.saiu].map(p => ({ id: p.uid, name: p.name, cls: p.cls, dmg: Math.round(p.dmg), heal: Math.round(p.heal * 100), tank: Math.round(p.tank), mortes: p.mortes, fora: p.fora })), s = semana(t);
+    if (I.over) return; I.over = t + 90e3; if (!I.tst) this.w.placar('raide', [...I.P.values()].map(p => [p.cls, win])); const L = [...I.P.values(), ...I.saiu].map(p => ({ id: p.uid, name: p.name, cls: p.cls, dmg: Math.round(p.dmg), heal: Math.round(p.heal * 100), tank: Math.round(p.tank), mortes: p.mortes, fora: p.fora })), s = semana(t);
     for (const p of [...I.P.values()]) { let pr = 0; if (win && !I.tst) { const v = await this.w.ctx.storage.get('rw' + p.uid) || {}; if (v[I.n] !== s && p.dmg > 0) { v[I.n] = s; await this.w.ctx.storage.put('rw' + p.uid, v); pr = 1 } } this.to(p.uid, { t: 'xf', k: 'raide', n: I.n, win, tst: I.tst, tempo: t - I.t0, hp: Math.max(0, I.hp / I.mhp), L, premio: pr }) }
     if (win && !I.tst) for (const [ws, b] of this.w.all()) if (!I.P.has(b.uid)) this.w.send(ws, { t: 'note', text: `O Colosso Ancestral caiu na raide ${I.C.nome}! Parabéns a ${L.map(p => p.name).join(', ')}.` });
   }
@@ -217,5 +218,5 @@ export class Partidas {
     const n0 = [...I.P.values()].filter(p => !p.time).length, vazio = !n0 ? 1 : n0 === I.P.size ? 0 : -1;
     if (I.pts[0] >= BT.alvo || I.pts[1] >= BT.alvo || t > I.end || vazio >= 0) this.batEnd(I, vazio >= 0 ? vazio : I.pts[0] === I.pts[1] ? -1 : I.pts[0] > I.pts[1] ? 0 : 1, t);
   }
-  batEnd(I, w, t) { if (I.over) return; I.over = t + 90e3; const L = [...I.P.values(), ...I.saiu].map(p => ({ id: p.uid, name: p.name, cls: p.cls, time: p.time, dmg: Math.round(p.dmg), heal: Math.round(p.heal), kills: p.kills, mortes: p.mortes, caps: p.caps, tor: p.tor, fora: p.fora })); for (const p of I.P.values()) this.to(p.uid, { t: 'xf', tst: I.tst, k: 'batalha', w, win: w === p.time, emp: w < 0, pts: I.pts, tempo: t - I.t0, L, am: I.am, premio: !I.am && t - I.t0 > 60e3 }) }
+  batEnd(I, w, t) { if (I.over) return; I.over = t + 90e3; if (!I.am && w >= 0) this.w.placar('batalha', [...I.P.values()].map(p => [p.cls, p.time === w])); const L = [...I.P.values(), ...I.saiu].map(p => ({ id: p.uid, name: p.name, cls: p.cls, time: p.time, dmg: Math.round(p.dmg), heal: Math.round(p.heal), kills: p.kills, mortes: p.mortes, caps: p.caps, tor: p.tor, fora: p.fora })); for (const p of I.P.values()) this.to(p.uid, { t: 'xf', tst: I.tst, k: 'batalha', w, win: w === p.time, emp: w < 0, pts: I.pts, tempo: t - I.t0, L, am: I.am, premio: !I.am && t - I.t0 > 60e3 }) }
 }

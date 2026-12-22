@@ -28,7 +28,7 @@ function hurtPlayer(m, atk, pierce) {
 function playerDie(m) {
   if (MAP && MAP.arena) { P.hp = 0; P.dead = true; P.deadT = now; P.tgt = null; P.path = null; log(ALLY.some(a => a.ah) ? 'Você caiu! Seus aliados continuam lutando.' : 'Você caiu na arena!', 'r'); return }
   P.hp = 0; P.dead = true; P.deadT = now; P.tgt = null; P.path = null; P.gather = null; uiDead(true);
-  const lost = Math.min(CH.xp, Math.floor(xpFor(CH.lvl) * .1)); CH.xp -= lost;
+  const lost = m && (m.iv || m.wb) ? 0 : Math.min(CH.xp, Math.floor(xpFor(CH.lvl) * .1)); CH.xp -= lost;
   log(`Você caiu${m ? ' diante de ' + m.M.n : ''}. Perdeu ${fmt(lost)} de experiência.`, 'r');
   setTimeout(() => {
     uiDead(false); if (!CH) return;

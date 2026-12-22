@@ -34,7 +34,7 @@ async function startRun(d, floor, mode) {
   const all = new Set([...d.monstros, d.chefe]); for (const a of d.andares || []) { (a.monstros || []).forEach(k => all.add(k)); if (a.chefe) all.add(a.chefe) }
   const keys = [...new Set([...all].filter(k => MONSTERS[k]).map(k => runMonSpr(d, k)).flat().concat(['m3:esqueleto', 'm3:lobo_cinza']))];
   uiLoading(true);
-  try { await Promise.all([ensureSprites(keys), A.theme[d.tema] ? 0 : img('assets/dungeon/' + d.tema + '.webp?v=31').then(i => A.theme[d.tema] = i)]) } catch (e) { uiLoading(false); log('Não foi possível carregar a dungeon.', 'r'); return }
+  try { await Promise.all([ensureSprites(keys), A.theme[d.tema] ? 0 : img('assets/dungeon/' + d.tema + '.webp?v=34').then(i => A.theme[d.tema] = i)]) } catch (e) { uiLoading(false); log('Não foi possível carregar a dungeon.', 'r'); return }
   uiLoading(false);
   RUN = { d, floor, fi, kills: 0, mode, t0: Date.now(), enterT: now, gold: 0, xp: 0, items: 0, killsTotal: 0, bossAlive: false, spawnT: 0, deaths: 0 };
   loadFloor(); sfx('door');

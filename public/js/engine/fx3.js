@@ -1,6 +1,6 @@
 /* =====================================================================
-   EFEITOS DAS HABILIDADES (v30) — tudo em pixel art, desenhado numa tela
-   pequena (1 ponto = 1 pixel do mundo) e ampliado sem borrar, no mesmo
+   EFEITOS DAS HABILIDADES (v34) — desenhados numa tela própria, com
+   o dobro de pontos na qualidade Alta e um ponto por unidade nas outras (mais leve), no mesmo
    estilo dos personagens. Cada especialização tem a sua paleta e o seu
    símbolo; cada habilidade tem uma receita própria em SKFX (skfx.js).
    ---------------------------------------------------------------------
@@ -43,11 +43,11 @@ function f3(life, draw, o = {}) { FX.s3.push({ t: -(o.delay || 0), life, draw, g
 function updF3(dt) { for (const e of FX.s3) e.t += dt; FX.s3 = FX.s3.filter(e => e.t < e.life) }
 function drawF3(c, ground) {
   const L = FX.s3.filter(e => !!e.gr === !!ground && e.t >= 0); if (!L.length) return;
-  const W = Math.ceil(vw) + 3, H = Math.ceil(vh) + 3; if (!F3.cv) { F3.cv = document.createElement('canvas'); F3.g = F3.cv.getContext('2d') } if (F3.cv.width !== W || F3.cv.height !== H) { F3.cv.width = W; F3.cv.height = H }
-  const g = F3.g, ox = Math.floor(camX) - 1, oy = Math.floor(camY) - 1; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(1, 0, 0, 1, -ox, -oy); g.imageSmoothingEnabled = false; g.lineJoin = 'round'; g.lineCap = 'butt'; F3.gl.length = 0;
+  const K3 = GFX.lvl === 'alta' ? 2 : 1, W = Math.ceil((Math.ceil(vw) + 3) * K3), H = Math.ceil((Math.ceil(vh) + 3) * K3); if (!F3.cv) { F3.cv = document.createElement('canvas'); F3.g = F3.cv.getContext('2d') } if (F3.cv.width !== W || F3.cv.height !== H) { F3.cv.width = W; F3.cv.height = H }
+  const g = F3.g, ox = Math.floor(camX) - 1, oy = Math.floor(camY) - 1; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(K3, 0, 0, K3, -ox * K3, -oy * K3); g.imageSmoothingEnabled = K3 > 1; g.lineJoin = 'round'; g.lineCap = 'butt'; F3.gl.length = 0;
   for (const e of L) { g.save(); g.globalAlpha = 1; try { e.draw(g, Math.min(1, e.t / e.life), e.t, e) } catch (er) { e.life = 0; window.__fxe = String(er && er.stack).slice(0, 300) } g.restore() }
   if (gq().glow) { c.save(); c.globalCompositeOperation = 'lighter'; for (const [x, y, r, col, a] of F3.gl) { c.globalAlpha = a; c.drawImage(softTex(col), x - r, y - r * .8, r * 2, r * 1.6) } c.restore() }
-  const s = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false; c.drawImage(F3.cv, ox, oy); c.imageSmoothingEnabled = s;
+  const s = c.imageSmoothingEnabled; c.imageSmoothingEnabled = K3 > 1; c.drawImage(F3.cv, ox, oy, W / K3, H / K3); c.imageSmoothingEnabled = s;
 }
 const SOFT = {};
 function softTex(col) { if (SOFT[col]) return SOFT[col]; const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'), r = g.createRadialGradient(24, 24, 0, 24, 24, 24); r.addColorStop(0, hexA(col, .7)); r.addColorStop(.5, hexA(col, .25)); r.addColorStop(1, hexA(col, 0)); g.fillStyle = r; g.fillRect(0, 0, 48, 48); return SOFT[col] = c }
@@ -59,7 +59,7 @@ const hsh = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x 
 function poly(g, pts, col) { g.fillStyle = col; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill() }
 function disc(g, x, y, r, col) { if (r <= 0) return; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill() }
 function oval(g, x, y, rx, ry, col, w) { if (rx <= 0 || ry <= 0) return; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); if (w) { g.strokeStyle = col; g.lineWidth = w; g.stroke() } else { g.fillStyle = col; g.fill() } }
-function stamp(g, n, pal, x, y, sc = 1, rot = 0, a = 1) { if (a <= 0) return; const im = glyph(n, pal), s = 9 * sc; const o = g.globalAlpha; g.globalAlpha = o * a; if (rot) { g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(rot); g.drawImage(im, -s / 2, -s / 2, s, s); g.restore() } else g.drawImage(im, Math.round(x - s / 2), Math.round(y - s / 2), s, s); g.globalAlpha = o }
+function stamp(g, n, pal, x, y, sc = 1, rot = 0, a = 1) { if (a <= 0) return; const im = glyph(n, pal), s = 9 * sc; const o = g.globalAlpha, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.globalAlpha = o * a; if (rot) { g.save(); g.translate(Math.round(x), Math.round(y)); g.rotate(rot); g.drawImage(im, -s / 2, -s / 2, s, s); g.restore() } else g.drawImage(im, Math.round(x - s / 2), Math.round(y - s / 2), s, s); g.globalAlpha = o; g.imageSmoothingEnabled = sm }
 /* meia-lua de corte: k = progresso */
 function crescent(g, x, y, r, a0, sweep, k, p, w = 9, flat = 1) {
   const h = eo(clamp01(k * 1.7)), tail = clamp01((k - .3) / .7), s = a0 + sweep * tail * .9, e = a0 + sweep * h; if (Math.abs(e - s) < .06) return;

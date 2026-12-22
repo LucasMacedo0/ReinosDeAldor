@@ -3,9 +3,10 @@ function blankMap(kind, W, H) { return { kind, W, H, blk: new Uint8Array(W * H),
 function buildDungeon(d) {
   const rows = d.mapa, H = rows.length, W = Math.max(...rows.map(r => r.length)), M = blankMap('dungeon', W, H), th = A.dthemes.themes[d.tema], TI = A.theme[d.tema], DR = A.dthemes.rects;
   M.theme = d.tema; M.amb = [th.amb[0], th.amb[1], th.amb[2], th.amb[3] * .9]; M.fog = th.fog; M.glow = th.glow; M.d = d;
+  M.op = new Uint8Array(W * H);   // quadros que tapam a visão (paredes e colunas): ninguém bate através deles
   const ch = (x, y) => (y < 0 || y >= H || x < 0 || x >= W) ? '#' : (rows[y][x] || '#');
   const wall = (x, y) => '#T'.includes(ch(x, y));
-  const g = document.createElement('canvas'); g.width = W * T; g.height = H * T; const c = g.getContext('2d');
+  const [g, c] = telaChao(W * T, H * T);
   const deco = { esgoto: ['barrels10', 'crates0', 'web', 'mushG', 'bones'], floresta: ['mboulder0', 'mushG', 'bannerG', 'boulder0'], caverna: ['rcluster0', 'boulder0', 'crates0', 'mushR'], cripta: ['bones', 'web', 'bannerP', 'chest20'],
     pantano: ['mushG', 'mushP', 'mboulder0', 'bones'], mina: ['crates0', 'barrels11', 'boulder0', 'gcry0'], gelo: ['spikeI', 'bcry0', 'bcry1', 'bones'], lava: ['spikeR', 'rcry0', 'rcry1', 'bones'], abismo: ['mushP', 'pcry0', 'bannerP', 'bones'],
     cristal: ['bcry1', 'pcry1', 'grcry0', 'gcry1'], natal: ['xtree0', 'spikeI', 'wreath0', 'crates0'] }[d.tema] || ['bones'];
@@ -14,25 +15,25 @@ function buildDungeon(d) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const k = ch(x, y), px = x * T, py = y * T;
     if (wall(x, y)) {
-      M.blk[y * W + x] = 1;
-      if (!wall(x, y + 1)) c.drawImage(TI, (px % 256), 512 + 32, 32, 32, px, py, 32, 32);
-      else if (!wall(x, y + 2)) c.drawImage(TI, (px % 256), 512, 32, 32, px, py, 32, 32);
-      else { c.drawImage(TI, px % 256, 256 + (py % 256), 32, 32, px, py, 32, 32); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(px, py, 32, 32) }
+      M.blk[y * W + x] = M.op[y * W + x] = 1;
+      if (!wall(x, y + 1)) tex(c, TI, (px % 256), 512 + 32, 32, 32, px, py);
+      else if (!wall(x, y + 2)) tex(c, TI, (px % 256), 512, 32, 32, px, py);
+      else { tex(c, TI, px % 256, 256 + (py % 256), 32, 32, px, py); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(px, py, 32, 32) }
       if (wall(x, y + 1) && wall(x, y + 2) && (!wall(x, y - 1) || !wall(x - 1, y) || !wall(x + 1, y))) { c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(px, py, 32, 2) }
     } else {
-      if (k === '~') { M.blk[y * W + x] = 1; { const e = (dx, dy) => ch(x + dx, y + dy) !== '~' ? 9 : 0; M.liquid.push([x, y, e(-1, 0), e(0, -1), e(1, 0), e(0, 1)]) } c.drawImage(TI, px % 256, 576 + (py % 256), 32, 32, px, py, 32, 32);
+      if (k === '~') { M.blk[y * W + x] = 1; { const e = (dx, dy) => ch(x + dx, y + dy) !== '~' ? 9 : 0; M.liquid.push([x, y, e(-1, 0), e(0, -1), e(1, 0), e(0, 1)]) } tex(c, TI, px % 256, 576 + (py % 256), 32, 32, px, py);
         // margem: o chão entra na água com borda irregular, sombra e um fio de espuma
         const mk = edgeMasks(); [[0, -1, 0], [0, 1, 1], [-1, 0, 2], [1, 0, 3]].forEach(([dx, dy, dir]) => { if (ch(x + dx, y + dy) === '~' || wall(x + dx, y + dy)) return; const m = mk[dir][(x * 7 + y * 13) % 6];
-          const por = (cor, ex, al) => { _tg.globalCompositeOperation = 'source-over'; _tg.clearRect(0, 0, T, T); if (cor) { _tg.fillStyle = cor; _tg.fillRect(0, 0, T, T) } else _tg.drawImage(TI, px % 256, py % 256, 32, 32, 0, 0, 32, 32); _tg.globalCompositeOperation = 'destination-in'; _tg.drawImage(m, dx * ex, dy * ex); _tg.globalCompositeOperation = 'source-over'; c.globalAlpha = al; c.drawImage(_tc, px, py); c.globalAlpha = 1 };
+          const por = (cor, ex, al) => { _tg.globalCompositeOperation = 'source-over'; _tg.clearRect(0, 0, T, T); if (cor) { _tg.fillStyle = cor; _tg.fillRect(0, 0, T, T) } else tex(_tg, TI, px % 256, py % 256, 32, 32, 0, 0); _tg.globalCompositeOperation = 'destination-in'; _tg.drawImage(m, dx * ex, dy * ex); _tg.globalCompositeOperation = 'source-over'; c.globalAlpha = al; c.drawImage(_tc, px, py, T, T); c.globalAlpha = 1 };
           por('#000', -5, .4); por('#e8fbff', -1.5, .32); por(null, 1.5, 1) }) }
-      else c.drawImage(TI, px % 256, py % 256, 32, 32, px, py, 32, 32);
+      else tex(c, TI, px % 256, py % 256, 32, 32, px, py);
       if (wall(x, y - 1)) { const gr = c.createLinearGradient(0, py, 0, py + 14); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(px, py, 32, 14) }
       if (wall(x - 1, y)) { const gr = c.createLinearGradient(px, 0, px + 8, 0); gr.addColorStop(0, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(px, py, 8, 32) }
       if (wall(x + 1, y)) { const gr = c.createLinearGradient(px + 32, 0, px + 24, 0); gr.addColorStop(0, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(px + 24, py, 8, 32) }
       if (k === ',') { const r = DR.bones; c.globalAlpha = .8; c.drawImage(A.decor, r[0], r[1], r[2], r[3], px + 4, py + 8, r[2] * .6, r[3] * .6); c.globalAlpha = 1 }
       if (k === 'P') M.start = [x, y]; if (k === 'B') M.boss = [x, y]; if (k === 'm') M.spawns.push([x, y]);
       if (k === 'X') { M.exit = [x, y]; M.lights.push({ x: px + 16, y: py + 16, r: 130, c: [150, 200, 255], f: 1 }) }
-      if (k === 'c') addObj(colName, x, y, 1);
+      if (k === 'c') { addObj(colName, x, y, 1); M.op[y * W + x] = 1 }
       if (k === 'b') { addObj(d.tema === 'gelo' || d.tema === 'natal' ? 'brazierI' : 'brazier', x, y, 1); M.flames.push({ x: px + 16, y: py - 22, k: d.tema }); M.lights.push({ x: px + 16, y: py - 22, r: 200, c: th.torch, f: 1 }) }
       if (k === 'o') { const s = pick(deco); addObj(s, x, y, !['bones', 'web', 'mushG', 'mushP', 'mushR'].includes(s)); decoAnim(M, s, px, py) }
     }
@@ -52,6 +53,13 @@ function decoAnim(M, s, px, py) {
   else if (s === 'web') { o.anim = 'sway'; o.ph = Math.random() * 6 }
 }
 const isBlk = (x, y) => !MAP || x < 0 || y < 0 || x >= MAP.W || y >= MAP.H || MAP.blk[y * MAP.W + x] === 1 || (MAP.auto && MAP.auto[y * MAP.W + x] === 1);
+/* linha de visão: anda pela reta entre os dois e para na primeira parede ou coluna. Raspar na quina é permitido. */
+function vendo(a, b) {
+  const O = MAP && MAP.op; if (!O) return true; const dx = b.x - a.x, dy = b.y - a.y, n = Math.max(Math.abs(dx), Math.abs(dy)) * 4; if (n <= 4 && !(dx && dy)) return true; let ch = 0;
+  for (let i = 1; i < n; i++) { const x = a.x + dx * i / n, y = a.y + dy * i / n, X = Math.round(x), Y = Math.round(y); if (O[Y * MAP.W + X] !== 1 || (X === a.x && Y === a.y) || (X === b.x && Y === b.y)) continue; if (Math.abs(x - X) < .42 && Math.abs(y - Y) < .42) return false; if (++ch > 2) return false }
+  return true;
+}
+const alcanca = (a, b, R) => cheb(a, b) <= R && vendo(a, b);
 function blocked(x, y, who) {
   if (who === P && P && (ADMF.noclip || (typeof CE !== 'undefined' && CE.on))) return !MAP || x < 0 || y < 0 || x >= MAP.W || y >= MAP.H;
   if (isBlk(x, y)) return true;

@@ -52,15 +52,15 @@ function updParty() {
   for (const a of ALLY) { if (!a.pm) continue;
     if (a.moving && now - a.mt >= a.dur) a.moving = false; const C = AR_CLS[a.cls];
     if (a.hp < a.mhp && now - (a.hurtT || 0) > 4000) a.hp = Math.min(a.mhp, a.hp + a.mhp * .002);
-    const foes = inD ? MONS.filter(m => !m.dummy && m.hp > 0 && cheb(m, a) <= 8) : [], t = (P.tgt && P.tgt.hp > 0 && !P.tgt.dummy && cheb(P.tgt, a) <= 9 ? P.tgt : null) || foes.sort((p, q) => cheb(a, p) - cheb(a, q))[0];
+    const foes = inD ? MONS.filter(m => !m.dummy && m.hp > 0 && alcanca(m, a, 8)) : [], t = (P.tgt && P.tgt.hp > 0 && !P.tgt.dummy && cheb(P.tgt, a) <= 9 ? P.tgt : null) || foes.sort((p, q) => cheb(a, p) - cheb(a, q))[0];
     if (!a.moving && now - a.lastStep > C.spd) { a.lastStep = now; const dist = cheb(a, P);
       if (dist > 10) { const f = findFree(P.x, P.y); if (f) { a.x = f[0]; a.y = f[1] } }
-      else if (t && cheb(a, t) > C.range) stepToward(a, t.x, t.y, C.spd * .9);
+      else if (t && !alcanca(a, t, C.range)) stepToward(a, t.x, t.y, C.spd * .9);
       else if (!t && dist > 2) stepToward(a, P.x, P.y, C.spd * .9);
       else if (t && C.range > 1 && cheb(a, t) <= 1 && Math.random() < .5) stepToward(a, t.x, t.y, C.spd * .9, true); }
-    if (t && cheb(a, t) <= C.range && now - a.lastAtk > C.aspd) { a.lastAtk = now; a.atkT = now; face(a, t);
+    if (t && alcanca(a, t, C.range) && now - a.lastAtk > C.aspd) { a.lastAtk = now; a.atkT = now; face(a, t);
       if (C.range > 1) { const [x, y] = ecen(a); proj(x, y, t, { style: C.shot, col: C.col, spd: 380, size: 7, onHit: () => pmHit(a, t, .32) }) } else setTimeout(() => pmHit(a, t, .38), 150) }
-    if (t && now >= a.spT) { a.spT = now + rnd(6000, 9000); pmSpecial(a, t) }
+    if (t && now >= a.spT && vendo(a, t)) { a.spT = now + rnd(6000, 9000); pmSpecial(a, t) }
     if (Math.random() < .00025 && inD) chatPush({ ch: 'grupo', from: a.M.n.split(' · ')[0], t: pick(PT_LINES) });
   }
 }

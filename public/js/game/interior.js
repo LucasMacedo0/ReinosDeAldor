@@ -19,7 +19,7 @@ function houseObjAt(wx, wy) { if (!MAP || MAP.kind !== 'city' || MAP.inside) ret
 function walkToDoor(d) { if (!P || P.dead) return; uiCloseAll(); if (P.x === d.x && P.y === d.y) { enterHouse(d); return } P.house = d; P.talk = null; P.follow = false; goal = null; P.gather = null; P.path = findPath(P.x, P.y, (x, y) => x === d.x && y === d.y, 9000); if (!P.path) { P.house = null; log('Não encontrei o caminho até a porta.', 'r') } }
 /* desenha o piso de madeira, as paredes e a janela */
 function interiorGround(seed, tavern, iw = INW, ih = INH, sty = 0) {
-  const W = iw * T, H = ih * T, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); let s = seed;
+  const W = iw * T, H = ih * T, [c, g] = telaChao(W, H); let s = seed;
   const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
   g.fillStyle = '#050608'; g.fillRect(0, 0, W, H);
   // piso: tábuas na horizontal com emendas desencontradas
@@ -31,6 +31,8 @@ function interiorGround(seed, tavern, iw = INW, ih = INH, sty = 0) {
       for (let i = 0; i < 3; i++) { g.fillStyle = 'rgba(60,30,10,.18)'; g.fillRect(x + R() * L, y + 2 + R() * 6, 6 + R() * 12, 1) }
       if (R() < .25) { g.fillStyle = 'rgba(40,20,8,.5)'; g.fillRect(x + 3, y + 4, 1, 1); g.fillRect(x + L - 4, y + 4, 1, 1) } x += L }
   }
+  // veio da madeira em HD por cima das tábuas
+  g.save(); g.beginPath(); g.rect(T, 3 * T, W - 2 * T, H - 4 * T); g.clip(); g.globalCompositeOperation = 'overlay'; g.globalAlpha = .38; g.rotate(Math.PI / 2); { const f = FLOORS.madeira; for (let y = -W; y < 0; y += 256) for (let x = 0; x < H; x += 256) tex(g, A.floors, (f.i % 8) * 256, (f.i >> 3) * 256, 256, 256, x, y) } g.restore();
   // parede do fundo: reboco em cima, lambri de madeira embaixo, rodapé
   const wy0 = T * .4, wy1 = 3 * T;
   g.fillStyle = tavern ? '#8a6a48' : ['#cdb894', '#cdb894', '#c9b08a', '#b8c4cc', '#8a9a7a', '#d8c8e0'][sty]; g.fillRect(T, wy0, W - 2 * T, wy1 - wy0);
@@ -75,9 +77,11 @@ function buildInterior(door, tavern) {
   const G = interiorGround(seed, tavern);
   const def = { id: 'interior', nome: tavern ? 'Taverna do Hiro' : 'Casa de ' + pick(['Aldo', 'Bia', 'Cora', 'Davi', 'Edu', 'Flora', 'Gui', 'Helena', 'Ivo', 'Júlia', 'Lia', 'Nico', 'Otto']), sub: (MAP.def.nome || '') + (tavern ? ' · salão de jogos' : ' · interior'), icone: tavern ? 'coins' : 'house',
     W: INW, H: INH, piso: [], bloqueio: bl, objs, luzes: lights, chamas: flames, coleta: nodes, inicio: [INW >> 1, INH - 2], passeio: [[2, 4, INW - 3, INH - 3]], cidadaos: 0, clima: 'limpo', musica: 'lar_doce_lar', amb: [40, 22, 10] };
-  const M = buildCityMap(def); M.auto.fill(0); M.ground = G.c; M.inside = { city: CH.city, door: [door.x, door.y], tavern, wins: G.wins }; M.exitDoor = [INW >> 1, INH - 1];
+  const M = buildCityMap(def); M.auto.fill(0); M.ground = G.c; miniInterior(M); M.inside = { city: CH.city, door: [door.x, door.y], tavern, wins: G.wins }; M.exitDoor = [INW >> 1, INH - 1];
   return M;
 }
+/* minimapa do interior: a própria sala, reduzida */
+function miniInterior(M) { const g = M.mini.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(M.ground, 0, 0, M.mini.width, M.mini.height); g.fillStyle = '#3a2416'; for (const o of M.objs) { const b = objBox(o); g.fillStyle = /tapete/.test(o.s) ? '#8a3a2a' : /lareira/.test(o.s) ? '#ff9a4a' : '#5a3a22'; g.fillRect(b.x / 8, (b.foot - 26) / 8, b.w / 8, 3) } }
 function enterHouse(d) {
   if (!d || !CH) return; if (MAP.def && MAP.def.id === 'casa') { enterOwnHouse(d); return } const tav = isTavern(d); P.house = null;
   MAP = buildInterior(d, tav); MONS = []; ALLY = []; CORPSES = []; ZONES = []; FX.tele = []; NPCE = []; CITIZ = [];

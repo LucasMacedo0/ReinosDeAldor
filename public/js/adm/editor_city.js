@@ -100,7 +100,7 @@ function bindCityEd() {
   if (CE.tab === 'piso') {
     all('[data-ft]', b => b.onclick = () => { CE.ftool = b.dataset.ft; renderCityEd() }); all('[data-br]', b => b.onclick = () => { CE.brush = +b.dataset.br; renderCityEd() });
     all('[data-fl]', b => b.onclick = () => { CE.floor = b.dataset.fl; all('[data-fl]', x => x.setAttribute('aria-pressed', x === b)) });
-    all('[data-fth]', c => { const f = FLOORS[c.dataset.fth]; c.getContext('2d').drawImage(A.floors, (f.i % 8) * 256, Math.floor(f.i / 8) * 256, 96, 96, 0, 0, 40, 40) });
+    all('[data-fth]', c => { const f = FLOORS[c.dataset.fth]; tex(c.getContext('2d'), A.floors, (f.i % 8) * 256, Math.floor(f.i / 8) * 256, 96, 96, 0, 0, 40, 40) });
   }
   if (CE.tab === 'mapa') {
     q('#ceGrow').onchange = e => CE.grow = clamp(+e.target.value || 1, 1, 60); q('#ceFill').onchange = e => CE.fill = e.target.value; q('#ceEdge').onchange = e => CE.edge = e.target.checked; q('#ceCol').onchange = e => { CE.col = e.target.checked };

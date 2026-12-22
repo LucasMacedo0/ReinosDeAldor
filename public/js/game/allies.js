@@ -5,10 +5,10 @@ function updAllies() {
     const t = (P.tgt && P.tgt.hp > 0 ? P.tgt : null) || nearest(a, 7)[0];
     if (!a.moving && now - a.lastStep > (a.spd || 300)) {
       a.lastStep = now;
-      if (t && cheb(a, t) > (a.rng || 1)) stepToward(a, t.x, t.y, a.spd || 260);
+      if (t && !alcanca(a, t, a.rng || 1)) stepToward(a, t.x, t.y, a.spd || 260);
       else if (!t && cheb(a, P) > 2) stepToward(a, P.x, P.y, a.spd || 260);
     }
-    if (t && cheb(a, t) <= (a.rng || 1) && now - a.lastAtk > 1100) { a.lastAtk = now; a.atkT = now; face(a, t); const pct = a.pct; if (a.orb) { const hit = () => { if (t.hp > 0) { const r = rollDmg(pct / 100, { summ: 1 }); dmgMon(t, r.v, { col: a.aura, small: 1, ls: false }) } }; shot(a, t, { pal: a.orb, head: HEAD.orbe(4), spd: .32 }, (x, y) => { boom(x, y, a.orb, SPG[a.orb] || 'estrela', '', .5); hit() }) } else setTimeout(() => { if (t.hp > 0) { const r = rollDmg(pct / 100, { summ: !a.pet }); dmgMon(t, r.v, { col: a.aura || '#cfe8ff', small: 1, ls: false }); const [x, y] = ecen(t); burst(x, y, { n: 6, col: a.aura || '#fff', spd: 100, life: 300, size: 5 }) } }, 150) }
+    if (t && alcanca(a, t, a.rng || 1) && now - a.lastAtk > 1100) { a.lastAtk = now; a.atkT = now; face(a, t); const pct = a.pct; if (a.orb) { const hit = () => { if (t.hp > 0) { const r = rollDmg(pct / 100, { summ: 1 }); dmgMon(t, r.v, { col: a.aura, small: 1, ls: false }) } }; shot(a, t, { pal: a.orb, head: HEAD.orbe(4), spd: .32 }, (x, y) => { boom(x, y, a.orb, SPG[a.orb] || 'estrela', '', .5); hit() }) } else setTimeout(() => { if (t.hp > 0) { const r = rollDmg(pct / 100, { summ: !a.pet }); dmgMon(t, r.v, { col: a.aura || '#cfe8ff', small: 1, ls: false }); const [x, y] = ecen(t); burst(x, y, { n: 6, col: a.aura || '#fff', spd: 100, life: 300, size: 5 }) } }, 150) }
   }
   if (PET && PET.trail && Math.random() < .35) { const [x, y] = ecen(PET); part({ x: x + rnd(-8, 8), y: y + rnd(-4, 10), vy: rnd(-30, -10), life: 700, s0: rnd(3, 6), col: PET.aura }) }
   ALLY = ALLY.filter(a => a.pet || a.ah || now < a.end);

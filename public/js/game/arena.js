@@ -52,9 +52,9 @@ function openArena() {
 }
 function arenaGold(n) { return Math.round((40 + CH.lvl * 12) * n) }
 function arenaGround() {
-  const W = AR_W * T, H = AR_H * T, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); let s = 77;
+  const W = AR_W * T, H = AR_H * T, [c, g] = telaChao(W, H); let s = 77;
   const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  const pis = (n, a = 1) => { const f = FLOORS[n]; g.globalAlpha = a; for (let y = 0; y < H; y += 256) for (let x = 0; x < W; x += 256) g.drawImage(A.floors, (f.i % 8) * 256, (f.i >> 3) * 256, 256, 256, x, y, 256, 256); g.globalAlpha = 1 };
+  const pis = (n, a = 1) => { const f = FLOORS[n]; g.globalAlpha = a; for (let y = 0; y < H; y += 256) for (let x = 0; x < W; x += 256) tex(g, A.floors, (f.i % 8) * 256, (f.i >> 3) * 256, 256, 256, x, y); g.globalAlpha = 1 };
   pis('laje_escura');
   const cx = W / 2, cy = H / 2 + 8, rx = W / 2 - 2.2 * T, ry = H / 2 - 2 * T, oval = (k, d = 0) => { g.beginPath(); g.ellipse(cx, cy + d, rx * k, ry * k, 0, 0, 7) };
   g.save(); oval(1); g.clip(); pis('areia');

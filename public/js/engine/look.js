@@ -7,7 +7,7 @@ const FOLW = 832, FOLH = 1088, BMPS = new Map(); let LKT = null, LKF = Promise.r
 /* recorta uma faixa do arquivo (fica guardada só por pouco tempo, para não encher a memória) */
 function faixa(arq, i) {
   const k = arq + '#' + i; let b = BMPS.get(k); if (b) { BMPS.delete(k); BMPS.set(k, b); return b }
-  b = img('assets/' + arq + '.webp?v=31').then(im => typeof createImageBitmap === 'function' ? createImageBitmap(im, 0, i * FOLH, FOLW, FOLH).catch(() => ({ im, y: i * FOLH })) : { im, y: i * FOLH });
+  b = img('assets/' + arq + '.webp?v=34').then(im => typeof createImageBitmap === 'function' ? createImageBitmap(im, 0, i * FOLH, FOLW, FOLH).catch(() => ({ im, y: i * FOLH })) : { im, y: i * FOLH });
   b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(q => setTimeout(() => q.close && q.close(), 4000)).catch(() => { }) } return b;
 }
 function camada(f) { const p = A.pack[f]; if (p) return faixa('chars/' + p[0], p[1]); const m = /^(monge|invocador)_(male|female)_(\w+)$/.exec(f); return faixa(`chars/${m[1]}_${m[2]}`, ['legs', 'feet', 'chest', 'det', 'acc', 'hatfix', 'arma'].indexOf(m[3])) }

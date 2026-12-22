@@ -25,22 +25,23 @@ def tema(k, s):
         if t.get('m'): fl = mix(fl, gramado(s + 5, '#3e5a24', '#6a8a34', '#a8b04a', .8), sm(pf(5, s + 8), .54, .64))
     if t.get('neve') and ch == 'laje': fl = mix(fl, neve(s + 3), sm(pf(4, s + 11), .55, .66) * .85)
     if t.get('runa'):
-        o = Image.fromarray(np.zeros((N, N), np.uint8)); from PIL import ImageDraw; d = ImageDraw.Draw(o); r = np.random.default_rng(s)
+        o = Image.fromarray(np.zeros((NN, NN), np.uint8)); from PIL import ImageDraw; d = ImageDraw.Draw(o); r = np.random.default_rng(s)
         for _ in range(4):
-            cx, cy = r.integers(24, N - 24, 2); d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], outline=200, width=1); a = r.uniform(0, 6); pts = [(cx + 8 * math.cos(a + q), cy + 8 * math.sin(a + q)) for q in (0, 2.09, 4.19)]; d.line(pts + pts[:1], fill=230, width=1)
-        m = np.array(o) / 255.; gl = cv2.GaussianBlur(m, (0, 0), 3) * 2.2; fl = fl + (m * .8 + gl * .5)[..., None] * np.array(t['runa'])
+            cx, cy = r.integers(24, N - 24, 2) * K; d.ellipse([cx - 9 * K, cy - 9 * K, cx + 9 * K, cy + 9 * K], outline=200, width=K); a = r.uniform(0, 6); pts = [(cx + 8 * K * math.cos(a + q), cy + 8 * K * math.sin(a + q)) for q in (0, 2.09, 4.19)]; d.line(pts + pts[:1], fill=230, width=K)
+        m = np.array(o) / 255.; gl = cv2.GaussianBlur(m, (0, 0), 3 * K) * 2.2; fl = fl + (m * .8 + gl * .5)[..., None] * np.array(t['runa'])
     # topo das paredes: rocha bruta escura
     tp = pedras(9, 9, s + 20, t['t'], '#%02x%02x%02x' % tuple(int(c * .45) for c in hexc(t['t'])), .4, 10, .85, .05, 4.5, None, 1.1)[0] * 1.05
     if k == 'floresta': tp = mix(tp, gramado(s + 22, '#28421f', '#456a2e', '#7c8a40'), sm(pf(5, s + 23), .36, .52))
     if t.get('neve'): tp = mix(tp, neve(s + 24) * .92, sm(pf(5, s + 25), .40, .54))
     # face da parede (64 de altura): 8 fileiras não, 4 de blocos, com musgo e sombra embaixo
-    if t['p'] == 'tijolo': fc = tijolo(s + 30, t['w'], '#%02x%02x%02x' % tuple(int(c * .34) for c in hexc(t['w'])), 16, (26, 46), t.get('m'), 2.8)[:64]
-    else: fc = pedras(9, 11, s + 30, t['w'], '#%02x%02x%02x' % tuple(int(c * .34) for c in hexc(t['w'])), .34, 14, .8, .05, 5.0, t.get('m'), .9)[0][:64]
-    y = np.arange(64) / 63; fc = fc * (1.16 - .52 * y ** 1.4)[:, None, None]; q = np.exp(-(np.arange(64) / 2.2) ** 2)[:, None, None]; fc = fc * (1 + q * .5) + q * 14
-    if t.get('neve'): h = 5 + pr(12, s + 33)[0] * 7; m = sm(h[None, :] - np.arange(64)[:, None], -1, 1.5); fc = mix(fc, v(236, 242, 250) * np.ones((64, N, 3)), m)
+    if t['p'] == 'tijolo': fc = tijolo(s + 30, t['w'], '#%02x%02x%02x' % tuple(int(c * .34) for c in hexc(t['w'])), 16, (26, 46), t.get('m'), 2.8)[:64 * K]
+    else: fc = pedras(9, 11, s + 30, t['w'], '#%02x%02x%02x' % tuple(int(c * .34) for c in hexc(t['w'])), .34, 14, .8, .05, 5.0, t.get('m'), .9)[0][:64 * K]
+    y = np.arange(64 * K) / K / 63; fc = fc * (1.16 - .52 * y ** 1.4)[:, None, None]; q = np.exp(-(np.arange(64 * K) / K / 2.2) ** 2)[:, None, None]; fc = fc * (1 + q * .5) + q * 14
+    if t.get('neve'): h = 5 + pr(12, s + 33)[0] * 7; m = sm(h[None, :] - (np.arange(64 * K) / K)[:, None], -1, 1.5); fc = mix(fc, v(236, 242, 250) * np.ones((64 * K, NN, 3)), m)
     l1, l2, lb = t['l']; L0 = agua(s + 40, l1, l2, lb, 5); L1 = agua(s + 41, l1, l2, lb, 5)
     if k == 'lava': L0 = lava(s + 40, (120, 34, 14), n=7); L1 = lava(s + 41, (120, 34, 14), n=7)
     lf = fl.mean(); fl = fl * (.80 if lf < 170 else .92); fl = fl * .86 + fl.mean() * .14 * np.ones(3); fc = fc * 1.14
+    if K > 1: fl, tp, L0, L1 = (fino(a, i) for i, a in enumerate((fl, tp, L0, L1))); fc = fc + (fc - cv2.GaussianBlur(fc.astype(np.float32), (0, 0), 1.3)) * .5
     im = np.concatenate([fl, tp, fc, L0, L1], 0); return Image.fromarray(np.clip(im, 0, 255).astype(np.uint8))
 if __name__ == '__main__':
     P = Image.new('RGB', (256 * 11, 640))

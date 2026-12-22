@@ -11,10 +11,10 @@ $('runExit').addEventListener('click', () => leaveRun());
 function uiSkills() {
   if (!CH) return; const C = CLASSES[CH.cls];
   $('slots').innerHTML = skillList().map((s, i) => { if (!s) return `<button class="sl empty" data-s="${i}" title="Espaço vazio — monte em Habilidades"><span class="k">${(i + 1) % 10}</span><i class="cd"></i><span class="cs"></span></button>`; const lock = s.lvl > CH.lvl, sp = C.specs.find(x => x.id === s.tag), col = sp ? sp.c : '#f2d488', fav = s.tag === CH.spec;
-    return `<button class="sl${lock ? ' lock' : ''}${fav ? ' fav' : ''}" data-s="${i}" title="${esc(s.n)} — ${esc(s.desc)}${lock ? ' (nível ' + s.lvl + ')' : ''}"><span class="k">${(i + 1) % 10}</span><span style="color:${col}">${skIc(s)}</span>${lock ? `<span class="lk">${s.lvl}</span>` : ''}<i class="cd"></i><span class="cs"></span></button>` }).join('') +
+    return `<button class="sl${lock ? ' lock' : ''}${fav ? ' fav' : ''}" data-s="${i}" aria-label="${esc(s.n)}: ${esc(s.desc)}${lock ? ' (nível ' + s.lvl + ')' : ''}"><span class="k">${(i + 1) % 10}</span><span style="color:${col}">${skIc(s)}</span>${lock ? `<span class="lk">${s.lvl}</span>` : ''}<i class="cd"></i><span class="cs"></span></button>` }).join('') +
     `<span class="sep"></span><button class="sl pot" data-p="h" title="Poção de vida (Q)"><span class="k">Q</span><span style="color:#ff5a5a">${ic('health-potion')}</span><span class="n" id="ph">0</span></button><button class="sl pot" data-p="m" title="Poção de mana (E)"><span class="k">E</span><span style="color:#5aa0ff">${ic('magic-potion')}</span><span class="n" id="pm">0</span></button>`;
 }
-$('slots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) castSkill(+b.dataset.s); else if (b.dataset.p) usePot(b.dataset.p) });
+$('slots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || SKT.longo) { SKT.longo = 0; return } if (b.dataset.s) castSkill(+b.dataset.s); else if (b.dataset.p) usePot(b.dataset.p) });
 let lastUi = 0, miniCnv = null;
 function buildMini() {
   if (!MAP) return; if (MAP.kind === 'city') { miniCnv = null; return }

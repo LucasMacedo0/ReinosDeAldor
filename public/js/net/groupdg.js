@@ -70,10 +70,10 @@ updMonsters = function () {
 };
 function gChase(m, r) {
   if (m.moving && now - m.mt >= m.dur) m.moving = false; if (ADMF.freeze) return;
-  const M = m.M, slow = now < m.slow ? 1.8 : 1, d = cheb(m, r), rng = M.range || 1;
+  const M = m.M, slow = now < m.slow ? 1.8 : 1, d = cheb(m, r), rng = M.range || 1, ve = d <= rng && vendo(m, r);
   for (const o of m.dots) if (now >= o.next && now < o.end) { o.next += o.tick; dmgMon(m, o.dmg, { col: o.col, small: 1 }) } m.dots = m.dots.filter(o => now < o.end); if (m.hp <= 0) return;
-  if (!m.moving && now - m.lastStep >= M.spd * slow) { m.lastStep = now; const dur = M.spd * .9 * slow; if (d > rng) stepToward(m, r.x, r.y, dur); else if (rng > 1 && d <= 1) stepToward(m, r.x, r.y, dur, true); if (d <= rng) face(m, r) }
-  if (d <= rng && now - m.lastAtk >= M.aspd) { m.lastAtk = now; m.atkT = now; face(m, r); if (rng > 1) (FXP[M.shot] || FXP.shadowShot)(m, r, null, null); gSend({ k: 'dmg', n: m.nid, a: m.atk }, r.rid) }
+  if (!m.moving && now - m.lastStep >= M.spd * slow) { m.lastStep = now; const dur = M.spd * .9 * slow; if (!ve) stepToward(m, r.x, r.y, dur); else if (rng > 1 && d <= 1) stepToward(m, r.x, r.y, dur, true); if (ve) face(m, r) }
+  if (ve && now - m.lastAtk >= M.aspd) { m.lastAtk = now; m.atkT = now; face(m, r); if (rng > 1) (FXP[M.shot] || FXP.shadowShot)(m, r, null, null); gSend({ k: 'dmg', n: m.nid, a: m.atk }, r.rid) }
   if (m.boss) bossAI(m);
 }
 /* a cada 200 ms o anfitrião manda onde estão os monstros e a vida deles */
