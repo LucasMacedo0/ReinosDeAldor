@@ -1,0 +1,72 @@
+/* ---------------- mapas ---------------- */
+function blankMap(kind, W, H) { return { kind, W, H, blk: new Uint8Array(W * H), objs: [], lights: [], flames: [], smokes: [], water: [], nodes: [], liquid: [], spawns: [], safe: kind === 'city' } }
+function buildDungeon(d) {
+  const rows = d.mapa, H = rows.length, W = Math.max(...rows.map(r => r.length)), M = blankMap('dungeon', W, H), th = A.dthemes.themes[d.tema], TI = A.theme[d.tema], DR = A.dthemes.rects;
+  M.theme = d.tema; M.amb = th.amb; M.fog = th.fog; M.glow = th.glow; M.d = d;
+  const ch = (x, y) => (y < 0 || y >= H || x < 0 || x >= W) ? '#' : (rows[y][x] || '#');
+  const wall = (x, y) => '#T'.includes(ch(x, y));
+  const g = document.createElement('canvas'); g.width = W * T; g.height = H * T; const c = g.getContext('2d');
+  const deco = { esgoto: ['barrels10', 'crates0', 'web', 'mushG', 'bones'], floresta: ['mboulder0', 'mushG', 'bannerG', 'boulder0'], caverna: ['rcluster0', 'boulder0', 'crates0', 'mushR'], cripta: ['bones', 'web', 'bannerP', 'chest20'],
+    pantano: ['mushG', 'mushP', 'mboulder0', 'bones'], mina: ['crates0', 'barrels11', 'boulder0', 'gcry0'], gelo: ['spikeI', 'bcry0', 'bcry1', 'bones'], lava: ['spikeR', 'rcry0', 'rcry1', 'bones'], abismo: ['mushP', 'pcry0', 'bannerP', 'bones'],
+    cristal: ['bcry1', 'pcry1', 'grcry0', 'gcry1'], natal: ['xtree0', 'spikeI', 'wreath0', 'crates0'] }[d.tema] || ['bones'];
+  const colName = d.tema === 'gelo' || d.tema === 'natal' ? 'columnI' : d.tema === 'lava' ? 'columnR' : 'column';
+  const addObj = (s, tx, ty, blk, dx = 0, dy = 0) => { const r = DR[s]; if (!r) return; const by = (ty + 1) * T - 2 + dy; M.objs.push({ s: 'd:' + s, x: tx * T + 16 - r[2] / 2 + dx, y: by - r[3], by }); if (blk) M.blk[ty * W + tx] = 1 };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = ch(x, y), px = x * T, py = y * T;
+    if (wall(x, y)) {
+      M.blk[y * W + x] = 1;
+      if (!wall(x, y + 1)) c.drawImage(TI, (px % 256), 512 + 32, 32, 32, px, py, 32, 32);
+      else if (!wall(x, y + 2)) c.drawImage(TI, (px % 256), 512, 32, 32, px, py, 32, 32);
+      else { c.drawImage(TI, px % 256, 256 + (py % 256), 32, 32, px, py, 32, 32); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(px, py, 32, 32) }
+      if (wall(x, y + 1) && wall(x, y + 2) && (!wall(x, y - 1) || !wall(x - 1, y) || !wall(x + 1, y))) { c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(px, py, 32, 2) }
+    } else {
+      if (k === '~') { M.blk[y * W + x] = 1; M.liquid.push([x, y]); c.drawImage(TI, px % 256, 576 + (py % 256), 32, 32, px, py, 32, 32) }
+      else c.drawImage(TI, px % 256, py % 256, 32, 32, px, py, 32, 32);
+      if (wall(x, y - 1)) { const gr = c.createLinearGradient(0, py, 0, py + 14); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(px, py, 32, 14) }
+      if (wall(x - 1, y)) { const gr = c.createLinearGradient(px, 0, px + 8, 0); gr.addColorStop(0, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(px, py, 8, 32) }
+      if (wall(x + 1, y)) { const gr = c.createLinearGradient(px + 32, 0, px + 24, 0); gr.addColorStop(0, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = gr; c.fillRect(px + 24, py, 8, 32) }
+      if (k === ',') { const r = DR.bones; c.globalAlpha = .8; c.drawImage(A.decor, r[0], r[1], r[2], r[3], px + 4, py + 8, r[2] * .6, r[3] * .6); c.globalAlpha = 1 }
+      if (k === 'P') M.start = [x, y]; if (k === 'B') M.boss = [x, y]; if (k === 'm') M.spawns.push([x, y]);
+      if (k === 'X') { M.exit = [x, y]; M.lights.push({ x: px + 16, y: py + 16, r: 130, c: [150, 200, 255], f: 1 }) }
+      if (k === 'c') addObj(colName, x, y, 1);
+      if (k === 'b') { addObj(d.tema === 'gelo' || d.tema === 'natal' ? 'brazierI' : 'brazier', x, y, 1); M.flames.push({ x: px + 16, y: py - 22, k: d.tema }); M.lights.push({ x: px + 16, y: py - 22, r: 200, c: th.torch, f: 1 }) }
+      if (k === 'o') { const s = pick(deco); addObj(s, x, y, !['bones', 'web', 'mushG', 'mushP', 'mushR'].includes(s)); decoAnim(M, s, px, py) }
+    }
+    if (k === 'T') { addObj('sconce', x, y, 0, 0, -2); M.objs[M.objs.length - 1].by = (y + 1) * T + 1; M.flames.push({ x: px + 16, y: py + 4, k: d.tema, s: .7 }); M.lights.push({ x: px + 16, y: py + 8, r: 170, c: th.torch, f: 1 }) }
+  }
+  if (th.glow) for (const [x, y] of M.liquid) if ((x + y) % 3 === 0) M.lights.push({ x: x * T + 16, y: y * T + 16, r: 70, c: [255, 120, 40], f: 1, lq: 1 });
+  // teias nos cantos de esgoto e cripta, balançando
+  if (['esgoto', 'cripta', 'abismo'].includes(d.tema)) for (let y = 1; y < H; y++) for (let x = 1; x < W - 1; x++) if (!wall(x, y) && wall(x, y - 1) && (wall(x - 1, y) || wall(x + 1, y)) && ch(x, y) === '.' && Math.random() < .35) { addObj('web', x, y, 0, wall(x - 1, y) ? -10 : 10, -12); decoAnim(M, 'web', x * T, y * T) }
+  M.ground = g; if (!M.start) M.start = M.spawns[0]; if (!M.boss) M.boss = M.spawns[M.spawns.length - 1];
+  return M;
+}
+/* animações de enfeites: cristais pulsam com brilho, teias balançam */
+const CRY_COL = { b: [110, 230, 255], g: [120, 255, 110], p: [200, 120, 255], r: [255, 90, 70], gr: [120, 255, 140] };
+function decoAnim(M, s, px, py) {
+  const o = M.objs[M.objs.length - 1]; if (!o || o.s !== 'd:' + s) return;
+  const m = s.match(/^(gr|b|g|p|r)cry/); if (m) { o.anim = 'pulse'; o.ac = CRY_COL[m[1]]; o.ph = Math.random() * 6; M.lights.push({ x: px + 16, y: py, r: 120, c: o.ac, p: o.ph }) }
+  else if (s === 'web') { o.anim = 'sway'; o.ph = Math.random() * 6 }
+}
+const isBlk = (x, y) => !MAP || x < 0 || y < 0 || x >= MAP.W || y >= MAP.H || MAP.blk[y * MAP.W + x] === 1 || (MAP.auto && MAP.auto[y * MAP.W + x] === 1);
+function blocked(x, y, who) {
+  if (who === P && P && ADMF.noclip) return !MAP || x < 0 || y < 0 || x >= MAP.W || y >= MAP.H;
+  if (isBlk(x, y)) return true;
+  if (P && who !== P && !P.dead && P.x === x && P.y === y) return true;
+  for (const m of MONS) if (m !== who && m.x === x && m.y === y) return true;
+  for (const n of NPCE) if (n !== who && n.x === x && n.y === y) return true;
+  return false;
+}
+function move(e, nx, ny, dur) { const dx = nx - e.x, dy = ny - e.y; e.dir = dy > 0 ? 0 : dy < 0 ? 1 : dx < 0 ? 2 : 3; e.fx = e.x; e.fy = e.y; e.x = nx; e.y = ny; e.mt = now; e.dur = dur; e.moving = true }
+function face(e, t) { const dx = t.x - e.x, dy = t.y - e.y; if (!dx && !dy) return; e.dir = Math.abs(dy) >= Math.abs(dx) ? (dy > 0 ? 0 : 1) : (dx < 0 ? 2 : 3) }
+function pos(e) { if (!e.moving) return [e.x * T, e.y * T]; const k = Math.min(1, (now - e.mt) / e.dur); return [(e.fx + (e.x - e.fx) * k) * T, (e.fy + (e.y - e.fy) * k) * T] }
+function findPath(sx, sy, isGoal, max = 4000, who = P) {
+  if (isGoal(sx, sy)) return [];
+  const W = MAP.W, prev = new Map(), key = (x, y) => y * W + x, q = [sx, sy], sk = key(sx, sy); prev.set(sk, -1); let qi = 0;
+  while (qi < q.length && prev.size < max) {
+    const x = q[qi++], y = q[qi++];
+    if ((x !== sx || y !== sy) && isGoal(x, y)) { const path = []; let k = key(x, y); while (k !== sk) { path.push({ x: k % W, y: (k / W) | 0 }); k = prev.get(k) } return path.reverse() }
+    for (const [dx, dy] of D4) { const nx = x + dx, ny = y + dy, k = key(nx, ny); if (prev.has(k) || blocked(nx, ny, who)) continue; prev.set(k, key(x, y)); q.push(nx, ny) }
+  }
+  return null;
+}
+function ent(o) { return { id: ++eid, fx: o.x, fy: o.y, mt: 0, dur: 1, moving: false, dir: 0, atkT: -9999, hurtT: -9999, ph: Math.random() * 6, scale: 1, ...o } }

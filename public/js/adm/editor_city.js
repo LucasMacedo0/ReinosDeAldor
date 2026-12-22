@@ -1,0 +1,266 @@
+/* =====================================================================
+   EDITOR DA CIDADE — edita a cidade onde você está, ao vivo.
+   Abas: Objetos · Piso · Mapa · NPCs · Luzes · Portais · Coleta · Cidade
+   Atalhos com um objeto selecionado: setas movem (Shift = 1 quadro),
+   F espelha, R gira, + e − mudam o tamanho, Delete apaga,
+   Ctrl+D duplica, Ctrl+Z desfaz.
+   ===================================================================== */
+const CE = { on: false, tab: 'obj', tool: 'colocar', spr: 'oak', cat: 'tudo', find: '', blk: true, sel: null, drag: null, hov: null, undo: [],
+  floor: 'grama', brush: 1, ftool: 'pen', fdown: null, col: false, npc: null, light: { r: 160, c: '#ffc882', n: 1 }, node: 'erva', grow: 10, fill: 'grama' };
+const OBJ_CATS = { tudo: 'Tudo', casas: 'Casas e prédios', arvores: 'Árvores', plantas: 'Plantas e flores', mercado: 'Mercado', moveis: 'Móveis e objetos', pedras: 'Pedras', dungeon: 'Dungeon (cristais, ossos…)', natal: 'Natal' };
+function objCat(n) {
+  if (n.startsWith('d:')) return 'dungeon'; if (/^(house|temple|tent|well|fountain|portal)/.test(n)) return 'casas'; if (/^(oak|pine|tall|big|maple|apple|cherry)/.test(n)) return 'arvores';
+  if (/^(flower|bush|tgrass|mixed|planted|potted)/.test(n)) return 'plantas'; if (/^(stall|crates|carts|barrels|hay|sack)/.test(n)) return 'mercado'; if (/^(boulder|rcluster|mboulder|rock)/.test(n)) return 'pedras';
+  if (/^(xtree|holly|wreath|present|snowman|candy)/.test(n)) return 'natal'; return 'moveis';
+}
+async function openCityEd() {
+  if (!isAdm() || !need()) return; uiCloseAll();
+  if (!MAP || MAP.kind !== 'city' || MAP.inside) await enterCity();
+  CE.on = true; CE.sel = null; $('cityEd').hidden = false; renderCityEd(); admMsg(`Editor da cidade ligado em ${MAP.def.nome}. Ande com WASD. Para passar por cima das coisas use /atravessar.`);
+}
+function closeCityEd() { CE.on = false; CE.sel = null; $('cityEd').hidden = true }
+/* ---------- desfazer e recarregar ---------- */
+function ceSnap() { CE.undo.push(JSON.stringify(cityFromMap(MAP))); if (CE.undo.length > 30) CE.undo.shift() }
+function ceReload(def, sx = 0, sy = 0) {
+  const px = P.x + sx, py = P.y + sy; MAP = buildCityMap(def); NPCE = MAP.npcs.map(n => ent({ kind: 'n', ...n, spr: npcSprite(n), n: n.n, role: n.r }));
+  CITIZ = CITIZ.filter(c => !isBlk(c.x + sx, c.y + sy)).map(c => { c.x += sx; c.y += sy; c.fx = c.x; c.fy = c.y; return c });
+  const f = findFreeTile([clamp(px, 0, MAP.W - 1), clamp(py, 0, MAP.H - 1)]) || MAP.start; P.x = P.fx = f[0]; P.y = P.fy = f[1]; P.moving = false; P.path = null; if (PET) { PET.x = PET.fx = P.x; PET.y = PET.fy = P.y } area = ''; CE.sel = null; uiMapChanged();
+}
+function ceUndo() { const s = CE.undo.pop(); if (s) { ceReload(JSON.parse(s)); renderCityEd() } }
+/* ---------- painel ---------- */
+function renderCityEd() {
+  const tabs = [['obj', 'Objetos'], ['piso', 'Piso'], ['mapa', 'Mapa'], ['npc', 'NPCs'], ['luz', 'Luzes'], ['portal', 'Portais'], ['coleta', 'Coleta'], ['fant', 'Fantoches'], ['cidade', 'Cidade']];
+  let body = '';
+  if (CE.tab === 'obj') {
+    const o = CE.sel;
+    body = `<div class="modes2"><button data-ct="colocar" aria-pressed="${CE.tool === 'colocar'}">Colocar</button><button data-ct="selecionar" aria-pressed="${CE.tool === 'selecionar'}">Selecionar / mover</button><button data-ct="apagar" aria-pressed="${CE.tool === 'apagar'}">Apagar</button></div>
+    ${o ? `<div class="selbox"><b>${esc(o.s.replace('d:', ''))}</b><div class="tools"><button data-op="fl" title="Espelhar (F)">↔ Espelhar</button><button data-op="rot" title="Girar 90° (R)">⟳ Girar</button><button data-op="sm" title="Menor (−)">−</button><span>${Math.round((o.sc || 1) * 100)}%</span><button data-op="bg" title="Maior (+)">+</button></div>
+      <div class="tools"><label>Cor <input type="color" id="ceTint" value="${o.tint || '#ff8a3d'}"></label><select id="ceTm"><option value="color" ${(o.tm || 'color') === 'color' ? 'selected' : ''}>trocar tom</option><option value="multiply" ${o.tm === 'multiply' ? 'selected' : ''}>escurecer</option><option value="screen" ${o.tm === 'screen' ? 'selected' : ''}>clarear</option></select><input type="range" id="ceTa" min="0" max="1" step=".05" value="${o.ta ?? .6}" aria-label="Força da cor"><button data-op="notint">sem cor</button></div>
+      <div class="tools"><button data-op="up" title="Desenhar na frente">▲ Frente</button><button data-op="down" title="Desenhar atrás">▼ Trás</button><button data-op="blk">${o.bk ? 'Bloqueia ✓' : 'Não bloqueia'}</button><button data-op="dup">Duplicar</button><button data-op="del" class="red">Apagar</button></div></div>` : `<label class="sel"><input type="checkbox" id="ceBlk" ${CE.blk ? 'checked' : ''}> objetos novos bloqueiam a passagem</label>`}
+    <div class="tools"><select id="ceCat">${Object.entries(OBJ_CATS).map(([k, v]) => `<option value="${k}" ${CE.cat === k ? 'selected' : ''}>${v}</option>`).join('')}</select><input id="ceFind" placeholder="Buscar…" value="${esc(CE.find)}"></div><div id="cePal"></div>`;
+  } else if (CE.tab === 'piso') {
+    body = `<div class="modes2"><button data-ft="pen" aria-pressed="${CE.ftool === 'pen'}">Pincel</button><button data-ft="rect" aria-pressed="${CE.ftool === 'rect'}">Retângulo</button><button data-ft="fill" aria-pressed="${CE.ftool === 'fill'}">Balde</button></div>
+    <div class="tools">Tamanho do pincel ${[1, 2, 3, 5, 9].map(b => `<button data-br="${b}" aria-pressed="${CE.brush === b}">${b}</button>`).join('')}</div>
+    <div class="fpal"><button data-fl="" aria-pressed="${CE.floor === ''}" class="er">Apagar piso</button>${FLOOR_LIST.map(f => `<button data-fl="${f.id}" aria-pressed="${CE.floor === f.id}" title="${esc(f.n)}"><canvas width="40" height="40" data-fth="${f.id}"></canvas><small>${esc(f.n)}</small></button>`).join('')}</div>
+    <p class="mut">Pinte no mapa. Água e lava não dão para andar. Na Vila Aurora, "Apagar piso" mostra o chão original.</p>`;
+  } else if (CE.tab === 'mapa') {
+    body = `<p>Tamanho: <b>${MAP.W} × ${MAP.H}</b> quadros</p><div class="tools"><label>Quadros <input id="ceGrow" type="number" min="1" max="60" value="${CE.grow}" style="width:70px"></label><label>Piso novo <select id="ceFill"><option value="">vazio</option>${FLOOR_LIST.map(f => `<option value="${f.id}" ${CE.fill === f.id ? 'selected' : ''}>${esc(f.n)}</option>`).join('')}</select></label></div>
+    <div class="grow"><span></span><button data-gr="top:1">⬆ Aumentar</button><span></span><button data-gr="left:1">⬅ Aumentar</button><b>Mapa</b><button data-gr="right:1">Aumentar ➡</button><span></span><button data-gr="bottom:1">⬇ Aumentar</button><span></span></div>
+    <div class="grow sm"><span></span><button data-gr="top:-1">cortar em cima</button><span></span><button data-gr="left:-1">cortar esquerda</button><span></span><button data-gr="right:-1">cortar direita</button><span></span><button data-gr="bottom:-1">cortar embaixo</button><span></span></div>
+    <label class="sel"><input type="checkbox" id="ceCol" ${CE.col ? 'checked' : ''}> Pintar colisão (vermelho = não dá para andar)</label><p class="mut">Com a colisão ligada, clique e arraste no mapa para marcar ou desmarcar.</p>`;
+  } else if (CE.tab === 'npc') {
+    const list = MAP.def.npcs || [], n = CE.npc ? list.find(q => q.id === CE.npc) : null, lk = n && (n.look || {});
+    body = `<div class="nlist">${list.map(q => `<button data-np="${q.id}" aria-pressed="${CE.npc === q.id}">${esc(q.n)}<small>${esc(q.r || '')}</small></button>`).join('')}</div><div class="acts" style="margin:4px 0"><button class="gbtn" id="ceNpcNew">+ Novo NPC aqui</button></div>
+    ${n ? `<p class="mut">Clique no mapa para mudar ${esc(n.n)} de lugar.</p><div class="af1"><label>Nome<input data-nf="n" value="${esc(n.n)}"></label><label>Título<input data-nf="r" value="${esc(n.r || '')}"></label>
+      <label>Função<select data-nf="fn">${Object.entries(NPC_FN).map(([k, v]) => `<option value="${k}" ${(n.fn || '') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}<option value="" ${!n.fn ? 'selected' : ''}>a original</option></select></label>
+      ${n.fn === 'loja' ? `<label>Loja<select data-nf="shop">${shopIds().map(id => `<option value="${id}" ${(n.shop || 'suprimentos') === id ? 'selected' : ''}>${esc(getShop(id).n)}</option>`).join('')}</select></label><div class="acts"><button class="gbtn" id="ceShopEd">Editar produtos e preços</button><button class="sbtn" id="ceShopNew">+ Loja nova para este NPC</button></div>` : ''}
+      <label>Falas (uma por linha)<textarea data-nf="fala">${esc((n.fala || []).join('\n'))}</textarea></label>
+      <label>Visual<select data-lk="cls">${n.look ? '' : '<option value="">o original</option>'}${Object.entries(CLASSES).map(([k, c]) => `<option value="${k}" ${lk.cls === k ? 'selected' : ''}>${c.nome}</option>`).join('')}</select></label>
+      ${n.look ? `<label>Pele<select data-lk="tone">${A.meta.tones.map(t => `<option ${lk.tone === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>Cabelo<select data-lk="hair">${A.meta.hair[CLASSES[lk.cls].bt].map(h => `<option ${lk.hair === h ? 'selected' : ''}>${h}</option>`).join('')}</select></label>
+      <div class="tools">${[['hairC', 'Cabelo'], ['chestC', 'Roupa'], ['legsC', 'Calça'], ['feetC', 'Sapato'], ['accC', 'Detalhe']].map(([k, l]) => `<label>${l}<input type="color" data-lk="${k}" value="${lk[k] || '#888888'}"></label>`).join('')}</div>` : ''}
+      <div class="acts"><button class="gbtn red" id="ceNpcDel">Remover NPC</button></div></div>` : '<p class="mut">Escolha um NPC da lista.</p>'}`;
+  } else if (CE.tab === 'luz') {
+    body = `<p class="mut">Clique para criar uma luz. Shift + clique apaga a luz mais perto.</p><div class="tools"><label>Cor <input type="color" id="ceLc" value="${CE.light.c}"></label><label>Tamanho <input type="range" id="ceLr" min="60" max="400" value="${CE.light.r}"></label></div><label class="sel"><input type="checkbox" id="ceLn" ${CE.light.n ? 'checked' : ''}> acende só de noite</label><label class="sel"><input type="checkbox" id="ceLf"> chama tremendo</label>`;
+  } else if (CE.tab === 'portal') {
+    body = `<p class="mut">Clique no mapa para colocar. Shift + clique apaga o portal mais perto.</p><div class="modes2"><button data-pt="cidade" aria-pressed="${CE.pt !== 'dung'}">Portal das Cidades</button><button data-pt="dung" aria-pressed="${CE.pt === 'dung'}">Portal de Dungeons</button></div><p>Portais aqui: <b>${MAP.portals.length}</b> de cidades${MAP.portal ? ' · 1 de dungeons' : ''}</p>`;
+  } else if (CE.tab === 'fant') {
+    const L = MONS.filter(m => m.dummy);
+    body = `<p class="mut">Clique num fantoche para pegar e clique no chão para soltar no lugar novo. Clique no chão (sem nada pego) para criar um. Shift + clique apaga.</p><p>Fantoches aqui: <b>${L.length}</b>${CE.fsel ? ' · <b style="color:#ffd166">um fantoche pego, clique onde quer colocar</b>' : ''}</p>
+    <div class="acts"><button class="sbtn" id="ceFClr">Tirar todos</button><button class="sbtn" id="ceFDef">Voltar ao padrão</button></div>`;
+  } else if (CE.tab === 'coleta') {
+    body = `<p class="mut">Clique para colocar um ponto de coleta. Shift + clique apaga.</p><div class="modes2">${[['erva', 'Ervas'], ['min', 'Minério'], ['pesca', 'Pesca'], ['horta', 'Canteiro']].map(([k, n]) => `<button data-nd="${k}" aria-pressed="${CE.node === k}">${n}</button>`).join('')}</div>`;
+  } else {
+    const d = MAP.def;
+    body = `<div class="af1"><label>Nome<input data-cf="nome" value="${esc(d.nome)}"></label><label>Subtítulo<input data-cf="sub" value="${esc(d.sub || '')}"></label><label>Descrição<textarea data-cf="desc">${esc(d.desc || '')}</textarea></label>
+      <label>Nível para viajar<input data-cf="nivel" type="number" value="${d.nivel || 1}"></label><label>Música<select data-cf="musica">${MUSIC_LIST.map(m => `<option ${d.musica === m ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+      <label>Clima<select data-cf="clima">${[['auto', 'automático'], ['limpo', 'sempre limpo'], ['chuva', 'sempre chuva'], ['neve', 'sempre neve']].map(([k, n]) => `<option value="${k}" ${d.clima === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <label>Cor da noite<input type="color" data-cf="amb" value="${'#' + (d.amb || [14, 16, 40]).map(v => v.toString(16).padStart(2, '0')).join('')}"></label><label>Cidadãos passeando<input data-cf="cidadaos" type="number" min="0" max="12" value="${d.cidadaos ?? 6}"></label></div>
+      <div class="acts"><button class="sbtn" id="ceStart">Início = onde estou</button><button class="sbtn" id="ceNew">+ Criar cidade nova</button>${CITIES[d.id] || d.id === 'aurora' ? '' : '<button class="gbtn red" id="ceDelCity">Excluir esta cidade</button>'}</div>`;
+  }
+  $('cityEd').innerHTML = `<div class="ceh"><b>Editor · ${esc(MAP.def.nome)}</b><button class="sbtn" id="ceExit" aria-label="Fechar editor">✕</button></div><div class="ctabs">${tabs.map(([k, n]) => `<button data-tab="${k}" aria-pressed="${CE.tab === k}">${n}</button>`).join('')}</div><div class="cebody">${body}</div>
+  <div class="acts cefoot"><button class="gbtn" id="ceSave">Salvar</button><button class="sbtn" id="ceUndo" ${CE.undo.length ? '' : 'disabled'}>Desfazer</button><button class="sbtn" id="ceCode">Gerar código</button><button class="sbtn" id="ceReset">Original</button></div>`;
+  bindCityEd();
+}
+function bindCityEd() {
+  const R = $('cityEd'), q = s => R.querySelector(s), all = (s, f) => R.querySelectorAll(s).forEach(f);
+  all('[data-tab]', b => b.onclick = () => { CE.tab = b.dataset.tab; CE.sel = null; renderCityEd() });
+  q('#ceExit').onclick = closeCityEd; q('#ceUndo').onclick = ceUndo;
+  q('#ceSave').onclick = () => { const d = cityFromMap(MAP), ov = cityOverrides(); ov[d.id] = d; try { localStorage.setItem(CITY_LS, JSON.stringify(ov)); admMsg(`${d.nome} salva neste navegador.`) } catch (e) { admMsg('Sem espaço para salvar no navegador. Use "Gerar código".', 'r') } };
+  q('#ceCode').onclick = () => { const d = cityFromMap(MAP); openWin('Código da cidade', codeBox(`/* ${d.nome} — gerado no modo ADM */\nregisterCity(${JSON.stringify(d)});\n`, `Crie (ou substitua) o arquivo <b>js/data/cities/${d.id}.js</b> com este código${CITIES[d.id] || d.id === 'aurora' ? '' : ' e adicione a linha &lt;script src="js/data/cities/' + d.id + '.js"&gt; no index.html, junto das outras cidades'}.`), { after: bindCopy }) };
+  q('#ceReset').onclick = () => { const ov = cityOverrides(); delete ov[MAP.id]; localStorage.setItem(CITY_LS, JSON.stringify(ov)); ceReload(getCity(MAP.id)); admMsg('Cidade voltou ao original do código.'); renderCityEd() };
+  if (CE.tab === 'obj') {
+    all('[data-ct]', b => b.onclick = () => { CE.tool = b.dataset.ct; if (CE.tool !== 'selecionar') CE.sel = null; renderCityEd() });
+    if (q('#ceBlk')) q('#ceBlk').onchange = e => CE.blk = e.target.checked;
+    q('#ceCat').onchange = e => { CE.cat = e.target.value; cePal() }; q('#ceFind').oninput = e => { CE.find = e.target.value; cePal() };
+    all('[data-op]', b => b.onclick = () => objOp(b.dataset.op));
+    if (q('#ceTint')) { q('#ceTint').oninput = e => objOp('tint', e.target.value); q('#ceTm').onchange = e => objOp('tm', e.target.value); q('#ceTa').oninput = e => objOp('ta', +e.target.value) }
+    cePal();
+  }
+  if (CE.tab === 'piso') {
+    all('[data-ft]', b => b.onclick = () => { CE.ftool = b.dataset.ft; renderCityEd() }); all('[data-br]', b => b.onclick = () => { CE.brush = +b.dataset.br; renderCityEd() });
+    all('[data-fl]', b => b.onclick = () => { CE.floor = b.dataset.fl; all('[data-fl]', x => x.setAttribute('aria-pressed', x === b)) });
+    all('[data-fth]', c => { const f = FLOORS[c.dataset.fth]; c.getContext('2d').drawImage(A.floors, (f.i % 8) * 256, Math.floor(f.i / 8) * 256, 96, 96, 0, 0, 40, 40) });
+  }
+  if (CE.tab === 'mapa') {
+    q('#ceGrow').onchange = e => CE.grow = clamp(+e.target.value || 1, 1, 60); q('#ceFill').onchange = e => CE.fill = e.target.value; q('#ceCol').onchange = e => { CE.col = e.target.checked };
+    all('[data-gr]', b => b.onclick = () => { const [side, sg] = b.dataset.gr.split(':'); resizeCity(side, CE.grow * +sg, CE.fill); renderCityEd() });
+  }
+  if (CE.tab === 'npc') {
+    all('[data-np]', b => b.onclick = () => { CE.npc = b.dataset.np; renderCityEd() });
+    q('#ceNpcNew').onclick = () => { ceSnap(); const d = cityFromMap(MAP), id = 'npc_' + Date.now().toString(36); d.npcs.push({ id, n: 'Novo NPC', r: 'Morador', x: P.x + 1, y: P.y, dir: 0, fn: 'fala', fala: ['Olá, aventureiro!'], look: { cls: 'sacerdotisa', tone: 'light', hair: 'long', hairC: '#6b4a2b', chestC: '#3a7bd5', legsC: '#2a2a2e', feetC: '#2a2a2e', accC: '#c9a227', hat: false } }); ceReload(d); CE.npc = id; renderCityEd() };
+    const npcEdit = fn => { ceSnap(); const d = cityFromMap(MAP), n = d.npcs.find(q => q.id === CE.npc); fn(n, d); if (n && n.look) delete A.lpc['look:' + n.id]; ceReload(d); renderCityEd() };
+    all('[data-nf]', i => i.onchange = () => npcEdit(n => { const k = i.dataset.nf; if (k === 'fala') n.fala = i.value.split('\n').map(s => s.trim()).filter(Boolean); else if (k === 'fn' && !i.value) delete n.fn; else n[k] = i.value }));
+    all('[data-lk]', i => i.onchange = () => npcEdit(n => { const k = i.dataset.lk; if (k === 'cls' && !i.value) { delete n.look; return } n.look = n.look || { ...defaultLook(i.value), cls: i.value, hat: false }; if (k === 'cls') { n.look = { ...defaultLook(i.value), ...n.look, cls: i.value, hair: A.meta.hair[CLASSES[i.value].bt][0] } } else n.look[k] = i.value }));
+    if (q('#ceShopEd')) q('#ceShopEd').onclick = () => { const n = (MAP.def.npcs || []).find(x => x.id === CE.npc); openShopEditor(n.shop || 'suprimentos') };
+    if (q('#ceShopNew')) q('#ceShopNew').onclick = () => { const id = 'loja_' + CE.npc; const o = shopOverrides(); if (!o[id]) { o[id] = { n: 'Loja de ' + ((MAP.def.npcs || []).find(x => x.id === CE.npc) || {}).n, fala: 'Dê uma olhada!', itens: [] }; localStorage.setItem(SHOP_LS, JSON.stringify(o)) } npcEdit(n => n.shop = id); openShopEditor(id) };
+    if (q('#ceNpcDel')) q('#ceNpcDel').onclick = () => npcEdit((n, d) => { d.npcs = d.npcs.filter(x => x.id !== CE.npc); CE.npc = null });
+  }
+  if (CE.tab === 'luz') { q('#ceLc').oninput = e => CE.light.c = e.target.value; q('#ceLr').oninput = e => CE.light.r = +e.target.value; q('#ceLn').onchange = e => CE.light.n = e.target.checked ? 1 : 0; q('#ceLf').onchange = e => CE.light.f = e.target.checked ? 1 : 0 }
+  if (CE.tab === 'portal') all('[data-pt]', b => b.onclick = () => { CE.pt = b.dataset.pt; renderCityEd() });
+  if (CE.tab === 'fant') { q('#ceFClr').onclick = () => { ceSnap(); setDummies([]); renderCityEd() }; q('#ceFDef').onclick = () => { ceSnap(); delete MAP.def.fantoches; MONS = MONS.filter(m => !m.dummy); spawnDummies(MAP.def); renderCityEd() } }
+  if (CE.tab === 'coleta') all('[data-nd]', b => b.onclick = () => { CE.node = b.dataset.nd; renderCityEd() });
+  if (CE.tab === 'cidade') {
+    all('[data-cf]', i => i.onchange = () => { ceSnap(); const k = i.dataset.cf; let v = i.value; if (k === 'nivel' || k === 'cidadaos') v = Math.max(0, +v || 0); if (k === 'amb') v = [1, 3, 5].map(j => parseInt(i.value.slice(j, j + 2), 16)); MAP.def[k] = v; if (k === 'amb') MAP.amb = v; if (k === 'musica') audioScene(); if (k === 'clima') MAP.clima = v });
+    q('#ceStart').onclick = () => { MAP.start = [P.x, P.y]; admMsg('Ponto de início marcado.') };
+    q('#ceNew').onclick = () => newCityDialog();
+    if (q('#ceDelCity')) q('#ceDelCity').onclick = () => { const ov = cityOverrides(), id = MAP.id; delete ov[id]; localStorage.setItem(CITY_LS, JSON.stringify(ov)); closeCityEd(); enterCity(null, 'aurora'); admMsg('Cidade excluída deste navegador.') };
+  }
+}
+function cePal() {
+  const f = CE.find.toLowerCase(), names = allObjNames().filter(n => (CE.cat === 'tudo' || objCat(n) === CE.cat) && n.includes(f)).slice(0, 240);
+  const P2 = $('cePal'); if (!P2) return;
+  P2.innerHTML = names.map(n => `<button data-sp="${n}" title="${n}" aria-pressed="${CE.spr === n}"><canvas width="48" height="48" data-th="${n}"></canvas></button>`).join('') || '<p class="mut">Nada encontrado.</p>';
+  P2.querySelectorAll('canvas').forEach(c => { const S = objSrc(c.dataset.th); if (!S) return; const r = S.r, g = c.getContext('2d'), s = Math.min(48 / r[2], 48 / r[3]); g.drawImage(S.im, r[0], r[1], r[2], r[3], (48 - r[2] * s) / 2, 48 - r[3] * s, r[2] * s, r[3] * s) });
+  P2.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { CE.spr = b.dataset.sp; CE.tool = 'colocar'; CE.sel = null; renderCityEd() });
+}
+/* fantoches: grava a lista na cidade e recria os bonecos */
+function setDummies(L) { MAP.def.fantoches = L; MONS = MONS.filter(m => !m.dummy); for (const [x, y] of L) MONS.push(makeDummy(x, y)) }
+/* ---------- operações em objetos ---------- */
+function footSet(o, v) { for (const [x, y] of objFoot(o)) if (x >= 0 && y >= 0 && x < MAP.W && y < MAP.H) MAP.blk[y * MAP.W + x] = v }
+function objChanged(o, fn) { const bk = o.bk; if (bk) footSet(o, 0); fn(); o._b = null; if (bk) footSet(o, 1); buildCityMini(MAP) }
+function objOp(op, v) {
+  const o = CE.sel; if (!o) return; if (!['tint', 'ta'].includes(op)) ceSnap();
+  if (op === 'fl') objChanged(o, () => o.fl = o.fl ? 0 : 1);
+  if (op === 'rot') objChanged(o, () => o.rot = ((o.rot || 0) + 90) % 360);
+  if (op === 'sm' || op === 'bg') objChanged(o, () => o.sc = clamp(+((o.sc || 1) + (op === 'bg' ? .1 : -.1)).toFixed(2), .3, 3));
+  if (op === 'tint') { o.tint = v; o.ta = o.ta ?? .6 } if (op === 'ta') o.ta = v; if (op === 'tm') o.tm = v === 'color' ? undefined : v; if (op === 'notint') { delete o.tint; delete o.ta; delete o.tm }
+  if (op === 'up' || op === 'down') o.by = (o.by ?? objBox(o).foot) + (op === 'up' ? 6 : -6);
+  if (op === 'blk') { if (o.bk) { footSet(o, 0); o.bk = 0 } else { o.bk = 1; footSet(o, 1) } }
+  if (op === 'dup') { const c = { ...o, x: o.x + T, by: (o.by ?? objBox(o).foot), _b: null }; MAP.objs.push(c); if (c.bk) footSet(c, 1); CE.sel = c }
+  if (op === 'del') { if (o.bk) footSet(o, 0); MAP.objs = MAP.objs.filter(q => q !== o); CE.sel = null; buildCityMini(MAP) }
+  o._b = null; if (!['tint', 'ta'].includes(op)) renderCityEd();
+}
+function objAt(wx, wy) { return [...MAP.objs].sort((a, b) => (b.by ?? objBox(b).foot) - (a.by ?? objBox(a).foot)).find(o => { const b = objBox(o); return wx >= b.x && wx <= b.x + b.w && wy >= b.y && wy <= b.y + b.h }) }
+function placeObj(tx, ty) {
+  const S = objSrc(CE.spr); if (!S) return; ceSnap(); const [, , rw, rh] = S.r, foot = (ty + 1) * T - 2;
+  const o = { s: CE.spr, x: tx * T + 16 - Math.round(rw / 2), y: foot - rh, by: foot }; if (rh > 90) o.occ = 1;
+  if (CE.blk && objFoot(o).length) { o.bk = 1; footSet(o, 1) } MAP.objs.push(o); CE.sel = null; buildCityMini(MAP);
+}
+/* ---------- piso ---------- */
+function paintFloor(tx, ty, done) {
+  const f = CE.floor ? FLOORS[CE.floor].i + 1 : 0, r = CE.brush, h = Math.floor((r - 1) / 2), tiles = [];
+  for (let dy = 0; dy < r; dy++) for (let dx = 0; dx < r; dx++) { const x = tx - h + dx, y = ty - h + dy; if (x < 0 || y < 0 || x >= MAP.W || y >= MAP.H) continue; if (MAP.fl[y * MAP.W + x] !== f) { MAP.fl[y * MAP.W + x] = f; tiles.push([x, y]) } }
+  if (tiles.length) { dirtyTiles(MAP, tiles); refreshAutoBlock(MAP) } if (done) floorDone();
+}
+function floorRect(x0, y0, x1, y1) { const f = CE.floor ? FLOORS[CE.floor].i + 1 : 0, tiles = []; for (let y = Math.max(0, Math.min(y0, y1)); y <= Math.min(MAP.H - 1, Math.max(y0, y1)); y++) for (let x = Math.max(0, Math.min(x0, x1)); x <= Math.min(MAP.W - 1, Math.max(x0, x1)); x++) { MAP.fl[y * MAP.W + x] = f; tiles.push([x, y]) } dirtyTiles(MAP, tiles); refreshAutoBlock(MAP); floorDone() }
+function floorFill(tx, ty) { const f = CE.floor ? FLOORS[CE.floor].i + 1 : 0, W = MAP.W, src = MAP.fl[ty * W + tx]; if (src === f) return; const st = [[tx, ty]], tiles = []; while (st.length && tiles.length < 20000) { const [x, y] = st.pop(); if (x < 0 || y < 0 || x >= W || y >= MAP.H || MAP.fl[y * W + x] !== src) continue; MAP.fl[y * W + x] = f; tiles.push([x, y]); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]) } MAP.chunks.clear(); refreshAutoBlock(MAP); floorDone() }
+function floorDone() { MAP.water = (MAP.def.agua || []).slice(); for (let i = 0; i < MAP.W * MAP.H; i++) if (MAP.fl[i] && FLOOR_LIST[MAP.fl[i] - 1].agua) MAP.water.push([i % MAP.W, (i / MAP.W) | 0]); buildCityMini(MAP) }
+/* ---------- aumentar / cortar o mapa ---------- */
+function resizeCity(side, n, fill) {
+  if (!n) return; ceSnap(); const d = cityFromMap(MAP), W = d.W, H = d.H, fc = fill ? FLOORS[fill].ch : ' ';
+  const nw = side === 'left' || side === 'right' ? W + n : W, nh = side === 'top' || side === 'bottom' ? H + n : H;
+  if (nw < 12 || nh < 10 || nw > 400 || nh > 400) { admMsg('Tamanho fora do limite (12 a 400 quadros).', 'r'); CE.undo.pop(); return }
+  const sx = side === 'left' ? n : 0, sy = side === 'top' ? n : 0;
+  const row = (r, len, ch) => (r || '').padEnd(len, ' ');
+  let piso = Array.from({ length: H }, (_, y) => row(d.piso[y], W)), bl = d.bloqueio.map(r => r.padEnd(W, '0'));
+  if (side === 'left') { piso = piso.map(r => n > 0 ? fc.repeat(n) + r : r.slice(-n)); bl = bl.map(r => n > 0 ? '0'.repeat(n) + r : r.slice(-n)) }
+  if (side === 'right') { piso = piso.map(r => n > 0 ? r + fc.repeat(n) : r.slice(0, W + n)); bl = bl.map(r => n > 0 ? r + '0'.repeat(n) : r.slice(0, W + n)) }
+  if (side === 'top') { piso = n > 0 ? [...Array(n).fill(fc.repeat(W)), ...piso] : piso.slice(-n); bl = n > 0 ? [...Array(n).fill('0'.repeat(W)), ...bl] : bl.slice(-n) }
+  if (side === 'bottom') { piso = n > 0 ? [...piso, ...Array(n).fill(fc.repeat(W))] : piso.slice(0, H + n); bl = n > 0 ? [...bl, ...Array(n).fill('0'.repeat(W))] : bl.slice(0, H + n) }
+  const px = sx * T, py = sy * T, inT = (x, y) => x >= 0 && y >= 0 && x < nw && y < nh;
+  d.W = nw; d.H = nh; d.piso = piso.map(r => r.replace(/\s+$/, '')); d.bloqueio = bl;
+  if (d.base) { d.ox = (d.ox || 0) + sx; d.oy = (d.oy || 0) + sy }
+  d.objs = d.objs.map(o => ({ ...o, x: o.x + px, y: o.y + py, by: o.by + py })).filter(o => inT(Math.floor((o.x + 16) / T), Math.floor(o.by / T)));
+  for (const k of ['luzes', 'chamas', 'fumacas']) d[k] = (d[k] || []).map(l => ({ ...l, x: l.x + px, y: l.y + py })).filter(l => inT(Math.floor(l.x / T), Math.floor(l.y / T)));
+  for (const k of ['npcs', 'coleta', 'portais']) d[k] = (d[k] || []).map(l => ({ ...l, x: l.x + sx, y: l.y + sy })).filter(l => inT(l.x, l.y));
+  d.agua = (d.agua || []).map(([x, y]) => [x + sx, y + sy]).filter(([x, y]) => inT(x, y));
+  if (d.dportal) { d.dportal = { tx: d.dportal.tx + sx, ty: d.dportal.ty + sy }; if (!inT(d.dportal.tx, d.dportal.ty)) d.dportal = null }
+  d.inicio = [clamp(d.inicio[0] + sx, 0, nw - 1), clamp(d.inicio[1] + sy, 0, nh - 1)]; d.passeio = d.passeio.map(r => [r[0] + sx, r[1] + sy, r[2] + sx, r[3] + sy]);
+  d.zonas = (d.zonas || []).map(z => ({ ...z, r: [z.r[0] + sx, z.r[1] + sy, z.r[2] + sx, z.r[3] + sy] }));
+  ceReload(d, sx, sy); admMsg(`Mapa agora tem ${nw} × ${nh} quadros.`);
+}
+function newCityDialog() {
+  openWin('Criar cidade nova', `<div class="af1"><label>id (sem espaço)<input id="ncId" value="cidade_${ri(100, 999)}"></label><label>Nome<input id="ncN" value="Nova Cidade"></label><label>Largura<input id="ncW" type="number" value="50"></label><label>Altura<input id="ncH" type="number" value="40"></label>
+  <label>Piso<select id="ncF">${FLOOR_LIST.map(f => `<option value="${f.id}">${esc(f.n)}</option>`).join('')}</select></label></div><div class="acts"><button class="gbtn" id="ncGo">Criar e entrar</button></div>`, { after: b => b.querySelector('#ncGo').onclick = async () => {
+    const id = b.querySelector('#ncId').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_'), W = clamp(+b.querySelector('#ncW').value || 50, 16, 300), H = clamp(+b.querySelector('#ncH').value || 40, 12, 300), ch = FLOORS[b.querySelector('#ncF').value].ch;
+    if (getCity(id)) return alertWin('Já existe uma cidade com esse id.');
+    const d = { id, nome: b.querySelector('#ncN').value || id, sub: 'Criada no modo ADM', nivel: 1, icone: 'castle', musica: 'vila_aurora', clima: 'auto', desc: 'Uma cidade nova de Aldor.', W, H, base: null, ox: 0, oy: 0,
+      piso: Array.from({ length: H }, () => ch.repeat(W)), bloqueio: Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => x < 1 || y < 1 || x >= W - 1 || y >= H - 1 ? '1' : '0').join('')), objs: [], luzes: [], chamas: [], fumacas: [], npcs: [], coleta: [],
+      portais: [{ x: 4, y: 4, n: 'Portal das Cidades' }], inicio: [4, 7], passeio: [[2, 2, W - 3, H - 3]], zonas: [], cidadaos: 0 };
+    const ov = cityOverrides(); ov[id] = d; localStorage.setItem(CITY_LS, JSON.stringify(ov)); uiCloseAll(); await enterCity(null, id); CE.on = true; $('cityEd').hidden = false; CE.tab = 'piso'; renderCityEd(); admMsg(`${d.nome} criada! Ela já aparece no Portal das Cidades.`);
+  }});
+}
+/* ---------- mouse no mapa ---------- */
+function worldPt(e) { const r = cv.getBoundingClientRect(), wx = camX + (e.clientX - r.left) / zoom, wy = camY + (e.clientY - r.top) / zoom; return [wx, wy, Math.floor(wx / T), Math.floor(wy / T)] }
+cv.addEventListener('pointerdown', e => {
+  if (!CE.on || !MAP || MAP.kind !== 'city') return; e.stopImmediatePropagation(); e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  const [wx, wy, tx, ty] = worldPt(e); if (tx < 0 || ty < 0 || tx >= MAP.W || ty >= MAP.H) return;
+  if (CE.tab === 'mapa' && CE.col) { ceSnap(); const i = ty * MAP.W + tx; CE.paintV = MAP.blk[i] ? 0 : 1; MAP.blk[i] = CE.paintV; return }
+  if (CE.tab === 'obj') {
+    if (CE.tool === 'colocar') placeObj(tx, ty);
+    else if (CE.tool === 'apagar') { const o = objAt(wx, wy); if (o) { CE.sel = o; objOp('del') } }
+    else { const o = objAt(wx, wy); CE.sel = o || null; if (o) { ceSnap(); CE.drag = { o, wx, wy, x: o.x, y: o.y, by: o.by ?? objBox(o).foot, bk: o.bk } ; if (o.bk) footSet(o, 0) } renderCityEd() }
+  }
+  if (CE.tab === 'piso') { ceSnap(); if (CE.ftool === 'fill') floorFill(tx, ty); else if (CE.ftool === 'rect') CE.fdown = [tx, ty]; else { CE.fdown = [tx, ty]; paintFloor(tx, ty) } }
+  if (CE.tab === 'npc' && CE.npc) { ceSnap(); const d = cityFromMap(MAP), n = d.npcs.find(q => q.id === CE.npc); if (n) { n.x = tx; n.y = ty; ceReload(d); renderCityEd() } }
+  if (CE.tab === 'luz') { ceSnap(); if (e.shiftKey) { const l = MAP.lights.map(l => [l, Math.hypot(l.x - wx, l.y - wy)]).sort((a, b) => a[1] - b[1])[0]; if (l && l[1] < 80) MAP.lights = MAP.lights.filter(q => q !== l[0]) } else { const c = CE.light.c; MAP.lights.push({ x: wx | 0, y: wy | 0, r: CE.light.r, c: [1, 3, 5].map(j => parseInt(c.slice(j, j + 2), 16)), f: CE.light.f ? 1 : 0, ...(CE.light.n ? { n: 1 } : {}) }) } }
+  if (CE.tab === 'portal') { ceSnap(); const d = cityFromMap(MAP);
+    if (e.shiftKey) { d.portais = d.portais.filter(p => Math.hypot(p.x - tx, p.y - ty) > 3); if (d.dportal && Math.hypot(d.dportal.tx - tx, d.dportal.ty - ty) < 4) { d.objs = d.objs.filter(o => !(o.s === 'portal' && Math.abs(o.x + 64 - d.dportal.tx * T - 16) < 40)); d.dportal = null } }
+    else if (CE.pt === 'dung') { if (d.dportal) d.objs = d.objs.filter(o => !(o.s === 'portal' && Math.abs(o.x + 64 - d.dportal.tx * T - 16) < 40)); d.dportal = { tx, ty }; d.objs.push({ s: 'portal', x: tx * T + 16 - 64, y: (ty + 1) * T - 2 - 176, by: (ty + 1) * T - 2, tint: '#ff8a3d', ta: .35 }); for (let dx = -1; dx <= 1; dx++) { const r = d.bloqueio[ty]; d.bloqueio[ty] = r.slice(0, tx + dx) + '1' + r.slice(tx + dx + 1) } }
+    else d.portais.push({ x: tx, y: ty, n: 'Portal das Cidades' });
+    ceReload(d); renderCityEd() }
+  if (CE.tab === 'fant') { ceSnap(); const L = MONS.filter(m => m.dummy).map(m => [m.x, m.y]), hit = MONS.find(m => m.dummy && m.x === tx && (m.y === ty || m.y === ty + 1));
+    if (e.shiftKey) { if (hit) setDummies(L.filter(([x, y]) => !(x === hit.x && y === hit.y))) }
+    else if (CE.fsel) { if (!isBlk(tx, ty)) { setDummies(L.filter(([x, y]) => !(x === CE.fsel[0] && y === CE.fsel[1])).concat([[tx, ty]])); CE.fsel = null } }
+    else if (hit) CE.fsel = [hit.x, hit.y]; else if (!isBlk(tx, ty)) setDummies(L.concat([[tx, ty]]));
+    renderCityEd(); return }
+  if (CE.tab === 'coleta') { ceSnap(); if (e.shiftKey) MAP.nodes = MAP.nodes.filter(n => Math.hypot(n.x - tx, n.y - ty) > 1.5); else { const n = { k: CE.node, x: tx, y: ty }; if (CE.node === 'horta') { n.i = MAP.nodes.filter(q => q.k === 'horta').length; MAP.blk[ty * MAP.W + tx] = 1 } MAP.nodes.push(n) } MAP.def.coleta = MAP.nodes }
+}, true);
+cv.addEventListener('pointermove', e => {
+  if (!CE.on || !MAP || MAP.kind !== 'city') return; const [wx, wy, tx, ty] = worldPt(e); CE.hov = [tx, ty, wx, wy];
+  if (CE.drag && e.buttons) { const D = CE.drag, o = D.o, dx = Math.round((wx - D.wx) / 4) * 4, dy = Math.round((wy - D.wy) / 4) * 4; o.x = D.x + dx; o.y = D.y + dy; o.by = D.by + dy; o._b = null }
+  if (CE.tab === 'mapa' && CE.col && e.buttons && CE.paintV != null && tx >= 0 && ty >= 0 && tx < MAP.W && ty < MAP.H) MAP.blk[ty * MAP.W + tx] = CE.paintV;
+  if (CE.tab === 'piso' && e.buttons && CE.fdown && CE.ftool === 'pen') paintFloor(tx, ty);
+}, true);
+cv.addEventListener('pointerup', e => {
+  if (CE.drag) { if (CE.drag.bk) footSet(CE.drag.o, 1); CE.drag = null; buildCityMini(MAP) }
+  if (CE.fdown && CE.on) { const [, , tx, ty] = worldPt(e); if (CE.ftool === 'rect') floorRect(CE.fdown[0], CE.fdown[1], tx, ty); else floorDone(); CE.fdown = null }
+  CE.paintV = null;
+}, true);
+/* teclas com um objeto selecionado */
+addEventListener('keydown', e => {
+  if (!CE.on || typing(e)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopImmediatePropagation(); ceUndo(); return }
+  const o = CE.sel; if (!o || CE.tab !== 'obj') return; const k = e.key, st = e.shiftKey ? T : 4;
+  const mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[k];
+  if (mv) { e.preventDefault(); e.stopImmediatePropagation(); objChanged(o, () => { o.x += mv[0]; o.y += mv[1]; o.by = (o.by ?? objBox(o).foot) + mv[1] }); return }
+  const op = { f: 'fl', F: 'fl', r: 'rot', R: 'rot', '+': 'bg', '=': 'bg', '-': 'sm', Delete: 'del', Backspace: 'del' }[k] || ((e.ctrlKey || e.metaKey) && k.toLowerCase() === 'd' ? 'dup' : null);
+  if (op) { e.preventDefault(); e.stopImmediatePropagation(); objOp(op) }
+}, true);
+/* ---------- desenho do editor no mundo ---------- */
+function drawCityEd(c) {
+  if (!CE.on || !MAP || MAP.kind !== 'city') return;
+  c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1; for (let x = Math.floor(camX / T); x * T < camX + vw; x++) { c.beginPath(); c.moveTo(x * T, camY); c.lineTo(x * T, camY + vh); c.stroke() } for (let y = Math.floor(camY / T); y * T < camY + vh; y++) { c.beginPath(); c.moveTo(camX, y * T); c.lineTo(camX + vw, y * T); c.stroke() }
+  c.strokeStyle = 'rgba(255,90,90,.8)'; c.lineWidth = 3; c.strokeRect(0, 0, MAP.W * T, MAP.H * T);
+  if (CE.hov) { const [tx, ty, wx, wy] = CE.hov; c.strokeStyle = '#ffb0b0'; c.lineWidth = 2;
+    if (CE.tab === 'piso') { const r = CE.ftool === 'pen' ? CE.brush : 1, h = Math.floor((r - 1) / 2); c.strokeRect((tx - h) * T, (ty - h) * T, r * T, r * T); if (CE.ftool === 'rect' && CE.fdown) { const [x0, y0] = CE.fdown; c.strokeStyle = '#fff'; c.strokeRect(Math.min(x0, tx) * T, Math.min(y0, ty) * T, (Math.abs(tx - x0) + 1) * T, (Math.abs(ty - y0) + 1) * T) } }
+    else c.strokeRect(tx * T, ty * T, T, T);
+    if (CE.tab === 'obj' && CE.tool === 'colocar') { const S = objSrc(CE.spr); if (S) { const [, , rw, rh] = S.r, foot = (ty + 1) * T - 2; drawObj(c, { s: CE.spr, x: tx * T + 16 - Math.round(rw / 2), y: foot - rh }, .55) } }
+    if (CE.tab === 'obj' && CE.tool !== 'colocar' && !CE.drag) { const o = objAt(wx, wy); if (o) { const b = objBox(o); c.strokeStyle = CE.tool === 'apagar' ? '#ff4d4d' : '#9fd0ff'; c.strokeRect(b.x, b.y, b.w, b.h) } } }
+  if (CE.sel) { const b = objBox(CE.sel); c.strokeStyle = '#9fd0ff'; c.lineWidth = 2; c.setLineDash([5, 4]); c.strokeRect(b.x - 1, b.y - 1, b.w + 2, b.h + 2); c.setLineDash([]) }
+  if (CE.tab === 'npc') for (const n of NPCE) { const [x, y] = pos(n); c.strokeStyle = n.id === CE.npc ? '#ffd166' : 'rgba(255,209,102,.35)'; c.lineWidth = n.id === CE.npc ? 3 : 1; c.strokeRect(x, y - 32, 32, 64) }
+  if (CE.tab === 'luz') for (const l of MAP.lights) { c.fillStyle = `rgb(${l.c.join(',')})`; c.beginPath(); c.arc(l.x, l.y, 5, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(l.x, l.y, l.r * .5, 0, 7); c.stroke() }
+  if (CE.tab === 'fant') for (const m of MONS) if (m.dummy) { const sel = CE.fsel && CE.fsel[0] === m.x && CE.fsel[1] === m.y; c.strokeStyle = sel ? '#ffd166' : 'rgba(159,208,255,.7)'; c.lineWidth = sel ? 3 : 2; c.strokeRect(m.x * T, m.y * T - 32, T, 64) }
+  if (CE.tab === 'coleta') for (const n of MAP.nodes) { c.fillStyle = { erva: '#5bd06a', min: '#9fb4c8', pesca: '#4da3ff', horta: '#c49a62' }[n.k] || '#fff'; c.globalAlpha = .6; c.fillRect(n.x * T + 4, n.y * T + 4, T - 8, T - 8); c.globalAlpha = 1 }
+  if (CE.tab === 'mapa' && MAP.def.base) { c.strokeStyle = 'rgba(255,209,102,.5)'; c.setLineDash([8, 6]); c.strokeRect(MAP.def.ox * T, MAP.def.oy * T, A.city.W * T, A.city.H * T); c.setLineDash([]) }
+}

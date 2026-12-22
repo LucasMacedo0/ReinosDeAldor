@@ -1,0 +1,12 @@
+{
+  // Reinos de Aldor — configuração da Cloudflare (Workers + arquivos do jogo + D1 + Durable Objects)
+  "name": "reinos-de-aldor",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "none", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "aldor-db", "database_id": "COLOQUE_AQUI_O_ID_DO_D1" }],
+  "durable_objects": { "bindings": [{ "name": "WORLD", "class_name": "World" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }],
+  "vars": { "ADMIN_LOGIN": "" },
+  "observability": { "enabled": true }
+}

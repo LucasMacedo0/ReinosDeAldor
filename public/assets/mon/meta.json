@@ -1,0 +1,502 @@
+{
+"rato": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 36,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"arquirato": {
+"fw": 116,
+"ns": 1.8,
+"foot": 7,
+"h": 72,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"javali": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 40,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"goblin": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 33,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"kobold": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 34,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"orc": {
+"fw": 60,
+"ns": 1.0,
+"foot": 4,
+"h": 43,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"orc_chefe": {
+"fw": 106,
+"ns": 1.6,
+"foot": 6,
+"h": 74,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"esqueleto": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 40,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"esqueleto_gelo": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 43,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"esqueleto_fogo": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 45,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"rei": {
+"fw": 102,
+"ns": 1.5,
+"foot": 6,
+"h": 68,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"zumbi": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 42,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"mumia": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 41,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"lagarto": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 38,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"draconiano": {
+"fw": 60,
+"ns": 1.0,
+"foot": 4,
+"h": 42,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"sapo": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 31,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"lamia": {
+"fw": 70,
+"ns": 1.1,
+"foot": 4,
+"h": 47,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"minotauro": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 47,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"minotauro_rei": {
+"fw": 116,
+"ns": 1.7,
+"foot": 7,
+"h": 80,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"troll": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 42,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"gigante_gelo": {
+"fw": 94,
+"ns": 1.1,
+"foot": 4,
+"h": 69,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"golem": {
+"fw": 82,
+"ns": 1.2,
+"foot": 5,
+"h": 42,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"golem_gelo": {
+"fw": 82,
+"ns": 1.2,
+"foot": 5,
+"h": 42,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"demonio": {
+"fw": 60,
+"ns": 1.0,
+"foot": 4,
+"h": 42,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"balrog": {
+"fw": 160,
+"ns": 1.25,
+"foot": 5,
+"h": 95,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"vampiro": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 42,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"serafim": {
+"fw": 82,
+"ns": 1.15,
+"foot": 5,
+"h": 54,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"cavaleiro_caos": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 44,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"krampus": {
+"fw": 104,
+"ns": 1.6,
+"foot": 6,
+"h": 78,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"gargula": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 46,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"gargula_negra": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 46,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"lobo": {
+"fw": 64,
+"ns": 1.0,
+"foot": 4,
+"h": 40,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"lobo_alfa": {
+"fw": 104,
+"ns": 1.6,
+"foot": 6,
+"h": 66,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"lobo_cinza": {
+"fw": 60,
+"ns": 1.0,
+"foot": 4,
+"h": 21,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"ratazana": {
+"fw": 60,
+"ns": 1.0,
+"foot": 4,
+"h": 22,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"urso_polar": {
+"fw": 68,
+"ns": 1.0,
+"foot": 4,
+"h": 26,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"morcego": {
+"fw": 60,
+"ns": 1.0,
+"foot": 4,
+"h": 31,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"cogumelo": {
+"fw": 64,
+"ns": 1.3,
+"foot": 5,
+"h": 22,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"elemental_gelo": {
+"fw": 56,
+"ns": 1.0,
+"foot": 4,
+"h": 30,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"elemental_fogo": {
+"fw": 56,
+"ns": 1.0,
+"foot": 4,
+"h": 30,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"observador": {
+"fw": 60,
+"ns": 1.0,
+"foot": 4,
+"h": 39,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"floco": {
+"fw": 64,
+"ns": 1.3,
+"foot": 5,
+"h": 37,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"dragao": {
+"fw": 180,
+"ns": 1.4,
+"foot": 6,
+"h": 56,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_gato": {
+"fw": 44,
+"ns": 1.0,
+"foot": 4,
+"h": 21,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_raposa": {
+"fw": 48,
+"ns": 1.0,
+"foot": 4,
+"h": 21,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_urso": {
+"fw": 48,
+"ns": 1.0,
+"foot": 4,
+"h": 16,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_fada": {
+"fw": 44,
+"ns": 1.0,
+"foot": 4,
+"h": 29,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"pet_pegaso": {
+"fw": 56,
+"ns": 1.0,
+"foot": 4,
+"h": 20,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_dragao": {
+"fw": 52,
+"ns": 1.0,
+"foot": 4,
+"h": 16,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_rena": {
+"fw": 52,
+"ns": 1.0,
+"foot": 4,
+"h": 23,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+}
+}

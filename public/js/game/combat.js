@@ -1,0 +1,69 @@
+/* ---------------- combate ---------------- */
+function rollDmg(mult, o = {}) {
+  const S = STATS, B = S.B; let v = S.atk * mult * (1 + B.all / 100) * (.9 + Math.random() * .2) * ADMF.dmg;
+  if (o.tag && o.tag === CH.spec) v *= 1.5 * (1 + B.sk / 100);
+  if (o.aoe) v *= 1 + B.aoe / 100; if (o.dot) v *= 1 + B.dot / 100; if (o.summ) v *= 1 + B.summ / 100;
+  const crit = !o.dot && Math.random() * 100 < S.crit; if (crit) v *= 1 + S.critDmg / 100;
+  return { v, crit };
+}
+function dmgMon(m, amount, o = {}) {
+  if (m.hp <= 0) return 0; const v = Math.max(amount * .05, amount - m.def * (o.dot ? .3 : 1));
+  m.hp -= v; m.hurtT = now; const [x, y] = ecen(m);
+  TX.push({ x: x + rnd(-8, 8), y: y - 20 * m.scale, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small });
+  if (o.ls !== false && STATS.B.ls > 0 && P) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100);
+  if (!m.boss) m.lastStep = Math.min(m.lastStep, now - m.M.spd * .5);
+  if (m.dummy) { dummyHit(m, v, o.crit); return v }
+  if (m.hp <= 0) killMon(m); return v;
+}
+function playerHit(m, mult, sk = {}) { if (!m || m.hp <= 0) return 0; sfx(clsSfx(), .45); const r = rollDmg(mult, sk); let v = r.v; if (sk.exec && m.hp / m.mhp < .3) v *= sk.exec; if (sk.missing && P) v *= 1 + (1 - P.hp / STATS.mhp) * sk.missing; if (sk.slow) m.slow = now + 3500; return dmgMon(m, v, { crit: r.crit, col: sk.col }) }
+function hurtPlayer(m, atk, pierce) {
+  if (!P || P.dead || ADMF.god) return; const S = STATS;
+  let v = Math.max(atk * .08, atk * (.85 + Math.random() * .3) - S.def * (pierce ? .4 : .85));
+  if (P.shield > 0) { const a = Math.min(P.shield, v); P.shield -= a; v -= a; if (a > 0) TX.push({ x: ecen(P)[0], y: ecen(P)[1] - 30, t: 'absorvido', c: '#ffe08a', t0: now, small: 1 }) }
+  if (v <= 0) return; P.hp -= v; P.hurtT = now; const [x, y] = ecen(P); TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now });
+  if (m && S.B.refl > 0) dmgMon(m, v * S.B.refl / 100, { col: '#ff9a7a', small: 1, ls: false });
+  if (m && !P.tgt) { P.tgt = m; P.follow = RUN && RUN.mode === 'idle' }
+  if (P.hp <= 0) playerDie(m);
+}
+function playerDie(m) {
+  if (MAP && MAP.arena) { P.hp = 0; P.dead = true; P.deadT = now; P.tgt = null; P.path = null; log(ALLY.some(a => a.ah) ? 'Você caiu! Seus aliados continuam lutando.' : 'Você caiu na arena!', 'r'); return }
+  P.hp = 0; P.dead = true; P.deadT = now; P.tgt = null; P.path = null; P.gather = null; uiDead(true);
+  const lost = Math.min(CH.xp, Math.floor(xpFor(CH.lvl) * .1)); CH.xp -= lost;
+  log(`Você caiu${m ? ' diante de ' + m.M.n : ''}. Perdeu ${fmt(lost)} de experiência.`, 'r');
+  setTimeout(() => {
+    uiDead(false); if (!CH) return;
+    if (RUN && RUN.mode === 'idle') {
+      RUN.deaths++; if (RUN.floor % 10 === 0) RUN.floor--; RUN.floor = Math.max(1, RUN.floor - 1); RUN.kills = 0; RUN.bossAlive = false;
+      MONS = []; FX.tele = []; P.dead = false; P.deadT = 0; P.x = P.fx = MAP.start[0]; P.y = P.fy = MAP.start[1]; P.hp = STATS.mhp; P.mp = STATS.mmp; P.moving = false;
+      for (let i = 0; i < RUN.d.maxMonstros; i++) spawnMon(); CH.idle = { id: RUN.d.id, floor: RUN.floor }; log(`Recomeçando no andar ${RUN.floor}.`, 'b');
+    } else { P.dead = false; P.deadT = 0; enterCity(); P.hp = STATS.mhp; P.mp = STATS.mmp }
+  }, 2600);
+}
+function killMon(m) {
+  if (m.ah) { arDown(m); return }
+  MONS = MONS.filter(x => x !== m); CORPSES.push({ ...m, deadT: now, moving: false });
+  if (P && P.tgt === m) P.tgt = null; CH.kills++; track('kill'); TUTS.kills++; if (m.boss || Math.random() < .25) sfx(m.boss ? 'evil' : 'die', .6);
+  const B = STATS.B, gold = m.gold * (1 + B.gold / 100), xp = m.xp * (1 + B.xp / 100) * xpPenalty(m.lvl, CH.lvl) * ADMF.xp * (typeof partyXpMul === 'function' && !m.dummy ? partyXpMul() : 1);
+  CH.gold += gold; gainXp(xp); if (RUN) { RUN.gold += gold; RUN.xp += xp; RUN.killsTotal++ }
+  const [x, y] = efeet(m); TX.push({ x, y: y - 50 * m.scale, t: '+' + fmt(gold) + ' ouro', c: '#f2c94c', t0: now, small: 1 });
+  const chance = m.boss ? 1 : Math.min(1, .055 * (1 + B.mf / 200) * ADMF.drop);
+  if (Math.random() < chance) dropItem(m, m.boss ? { min: 2 } : {});
+  if (m.boss) { dropItem(m, { min: 3, set: Math.random() < .35 }); if (Math.random() < .5) dropItem(m, { min: 2 }); giveGem(ri(1, 2)); track('boss') }
+  if (RUN && RUN.d.id === 'natal' && Math.random() < .12) { CH.mats.presente = (CH.mats.presente || 0) + 1; log('Você recuperou um Presente Roubado!', 'y') }
+  if (m.boss && RUN && RUN.d.id === 'natal' && !CH.pets.owned.rena) { CH.pets.owned.rena = { lvl: 1 }; log('O Krampus deixou cair um sino… Cometa, a Rena, agora é seu pet!', 'y') }
+  if (!RUN) return;
+  storyEvent('kill', RUN.d.id, 1);
+  if (m.boss) { RUN.bossAlive = false; RUN.boss = null; log(`${m.M.n} foi derrotado!`, 'p'); storyEvent('boss', RUN.d.id); audioScene(); nextFloor() }
+  else if (!RUN.bossAlive) { RUN.kills++; if (RUN.kills >= RUN.fi.kills) nextFloor() }
+}
+function nextFloor() {
+  const next = floorInfo(RUN.d, RUN.floor + 1);
+  if (CH.lvl < next.req && !(ACCT && ACCT.adm)) {   // nível baixo: continua no mesmo andar
+    RUN.kills = 0; if (!RUN.warnLvl || now - RUN.warnLvl > 60000) { RUN.warnLvl = now; banner('Andar bloqueado', `O próximo andar exige nível ${fmt(next.req)}`); log(`Para descer ao andar ${RUN.floor + 1} você precisa do nível ${fmt(next.req)}. Continue caçando aqui!`, 'w') }
+    if (RUN.floor % FLOORS_PER === 0) spawnBoss(); return;
+  }
+  RUN.floor++; RUN.kills = 0; track('floor'); const best = CH.dung[RUN.d.id] || 0; if (RUN.floor > best) CH.dung[RUN.d.id] = RUN.floor;
+  if (CH.idle) CH.idle.floor = RUN.floor;
+  flash('#000000', .6); loadFloor(); sfx('door');
+  banner(`${RUN.fi.nome}${RUN.fi.c ? ' · ciclo ' + (RUN.fi.c + 1) : ''}`, `Monstros nível ${fmt(monLevel())}${RUN.floor % FLOORS_PER === 0 ? ' · CHEFE!' : ''}`);
+}

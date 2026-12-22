@@ -1,0 +1,42 @@
+/* =====================================================================
+   HISTÓRIA — acompanha o capítulo/passo atual (dados em js/data/story.js)
+   Outros sistemas avisam com storyEvent('tipo', valor, quantidade).
+   ===================================================================== */
+function story() { if (!CH.story) CH.story = { c: 0, p: 0, prog: 0 }; return CH.story }
+function storyStep() { const s = story(), C = STORY[s.c]; return C ? C.passos[s.p] : null }
+function storyEvent(type, a, n = 1) {
+  if (!CH) return; const s = story(), st = storyStep(); if (!st) return;
+  let hit = false;
+  if (st.t === 'matar' && type === 'kill' && (!st.dungeon || st.dungeon === a)) { s.prog += n; hit = s.prog >= st.qtd }
+  else if (st.t === 'chefe' && type === 'boss' && (!st.dungeon || st.dungeon === a)) hit = true;
+  else if (st.t === 'andar' && type === 'floor' && st.dungeon === a && n >= st.qtd) hit = true;
+  else if (st.t === 'pescar' && type === 'pescar' && (!st.cidade || st.cidade === a)) { s.prog += 1; hit = s.prog >= st.qtd }
+  else if (st.t === 'coletar' && type === 'coletar' && st.k === a && (!st.cidade || MAP.id === st.cidade || true)) { s.prog += 1; hit = s.prog >= st.qtd }
+  else if (st.t === 'colher' && type === 'colher') { s.prog += 1; hit = s.prog >= st.qtd }
+  else if (st.t === 'cidade' && type === 'cidade' && st.id === a) hit = true;
+  else if (st.t === 'nivel' && CH.lvl >= st.qtd) hit = true;
+  if (hit) storyAdvance(); else if (s.prog && typeof uiStory === 'function') uiStory();
+}
+function storyTalk(npcId) {   // devolve true se a conversa foi da história
+  const st = storyStep(); if (!st || st.t !== 'falar' || st.npc !== npcId) return false;
+  storyAdvance(); return true;
+}
+function storyAdvance() {
+  const s = story(), C = STORY[s.c], st = C.passos[s.p];
+  const finish = () => {
+    if (st.recompensa) giveStoryReward(st.recompensa);
+    s.p++; s.prog = 0;
+    if (s.p >= C.passos.length) { s.c++; s.p = 0; banner(C.n, 'Capítulo concluído!'); sfx('tadaa'); log(`${C.n} concluído!`, 'y'); if (STORY[s.c]) setTimeout(() => banner(STORY[s.c].n, STORY[s.c].passos[0].obj), 2600) }
+    else { sfx('quest'); log('História: ' + C.passos[s.p].obj, 'p') }
+    saveAcct(); uiStory(); storyEvent('check');
+  };
+  if (st.dialogo && st.dialogo.length) showDialog(st.dialogo, finish); else finish();
+}
+function giveStoryReward(r) {
+  const parts = [];
+  if (r.ouro) { const g = r.ouro; CH.gold += g; parts.push(fmt(g) + ' ouro') }
+  if (r.gemas) { for (let i = 0; i < r.gemas; i++) giveGem(2); parts.push(r.gemas + ' gemas') }
+  if (r.item) { const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: r.item }); CH.inv.push(it); parts.push(it.name) }
+  if (r.vara && (CH.rod || 0) < r.vara) { CH.rod = r.vara; parts.push(RODS[r.vara].n) }
+  log('Recompensa da história: ' + parts.join(', '), 'loot', '#f2d488');
+}

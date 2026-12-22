@@ -1,0 +1,22 @@
+/* ---------- painel ---------- */
+let admTab = 'Personagem';
+function openAdm(tab) {
+  if (!isAdm()) return; if (tab) admTab = tab;
+  const tabs = ['Personagem', 'Itens', 'Mundo', 'Testes', 'Monstros', 'Editores', 'Contas', 'Comandos'];
+  let body = '';
+  if (['Personagem', 'Itens', 'Mundo', 'Testes', 'Editores'].includes(admTab)) body = `<div class="cmds">${CMDS.filter(c => c.c === admTab).map(cmdCard).join('')}</div>`;
+  if (admTab === 'Comandos') body = `<p class="mut">Digite no campo vermelho (aperte Enter no jogo para focar) ou use os botões das abas. Exemplo: <code>/ir cripta 50 idle</code>.</p><div class="cmds">${CMDS.map(c => `<div class="cmd"><code>/${c.id} ${(c.a || []).map(p => '‹' + p.k + '›').join(' ')}</code><small>${esc(c.n)}${c.d ? ' — ' + esc(c.d) : ''}</small></div>`).join('')}</div>`;
+  if (admTab === 'Monstros') body = monEdHtml();
+  if (admTab === 'Contas') body = accHtml();
+  openWin(`${ic('crown', 'inl')} Painel ADM`, `<div class="atabs">${tabs.map(t => `<button data-at="${t}" aria-pressed="${t === admTab}">${t}</button>`).join('')}</div>${body}`, { wide: 1, after: b => {
+    b.closest('.ov').classList.add('adm');
+    b.querySelectorAll('[data-at]').forEach(x => x.onclick = () => openAdm(x.dataset.at));
+    b.querySelectorAll('[data-cmd]').forEach(x => x.onclick = () => { const c = CMDS.find(q => q.id === x.dataset.cmd), card = x.closest('.cmd'), a = {}; card.querySelectorAll('[data-k]').forEach(i => a[i.dataset.k] = i.value); execCmd(c, a); if (c.flag || c.c === 'Personagem' || c.c === 'Itens') setTimeout(() => !$('win').hidden && admTab !== 'Monstros' && openAdm(), 60) });
+    if (admTab === 'Monstros') monEdBind(b); if (admTab === 'Contas') accBind(b);
+  }});
+}
+function cmdCard(c) {
+  const on = c.flag && ADMF[c.flag];
+  const inputs = (c.a || []).filter(p => !(c.flag && p.k === 'v')).map(p => { const o = p.opts ? p.opts() : null; return o ? `<select data-k="${p.k}" aria-label="${p.k}">${o.map(v => `<option ${v == p.def ? 'selected' : ''}>${v}</option>`).join('')}</select>` : `<input data-k="${p.k}" value="${p.def ?? ''}" placeholder="${p.ph || p.k}" aria-label="${p.k}">` }).join('');
+  return `<div class="cmd${on ? ' on' : ''}"><b>${esc(c.n)}${c.flag ? (on ? ' · LIGADO' : ' · desligado') : ''}</b>${c.d ? `<small>${esc(c.d)}</small>` : ''}<code>/${c.id}</code><div class="ar">${inputs}<button class="go" data-cmd="${c.id}">${c.flag ? (on ? 'Desligar' : 'Ligar') : c.c === 'Editores' ? 'Abrir' : 'Executar'}</button></div></div>`;
+}

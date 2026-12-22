@@ -1,0 +1,68 @@
+/* ---------------- monstros ---------------- */
+/* desenho do monstro (com a cor escolhida no editor ADM, se tiver) */
+function monSprite(M) { const S = spr(M.spr); if (M.cor && S.img) S.img = tintSheet(S.img, M.cor, M.corForca ?? .6); return S }
+function makeMon(key, x, y, boss) {
+  const M = runMon(key), L = monLevel(), s = monStats(key, L, boss, M, RUN && RUN.fi ? RUN.fi.forca : 1);
+  return ent({ kind: 'm', key, M, x, y, lvl: L, boss, hp: s.mhp, mhp: s.mhp, atk: s.atk, def: s.def, gold: s.gold, xp: s.xp, spr: monSprite(M), scale: M.scale || 1, fly: M.fly, aura: boss ? (M.tint || '#ff4d4d') : null,
+    anim: 'slash', home: { x, y }, lastStep: now + Math.random() * 600, lastAtk: now + 400, slow: 0, dots: [], bossT: boss ? M.boss.map(b => now + b.every * (.5 + Math.random() * .5)) : null, dir: 0 });
+}
+function spawnMon() {
+  if (!RUN || RUN.bossAlive && MONS.length >= 4) return;
+  for (let t = 0; t < 12; t++) {
+    const [x, y] = pick(MAP.spawns); if (blocked(x, y, null) || (P && cheb({ x, y }, P) < 4)) continue;
+    MONS.push(makeMon(pick(RUN.fi.monstros), x, y, false)); return;
+  }
+}
+function spawnBoss() {
+  let [x, y] = MAP.boss; if (blocked(x, y, null)) { const f = findFree(x, y); if (f) [x, y] = f }
+  const b = makeMon(RUN.fi.chefe, x, y, true); MONS.push(b); RUN.bossAlive = true; RUN.boss = b;
+  banner(b.M.n, `Chefe do andar ${RUN.floor}!`); flash('#ff2020', .2); shake(10); sfx('boss'); audioScene();
+}
+function findFree(x, y) { for (let r = 1; r < 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (!blocked(x + dx, y + dy, null)) return [x + dx, y + dy]; return null }
+function stepToward(e, tx, ty, dur, avoid) {
+  const d2 = (a) => (a.x - tx) ** 2 + (a.y - ty) ** 2;
+  const o = D4.map(([dx, dy]) => ({ x: e.x + dx, y: e.y + dy })).filter(p => !blocked(p.x, p.y, e)).sort((a, b) => avoid ? d2(b) - d2(a) : d2(a) - d2(b));
+  if (o.length && (avoid ? d2(o[0]) > d2(e) : d2(o[0]) < d2(e))) { move(e, o[0].x, o[0].y, dur); return true }
+  if (o.length && Math.random() < .3) { const p = pick(o); move(e, p.x, p.y, dur); return true } return false;
+}
+function updMonsters() {
+  for (const m of MONS) {
+    if (m.moving && now - m.mt >= m.dur) m.moving = false;
+    if (ADMF.freeze) continue;
+    if (!m.dummy && onIce(m)) m.slow = Math.max(m.slow, now + 600);
+    const M = m.M, slow = now < m.slow ? 1.8 : 1, d = P && !P.dead && !ADMF.invis ? cheb(m, P) : 99, rng = M.range || 1;
+    for (const o of m.dots) if (now >= o.next && now < o.end) { o.next += o.tick; dmgMon(m, o.dmg, { col: o.col, small: 1 }) }
+    m.dots = m.dots.filter(o => now < o.end); if (m.hp <= 0 || m.dummy || m.ah) continue;
+    if (!m.moving && now - m.lastStep >= M.spd * slow) {
+      m.lastStep = now; const dur = M.spd * .9 * slow;
+      if (d <= 8 && d > rng) stepToward(m, P.x, P.y, dur);
+      else if (rng > 1 && d <= 1) stepToward(m, P.x, P.y, dur, true);
+      else if (d > 8 && Math.random() < .25) { const [dx, dy] = pick(D4); if (!blocked(m.x + dx, m.y + dy, m)) move(m, m.x + dx, m.y + dy, dur * 1.3) }
+      if (d <= rng) face(m, P);
+    }
+    if (d <= rng && now - m.lastAtk >= M.aspd) {
+      m.lastAtk = now; m.atkT = now; face(m, P);
+      if (rng > 1) { const [x, y] = ecen(m); proj(x, y, P, { style: { poisonShot: 'poison', iceShot: 'frost', fireShot: 'fireball', shadowShot: 'shadow' }[M.shot] || 'orb', col: { poisonShot: '#7bdc5a', iceShot: '#7fd3ff', fireShot: '#ff7a2f', shadowShot: '#b05cff' }[M.shot] || '#fff', spd: 340, size: 7, onHit: () => hurtPlayer(m, m.atk) }) }
+      else setTimeout(() => hurtPlayer(m, m.atk), 160);
+    }
+    if (m.boss) bossAI(m);
+  }
+}
+function bossAI(m) {
+  m.M.boss.forEach((b, i) => {
+    if (now < m.bossT[i] || !P || P.dead) return; m.bossT[i] = now + b.every; m.atkT = now;
+    const [px, py] = efeet(P), [bx, by] = efeet(m), R = (b.rad || 2) * T;
+    if (b.k === 'circle') tele(px, py, R, 1300, m.atk * b.mult);
+    if (b.k === 'ring') tele(bx, by, R, 1100, m.atk * b.mult);
+    if (b.k === 'rain') for (let k = 0; k < b.n; k++) tele(px + rnd(-110, 110), py + rnd(-70, 70), R, 1200 + k * 90, m.atk * b.mult);
+    if (b.k === 'summon' && RUN) { for (let k = 0; k < b.n && MONS.length < 14; k++) { const f = findFree(m.x + ri(-2, 2), m.y + ri(-2, 2)); if (f) { MONS.push(makeMon(pick(RUN.fi.monstros), f[0], f[1], false)); const [sx, sy] = [f[0] * T + 16, f[1] * T + 26]; burst(sx, sy, { n: 20, col: [m.aura, '#ffffff'], spd: 90, life: 700, size: 8, up: 60 }) } } log(`${m.M.n} invoca reforços!`, 'p') }
+  });
+}
+function tele(x, y, r, dur, dmg) { FX.tele.push({ x, y, r, t: 0, dur, dmg }) }
+function updTele() {
+  for (const t of FX.tele) if (t.t >= t.dur && !t.done) {
+    t.done = 1; FXP.bossBlast(t.x, t.y, t.r);
+    if (P && !P.dead) { const [px, py] = efeet(P); const dx = px - t.x, dy = (py - t.y) / .55; if (dx * dx + dy * dy <= t.r * t.r) hurtPlayer(null, t.dmg, true) }
+  }
+  FX.tele = FX.tele.filter(t => !t.done);
+}

@@ -1,0 +1,132 @@
+/* ---------------- itens: mochila ---------------- */
+function itemCell(it, sel) { const R = RARITIES[it.r]; const icn = itemIconKey(it); return `<button class="it${sel ? ' on' : ''}${BAGF.picks.has(it.uid) ? ' pk' : ''}" data-uid="${it.uid}" data-r="${it.r}" data-slot="${it.slot}" data-n="${esc(it.name.toLowerCase())}" style="--rc:${R.c}" title="${esc(it.name)}">${ic(icn)}${it.ref ? `<span class="rf">+${it.ref}</span>` : ''}${it.set ? '<span class="st">◆</span>' : ''}${it.lock ? '<span class="lk">🔒</span>' : ''}${it.r <= 4 && CH.eq && CH.eq[it.slot] && CH.eq[it.slot] !== it && itemScore(it) > itemScore(CH.eq[it.slot]) ? '<span class="bt">▲</span>' : ''}</button>` }
+const INV_MAX = 100;
+const BAGF = { slot: '', r: [], q: '', sort: 'r', better: false, multi: false, picks: new Set() };
+function bagList() {
+  let L = CH.inv.filter(i => (!BAGF.slot || i.slot === BAGF.slot) && (!BAGF.r.length || BAGF.r.includes(i.r)) && (!BAGF.q || i.name.toLowerCase().includes(BAGF.q)) && (!BAGF.better || (CH.eq[i.slot] ? itemScore(i) > itemScore(CH.eq[i.slot]) : true)));
+  const sorters = { r: (a, b) => b.r - a.r || b.ilvl - a.ilvl, lvl: (a, b) => b.ilvl - a.ilvl || b.r - a.r, pow: (a, b) => itemScore(b) - itemScore(a), val: (a, b) => itemValue(b) - itemValue(a), slot: (a, b) => a.slot.localeCompare(b.slot) || b.r - a.r };
+  return L.sort(sorters[BAGF.sort] || sorters.r);
+}
+function sellItems(list, how) {
+  let g = 0, f = 0, n = 0; const set = new Set(list.filter(i => !i.lock).map(i => i.uid));
+  CH.inv = CH.inv.filter(i => { if (!set.has(i.uid)) return true; n++; if (how === 'dis') f += dismantle(i); else g += itemValue(i); return false });
+  CH.gold += g; BAGF.picks.clear(); bagSel = null; if (n) { sfx(how === 'dis' ? 'clang' : 'coins'); log(how === 'dis' ? `${n} itens desmontados: +${fmt(f)} fragmentos.` : `${n} itens vendidos por ${fmt(g)} ouro.`, 'y') } saveAcct(); return n;
+}
+/* venda rápida por filtro (configurável) */
+function openQuickSell() {
+  const Q = CH.set.qs || (CH.set.qs = { maxR: 1, worse: 1, keepSet: 1, below: 0, how: 'sell' });
+  const pick = () => CH.inv.filter(i => !i.lock && i.r <= Q.maxR && (!Q.keepSet || !i.set) && (!Q.worse || !CH.eq[i.slot] || itemScore(i) <= itemScore(CH.eq[i.slot])) && (!Q.below || i.ilvl < Q.below));
+  const L = pick(), g = L.reduce((a, i) => a + itemValue(i), 0), f = L.reduce((a, i) => a + Math.ceil(FRAG_BY_RARITY[i.r] * (1 + i.ref * .3)), 0);
+  openWin('Venda rápida', `<p class="mut">Escolha as regras. Itens com 🔒 nunca são vendidos.</p>
+    <div class="row"><div>Raridade até</div><div class="chips">${RARITIES.slice(0, 5).map((R, i) => `<button data-qr="${i}" aria-pressed="${Q.maxR === i}" style="color:${R.c}">${R.n}</button>`).join('')}</div></div>
+    <div class="row"><div>Só piores que o equipado</div><button data-qt="worse" aria-pressed="${!!Q.worse}">${Q.worse ? 'Sim' : 'Não'}</button></div>
+    <div class="row"><div>Guardar peças de conjunto</div><button data-qt="keepSet" aria-pressed="${!!Q.keepSet}">${Q.keepSet ? 'Sim' : 'Não'}</button></div>
+    <div class="row"><div>Só abaixo do nível<small>0 = qualquer nível</small></div><input id="qsLv" type="number" min="0" value="${Q.below}" style="width:90px"></div>
+    <div class="row"><div>O que fazer</div><div class="chips"><button data-qh="sell" aria-pressed="${Q.how === 'sell'}">Vender</button><button data-qh="dis" aria-pressed="${Q.how === 'dis'}">Desmontar</button></div></div>
+    <div class="qsprev">${L.length ? `<b>${L.length}</b> itens · ${Q.how === 'sell' ? `<b class="gold">${fmt(g)} ouro</b>` : `<b>${fmt(f)} fragmentos</b>`}<div class="igrid">${L.slice(0, 40).map(i => itemCell(i)).join('')}</div>` : '<span class="mut">Nenhum item com essas regras.</span>'}</div>
+    <div class="acts"><button class="gbtn" id="qsGo" ${L.length ? '' : 'disabled'}>${Q.how === 'sell' ? 'Vender' : 'Desmontar'} ${L.length} itens</button><button class="sbtn" id="qsBack">Voltar</button></div>`, { after: b => {
+      b.querySelectorAll('[data-qr]').forEach(x => x.onclick = () => { Q.maxR = +x.dataset.qr; openQuickSell() });
+      b.querySelectorAll('[data-qt]').forEach(x => x.onclick = () => { Q[x.dataset.qt] = Q[x.dataset.qt] ? 0 : 1; openQuickSell() });
+      b.querySelectorAll('[data-qh]').forEach(x => x.onclick = () => { Q.how = x.dataset.qh; openQuickSell() });
+      b.querySelector('#qsLv').onchange = e => { Q.below = Math.max(0, +e.target.value || 0); openQuickSell() };
+      b.querySelector('#qsGo').onclick = () => { sellItems(pick(), Q.how); openQuickSell() }; b.querySelector('#qsBack').onclick = () => openBag();
+    } });
+}
+function itemInfo(it, cmp) {
+  const R = RARITIES[it.r], s = itemStats(it), set = it.set && SETS.find(x => x.id === it.set);
+  let h = `<div class="iinfo" style="--rc:${R.c}"><h4 style="color:${R.c}">${esc(it.name)}${it.ref ? ' +' + it.ref : ''}</h4><div class="mut">${R.n} · ${SLOTS.find(x => x.id === it.slot).n} · nível do item ${fmt(it.ilvl)}</div><ul>`;
+  for (const k in s.flat) h += `<li>${k === 'crit' ? statLine('crit', s.flat[k] * 100, 1) : statLine(k, s.flat[k])}</li>`;
+  for (const a of it.aff) h += `<li class="af">${statLine(a.stat, a.v, 1)}</li>`;
+  (it.sock || []).forEach(g => { if (g) { const [id, t] = g.split('_'); const G = GEMS.find(x => x.id === id); h += `<li style="color:${G.c}">${ic(gemIcon(id, +t), 'inl')} ${G.n} ${GEM_TIERS[t - 1]}: ${statLine(G.stat, GEM_VALUES[G.stat][t - 1], 1)}</li>` } else h += `<li class="mut">◇ engaste vazio</li>` });
+  h += '</ul>'; if (set) h += `<div class="set" style="color:${set.c}">Conjunto ${set.n}<br><span>2 peças: ${Object.entries(set.b2).map(([k, v]) => statLine(k, v, 1)).join(', ')}</span><br><span>4 peças: ${Object.entries(set.b4).map(([k, v]) => statLine(k, v, 1)).join(', ')}</span></div>`;
+  if (cmp !== undefined) h += itemDiff(it, cmp);
+  h += `<div class="mut">Valor de venda: ${fmt(itemValue(it))} ouro</div></div>`; return h;
+}
+/* comparação: soma o que cada item dá (base, afixos e gemas) e mostra a diferença */
+function itemStatMap(it) {
+  const o = {}; if (!it) return o; const add = (k, v) => o[k] = (o[k] || 0) + v, s = itemStats(it);
+  for (const k in s.flat) k === 'crit' ? add('p:crit', s.flat[k] * 100) : add('f:' + k, s.flat[k]);
+  for (const a of it.aff) add('p:' + a.stat, a.v);
+  (it.sock || []).forEach(g => { if (!g) return; const [id, t] = g.split('_'), G = GEMS.find(x => x.id === id); if (G) add('p:' + G.stat, GEM_VALUES[G.stat][t - 1]) });
+  return o;
+}
+function itemDiff(it, cmp) {
+  const a = itemStatMap(it), b = itemStatMap(cmp), keys = [...new Set([...Object.keys(a), ...Object.keys(b)])];
+  const rows = keys.map(k => { const d = (a[k] || 0) - (b[k] || 0), pct = k[0] === 'p', st = k.slice(2); if (Math.abs(d) < (pct ? .05 : .5)) return ''; return `<li class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲ ' : '▼ '}${statLine(st, Math.abs(d), pct).replace('+', d > 0 ? '+' : '−')}</li>` }).join('');
+  const d = itemScore(it) - (cmp ? itemScore(cmp) : 0);
+  return `<div class="cmpb"><div class="mut">${cmp ? 'Comparado com: <b style="color:' + RARITIES[cmp.r].c + '">' + esc(cmp.name) + '</b>' : 'Nada equipado neste espaço'}</div><ul>${rows || '<li class="mut">mesmos atributos</li>'}</ul><div class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲ melhor no geral' : '▼ pior no geral'} (poder ${d >= 0 ? '+' : '−'}${fmt(Math.abs(d))})</div></div>`;
+}
+/* dica flutuante ao passar o mouse num item */
+function showItemTip(el, it, cmp) {
+  let t = $('itip'); if (!t) { t = document.createElement('div'); t.id = 'itip'; document.body.appendChild(t) }
+  t.innerHTML = itemInfo(it, cmp); t.hidden = false; const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+  let x = r.right + 10, y = r.top; if (x + w > innerWidth - 8) x = r.left - w - 10; if (x < 8) x = 8; if (y + h > innerHeight - 8) y = innerHeight - h - 8; t.style.left = x + 'px'; t.style.top = Math.max(8, y) + 'px';
+}
+function hideItemTip() { const t = $('itip'); if (t) t.hidden = true }
+let bagSel = null, bagTab = 'inv';
+function bagSlotCell(id) { const S = SLOTS.find(x => x.id === id), it = CH.eq[id]; return `<div class="pslot" data-ps="${id}">${it ? itemCell(it, bagSel === it.uid) : `<button class="it empty" title="${S.n}">${ic(S.i)}</button>`}<span>${S.n}</span></div>` }
+function openBag() {
+  const S = calcStats(CH);
+  const inv = bagList();
+  const sel = bagSel && (CH.inv.find(i => i.uid === bagSel) || Object.values(CH.eq).find(i => i && i.uid === bagSel));
+  const isEq = sel && Object.values(CH.eq).includes(sel);
+  const gems = Object.entries(CH.gems).filter(([, n]) => n > 0).map(([k, n]) => { const [id, t] = k.split('_'); const G = GEMS.find(x => x.id === id); return `<div class="mcell" style="--rc:${G.c}">${ic(gemIcon(id, +t))}<b>${G.n} ${GEM_TIERS[t - 1]}</b><small>${statLine(G.stat, GEM_VALUES[G.stat][t - 1], 1)}</small><i>×${n}</i></div>` }).join('') || '<p class="mut">Nenhuma gema ainda. Elas caem de chefes e da mineração.</p>';
+  const mats = Object.entries(CH.mats).filter(([, n]) => n > 0).map(([k, n]) => `<div class="mcell" style="--rc:${MATS[k].c}">${ic(MATS[k].i)}<b>${MATS[k].n}</b><i>×${fmt(n)}</i></div>`).join('') || '<p class="mut">Nenhum material. Colete na pedreira, na horta e no lago.</p>';
+  const setsOn = Object.entries(S.sets).map(([id, n]) => { const s2 = SETS.find(x => x.id === id); return `<div class="setp" style="--rc:${s2.c}"><b>${s2.n}</b><span>${n}/4</span></div>` }).join('');
+  const stat = (i, n, v, c) => `<div class="scard"${c ? ` style="--sc:${c}"` : ''}>${ic(i)}<div><small>${n}</small><b>${v}</b></div></div>`;
+  const filtered = inv.length !== CH.inv.length, empties = filtered ? 0 : Math.max(0, Math.min(INV_MAX, Math.ceil((CH.inv.length + 1) / 8) * 8 + 8) - CH.inv.length);
+  const cap = CH.inv.length / INV_MAX;
+  const det = sel && !BAGF.multi ? itemInfo(sel, isEq ? undefined : CH.eq[sel.slot] || null) + `<div class="acts i2acts">${isEq ? '<button class="sbtn" id="bUneq">Desequipar</button>' : `<button class="gbtn" id="bEq">Equipar</button><button class="sbtn" id="bLockOne">${sel.lock ? '🔓 Destravar' : '🔒 Travar'}</button>${sel.lock ? '' : '<button class="sbtn" id="bSell">Vender · ' + fmt(itemValue(sel)) + '</button><button class="sbtn" id="bDis">Desmontar · +' + Math.ceil(FRAG_BY_RARITY[sel.r] * (1 + sel.ref * .3)) + '</button>'}`}${MAP.kind === 'city' ? '<button class="sbtn" id="bForge">Forja</button>' : ''}</div>`
+    : BAGF.multi ? `<div class="i2empty"><b>${BAGF.picks.size}</b> itens selecionados<div class="acts"><button class="sbtn" id="mAll">Selecionar os mostrados</button><button class="gbtn" id="mSell" ${BAGF.picks.size ? '' : 'disabled'}>Vender</button><button class="sbtn" id="mDis" ${BAGF.picks.size ? '' : 'disabled'}>Desmontar</button><button class="sbtn" id="mLock" ${BAGF.picks.size ? '' : 'disabled'}>Travar/destravar</button></div></div>`
+    : `<div class="i2empty">${ic('backpack')}<p>Clique num item para ver os detalhes.</p><p class="mut">Passe o mouse para comparar com o que está equipado. ▲ verde = melhor que o seu.</p></div>`;
+  openWin('Mochila', `<div class="tabs i2tabs"><button data-tab="inv" aria-pressed="${bagTab === 'inv'}">${ic('backpack', 'inl')} Equipamento</button><button data-tab="gems" aria-pressed="${bagTab === 'gems'}">${ic('cut-diamond', 'inl')} Gemas</button><button data-tab="mats" aria-pressed="${bagTab === 'mats'}">${ic('ore', 'inl')} Materiais</button><span class="i2gold">${ic('coins', 'inl')} ${fmt(CH.gold)}</span></div>
+  ${bagTab === 'inv' ? `<div class="inv2">
+    <section class="i2doll"><div class="i2name"><b>${esc(CH.name)}</b><span>${CLASSES[CH.cls].nome} · nível ${fmt(CH.lvl)}</span></div>
+      <div class="paper"><div class="pcol">${['elmo', 'peito', 'calcas', 'botas'].map(bagSlotCell).join('')}</div><div class="pfig"><canvas id="bagFig" width="160" height="160"></canvas><div class="ppow"><small>Poder</small><b>${fmt(power(CH))}</b></div></div><div class="pcol">${['arma', 'anel', 'amuleto'].map(bagSlotCell).join('')}</div></div>
+      <div class="i2stats">${stat('broadsword', 'Ataque', fmt(S.atk), '#ff9a5a')}${stat('round-shield', 'Defesa', fmt(S.def), '#9fd0ff')}${stat('heart-plus', 'Vida', fmt(S.mhp), '#ff5a6a')}${stat('crosshair', 'Crítico', S.crit.toFixed(1) + '%', '#ffd166')}${stat('explosion-rays', 'Dano crítico', '+' + S.critDmg.toFixed(0) + '%', '#ff8a3d')}${stat('sprint', 'Ataques/s', (1000 / S.aspd).toFixed(2), '#fff27a')}</div>
+      ${setsOn ? `<div class="i2sets">${setsOn}</div>` : ''}</section>
+    <section class="i2bag"><div class="bagtool"><input id="bQ" placeholder="🔍 Buscar item…" value="${esc(BAGF.q)}"><select id="bSlot"><option value="">Todos os tipos</option>${SLOTS.map(x => `<option value="${x.id}" ${BAGF.slot === x.id ? 'selected' : ''}>${x.n}</option>`).join('')}</select><select id="bSort">${[['r', 'Raridade'], ['lvl', 'Nível'], ['pow', 'Poder'], ['val', 'Valor'], ['slot', 'Tipo']].map(([k, n]) => `<option value="${k}" ${BAGF.sort === k ? 'selected' : ''}>Ordenar: ${n}</option>`).join('')}</select></div>
+      <div class="chips bagr">${RARITIES.map((R, i) => `<button data-fr="${i}" aria-pressed="${BAGF.r.includes(i)}" style="--c:${R.c}"><i style="background:${R.c}"></i>${R.n}</button>`).join('')}<button data-fb aria-pressed="${BAGF.better}">▲ Melhores</button><button data-fm aria-pressed="${BAGF.multi}">☑ Vários</button></div>
+      <div class="capbar"><i style="width:${cap * 100}%;background:${cap > .9 ? '#e5484d' : cap > .7 ? '#ffb347' : '#5bd06a'}"></i><span>${CH.inv.length}/${INV_MAX} itens${filtered ? ` · mostrando ${inv.length}` : ''}</span></div>
+      <div class="igrid i2grid">${inv.map(i => itemCell(i, bagSel === i.uid)).join('')}${'<div class="it slot0"></div>'.repeat(empties)}${!inv.length && filtered ? '<p class="mut" style="grid-column:1/-1">Nada aqui com esses filtros.</p>' : ''}</div>
+      <div class="acts i2foot"><button class="gbtn" id="bQuick">⚡ Venda rápida</button><button class="sbtn" id="bLoot">Saque automático</button></div></section>
+    <section class="i2det">${det}</section></div>` : `<div class="mgrid2">${bagTab === 'gems' ? gems : mats}</div>`}`, { wide: 1, after: b => {
+    const fig = b.querySelector('#bagFig'); if (fig && P && P.spr && P.spr.img) { const loop = () => { if (!fig.isConnected) return; drawPreview(fig, P.spr.img, 0, performance.now(), false); requestAnimationFrame(loop) }; loop() }
+    b.querySelectorAll('.pslot .empty').forEach(x => x.onclick = () => { BAGF.slot = x.closest('.pslot').dataset.ps; openBag() });
+
+    b.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { bagTab = x.dataset.tab; openBag() });
+    b.querySelectorAll('.i2grid [data-uid], .pslot [data-uid]').forEach(x => { x.onclick = () => { hideItemTip(); const u = +x.dataset.uid; if (BAGF.multi && CH.inv.some(i => i.uid === u)) { BAGF.picks.has(u) ? BAGF.picks.delete(u) : BAGF.picks.add(u) } else bagSel = u; openBag() };
+      if (matchMedia('(hover: hover)').matches) { x.onmouseenter = () => { const u = +x.dataset.uid, it = CH.inv.find(i => i.uid === u) || Object.values(CH.eq).find(i => i && i.uid === u); if (!it) return; const eq = Object.values(CH.eq).includes(it); showItemTip(x, it, eq ? undefined : CH.eq[it.slot] || null) }; x.onmouseleave = hideItemTip } });
+    const q = id => b.querySelector(id);
+    if (q('#bEq')) q('#bEq').onclick = () => { const old = CH.eq[sel.slot]; CH.eq[sel.slot] = sel; CH.inv = CH.inv.filter(i => i !== sel); if (old) CH.inv.push(old); calcStats(CH); refreshLook(); openBag() };
+    if (q('#bUneq')) q('#bUneq').onclick = () => { if (CH.inv.length >= INV_MAX) return alertWin('Mochila cheia.'); delete CH.eq[sel.slot]; CH.inv.push(sel); calcStats(CH); refreshLook(); openBag() };
+    if (q('#bSell')) q('#bSell').onclick = () => { CH.gold += itemValue(sel); CH.inv = CH.inv.filter(i => i !== sel); bagSel = null; openBag() };
+    if (q('#bForge')) q('#bForge').onclick = () => openForge(sel);
+    if (q('#bQ')) { q('#bQ').oninput = e => { BAGF.q = e.target.value.toLowerCase().trim(); b.querySelectorAll('.igrid .it').forEach(c => c.hidden = BAGF.q && !c.dataset.n.includes(BAGF.q)) }; q('#bQ').onchange = () => openBag() }
+    if (q('#bSlot')) q('#bSlot').onchange = e => { BAGF.slot = e.target.value; openBag() };
+    if (q('#bSort')) q('#bSort').onchange = e => { BAGF.sort = e.target.value; openBag() };
+    b.querySelectorAll('[data-fr]').forEach(x => x.onclick = () => { const r = +x.dataset.fr, i = BAGF.r.indexOf(r); i >= 0 ? BAGF.r.splice(i, 1) : BAGF.r.push(r); openBag() });
+    if (q('[data-fb]')) q('[data-fb]').onclick = () => { BAGF.better = !BAGF.better; openBag() };
+    if (q('[data-fm]')) q('[data-fm]').onclick = () => { BAGF.multi = !BAGF.multi; BAGF.picks.clear(); openBag() };
+    if (q('#mAll')) q('#mAll').onclick = () => { inv.forEach(i => BAGF.picks.add(i.uid)); openBag() };
+    if (q('#mSell')) q('#mSell').onclick = () => { sellItems(CH.inv.filter(i => BAGF.picks.has(i.uid)), 'sell'); openBag() };
+    if (q('#mDis')) q('#mDis').onclick = () => { sellItems(CH.inv.filter(i => BAGF.picks.has(i.uid)), 'dis'); openBag() };
+    if (q('#mLock')) q('#mLock').onclick = () => { const L = CH.inv.filter(i => BAGF.picks.has(i.uid)), v = !L.every(i => i.lock); L.forEach(i => i.lock = v); BAGF.picks.clear(); openBag() };
+    if (q('#bLockOne')) q('#bLockOne').onclick = () => { sel.lock = !sel.lock; openBag() };
+    if (q('#bQuick')) q('#bQuick').onclick = () => openQuickSell();
+    if (q('#bDis')) q('#bDis').onclick = () => { const n = dismantle(sel); CH.inv = CH.inv.filter(i => i !== sel); bagSel = null; log(`Desmontado: +${n} Fragmentos Arcanos.`, 'p'); sfx('clang'); openBag() };
+    if (q('#bLoot')) q('#bLoot').onclick = () => openLootRules();
+  }});
+}
+
+/* regras de venda e desmonte automáticos por raridade */
+function openLootRules() {
+  lootRule(0); const L = CH.set.loot;
+  openWin('Saque automático', `<p class="mut">Escolha o que fazer com cada raridade quando um item cair, também no modo idle e nos ganhos offline. Desmontar dá <b>Fragmentos Arcanos</b>, que aumentam a chance de refino na forja. Se a mochila encher, os itens são vendidos.</p>
+  ${RARITIES.map((R, i) => `<div class="row"><div><b style="color:${R.c}">${R.n}</b><small>vende por ~${fmt(itemValue({ ilvl: CH.lvl, r: i, ref: 0 }))} ouro · desmonta em ${FRAG_BY_RARITY[i]} fragmentos</small></div><div class="chips">${LOOT_ACTS.map((t, a) => `<button data-lr="${i}:${a}" aria-pressed="${L[i] === a}">${t}</button>`).join('')}</div></div>`).join('')}
+  <div class="acts"><button class="gbtn" id="lrNow">Aplicar na mochila agora</button><button class="sbtn" id="lrBack">Voltar à mochila</button></div>`, { after: b => {
+    b.querySelectorAll('[data-lr]').forEach(x => x.onclick = () => { const [i, a] = x.dataset.lr.split(':').map(Number); L[i] = a; saveAcct(); openLootRules() });
+    b.querySelector('#lrNow').onclick = () => { const inv = CH.inv; CH.inv = []; let g = 0, f = 0; for (const it of inv) { const r = it.lock ? 0 : L[it.r]; if (r === 1) { g += itemValue(it) } else if (r === 2) f += dismantle(it); else CH.inv.push(it) } CH.gold += g; log(`Mochila organizada: +${fmt(g)} ouro, +${fmt(f)} fragmentos.`, 'y'); if (g) sfx('coins'); openLootRules() };
+    b.querySelector('#lrBack').onclick = () => openBag();
+  }});
+}

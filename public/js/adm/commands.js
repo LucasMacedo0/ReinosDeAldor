@@ -1,0 +1,87 @@
+/* ---------- comandos ----------
+   a: lista de argumentos {k, ph, def, opts}. Cada comando funciona no painel e como /id arg1 arg2 */
+const CMDS = [
+  // Personagem
+  { id: 'nivel', c: 'Personagem', n: 'Definir nível', d: 'Muda o nível do herói (até 1 bilhão).', a: [{ k: 'n', def: 100 }], run: a => { CH.lvl = clamp(Math.floor(+a.n || 1), 1, MAXLVL); CH.xp = 0; calcStats(CH); P.hp = STATS.mhp; P.mp = STATS.mmp; uiSkills(); FXP.levelUp(P) } },
+  { id: 'upar', c: 'Personagem', n: 'Subir níveis', d: 'Soma níveis ao atual.', a: [{ k: 'n', def: 10 }], run: a => { CH.lvl = clamp(CH.lvl + Math.floor(+a.n || 1), 1, MAXLVL); calcStats(CH); P.hp = STATS.mhp; uiSkills(); FXP.levelUp(P) } },
+  { id: 'xp', c: 'Personagem', n: 'Dar experiência', a: [{ k: 'n', def: 100000 }], run: a => gainXp(+a.n || 0) },
+  { id: 'ouro', c: 'Personagem', n: 'Dar ouro', d: 'Valor negativo tira ouro.', a: [{ k: 'n', def: 1000000 }], run: a => { CH.gold = Math.max(0, CH.gold + (+a.n || 0)) } },
+  { id: 'pocoes', c: 'Personagem', n: 'Definir poções', a: [{ k: 'n', def: 999 }], run: a => { CH.ph = CH.pm = Math.max(0, +a.n || 0) } },
+  { id: 'materiais', c: 'Personagem', n: 'Todos os materiais', a: [{ k: 'n', def: 500 }], run: a => { for (const k in MATS) CH.mats[k] = +a.n || 0 } },
+  { id: 'profissoes', c: 'Personagem', n: 'Nível das profissões', a: [{ k: 'n', def: 50 }], run: a => { for (const k in CH.prof) CH.prof[k] = { l: Math.max(1, +a.n || 1), x: 0 } } },
+  { id: 'roda', c: 'Personagem', n: 'Completar a roda', d: 'Enche todos os nós e põe o resto na Maestria.', run: () => { const ns = wheelFor(CH.spec); CH.wheel = {}; let left = wheelPoints(CH.lvl); for (const n of ns) { const v = Math.min(n.max, left); CH.wheel[n.id] = v; left -= v } CH.wheel.core = Math.max(0, left); calcStats(CH) } },
+  { id: 'resetroda', c: 'Personagem', n: 'Zerar a roda', run: () => { CH.wheel = {}; calcStats(CH) } },
+  { id: 'curar', c: 'Personagem', n: 'Curar tudo', run: () => { P.hp = STATS.mhp; P.mp = STATS.mmp; P.cds = {}; FXP.heal(P) } },
+  { id: 'deus', c: 'Personagem', n: 'Modo deus', d: 'Não recebe dano.', flag: 'god', a: [{ k: 'v', ph: '1/0' }], run: a => tog('god', a.v) },
+  { id: 'manainf', c: 'Personagem', n: 'Recurso infinito', flag: 'infmp', a: [{ k: 'v', ph: '1/0' }], run: a => tog('infmp', a.v) },
+  { id: 'semcd', c: 'Personagem', n: 'Sem recarga', d: 'Habilidades sem tempo de espera.', flag: 'nocd', a: [{ k: 'v', ph: '1/0' }], run: a => tog('nocd', a.v) },
+  { id: 'atravessar', c: 'Personagem', n: 'Atravessar paredes', flag: 'noclip', a: [{ k: 'v', ph: '1/0' }], run: a => tog('noclip', a.v) },
+  { id: 'velocidade', c: 'Personagem', n: 'Velocidade de andar', a: [{ k: 'x', def: 2 }], run: a => { ADMF.spd = clamp(+a.x || 1, .25, 8) } },
+  { id: 'classe', c: 'Personagem', n: 'Trocar de classe', a: [{ k: 'cls', opts: () => Object.keys(CLASSES) }], run: a => { if (!CLASSES[a.cls]) return admMsg('Classe inválida.', 'r'); CH.cls = a.cls; CH.spec = CLASSES[a.cls].specs[0].id; CH.look = defaultLook(a.cls); CH.wheel = {}; for (const k in CH.eq) if (CH.eq[k]) CH.eq[k].cls = a.cls; makePlayer([P.x, P.y]); spawnPet(); uiSkills() } },
+  { id: 'spec', c: 'Personagem', n: 'Trocar especialização', a: [{ k: 'id', opts: () => CLASSES[CH.cls].specs.map(s => s.id) }], run: a => { if (!CLASSES[CH.cls].specs.some(s => s.id === a.id)) return admMsg('Especialização inválida.', 'r'); CH.spec = a.id; CH.wheel = {}; calcStats(CH); uiSkills() } },
+  { id: 'renomear', c: 'Personagem', n: 'Renomear herói', a: [{ k: 'nome', ph: 'Novo nome' }], run: a => { if (a.nome) CH.name = a.nome.slice(0, 16) } },
+  { id: 'aparencia', c: 'Personagem', n: 'Editar aparência', run: () => { uiCloseAll(); openAppearance() } },
+  // Itens
+  { id: 'item', c: 'Itens', n: 'Criar item', d: 'Raridade 0–5 ou nome (comum, raro, mitico…).', a: [{ k: 'r', def: 'mitico', opts: () => ['comum', 'incomum', 'raro', 'epico', 'lendario', 'mitico'] }, { k: 'slot', def: 'arma', opts: () => SLOTS.map(s => s.id) }, { k: 'nivel', ph: 'nível (opcional)' }], run: a => { const it = genItem(+a.nivel || CH.lvl, CH.cls, { r: rar(a.r), slot: a.slot || undefined }); CH.inv.push(it); log('Item criado: ' + it.name, 'loot', RARITIES[it.r].c) } },
+  { id: 'conjunto', c: 'Itens', n: 'Conjunto completo', d: '4 peças míticas do conjunto, já equipadas.', a: [{ k: 'set', opts: () => SETS.map(s => s.id) }], run: a => { const s = SETS.find(x => x.id === a.set) || SETS[0]; for (const sl of SET_SLOTS) { const it = genItem(CH.lvl, CH.cls, { slot: sl, r: 5, set: s.id }); if (CH.eq[sl]) CH.inv.push(CH.eq[sl]); CH.eq[sl] = it } calcStats(CH) } },
+  { id: 'kit', c: 'Itens', n: 'Kit supremo', d: 'Equipa 7 itens míticos +15 com gemas imperiais.', a: [{ k: 'nivel', ph: 'nível (opcional)' }], run: a => bestKit(+a.nivel || CH.lvl) },
+  { id: 'equipar', c: 'Itens', n: 'Equipar o melhor da mochila', run: autoEquip },
+  { id: 'refinar', c: 'Itens', n: 'Refinar equipados', a: [{ k: 'n', def: 15 }], run: a => { for (const k in CH.eq) if (CH.eq[k]) CH.eq[k].ref = clamp(+a.n || 0, 0, 15); calcStats(CH) } },
+  { id: 'gema', c: 'Itens', n: 'Dar gemas', a: [{ k: 'tipo', opts: () => GEMS.map(g => g.id) }, { k: 'nivel', def: 5 }, { k: 'qtd', def: 10 }], run: a => { const k = (a.tipo || 'rubi') + '_' + clamp(+a.nivel || 1, 1, 5); CH.gems[k] = (CH.gems[k] || 0) + (+a.qtd || 1) } },
+  { id: 'todasgemas', c: 'Itens', n: 'Todas as gemas', a: [{ k: 'qtd', def: 5 }], run: a => { for (const G of GEMS) for (let t = 1; t <= 5; t++) CH.gems[G.id + '_' + t] = (CH.gems[G.id + '_' + t] || 0) + (+a.qtd || 1) } },
+  { id: 'pet', c: 'Itens', n: 'Dar pet', a: [{ k: 'id', opts: () => PETS.map(p => p.id) }, { k: 'nivel', def: 50 }], run: a => { const p = PETS.find(x => x.id === a.id); if (!p) return admMsg('Pet inválido.', 'r'); CH.pets.owned[p.id] = { lvl: Math.max(1, +a.nivel || 1) }; CH.pets.active = p.id; spawnPet(); calcStats(CH) } },
+  { id: 'todospets', c: 'Itens', n: 'Todos os pets', a: [{ k: 'nivel', def: 25 }], run: a => { for (const p of PETS) CH.pets.owned[p.id] = { lvl: Math.max(1, +a.nivel || 1) }; calcStats(CH) } },
+  { id: 'chuvaitens', c: 'Itens', n: 'Chuva de itens', d: 'Gera N itens aleatórios na mochila.', a: [{ k: 'n', def: 20 }], run: a => { for (let i = 0; i < Math.min(60, +a.n || 1); i++) CH.inv.length < 60 && CH.inv.push(genItem(CH.lvl, CH.cls, { mf: 300 })) } },
+  { id: 'limparmochila', c: 'Itens', n: 'Esvaziar mochila', run: () => { CH.inv = [] } },
+  // Mundo
+  { id: 'tp', c: 'Mundo', n: 'Teleportar', d: 'Coordenadas em quadros.', a: [{ k: 'x', ph: 'x' }, { k: 'y', ph: 'y' }], run: a => { const f = findFree(+a.x || 0, +a.y || 0) || [+a.x, +a.y]; P.x = P.fx = f[0]; P.y = P.fy = f[1]; P.moving = false; P.path = null } },
+  { id: 'cidade', c: 'Mundo', n: 'Voltar à cidade', run: () => enterCity() },
+  { id: 'ir', c: 'Mundo', n: 'Ir para dungeon', a: [{ k: 'id', opts: () => DUNGEONS.map(d => d.id) }, { k: 'andar', def: 1 }, { k: 'modo', def: 'manual', opts: () => ['manual', 'idle'] }], run: a => { const d = DUNGEONS.find(x => x.id === a.id); if (!d) return admMsg('Dungeon não encontrada.', 'r'); uiCloseAll(); startRun(d, Math.max(1, +a.andar || 1), a.modo === 'idle' ? 'idle' : 'manual') } },
+  { id: 'andar', c: 'Mundo', n: 'Pular para andar', a: [{ k: 'n', def: 10 }], run: a => { if (!RUN) return admMsg('Use dentro de uma dungeon.', 'r'); RUN.floor = Math.max(1, +a.n || 1); RUN.kills = 0; MONS = []; RUN.bossAlive = false; CH.dung[RUN.d.id] = Math.max(CH.dung[RUN.d.id] || 1, RUN.floor); if (RUN.floor % 10 === 0) spawnBoss(); banner('Andar ' + RUN.floor, 'Monstros nível ' + fmt(monLevel())) } },
+  { id: 'chefe', c: 'Mundo', n: 'Invocar o chefe agora', run: () => { if (!RUN) return admMsg('Use dentro de uma dungeon.', 'r'); spawnBoss() } },
+  { id: 'spawn', c: 'Mundo', n: 'Invocar monstros', d: 'Funciona até na cidade.', a: [{ k: 'm', opts: () => Object.keys(MONSTERS) }, { k: 'qtd', def: 3 }, { k: 'nivel', ph: 'nível' }, { k: 'chefe', ph: 'chefe 1/0' }], run: a => { if (!MONSTERS[a.m]) return admMsg('Monstro não existe.', 'r'); ensureSprites([MONSTERS[a.m].spr]).then(() => { for (let i = 0; i < Math.min(30, +a.qtd || 1); i++) { const f = findFree(P.x + ri(-3, 3), P.y + ri(-3, 3)); if (f) { const m = admMon(a.m, f[0], f[1], +a.nivel || CH.lvl, +a.chefe === 1); if (m) { MONS.push(m); burst(f[0] * T + 16, f[1] * T + 24, { n: 18, col: ['#ff4d4d', '#fff'], spd: 90, life: 600, size: 7, up: 50 }) } } } }) } },
+  { id: 'matar', c: 'Mundo', n: 'Matar todos os monstros', d: 'Dá XP e loot normalmente.', run: () => { [...MONS].forEach(m => { const [x, y] = ecen(m); impact(x, y, '#ff4d4d', 1.2); m.hp = 0; killMon(m) }); shake(10) } },
+  { id: 'sumir', c: 'Mundo', n: 'Remover monstros (sem loot)', run: () => { MONS = []; FX.tele = [] } },
+  { id: 'congelar', c: 'Mundo', n: 'Congelar monstros', flag: 'freeze', a: [{ k: 'v', ph: '1/0' }], run: a => tog('freeze', a.v) },
+  { id: 'invisivel', c: 'Mundo', n: 'Invisível para monstros', flag: 'invis', a: [{ k: 'v', ph: '1/0' }], run: a => tog('invis', a.v) },
+  { id: 'hora', c: 'Mundo', n: 'Hora do dia', d: '0 a 23 (cidade).', a: [{ k: 'h', def: 21 }], run: a => { const cur = (Date.now() / 60000) % 24; ADMF.hOff = ((+a.h || 0) - cur) } },
+  { id: 'clima', c: 'Mundo', n: 'Clima', a: [{ k: 't', def: 'neve', opts: () => ['limpo', 'chuva', 'neve'] }], run: a => { WX = { type: { limpo: 'clear', chuva: 'rain', neve: 'snow' }[a.t] || 'clear', until: Date.now() + 36e5 }; WXP.length = 0 } },
+  { id: 'natal', c: 'Mundo', n: 'Evento de Natal', d: '1 liga, 0 desliga, vazio = automático.', a: [{ k: 'v', ph: '1/0' }], run: a => { ADMF.xmas = a.v === '' || a.v === undefined ? null : !!+a.v; if (MAP && MAP.kind === 'city') enterCity([P.x, P.y]) } },
+  { id: 'eventos', c: 'Mundo', n: 'Mostrar todas as dungeons de evento', flag: 'allEv', a: [{ k: 'v', ph: '1/0' }], run: a => tog('allEv', a.v) },
+  { id: 'zoom', c: 'Mundo', n: 'Zoom da câmera', a: [{ k: 'z', def: .7 }], run: a => { ADMF.zoom = clamp(+a.z || 1, .3, 3); resize() } },
+  { id: 'anuncio', c: 'Mundo', n: 'Anúncio na tela', a: [{ k: 'txt', ph: 'Texto do anúncio' }], run: a => { banner('Aviso', a.txt || ''); log('📢 ' + (a.txt || ''), 'y') } },
+  { id: 'fogos', c: 'Mundo', n: 'Fogos de artifício', a: [{ k: 'n', def: 14 }], run: a => fireworks(+a.n || 12) },
+  { id: 'terremoto', c: 'Mundo', n: 'Terremoto', run: () => { FXP.quake(P); FXP.titan(P) } },
+  { id: 'chuvaouro', c: 'Mundo', n: 'Chuva de ouro', a: [{ k: 'n', def: 100000 }], run: a => { const g = +a.n || 0; CH.gold += g; const [x, y] = efeet(P); for (let i = 0; i < 40; i++) setTimeout(() => { const fx = x + rnd(-160, 160); proj(fx, y - 300, null, { style: 'star', col: '#ffd166', fall: 1, dur: 500, tx: fx, ty: y + rnd(-40, 30), size: 5, onHit: (hx, hy) => burst(hx, hy, { n: 6, col: '#ffd166', spd: 80, life: 400, size: 5 }) }) }, i * 40); TX.push({ x, y: y - 70, t: '+' + fmt(g) + ' ouro', c: '#ffd166', t0: now, big: 1 }) } },
+  // Testes
+  { id: 'tempo', c: 'Testes', n: 'Velocidade do tempo', d: 'Acelera o jogo inteiro (idle incluso).', a: [{ k: 'x', def: 5 }], run: a => { ADMF.ts = clamp(+a.x || 1, .1, 20) } },
+  { id: 'offline', c: 'Testes', n: 'Simular tempo fora', d: 'Mostra a tela de ganhos offline.', a: [{ k: 'h', def: 8 }, { k: 'id', opts: () => DUNGEONS.map(d => d.id) }, { k: 'andar', def: 1 }], run: a => { CH.idle = { id: a.id || DUNGEONS[0].id, floor: Math.max(1, +a.andar || 1) }; CH.lastSeen = Date.now() - (+a.h || 1) * 36e5; const o = offlineGains(); CH.idle = RUN && RUN.mode === 'idle' ? { id: RUN.d.id, floor: RUN.floor } : null; o ? showOffline(o) : admMsg('Nenhum ganho calculado.', 'r') } },
+  { id: 'dano', c: 'Testes', n: 'Multiplicador de dano', a: [{ k: 'x', def: 10 }], run: a => { ADMF.dmg = Math.max(0, +a.x || 1) } },
+  { id: 'drop', c: 'Testes', n: 'Multiplicador de drop', a: [{ k: 'x', def: 10 }], run: a => { ADMF.drop = Math.max(0, +a.x || 1) } },
+  { id: 'xpmult', c: 'Testes', n: 'Multiplicador de XP', a: [{ k: 'x', def: 10 }], run: a => { ADMF.xp = Math.max(0, +a.x || 1) } },
+  { id: 'simular', c: 'Testes', n: 'Simular abates', d: 'Dá recompensas de N monstros da dungeon atual.', a: [{ k: 'n', def: 1000 }], run: a => { if (!RUN) return admMsg('Use dentro de uma dungeon.', 'r'); const s = monStats(RUN.d.monstros[0], monLevel(), false), n = +a.n || 1; CH.gold += s.gold * n; gainXp(s.xp * n * xpPenalty(s.lvl, CH.lvl)); CH.kills += n; track('kill', n) } },
+  { id: 'colisao', c: 'Testes', n: 'Mostrar colisão', flag: 'hit', a: [{ k: 'v', ph: '1/0' }], run: a => tog('hit', a.v) },
+  { id: 'fps', c: 'Testes', n: 'Mostrar FPS e números', flag: 'fps', a: [{ k: 'v', ph: '1/0' }], run: a => tog('fps', a.v) },
+  { id: 'missoes', c: 'Testes', n: 'Completar missões', run: () => { for (const g of [CH.daily, CH.weekly]) if (g) g.list.forEach(m => { m.prog = m.goal; m.claimed = false }); if (CH.login) CH.login.claimed = false } },
+  { id: 'resetflags', c: 'Testes', n: 'Desligar todos os truques', run: () => { Object.assign(ADMF, { god: 0, nocd: 0, infmp: 0, ts: 1, dmg: 1, drop: 1, xp: 1, spd: 1, invis: 0, freeze: 0, hit: 0, fps: 0, zoom: 1, noclip: 0, hOff: 0, xmas: null, allEv: 0 }); resize() } },
+  { id: 'salvar', c: 'Testes', n: 'Salvar agora', run: () => saveAcct() },
+  // Editores
+  { id: 'editordungeon', c: 'Editores', n: 'Editor de dungeons', d: 'Desenhe mapas, teste e gere o código.', run: () => openDunEd() },
+  { id: 'lojas', c: 'Editores', n: 'Lojas dos NPCs', d: 'O que cada NPC vende e por quanto. Crie lojas novas.', run: () => openShopList() },
+  { id: 'editorcidade', c: 'Editores', n: 'Editor da cidade', d: 'Objetos (girar, espelhar, cor), piso, aumentar o mapa, NPCs, luzes, portais e cidades novas.', run: () => openCityEd() },
+  { id: 'importarimagem', c: 'Editores', n: 'Importar imagem de monstro', d: 'Envie um PNG e vire um monstro em pixel art.', run: () => openSpriteImport() },
+  { id: 'cores', c: 'Editores', n: 'Cores da interface', d: 'Mude as cores dos botões, janelas e textos.', run: () => openTheme() },
+  { id: 'viajar', c: 'Mundo', n: 'Viajar para cidade', a: [{ k: 'id', opts: () => cityIds() }], run: a => travelTo(a.id || 'aurora') },
+  { id: 'editormonstro', c: 'Editores', n: 'Editor de monstros', d: 'Atributos, desenho e ataques de chefe.', run: () => openAdm('Monstros') },
+  { id: 'ajuda', c: 'Editores', n: 'Lista de comandos', run: () => openAdm('Comandos') },
+];
+function runCmd(line) {
+  if (!isAdm()) return; line = line.replace(/^\//, '').trim(); const parts = line.match(/"[^"]*"|\S+/g) || []; const id = (parts.shift() || '').toLowerCase().replace(/[áàâ]/g, 'a').replace(/[éê]/g, 'e').replace(/í/g, 'i').replace(/[óô]/g, 'o').replace(/ú/g, 'u').replace(/ç/g, 'c');
+  const c = CMDS.find(x => x.id === id); if (!c) { admMsg(`Comando "/${id}" não existe. Use /ajuda.`, 'r'); return }
+  const a = {}; (c.a || []).forEach((p, i) => { let v = parts[i]; if (v != null) v = v.replace(/^"|"$/g, ''); if (i === (c.a.length - 1) && parts.length > c.a.length) v = parts.slice(i).join(' ').replace(/^"|"$/g, ''); a[p.k] = v ?? '' });
+  execCmd(c, a);
+}
+function execCmd(c, a) {
+  if (c.c !== 'Editores' && !need()) return;
+  try { c.run(a); if (c.c !== 'Editores') admMsg(`/${c.id} ${Object.values(a).filter(Boolean).join(' ')}`.trim(), 'p'); saveAcct() } catch (e) { admMsg('Erro: ' + e.message, 'r'); console.error(e) }
+}

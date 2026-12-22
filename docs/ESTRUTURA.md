@@ -1,0 +1,182 @@
+# Estrutura do código — Reinos de Aldor
+
+O jogo é feito de arquivos simples (HTML, CSS e JavaScript), sem instalação. Cada arquivo cuida de uma coisa só. Os arquivos são carregados na ordem que aparece no fim do `index.html`.
+
+```
+aldor/
+├── index.html            ← só a estrutura das telas; carrega os CSS e os JS
+├── manifest.webmanifest  ← dados do app instalável (nome, ícone)
+├── sw.js                 ← deixa o jogo instalável e mais rápido
+├── ESTRUTURA.md          ← este arquivo
+├── COMO_CRIAR_DUNGEON.md ← tutorial de dungeons e andares
+│
+├── css/
+│   ├── base.css          ← cores (variáveis), fontes, botões, molduras
+│   ├── telas.css         ← carregamento, login, escolha e criação de personagem
+│   ├── hud.css           ← barra de cima, painel lateral, barra de habilidades, chat
+│   ├── janelas.css       ← janelas (mochila, forja, roda, missões, pets…)
+│   ├── recursos.css      ← pescaria, história, tutorial, viagem, andares
+│   └── adm.css           ← painel e editores do modo ADM
+│
+├── js/
+│   ├── lib/pixicons.js   ← mapa dos ícones em pixel art (gerado automaticamente)
+│   ├── core/             ← regras sem desenho
+│   │   ├── util.js       ← funções pequenas (números, sorteios, formatação)
+│   │   ├── stats.js      ← fórmulas de nível, atributos e força dos monstros
+│   │   ├── items.js      ← como os itens são criados e valem
+│   │   ├── account.js    ← contas, personagens e salvamento
+│   │   └── missions.js   ← missões diárias, semanais e de login
+│   ├── data/             ← CONTEÚDO DO JOGO (o que você mais vai editar)
+│   │   ├── classes.js    ← classes, especializações, habilidades e rodas
+│   │   ├── monsters.js   ← monstros e chefes
+│   │   ├── items.js      ← itens, gemas, pets, materiais, receitas, lojas
+│   │   ├── dungeons.js   ← dungeons e seus 10 andares
+│   │   ├── floors.js     ← pisos que o editor pinta nas cidades
+│   │   ├── fish.js       ← peixes, varas e iscas
+│   │   ├── farm.js       ← sementes da horta e receitas novas
+│   │   ├── story.js      ← capítulos da história
+│   │   ├── sprites_custom.js ← desenhos de monstros importados
+│   │   ├── icones.js     ← liga cada item ao seu ícone (formato pelo nome, cor pelo material)
+│   │   └── cities/       ← uma cidade por arquivo (porto.js, nevalia.js, casa.js)
+│   ├── engine/           ← motor: desenho, som e controles
+│   │   ├── state.js      ← variáveis globais (mapa atual, entidades, câmera)
+│   │   ├── audio.js      ← música e efeitos sonoros
+│   │   ├── loader.js     ← carrega imagens
+│   │   ├── look.js       ← monta e pinta a roupa dos personagens
+│   │   ├── sprites.js    ← desenha personagens e monstros
+│   │   ├── objects.js    ← objetos do mapa (girar, espelhar, cor)
+│   │   ├── ground.js     ← chão das cidades e transições entre pisos
+│   │   ├── fx.js         ← efeitos de magia e partículas
+│   │   ├── render.js     ← desenha um quadro da tela
+│   │   ├── loop.js       ← laço principal (60 vezes por segundo)
+│   │   └── input.js      ← teclado (atalhos), mouse e toque
+│   ├── game/             ← regras do mundo
+│   │   ├── cities.js     ← cidades: formato dos dados e montagem do mapa
+│   │   ├── maps.js       ← mapas de dungeon, colisão e caminhos
+│   │   ├── floors.js     ← os 10 andares e o gerador de mapas
+│   │   ├── travel.js     ← entrar em cidades e dungeons
+│   │   ├── monsters.js   ← inteligência dos monstros e chefes
+│   │   ├── combat.js     ← dano, morte, subir de andar
+│   │   ├── skills.js     ← habilidades e poções
+│   │   ├── player.js     ← movimento e modo idle
+│   │   ├── loot.js       ← itens que caem, venda e desmonte automáticos
+│   │   ├── progress.js   ← experiência e níveis
+│   │   ├── gather.js     ← mineração e ervas
+│   │   ├── fishing.js    ← pescaria (minigame)
+│   │   ├── farm.js       ← horta
+│   │   ├── allies.js     ← pets (e evolução), aliados e cidadãos
+│   │   ├── story.js      ← andamento da história
+│   │   └── weather.js    ← dia, noite e clima
+│   ├── ui/               ← telas e janelas (uma por arquivo)
+│   ├── adm/              ← modo ADM (só para contas ADM)
+│   │   ├── base.js, commands.js, panel.js, accounts.js
+│   │   ├── editor_city.js     ← editor da cidade
+│   │   ├── editor_dungeon.js  ← editor de dungeons e andares
+│   │   ├── editor_monster.js  ← editor de monstros (global, por dungeon, por andar)
+│   │   ├── sprite_import.js   ← imagem → monstro em pixel art
+│   │   ├── theme.js           ← cores da interface
+│   │   └── draw.js            ← desenho do ADM na tela
+│   └── main.js           ← começa o jogo
+│
+└── assets/
+    ├── city.jpg, city_atlas.png, city.json ← Vila Aurora e todos os objetos
+    ├── floors/floors.jpg  ← texturas dos pisos
+    ├── dungeon/           ← temas das dungeons
+    ├── chars/             ← personagens (camadas que trocam de cor) e NPCs
+    ├── mon/               ← monstros, chefes e pets (folhas "m3" + meta.json)
+    ├── ui/icones.png      ← todos os ícones (itens, habilidades e interface)
+    ├── custom/            ← imagens de monstros que você importar
+    ├── audio/music, audio/sfx ← músicas e efeitos sonoros
+    └── icons/             ← ícone do app
+```
+
+## Onde mexer para cada coisa
+
+| Quero… | Arquivo | Ou no modo ADM |
+|---|---|---|
+| Criar ou mudar uma dungeon e seus andares | `js/data/dungeons.js` | Editores → Editor de dungeons |
+| Criar ou mudar um monstro | `js/data/monsters.js` | Monstros |
+| Mudar um monstro só numa dungeon | campo `mobs` da dungeon | Monstros → "Só em: …" |
+| Editar uma cidade | `js/data/cities/<cidade>.js` | Editores → Editor da cidade → Gerar código |
+| Criar uma cidade nova | arquivo novo em `js/data/cities/` + linha no `index.html` | Editor da cidade → Cidade → Criar cidade nova |
+| Mudar as cores da interface | `css/base.css` (primeira linha) | Editores → Cores da interface |
+| Peixes, varas, iscas | `js/data/fish.js` | — |
+| Sementes da horta | `js/data/farm.js` | — |
+| História | `js/data/story.js` | — |
+
+## Imagens de monstros (importar)
+
+Funcionam: **PNG com fundo transparente** (melhor), JPG/WEBP/PNG com **fundo de uma cor só**, GIF (só o 1º quadro). Um monstro inteiro por imagem, de frente ou de lado, entre 64 e 1024 px. Também aceita folha pronta **3×4 do Stendhal** ou **LPC 64×64**.
+
+Depois de importar: **Baixar PNG** → coloque em `assets/custom/`, e cole a linha do **Gerar código** em `js/data/sprites_custom.js`. No monstro, use o desenho `cu:nome`.
+
+## Salvar no navegador × gerar código
+
+- **Salvar** guarda a mudança só neste navegador (bom para testar).
+- **Gerar código** mostra o texto para colar no arquivo. Assim a mudança fica no jogo para todo mundo.
+
+## Arte e som — tudo original
+
+Toda a arte, a música e os efeitos sonoros do jogo foram feitos para ele, por programa (nada de terceiros; só as fontes Cinzel e Nunito Sans, de licença livre OFL).
+
+- **Personagens, monstros, objetos e ícones**: cada um é montado como um pequeno modelo 3D (esferas, cones, caixas), iluminado e desenhado em pixel art com contorno. Os programas ficam fora do jogo, na pasta `arte/r3d/`:
+  `chars3d.py` (classes e NPCs), `mons.py` (monstros, chefes e pets), `props3d.py` (casas, árvores, objetos), `icons3d.py` + `icons_misc.py` + `icons_ui.py` (ícones).
+- **Cidade, pisos e dungeons**: texturas geradas por código (`build/build_city2.py`, `build_floors2.py`, `build_dungeon2.py`).
+- **Músicas e sons**: compostos e sintetizados por código (`arte/som/music.py` e `arte/som/sfx.py`).
+
+### Folha de monstro "m3"
+Quadros quadrados (`fw` em `assets/mon/meta.json`). Linhas 0–3: andar (cima, esquerda, baixo, direita; coluna 0 = parado). Linhas 4–7: ataque. Linha 8: morte. `ns` é a escala em que a folha foi desenhada (o jogo desenha 1:1 quando `scale` do monstro é igual a `ns`).
+
+## Novidades da versão 9
+
+| Recurso | Arquivo | Como funciona |
+|---|---|---|
+| Fantoches de treino + medidor de dano | `js/game/dummies.js` | 3 bonecos imortais na praça de Aurora. Em outra cidade, use `fantoches: [[x, y], ...]` na definição da cidade. |
+| Comparação de itens | `js/ui/bag.js` (`itemDiff`, `showItemTip`) | Passe o mouse num item: verde melhora, vermelho piora em relação ao equipado. |
+| Magias novas | `js/engine/fx.js` (`emberFloor`, `skyBolt`, `freezeGround`) | Brasas no chão, raio que ilumina a tela, chão congelado que deixa monstros lentos. |
+| Dungeons vivas | `js/game/maps.js` (`decoAnim`), `js/engine/objects.js` (`drawObjAnim`), `render.js` (`liquidBubbles`) | Cristais pulsam, teias balançam, tochas tremem, líquidos borbulham. |
+| Tela de entrada | `js/ui/title.js` + `assets/castelo.png` | Castelo noturno, lua, estrelas, nuvens e vagalumes. |
+| Interior das casas | `js/game/interior.js` | Clique numa casa ou pare na porta e aperte para cima. A casa perto do Mestre Hiro é a taverna. Móveis em `HOUSE_SETS`. |
+| Cassino | `js/ui/casino.js` | Dados, 21 e roleta com fichas (1 ficha = 10 ouro). Sem dinheiro real. |
+| Minas em camadas | `js/game/mines.js` | 10 camadas (`MINE_LAYERS`): minério e monstros por camada. Entrada pela Durga. |
+| Cosméticos | `js/game/cosmetics.js` | Asas, auras, chapéus e rastros (`COSM`), comprados com fichas. Menu → Cosméticos. |
+| Rosto e penteados | `js/engine/look.js`, `js/ui/create.js`, `assets/chars/faces_meta.json` | 4 estilos de olhos + cor, sobrancelhas, 3 cicatrizes, 4 tatuagens e 16 penteados. |
+| Arena 1×1, 3×3, 5×5 | `js/game/arena.js` | Heróis controlados pelo computador (`AR_CLS`). Acesso: janela Dungeons → Arena. PvP entre jogadores precisa de servidor. |
+
+Arte nova: `ferramentas_arte/r3d/extras3d.py` (móveis, cassino, mina, fantoche, castelo → `assets/extra.png`) e `faces.py` (olhos, marcas e penteados).
+
+## Magias 2D animadas (versão 12)
+
+- `assets/fx/fx_l.png` + `fx.json`: quadros em tons de cinza (explosão, cortes, faíscas, raio, onda, pilar de luz, círculos mágicos, vórtice, névoa, redemoinho, escudo, rachadura e projéteis). O jogo pinta cada um com uma paleta (`FXPAL` em `js/engine/fxanim.js`): fogo, arcano, gelo, sagrado, sombra, roxo, veneno, sangue, aço, natureza, lua, terra.
+- `assets/fx/fx_c.png`: efeitos já coloridos (espinhos de gelo, lança de osso, estilhaço de gelo).
+- `js/engine/fxanim.js`: `anim(nome, x, y, { pal, sc, rot, life, layer, follow })` toca um efeito; os projéteis usam os sprites automaticamente (`PSPR`).
+- `js/engine/fxspells.js`: o visual de cada habilidade de cada classe. Para mudar uma magia, edite a linha dela aqui.
+- Para redesenhar os quadros: `python3 ferramentas_arte/fx/fxgen.py jogo/assets/fx`.
+
+Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (anel 1: Agilidade e Passos Leves; anel 2: Ritmo de Combate e Vento nos Pés; anel 3: Frenesi e Asas de Hermes). A velocidade de movimento vai até +120%.
+
+## v16 — grande atualização
+- **Habilidades por especialização**: `js/data/specskills.js` (10 por especialização, sem repetir) + efeitos em `js/engine/fxspells2.js`. Guerreiro mantém as dele (classes.js).
+- **Roda**: ícones vetoriais por atributo, arco de progresso, animações ao clicar e upar (`js/ui/wheel.js`).
+- **Míticos**: não caem mais; Forja → aba "Forja Mítica" (Lendário → Mítico) ou Bigorna nível 5 na casa (`js/ui/forge.js`).
+- **Mochila**: busca, filtro por tipo e raridade, ordenar, "▲ Melhores", selecionar vários, travar 🔒, venda rápida configurável. 100 lugares (`js/ui/bag.js`).
+- **Lojas**: `js/data/shops.js` (SHOPS_BASE), 6 vendedores novos na Vila Aurora (cities.js, AURORA_NPCS2). Editor ADM: `js/adm/shop_editor.js`.
+- **Casa própria**: `js/game/house.js` — placa com o nome do dono, modo Construir, móveis (Vesna), conforto = bônus de XP/ouro, 5 níveis de residência, estações (Bigorna, Caldeirão, Fornalha, Altar, Baú, Cama).
+- **Mineração**: pedreira da cidade AFK (também com o jogo fechado, 35%) e Sala de Mineração manual (minas com monstros). Picaretas no Bento.
+- **ADM**: editor de dungeon com "Visual do jogo" e "Editar no mapa (ao vivo)" (`js/adm/dun_live.js`); aba Fantoches no editor da cidade; NPC com função "Loja configurável".
+- **Chat**: `js/ui/chat.js` — Local (14 quadros), Global, Grupo, Sistema; balões de fala; "/" só é comando para o ADM; retorno dos comandos em aviso, fora do chat. Rede: BroadcastChannel entre abas; WebSocket se `localStorage['aldor-server']` tiver um endereço.
+- **Grupo**: `js/game/party.js` — até 5, aventureiros do computador, XP dividida, Modo Heroico.
+- **Cidade**: estruturas novas (AURORA_OBJ2): acampamento, jardim do templo, feira, pátio da mineração, praça leste.
+- **Telas**: `css/ui2.css` (molduras, animações, folha no celular); botão Arena no topo; grade de atalhos no Menu.
+
+## v17
+- **Asas**: cada asa gira a partir das costas (bate de verdade), mais rápido andando; o herói voa baixinho (7 a 14 px) com sombra menor (`js/game/cosmetics.js`, `drawWingSprite`).
+- **Armas novas** (camadas `*_arma.png` dos dois corpos), feitas com `ferramentas_arte/r3d/weapons2.py` (`python3 weapons2.py prev` para ver, `build` para refazer).
+- **Mochila nova**: boneco no centro com os 7 espaços em volta, cartões de atributos, barra de capacidade, grade com espaços vazios, painel de detalhes fixo (`js/ui/bag.js`, estilos em `css/ui2.css`).
+
+## v18
+- **Montarias** (`js/game/mounts.js`, arte em `assets/cos/m_*.png` feita com `ferramentas_arte/cos/montarias.py`): 13 montarias, 6 voadoras com as asas do jogo. Só na cidade, +35% a +62% de velocidade. Menu → "Montar / descer".
+- **Animais** (`js/game/farm_animals.js`, arte `assets/farm/` feita com `ferramentas_arte/cos/animais.py`): cercado em Sua Casa, galinha/ovelha/vaca/porco, produção pelo relógio real, Celeiro, 4 receitas novas de culinária.
+- **Armadura visível** (`effLook` em `js/engine/look.js`): peito, calça, bota e amuleto mudam as cores conforme a raridade; elmo mostra o capacete; épico+ solta brilho. Menu → "Armadura aparece no visual".
+- **Auto-caminho**: busca e distância na lista de NPCs, lista "Ir até" no Mapa, trilha dourada até o destino.
+- **Avisos** (`js/ui/notify.js`): horta pronta, animais com produto e mineração AFK com 12 h. Menu → "Avisos no celular".

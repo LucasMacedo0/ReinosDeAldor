@@ -1,0 +1,57 @@
+#view{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;z-index:30;overflow:auto;background:radial-gradient(ellipse at 50% 40%,rgba(30,24,14,.55),rgba(4,5,7,.92) 75%)}
+#load{background:radial-gradient(ellipse at center,#1b1712 0%,#07090b 70%);z-index:60}
+.logo{font-size:clamp(38px,7vw,68px);color:var(--gold2);text-align:center;text-shadow:0 3px 0 #000,0 0 40px rgba(217,180,90,.35);letter-spacing:.01em}
+.logo small{display:block;font:800 13px "Nunito Sans",sans-serif;color:var(--mut);margin-top:8px;letter-spacing:0}
+#lbar{width:min(360px,80vw);height:10px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#000;margin:14px auto 0}
+#lbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6420,var(--gold2))}
+.card{width:min(420px,100%);padding:26px 24px}
+.card label{display:block;font-weight:800;color:var(--mut);font-size:13px;margin:12px 0 4px}
+.card input,.card select,#crName{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:#0b0a09;color:var(--ink);min-height:44px}
+.card input:disabled{opacity:.6}
+.big{width:100%;min-height:50px;font-size:18px;font-family:Cinzel,serif;margin-top:18px}
+.beta{display:inline-block;margin-top:14px;padding:4px 10px;border-radius:20px;background:rgba(61,220,132,.12);border:1px solid rgba(61,220,132,.4);color:#8ff0b5;font-weight:800;font-size:12px}
+#chars .card{width:min(720px,100%)}
+#cList{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:16px 0}
+.cc{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;border:1px solid var(--line);background:radial-gradient(circle at 30% 50%,#2b241b,#0f0d0b 80%);text-align:left}
+.cc.on{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold2)}
+.cc canvas{width:72px;height:72px;image-rendering:pixelated;flex:none}
+.cc b{font-family:Cinzel,serif;font-size:17px;color:var(--gold2);display:block}.cc span{display:block;font-size:13px;color:var(--mut)}.cc .lv{color:var(--ink);font-weight:800}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+#create{align-items:flex-start}
+.cr{width:min(1100px,100%);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:14px}
+@media(max-width:860px){.cr{grid-template-columns:minmax(0,1fr)}}
+.cr .frame{padding:16px}
+.cr h3{color:var(--gold2);font-size:20px;margin-bottom:10px}
+#crCls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#crCls button,#crSpec button{padding:10px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.3);text-align:left}
+#crCls button[aria-pressed=true],#crSpec button[aria-pressed=true]{border-color:var(--gold2);background:rgba(242,212,136,.1);box-shadow:0 0 0 1px var(--gold2)}
+#crCls b{font-family:Cinzel,serif;color:var(--gold2);display:block}#crCls span{font-size:12px;color:var(--mut)}
+#crSpec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+#crSpec button{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center}
+#crSpec svg{font-size:26px;color:var(--c);grid-row:span 2}#crSpec b{color:var(--c)}#crSpec span{font-size:12px;color:var(--mut)}
+@media(max-width:560px){#crCls,#crSpec{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grp{margin-top:12px}.grp h4{font-size:13px;color:var(--mut);font-family:"Nunito Sans";font-weight:800;margin-bottom:6px}
+.sw{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sw button{width:28px;height:28px;border-radius:50%;border:2px solid rgba(0,0,0,.6);padding:0}
+.sw button[aria-pressed=true]{outline:2px solid var(--gold2);outline-offset:2px}
+.cpick{position:relative;width:28px;height:28px;border-radius:50%;border:1px dashed var(--mut);display:grid;place-items:center;font-weight:900;color:var(--mut);overflow:hidden;cursor:pointer}
+.cpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:rgba(0,0,0,.3);font-weight:700;font-size:13px}
+.chips button[aria-pressed=true]{border-color:var(--gold2);color:var(--gold2);background:rgba(242,212,136,.1)}
+.pvw{display:flex;flex-direction:column;align-items:center;gap:8px;position:sticky;top:0}
+#crPv{width:256px;height:256px;image-rendering:pixelated;max-width:100%}
+
+#ttl{position:absolute;inset:0;width:100%;height:100%;z-index:29;image-rendering:pixelated;display:block}#ttl[hidden]{display:none}
+#login,#chars{background:radial-gradient(ellipse at 50% 120%,rgba(0,0,0,0),rgba(0,0,0,.25))}
+#login .card,#chars .card{background:rgba(12,11,16,.82);backdrop-filter:blur(3px)}
+@media(min-width:861px){#login{justify-content:flex-end;padding-right:7vw}}
+#login .logo{text-shadow:none;background:linear-gradient(100deg,var(--gold2) 35%,#fff6d0 50%,var(--gold2) 65%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:logoGlow 3.2s ease-in-out infinite,logoShine 6s linear infinite}
+#login .logo small{-webkit-text-fill-color:var(--mut);color:var(--mut)}
+@keyframes logoGlow{0%,100%{filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 10px rgba(217,180,90,.25))}50%{filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 26px rgba(255,214,120,.7))}}
+@keyframes logoShine{0%{background-position:100% 0}60%,100%{background-position:-100% 0}}
+/* login online */
+.ltabs{display:flex;gap:4px;margin:6px 0 10px}.ltabs button{flex:1;padding:9px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--mut);font-weight:800;cursor:pointer}.ltabs button[aria-pressed=true]{background:rgba(201,162,39,.18);border-color:#c9a227;color:#f2d488}
+#login form{display:flex;flex-direction:column}#login label small{font-weight:600;color:var(--mut)}.lerr{color:#ff8f8f;font-weight:800;font-size:13px;min-height:18px;margin:4px 0}
+.linst{margin-top:10px;text-align:center}.linst .sbtn{width:100%}.linst .mut{font-size:12.5px;margin-top:6px;text-align:left}

@@ -1,0 +1,22 @@
+/* =====================================================================
+   SAQUE — itens que caem dos monstros, venda e desmonte automáticos
+   CH.set.loot[raridade] = 0 guardar · 1 vender · 2 desmontar (vira Fragmento Arcano)
+   ===================================================================== */
+const FRAG_BY_RARITY = [1, 2, 4, 8, 16, 32];
+const LOOT_ACTS = ['Guardar', 'Vender', 'Desmontar'];
+function lootRule(r) { const L = CH.set.loot || (CH.set.loot = [0, 1, 2, 3, 4, 5].map(i => i < (CH.set.autoSell || 0) ? 1 : 0)); return L[r] || 0 }
+function dismantle(it) { const n = Math.ceil(FRAG_BY_RARITY[it.r] * (1 + it.ref * .3)); CH.mats.fragmento = (CH.mats.fragmento || 0) + n; return n }
+/* aplica a regra: devolve o que aconteceu ('kept' | 'sold' | 'frag') */
+function handleLoot(it, quiet) {
+  const rule = CH.inv.length >= INV_MAX && lootRule(it.r) === 0 ? 1 : lootRule(it.r), R = RARITIES[it.r];
+  if (rule === 1) { const v = itemValue(it); CH.gold += v; if (it.r >= 2 && !quiet) log(`Vendido automaticamente: ${it.name} (+${fmt(v)} ouro).`, 'w'); return ['sold', v] }
+  if (rule === 2) { const n = dismantle(it); if (it.r >= 2 && !quiet) log(`Desmontado: ${it.name} (+${n} fragmentos).`, 'w'); return ['frag', n] }
+  CH.inv.push(it); if (it.r >= 2 && !quiet) log(`Item ${R.n}: ${it.name}`, 'loot', R.c); return ['kept', 0];
+}
+function dropItem(m, o) {
+  const it = genItem(m.lvl, CH.cls, { mf: STATS.B.mf + (typeof partyMf === 'function' ? partyMf() : 0), ...o }); const R = RARITIES[it.r];
+  if (it.r >= 2) { const [x, y] = efeet(m); FXP.loot(x, y, R.c); track('rare'); if (it.r >= 3) sfx('loot') }
+  if (RUN) RUN.items++;
+  handleLoot(it);
+}
+function giveGem(t = 1) { const G = pick(GEMS), k = G.id + '_' + t; CH.gems[k] = (CH.gems[k] || 0) + 1; log(`Gema obtida: ${G.n} ${GEM_TIERS[t - 1]}.`, 'p') }

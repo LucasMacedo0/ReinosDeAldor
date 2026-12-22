@@ -1,0 +1,57 @@
+/* =====================================================================
+   ENTRADA — teclado (atalhos configuráveis no Menu → Atalhos), mouse e toque
+   ===================================================================== */
+const typing = e => e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT');
+/* ações e teclas padrão */
+const ACTIONS = [
+  ['up', 'Andar para cima', 'w'], ['down', 'Andar para baixo', 's'], ['left', 'Andar para a esquerda', 'a'], ['right', 'Andar para a direita', 'd'],
+  ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => ['sk' + i, 'Habilidade ' + i, String(i % 10)]),
+  ['potH', 'Poção de vida', 'q'], ['potM', 'Poção de mana', 'e'], ['target', 'Próximo alvo', 'Tab'], ['talk', 'Falar / interagir', 'f'], ['idle', 'Ligar/desligar idle', 'z'],
+  ['bag', 'Mochila', 'i'], ['wheel', 'Roda de habilidades', 'r'], ['map', 'Mapa', 'm'], ['dung', 'Dungeons', 'g'], ['quest', 'Missões', 'j'], ['pets', 'Pets', 'p'],
+  ['travel', 'Viagem (cidades)', 't'], ['story', 'História', 'h'], ['fish', 'Registro de pesca', 'k'], ['prof', 'Profissões', 'o'],
+];
+const MOVE_TOK = { up: 'pu', down: 'pd', left: 'pl', right: 'pr' }, ARROWS = { ArrowUp: 'pu', ArrowDown: 'pd', ArrowLeft: 'pl', ArrowRight: 'pr' };
+function keyOf(a) { const d = ACTIONS.find(x => x[0] === a); return CFG.keys && a in CFG.keys ? CFG.keys[a] : d && d[2] }
+function normKey(k) { return k.length === 1 ? k.toLowerCase() : k }
+function actionFor(k) { k = normKey(k); for (const [a] of ACTIONS) if (normKey(keyOf(a) || '') === k) return a; return null }
+const keyLabel = k => ({ ' ': 'Espaço', Tab: 'Tab', Escape: 'Esc', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: 'Enter', Shift: 'Shift' }[k] || (k || '—').toUpperCase());
+const KEYTOK = {};
+addEventListener('keydown', e => {
+  if (typing(e) || !P || !uiPlaying() || REBIND) return;
+  if (e.key === 'Escape') { if (!uiCloseTop()) P.tgt = null; return }
+  const tok = ARROWS[e.key] || MOVE_TOK[actionFor(e.key)];
+  if (tok) { e.preventDefault(); KEYTOK[e.key] = tok; if (!held.includes(tok)) held.push(tok); return }
+  const a = actionFor(e.key); if (!a) return;
+  if (a === 'target' || a === 'talk') e.preventDefault();
+  if (a.startsWith('sk')) { castSkill(+a.slice(2) - 1); return }
+  const run = { potH: () => usePot('h'), potM: () => usePot('m'), target: nextTarget, talk: () => { const n = NPCE.find(n => cheb(P, n) <= 1); if (n) { face(P, n); openNpc(n) } },
+    idle: () => { if (RUN) { setMode(RUN.mode === 'idle' ? 'manual' : 'idle'); uiMode() } }, bag: openBag, wheel: openWheel, map: openMap, dung: openDungeons, quest: openMissions, pets: () => openPets(),
+    travel: openTravel, story: openStory, fish: openFishLog, prof: () => openProf() }[a];
+  if (run) run();
+});
+addEventListener('keyup', e => { const t = KEYTOK[e.key] || KEYTOK[e.key.toLowerCase()] || KEYTOK[e.key.toUpperCase()]; for (const k of [e.key, e.key.toLowerCase(), e.key.toUpperCase()]) delete KEYTOK[k]; if (t && !Object.values(KEYTOK).includes(t)) { const j = held.indexOf(t); if (j >= 0) held.splice(j, 1) } });
+addEventListener('blur', () => { held.length = 0; for (const k in KEYTOK) delete KEYTOK[k] });
+let REBIND = null;
+cv.addEventListener('pointerdown', e => {
+  if (!P || P.dead || !uiPlaying()) return;
+  const r = cv.getBoundingClientRect(), wx = camX + (e.clientX - r.left) / zoom, wy = camY + (e.clientY - r.top) / zoom, tx = Math.floor(wx / T), ty = Math.floor(wy / T);
+  const m = MONS.find(m => { const [x, y] = pos(m), s = m.scale || 1; return wx > x + 16 - 18 * s && wx < x + 16 + 18 * s && wy > y + T - 56 * s && wy < y + T + 4 }); if (m) { P.tgt = m; P.follow = true; P.path = null; goal = null; P.talk = null; P.gather = null; return }
+  const n = NPCE.find(n => n.x === tx && (n.y === ty || n.y === ty + 1)); if (n) { walkToNpc(n); return }
+  if (typeof olClickAt === 'function' && olClickAt(tx, ty)) return;
+  const ca = CITIZ.find(n => n.animal && Math.abs(n.x - tx) <= 1 && (n.y === ty || n.y === ty + 1)); if (ca) { walkToNode({ k: 'animal', e: ca, x: ca.x, y: ca.y }); return }
+  const c = CITIZ.find(n => n.x === tx && (n.y === ty || n.y === ty + 1)); if (c) { log(pick(['“Que dia lindo em Aurora!”', '“Dizem que o portal leva a lugares terríveis…”', '“Já provou o ensopado do Mestre Hiro?”', '“A Kaia tem um dragãozinho, sabia?”', '“Feliz Natal, aventureiro!”']), 'w'); return }
+  if (MAP.nodes) { const nd = MAP.nodes.find(n => n.x === tx && (n.y === ty || n.y === ty + 1)); if (nd) { walkToNode(nd); return } }
+  { const hd = houseObjAt(wx, wy); if (hd) { walkToDoor(hd); return } }
+  if (MAP.portals) { const pt = MAP.portals.find(p => Math.abs(tx - p.x) <= 2 && ty >= p.y - 4 && ty <= p.y); if (pt) { walkToPortal(pt); return } }
+  if (MAP.portal && Math.abs(tx - MAP.portal.tx) <= 2 && ty >= MAP.portal.ty - 4 && ty <= MAP.portal.ty) { openDungeons(); return }
+  if (RUN && RUN.mode === 'idle') { setMode('manual'); uiMode() }
+  P.follow = false; P.talk = null; P.gather = null; P.house = null;
+  if (!blocked(tx, ty, P)) { goal = { x: tx, y: ty }; P.path = findPath(P.x, P.y, (x, y) => x === tx && y === ty) }
+  else { goal = null; P.path = findPath(P.x, P.y, (x, y) => Math.max(Math.abs(x - tx), Math.abs(y - ty)) <= 1) }
+});
+const WALK = { to: null, t0: 0 };
+function walkToNpc(n) { if (!P || P.dead) return; uiCloseAll(); WALK.to = n; WALK.t0 = now; if (cheb(P, n) <= 1) { face(P, n); openNpc(n); return } P.talk = n; P.follow = false; goal = null; P.gather = null; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, n) <= 1, 30000); if (!P.path) { P.talk = null; log('Não encontrei um caminho até ' + n.n + '.', 'r') } }
+function walkToNode(nd) { const t = { node: 1, ...nd }; if (cheb(P, nd) <= 1) { useNode(nd); return } P.talk = t; P.follow = false; goal = null; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, nd) <= 1 && !isBlk(x, y), 9000); if (!P.path) P.talk = null }
+/* chegou num ponto de coleta: pesca, horta ou coleta normal */
+function useNode(n) { if (n.k === 'animal') { collectAnimal(n.e); return } if (n.k === 'celeiro') { openBarn(); return } if (n.k === 'st') { openStation(n.st); return } if (n.k === 'afkmin') { openMines(); return } if (['dados', 'cartas', 'roleta'].includes(n.k)) openCasino(n.k); else if (n.k === 'pesca') startFishing(n); else if (n.k === 'horta') openPlot(n.i); else startGather(n) }
+function walkToPortal(p) { if (cheb(P, { x: p.x, y: p.y + 1 }) <= 1) { openTravel(); return } P.talk = { portal: 1, x: p.x, y: p.y + 1 }; P.follow = false; goal = null; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= 0, 9000) || findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= 1, 9000) }

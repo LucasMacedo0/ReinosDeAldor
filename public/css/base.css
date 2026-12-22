@@ -1,0 +1,21 @@
+:root{color-scheme:dark;--bg:#07090b;--line:#5b4a2c;--gold:#d9b45a;--gold2:#f2d488;--ink:#f1ead8;--mut:#b9ad92;--hp:#c9353a;--mp:#2f6fd6;--panel:#1a1714}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "Nunito Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,h4{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+svg{width:1em;height:1em;display:block;fill:currentColor}
+svg.inl{display:inline-block;vertical-align:-3px}
+.pi{display:block;width:1em;height:1em;flex:none;background:url(../assets/ui/icones.png) no-repeat;background-size:16em auto;image-rendering:pixelated}
+.pi.inl{display:inline-block;vertical-align:-.3em;font-size:1.3em;image-rendering:auto}
+.it .pi{font-size:40px;filter:drop-shadow(0 1px 1px #000)}.sl .pi{font-size:40px;filter:drop-shadow(0 2px 2px #000)}.sl.off .pi,.sl.lock .pi{opacity:.3}
+#locI .pi{font-size:40px}#crSpec .pi{font-size:40px;grid-row:span 2}.tb .pi{font-size:24px}#res .pi{font-size:20px}
+@media(max-width:760px){.sl .pi{font-size:24px;image-rendering:auto}}
+[hidden]{display:none!important}
+.frame{background:linear-gradient(180deg,color-mix(in srgb,var(--panel,#1a1714) 93%,transparent),rgba(10,10,12,.93));border:1px solid var(--line);box-shadow:0 0 0 1px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,220,150,.08),0 8px 24px rgba(0,0,0,.45);border-radius:6px}
+.gbtn{min-height:42px;padding:0 16px;border-radius:6px;border:1px solid var(--gold2);background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 82%,#fff),color-mix(in srgb,var(--gold) 72%,#000));color:#2a1a05;font-weight:900;white-space:nowrap}
+.gbtn.red{background:linear-gradient(180deg,#e2534f,#8c1418);border-color:#ff9a9a;color:#fff}
+.gbtn:disabled,.sbtn:disabled,.row button:disabled{filter:grayscale(1) brightness(.55);cursor:default}
+.sbtn{min-height:42px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-weight:800}
+.mut{color:var(--mut)}.gold{color:#f2c94c}.xp{color:#d4b0ff}.rew{color:var(--gold2);font-weight:800}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

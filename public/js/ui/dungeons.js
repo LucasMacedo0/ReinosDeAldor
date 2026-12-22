@@ -1,0 +1,32 @@
+/* =====================================================================
+   JANELA DE DUNGEONS — 10 andares por dungeon, cada um com nível mínimo
+   ===================================================================== */
+let dunOpen = null;
+function openDungeons() {
+  const adm = ACCT && ACCT.adm;
+  const list = DUNGEONS.filter(d => !d.evento || !d.evento.mes || (d.evento.mes === 12 ? isXmas() : new Date().getMonth() + 1 === d.evento.mes) || (adm && ADMF.allEv));
+  const card = d => {
+    const lock = CH.lvl < d.nivel && !adm, best = Math.max(1, CH.dung[d.id] || 1), th = A.dthemes.themes[d.tema], cyc = Math.floor((best - 1) / FLOORS_PER);
+    const lastBoss = Math.floor(best / FLOORS_PER) * FLOORS_PER, maxF = adm ? 9999 : best;
+    return `<div class="dg${lock ? ' lk' : ''}${d.evento ? ' ev' : ''}" style="--tc:rgb(${th.torch.join(',')})"><div class="dgh"><b>${esc(d.nome)}</b><span>${d.evento ? 'Evento · acompanha seu nível' : 'Nível ' + fmt(d.nivel) + '+'}</span>${adm ? `<button class="dged" data-ed="${d.id}" title="Editar (ADM)">✎</button>` : ''}</div><p>${esc(d.descricao)}</p>
+    <small>Chefe: <b>${runMonName(d, d.chefe)}</b> · Melhor andar: <b>${best}</b>${cyc ? ` · ciclo ${cyc + 1}` : ''}</small>
+    ${lock ? `<div class="dglock">🔒 Requer nível ${fmt(d.nivel)}</div>` : `<div class="fpick" data-fp="${d.id}" data-max="${maxF}"><button class="sbtn fm" data-st="-1">−</button><input type="number" inputmode="numeric" min="1" max="${maxF}" value="${best}" aria-label="Andar"><button class="sbtn fm" data-st="1">+</button></div>
+      <div class="fq"><button data-q="1">Andar 1</button><button data-q="${best}">Melhor (${best})</button>${lastBoss >= FLOORS_PER ? `<button data-q="${lastBoss}">Último chefe (${lastBoss})</button>` : ''}</div>
+      <div class="finfo" data-fi="${d.id}"></div>
+      <div class="acts"><button class="sbtn" data-go="${d.id}:manual">${ic('crossed-swords', 'inl')} Manual</button><button class="gbtn" data-go="${d.id}:idle">${ic('hourglass', 'inl')} Idle</button></div>`}</div>`
+  };
+  openWin('Dungeons', `${RUN ? `<div class="row"><div>Você está em <b>${esc(RUN.d.nome)}</b>, ${esc(RUN.fi.nome)} (andar ${RUN.floor}).</div><button class="gbtn red" id="dLeave">Sair da dungeon</button></div>` : ''}<p class="mut">Cada dungeon tem <b>10 andares</b> com mapas diferentes. Cada andar exige um nível maior e tem monstros mais fortes; o andar 10 tem o chefe. Depois do 10 começa um novo ciclo, ainda mais difícil. No <b>Idle</b> o herói luta sozinho e continua rendendo com o jogo fechado (até 12 h).</p><div class="dgl">${list.map(card).join('')}</div>`, { wide: 1, after: b => { const ar = b.querySelector('#dArena'); if (ar) ar.onclick = () => openArena();
+    const pickers = {};
+    b.querySelectorAll('[data-fp]').forEach(box => { const id = box.dataset.fp, d = DUNGEONS.find(q => q.id === id), inp = box.querySelector('input'), max = +box.dataset.max, info = b.querySelector(`[data-fi="${id}"]`), card = box.closest('.dg');
+      const set = (v, warn) => { v = Math.floor(+v || 1); let msg = ''; if (v > max) { msg = `🔒 Você ainda não chegou no andar ${v}. Seu melhor é o ${max}.`; v = max } if (v < 1) v = 1; inp.value = v; const fi = floorInfo(d, v), boss = v % FLOORS_PER === 0;
+        info.innerHTML = msg && warn ? `<span class="bad">${msg}</span>` : `${boss ? '<b class="boss">★ CHEFE</b> · ' : ''}Monstros nível <b>${fmt(monLevelFor(d, v))}</b>${CH.lvl < fi.req && !adm ? ` · <span class="bad">requer nível ${fmt(fi.req)}</span>` : ''}`; pickers[id] = v };
+      set(inp.value); box.querySelectorAll('[data-st]').forEach(x => x.onclick = () => set(+inp.value + +x.dataset.st, 1));
+      inp.oninput = () => { if (+inp.value > max) set(inp.value, 1); else set(inp.value) }; inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { set(inp.value, 1); card.querySelector('[data-go$=":manual"]').click() } };
+      card.querySelectorAll('[data-q]').forEach(x => x.onclick = () => set(x.dataset.q, 1)) });
+    b.querySelectorAll('[data-go]').forEach(x => x.onclick = () => { const [id, mode] = x.dataset.go.split(':'), d = DUNGEONS.find(q => q.id === id), f = pickers[id] || 1, fi = floorInfo(d, f); if (CH.lvl < fi.req && !adm) { log(`O andar ${f} de ${d.nome} exige nível ${fmt(fi.req)}.`, 'r'); return } uiCloseAll(); startRun(d, f, mode) });
+    b.querySelectorAll('[data-ed]').forEach(x => x.onclick = () => openDunEd(x.dataset.ed));
+    const l = b.querySelector('#dLeave'); if (l) l.onclick = () => { uiCloseAll(); leaveRun() };
+  }});
+}
+function runMonName(d, k) { return (d.mobs && d.mobs[k] && d.mobs[k].n) || (MONSTERS[k] ? MONSTERS[k].n : k) }
+function monLevelFor(d, f) { if (d.evento && d.evento.escala) return Math.max(1, CH.lvl - 2 + f - 1); const fi = floorInfo(d, f); return fi.lvl ?? fi.req }

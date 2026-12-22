@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reinos de Aldor</title>
+<meta name="claude:search" content="RPG de fantasia jogável no navegador, em pixel art com visão de cima 3/4, cidade grande iluminada por tochas e dungeons por nível. O jogador entra pela tela de login, cria e personaliza o herói entre seis classes com especializações, e farma dungeons no modo manual ou idle automático, com itens raros, forja, gemas, pets, profissões e missões diárias. Lembra Tibia, Ragnarok e jogos idle de MMORPG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito+Sans:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css?v=19">
+<link rel="stylesheet" href="css/telas.css?v=19">
+<link rel="stylesheet" href="css/hud.css?v=19">
+<link rel="stylesheet" href="css/janelas.css?v=19">
+<link rel="stylesheet" href="css/recursos.css?v=19">
+<link rel="stylesheet" href="css/adm.css?v=19">
+<link rel="stylesheet" href="css/ui2.css?v=19">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#07090b">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+</head>
+<body>
+<div id="view">
+  <canvas id="cv" aria-label="Mundo do jogo"></canvas>
+  <canvas id="ttl" hidden aria-hidden="true"></canvas>
+  <div class="scr" id="load"><div><h1 class="logo">Reinos de Aldor</h1><p id="ltxt" class="mut" style="text-align:center;margin:12px 0 0">Carregando o mundo…</p><div id="lbar"><i id="lfill"></i></div></div></div>
+
+  <div class="scr" id="login" hidden><div class="card frame">
+    <h1 class="logo">Reinos de Aldor<small>Entre no reino e escreva sua lenda</small></h1>
+    <div id="lOn" hidden>
+      <div id="lCont" hidden><button class="gbtn big" id="lContB">Continuar</button><button class="sbtn" id="lOther" style="width:100%;margin-top:6px">Entrar com outra conta</button></div>
+      <div id="lForms">
+        <div class="ltabs"><button id="lTabIn" aria-pressed="true">Entrar</button><button id="lTabUp" aria-pressed="false">Criar conta</button></div>
+        <form id="fIn" autocomplete="on"><label for="iId">Login ou e-mail</label><input id="iId" maxlength="254" autocomplete="username" required>
+          <label for="iPw">Senha</label><input id="iPw" type="password" maxlength="128" autocomplete="current-password" required>
+          <div class="lerr" id="iErr"></div><button class="gbtn big" id="iGo">Entrar</button></form>
+        <form id="fUp" hidden autocomplete="on"><label for="uEm">E-mail</label><input id="uEm" type="email" maxlength="254" autocomplete="email" required>
+          <label for="uLg">Login <small>(3 a 20 letras, números ou _)</small></label><input id="uLg" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" required>
+          <label for="uPw">Senha <small>(mínimo 8 caracteres)</small></label><input id="uPw" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+          <label for="uPw2">Repita a senha</label><input id="uPw2" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+          <div class="lerr" id="uErr"></div><button class="gbtn big" id="uGo">Criar conta e entrar</button>
+          <p class="mut" style="font-size:12px">Seu progresso fica salvo no servidor: dá para jogar em qualquer navegador ou aparelho.</p></form>
+      </div>
+    </div>
+    <div id="lOff">
+      <label for="lUser">Usuário</label><input id="lUser" maxlength="20" placeholder="Seu nome de usuário" autocomplete="username">
+      <label for="lPass">Senha</label><input id="lPass" type="password" placeholder="Só contas ADM precisam de senha no modo local" autocomplete="current-password"><div id="lErr" class="lerr"></div>
+      <button class="gbtn big" id="lGo">Entrar</button>
+      <div style="text-align:center"><span class="beta">Modo local: o progresso fica só neste navegador</span></div>
+    </div>
+    <div class="linst"><button class="sbtn" id="lInst" hidden>📲 Instalar o jogo</button><div id="lInstHelp" class="mut" hidden></div></div>
+  </div></div>
+
+  <div class="scr" id="chars" hidden><div class="card frame">
+    <h2 style="color:var(--gold2);font-size:26px">Seus personagens</h2><p class="mut">Conta: <b id="cAcc"></b></p>
+    <div id="cList"></div>
+    <div class="acts"><button class="gbtn big" id="cPlay" style="flex:1;margin:0">Jogar</button></div>
+    <div class="acts"><button class="sbtn" id="cNew">Criar personagem</button><button class="sbtn" id="cDel">Excluir</button><button class="sbtn" id="cBack">Voltar</button></div>
+  </div></div>
+
+  <div class="scr" id="create" hidden><div class="cr">
+    <div class="frame">
+      <h3>Classe</h3><div id="crCls"></div><div id="crClsD" class="mut"></div>
+      <div id="crSpec"></div>
+      <h3 style="margin-top:16px">Aparência</h3><div id="crLook"></div>
+    </div>
+    <div class="frame pvw">
+      <canvas id="crPv" width="256" height="256" aria-label="Prévia do personagem"></canvas>
+      <button class="sbtn" data-rot="1">Girar personagem</button>
+      <label style="width:100%" for="crName" class="mut"><b>Nome</b></label><input id="crName" maxlength="16">
+      <button class="gbtn big" id="crGo">Criar e entrar</button><button class="sbtn" id="crBack" style="width:100%">Voltar</button>
+    </div>
+  </div></div>
+
+  <div id="hud" hidden>
+    <div id="top">
+      <button class="tb frame" id="menuB" data-m="menu" aria-label="Menu"><svg viewBox="0 0 512 512"><path d="M32 96h448v64H32zm0 128h448v64H32zm0 128h448v64H32z"/></svg><span class="lb">Menu</span></button>
+      <button class="tb frame" data-m="bag" aria-label="Mochila"><span data-i="backpack"></span><span class="lb">Mochila</span></button>
+      <button class="tb frame" data-m="wheel" aria-label="Roda de habilidades"><span data-i="star-swirl"></span><span class="lb">Roda</span><i class="dot" id="wDot" hidden></i></button>
+      <button class="tb frame" data-m="skills" aria-label="Habilidades"><span data-i="spell-book"></span><span class="lb">Habilidades</span></button>
+      <button class="tb frame" data-m="quest" aria-label="Missões"><span data-i="scroll-unfurled"></span><span class="lb">Missões</span><i class="dot" id="qDot" hidden></i></button>
+      <button class="tb frame" data-m="pets" aria-label="Pets"><span data-i="paw"></span><span class="lb">Pets</span></button>
+      <button class="tb frame" data-m="prof" aria-label="Profissões"><span data-i="mining"></span><span class="lb">Profissões</span></button>
+      <button class="tb frame" data-m="map" aria-label="Mapa"><span data-i="treasure-map"></span><span class="lb">Mapa</span></button>
+      <button class="tb frame" data-m="travel" aria-label="Viagem"><span data-i="magic-portal"></span><span class="lb">Viagem</span></button>
+      <button class="tb frame hl" data-m="dung" aria-label="Dungeons"><span data-i="dungeon-gate"></span><span class="lb">Dungeons</span></button>
+      <button class="tb frame hl2" data-m="arena" aria-label="Arena"><span data-i="crossed-sabres"></span><span class="lb">Arena</span></button>
+      <button class="tb frame" data-m="party" aria-label="Grupo"><span data-i="triple-yin"></span><span class="lb">Grupo</span><i class="dot g" id="pDot" hidden></i></button>
+      <button class="tb frame" data-m="more" aria-label="Mais opções"><span data-i="star-medal"></span><span class="lb">Mais</span></button>
+      <div id="res" class="frame"><span class="gold"><span data-i="two-coins"></span><b id="gold">0</b></span><span class="opt" style="color:#c9a4ff"><span data-i="cut-diamond"></span><b id="gems">0</b></span></div>
+    </div>
+    <div id="loc" class="frame"><span id="locI"></span><div><div id="locN"></div><div id="locS"></div><div id="clock"></div></div></div>
+    <div id="side" class="frame">
+      <div id="npcBox"><h3>NPCs <button id="npcT">ocultar</button></h3><div id="npcL"></div></div>
+      <div id="runBox" hidden><div id="runN"></div><div id="runF"></div><div class="pbar"><i id="runP"></i><span id="runPt"></span></div>
+        <div class="mode"><button id="mManual" aria-pressed="false"><span data-i="crossed-swords"></span>Manual</button><button id="mIdle" aria-pressed="false"><span data-i="hourglass"></span>Idle</button></div>
+        <div id="runS"></div><button class="sbtn" id="runExit" style="width:100%;margin-top:8px">Sair da dungeon</button></div>
+    </div>
+    <div id="mm" class="frame"><canvas id="mini" width="216" height="150" aria-label="Minimapa"></canvas></div>
+    <div id="mineL" class="frame" hidden></div>
+    <div id="arenaH" class="frame" hidden></div>
+    <div id="dpsM" class="frame" hidden><div class="dh">Medidor de dano <button id="dpsR" title="Zerar">zerar</button></div><div class="dv"><b id="dpsV">0</b><small>dano por segundo</small></div><div id="dpsD"></div></div>
+    <div id="tf" class="frame" hidden><div id="tfn"></div><div class="tb2"><i id="tfb"></i><span id="tfh"></span></div></div>
+    <div id="bossbar" class="frame" hidden><div id="bbN"></div><div class="tb2"><i id="bbF"></i><span id="bbT"></span></div></div>
+    <div id="banner"><h2 id="bnN"></h2><p id="bnS"></p></div>
+
+    <div id="chat"><ul id="log" aria-live="polite"></ul></div>
+    <div id="bar" class="frame">
+      <div id="bhead"><div id="bname"></div><div id="blvl"></div></div>
+      <div class="bigbar"><i id="hpb"></i><span id="hpt"></span></div>
+      <div class="bigbar m"><i id="mpb"></i><span id="mpt"></span></div>
+      <div class="bigbar x"><i id="xpb"></i><span id="xpt"></span></div>
+      <div id="slots"></div>
+    </div>
+    <div id="pad">
+      <button class="x" tabindex="-1"></button><button data-d="pu" aria-label="Cima">▲</button><button class="x" tabindex="-1"></button>
+      <button data-d="pl" aria-label="Esquerda">◀</button><button class="x" tabindex="-1"></button><button data-d="pr" aria-label="Direita">▶</button>
+      <button class="x" tabindex="-1"></button><button data-d="pd" aria-label="Baixo">▼</button><button class="x" tabindex="-1"></button>
+    </div>
+  </div>
+
+  <div class="ov" id="win" hidden><div class="win frame"><h2><span id="winT"></span><button class="xbtn" data-x aria-label="Fechar">✕</button></h2><div id="winB"></div></div></div>
+  <div class="ov" id="dead" hidden style="background:rgba(60,0,0,.45);z-index:45"><div class="win frame" style="text-align:center"><h2 style="justify-content:center;color:#ff6b6b">Você caiu em combate</h2><p>Perdeu 10% da experiência do nível. Voltando…</p></div></div>
+  <div class="ov" id="busy" hidden style="z-index:50"><div class="win frame" style="text-align:center;width:auto"><p class="rew">Abrindo a dungeon…</p></div></div>
+</div>
+<!-- biblioteca -->
+<script src="js/net/boot.js?v=19"></script>
+<script src="js/lib/pixicons.js?v=19"></script>
+<!-- núcleo: utilidades, fórmulas, itens, contas e missões -->
+<script src="js/core/util.js?v=19"></script>
+<script src="js/core/stats.js?v=19"></script>
+<script src="js/core/items.js?v=19"></script>
+<script src="js/core/account.js?v=19"></script>
+<script src="js/net/cloud.js?v=19"></script>
+<script src="js/core/missions.js?v=19"></script>
+<!-- dados do jogo (edite estes para criar conteúdo) -->
+<script src="js/data/classes.js?v=19"></script>
+<script src="js/data/specskills.js?v=19"></script>
+<script src="js/data/monsters.js?v=19"></script>
+<script src="js/data/items.js?v=19"></script>
+<script src="js/data/shops.js?v=19"></script>
+<script src="js/data/floors.js?v=19"></script>
+<script src="js/data/fish.js?v=19"></script>
+<script src="js/data/farm.js?v=19"></script>
+<script src="js/data/story.js?v=19"></script>
+<script src="js/data/dungeons.js?v=19"></script>
+<script src="js/data/sprites_custom.js?v=19"></script>
+<script src="js/data/icones.js?v=19"></script>
+<!-- motor: estado, som, imagens, desenho, chão, efeitos -->
+<script src="js/engine/state.js?v=19"></script>
+<script src="js/engine/audio.js?v=19"></script>
+<script src="js/engine/loader.js?v=19"></script>
+<script src="js/engine/look.js?v=19"></script>
+<script src="js/engine/sprites.js?v=19"></script>
+<script src="js/engine/objects.js?v=19"></script>
+<script src="js/engine/ground.js?v=19"></script>
+<script src="js/engine/fx.js?v=19"></script>
+<script src="js/engine/fxanim.js?v=19"></script>
+<script src="js/engine/fxspells.js?v=19"></script>
+<script src="js/engine/fxspells2.js?v=19"></script>
+<!-- cidades (cada cidade é um arquivo em js/data/cities/) -->
+<script src="js/game/cities.js?v=19"></script>
+<script src="js/data/cities/porto.js?v=19"></script>
+<script src="js/data/cities/nevalia.js?v=19"></script>
+<script src="js/data/cities/casa.js?v=19"></script>
+<!-- regras do jogo -->
+<script src="js/game/maps.js?v=19"></script>
+<script src="js/game/floors.js?v=19"></script>
+<script src="js/game/mines.js?v=19"></script>
+<script src="js/game/travel.js?v=19"></script>
+<script src="js/game/monsters.js?v=19"></script>
+<script src="js/game/combat.js?v=19"></script>
+<script src="js/game/progress.js?v=19"></script>
+<script src="js/game/loot.js?v=19"></script>
+<script src="js/game/skills.js?v=19"></script>
+<script src="js/game/player.js?v=19"></script>
+<script src="js/game/gather.js?v=19"></script>
+<script src="js/game/allies.js?v=19"></script>
+<script src="js/game/dummies.js?v=19"></script>
+<script src="js/game/interior.js?v=19"></script>
+<script src="js/game/house.js?v=19"></script>
+<script src="js/game/cosmetics.js?v=19"></script>
+<script src="js/game/mounts.js?v=19"></script>
+<script src="js/game/arena.js?v=19"></script>
+<script src="js/game/party.js?v=19"></script>
+<script src="js/game/fishing.js?v=19"></script>
+<script src="js/game/farm.js?v=19"></script>
+<script src="js/game/farm_animals.js?v=19"></script>
+<script src="js/game/story.js?v=19"></script>
+<script src="js/game/weather.js?v=19"></script>
+<!-- desenho na tela, laço principal e controles -->
+<script src="js/engine/render.js?v=19"></script>
+<script src="js/engine/loop.js?v=19"></script>
+<script src="js/engine/input.js?v=19"></script>
+<!-- telas e janelas -->
+<script src="js/ui/base.js?v=19"></script>
+<script src="js/ui/login.js?v=19"></script>
+<script src="js/ui/title.js?v=19"></script>
+<script src="js/ui/casino.js?v=19"></script>
+<script src="js/ui/chars.js?v=19"></script>
+<script src="js/ui/create.js?v=19"></script>
+<script src="js/ui/enter.js?v=19"></script>
+<script src="js/ui/hud.js?v=19"></script>
+<script src="js/ui/bag.js?v=19"></script>
+<script src="js/ui/forge.js?v=19"></script>
+<script src="js/ui/wheel.js?v=19"></script>
+<script src="js/ui/skills_ui.js?v=19"></script>
+<script src="js/ui/missions.js?v=19"></script>
+<script src="js/ui/pets.js?v=19"></script>
+<script src="js/ui/prof.js?v=19"></script>
+<script src="js/ui/dungeons.js?v=19"></script>
+<script src="js/ui/map.js?v=19"></script>
+<script src="js/ui/menu.js?v=19"></script>
+<script src="js/ui/npc.js?v=19"></script>
+<script src="js/ui/travel.js?v=19"></script>
+<script src="js/ui/fishing.js?v=19"></script>
+<script src="js/ui/farm.js?v=19"></script>
+<script src="js/ui/story.js?v=19"></script>
+<script src="js/ui/tutorial.js?v=19"></script>
+<script src="js/ui/mobile.js?v=19"></script>
+<!-- modo ADM -->
+<script src="js/adm/base.js?v=19"></script>
+<script src="js/adm/commands.js?v=19"></script>
+<script src="js/adm/panel.js?v=19"></script>
+<script src="js/adm/editor_monster.js?v=19"></script>
+<script src="js/adm/accounts.js?v=19"></script>
+<script src="js/adm/editor_dungeon.js?v=19"></script>
+<script src="js/adm/dun_live.js?v=19"></script>
+<script src="js/adm/shop_editor.js?v=19"></script>
+<script src="js/adm/editor_city.js?v=19"></script>
+<script src="js/adm/sprite_import.js?v=19"></script>
+<script src="js/adm/theme.js?v=19"></script>
+<script src="js/adm/draw.js?v=19"></script>
+<script src="js/ui/chat.js?v=19"></script>
+<script src="js/ui/notify.js?v=19"></script>
+<script src="js/net/online.js?v=19"></script>
+<!-- início -->
+<script src="js/main.js?v=19"></script>
+</body>
+</html>

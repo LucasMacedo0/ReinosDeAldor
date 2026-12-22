@@ -1,0 +1,58 @@
+/* ---------------- entrar na cidade / dungeon ---------------- */
+function makePlayer(at) {
+  const C = CLASSES[CH.cls]; calcStats(CH);
+  const old = P; P = ent({ kind: 'p', x: at[0], y: at[1], spr: { type: 'lpc', img: buildLook(CH.cls, effLook()) }, anim: C.anim, hp: old ? old.hp : STATS.mhp, mp: old ? old.mp : STATS.mmp, cds: old ? old.cds : {}, shield: 0, tb: old ? old.tb : [], lastAtk: 0, path: null, tgt: null, follow: false, talk: null, gather: null, dead: false });
+  P.hp = Math.min(P.hp, STATS.mhp); P.mp = Math.min(P.mp, STATS.mmp);
+}
+function refreshLook() { if (P) P.spr = { type: 'lpc', img: buildLook(CH.cls, effLook()) }; if (typeof olHello === 'function') olHello() }
+/* entra numa cidade (id da cidade; padrão = a última visitada) */
+async function enterCity(at, id) {
+  id = id || (CH && CH.city) || 'aurora'; let def = getCity(id); if (!def) { id = 'aurora'; def = getCity('aurora') }
+  if (CH) CH.city = id;
+  MAP = buildCityMap(def); MONS = []; ALLY = []; CORPSES = []; ZONES = []; FX.tele = []; RUN = null;
+  NPCE = MAP.npcs.map(n => ent({ kind: 'n', ...n, spr: npcSprite(n), n: n.n, role: n.r }));
+  spawnDummies(def); const cz = def.cidadaos ?? 6;
+  CITIZ = Array.from({ length: cz }, (_, i) => { const id2 = ['cid1', 'cid2', 'cid3', 'cid4'][i % 4], R = MAP.roam[i % MAP.roam.length]; let x, y, t = 0; do { x = ri(R[0], R[2]); y = ri(R[1], R[3]); t++ } while (isBlk(x, y) && t < 60); return ent({ kind: 'c', x, y, spr: { type: 'lpc', img: A.lpc[id2] }, roam: R, lastStep: 0 }) }).filter(c => !isBlk(c.x, c.y));
+  if (CH) { makePlayer(at && !isBlk(at[0], at[1]) ? at : (findFreeTile(at || MAP.start) || MAP.start)); spawnPet(); CH.idle = null; saveAcct() }
+  if (typeof farmSpawn === 'function') farmSpawn();
+  area = ''; uiMapChanged(); if (typeof audioScene === 'function') audioScene();
+  if (typeof storyEvent === 'function') storyEvent('cidade', id);
+}
+function findFreeTile(p) { if (!isBlk(p[0], p[1])) return p; for (let r = 1; r < 8; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (!isBlk(p[0] + dx, p[1] + dy)) return [p[0] + dx, p[1] + dy]; return null }
+/* viaja para outra cidade pelo portal */
+async function travelTo(id) {
+  const def = getCity(id); if (!def) return; if (CH.lvl < (def.nivel || 1) && !(ACCT && ACCT.adm)) { log(`Requer nível ${fmt(def.nivel)}.`, 'r'); return }
+  uiCloseAll(); flash('#b9a6ff', .35); await enterCity(def.portais && def.portais[0] ? [def.portais[0].x, def.portais[0].y + 2] : null, id);
+  banner(def.nome, def.sub || ''); if (typeof sfx === 'function') sfx('portal');
+}
+function monLevel() { const d = RUN.d; if (d.mina) return mineLevel(RUN.floor); return d.evento && d.evento.escala ? Math.max(1, CH.lvl - 2 + (RUN.floor - 1)) : RUN.fi.lvl }
+async function startRun(d, floor, mode) {
+  if (d.mina) mode = 'manual';
+  const fi = floorInfo(d, floor);
+  if (CH.lvl < fi.req && !(ACCT && ACCT.adm)) { log(`O ${fi.nome} de ${d.nome} exige nível ${fmt(fi.req)}.`, 'r'); return }
+  const all = new Set([...d.monstros, d.chefe]); for (const a of d.andares || []) { (a.monstros || []).forEach(k => all.add(k)); if (a.chefe) all.add(a.chefe) }
+  const keys = [...new Set([...all].filter(k => MONSTERS[k]).map(k => runMonSpr(d, k)).flat().concat(['m3:esqueleto', 'm3:lobo_cinza']))];
+  uiLoading(true);
+  try { await Promise.all([ensureSprites(keys), A.theme[d.tema] ? 0 : img('assets/dungeon/' + d.tema + '.jpg').then(i => A.theme[d.tema] = i)]) } catch (e) { uiLoading(false); log('Não foi possível carregar a dungeon.', 'r'); return }
+  uiLoading(false);
+  RUN = { d, floor, fi, kills: 0, mode, t0: Date.now(), enterT: now, gold: 0, xp: 0, items: 0, killsTotal: 0, bossAlive: false, spawnT: 0, deaths: 0 };
+  loadFloor(); sfx('door');
+  CH.idle = mode === 'idle' ? { id: d.id, floor } : null; saveAcct();
+  banner(d.nome, `${fi.nome} · monstros nível ${fmt(monLevel())} · modo ${mode === 'idle' ? 'Idle (automático)' : 'Manual'}`);
+}
+/* sprites que a dungeon pode usar (inclui trocas de desenho por dungeon/andar) */
+function runMonSpr(d, k) { const out = [MONSTERS[k].spr]; if (d.mobs && d.mobs[k] && d.mobs[k].spr) out.push(d.mobs[k].spr); for (const a of d.andares || []) if (a.mobs && a.mobs[k] && a.mobs[k].spr) out.push(a.mobs[k].spr); return out }
+/* monta o mapa do andar atual */
+function loadFloor() {
+  const d = RUN.d, fi = RUN.fi = floorInfo(d, RUN.floor);
+  MAP = buildDungeon({ ...d, mapa: fi.mapa }); MONS = []; ALLY = []; CORPSES = []; ZONES = []; NPCE = []; CITIZ = []; FX.tele = []; RUN.bossAlive = false; RUN.boss = null;
+  makePlayer(MAP.start); P.hp = STATS.mhp; P.mp = STATS.mmp; spawnPet(); if (d.mina) mineSetup();
+  for (let i = 0; i < d.maxMonstros; i++) spawnMon();
+  if (RUN.floor % FLOORS_PER === 0 && !d.mina) spawnBoss();
+  area = ''; uiMapChanged(); audioScene(); storyEvent('floor', d.id, RUN.floor);
+}
+function leaveRun() {
+  if (!RUN) return; const r = RUN; log(`Você saiu de ${r.d.nome}. Ganhos: ${fmt(r.gold)} ouro, ${fmt(r.xp)} xp, ${r.items} itens.`, 'y');
+  const def = getCity(CH.city || 'aurora'), dp = def && def.dportal; enterCity(dp ? [dp.tx - 2, dp.ty + 1] : null);
+}
+function setMode(m) { if (!RUN) return; if (RUN.d.mina && m === 'idle') { log('Nas minas você joga no modo manual.', 'w'); return } RUN.mode = m; CH.idle = m === 'idle' ? { id: RUN.d.id, floor: RUN.floor } : null; P.path = null; goal = null; log(m === 'idle' ? 'Modo Idle ligado: seu herói luta sozinho.' : 'Modo Manual: você controla o herói.', 'b') }

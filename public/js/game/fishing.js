@@ -1,0 +1,48 @@
+/* =====================================================================
+   PESCARIA — escolhe o peixe e roda o minigame (a tela fica em ui/fishing.js).
+   Minigame: segure (clique, toque ou Espaço) para subir a barra verde e
+   mantenha o peixe dentro dela até encher o progresso.
+   ===================================================================== */
+let FISHG = null;   // estado do minigame atual
+const RW = [60, 28, 12, 5, 1.6, .4];
+function fishLuck() { const r = RODS[CH.rod || 0], b = CH.bait && CH.bait.n > 0 ? BAITS.find(x => x.id === CH.bait.id) : null; return r.sorte + (b ? b.sorte : 0) + CH.prof.pesca.l * .5 }
+function isNight() { const h = gameHour(); return h >= 19 || h < 5 }
+function fishPool(city) { const lv = CH.prof.pesca.l; return FISH.filter(f => (f.onde.includes(city) || f.onde.includes('todas')) && lv >= f.lvl && (!f.noite || isNight())) }
+function pickFish(city) {
+  const L = fishLuck(), pool = fishPool(city); if (!pool.length) return FISH[0];
+  const w = pool.map(f => f.lixo ? 6 : f.tesouro ? 1.2 * (1 + L / 200) : RW[f.r] * (f.r >= 2 ? 1 + L / 100 : 1));
+  let t = w.reduce((a, b) => a + b) * Math.random(); for (let i = 0; i < pool.length; i++) { t -= w[i]; if (t <= 0) return pool[i] } return pool[0];
+}
+function startFishing(node) {
+  if (!P || P.dead || FISHG) return; face(P, node); P.atkT = now; P.gather = null;
+  const f = pickFish(MAP.id || 'aurora'), rod = RODS[CH.rod || 0];
+  FISHG = { node, f, st: 'cast', t0: now, wait: 1200 + Math.random() * 2800, fy: .5, fv: 0, tgt: .5, zy: .5, zv: 0, zone: rod.zona, prog: .3, hold: false, nextMove: 0 };
+  if (CH.bait && CH.bait.n > 0) { CH.bait.n--; if (!CH.bait.n) log('Suas iscas acabaram.', 'w') }
+  sfx('fishing'); uiFishing(true);
+}
+function updFishing() {
+  const g = FISHG; if (!g) return; const k = dt / 1000;
+  if (g.st === 'cast') { if (now - g.t0 > g.wait) { g.st = 'reel'; g.t0 = now; sfx('splash'); uiFishing(true) } return }
+  if (g.st !== 'reel') return;
+  const f = g.f, diff = .55 + f.vel * .5;
+  if (now > g.nextMove) { g.tgt = clamp(g.fy + (Math.random() - .5) * (.4 + f.pulo * 1.1), .04, .96); g.nextMove = now + (900 - f.vel * 250) * (.5 + Math.random()) }
+  g.fv += (g.tgt - g.fy) * 6 * diff * k; g.fv *= Math.pow(.08, k); g.fy = clamp(g.fy + g.fv * k * 3, 0, 1);
+  g.zv += (g.hold ? -2.6 : 2.2) * k; g.zv *= Math.pow(.25, k); g.zy += g.zv * k; if (g.zy < g.zone / 2) { g.zy = g.zone / 2; g.zv = Math.max(0, g.zv) * -.3 } if (g.zy > 1 - g.zone / 2) { g.zy = 1 - g.zone / 2; g.zv = Math.min(0, g.zv) * -.3 }
+  const inside = Math.abs(g.fy - g.zy) < g.zone / 2; g.inside = inside;
+  g.prog = clamp(g.prog + (inside ? .28 : -.22 * (1 + f.r * .08)) * k, 0, 1);
+  if (g.prog >= 1) catchFish(); else if (g.prog <= 0) { g.st = 'lost'; g.t0 = now; log('O peixe escapou!', 'r'); uiFishing(true) }
+}
+function catchFish() {
+  const g = FISHG, f = g.f, L = fishLuck(); g.st = 'won'; g.t0 = now;
+  const kg = +(f.kg[0] + (f.kg[1] - f.kg[0]) * Math.min(1, Math.pow(Math.random(), 2.2 - Math.min(1.2, L / 150)))).toFixed(2); g.kg = kg;
+  const rec = CH.fish[f.id] || (CH.fish[f.id] = { n: 0, best: 0, have: 0 }); rec.n++; g.record = kg > rec.best && rec.n > 1; if (kg > rec.best) rec.best = kg;
+  if (f.tesouro) { const gold = Math.floor((500 + CH.lvl * 120) * (1 + Math.random())); CH.gold += gold; giveGem(ri(1, 3)); if (Math.random() < .4) { const it = genItem(CH.lvl, CH.cls, { min: 3 }); CH.inv.push(it); log('No baú: ' + it.name, 'loot', RARITIES[it.r].c) } g.extra = `+${fmt(gold)} ouro e uma gema`; sfx('coins') }
+  else if (!f.lixo) { rec.have++; CH.mats[f.id] = (CH.mats[f.id] || 0) + 1 }
+  const pr = CH.prof.pesca; pr.x += 8 + f.r * 14; while (pr.x >= profXp(pr.l)) { pr.x -= profXp(pr.l); pr.l++; log(`Pesca subiu para o nível ${pr.l}!`, 'y') }
+  track('pesca'); storyEvent('pescar', MAP.id); sfx(f.r >= 3 ? 'tadaa' : 'catch');
+  const R = RARITIES[f.r]; log(`Você pescou ${f.n} (${kg.toString().replace('.', ',')} kg)${g.record ? ' · NOVO RECORDE!' : ''}`, 'loot', R.c);
+  const [x, y] = ecen(P); TX.push({ x, y: y - 50, t: f.n, c: R.c, t0: now, big: f.r >= 3 }); if (f.r >= 2) FXP.loot(x, y + 20, R.c);
+  uiFishing(true);
+}
+function endFishing() { FISHG = null; uiFishing(false); saveAcct() }
+function sellFish(id, n) { const f = FISH.find(x => x.id === id), rec = CH.fish[id]; if (!f || !rec) return 0; n = Math.min(n, CH.mats[id] || 0); if (n <= 0) return 0; const avg = (f.kg[0] + f.kg[1]) / 2, v = Math.floor(f.preco * avg * n * (1 + CH.prof.pesca.l * .02)); CH.mats[id] -= n; CH.gold += v; return v }

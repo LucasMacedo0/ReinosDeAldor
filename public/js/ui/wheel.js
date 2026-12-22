@@ -1,0 +1,70 @@
+/* ---------------- roda de habilidades ---------------- */
+function spentPts() { return Object.values(CH.wheel).reduce((a, b) => a + b, 0) }
+let wheelSel = 'core', wheelFx = null;
+/* ícones vetoriais dos atributos (desenhados para a roda) */
+const STAT_ICO = {
+  hp: ['#ff5a6a', '#b0142a', '<path d="M0 12 C-14 2 -14 -10 -7 -11 C-3 -12 -1 -9 0 -7 C1 -9 3 -12 7 -11 C14 -10 14 2 0 12Z"/>'],
+  atk: ['#f4f6fa', '#8a93a3', '<path d="M9 -12 L12 -12 L12 -9 L-3 6 L-6 3 Z"/><path d="M-9 1 L-1 9 L-3 11 L-5 9 L-9 13 L-12 10 L-8 6 L-10 4 Z" fill="#c9a227"/>'],
+  def: ['#c9d1d9', '#5a6370', '<path d="M0 -13 L11 -9 C11 2 7 9 0 13 C-7 9 -11 2 -11 -9 Z"/><path d="M0 -9 L0 9 M-7 -2 L7 -2" stroke="#ffd166" stroke-width="2.4" fill="none"/>'],
+  crit: ['#ffd166', '#c87a10', '<circle r="10" fill="none" stroke-width="2.6" stroke="currentColor"/><circle r="3"/><path d="M0 -14 V-6 M0 6 V14 M-14 0 H-6 M6 0 H14" stroke-width="2.6" stroke="currentColor"/>'],
+  critDmg: ['#ff8a3d', '#a8340a', '<path d="M0 -14 L3 -4 L13 -5 L5 2 L9 12 L0 6 L-9 12 L-5 2 L-13 -5 L-3 -4 Z"/>'],
+  aspd: ['#fff27a', '#d08a10', '<path d="M3 -14 L-8 2 L-1 2 L-4 14 L8 -3 L1 -3 Z"/>'],
+  mspd: ['#9fe3ff', '#2a7ab0', '<path d="M-6 -10 H2 V3 L10 6 V10 H-6 Z"/><path d="M-6 -6 L-14 -12 M-6 -2 L-15 -5 M-6 2 L-14 2" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>'],
+  ls: ['#ff3d5a', '#6a0a1a', '<path d="M0 -13 C5 -5 9 0 9 5 C9 10 5 13 0 13 C-5 13 -9 10 -9 5 C-9 0 -5 -5 0 -13Z"/><path d="M-3 2 L-1 8 L1 2 Z M3 2 L5 8 L7 2Z" fill="#fff"/>'],
+  refl: ['#ff7a7a', '#7a1a1a', '<path d="M0 -13 L11 -9 C11 2 7 9 0 13 C-7 9 -11 2 -11 -9 Z"/><path d="M-6 6 L6 -6 M6 -6 L1 -6 M6 -6 L6 -1" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>'],
+  heal: ['#86efac', '#1a7a3a', '<path d="M-4 -12 H4 V-4 H12 V4 H4 V12 H-4 V4 H-12 V-4 H-4 Z"/>'],
+  dot: ['#ffb347', '#a8240a', '<path d="M0 -14 C4 -7 10 -4 9 4 C8 10 4 13 0 13 C-4 13 -8 10 -9 4 C-10 -2 -4 -4 -3 -9 C-1 -6 0 -4 0 -14Z"/><path d="M0 1 C2 4 4 5 3 8 C2 10 -2 10 -3 8 C-4 5 -1 4 0 1Z" fill="#fff4a0"/>'],
+  aoe: ['#c58cff', '#4a1a8a', '<circle r="4"/><circle r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><circle r="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/>'],
+  summ: ['#e8e2d0', '#6a6258', '<path d="M0 -12 C8 -12 11 -6 11 -1 C11 4 8 6 6 7 V11 H-6 V7 C-8 6 -11 4 -11 -1 C-11 -6 -8 -12 0 -12Z"/><circle cx="-4.5" cy="-1" r="3" fill="#1a1410"/><circle cx="4.5" cy="-1" r="3" fill="#1a1410"/><path d="M-3 7 V11 M0 7 V11 M3 7 V11" stroke="#1a1410" stroke-width="1.2"/>'],
+  mpr: ['#7fb8ff', '#1a3a9a', '<path d="M0 -13 C5 -5 9 0 9 5 C9 10 5 13 0 13 C-5 13 -9 10 -9 5 C-9 0 -5 -5 0 -13Z"/><ellipse cx="-3" cy="4" rx="2" ry="3.4" fill="#fff" opacity=".7"/>'],
+  xp: ['#ffe9a0', '#c8961a', '<path d="M0 -13 L3.8 -4.2 L13 -4 L5.8 2 L8.2 11 L0 5.8 L-8.2 11 L-5.8 2 L-13 -4 L-3.8 -4.2 Z"/>'],
+  gold: ['#ffd166', '#a8780a', '<ellipse cy="6" rx="11" ry="5"/><ellipse cy="1" rx="11" ry="5"/><ellipse cy="-4" rx="11" ry="5"/><ellipse cy="-4" rx="6" ry="2.4" fill="#fff4c2" opacity=".6"/>'],
+  mf: ['#5bd06a', '#1a6a2a', '<circle cx="-5" cy="-5" r="5.5"/><circle cx="5" cy="-5" r="5.5"/><circle cx="-5" cy="5" r="5.5"/><circle cx="5" cy="5" r="5.5"/><path d="M0 0 L5 13" stroke="#1a6a2a" stroke-width="2"/>'],
+  cdr: ['#9fe3ff', '#3a5a8a', '<path d="M-9 -13 H9 V-10 C9 -4 3 -2 3 0 C3 2 9 4 9 10 V13 H-9 V10 C-9 4 -3 2 -3 0 C-3 -2 -9 -4 -9 -10 Z"/><path d="M-5 9 L5 9 L0 3 Z" fill="#ffd166"/>'],
+  all: ['#f2d488', '#a8780a', '<path d="M0 -14 L3 -3 L14 0 L3 3 L0 14 L-3 3 L-14 0 L-3 -3 Z"/>'],
+};
+function statIcon(stat, dim, spec) {
+  if (stat === 'sk') return `<g opacity="${dim ? .5 : 1}">${pixSvg(spec.i, -16, -16, 32, dim)}</g>`;
+  const I = STAT_ICO[stat] || STAT_ICO.all, id = 'si_' + stat; return `<g class="si" style="color:${I[0]}" fill="url(#${id})" stroke="${I[1]}" stroke-width=".8" opacity="${dim ? .45 : 1}" filter="${dim ? '' : 'url(#sglow)'}">${I[2]}</g>`;
+}
+function wheelDefs(spec) {
+  return `<defs><radialGradient id="wg"><stop offset="0" stop-color="${spec.c}" stop-opacity=".38"/><stop offset=".6" stop-color="${spec.c}" stop-opacity=".08"/><stop offset="1" stop-color="${spec.c}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="nodeOn" cx=".5" cy=".35"><stop offset="0" stop-color="${spec.c}" stop-opacity=".55"/><stop offset="1" stop-color="#120f0b"/></radialGradient>
+    <radialGradient id="nodeOff" cx=".5" cy=".35"><stop offset="0" stop-color="#2a241c"/><stop offset="1" stop-color="#0e0c09"/></radialGradient>
+    <filter id="sglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="nglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    ${Object.entries(STAT_ICO).map(([k, v]) => `<linearGradient id="si_${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${v[0]}"/><stop offset="1" stop-color="${v[1]}"/></linearGradient>`).join('')}</defs>`;
+}
+const arcPath = (r, k) => { if (k <= 0) return ''; if (k >= 1) k = .9999; const a = -Math.PI / 2 + k * Math.PI * 2, x = Math.cos(a) * r, y = Math.sin(a) * r; return `M0 ${-r} A${r} ${r} 0 ${k > .5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}` };
+function openWheel() {
+  const C = CLASSES[CH.cls], nodes = wheelFor(CH.spec), total = wheelPoints(CH.lvl), spent = spentPts(), free = total - spent, spec = C.specs.find(s => s.id === CH.spec);
+  const ringPts = r => nodes.filter(n => n.ring < r).reduce((a, n) => a + (CH.wheel[n.id] || 0), 0);
+  const open = r => r === 1 || ringPts(r) >= RING_REQ[r];
+  const R = { 1: 108, 2: 182, 3: 256 }, cx = 290, cy = 290;
+  let svg = `<svg viewBox="0 0 580 580" class="wheel">${wheelDefs(spec)}<circle cx="${cx}" cy="${cy}" r="288" fill="url(#wg)"/>
+    <g class="wrot" style="transform-origin:${cx}px ${cy}px"><circle cx="${cx}" cy="${cy}" r="276" fill="none" stroke="${spec.c}" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 8"/>${Array.from({ length: 48 }, (_, i) => { const a = i / 48 * Math.PI * 2; return `<line x1="${cx + Math.cos(a) * 268}" y1="${cy + Math.sin(a) * 268}" x2="${cx + Math.cos(a) * (i % 4 ? 272 : 280)}" y2="${cy + Math.sin(a) * (i % 4 ? 272 : 280)}" stroke="${spec.c}" stroke-opacity=".4"/>` }).join('')}</g>`;
+  for (const r of [1, 2, 3]) svg += `<circle cx="${cx}" cy="${cy}" r="${R[r]}" fill="none" stroke="${open(r) ? spec.c : '#3a332a'}" stroke-opacity="${open(r) ? .55 : .5}" stroke-width="${open(r) ? 2.5 : 2}" stroke-dasharray="${open(r) ? '' : '6 6'}"/>${open(r) ? `<circle cx="${cx}" cy="${cy}" r="${R[r]}" fill="none" stroke="${spec.c}" stroke-opacity=".18" stroke-width="10"/>` : `<text x="${cx}" y="${cy - R[r] + 4}" text-anchor="middle" class="wreq">🔒 ${RING_REQ[r]} pts</text>`}`;
+  nodes.forEach((n, i) => { const rn = nodes.filter(x => x.ring === n.ring), k = rn.indexOf(n), a = -Math.PI / 2 + k / rn.length * Math.PI * 2 + (n.ring === 2 ? Math.PI / rn.length : 0), x = cx + Math.cos(a) * R[n.ring], y = cy + Math.sin(a) * R[n.ring], rk = CH.wheel[n.id] || 0, full = rk >= n.max, op = open(n.ring), col = full ? '#f2d488' : spec.c;
+    svg += `<line x1="${cx + Math.cos(a) * (R[n.ring] - 74)}" y1="${cy + Math.sin(a) * (R[n.ring] - 74)}" x2="${x}" y2="${y}" stroke="${rk ? spec.c : '#2a251f'}" stroke-width="${rk ? 3 : 2}" opacity="${rk ? .85 : .6}"/>
+    <g class="wn${wheelSel === n.id ? ' on' : ''}${op ? '' : ' lk'}${full ? ' full' : ''}${wheelFx && wheelFx.id === n.id ? ' up' : ''}" data-node="${n.id}" transform="translate(${x},${y})">
+      ${rk ? `<circle r="30" fill="${col}" opacity=".35" filter="url(#nglow)"/>` : ''}<circle r="27" fill="url(#${rk ? 'nodeOn' : 'nodeOff'})" stroke="#3a2f20" stroke-width="3"/>
+      <circle r="27" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="5"/><path d="${arcPath(27, rk / n.max)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
+      <g transform="translate(0,-3) scale(${op ? 1 : .9})">${statIcon(n.stat, !rk, spec)}</g>${op ? '' : '<text y="5" text-anchor="middle" class="wlock">🔒</text>'}
+      <rect x="-17" y="16" width="34" height="13" rx="6.5" fill="#0b0a08" stroke="${rk ? col : '#4a3e2a'}"/><text y="26" text-anchor="middle">${rk}/${n.max}</text>
+      ${wheelSel === n.id ? `<circle r="34" fill="none" stroke="#f2d488" stroke-width="2" class="wsel"/>` : ''}
+      ${wheelFx && wheelFx.id === n.id ? `<circle r="27" fill="none" stroke="${col}" stroke-width="4" class="wburst"/><text y="-34" text-anchor="middle" class="wplus">+${wheelFx.n}</text>` : ''}</g>` });
+  const core = CH.wheel.core || 0;
+  svg += `<g class="wn core${wheelSel === 'core' ? ' on' : ''}${wheelFx && wheelFx.id === 'core' ? ' up' : ''}" data-node="core" transform="translate(${cx},${cy})"><circle r="56" fill="${spec.c}" opacity=".3" filter="url(#nglow)" class="cpulse"/><circle r="46" fill="url(#nodeOn)" stroke="${spec.c}" stroke-width="3"/>
+    <g class="wrot2">${Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2; return `<circle cx="${Math.cos(a) * 46}" cy="${Math.sin(a) * 46}" r="2.4" fill="${spec.c}"/>` }).join('')}</g>${pixSvg(spec.i, -24, -30, 48)}<rect x="-24" y="22" width="48" height="15" rx="7.5" fill="#0b0a08" stroke="${spec.c}"/><text y="33" text-anchor="middle">${fmt(core)}</text>
+    ${wheelFx && wheelFx.id === 'core' ? `<circle r="46" fill="none" stroke="${spec.c}" stroke-width="5" class="wburst"/><text y="-54" text-anchor="middle" class="wplus">+${wheelFx.n}</text>` : ''}</g></svg>`;
+  const n = wheelSel === 'core' ? WHEEL_CORE : nodes.find(x => x.id === wheelSel), rk = CH.wheel[n.id] || 0, max = n.max ?? Infinity, ok = wheelSel === 'core' || open(n.ring);
+  const det = `<h4>${esc(n.n)}</h4><p>${wheelSel === 'core' ? `Sem limite de pontos. Cada ponto dá +${n.v}% a todo o dano e à vida.` : `+${n.v}% de ${STAT_NAMES[n.stat]} por ponto · anel ${n.ring}${ok ? '' : ` (bloqueado: precisa de ${RING_REQ[n.ring]} pontos nos anéis internos)`}`}</p><p class="rew">Atual: +${(rk * n.v).toFixed(1).replace('.', ',')}%${max !== Infinity ? ` · ${rk}/${max}` : ''}</p>
+  <div class="acts">${[1, 10, 100].map(k => `<button class="gbtn" data-add="${k}" ${ok && free > 0 && rk < max ? '' : 'disabled'}>+${k}</button>`).join('')}<button class="gbtn" data-add="max" ${ok && free > 0 && rk < max ? '' : 'disabled'}>Máx.</button></div>`;
+  openWin(`Roda de Habilidades · ${spec.n}`, `<div class="whw"><div>${svg}</div><div class="wside"><div class="tabs">${C.specs.map(s => `<button data-spec="${s.id}" aria-pressed="${s.id === CH.spec}" style="--c:${s.c}">${s.n}</button>`).join('')}</div><p class="mut">${spec.desc} Habilidades marcadas com esta especialização ficam 50% mais fortes e recarregam mais rápido.</p>
+  <div class="pts"><b>${fmt(free)}</b> pontos livres <span class="mut">de ${fmt(total)}</span></div>${det}<div class="acts"><button class="sbtn" id="wReset">Redistribuir pontos (grátis no beta)</button></div></div></div>`, { wide: 1, after: b => {
+    b.querySelectorAll('[data-node]').forEach(g => g.onclick = () => { wheelSel = g.dataset.node; wheelFx = null; sfx('click', .5); openWheel() });
+    b.querySelectorAll('[data-spec]').forEach(x => x.onclick = () => { if (x.dataset.spec === CH.spec) return; CH.spec = x.dataset.spec; CH.wheel = {}; wheelSel = 'core'; calcStats(CH); uiSkills(); log(`Especialização: ${C.specs.find(s => s.id === CH.spec).n}.`, 'b'); openWheel() });
+    b.querySelectorAll('[data-add]').forEach(x => x.onclick = () => { const k = x.dataset.add === 'max' ? Infinity : +x.dataset.add; const add = Math.min(k, free, max - rk); if (add > 0) { CH.wheel[n.id] = rk + add; calcStats(CH); wheelFx = { id: n.id, n: add }; sfx(CH.wheel[n.id] >= max ? 'tadaa' : 'levelup', .45); openWheel(); clearTimeout(wheelFx.t); wheelFx.t = setTimeout(() => { wheelFx = null }, 50) } });
+    b.querySelector('#wReset').onclick = () => { CH.wheel = {}; calcStats(CH); wheelFx = null; openWheel() };
+  }});
+}
