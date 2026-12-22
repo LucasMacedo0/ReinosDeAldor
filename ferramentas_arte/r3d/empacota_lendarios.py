@@ -9,15 +9,17 @@ CL = {   # classe: (arquivo de arte, prefixo, nome no plural, ordem, trajes anti
   dict(batedora=0, noite=900, neve=1200, pirata=1500, falcoeira=2000, fenix=6000, elfa=1000, dragoa=1200, floresta=1200, raposa=1400, rosas=1500, real=1600, falcao=1800, amazona=2000, norte=2200, outono=2500, divina=0, sombria=0), {'divina': 'celestial', 'sombria': 'senhor'}),
  'mago': ('magos42', 'mag_', 'mago', ['solar', 'cosmico', 'julgamento', 'trovao', 'vazio', 'abissal', 'pesadelo', 'peste', 'alquimista', 'carmesim', 'ceifador', 'vampiro'],
   dict(aprendiz=0, real=900, piromante=1200, sombras=1500, gelo=2000, astronomo=6000, corte=1000, tempestade=1200, ilusao=1200, alquimia=1400, runas=1500, esmeralda=1600, livros=1800, areia=2000, cristal=5000, tempo=5000, divino=0, sombrio=0), {'divino': 'solar', 'sombrio': 'vazio'}),
+ 'sacerdotisa': ('sacerdotisas43', 'sac_', 'sacerdotisa', ['luz', 'vida', 'alvorada', 'aguas', 'penumbra', 'ceifavida', 'eclipse', 'ceifalma', 'sangue', 'alqsangue', 'santificada', 'vital'],
+  dict(novica=0, sol=900, druida=1200, lua=1500, oraculo=2000, serafim=6000, cerejeira=1000, agua=1200, rosa=1200, esmeralda=1400, safira=1500, aurora=1600, chama=1800, colheita=2000, vestal=2200, lago=5000, divina=0, sombria=0), {'divina': 'luz', 'sombria': 'penumbra'}),
 }
 for c in sys.argv[2:]:
     m, pf, _, ORD, _, _ = CL[c]; Q = importlib.import_module(m); PK = {}; L = []
     for i in range(0, 12, 4):
         b = b''; n0 = f'p41_{c}_{i // 4 + 1}'
         for k in ORD[i:i + 4]:
-            for n in (pf + k, f'a_{c}_{k}'): d = open(f'{F}/{n}.webp', 'rb').read(); PK['trajes/' + n] = [n0, len(b), len(d)]; b += d
+            for n in (pf + k, f'a_{c}_{k}'): d = open(f'{F}/{n}.webp', 'rb').read(); PK['trajes/' + n.replace(f'a_{c}_', f'a_{c}_l_')] = [n0, len(b), len(d)]; b += d
         open(f'{T}/{n0}.webp', 'wb').write(b); print(n0, len(b) // 1024, 'KB')
-    for k in ORD: o = Q.K.O[pf + k]; t = Q.K.TR[pf + k]; L.append([pf + k, o[0], c, PR[t], o[6], o[3]['chest_m'], o[3]['g_1'], t, k])
+    for k in ORD: o = Q.K.O[pf + k]; t = Q.K.TR[pf + k]; L.append([pf + k, o[0], c, PR[t], o[6], o[3]['chest_m'], o[3]['g_1'], t, 'l_' + k])
     G[c] = {'L': L, 'PK': PK}
 json.dump(G, open(IDX, 'w'), ensure_ascii=False)
 js = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')); LL = [q for c in CL if c in G for q in G[c]['L']]; PK = {k: v for c in CL if c in G for k, v in G[c]['PK'].items()}
