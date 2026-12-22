@@ -28,7 +28,8 @@ function updPlayer() {
   houseTick(); mineTick();
   if (now - lastRegen >= 1000) {
     lastRegen = now; const city = MAP.kind === 'city' && !MAP.arena;
-    P.hp = Math.min(S.mhp, P.hp + S.mhp * (city ? .06 : .006 + (S.B.regen || 0) / 100)); P.mp = Math.min(S.mmp, P.mp + S.mmp * (city ? .12 : .05) * (1 + S.B.mpr / 100));
+    if (emLuta()) { P.hp = Math.min(S.mhp, P.hp + S.mhp * (S.B.regen || 0) / 100 * pvpMul('heal')); P.mp = Math.min(S.mmp, P.mp + S.mmp * PVP_MP.volta * (1 + S.B.mpr / 100)) }
+    else P.hp = Math.min(S.mhp, P.hp + S.mhp * (city ? .06 : .006 + (S.B.regen || 0) / 100)), P.mp = Math.min(S.mmp, P.mp + S.mmp * (city ? .12 : .05) * (1 + S.B.mpr / 100));
   }
   if (RUN && MAP.exit && P.x === MAP.exit[0] && P.y === MAP.exit[1] && !idle && now - RUN.enterT > 1500) leaveRun();
   if (MAP.kind === 'city' && MAP.portal && cheb(P, { x: MAP.portal.tx, y: MAP.portal.ty }) <= 1 && !P.portalShown) { P.portalShown = 1; openDungeons() }

@@ -7,6 +7,10 @@ const SOC = { ev: null, dm: {}, mute: new Set(), wbAcc: 0, asks: 0, boss: null }
 const needNet = () => { if (OL.ws && OL.ws.readyState === 1) return true; alertWin(window.ONLINE ? 'Sem conexão com o servidor agora. Tente de novo em alguns segundos.' : 'Isso funciona no jogo publicado no servidor.'); return false };
 const evMul = k => SOC.ev && SOC.ev.until > Date.now() ? SOC.ev[k] || 1 : 1;
 /* ---------- menu do jogador (clicar nele ou no nome no chat) ---------- */
+function duelEscolhe(p) {
+  const eq = !!CH.set.duelEq; openWin('Desafiar para duelo', `<p>Como você quer lutar contra <b>${esc(p.name)}</b>?</p>${pvpModo(eq)}<p class="mut">O outro jogador vê o modo antes de aceitar. Vale só a honra.</p><div class="acts"><button class="gbtn" id="duGo">Enviar desafio</button><button class="sbtn" data-x>Cancelar</button></div>`, { ico: 'crossed-sabres', after: b => {
+    b.querySelectorAll('[data-eq]').forEach(x => x.onclick = () => { CH.set.duelEq = x.dataset.eq === '1'; saveAcct(); duelEscolhe(p) }); b.querySelector('#duGo').onclick = () => { uiCloseAll(); olSend({ t: 'dinv', id: p.id, eq, snap: pvpSnap(eq) }) } } });
+}
 function openPlayer(p) {   // p = { id, name, lvl, cls }
   const inP = OL.party.some(x => x.id === p.id), near = OL.rp.has(p.id), C = CLASSES[p.cls];
   openWin(esc(p.name), `<p class="mut">${C ? C.nome : 'Aventureiro'}${p.lvl ? ' · nível ' + fmt(p.lvl) : ''}</p><div class="pmenu">
@@ -16,7 +20,7 @@ function openPlayer(p) {   // p = { id, name, lvl, cls }
       const k = x.dataset.pm; if (k === 'mute') { SOC.mute.has(p.name) ? SOC.mute.delete(p.name) : SOC.mute.add(p.name); log(`${p.name} ${SOC.mute.has(p.name) ? 'silenciado' : 'pode falar de novo'}.`, 'w'); uiCloseAll(); return }
       if (!needNet()) return; if (k === 'insp') return inspect(p); uiCloseAll();
       if (k === 'dm') openDm(p); if (k === 'party') olSend({ t: 'pinv', id: p.id }); if (k === 'friend') addFriend({ id: p.id }); if (k === 'rep') openReport(p);
-      if (k === 'duel') { if (OL.pvp || RUN || MAP.inside) return log('Você não pode duelar agora.', 'r'); olSend({ t: 'dinv', id: p.id, snap: pvpSnap(true) }) }
+      if (k === 'duel') { if (OL.pvp || RUN || MAP.inside) return log('Você não pode duelar agora.', 'r'); duelEscolhe(p); return }
     }) });
 }
 function olClickAt(tx, ty, wx, wy) {
@@ -100,7 +104,7 @@ function socRecv(m) {
     case 'dm': if (!SOC.mute.has(m.from)) dmPush(m.id, m.from, m.text); break; case 'dmok': dmPush(m.id, m.to, m.text, 1); break;
     case 'fon': log(`Seu amigo ${m.name} entrou no jogo.`, 'b'); sfx('bell', .4); break;
     case 'fnew': if (m.ok) log(`${m.from} aceitou o seu pedido de amizade!`, 'b'); else { log(`${m.from} quer ser seu amigo. Abra Amigos para aceitar.`, 'p'); SOC.asks++; qkDots() } break;
-    case 'dinv': if (OL.pvp || RUN || !$('win').hidden && WINSTACK[0] === 'duel') break; openWin('Desafio de duelo', `<p><b>${esc(m.from)}</b> (${(CLASSES[m.cls] || {}).nome || ''}, nível ${fmt(m.lvl || 1)}) quer duelar com você, aqui mesmo.</p><p class="mut">Vale só a honra. Os dois lutam no nível igualado e ninguém perde nada.</p><div class="acts"><button class="gbtn" id="duY">Aceitar</button><button class="sbtn" id="duN">Recusar</button></div>`, { id: 'duel', after: b => { b.querySelector('#duY').onclick = () => { uiCloseAll(); olSend({ t: 'dacc', id: m.id, snap: pvpSnap(true) }) }; b.querySelector('#duN').onclick = () => { uiCloseAll(); olSend({ t: 'dno', id: m.id }) } } }); sfx('boss', .4); break;
+    case 'dinv': if (OL.pvp || RUN || !$('win').hidden && WINSTACK[0] === 'duel') break; openWin('Desafio de duelo', `<p><b>${esc(m.from)}</b> (${(CLASSES[m.cls] || {}).nome || ''}, nível ${fmt(m.lvl || 1)}) quer duelar com você, aqui mesmo.</p><p class="mut">Vale só a honra: ninguém perde nada.</p>${pvpModo(m.eq)}<div class="acts"><button class="gbtn" id="duY">Aceitar</button><button class="sbtn" id="duN">Recusar</button></div>`, { id: 'duel', after: b => { b.querySelectorAll('[data-eq]').forEach(x => { x.disabled = true; if (x.getAttribute('aria-pressed') !== 'true') x.remove() }); b.querySelector('#duY').onclick = () => { uiCloseAll(); olSend({ t: 'dacc', id: m.id, snap: pvpSnap(m.eq) }) }; b.querySelector('#duN').onclick = () => { uiCloseAll(); olSend({ t: 'dno', id: m.id }) } } }); sfx('boss', .4); break;
     case 'ev': SOC.ev = m.ev && m.ev.until ? m.ev : null; evBar(); if (CH && SOC.ev) { const e = SOC.ev; log(`Evento ativo: ${[e.xp > 1 && `xp ×${e.xp}`, e.drop > 1 && `itens ×${e.drop}`, e.gold > 1 && `ouro ×${e.gold}`].filter(Boolean).join(', ')}!`, 'p'); if (!m.quiet) banner('Evento!', evText()) } else if (CH && !m.quiet) log('O evento terminou.', 'w'); break;
     case 'say': banner('Aviso', m.text); log('[ADM] ' + m.text, 'p'); sfx('bell'); break;
     case 'admn': admMsg(m.text, 'r'); break;

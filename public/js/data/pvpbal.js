@@ -1,8 +1,12 @@
 /* Balanceamento só do PvP, medido por simulação (ferramentas/pvp_sim.mjs):
    all = dano geral entre jogadores, heal = força de curas e escudos,
    dmg = ajuste de cada especialização para todas ficarem perto de 50% de vitórias. */
-const PVP_BAL = { all: 1, heal: .24, dmg: {furia: 0.688, armas: 0.821, gladiador: 0.883, fogo: 1.195, gelo: 1.361, arcano: 1.286, precisao: 0.774, tempestade: 1.363, selvagem: 0.997, bastiao: 0.758, vinganca: 0.532, juramento: 0.735, luz: 1.475, natureza: 1.383, lua: 0.917, ossos: 1.224, praga: 1.132, sangue: 1.081, punho: 0.672, vento: 0.902, harmonia: 0.701, elemental: 0.986, draconico: 0.847, espectral: 1.289} };
-const PVP_HP = 30;   // vida multiplicada no PvP, para a luta durar perto de 45 segundos
+const PVP_BAL = { all: 1, heal: .24, dmg: {furia: 0.704, armas: 0.841, gladiador: 0.902, fogo: 1.123, gelo: 1.362, arcano: 1.295, precisao: 0.777, tempestade: 1.299, selvagem: 0.968, bastiao: 0.742, vinganca: 0.507, juramento: 0.72, luz: 1.371, natureza: 1.432, lua: 0.909, ossos: 1.279, praga: 1.171, sangue: 1.036, punho: 0.704, vento: 0.899, harmonia: 0.689, elemental: 1.021, draconico: 0.802, espectral: 1.281} };
+const PVP_HP = 20;   // vida multiplicada no PvP, para a luta durar perto de 25 segundos
+const PVP_RITMO = 140;   // poder real: vida ÷ dano por segundo de uma luta entre iguais (medido no modo balanceado)
+/* ritmo da luta: a mana volta rápido e cada habilidade gasta pouco; cura perde força com o tempo;
+   depois de 22 s o dano dos dois lados sobe 6% por segundo, então nenhuma luta fica infinita */
+const PVP_MP = { custo: .5, volta: .07 }, pvpCansaco = t => Math.max(0, Math.min(1, 1 - (t - 6000) / 22000)), pvpFuria = t => 1 + Math.max(0, t - 22000) / 1000 * .06;
 /* o nível pesa pouco: a cada 10 vezes mais nível, +0,7% de ataque e +1% de vida */
 const pvpNivel = L => { const d = Math.log10(Math.max(1, L || 1)); return { atk: 1 + .007 * d, hp: 1 + .01 * d } };
 /* a roda vale pelo JEITO de distribuir, não pela quantidade: cada atributo tem um teto e recebe a raiz da parte dos pontos que está nele.

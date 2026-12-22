@@ -7,10 +7,10 @@ function rollDmg(mult, o = {}) {
   return { v, crit };
 }
 function dmgMon(m, amount, o = {}) {
-  if (m.hp <= 0) return 0; const v = m.ah && m.bs ? o.bot ? amount : amount * (PVP_BAL.dmg[CH.spec] || 1) * pvpRed(STATS.atk, m.def) : Math.max(amount * .05, amount - m.def * (o.dot ? .3 : 1));
+  if (m.hp <= 0) return 0; const v = m.ah && m.bs ? o.bot ? amount : amount * (PVP_BAL.dmg[CH.spec] || 1) * pvpRed(pvpAtk(), m.def) * pvpFuria(pvpT()) : Math.max(amount * .05, amount - m.def * (o.dot ? .3 : 1));
   m.hp -= v; m.hurtT = now; const [x, y] = ecen(m);
   TX.push({ x: x + rnd(-8, 8), y: y - 20 * m.scale, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small });
-  if (o.ls !== false && STATS.B.ls > 0 && P) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100);
+  if (o.ls !== false && STATS.B.ls > 0 && P) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100 * (m.bs ? .6 * pvpDamp() : 1));
   if (!m.boss) m.lastStep = Math.min(m.lastStep, now - m.M.spd * .5);
   if (m.dummy) { dummyHit(m, v, o.crit); return v }
   if (m.hp <= 0) killMon(m); return v;

@@ -3,7 +3,7 @@ function specSkills() { return (typeof SPEC_SKILLS !== 'undefined' && SPEC_SKILL
 /* barra de 10 espaços: a ordem que o jogador montou na tela Habilidades (null = espaço vazio) */
 function skillList() { const L = specSkills(), S = CH.slotsBy && CH.slotsBy[CH.spec]; if (!S || !S.some(id => L.some(s => s.id === id))) return L; return S.map(id => id ? L.find(s => s.id === id) || null : null) }
 /* custo: sobe com o nível, mas nunca passa de uma fatia da barra (s.mp / 320). Assim a mana dura em qualquer nível e em qualquer classe */
-function custoOf(s) { return Math.min(s.mp * (1 + CH.lvl * .02), STATS.mmp * s.mp / 320) }
+function custoOf(s) { if (emLuta()) return STATS.mmp * s.mp / 320 * PVP_MP.custo; return Math.min(s.mp * (1 + CH.lvl * .02), STATS.mmp * s.mp / 320) }
 function cdOf(s) { return s.cd * .8 * (1 - STATS.cdr / 100) / (1 + (ADMF.vhab || 0) / 100) }
 function nearest(from, maxD, n = 1, filter) { return MONS.filter(m => m.hp > 0 && alcanca(from, m, maxD) && (!filter || filter(m))).sort((a, b) => cheb(from, a) - cheb(from, b)).slice(0, n) }
 function within(cx, cy, rad) { const R = rad * T, o = { x: Math.floor(cx / T), y: Math.floor((cy - 4) / T) }; return MONS.filter(m => { if (!vendo(o, m)) return false; const [x, y] = efeet(m); const dx = Math.max(0, Math.abs(x - cx) - (m.rx || 0) * T), dy = (y - cy) / .7; return dx * dx + dy * dy <= R * R }) }
@@ -62,7 +62,9 @@ let RZON = [];
 function updRZones() { for (const z of RZON) if (now >= z.next && now < z.end) { z.next += z.s.tick; if (z.e) [z.x, z.y] = efeet(z.e); fxOf(z.s)(z.e || P, null, { x: z.x, y: z.y, tick: 1 }, null, z.s) } RZON = RZON.filter(z => now < z.end) }
 /* ajuste só do PvP (curas e escudos valem menos entre jogadores) */
 /* cansaço: quanto mais longa a luta, menos as curas funcionam (senão dois curandeiros lutariam para sempre) */
-const pvpDamp = () => Math.max(.1, 1 - Math.max(0, now - (ARN ? ARN.start : now)) / 45000);
+const pvpT = () => ARN ? Math.max(0, now - ARN.start) : 0, pvpDamp = () => pvpCansaco(pvpT());
+/* força usada contra a defesa do outro: no poder real inclui tudo o que a roda dá */
+const pvpAtk = () => CH._pvp === 2 ? atkRef() : STATS.atk;
 const inPvp = () => !!(typeof OL !== 'undefined' && OL.pvp), emLuta = () => inPvp() || !!(typeof ARN !== 'undefined' && ARN && ARN.bot && MAP && MAP.arena);
 const pvpMul = k => (k === 'heal' ? emLuta() : inPvp()) ? k === 'heal' ? PVP_BAL.heal * pvpDamp() : (PVP_BAL.dmg[CH.spec] || 1) * PVP_BAL.all : 1;
 function healP(pct, flat = 0) { if (!P) return; const v = (STATS.mhp * pct / 100 + flat) * (1 + STATS.B.heal / 100) * pvpMul('heal'); if (v <= 0) return; P.hp = Math.min(STATS.mhp, P.hp + v); const [x, y] = ecen(P); TX.push({ x, y: y - 34, t: '+' + fmt(v), c: '#86efac', t0: now }); curaGrupo(pct * (1 + STATS.B.heal / 100)) }
@@ -89,7 +91,7 @@ function updZones() {
 /* som do ataque de cada classe */
 function clsSfx() { return { guerreiro: 'melee', guardiao: 'melee', arqueira: 'arrow', mago: 'fire', necromante: 'fire', sacerdotisa: 'magic', monge: 'melee', invocador: 'magic' }[CH.cls] || 'melee' }
 function usePot(k, auto) {
-  if (!P || P.dead || (P.potCd || 0) > now) return;
+  if (!P || P.dead || (P.potCd || 0) > now) return; if (emLuta()) { if (!auto) log('Poções não valem no PvP.', 'w'); return }
   if (k === 'h') { if (CH.ph < 1) { if (!auto) log('Sem poções de vida.', 'r'); return } if (P.hp >= STATS.mhp) return; CH.ph--; healP(35); FXP.heal(P); sfx('heal') }
   else { if (CH.pm < 1) { if (!auto) log('Sem poções de mana.', 'r'); return } if (P.mp >= STATS.mmp) return; CH.pm--; P.mp = Math.min(STATS.mmp, P.mp + STATS.mmp * .4); const [x, y] = efeet(P); ring(x, y, { r: 40, col: '#5aa0ff', life: 600, fill: 1 }) }
   P.potCd = now + 1200;

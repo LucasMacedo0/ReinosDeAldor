@@ -36,10 +36,12 @@ function somaNo(B, X, n, r) {
 /* total dos bônus de dano da roda para este golpe */
 function danoRoda(S, o, crit) { const X = S.X; return X ? 1 + (X.all + X.atk + (o.tag && o.tag === CH.spec ? X.sk : 0) + (o.aoe ? X.aoe : 0) + (o.dot ? X.dot : 0) + (o.summ ? X.summ : 0) + (crit ? X.cd : 0)) / 100 : 1 }
 /* ataque de referência para o que o servidor mede em "vezes o ataque" (raide, invasão, chefe mundial) */
-const atkRef = () => { const S = STATS, X = S.X; return Math.max(1, S.atk * (X ? 1 + (X.all + X.atk + Math.max(X.sk + X.aoe, X.dot, X.summ) + X.cd * S.crit / 100) / 100 : 1)) };
+const atkRef = (S = STATS) => { const X = S.X; return Math.max(1, S.atk * (X ? 1 + (X.all + X.atk + Math.max(X.sk + X.aoe, X.dot, X.summ) + X.cd * S.crit / 100) / 100 : 1)) };
 let STATS = null;
+/* os efeitos das habilidades (P.tb) usam o relógio do jogo; as poções e comidas (ch.buffs) usam a hora do computador */
+const relogio = () => typeof VT === 'number' ? VT : 0;
 function calcStats(ch, now = Date.now()) {
-  if (ch._eqLvl || ch._pvp) return eqStats(ch, now); const C = CLASSES[ch.cls], L = ch.lvl - 1, B = emptyB(), flat = { hp: 0, atk: 0, def: 0, crit: 0 };
+  if (ch._eqLvl || ch._pvp === 1) return eqStats(ch, now); const C = CLASSES[ch.cls], L = ch.lvl - 1, B = emptyB(), flat = { hp: 0, atk: 0, def: 0, crit: 0 };
   const spec = C.specs.find(s => s.id === ch.spec) || C.specs[0];
   addB(B, spec.b);
   const sets = {};
@@ -51,7 +53,7 @@ function calcStats(ch, now = Date.now()) {
   petBonus(ch, B);
   for (const f of ch.buffs) if (f.until > now) addB(B, f.b);
   if (ch.house && typeof houseBonus === 'function') addB(B, houseBonus(ch));
-  if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > now) addB(B, t.b);
+  if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > relogio()) addB(B, t.b);
   /* o que passa do limite de um atributo vira outro, para nenhum ponto ser jogado fora */
   const passa = (k, lim, d, q) => { if (B[k] > lim) { X[d] += (B[k] - lim) * q; B[k] = lim } }; passa('aspd', 200, 'all', .5); passa('cdr', 50, 'sk', 1); passa('mspd', 120, 'hp', .5); passa('ls', 40, 'hp', 1); passa('refl', 150, 'def', 1); passa('crit', 80, 'cd', .5);
   const base = C.base, g = C.grow;
@@ -59,8 +61,9 @@ function calcStats(ch, now = Date.now()) {
   const mmp = (base.mp + g.mp * L) * (1 + B.mpr / 200);
   const atk = (base.atk + g.atk * L + flat.atk) * (1 + B.atk / 100);
   const def = (base.def + g.def * L + flat.def) * (1 + (B.def + X.def) / 100);
-  const crit = clamp(5 + B.crit + flat.crit * 100, 0, 85);
-  STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp, mmp, atk, def, crit, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
+  const crit = clamp(5 + B.crit + flat.crit * 100, 0, 85), real = ch._pvp === 2;   // PvP com poder real: tudo conta, só a vida é ajustada ao ritmo da luta
+  if (real) B.ls = Math.min(B.ls, 12);
+  STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: mhp * (real ? ch._pvpK || 1 : 1), mmp, atk, def, crit, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
   return STATS;
 }
 /* PvP (v45): a armadura não conta. Valem a classe, a especialização, a roda e um pouquinho o nível.
@@ -68,7 +71,12 @@ function calcStats(ch, now = Date.now()) {
 const EQ_KIT = { atk: 493, def: 320, hp: 2320 };
 function eqStats(ch, now) {
   const C = CLASSES[ch.cls], B = emptyB(), spec = C.specs.find(s => s.id === ch.spec) || C.specs[0], N = pvpNivel(ch.lvl); addB(B, spec.b); addB(B, pvpRoda(ch.spec, ch.wheel, ch.lvl));
-  if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > now) addB(B, t.b); const b = C.base, g = C.grow, L = PVP_EQ_LVL - 1, atk = (b.atk + g.atk * L + EQ_KIT.atk) * (1 + B.atk / 100) * N.atk;
-  return STATS = { C, spec, B, X: null, atkV: atk, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100) * N.hp, mmp: (b.mp + g.mp * L) * (1 + B.mpr / 200), atk, def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} };
+  if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > relogio()) addB(B, t.b); const b = C.base, g = C.grow, L = PVP_EQ_LVL - 1, atk = (b.atk + g.atk * L + EQ_KIT.atk) * (1 + B.atk / 100) * N.atk;
+  return STATS = { C, spec, B, X: null, atkV: atk, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100) * N.hp, mmp: 10 * (b.mp + g.mp * L) * (1 + B.mpr / 200), atk, def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} };
 }
+/* quanto dano por segundo este herói faz, mais ou menos. Serve só para acertar o ritmo da luta com poder real */
+const pvpForca = S => atkRef(S) * (1 + S.B.all / 100) * (1 + S.B.sk / 200) * (1 + S.crit / 100 * S.critDmg / 100) * (.35 * S.C.aspd / S.aspd + .65 / (1 - S.cdr / 100));
+/* vida × K para os dois lados: quem é mais forte continua mais forte na mesma proporção, mas uma luta entre iguais dura uns 25 s */
+function pvpK(a, b) { const seg = (x, y) => y.mhp / Math.max(1, x.dps) * (1.5 * x.ref + y.def) / (1.5 * x.ref); return PVP_RITMO / Math.sqrt(Math.max(1e-9, seg(a, b) * seg(b, a))) }
+const pvpFicha = S => ({ atk: S.atk, def: S.def, mhp: S.mhp, ref: atkRef(S), dps: pvpForca(S) });
 function power(ch) { const S = calcStats(ch); return S.atkV * (1 + S.crit / 100 * S.critDmg / 100) * 1000 / S.aspd + S.mhp * .3 + S.def * 2 }

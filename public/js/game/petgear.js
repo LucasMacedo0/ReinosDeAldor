@@ -3,7 +3,7 @@
    CH.pets.itens = [{ u, s, r, ref }]  (mochila dos pets)   ·   pet.eq = { arma, armadura, amuleto }
    s = espaço, r = raridade 0–5, ref = melhoria 0–10. A arma e a armadura aparecem no corpo do pet.
    Conseguir: chefes e monstros de dungeon, baú do pet (ouro) e fusão de 3 iguais.
-   No PvP não conta, como as armaduras do herói.
+   No PvP balanceado não conta, como as armaduras do herói; no poder real conta.
    ===================================================================== */
 const PET_SL = {
   arma: { n: 'Arma', i: ['eq_arma_monge_ferro', 'eq_arma_monge_aco', 'eq_arma_monge_runico', 'eq_arma_monge_mitril', 'eq_arma_monge_draconiano', 'eq_arma_monge_celestial'], v: 'flaming-claw', nomes: ['Garras de Ferro', 'Presas de Aço', 'Lâminas Gêmeas', 'Garras Rúnicas', 'Lâminas do Dragão', 'Fúria Celestial'] },
