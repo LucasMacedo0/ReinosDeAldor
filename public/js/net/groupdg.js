@@ -116,6 +116,7 @@ setInterval(() => { if (!GDG.hits.length) return; if (!gGuest()) { GDG.hits = []
 function gRecv(m) {
   const d = m.d || {};
   switch (d.k) {
+    case 'v': PTY.v.set(m.from, { h: clamp(+d.h || 0, 0, 100), s: clamp(+d.s || 0, 0, 100), l: +d.l || 1, m: String(d.m || ''), n: String(d.n || '').slice(0, 40), x: d.x | 0, y: d.y | 0, hp: +d.hp || 0, t: now }); break;   // vida e lugar de quem está no grupo
     case 'open': {
       if (OL.dg || (MAP && MAP.arena)) { log(`${m.name} entrou numa dungeon com o grupo. Saia de onde está e use /grupo para entrar junto.`, 'b'); GDG.lastOpen = { ...d, host: m.from, hostName: m.name }; break }
       GDG.lastOpen = { ...d, host: m.from, hostName: m.name }; gInvite(); break }

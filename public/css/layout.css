@@ -1,0 +1,34 @@
+/* interface do seu jeito (js/ui/layout.js) e painel do grupo */
+#top{right:auto;max-width:calc(100vw - 236px);flex-wrap:wrap;pointer-events:auto}
+#res{position:absolute;right:8px;top:8px;margin:0;z-index:5}
+#top.lay-w .tb .lb{display:none}#top.lay-w .tb{padding:0 9px}
+#hud [data-lay].lay-off{display:none!important}
+#hud [data-lay].lay-b{outline:2px solid rgba(242,212,136,.75);outline-offset:-1px}
+#hud [data-lay].lay-m{outline:2px solid #f2d488;outline-offset:-1px;opacity:.92;user-select:none}
+#hud [data-lay]:not(#bar):not(#chat){touch-action:manipulation}
+#hud.lay-ed [data-lay]{outline:2px dashed #f2d488;outline-offset:-1px;touch-action:none;cursor:move;pointer-events:auto}#hud.lay-ed [data-lay]>*{pointer-events:none}#hud.lay-ed [data-lay].lay-ap{opacity:.35}#hud.lay-ed #bar{cursor:default;outline-style:solid;outline-color:rgba(159,208,255,.7)}
+#layG{position:fixed;transform:translateX(-50%);z-index:30;display:flex;align-items:center;height:22px;background:#1c1610;border:1px solid #c9a227;border-radius:7px 7px 0 0;border-bottom:0;font:800 11px 'Nunito Sans',sans-serif;color:#f2d488;cursor:grab;white-space:nowrap;touch-action:none}#layG[data-b="1"]{border-radius:0 0 7px 7px;border:1px solid #c9a227;border-top:0}#layG[hidden]{display:none}
+#layG span{padding:0 8px}#layG button{border:0;border-left:1px solid #5a4630;background:none;color:#e6dcc2;width:24px;height:20px;padding:0;cursor:pointer;font-weight:900}#layG button:hover{background:#c9a227;color:#1a1206}
+#layB{position:absolute;right:10px;top:-23px;height:22px;display:flex;gap:6px;align-items:center;padding:0 10px;border:1px solid #6d5733;border-bottom:0;border-radius:8px 8px 0 0;background:rgba(20,16,11,.92);color:#d8c79a;font:800 11px 'Nunito Sans',sans-serif;cursor:pointer}#layB:hover{color:#ffe9a0;border-color:#c9a227}
+#layM{position:absolute;left:50%;bottom:calc(var(--barh,150px) + 40px);transform:translateX(-50%);z-index:31;width:min(360px,calc(100vw - 16px));padding:12px;display:grid;gap:8px;max-height:calc(100vh - var(--barh,150px) - 60px);overflow:auto}#layM[hidden]{display:none}#layM p{margin:0;font-size:12px}
+.lm-h{display:flex;justify-content:space-between;align-items:center;font:700 16px Cinzel,serif;color:#f2d488}.lm-h button{background:none;border:0;color:#e6dcc2;font-size:16px;min-width:32px;min-height:32px;cursor:pointer}
+.lm-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lm-g button{min-height:36px;padding:4px 10px;text-align:left;border-radius:8px;border:1px solid #4a3a26;background:#15110c;color:#8f866f;font:800 13px 'Nunito Sans',sans-serif;cursor:pointer}.lm-g button::before{content:"○ "}.lm-g button[aria-pressed=true]{color:#f6ecd0;border-color:#c9a227;background:#2a2115}.lm-g button[aria-pressed=true]::before{content:"● ";color:#7ee0a8}
+#layE{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:32;display:flex;gap:12px;align-items:center;padding:12px 16px;font-weight:800;width:max-content;max-width:min(94vw,600px);box-sizing:border-box}#layE .gbtn{flex:none}@media(max-width:760px){#layE{width:94vw;justify-content:space-between}}#layE[hidden]{display:none}
+/* tamanhos escolhidos pelo jogador */
+#side.lay-h{display:flex;flex-direction:column;overflow:hidden}#side.lay-h #npcBox{min-height:0;display:flex;flex-direction:column;flex:1}#side.lay-h #npcL{max-height:none;flex:1;overflow:auto}#side #npcBox[hidden]{display:none!important}
+#chat.lay-h{display:flex;flex-direction:column}#chat.lay-h #log{height:auto!important;flex:1;min-height:0}#chat.lay-h.min{height:auto!important}
+#qk.lay-w{display:flex;flex-wrap:wrap}
+/* grupo */
+#pty{position:absolute;right:8px;top:calc(var(--mmb,218px) + 4px);width:196px;padding:7px 9px;z-index:4;display:grid;gap:6px}#pty[hidden]{display:none}
+.py>div{display:flex;gap:6px;align-items:baseline;font-size:12px;line-height:16px;white-space:nowrap}.py b{overflow:hidden;text-overflow:ellipsis;font-weight:900}.py small{color:var(--mut);font-weight:800;font-size:11px;flex:none}.py i{margin-left:auto;font-style:normal;font-weight:800;font-size:11px;color:#b9d7ea;overflow:hidden;text-overflow:ellipsis}
+.py u{position:relative;display:block;height:12px;border-radius:4px;background:#1a0607;border:1px solid #000;overflow:hidden;text-decoration:none}.py s{position:absolute;inset:0 auto 0 0;background:linear-gradient(#6fdc7c,#2f8a3c);transition:width .2s}.py em{position:absolute;left:0;bottom:0;height:3px;background:#ffe08a}.py span{position:absolute;inset:0;text-align:center;font-size:10px;font-weight:900;line-height:11px;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
+.py.y s{background:linear-gradient(#ffd766,#c08a1a)}.py.r s{background:linear-gradient(#ff7a6a,#b01c1c)}.py.r u{border-color:#ff6a5a;box-shadow:0 0 8px rgba(255,80,60,.75);animation:pyr .8s infinite alternate}.py.r b{color:#ff9a8c!important}.py.x u,.py.mt u{opacity:.45}.py.lg i{color:#ffb08a}@keyframes pyr{to{box-shadow:0 0 2px rgba(255,80,60,.3)}}
+@media(prefers-reduced-motion:reduce){.py.r u{animation:none}}
+#dpsM{top:auto;bottom:calc(var(--barh,150px) + 20px)}
+@media(max-width:1639px) and (min-width:761px){#chat{bottom:calc(var(--barh,150px) + 34px)}}
+@media(max-width:1180px){#top{max-width:calc(100vw - 190px)}}
+@media(max-width:760px){#top{left:4px;max-width:calc(100vw - 118px)}#res{right:4px;top:8px;height:36px}#pty{right:8px;width:134px;padding:5px 7px;gap:4px}.py>div{font-size:11px;line-height:14px}.py i{display:none}#layB span{display:none}#layB{height:26px;top:-27px;right:4px}#layM{left:8px;right:8px;transform:none;width:auto}#dpsM{bottom:250px}}
+/* editor do ADM aberto: libera a tela para desenhar */
+#hud.ed-on :is(#side,#chat,#qk,#pty,#loc,#dpsM,#evB,#tf){display:none!important}
+@media(min-width:1261px) and (max-width:1400px){#top .tb{padding:0 8px;font-size:12.5px;gap:5px}#top .tb [data-i] .pi{font-size:19px}}
+@media(max-width:1260px){#top .tb .lb{display:none}}

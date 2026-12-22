@@ -46,7 +46,7 @@ function runMonSpr(d, k) { const out = [MONSTERS[k].spr]; if (d.mobs && d.mobs[k
 /* monta o mapa do andar atual */
 function loadFloor() {
   const d = RUN.d, fi = RUN.fi = floorInfo(d, RUN.floor);
-  MAP = buildDungeon({ ...d, mapa: fi.mapa }); MONS = []; ALLY = []; CORPSES = []; ZONES = []; NPCE = []; CITIZ = []; FX.tele = []; RUN.bossAlive = false; RUN.boss = null;
+  MAP = buildDungeon({ ...d, mapa: fi.mapa, deco: fi.a.deco }); MONS = []; ALLY = []; CORPSES = []; ZONES = []; NPCE = []; CITIZ = []; FX.tele = []; RUN.bossAlive = false; RUN.boss = null;
   makePlayer(MAP.start); P.hp = STATS.mhp; P.mp = STATS.mmp; spawnPet(); if (d.mina) mineSetup();
   for (let i = 0; i < maxMon(); i++) spawnMon();
   if (RUN.floor % FLOORS_PER === 0 && !d.mina) spawnBoss();

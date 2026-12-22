@@ -18,7 +18,7 @@ function tex(g, im, u, v, w, h, x, y, dw = w, dh = h) { const k = texK(im); g.dr
 const CHAOHD = new Map();
 function chaoHD(x, y, M) {
   const k = x + '_' + y; let e = CHAOHD.get(k); if (e) { e.t = now; if (!e.ok) e.M = M; return e.ok ? e.im : null }
-  const im = new Image(); e = { im, ok: 0, t: now, M }; CHAOHD.set(k, e); im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => 0).then(() => { e.ok = 1; const d = e.M.def; for (const q of [...e.M.chunks.keys()]) { const c = e.M.chunks.get(q); if (c._falta && c._falta.includes(k)) c._velho = 1 } }) }; im.onerror = () => { setTimeout(() => CHAOHD.delete(k), 4000) }; im.src = 'assets/chao/' + k + '.webp?v=34';
+  const im = new Image(); e = { im, ok: 0, t: now, M }; CHAOHD.set(k, e); im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => 0).then(() => { e.ok = 1; const d = e.M.def; for (const q of [...e.M.chunks.keys()]) { const c = e.M.chunks.get(q); if (c._falta && c._falta.includes(k)) c._velho = 1 } }) }; im.onerror = () => { setTimeout(() => CHAOHD.delete(k), 4000) }; im.src = 'assets/chao/' + k + '.webp?v=35';
   if (CHAOHD.size > 18) { const [v] = [...CHAOHD.entries()].filter(q => q[1].ok).sort((a, b) => a[1].t - b[1].t)[0] || []; if (v && v !== k) CHAOHD.delete(v) } return null;
 }
 const EDGE_MASKS = [];          // [direção][variação] → canvas 32×32 com alfa
@@ -91,7 +91,7 @@ function buildChunk(M, cx, cy) {
       gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.75)'); g.fillStyle = gr; g.fillRect(lx + gx, ly + gy, gw, gh);
     }
   }
-  tomChao(g, M, x0, y0); tufosChao(g, M, x0, y0);
+  tomChao(g, M, x0, y0); tufosChao(g, M, x0, y0); estradaBloco(g, M, x0, y0, CHUNK, c._k);
   return c;
 }
 /* manchas grandes de luz e cor, para o piso repetido não parecer um azulejo */
@@ -141,6 +141,7 @@ function buildCityMini(M) {
   g.fillStyle = '#050608'; g.fillRect(0, 0, c.width, c.height);
   if (d.base) g.drawImage(A.cityMini, d.ox * 4, d.oy * 4);
   for (let y = 0; y < M.H; y++) for (let x = 0; x < M.W; x++) { const f = floorAt(M, x, y); if (f) { g.fillStyle = f.c; g.fillRect(x * 4, y * 4, 4, 4) } }
-  g.globalAlpha = .55; for (const o of M.objs) { const b = objBox(o); if (b.h > 90) { g.fillStyle = /house|temple|tent|stall/.test(o.s) ? '#6b3a2a' : '#1d3a1a'; g.fillRect(b.x / 8, (b.y + b.h * .4) / 8, b.w / 8, b.h * .6 / 8) } } g.globalAlpha = 1;
+  estMini(g, M);
+  g.globalAlpha = .55; for (const o of M.objs) { const b = objBox(o); if (b.h > 90) { g.fillStyle = /house|temple|tent|stall|x:cas|x:sobrado|x:cabana|x:celeiro|x:capela|x:torre|x:moinho|x:ferraria|x:muro/.test(o.s) ? '#6b3a2a' : '#1d3a1a'; g.fillRect(b.x / 8, (b.y + b.h * .4) / 8, b.w / 8, b.h * .6 / 8) } } g.globalAlpha = 1;
   M.mini = c; return c;
 }

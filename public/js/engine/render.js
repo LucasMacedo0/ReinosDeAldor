@@ -81,15 +81,15 @@ function render() {
   for (const e of [...MONS, ...ALLY, ...NPCE, ...CITIZ, ...(typeof remotes === 'function' ? remotes() : []), ...CORPSES, ...(P && !P.dead ? [P] : P && P.dead ? [P] : [])]) { const [x, y] = pos(e); if (x > camX - 160 && x < camX + vw + 96 && y > camY - 160 && y < camY + vh + 160) list.push({ k: y + T - (e.deadT ? 20 : 0), e, x, y }) }
   list.sort((a, b) => a.k - b.k);
   for (const it of list) {
-    if (it.o) { const o = it.o, b = it.b; let a = 1; if (P && (o.occ || /^(big|oak|pine|tall|maple|apple|cherry|house|temple|xtree|tent|portal)/.test(o.s))) { const px = pp[0] + 16, py = pp[1] + 8, by = it.k; const hw = (b.lw || b.w) / 2 - 6; if (px > b.cx - hw && px < b.cx + hw && py > b.foot - (b.lh || b.h) - 16 && py < by - 8 && pp[1] + T < by + 2) a = .5 } o.anim ? drawObjAnim(ctx, o, a) : drawObj(ctx, o, a) }
+    if (it.o) { const o = it.o, b = it.b; let a = 1; if (P && (o.occ || /^(big|oak|pine|tall|maple|apple|cherry|house|temple|xtree|tent|portal|x:cas|x:sobrado|x:cabana|x:celeiro|x:capela|x:ferraria|x:iurta|x:barraca|x:moinho|x:torre|x:tenda|x:portao|x:arco|x:estatua|x:obelisco|x:cogumelo_g)/.test(o.s))) { const px = pp[0] + 16, py = pp[1] + 8, by = it.k; const hw = (b.lw || b.w) / 2 - 6; if (px > b.cx - hw && px < b.cx + hw && py > b.foot - (b.lh || b.h) - 16 && py < by - 8 && pp[1] + T < by + 2) a = .5 } o.anim ? drawObjAnim(ctx, o, a) : drawObj(ctx, o, a) }
     else { const e = it.e, al = e.deadT && e !== P ? Math.max(0, 1 - Math.max(0, now - e.deadT - 700) / 800) : 1, cs = e === P || e.cos; if (cs) cosBack(ctx, e, it.x, it.y); drawSprite(ctx, e, it.x, it.y, al); if (cs) cosFront(ctx, e, it.x, it.y) }
   }
   CORPSES = CORPSES.filter(c => now - c.deadT < 1500);
   const fi = Math.floor(now / 110) % 4;
-  for (const f of MAP.flames) { if (f.x < camX - 40 || f.x > camX + vw + 40 || f.y < camY - 80 || f.y > camY + vh + 40) continue; const F = flames(f.k || 'fire')[(fi + ((f.x / 32) | 0)) % 4], s = (f.s || 1) * (1 + .07 * Math.sin(now / 70 + f.x) + .04 * Math.sin(now / 23 + f.y)), sw = 1 + .05 * Math.sin(now / 50 + f.y); ctx.drawImage(F, f.x - 12 * s * sw, f.y - 34 * s, 24 * s * sw, 48 * s);
+  for (const f of chamasDe(MAP)) { if (f.x < camX - 40 || f.x > camX + vw + 40 || f.y < camY - 80 || f.y > camY + vh + 40) continue; const F = flames(f.k || 'fire')[(fi + ((f.x / 32) | 0)) % 4], s = (f.s || 1) * (1 + .07 * Math.sin(now / 70 + f.x) + .04 * Math.sin(now / 23 + f.y)), sw = 1 + .05 * Math.sin(now / 50 + f.y); ctx.drawImage(F, f.x - 12 * s * sw, f.y - 34 * s, 24 * s * sw, 48 * s);
     if (Math.random() < .05) part({ x: f.x + rnd(-4, 4), y: f.y - 20 * s, vx: rnd(-12, 12), vy: rnd(-70, -40), life: rnd(500, 900), s0: 2.4, s1: .5, col: f.k === 'fire' || !f.k ? '#ffc062' : '#ffffff', shape: 'spark', drag: .99 }) }
   if (MAP.kind === 'dungeon' && MAP.liquid.length) liquidBubbles();
-  if (MAP.smokes) for (const s of MAP.smokes) if (Math.random() < .02 && s.x > camX && s.x < camX + vw && s.y > camY - 40 && s.y < camY + vh) part({ x: s.x, y: s.y, vx: rnd(4, 12), vy: rnd(-22, -12), life: 3200, s0: 6, s1: 22, col: 'rgba(200,200,210,1)', shape: 'smoke', blend: 'source-over', a: .25, drag: 1 });
+  const FUM = fumacasDe(MAP); if (FUM) for (const s of FUM) if (Math.random() < .02 && s.x > camX && s.x < camX + vw && s.y > camY - 40 && s.y < camY + vh) part({ x: s.x, y: s.y, vx: rnd(4, 12), vy: rnd(-22, -12), life: 3200, s0: 6, s1: 22, col: 'rgba(200,200,210,1)', shape: 'smoke', blend: 'source-over', a: .25, drag: 1 });
   // iluminação
   let target;
   if (MAP.kind === 'dungeon') target = MAP.amb;
@@ -100,7 +100,7 @@ function render() {
   lx.fillStyle = `rgba(${amb[0] | 0},${amb[1] | 0},${amb[2] | 0},${amb[3]})`; lx.fillRect(0, 0, lc.width, lc.height); lx.globalCompositeOperation = 'destination-out';
   const LT = luzTex(), L2 = zoom / gq().ld, glows = [], night = amb[3];
   const hole = (x, y, r, s) => { const X = (x - camX) * L2, Y = (y - camY) * L2, RR = r * L2; if (X < -RR || Y < -RR || X > lc.width + RR || Y > lc.height + RR) return false; lx.globalAlpha = Math.min(1, s); lx.drawImage(LT, X - RR, Y - RR, RR * 2, RR * 2); lx.globalAlpha = 1; return true };
-  for (const l of MAP.lights) { if (l.n && night < .2) continue; const fl = l.f ? (.88 + Math.sin(now / 95 + l.x) * .06 + Math.sin(now / 37 + l.y) * .04 + (Math.random() < .03 ? -.08 : 0)) : l.p !== undefined ? .8 + .25 * Math.sin(now / 520 + l.p) : 1; if (hole(l.x, l.y, l.r * fl, .95) && !l.lq) glows.push([l, fl]) }
+  for (const l of luzesDe(MAP)) { if (l.n && night < .2) continue; const fl = l.f ? (.88 + Math.sin(now / 95 + l.x) * .06 + Math.sin(now / 37 + l.y) * .04 + (Math.random() < .03 ? -.08 : 0)) : l.p !== undefined ? .8 + .25 * Math.sin(now / 520 + l.p) : 1; if (hole(l.x, l.y, l.r * fl, .95) && !l.lq) glows.push([l, fl]) }
   for (const p of FX.projs) hole(p.x, p.y, 70, .7); if (typeof animLights === 'function') animLights(hole);
   if (MAP.portals) for (const p of MAP.portals) { if (hole(p.px, p.py - 50, 190, .9)) glows.push([{ x: p.px, y: p.py - 50, r: 190, c: [70, 210, 255], f: 1 }, 1]) }
   for (const r of FX.pillars) hole(r.x, r.y - 30, 110, .8 * (1 - r.t / r.life));

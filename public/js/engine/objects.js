@@ -6,10 +6,21 @@
    tm (modo da cor: 'color' troca o tom, 'multiply' escurece, 'screen' clareia)
    Sprites "d:nome" vêm do atlas das dungeons (cristais, ossos, estandartes…)
    ===================================================================== */
-function objSrc(s) { if (s.startsWith('x:')) { const r = A.extra && A.extra[s.slice(2)]; return r ? { im: A.extraAtlas, r } : null } if (s.startsWith('d:')) { const r = A.dthemes.rects[s.slice(2)]; return r ? { im: A.decor, r } : null } const r = A.city.rects[s]; return r ? { im: A.cityAtlas, r } : null }
+function objSrc(s) { if (s.startsWith('x:')) { const r = A.extra && A.extra[s.slice(2)]; return r ? { im: r.at === 2 ? A.extra2Atlas : A.extraAtlas, r } : null } if (s.startsWith('d:')) { const r = A.dthemes.rects[s.slice(2)]; return r ? { im: A.decor, r } : null } const r = A.city.rects[s]; return r ? { im: A.cityAtlas, r } : null }
 function allObjNames() { return [...Object.keys(A.city.rects).filter(n => !/^flame/.test(n)), ...Object.keys(A.dthemes.rects).filter(n => !A.city.rects[n]).map(n => 'd:' + n), ...Object.keys(A.extra || {}).map(n => 'x:' + n)] }
 /* r = [x, y, larg, alt] é a caixa usada nas contas; os 4 números seguintes (opcionais) dizem quanto o desenho passa dela: esquerda, cima, direita, baixo */
 function rFull(r) { return r.length > 4 ? (r.f || (r.f = [r[0] - r[4], r[1] - r[5], r[2] + r[4] + r[6], r[3] + r[5] + r[7]])) : r }
+/* enfeites de chão: desenhados sempre embaixo de tudo, ninguém tropeça */
+const chaoObj = s => s.startsWith('x:ch_');
+/* luz, chama e fumaça que já vêm com o objeto (poste, fogueira, janela…): seguem o objeto quando ele muda de lugar ou de tamanho */
+function luzesObj(M) {
+  const L = [], F = [], S = []; for (const o of M.objs) { if (!o.s.startsWith('x:')) continue; const k = o.s.slice(2), q = A.luzObj && A.luzObj[k], f = A.fumObj && A.fumObj[k]; if (!q && !f) continue; const b = objBox(o), s = o.sc || 1, e = o.fl ? -1 : 1; if (o.apagado) continue;
+    for (const [x, y, r, c, n, fl] of q || []) { const X = b.cx + x * s * e, Y = b.foot - y * s * .9; L.push({ x: X, y: Y, r: r * Math.sqrt(s), c: o.cl ? [1, 3, 5].map(j => parseInt(o.cl.slice(j, j + 2), 16)) : c, f: fl ? 1 : 0, ...(n ? { n: 1 } : {}) }); if (fl) F.push({ x: X, y: Y + 8 * fl, k: 'fire', s: fl * s * .9 }) }
+    for (const [x, y] of f || []) S.push({ x: b.cx + x * s * e, y: b.foot - y * s }) }
+  M.lo = L; M.fo = F; M.so = S; M._ll = null;
+}
+const luzesDe = M => M.lo && M.lo.length ? (M._ll && M._llN === M.lights && M._llC === M.lights.length ? M._ll : (M._llN = M.lights, M._llC = M.lights.length, M._ll = M.lights.concat(M.lo))) : M.lights;
+const chamasDe = M => M.fo && M.fo.length ? M.flames.concat(M.fo) : M.flames, fumacasDe = M => M.so && M.so.length ? (M.smokes || []).concat(M.so) : M.smokes;
 const OBJC = new Map();
 function objCanvas(o) {
   const S = objSrc(o.s); if (!S) return null; const key = `${o.s}|${o.fl ? 1 : 0}|${o.rot || 0}|${o.sc || 1}|${o.tint || ''}|${o.ta ?? .6}|${o.tm || ''}`;
@@ -47,11 +58,16 @@ function drawObjAnim(c, o, alpha = 1) {
 }
 /* quadros que um objeto bloqueia quando é colocado no editor */
 function objFoot(o) {
+  if (chaoObj(o.s)) return [];
   const b0 = objBox(o), b = { ...b0, w: b0.lw || b0.w, h: b0.lh || b0.h }, s = o.s.replace(/^[dx]:/, ''), tw = Math.max(1, Math.round(b.w / T)), tiles = [];
   let fw = 1, fh = 1;
-  if (/^(house|temple|tent|fbed|sfbed)/.test(s)) { fw = Math.max(1, Math.floor(b.w / T) - 1); fh = Math.max(1, Math.round(b.h / T) - 1) }
-  else if (/^(stall|crates|carts|fountain|boulder|rcluster|mboulder|big|maple|sword)/.test(s)) { fw = Math.max(1, tw - 1); fh = Math.max(1, Math.round(b.h / T / 2.4)) }
-  else if (/^(oak|cherry|apple|pine|tall|xtree|bcry1|gcry1|pcry1|rcry1|column|well|anvil|stove|cauldron|lion|goddess|pillar|portal|bench|barrels|urn|lamp|brazier|chest|potted|rowboat|beds|fantoche|cama|mesa|cadeira|estante|lareira|armario|vaso|barril|roleta|veio|carrinho|escora)/.test(s)) { fw = /^(rowboat|bench|beds|portal|well|cama|mesa|lareira|roleta|veio)/.test(s) ? Math.max(1, tw - 1) : 1; fh = 1 }
+  if (/^(house|temple|tent|fbed|sfbed|cas|sobrado|cabana|celeiro|capela|ferraria|iurta|barraca|moinho|torre_vigia|torre_mago|tenda_l)/.test(s)) { fw = Math.max(1, Math.floor(b.w / T) - 1); fh = Math.max(1, Math.round(b.h / T) - 1) }
+  else if (/^(muro_pedra_v|cerca_viva_v|cerca_ferro_v)/.test(s)) { fw = 1; fh = Math.max(1, Math.round(b.h / T) - 1) }
+  else if (/^(portao_pedra)/.test(s)) { const y = Math.floor((b.foot - 4) / T), c = Math.floor(b.cx / T), k = Math.round(b.w / T / 2); for (let x = c - k; x <= c + k; x++) if (Math.abs((x + .5) * T - b.cx) > 34 * (o.sc || 1)) tiles.push([x, y]); return tiles }
+  else if (/^(arco_flores|varal|ponte)/.test(s)) return tiles;   // dá para passar por baixo ou por cima
+  else if (/^(muro_pedra|cerca_|palicada|portao_ferro)/.test(s)) { fw = Math.max(1, Math.round((b.lw || b.w) / T)); fh = 1 }
+  else if (/^(stall|banca|carr|fonte_p|estatua_d|ossada|crates|carts|fountain|boulder|rcluster|mboulder|big|maple|sword)/.test(s)) { fw = Math.max(1, tw - 1); fh = Math.max(1, Math.round(b.h / T / 2.4)) }
+  else if (/^(oak|cherry|apple|pine|tall|xtree|bcry1|gcry1|pcry1|rcry1|column|well|anvil|stove|cauldron|lion|goddess|pillar|portal|bench|barrels|urn|lamp|brazier|chest|potted|rowboat|beds|fantoche|cama|mesa|cadeira|estante|lareira|armario|vaso|barril|roleta|veio|carrinho|escora|torre_muro|poste|lampiao|tocha|fogueira|braseiro|candelabro|lanterna|cogumelo|cristal|pedra_r|vagalumes|velas|placa|quadro|estatua|obelisco|relogio|poco|espantalho|colmeia|balanco|lenha|toco|tronco|mesa|guarda_sol|banco|canhao|suporte|alvo|bandeira|jardineira|ancora|rede|sino|caixas|sacos|barris|peixes|bigorna|ovelha|lapide|sarcofago|altar|gargula|jaula|tesouro|bau|livros|coluna_q|ovos|estalagmites|esqueleto|trono|espelho|alavanca|caldeirao)/.test(s)) { fw = /^(rowboat|bench|beds|portal|well|cama|mesa|lareira|roleta|veio|lenha|tronco|balanco|suporte|jardineira|rede|caixas|barris|peixes|bigorna|ovelha|sarcofago|altar|trono|quadro)/.test(s) ? Math.max(1, tw - 1) : 1; fh = 1 }
   else return tiles;   // flores, arbustos, grama: não bloqueiam
   const ftx = Math.floor((b.cx - fw * T / 2 + T / 2) / T), fty = Math.floor((b.foot - 4) / T);
   for (let dy = 0; dy < fh; dy++) for (let dx = 0; dx < fw; dx++) tiles.push([ftx + dx, fty - dy]);
@@ -61,5 +77,5 @@ function objFoot(o) {
 function objsVis(M, x0, y0, x1, y1, list) {
   const n = M.objs.length; if (typeof CE !== 'undefined' && CE.on) M._fx = null;
   if (!M._fx || M._fxN !== n || M._fxO !== M.objs) { M._fx = new Map(); M._fxN = n; M._fxO = M.objs; for (const o of M.objs) { const b = o._b || (o._b = objBox(o)), k = Math.floor(b.foot / 256); let L = M._fx.get(k); if (!L) M._fx.set(k, L = []); L.push(o) } }
-  for (let k = Math.floor(y0 / 256); k <= Math.floor((y1 + 400) / 256); k++) { const L = M._fx.get(k); if (L) for (const o of L) { const b = o._b || (o._b = objBox(o)); if (b.x < x1 && b.x + b.w > x0 && b.foot > y0 && b.y < y1) list.push({ k: o.by ?? b.foot, o, b }) } }
+  for (let k = Math.floor(y0 / 256); k <= Math.floor((y1 + 400) / 256); k++) { const L = M._fx.get(k); if (L) for (const o of L) { const b = o._b || (o._b = objBox(o)); if (b.x < x1 && b.x + b.w > x0 && b.foot > y0 && b.y < y1) list.push({ k: chaoObj(o.s) ? -1e6 + (o.by ?? b.foot) : o.by ?? b.foot, o, b }) } }
 }

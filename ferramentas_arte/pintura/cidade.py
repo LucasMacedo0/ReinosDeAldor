@@ -35,11 +35,12 @@ def chao_cidade(grid, TX, faixa=None):
     P = pedras(15, 17, 111, '#a1957f', '#5e523a', .40, 20, .66, .10, 3.8, '#74883e')[1:]; rua('calcamento', dur, P)
     # praça central: lajes grandes, com meio-fio de pedra
     praca = np.zeros_like(grid, bool); ys, xs = np.nonzero(grid == S); praca[22:48, 36:65] = grid[22:48, 36:65] == S; av = (grid == S) & ~praca
-    mp = up(praca); mp = (cv2.GaussianBlur(mp, (0, 0), 3 * K) + (n3 - .5) * .10 > .5).astype(f32); mp = cv2.GaussianBlur(mp, (0, 0), .7 * K); sh = cv2.GaussianBlur(np.roll(mp, (4 * K, 3 * K), (0, 1)), (0, 0), 3 * K); img *= (1 - .45 * sh * (1 - mp))[..., None]; pl = M3(tl('laje'), tl('laje_m'), sm3(n2 * .6 + n4 * .4, .50, .62)) * (.88 + .26 * n2)[..., None]; img = M3(img, pl, mp)
+    tem_praca = praca.any(); mp = up(praca); mp = (cv2.GaussianBlur(mp, (0, 0), 3 * K) + (n3 - .5) * .10 > .5).astype(f32); mp = cv2.GaussianBlur(mp, (0, 0), .7 * K); sh = cv2.GaussianBlur(np.roll(mp, (4 * K, 3 * K), (0, 1)), (0, 0), 3 * K); img *= (1 - .45 * sh * (1 - mp))[..., None]; pl = M3(tl('laje'), tl('laje_m'), sm3(n2 * .6 + n4 * .4, .50, .62)) * (.88 + .26 * n2)[..., None]; img = M3(img, pl, mp)
     d = cv2.distanceTransform((mp > .5).astype(np.uint8), cv2.DIST_L2, 5) / f32(K); mf = ((d > .5) & (d < 13)).astype(f32); yy = (np.arange(ya, yb, dtype=f32) / K)[:, None]; xx = (np.arange(IW, dtype=f32) / K)[None, :]; g = np.minimum((xx + 0) % 34, (yy + 0) % 34) < 1.6; bev = sm3(d, .5, 3) * sm3(13 - d, 0, 2.5); c = np.array([186, 172, 142], f32) * (.72 + .34 * bev + .16 * (n3 - .5))[..., None] * np.where(g & (d < 13), .62, 1)[..., None]; img = M3(img, c, mf)
-    # rosa dos ventos incrustada na praça
-    cx, cy = 50.5 * 32, 36.5 * 32; r = np.hypot(xx - cx, (yy - cy) / .9); an = np.arctan2((yy - cy) / .9, xx - cx); est = np.abs(((an / math.pi * 8 + .5) % 1) - .5) * 2; anel = lambda a, b: sm3(r, a - 1, a + 1) * sm3(b + 1 - r, 0, 2)
-    ge = tl('laje_clara'); esc = tl('laje_escura'); img = M3(img, ge * 1.0, anel(150, 250) * .92); img = M3(img, esc * 1.05, np.clip(anel(238, 250) + anel(150, 160), 0, 1)); raio = sm3(1 - est - (r - 160) / 78, .0, .06) * anel(161, 237); lu = ge.mean(-1, keepdims=True) / 190; img = M3(img, np.array([184, 122, 66], f32) * lu ** 1.3 * (.8 + .4 * n3)[..., None], raio * .80); img = M3(img, np.array([92, 60, 36], f32), (sm3(1 - est - (r - 160) / 78, -.08, 0) * (1 - sm3(1 - est - (r - 160) / 78, .0, .05))) * anel(161, 237) * .8)
+    # rosa dos ventos incrustada na praça (só quando a praça existe)
+    if tem_praca:
+        cx, cy = 50.5 * 32, 36.5 * 32; r = np.hypot(xx - cx, (yy - cy) / .9); an = np.arctan2((yy - cy) / .9, xx - cx); est = np.abs(((an / math.pi * 8 + .5) % 1) - .5) * 2; anel = lambda a, b: sm3(r, a - 1, a + 1) * sm3(b + 1 - r, 0, 2)
+        ge = tl('laje_clara'); esc = tl('laje_escura'); img = M3(img, ge * 1.0, anel(150, 250) * .92); img = M3(img, esc * 1.05, np.clip(anel(238, 250) + anel(150, 160), 0, 1)); raio = sm3(1 - est - (r - 160) / 78, .0, .06) * anel(161, 237); lu = ge.mean(-1, keepdims=True) / 190; img = M3(img, np.array([184, 122, 66], f32) * lu ** 1.3 * (.8 + .4 * n3)[..., None], raio * .80); img = M3(img, np.array([92, 60, 36], f32), (sm3(1 - est - (r - 160) / 78, -.08, 0) * (1 - sm3(1 - est - (r - 160) / 78, .0, .05))) * anel(161, 237) * .8)
     dk = up(grid == DK); img = M3(img, tl('deque'), dk); s = cv2.GaussianBlur(np.roll(dk, (5 * K, 4 * K), (0, 1)), (0, 0), 2 * K) * (1 - dk); img *= (1 - .45 * s)[..., None]
     # tufos de capim na beira das ruas, da praça e da mata; flores, folhas e pedras soltas
     rng = np.random.default_rng(9); big = {}; dn = cv2.distanceTransform((up(np.isin(grid, [G, F, Dd])) > .5).astype(np.uint8), cv2.DIST_L2, 5) / f32(K); wm = mw > .3; pat = []
@@ -59,6 +60,9 @@ def chao_cidade(grid, TX, faixa=None):
         if (sorte[n_] if faixa else rng.random()) < pr_: cola(pat[qual[n_] if faixa else rng.integers(26)], int(x), int(y))
     if faixa: img = img[faixa[0] - ya:faixa[1] - ya]
     return np.clip(img, 0, 255).astype(np.uint8)
+def sem_ruas(grid):
+    """v35: o fundo não tem mais ruas; elas são uma camada do jogo (js/engine/estradas.js) que o ADM edita"""
+    g = grid.copy(); g[np.isin(g, [2, 3, 7])] = 0; return g
 if __name__ == '__main__':
     J = json.load(open('/home/claude/aldor4/assets/city.json')); T = tudo(); im = chao_cidade(np.array([[int(c) for c in r] for r in J['grid']]), T); Image.fromarray(im).save('/tmp/pt/city.png'); Image.fromarray(im[22 * 32 - 200:22 * 32 + 1000, 14 * 32:14 * 32 + 1500]).save('/tmp/pt/c1.png'); Image.fromarray(im).resize((1600, 1248), Image.LANCZOS).save('/tmp/pt/c0.jpg')
     

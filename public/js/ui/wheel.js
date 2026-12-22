@@ -1,4 +1,16 @@
 /* ---------------- roda de habilidades ---------------- */
+/* trocar de especialização: primeiro uma prévia, depois um botão e uma confirmação. 30 minutos entre uma troca e outra (ADM troca à vontade) */
+const SPEC_ESPERA = 30 * 60e3; let wheelPrev = null;
+const specFalta = () => isAdm() ? 0 : Math.max(0, (CH.specT || 0) + SPEC_ESPERA - Date.now());
+const specOcupado = () => (typeof PT !== 'undefined' && PT) || (typeof ARN !== 'undefined' && ARN) || OL.pvp || RUN;
+function specTroca(id) {
+  const C = CLASSES[CH.cls], S = C.specs.find(s => s.id === id); if (!S || id === CH.spec || specFalta() || specOcupado()) return; CH.wheelBy = CH.wheelBy || {}; CH.wheelBy[CH.spec] = CH.wheel; CH.spec = id; CH.wheel = { ...(CH.wheelBy[id] || {}) }; if (Object.values(CH.wheel).reduce((a, b) => a + b, 0) > wheelPoints(CH.lvl)) CH.wheel = {};
+  CH.specT = Date.now(); wheelPrev = null; wheelSel = 'core'; calcStats(CH); if (P) { P.hp = Math.min(P.hp, STATS.mhp); P.mp = Math.min(P.mp, STATS.mmp) } uiSkills(); saveAcct(); sfx('tadaa', .6); log(`Especialização: ${S.n}.`, 'b'); openWheel();
+}
+function specConfirma(id) {
+  const C = CLASSES[CH.cls], S = C.specs.find(s => s.id === id), A0 = C.specs.find(s => s.id === CH.spec);
+  openWin('Mudar de especialização', `<p>Mudar de <b style="color:${A0.c}">${A0.n}</b> para <b style="color:${S.c}">${S.n}</b>?</p><p>${esc(S.desc)}</p><ul class="mut" style="margin:0;padding-left:18px;display:grid;gap:4px"><li>As suas habilidades passam a ser as de ${S.n}.</li><li>Os pontos da roda de ${A0.n} ficam guardados e voltam quando você voltar para ela.</li><li>${isAdm() ? 'Você é ADM: pode trocar de novo quando quiser.' : 'Depois de mudar, só dá para trocar de novo em <b>30 minutos</b>.'}</li></ul><div class="acts"><button class="gbtn" id="scS">Sim, mudar para ${S.n}</button><button class="sbtn" id="scN">Cancelar</button></div>`, { after: b => { b.querySelector('#scS').onclick = () => specTroca(id); b.querySelector('#scN').onclick = () => openWheel() } });
+}
 function spentPts() { return Object.values(CH.wheel).reduce((a, b) => a + b, 0) }
 let wheelSel = 'core', wheelFx = null;
 /* ícones vetoriais dos atributos (desenhados para a roda) */
@@ -37,7 +49,9 @@ function wheelDefs(spec) {
 }
 const arcPath = (r, k) => { if (k <= 0) return ''; if (k >= 1) k = .9999; const a = -Math.PI / 2 + k * Math.PI * 2, x = Math.cos(a) * r, y = Math.sin(a) * r; return `M0 ${-r} A${r} ${r} 0 ${k > .5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}` };
 function openWheel() {
-  const C = CLASSES[CH.cls], nodes = wheelFor(CH.spec), total = wheelPoints(CH.lvl), spent = spentPts(), free = total - spent, spec = C.specs.find(s => s.id === CH.spec);
+  if (wheelPrev && (wheelPrev === CH.spec || !CLASSES[CH.cls].specs.some(s => s.id === wheelPrev))) wheelPrev = null; const pv = !!wheelPrev, eu = CH;
+  { const CH = pv ? { ...eu, spec: wheelPrev, wheel: (eu.wheelBy || {})[wheelPrev] || {} } : eu;   // na prévia, tudo abaixo desenha a outra especialização sem mexer no personagem
+  const C = CLASSES[CH.cls], nodes = wheelFor(CH.spec), total = wheelPoints(CH.lvl), spent = Object.values(CH.wheel).reduce((a, b) => a + b, 0), free = pv ? 0 : total - spent, spec = C.specs.find(s => s.id === CH.spec);
   const ringPts = r => nodes.filter(n => n.ring < r).reduce((a, n) => a + (CH.wheel[n.id] || 0), 0);
   const open = r => r === 1 || ringPts(r) >= RING_REQ[r];
   const R = { 1: 108, 2: 182, 3: 256 }, cx = 290, cy = 290;
@@ -60,11 +74,13 @@ function openWheel() {
   const n = wheelSel === 'core' ? WHEEL_CORE : nodes.find(x => x.id === wheelSel), rk = CH.wheel[n.id] || 0, max = n.max ?? Infinity, ok = wheelSel === 'core' || open(n.ring);
   const det = `<h4>${esc(n.n)}</h4><p>${wheelSel === 'core' ? `Sem limite de pontos. Cada ponto dá +${n.v}% a todo o dano e à vida.` : `+${n.v}% de ${STAT_NAMES[n.stat]} por ponto · anel ${n.ring}${ok ? '' : ` (bloqueado: precisa de ${RING_REQ[n.ring]} pontos nos anéis internos)`}`}</p><p class="rew">Atual: +${(rk * n.v).toFixed(1).replace('.', ',')}%${max !== Infinity ? ` · ${rk}/${max}` : ''}</p>
   <div class="acts">${[1, 10, 100].map(k => `<button class="gbtn" data-add="${k}" ${ok && free > 0 && rk < max ? '' : 'disabled'}>+${k}</button>`).join('')}<button class="gbtn" data-add="max" ${ok && free > 0 && rk < max ? '' : 'disabled'}>Máx.</button></div>`;
-  openWin(`Roda de Habilidades · ${spec.n}`, `<div class="whw"><div>${svg}</div><div class="wside"><div class="tabs">${C.specs.map(s => `<button data-spec="${s.id}" aria-pressed="${s.id === CH.spec}" style="--c:${s.c}">${s.n}</button>`).join('')}</div><p class="mut">${spec.desc} Habilidades marcadas com esta especialização ficam 50% mais fortes e recarregam mais rápido.</p>
-  <div class="pts"><b>${fmt(free)}</b> pontos livres <span class="mut">de ${fmt(total)}</span></div>${det}<div class="acts"><button class="sbtn" id="wReset">Redistribuir pontos (grátis no beta)</button></div></div></div>`, { wide: 1, after: b => {
+  openWin(`Roda de Habilidades · ${spec.n}${pv ? ' (prévia)' : ''}`, `<div class="whw"><div>${svg}</div><div class="wside"><div class="tabs">${C.specs.map(s => `<button data-spec="${s.id}" aria-pressed="${s.id === CH.spec}" style="--c:${s.c}">${s.n}${s.id === eu.spec ? ' ✓' : ''}</button>`).join('')}</div>${pv ? `<div class="wprev"><b>Prévia de ${spec.n}</b><p>Você continua sendo ${C.specs.find(s => s.id === eu.spec).n}. Nada mudou ainda.</p><div class="wsk">${(SPEC_SKILLS[spec.id] || []).map(s => `<span title="${esc(s.n)}: ${esc(s.desc)}">${skIc(s)}</span>`).join('')}</div>${specFalta() ? `<p class="rew">Você poderá trocar de novo em ${Math.ceil(specFalta() / 60e3)} min.</p>` : specOcupado() ? '<p class="rew">Saia da dungeon ou da partida para trocar.</p>' : ''}<div class="acts"><button class="gbtn" id="wMuda" ${specFalta() || specOcupado() ? 'disabled' : ''}>Mudar para ${spec.n}${isAdm() ? ' (ADM: sem espera)' : ''}</button><button class="sbtn" id="wVolta">Voltar para ${C.specs.find(s => s.id === eu.spec).n}</button></div></div>` : ''}<p class="mut">${spec.desc} Habilidades marcadas com esta especialização ficam 50% mais fortes e recarregam mais rápido.</p>
+  ${pv ? det.replace(/<div class="acts">[\s\S]*$/, '') : `<div class="pts"><b>${fmt(free)}</b> pontos livres <span class="mut">de ${fmt(total)}</span></div>${det}<div class="acts"><button class="sbtn" id="wReset">Redistribuir pontos (grátis no beta)</button></div>`}</div></div>`, { wide: 1, after: b => {
     b.querySelectorAll('[data-node]').forEach(g => g.onclick = () => { wheelSel = g.dataset.node; wheelFx = null; sfx('click', .5); openWheel() });
-    b.querySelectorAll('[data-spec]').forEach(x => x.onclick = () => { if (x.dataset.spec === CH.spec) return; CH.spec = x.dataset.spec; CH.wheel = {}; wheelSel = 'core'; calcStats(CH); uiSkills(); log(`Especialização: ${C.specs.find(s => s.id === CH.spec).n}.`, 'b'); openWheel() });
+    b.querySelectorAll('[data-spec]').forEach(x => x.onclick = () => { if (x.dataset.spec === CH.spec) return; wheelPrev = x.dataset.spec === eu.spec ? null : x.dataset.spec; wheelSel = 'core'; wheelFx = null; sfx('click', .5); openWheel() });
+    if (pv) { b.querySelector('#wMuda').onclick = () => specConfirma(wheelPrev); b.querySelector('#wVolta').onclick = () => { wheelPrev = null; wheelSel = 'core'; openWheel() }; return }
     b.querySelectorAll('[data-add]').forEach(x => x.onclick = () => { const k = x.dataset.add === 'max' ? Infinity : +x.dataset.add; const add = Math.min(k, free, max - rk); if (add > 0) { CH.wheel[n.id] = rk + add; calcStats(CH); wheelFx = { id: n.id, n: add }; sfx(CH.wheel[n.id] >= max ? 'tadaa' : 'levelup', .45); openWheel(); clearTimeout(wheelFx.t); wheelFx.t = setTimeout(() => { wheelFx = null }, 50) } });
     b.querySelector('#wReset').onclick = () => { CH.wheel = {}; calcStats(CH); wheelFx = null; openWheel() };
   }});
+  }
 }

@@ -7,6 +7,7 @@
    { id, nome, sub, nivel, desc, icone, musica, clima ('auto'|'neve'|'chuva'|'limpo'),
      W, H, base ('aurora' ou null), ox, oy (onde a imagem base começa, em quadros),
      piso: [linhas de letras, ' ' = sem piso]   (letras em js/data/floors.js)
+     estrada: [linhas compactas em meios-quadros, letras em js/data/estradas.js],
      bloqueio: [linhas de '0'/'1'],
      objs: [{ s, x, y, fl, rot, sc, tint, ta, tm }], luzes, chamas, fumacas,
      npcs: [{ id, n, r, x, y, dir, fn, fala, look }], coleta: [{ k, x, y }],
@@ -76,7 +77,7 @@ function npcSprite(n) {
 /* monta o mapa jogável a partir dos dados */
 function buildCityMap(def) {
   const W = def.W, H = def.H, M = blankMap('city', W, H); M.def = def; M.id = def.id;
-  M.fl = new Uint8Array(W * H); M.chunks = new Map();
+  M.fl = new Uint8Array(W * H); M.chunks = new Map(); estMigra(def); M.es = estDec(def.estrada, W, H);
   for (let y = 0; y < H; y++) { const r = def.piso[y] || ''; for (let x = 0; x < W; x++) { const f = FLOOR_BY_CH[r[x]]; if (f) M.fl[y * W + x] = f.i + 1 } }
   for (let y = 0; y < H; y++) { const r = def.bloqueio[y] || ''; for (let x = 0; x < W; x++) M.blk[y * W + x] = r[x] === '1' ? 1 : 0 }
   refreshAutoBlock(M);
@@ -91,7 +92,7 @@ function buildCityMap(def) {
   for (let i = 0; i < W * H; i++) if (M.fl[i] && FLOOR_LIST[M.fl[i] - 1].agua) M.water.push([i % W, (i / W) | 0]);
   M.lava = []; for (let i = 0; i < W * H; i++) if (M.fl[i] && FLOOR_LIST[M.fl[i] - 1].id === 'lava') M.lava.push([i % W, (i / W) | 0]);
   M.zonas = def.zonas || []; M.amb = def.amb || null; M.clima = def.clima || 'auto';
-  buildCityMini(M); return M;
+  luzesObj(M); buildCityMini(M); return M;
 }
 /* pisos de água/lava e o vazio sempre bloqueiam */
 function refreshAutoBlock(M) {
@@ -103,8 +104,8 @@ function cityZone(M, x, y) { for (const z of M.zonas) if (x >= z.r[0] && x <= z.
 function cityFromMap(M) {
   const d = M.def, W = M.W, H = M.H, piso = [], bl = [];
   for (let y = 0; y < H; y++) { let r = '', b = ''; for (let x = 0; x < W; x++) { const v = M.fl[y * W + x]; r += v ? FLOOR_LIST[v - 1].ch : ' '; b += M.blk[y * W + x] ? '1' : '0' } piso.push(r.replace(/\s+$/, '')); bl.push(b) }
-  const clean = o => { const r = { s: o.s, x: Math.round(o.x), y: Math.round(o.y), by: Math.round(o.by ?? objBox(o).foot) }; for (const k of ['fl', 'rot', 'sc', 'tint', 'ta', 'tm', 'occ', 'bk']) if (o[k]) r[k] = o[k]; return r };
-  return { ...d, W, H, piso, bloqueio: bl, objs: M.objs.map(clean), luzes: M.lights, chamas: M.flames, fumacas: M.smokes, coleta: M.nodes,
+  const clean = o => { const r = { s: o.s, x: Math.round(o.x), y: Math.round(o.y), by: Math.round(o.by ?? objBox(o).foot) }; for (const k of ['fl', 'rot', 'sc', 'tint', 'ta', 'tm', 'occ', 'bk', 'cl', 'apagado']) if (o[k]) r[k] = o[k]; return r };
+  return { ...d, W, H, piso, bloqueio: bl, estrada: estEnc(M.es, W, H), objs: M.objs.map(clean), luzes: M.lights, chamas: M.flames, fumacas: M.smokes, coleta: M.nodes,
     npcs: (d.npcs || []).map(n => { const e = NPCE.find(q => q.id === n.id); return e ? { ...n, x: e.x, y: e.y, dir: e.dir } : n }),
     portais: M.portals.map(p => ({ x: p.x, y: p.y, n: p.n })), dportal: M.portal ? { tx: M.portal.tx, ty: M.portal.ty } : null, inicio: M.start, passeio: M.roam, zonas: M.zonas };
 }

@@ -3,7 +3,7 @@ function setNpcList() { const L = MAP && MAP.kind === 'city' ? NPCE : []; $('npc
 function npcDist() { if (!P || !MAP || MAP.kind !== 'city') return; document.querySelectorAll('#npcL [data-nd]').forEach(el => { const n = NPCE[+el.dataset.nd]; if (n) { const d = cheb(P, n); poe(el, P.talk === n ? '➜' : d <= 1 ? 'aqui' : d + 'm') } }) }
 $('npcL').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) walkToNpc(NPCE[+b.dataset.n]) });
 $('npcT').addEventListener('click', () => { $('side').classList.toggle('min'); $('npcT').textContent = $('side').classList.contains('min') ? 'mostrar' : 'ocultar' });
-function uiTopIcons() { document.querySelectorAll('#top [data-i]').forEach(s => { if (!s.firstChild) s.innerHTML = ic(s.dataset.i) }) }
+function uiTopIcons() { document.querySelectorAll('#top [data-i],#res [data-i]').forEach(s => { if (!s.firstChild) s.innerHTML = ic(s.dataset.i) }) }
 function uiMapChanged() { uiTopIcons(); const d = MAP.kind === 'dungeon'; if (typeof uiHouseBar === 'function') uiHouseBar(); $('npcBox').hidden = d; $('runBox').hidden = !d; setNpcList(); uiMode(); buildMini(); $('bossbar').hidden = true }
 function uiMode() { if (!RUN) return; $('mManual').setAttribute('aria-pressed', RUN.mode === 'manual'); $('mIdle').setAttribute('aria-pressed', RUN.mode === 'idle') }
 $('mManual').addEventListener('click', () => { setMode('manual'); uiMode() }); $('mIdle').addEventListener('click', () => { setMode('idle'); uiMode() });
@@ -57,8 +57,8 @@ function questSpot() {
 /* jogadores (azul = seu grupo), chefe da cidade e o objetivo da missão. O que está fora do quadro aparece na borda */
 function miniMarks(g, to, w, h) {
   const dot = (x, y, c, r, edge) => { let [a, b] = to(x, y); const out = a < 0 || b < 0 || a > w || b > h; if (out && !edge) return; a = clamp(a, 6, w - 6); b = clamp(b, 6, h - 6); g.fillStyle = '#000'; g.beginPath(); g.arc(a, b, r + 1.4, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(a, b, r, 0, 7); g.fill(); return [a, b] };
-  for (const e of OL.rp.values()) { const gp = OL.party.some(q => q.id === e.rid); dot(e.x, e.y, gp ? '#4fc3ff' : '#7ee0a8', gp ? 4 : 2.5, gp) }
-  for (const a of ALLY) if (a.pm) dot(a.x, a.y, '#4fc3ff', 3, 0); for (const m of MONS) if (m.wb) dot(m.x, m.y, '#ff6ae0', 5, 1);
+  for (const e of OL.rp.values()) { const gp = OL.party.some(q => q.id === e.rid); if (!gp) dot(e.x, e.y, '#7ee0a8', 2.5, 0) }
+  ptyMini(g, to, w, h); for (const m of MONS) if (m.wb) dot(m.x, m.y, '#ff6ae0', 5, 1);
   const q = questSpot(); if (q) { const r = dot(q[0], q[1], '#ffd166', 5.5 + Math.sin(now / 250), 1); if (r) { g.fillStyle = '#2a1a05'; g.font = '900 9px "Nunito Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', r[0], r[1] + .5); g.textBaseline = 'alphabetic' } }
 }
 function drawMini() {

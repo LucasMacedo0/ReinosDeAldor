@@ -92,3 +92,6 @@
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:12px}
 .mgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:10px;border:1px solid #4a3a26;background:linear-gradient(#2a2016,#16110c);color:#eadfc6;font:800 12px 'Nunito Sans',sans-serif;cursor:pointer;transition:transform .12s,border-color .12s}
 .mgrid button:hover{transform:translateY(-2px);border-color:#c9a227}.mgrid .pi{font-size:34px}
+
+.wprev{border:1px solid #c9a227;border-radius:10px;padding:10px 12px;background:rgba(201,162,39,.10);margin:8px 0}.wprev p{margin:4px 0}.wsk{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.wsk span{font-size:34px;line-height:1;display:block}
+.gbtn.red{background:linear-gradient(#c94b45,#7d1d1d);color:#fff;border-color:#ff9a90}

@@ -7,6 +7,14 @@ function bagList() {
   const sorters = { r: (a, b) => b.r - a.r || b.ilvl - a.ilvl, lvl: (a, b) => b.ilvl - a.ilvl || b.r - a.r, pow: (a, b) => itemScore(b) - itemScore(a), val: (a, b) => itemValue(b) - itemValue(a), slot: (a, b) => a.slot.localeCompare(b.slot) || b.r - a.r };
   return L.sort(sorters[BAGF.sort] || sorters.r);
 }
+/* itens de valor (Épico para cima) pedem confirmação antes de vender ou desmontar. Itens travados nunca vão */
+const CARO = 3;
+function vendeCerto(list, how, go) {
+  const L = list.filter(i => !i.lock && i.r >= CARO).sort((a, b) => b.r - a.r || itemScore(b) - itemScore(a)); if (!L.length) { go(); return }
+  const cont = RARITIES.map((R, r) => [R, L.filter(i => i.r === r).length]).filter(q => q[1]).reverse(), all = list.filter(i => !i.lock), g = all.reduce((a, i) => a + itemValue(i), 0), f = all.reduce((a, i) => a + Math.ceil(FRAG_BY_RARITY[i.r] * (1 + (i.ref || 0) * .3)), 0), v = how === 'dis' ? 'desmontar' : 'vender';
+  openWin(how === 'dis' ? 'Confirmar desmonte' : 'Confirmar venda', `<p>Você vai ${v} ${all.length === 1 ? '<b>1 item</b>' : `<b>${all.length} itens</b>`}, entre eles ${cont.map(([R, n]) => `<b style="color:${R.c}">${n} ${R.n}${n > 1 && !/s$/.test(R.n) ? 's' : ''}</b>`).join(', ')}.</p><div class="igrid">${L.slice(0, 24).map(i => itemCell(i)).join('')}</div>${L.length > 24 ? `<p class="mut">e mais ${L.length - 24}.</p>` : ''}
+    <p>Você recebe <b class="gold">${how === 'dis' ? fmt(f) + ' fragmentos' : fmt(g) + ' ouro'}</b>. Isso não tem volta.</p><p class="mut">Para nunca vender um item sem querer, use Travar na mochila.</p><div class="acts"><button class="gbtn red" id="vcS">${how === 'dis' ? 'Desmontar' : 'Vender'}</button><button class="sbtn" id="vcN">Cancelar</button></div>`, { after: b => { b.querySelector('#vcS').onclick = go; b.querySelector('#vcN').onclick = () => openBag() } });
+}
 function sellItems(list, how) {
   let g = 0, f = 0, n = 0; const set = new Set(list.filter(i => !i.lock).map(i => i.uid));
   CH.inv = CH.inv.filter(i => { if (!set.has(i.uid)) return true; n++; if (how === 'dis') f += dismantle(i); else g += itemValue(i); return false });
@@ -18,7 +26,7 @@ function openQuickSell() {
   const pick = () => CH.inv.filter(i => !i.lock && i.r <= Q.maxR && (!Q.keepSet || !i.set) && (!Q.worse || !CH.eq[i.slot] || itemScore(i) <= itemScore(CH.eq[i.slot])) && (!Q.below || i.ilvl < Q.below));
   const L = pick(), g = L.reduce((a, i) => a + itemValue(i), 0), f = L.reduce((a, i) => a + Math.ceil(FRAG_BY_RARITY[i.r] * (1 + i.ref * .3)), 0);
   openWin('Venda rápida', `<p class="mut">Escolha as regras. Itens com 🔒 nunca são vendidos.</p>
-    <div class="row"><div>Raridade até</div><div class="chips">${RARITIES.slice(0, 5).map((R, i) => `<button data-qr="${i}" aria-pressed="${Q.maxR === i}" style="color:${R.c}">${R.n}</button>`).join('')}</div></div>
+    <div class="row"><div>Raridade até</div><div class="chips">${RARITIES.map((R, i) => `<button data-qr="${i}" aria-pressed="${Q.maxR === i}" style="color:${R.c}">${R.n}</button>`).join('')}</div></div>
     <div class="row"><div>Só piores que o equipado</div><button data-qt="worse" aria-pressed="${!!Q.worse}">${Q.worse ? 'Sim' : 'Não'}</button></div>
     <div class="row"><div>Guardar peças de conjunto</div><button data-qt="keepSet" aria-pressed="${!!Q.keepSet}">${Q.keepSet ? 'Sim' : 'Não'}</button></div>
     <div class="row"><div>Só abaixo do nível<small>0 = qualquer nível</small></div><input id="qsLv" type="number" min="0" value="${Q.below}" style="width:90px"></div>
@@ -29,7 +37,7 @@ function openQuickSell() {
       b.querySelectorAll('[data-qt]').forEach(x => x.onclick = () => { Q[x.dataset.qt] = Q[x.dataset.qt] ? 0 : 1; openQuickSell() });
       b.querySelectorAll('[data-qh]').forEach(x => x.onclick = () => { Q.how = x.dataset.qh; openQuickSell() });
       b.querySelector('#qsLv').onchange = e => { Q.below = Math.max(0, +e.target.value || 0); openQuickSell() };
-      b.querySelector('#qsGo').onclick = () => { sellItems(pick(), Q.how); openQuickSell() }; b.querySelector('#qsBack').onclick = () => openBag();
+      b.querySelector('#qsGo').onclick = () => { const S = pick(); vendeCerto(S, Q.how, () => { sellItems(S, Q.how); openQuickSell() }) }; b.querySelector('#qsBack').onclick = () => openBag();
     } });
 }
 const setCount = id => CH ? Object.values(CH.eq).filter(i => i && i.set === id).length : 0;
@@ -101,7 +109,7 @@ function openBag() {
     const q = id => b.querySelector(id);
     if (q('#bEq')) q('#bEq').onclick = () => { const old = CH.eq[sel.slot]; CH.eq[sel.slot] = sel; CH.inv = CH.inv.filter(i => i !== sel); if (old) CH.inv.push(old); calcStats(CH); refreshLook(); openBag() };
     if (q('#bUneq')) q('#bUneq').onclick = () => { if (CH.inv.length >= INV_MAX) return alertWin('Mochila cheia.'); delete CH.eq[sel.slot]; CH.inv.push(sel); calcStats(CH); refreshLook(); openBag() };
-    if (q('#bSell')) q('#bSell').onclick = () => { CH.gold += itemValue(sel); CH.inv = CH.inv.filter(i => i !== sel); bagSel = null; openBag() };
+    if (q('#bSell')) q('#bSell').onclick = () => vendeCerto([sel], 'sell', () => { sellItems([sel], 'sell'); openBag() });
     if (q('#bForge')) q('#bForge').onclick = () => openForge(sel);
     if (q('#bQ')) { q('#bQ').oninput = e => { BAGF.q = e.target.value.toLowerCase().trim(); b.querySelectorAll('.igrid .it').forEach(c => c.hidden = BAGF.q && !c.dataset.n.includes(BAGF.q)) }; q('#bQ').onchange = () => openBag() }
     if (q('#bSlot')) q('#bSlot').onchange = e => { BAGF.slot = e.target.value; openBag() };
@@ -110,12 +118,12 @@ function openBag() {
     if (q('[data-fb]')) q('[data-fb]').onclick = () => { BAGF.better = !BAGF.better; openBag() };
     if (q('[data-fm]')) q('[data-fm]').onclick = () => { BAGF.multi = !BAGF.multi; BAGF.picks.clear(); openBag() };
     if (q('#mAll')) q('#mAll').onclick = () => { inv.forEach(i => BAGF.picks.add(i.uid)); openBag() };
-    if (q('#mSell')) q('#mSell').onclick = () => { sellItems(CH.inv.filter(i => BAGF.picks.has(i.uid)), 'sell'); openBag() };
-    if (q('#mDis')) q('#mDis').onclick = () => { sellItems(CH.inv.filter(i => BAGF.picks.has(i.uid)), 'dis'); openBag() };
+    if (q('#mSell')) q('#mSell').onclick = () => { const S = CH.inv.filter(i => BAGF.picks.has(i.uid)); vendeCerto(S, 'sell', () => { sellItems(S, 'sell'); openBag() }) };
+    if (q('#mDis')) q('#mDis').onclick = () => { const S = CH.inv.filter(i => BAGF.picks.has(i.uid)); vendeCerto(S, 'dis', () => { sellItems(S, 'dis'); openBag() }) };
     if (q('#mLock')) q('#mLock').onclick = () => { const L = CH.inv.filter(i => BAGF.picks.has(i.uid)), v = !L.every(i => i.lock); L.forEach(i => i.lock = v); BAGF.picks.clear(); openBag() };
     if (q('#bLockOne')) q('#bLockOne').onclick = () => { sel.lock = !sel.lock; openBag() };
     if (q('#bQuick')) q('#bQuick').onclick = () => openQuickSell();
-    if (q('#bDis')) q('#bDis').onclick = () => { const n = dismantle(sel); CH.inv = CH.inv.filter(i => i !== sel); bagSel = null; log(`Desmontado: +${n} Fragmentos Arcanos.`, 'p'); sfx('clang'); openBag() };
+    if (q('#bDis')) q('#bDis').onclick = () => vendeCerto([sel], 'dis', () => { const n = dismantle(sel); CH.inv = CH.inv.filter(i => i !== sel); bagSel = null; log(`Desmontado: +${n} Fragmentos Arcanos.`, 'p'); sfx('clang'); openBag() });
     if (q('#bLoot')) q('#bLoot').onclick = () => openLootRules();
   }});
 }
@@ -126,8 +134,8 @@ function openLootRules() {
   openWin('Saque automático', `<p class="mut">Escolha o que fazer com cada raridade quando um item cair, também no modo idle e nos ganhos offline. Desmontar dá <b>Fragmentos Arcanos</b>, que aumentam a chance de refino na forja. Se a mochila encher, os itens são vendidos.</p>
   ${RARITIES.map((R, i) => `<div class="row"><div><b style="color:${R.c}">${R.n}</b><small>vende por ~${fmt(itemValue({ ilvl: CH.lvl, r: i, ref: 0 }))} ouro · desmonta em ${FRAG_BY_RARITY[i]} fragmentos</small></div><div class="chips">${LOOT_ACTS.map((t, a) => `<button data-lr="${i}:${a}" aria-pressed="${L[i] === a}">${t}</button>`).join('')}</div></div>`).join('')}
   <div class="acts"><button class="gbtn" id="lrNow">Aplicar na mochila agora</button><button class="sbtn" id="lrBack">Voltar à mochila</button></div>`, { after: b => {
-    b.querySelectorAll('[data-lr]').forEach(x => x.onclick = () => { const [i, a] = x.dataset.lr.split(':').map(Number); L[i] = a; saveAcct(); openLootRules() });
-    b.querySelector('#lrNow').onclick = () => { const inv = CH.inv; CH.inv = []; let g = 0, f = 0; for (const it of inv) { const r = it.lock ? 0 : L[it.r]; if (r === 1) { g += itemValue(it) } else if (r === 2) f += dismantle(it); else CH.inv.push(it) } CH.gold += g; log(`Mochila organizada: +${fmt(g)} ouro, +${fmt(f)} fragmentos.`, 'y'); if (g) sfx('coins'); openLootRules() };
+    b.querySelectorAll('[data-lr]').forEach(x => x.onclick = () => { const [i, a] = x.dataset.lr.split(':').map(Number); if (a && i >= CARO && L[i] !== a && x.dataset.ok !== '1') { x.dataset.ok = '1'; x.textContent = `${LOOT_ACTS[a]} todo ${RARITIES[i].n}?`; return } L[i] = a; saveAcct(); openLootRules() });
+    b.querySelector('#lrNow').onclick = () => { const vai = CH.inv.filter(i => !i.lock && L[i.r]); vendeCerto(vai, 'sell', () => { const inv = CH.inv; CH.inv = []; let g = 0, f = 0; for (const it of inv) { const r = it.lock ? 0 : L[it.r]; if (r === 1) { g += itemValue(it) } else if (r === 2) f += dismantle(it); else CH.inv.push(it) } CH.gold += g; log(`Mochila organizada: +${fmt(g)} ouro, +${fmt(f)} fragmentos.`, 'y'); if (g) sfx('coins'); openLootRules() }) };
     b.querySelector('#lrBack').onclick = () => openBag();
   }});
 }

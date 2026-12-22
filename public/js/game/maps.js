@@ -42,8 +42,22 @@ function buildDungeon(d) {
   if (th.glow) for (const [x, y] of M.liquid) if ((x + y) % 3 === 0) M.lights.push({ x: x * T + 16, y: y * T + 16, r: 70, c: [255, 120, 40], f: 1, lq: 1 });
   // teias nos cantos de esgoto e cripta, balançando
   if (['esgoto', 'cripta', 'abismo'].includes(d.tema)) for (let y = 1; y < H; y++) for (let x = 1; x < W - 1; x++) if (!wall(x, y) && wall(x, y - 1) && (wall(x - 1, y) || wall(x + 1, y)) && ch(x, y) === '.' && Math.random() < .35) { addObj('web', x, y, 0, wall(x - 1, y) ? -10 : 10, -12); decoAnim(M, 'web', x * T, y * T) }
-  M.ground = g; if (!M.start) M.start = M.spawns[0]; if (!M.boss) M.boss = M.spawns[M.spawns.length - 1];
+  M.ground = g; if (d.deco) decoDungeon(M, d.deco, wall);
+  if (!M.start) M.start = M.spawns[0]; if (!M.boss) M.boss = M.spawns[M.spawns.length - 1];
   return M;
+}
+/* enfeites, estradas e luzes que o ADM colocou neste andar (andares[i].deco) */
+function decoDungeon(M, D, wall) {
+  M.deco = D; for (const o of D.objs || []) { const q = { ...o, dc: 1 }; M.objs.push(q); if (o.bk) for (const [x, y] of objFoot(q)) if (x >= 0 && y >= 0 && x < M.W && y < M.H) M.blk[y * M.W + x] = 1 }
+  for (const l of D.luzes || []) M.lights.push({ ...l, dc: 1 }); M.es = estDec(D.estrada, M.W, M.H); estDungeon(M, wall); luzesObj(M);
+}
+/* pinta as estradas no chão da dungeon, sem subir nas paredes nem cobrir a água */
+function estDungeon(M, wall) {
+  if (!M.es.some(v => v)) return; const W = M.W * T, H = M.H * T, k = M.ground._k || 1, faz = () => {
+    const [c, g] = telaChao(W, H, k); for (let y = 0; y < M.H; y += CHUNK) for (let x = 0; x < M.W; x += CHUNK) { g.save(); g.beginPath(); g.rect(x * T, y * T, CPX, CPX); g.clip(); g.translate(x * T, y * T); estradaBloco(g, M, x, y, CHUNK, k); g.restore() }
+    for (let y = 0; y < M.H; y++) for (let x = 0; x < M.W; x++) if (wall(x, y)) g.clearRect(x * T, y * T, T, T); for (const [x, y] of M.liquid) g.clearRect(x * T, y * T, T, T);
+    if (!M._limpo) { const b = document.createElement('canvas'); b.width = M.ground.width; b.height = M.ground.height; b.getContext('2d').drawImage(M.ground, 0, 0); M._limpo = b } const q = M.ground.getContext('2d'); q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'copy'; q.drawImage(M._limpo, 0, 0); q.globalCompositeOperation = 'source-over'; q.drawImage(c, 0, 0); q.restore() };
+  M._refaz = faz; faz();
 }
 /* animações de enfeites: cristais pulsam com brilho, teias balançam */
 const CRY_COL = { b: [110, 230, 255], g: [120, 255, 110], p: [200, 120, 255], r: [255, 90, 70], gr: [120, 255, 140] };

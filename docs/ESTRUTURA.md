@@ -231,3 +231,15 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Invasão**: motor em `public/js/net/invasao_motor.js`, usado pelo servidor e, sem servidor, pelo navegador. Horários no armazenamento do mundo (`invh`); `agenda()` é o único lugar que mexe no despertador do servidor.
 - **Cidade viva**: `vida.js` (rotina dos NPCs e bichos). Com o editor aberto os NPCs voltam ao lugar para o ADM salvar certo.
 - **Números**: tabelas `visitas`, `picos` e `placar`; rota `admin/numeros`; tela em `adm/live.js`.
+
+## v35 — estradas naturais, catálogo do editor, interface do seu jeito e habilidades novas
+- **Estradas** (`js/engine/estradas.js`, `js/data/estradas.js` gerado, `assets/estrada/<id>.webp`): camada própria `M.es`, em meios-quadros (16 unidades). Na cidade fica em `estrada` (linhas compactas "12.5A"). Cada pedra é desenhada inteira ou não é desenhada (`lim`), por isso a beirada é irregular. A imagem base da Vila Aurora não tem mais ruas; `estMigra` põe as ruas antigas como estrada em cidades salvas antes da v35.
+  Novo estilo: acrescente um `ad(...)` em `ferramentas_arte/pintura/estradas.py` e rode `HD=2 python3 estradas.py <pasta do jogo>`.
+- **Catálogo** (`assets/extra2.webp/json`, gerado por `ferramentas_arte/pintura/novos35.py`): casas, muros, luzes, enfeites, enfeites de chão (`x:ch_…`, sempre embaixo de tudo) e peças de dungeon. `luz`/`fumaca` do json viram luz, chama e fumaça que seguem o objeto (`luzesObj`). Campos novos no objeto: `cl` (cor da luz), `apagado`.
+- **Editor** (`js/adm/editor_mapa.js`): abas Objetos e Estradas usadas na cidade e no "Editar no mapa" da dungeon. Decoração da dungeon: `andares[i].deco = { objs, estrada, luzes }`, lida por `decoDungeon`.
+- **Interface** (`js/ui/layout.js`, `css/layout.css`): `LAY.P` lista os painéis. O arranjo fica em `ACCT.ui.pc` / `ACCT.ui.cel` (salvo na conta). A barra central só muda de tamanho.
+- **Grupo na tela**: painel `#pty`; cada um manda a própria vida pela mensagem `pg` com `k:'v'` (no máximo uma a cada 0,7 s, só quando muda).
+- **Roda**: clicar numa especialização abre a prévia (`wheelPrev`); `specTroca` muda de verdade, com 30 min de espera (`CH.specT`, ADM sem espera). Os pontos de cada especialização ficam em `CH.wheelBy`.
+- **Mochila**: `vendeCerto` pede confirmação de Épico para cima.
+- **Mordomo**: vende só `MORDOMO_DECO` (decoração exclusiva) e melhorias da casa.
+- **Habilidades** (`js/engine/skfx4.js`): texturas de luz (`LUZ4`), folhas prontas por paleta (`folha4`, um desenho por efeito) e a assinatura de cada especialização (`ASSINA`).

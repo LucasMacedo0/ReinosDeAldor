@@ -66,7 +66,7 @@ function drawWings(c, e, w, x, by, sc) {
   if (C.glow) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .35 + .15 * Math.sin(t * 3); c.drawImage(glowTex(C.c[0]), -34 * sc, -26 * sc, 68 * sc, 52 * sc); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 }
   const lado = e.dir === 2 ? 1 : -1; let nA = 0;   // de lado: as duas asas saem das costas, para trás (a de longe primeiro, mais apagada)
   for (const s of side ? [lado, lado] : [-1, 1]) {
-    c.save(); const longe = side && !nA++; if (longe) c.translate(-s * 3 * sc, -5 * sc); c.scale(s * (side ? longe ? .66 : .86 : 1), longe ? .92 : 1); c.rotate(-.15 - flap - (longe ? .22 : 0)); c.globalAlpha = (C.glow ? .82 : 1) * (longe ? .6 : 1);
+    c.save(); const longe = side && !nA++; if (longe) c.translate(-s * 3 * sc, -5 * sc); c.scale(s * (side ? longe ? .92 : 1.12 : 1.24), longe ? 1 : 1.1); c.rotate((/morcego|dragao/.test(w) ? .12 : -.22) - flap * .7 - (longe ? .18 : 0)); if (/morcego|dragao/.test(w)) c.scale(1.35, 1.35); c.globalAlpha = (C.glow ? .82 : 1) * (longe ? .6 : 1);
     if (w === 'asa_anjo' || w === 'asa_fenix') {
       for (let i = 0; i < 5; i++) { c.fillStyle = C.c[i % 2 ? 1 : 0]; c.beginPath(); c.ellipse((6 + i * 4) * sc, (-4 + i * 3.4) * sc, (13 - i * 1.4) * sc, 3.4 * sc, -.5 + i * .18, 0, 7); c.fill() }
       c.fillStyle = C.c[2]; c.beginPath(); c.ellipse(9 * sc, -4 * sc, 9 * sc, 4 * sc, -.4, 0, 7); c.fill();
@@ -93,17 +93,19 @@ function wingPhase(e) { return (now / (e.moving ? 520 : 1100) + (e.ph || 0)) % 1
 /* cópia escurecida da folha de asas (asa do lado de lá) */
 const ASAESC = new WeakMap();
 function asaEscura(im) { let k = ASAESC.get(im); if (!k) { k = document.createElement('canvas'); k.width = im.width; k.height = im.height; const g = k.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(18,14,34,.42)'; g.fillRect(0, 0, k.width, k.height); ASAESC.set(im, k) } return k }
+/* quanto cada asa abre: [ponta mais alta, largura] */
+const ASA_AB = { asa_borboleta: [.10, 1.34], asa_gelo: [.10, 1.34], asa_folhas: [.20, 1.36], asa_demonio: [.34, 1.40], asa_diabo: [.34, 1.40], asa_ossos: [.34, 1.40], asa_raio: [.30, 1.40] };
 function drawWingSprite(c, e, C, x, by, sc, im) {
   const fw = im.width / 4, fh = im.height / 2, ph = wingPhase(e), fl = Math.sin(ph * Math.PI * 2), row = e.dir === 1 ? 1 : 0, side = e.dir === 2 || e.dir === 3;
   const fr = fl > .5 ? 2 : fl > -.2 ? 1 : 0; // quadro desenhado mais próximo da batida
-  const k = .56 * sc, h = fh * k, ay = (C.ay || 34) * k, hw = fw / 2;
+  const k = .62 * sc, h = fh * k,   /* v35: maiores e mais abertas para o lado; abre = quanto a ponta sobe */ V = ASA_AB[C.spr] || [.60, 1.44], abre = V[0] + .10 * fl, lg = V[1], ay = (C.ay || 34) * k, hw = fw / 2;
   c.save(); c.imageSmoothingEnabled = false; c.translate(x + (side ? (e.dir === 2 ? 2 : -2) * sc : 0), by - (row ? 27 : 33) * sc);
   if (side) {   // de lado: as duas asas saem das costas e abrem para trás; a de longe fica mais escura, um pouco acima
     if (e.dir === 3) c.scale(-1, 1); const esc = asaEscura(im);
-    for (const [I, dx, dy, sx, sy, r] of [[esc, -3, -4, .62, .94, .20 + .24 * fl], [im, 1, 0, .82, 1, -.04 + .30 * fl]]) { c.save(); c.translate(dx * sc, dy * sc); c.rotate(-r); c.scale(sx, sy * (1 - .07 * fl)); c.drawImage(I, fr * fw + hw, row * fh, hw, fh, 0, -ay, hw * k, h); c.restore() }
+    for (const [I, dx, dy, sx, sy, r] of [[esc, -3, -4, .80, .92, .16 + .16 * fl], [im, 1, 0, .96, 1, -.04 + .20 * fl]]) { c.save(); c.translate(dx * sc, dy * sc); c.rotate(-r); c.transform(sx * lg, -abre * .92, 0, sy * (1 - .05 * fl), 0, 0); c.drawImage(I, fr * fw + hw, row * fh, hw, fh, 0, -ay, hw * k, h); c.restore() }
   }
-  else { const a = .05 + .26 * fl, sy = 1 - .07 * fl;   // cada asa gira a partir das costas: sobe e desce
-    for (const s of [-1, 1]) { c.save(); c.rotate(-s * a); c.scale(1, sy); c.drawImage(im, fr * fw + (s < 0 ? 0 : hw), row * fh, hw, fh, s < 0 ? -hw * k : 0, -ay, hw * k, h); c.restore() } }
+  else { const a = .02 + .16 * fl, sy = 1 - .05 * fl;   // cada asa gira a partir das costas: sobe e desce
+    for (const s of [-1, 1]) { c.save(); c.rotate(-s * a); c.transform(lg, -s * abre, 0, sy, 0, 0); c.drawImage(im, fr * fw + (s < 0 ? 0 : hw), row * fh, hw, fh, s < 0 ? -hw * k : 0, -ay, hw * k, h); c.restore() } }
   c.restore();
   // ventinho embaixo quando a asa desce
   if (!e.pv && fl < -.9 && Math.random() < .5) for (let i = 0; i < 2; i++) part({ x: x + rnd(-16, 16) * sc, y: by + (e.lift || 0) - 2, vx: rnd(-40, 40), vy: rnd(-6, 2), life: 380, s0: 1.8, col: '#e6eeff', shape: 'spark' });
