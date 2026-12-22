@@ -26,6 +26,7 @@ function olTick() {
   const k = olMap() + ':' + P.x + ':' + P.y + ':' + P.dir;
   if (k !== OL.last || now - OL.lastT > 6000) { OL.last = k; OL.lastT = now; olSend({ t: 'pos', map: olMap(), x: P.x, y: P.y, dir: P.dir }) }
   for (const e of OL.rp.values()) if (e.moving && now - e.mt >= e.dur) e.moving = false;
+  if (OL.pvp && ARN && now > ARN.start + 4000 && now - (OL.pvp.rx || ARN.start) > 8000 && now - (OL.pvp.claimT || 0) > 4000) { OL.pvp.claimT = now; olSend({ t: 'pclaim' }); if (!OL.pvp.warned) { OL.pvp.warned = 1; log('O oponente parou de responder. Se ele saiu, a vitória é sua.', 'w') } }
   if (OL.pvp && OL.pvp.opp && now - (OL.pvp.lastS || 0) > 90) { OL.pvp.lastS = now; olSend({ t: 'pa', d: { x: P.x, y: P.y, dir: P.dir, hp: Math.max(0, P.hp), mhp: STATS.mhp, at: P.atkT } }) }
 }
 setInterval(olTick, 120);
@@ -95,7 +96,7 @@ function pvpStart(m) {
   MONS.push(e); OL.pvp.opp = e; banner('PvP · ' + s.name, m.eq ? `Nível igualado (${PVP_EQ_LVL}) · começa em 3 segundos` : 'Começa em 3 segundos'); sfx('boss', .5);
 }
 function pvpRemote(d) {
-  const p = OL.pvp; if (!p || !p.opp) return; const e = p.opp;
+  const p = OL.pvp; if (!p || !p.opp) return; const e = p.opp; p.rx = now;
   if ('x' in d) { const dd = Math.max(Math.abs(d.x - e.x), Math.abs(d.y - e.y)); if (dd > 3) { e.x = e.fx = d.x; e.y = e.fy = d.y; e.moving = false } else if (dd > 0) move(e, d.x, d.y, 130); e.dir = d.dir | 0 }
   if ('hp' in d) { e.hp = Math.max(0, +d.hp || 0); if (d.mhp) e.mhp = +d.mhp } if (d.at && d.at !== p.lastAt) { p.lastAt = d.at; e.atkT = now }
   if ('hit' in d && P && !P.dead && now >= ARN.start) hurtPlayer(e, +d.hit || 0);
@@ -110,7 +111,7 @@ dmgMon = function (m, amount, o = {}) {
 const playerDie0 = playerDie;
 playerDie = function (m) { if (MAP && MAP.arena && ARN && ARN.pvp) { if (!P.dead) { P.hp = 0; P.dead = true; P.deadT = now; P.tgt = null; P.path = null; olSend({ t: 'pdead' }) } return } return playerDie0(m) };
 function pvpEnd(m) {
-  const p = OL.pvp; OL.pvp = null; CH._eqLvl = 0; calcStats(CH); if (!ARN) return; ARN.over = 1; const R = arenaRec(); if (m.win) { R.w++; sfx('tadaa') } else { R.l++; sfx('evil', .6) } R.pts = Math.max(0, (R.pts || 0) + m.pts); saveAcct();
+  const p = OL.pvp; OL.pvp = null; CH._eqLvl = 0; calcStats(CH); if (m.left) log('O oponente saiu da partida. Vitória sua!', 'y'); if (!ARN || !MAP || !MAP.arena) return; ARN.over = 1; if (p && p.opp) { p.opp.hp = m.win ? 0 : p.opp.hp } const R = arenaRec(); if (m.win) { R.w++; sfx('tadaa') } else { R.l++; sfx('evil', .6) } R.pts = Math.max(0, (R.pts || 0) + m.pts); saveAcct();
   setTimeout(() => openWin(m.win ? 'Vitória no PvP!' : 'Derrota no PvP', `<p class="say">${m.win ? '“Você venceu um jogador de verdade!”' : '“Faz parte. Treine e volte!”'}</p><div class="ar-res"><span>Oponente <b>${esc(p && p.oppSnap ? p.oppSnap.name : '?')}</b></span><span>Pontos <b class="${m.win ? 'up' : 'down'}">${m.pts > 0 ? '+' : ''}${m.pts}</b></span></div>
     <div class="acts"><button class="gbtn" id="pvAgain">Procurar outra</button><button class="sbtn" id="pvOut">Voltar para a cidade</button></div>`, { after: b => { b.querySelector('#pvAgain').onclick = () => { leaveArena(); setTimeout(() => { arTab = 'pvp'; openArena() }, 600) }; b.querySelector('#pvOut').onclick = () => leaveArena() } }), 1200);
 }

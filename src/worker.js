@@ -122,6 +122,9 @@ async function api(req, env, url) {
       t = await env.DB.prepare('SELECT id, login, adm FROM users WHERE login = ?').bind(n).first();
       if (!t) { const r = await ask({ act: 'find', name: n }); if (r.uid) t = await env.DB.prepare('SELECT id, login, adm FROM users WHERE id = ?').bind(r.uid).first() }
       if (t) { shown = n; if (b.q) why = words.slice(i).join(' ') } }
+    for (let i = words.length; i >= 1 && !t; i--) { const n = clip(words.slice(0, i).join(' '), 24), r = await ask({ act: 'find', name: n, pre: 1 });
+      if (r.many) return err(`Mais de um jogador online começa com "${n}". Escreva o nome inteiro.`);
+      if (r.uid) { t = await env.DB.prepare('SELECT id, login, adm FROM users WHERE id = ?').bind(r.uid).first(); shown = r.name || n; if (b.q) why = words.slice(i).join(' ') } }
     if (!t) return err(`Jogador "${words.join(' ')}" não encontrado. Use o login da conta ou o nome do personagem que está online (veja com /online).`, 404);
     if (t.id === u.id) return err('Você não pode fazer isso com a sua própria conta.');
     if ((act === 'ban' || act === 'kick') && (t.adm || (env.ADMIN_LOGIN && t.login.toLowerCase() === env.ADMIN_LOGIN.toLowerCase()))) return err('Não dá para banir ou expulsar outro ADM. Tire o ADM dele antes.');
@@ -156,18 +159,22 @@ const clip = (s, n) => String(s ?? '').slice(0, n);
 export class World extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.env = env }
   async fetch(req) {
-    if (new URL(req.url).pathname === '/mod') return this.mod(await req.json());
+    if (new URL(req.url).pathname === '/mod') return await this.mod(await req.json());
     const u = new URL(req.url), pair = new WebSocketPair(), [client, server] = Object.values(pair);
     const me = { uid: +u.searchParams.get('uid'), login: clip(u.searchParams.get('login'), 20), adm: u.searchParams.get('adm') === '1', name: '', map: '', x: 0, y: 0, party: '', q: null, match: '' };
     for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.uid === me.uid) { try { ws.close(4000, 'outra aba') } catch (e) { } } }   // uma conexão por conta
     this.ctx.acceptWebSocket(server); server.serializeAttachment(me);
     return new Response(null, { status: 101, webSocket: client });
   }
-  mod(o) {   // chamado só pelo próprio servidor (rota de ADM já conferida)
+  async mod(o) {   // chamado só pelo próprio servidor (rota de ADM já conferida)
     const L = this.all(), r = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
     if (o.act === 'list') return r(L.map(([, a]) => ({ login: a.login, name: a.name, lvl: a.lvl, map: a.map })));
-    if (o.act === 'find') { const n = String(o.name).toLowerCase(), f = L.find(([, a]) => (a.name || '').toLowerCase() === n || (a.login || '').toLowerCase() === n); return r({ uid: f ? f[1].uid : 0 }) }
-    let n = 0; for (const [ws, a] of L) if (a.uid === o.uid) { n++; this.send(ws, { t: 'note', text: o.act === 'ban' ? 'Sua conta foi bloqueada pelo ADM.' + (o.why ? ' Motivo: ' + o.why : '') : 'Você foi expulso pelo ADM.' + (o.why ? ' Motivo: ' + o.why : '') }); try { ws.close(o.act === 'ban' ? 4003 : 4004, o.act) } catch (e) { } }
+    if (o.act === 'find') {   // ignora maiúsculas e espaços repetidos; com "pre", aceita o começo do nome se só um jogador combinar
+      const nm = x => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim(), n = nm(o.name);
+      let f = L.filter(([, a]) => nm(a.name) === n || nm(a.login) === n); if (!f.length && o.pre) f = L.filter(([, a]) => nm(a.name).startsWith(n));
+      const ids = [...new Set(f.map(([, a]) => a.uid))]; return r({ uid: ids.length === 1 ? ids[0] : 0, many: ids.length > 1, name: ids.length === 1 ? f[0][1].name : '' }) }
+    let n = 0; const kicked = []; for (const [ws, a] of L) if (a.uid === o.uid) { n++; this.send(ws, { t: 'note', text: o.act === 'ban' ? 'Sua conta foi bloqueada pelo ADM.' + (o.why ? ' Motivo: ' + o.why : '') : 'Você foi expulso pelo ADM.' + (o.why ? ' Motivo: ' + o.why : '') }); try { ws.close(o.act === 'ban' ? 4003 : 4004, o.act) } catch (e) { } kicked.push(ws) }
+    for (const ws of kicked) await this.gone(ws);
     return r({ n });
   }
   all() { return this.ctx.getWebSockets().map(ws => [ws, ws.deserializeAttachment()]).filter(([, a]) => a) }
@@ -202,12 +209,15 @@ export class World extends DurableObject {
       case 'pa': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); if (!o) break; const d = m.d && typeof m.d === 'object' ? m.d : {};
         if ('hit' in d) d.hit = Math.max(0, Math.min(+d.hit || 0, a.cap || 1)); /* dano máximo para os atributos de quem bateu */ this.send(o[0], { t: 'pa', d }); break }
       case 'pdead': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); await this.finish(o, [ws, a]); break }
+      case 'pclaim': { if (!a.match) break; const o = this.all().find(([w, b]) => w !== ws && b.uid === a.opp && b.match === a.match); if (o) break;   // o oponente sumiu: vitória
+        const lost = a.opp; a.match = ''; a.q = null; save(); this.send(ws, { t: 'pend', win: true, pts: 15, left: true });
+        await this.env.DB.batch([this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 15, 1, 0) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = pts + 15, w = w + 1').bind(a.uid, a.name), this.env.DB.prepare('UPDATE pvp SET pts = MAX(0, pts - 10), l = l + 1 WHERE user_id = ?').bind(lost)]); break }
       case 'ping': this.send(ws, { t: 'pong' }); break;
     }
   }
   party(pid) { const mem = this.all().filter(([, b]) => b.party === pid), names = mem.map(([, b]) => ({ id: b.uid, name: b.name, cls: b.cls, lvl: b.lvl })); for (const [w] of mem) this.send(w, { t: 'party', members: names }) }
   async finish(win, lose) {   // win/lose = [ws, attachment]
-    const [lw, la] = lose; la.match = ''; la.q = null; lw.serializeAttachment(la); this.send(lw, { t: 'pend', win: false, pts: -10 });
+    const [lw, la] = lose; la.match = ''; la.q = null; try { lw.serializeAttachment(la) } catch (e) { } this.send(lw, { t: 'pend', win: false, pts: -10 });
     if (win) { const [ww, wa] = win; wa.match = ''; wa.q = null; ww.serializeAttachment(wa); this.send(ww, { t: 'pend', win: true, pts: 15 });
       await this.env.DB.batch([
         this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 15, 1, 0) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = pts + 15, w = w + 1').bind(wa.uid, wa.name),
@@ -216,7 +226,7 @@ export class World extends DurableObject {
   async webSocketClose(ws) { await this.gone(ws) }
   async webSocketError(ws) { await this.gone(ws) }
   async gone(ws) {
-    const a = ws.deserializeAttachment(); if (!a) return; ws.serializeAttachment(null);
+    let a = null; try { a = ws.deserializeAttachment() } catch (e) { } if (!a) return; try { ws.serializeAttachment(null) } catch (e) { }
     for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, { t: 'leave', id: a.uid });
     if (a.party) this.party(a.party);
     if (a.match) { const o = this.all().find(([w, b]) => w !== ws && b.uid === a.opp && b.match === a.match); if (o) await this.finish(o, [ws, a]) }

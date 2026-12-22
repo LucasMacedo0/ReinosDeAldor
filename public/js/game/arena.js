@@ -174,8 +174,13 @@ function arenaHud() {
   const box = $('arenaH'); if (!box) return; const on = MAP && MAP.arena && ARN && SCREEN === 'game'; box.hidden = !on; if (!on) return;
   const bar = (n, k, c) => `<div class="arb"><span>${esc(n)}</span><i><b style="width:${Math.max(0, Math.min(100, k * 100))}%;background:${c}"></b></i></div>`;
   const mine = [bar(CH.name, P.dead ? 0 : P.hp / STATS.mhp, '#5bd06a'), ...ALLY.filter(a => a.ah).map(a => bar(a.M.n.split(' · ')[0], a.hp / a.mhp, '#5bc0eb'))];
-  const theirs = MONS.filter(m => m.ah).map(m => bar(m.M.n.split(' · ')[0], m.hp / m.mhp, '#e5484d'));
+  const theirs = MONS.filter(m => m.ah || m.pvp).map(m => bar(m.M.n.split(' · ')[0], m.hp / m.mhp, '#e5484d'));
   const cd = now < ARN.start ? `<div class="arc">${Math.ceil((ARN.start - now) / 1000)}</div>` : '';
-  box.innerHTML = `<div class="art"><div>${mine.join('')}</div><b class="vs">VS</b><div>${theirs.join('') || '<span class="mut">—</span>'}</div></div>${cd}<button id="arQuit">${ARN.over ? 'Sair da arena' : 'Desistir'}</button>`;
-  box.querySelector('#arQuit').onclick = () => { if (!ARN.over) arenaEnd(false); else leaveArena() };
+  /* só troca o que mudou: refazer o botão toda hora fazia o clique em "Sair da arena" falhar */
+  const top = `<div class="art"><div>${mine.join('')}</div><b class="vs">VS</b><div>${theirs.join('') || '<span class="mut">—</span>'}</div></div>${cd}`;
+  let t = box.querySelector('.arTop'), q = box.querySelector('#arQuit');
+  if (!t || !q) { box.innerHTML = '<div class="arTop"></div><button id="arQuit"></button>'; t = box.querySelector('.arTop'); q = box.querySelector('#arQuit');
+    q.onclick = () => { if (!ARN) return; if (ARN.over || ARN.pvp) leaveArena(); else arenaEnd(false) } }
+  if (box._top !== top) { box._top = top; t.innerHTML = top }
+  const lbl = ARN.over ? 'Sair da arena' : 'Desistir'; if (q.textContent !== lbl) q.textContent = lbl;
 }
