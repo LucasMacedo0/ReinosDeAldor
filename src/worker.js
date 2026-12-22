@@ -7,6 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
+const APPV = '29';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -32,6 +33,10 @@ async function schema(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS attempts (ip TEXT NOT NULL, ts INTEGER NOT NULL)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS pvp (user_id INTEGER PRIMARY KEY, name TEXT, pts INTEGER NOT NULL DEFAULT 0, w INTEGER NOT NULL DEFAULT 0, l INTEGER NOT NULL DEFAULT 0)`),
     env.DB.prepare(`CREATE INDEX IF NOT EXISTS att_ip ON attempts (ip, ts)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS chars (user_id INTEGER NOT NULL, id TEXT NOT NULL, name TEXT, cls TEXT, lvl INTEGER NOT NULL DEFAULT 1, data TEXT NOT NULL, rev INTEGER NOT NULL DEFAULT 1, sid TEXT, updated INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, id))`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS metas (user_id INTEGER PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS backups (bid INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, char_id TEXT NOT NULL, name TEXT, lvl INTEGER, data TEXT NOT NULL, created INTEGER NOT NULL, why TEXT)`),
+    env.DB.prepare(`CREATE INDEX IF NOT EXISTS bk_uc ON backups (user_id, char_id, created)`),
   ]); SCHEMA_OK = true;
 }
 function cookie(req, name) { const c = req.headers.get('cookie') || ''; for (const p of c.split(';')) { const [k, ...v] = p.trim().split('='); if (k === name) return v.join('=') } return null }
@@ -51,6 +56,46 @@ async function failed(env, ip) { await env.DB.batch([env.DB.prepare('INSERT INTO
 async function body(req, max = 20000) { const t = await req.text(); if (t.length > max) throw new Error('grande'); try { return JSON.parse(t || '{}') } catch (e) { throw new Error('json') } }
 const LOGIN_RE = /^[A-Za-z0-9_]{3,20}$/, EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 async function isAdmin(env, u) { if (!u) return false; if (u.adm) return true; const a = (env.ADMIN_LOGIN || '').toLowerCase(); return !!a && u.login.toLowerCase() === a }
+/* ---------------------------------------------------------------------
+   SALVAMENTO — cada personagem é uma linha própria na tabela "chars".
+   · Um personagem só sai da conta se o jogador apagar (e mesmo assim fica guardado).
+   · A cada 30 minutos de jogo é feita uma cópia de segurança (tabela "backups").
+   · Se dois aparelhos salvarem o mesmo personagem, a versão que perdeu também vira cópia.
+   --------------------------------------------------------------------- */
+const BACKUP_MS = 30 * 60e3, BACKUP_KEEP = 12, CHAR_ID = /^[A-Za-z0-9_-]{1,40}$/;
+const metaOf = d => { const o = { ...d }; delete o.chars; delete o.adm; delete o.online; return o };
+async function loadAccount(env, uid) {
+  let [cs, mt] = await env.DB.batch([env.DB.prepare('SELECT id, data, rev FROM chars WHERE user_id = ? AND deleted = 0 ORDER BY rowid').bind(uid), env.DB.prepare('SELECT data FROM metas WHERE user_id = ?').bind(uid)]);
+  let meta = mt.results[0] ? JSON.parse(mt.results[0].data) : null;
+  if (!meta) {   // conta do formato antigo (tudo num texto só): passa para o novo, sem apagar o antigo
+    const old = await env.DB.prepare('SELECT data, updated FROM saves WHERE user_id = ?').bind(uid).first(); if (!old) return { data: null, revs: {} };
+    const d = JSON.parse(old.data); meta = metaOf(d); const q = [env.DB.prepare('INSERT OR IGNORE INTO metas (user_id, data, updated) VALUES (?, ?, ?)').bind(uid, JSON.stringify(meta), old.updated)];
+    for (const c of d.chars || []) if (c && CHAR_ID.test(String(c.id))) q.push(env.DB.prepare('INSERT OR IGNORE INTO chars (user_id, id, name, cls, lvl, data, rev, sid, updated) VALUES (?, ?, ?, ?, ?, ?, 1, NULL, ?)').bind(uid, c.id, clip(c.name, 40), clip(c.cls, 20), c.lvl | 0 || 1, JSON.stringify(c), old.updated));
+    await env.DB.batch(q); cs = await env.DB.prepare('SELECT id, data, rev FROM chars WHERE user_id = ? AND deleted = 0 ORDER BY rowid').bind(uid).all();
+  }
+  const revs = {}, chars = []; for (const r of cs.results) { revs[r.id] = r.rev; try { chars.push(JSON.parse(r.data)) } catch (e) { } }
+  return { data: { ...meta, chars }, revs };
+}
+/* b = { sid, meta, chars: [só os que mudaram], revs: {id: rev}, del: [ids apagados pelo jogador] } */
+async function saveAccount(env, uid, b, now = Date.now()) {
+  const sid = clip(b.sid, 24), list = (b.chars || []).filter(c => c && typeof c === 'object' && CHAR_ID.test(String(c.id))).slice(0, 12), ids = list.map(c => c.id), out = {}, conflict = [], q = [];
+  const cur = new Map(); if (ids.length) for (const r of (await env.DB.prepare(`SELECT id, data, rev, sid, name, lvl, updated, deleted, (SELECT MAX(created) FROM backups k WHERE k.user_id = chars.user_id AND k.char_id = chars.id) AS lastbk FROM chars WHERE user_id = ? AND id IN (${ids.map(() => '?').join(',')})`).bind(uid, ...ids).all()).results) cur.set(r.id, r);
+  const bk = (id, name, lvl, data, why) => q.push(env.DB.prepare('INSERT INTO backups (user_id, char_id, name, lvl, data, created, why) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(uid, id, clip(name, 40), lvl | 0, data, now, why));
+  if (!cur.size && ids.length) { const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM chars WHERE user_id = ? AND deleted = 0').bind(uid).first(); if (n.n + ids.length > 12) return { error: 'Limite de personagens.' } }
+  for (const c of list) {
+    const r = cur.get(c.id), text = JSON.stringify(c), base = +(b.revs || {})[c.id] || 0; if (text.length > MAX_SAVE) continue;
+    if (r && r.rev !== base && !(sid && r.sid === sid)) { conflict.push(c.id); if (!r.deleted && text !== r.data) bk(c.id, c.name, c.lvl, text, 'outro aparelho'); continue }   // a mesma aba nunca conflita com ela mesma
+    if (r && now - (r.lastbk || 0) >= BACKUP_MS) bk(c.id, r.name, r.lvl, r.data, r.lastbk ? 'a cada 30 min' : 'primeira cópia');
+    const rev = (r ? r.rev : 0) + 1; out[c.id] = rev;
+    q.push(env.DB.prepare('INSERT INTO chars (user_id, id, name, cls, lvl, data, rev, sid, updated, deleted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0) ON CONFLICT(user_id, id) DO UPDATE SET name = excluded.name, cls = excluded.cls, lvl = excluded.lvl, data = excluded.data, rev = excluded.rev, sid = excluded.sid, updated = excluded.updated, deleted = 0').bind(uid, c.id, clip(c.name, 40), clip(c.cls, 20), c.lvl | 0 || 1, text, rev, sid, now));
+  }
+  for (const id of (b.del || []).slice(0, 12)) if (CHAR_ID.test(String(id))) q.push(env.DB.prepare('UPDATE chars SET deleted = ?, rev = rev + 1 WHERE user_id = ? AND id = ?').bind(now, uid, id));
+  if (b.meta && typeof b.meta === 'object') q.push(env.DB.prepare('INSERT INTO metas (user_id, data, updated) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind(uid, clip(JSON.stringify(metaOf(b.meta)), 200000), now));
+  const bks = [...cur.values()].filter(r => now - (r.lastbk || 0) >= BACKUP_MS); for (const r of bks) q.push(env.DB.prepare('DELETE FROM backups WHERE user_id = ? AND char_id = ? AND bid NOT IN (SELECT bid FROM backups WHERE user_id = ? AND char_id = ? ORDER BY bid DESC LIMIT ?) AND created < ?').bind(uid, r.id, uid, r.id, BACKUP_KEEP, now - 3 * 864e5));
+  if (q.length) await env.DB.batch(q); return { ok: true, revs: out, conflict, backup: bks.length };
+}
+const MIGR = new Set();
+async function loadAccountOnce(env, uid) { if (MIGR.has(uid)) return; if (!(await env.DB.prepare('SELECT 1 FROM metas WHERE user_id = ?').bind(uid).first())) await loadAccount(env, uid); MIGR.add(uid) }
 async function api(req, env, url) {
   const m = req.method, p = url.pathname, ip = req.headers.get('cf-connecting-ip') || 'local';
   if (m !== 'GET' && m !== 'HEAD') {   // CSRF: só aceita pedidos do próprio jogo
@@ -58,7 +103,7 @@ async function api(req, env, url) {
     const o = req.headers.get('origin'); if (o && o !== url.origin) return err('origem recusada', 403);
   }
   await schema(env);
-  if (p === '/api/health') return json({ ok: true, v: 1 });
+  if (p === '/api/health') return json({ ok: true, v: APPV });
   if (p === '/api/register' && m === 'POST') {
     if (await tooMany(env, ip)) return err('Muitas tentativas. Espere 15 minutos.', 429);
     let b; try { b = await body(req) } catch (e) { return err('Pedido inválido.') }
@@ -70,7 +115,7 @@ async function api(req, env, url) {
     const salt = rand(16), hash = await pbkdf2(pass, salt), first = !(await env.DB.prepare('SELECT 1 FROM users LIMIT 1').first());
     const adm = first || (env.ADMIN_LOGIN && login.toLowerCase() === env.ADMIN_LOGIN.toLowerCase()) ? 1 : 0;   // a primeira conta criada vira ADM
     const r = await env.DB.prepare('INSERT INTO users (login, email, pass, salt, adm, created) VALUES (?, ?, ?, ?, ?, ?)').bind(login, email, hash, salt, adm, Date.now()).run();
-    const uid = r.meta.last_row_id; return json({ login, adm: !!adm, data: null, rev: 0 }, 200, { 'set-cookie': await newSession(env, uid, req) });
+    const uid = r.meta.last_row_id; return json({ login, adm: !!adm, data: null, revs: {} }, 200, { 'set-cookie': await newSession(env, uid, req) });
   }
   if (p === '/api/login' && m === 'POST') {
     if (await tooMany(env, ip)) return err('Muitas tentativas. Espere 15 minutos.', 429);
@@ -80,8 +125,7 @@ async function api(req, env, url) {
     const h = u ? await pbkdf2(pass, u.salt) : await pbkdf2(pass, 'x'.repeat(32));
     if (!u || !safeEq(h, u.pass)) { await failed(env, ip); return err('Login ou senha incorretos.', 401) }
     if (u.banned) return err('Esta conta está bloqueada.', 403);
-    const s = await env.DB.prepare('SELECT data, rev FROM saves WHERE user_id = ?').bind(u.id).first();
-    return json({ login: u.login, adm: await isAdmin(env, u), data: s ? JSON.parse(s.data) : null, rev: s ? s.rev : 0 }, 200, { 'set-cookie': await newSession(env, u.id, req) });
+    return json({ login: u.login, adm: await isAdmin(env, u), ...await loadAccount(env, u.id) }, 200, { 'set-cookie': await newSession(env, u.id, req) });
   }
   if (p === '/api/logout' && m === 'POST') { const t = cookie(req, 'aldor_s'); if (t) await env.DB.prepare('DELETE FROM sessions WHERE token = ?').bind(await sha(t)).run(); return json({ ok: true }, 200, { 'set-cookie': 'aldor_s=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0' }) }
   if (p === '/api/instalador' && m === 'GET') {   // instalador do Windows com o endereço deste servidor gravado dentro
@@ -93,15 +137,34 @@ async function api(req, env, url) {
   if (p === '/api/world' && m === 'GET') { const r = await env.DB.prepare('SELECT k, v FROM world').all(); const o = {}; for (const x of r.results) o[x.k] = x.v; return json(o) }
   if (p === '/api/rank' && m === 'GET') { const r = await env.DB.prepare('SELECT name, pts, w, l FROM pvp ORDER BY pts DESC, w DESC LIMIT 50').all(); return json(r.results) }
   const u = await userOf(req, env); if (!u) return err('Entre na sua conta.', 401);
-  if (p === '/api/me' && m === 'GET') { const s = await env.DB.prepare('SELECT data, rev FROM saves WHERE user_id = ?').bind(u.id).first(); return json({ login: u.login, adm: await isAdmin(env, u), data: s ? JSON.parse(s.data) : null, rev: s ? s.rev : 0 }) }
+  if (p === '/api/me' && m === 'GET') return json({ login: u.login, adm: await isAdmin(env, u), ...await loadAccount(env, u.id) });
   if (p === '/api/save' && m === 'PUT') {
     const t = await req.text(); if (t.length > MAX_SAVE) return err('Save grande demais.', 413);
-    let b; try { b = JSON.parse(t) } catch (e) { return err('Save inválido.') }
-    if (!b || typeof b.data !== 'object' || !Array.isArray(b.data.chars) || b.data.chars.length > 12) return err('Save inválido.');
-    delete b.data.adm; const cur = await env.DB.prepare('SELECT rev FROM saves WHERE user_id = ?').bind(u.id).first(), rev = (cur ? cur.rev : 0) + 1;
-    if (cur && typeof b.rev === 'number' && b.rev < cur.rev && !b.force) return json({ error: 'conflito', rev: cur.rev }, 409);
-    await env.DB.prepare('INSERT INTO saves (user_id, data, rev, updated) VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, rev = excluded.rev, updated = excluded.updated').bind(u.id, JSON.stringify(b.data), rev, Date.now()).run();
-    return json({ ok: true, rev });
+    let b; try { b = JSON.parse(t) } catch (e) { return err('Save inválido.') } if (!b || typeof b !== 'object') return err('Save inválido.');
+    await loadAccountOnce(env, u.id);
+    if (b.data && Array.isArray(b.data.chars)) {   // aba aberta antes da atualização: aceita o formato antigo, sem nunca apagar ninguém
+      const revs = {}; for (const c of b.data.chars) if (c) revs[c.id] = 1; const r = await saveAccount(env, u.id, { sid: 'v1', meta: b.data, chars: b.data.chars, revs });
+      return r.conflict && r.conflict.length ? json({ error: 'conflito' }, 409) : json({ ok: true, rev: (+b.rev || 0) + 1 }) }
+    if (!Array.isArray(b.chars)) return err('Save inválido.'); const r = await saveAccount(env, u.id, b); return r.error ? err(r.error) : json(r);
+  }
+  /* cópias de segurança: o jogador vê e restaura as próprias; o ADM, as de qualquer conta */
+  if (p === '/api/backups' && m === 'GET') {
+    let uid = u.id; const q = +url.searchParams.get('uid'); if (q && q !== u.id) { if (!(await isAdmin(env, u))) return err('Só o ADM.', 403); uid = q }
+    const [b, d, o] = await env.DB.batch([env.DB.prepare('SELECT bid, char_id, name, lvl, created, why FROM backups WHERE user_id = ? ORDER BY bid DESC LIMIT 80').bind(uid), env.DB.prepare('SELECT id, name, lvl, cls, updated, deleted FROM chars WHERE user_id = ?').bind(uid), env.DB.prepare('SELECT data, updated FROM saves WHERE user_id = ?').bind(uid)]);
+    let old = []; if (o.results[0]) try { old = JSON.parse(o.results[0].data).chars.map(c => ({ id: c.id, name: c.name, lvl: c.lvl, updated: o.results[0].updated })) } catch (e) { }
+    return json({ backups: b.results, chars: d.results, old });
+  }
+  if (p === '/api/restore' && m === 'POST') {
+    let b; try { b = await body(req) } catch (e) { return err('Inválido.') } let uid = u.id; if (+b.uid && +b.uid !== u.id) { if (!(await isAdmin(env, u))) return err('Só o ADM.', 403); uid = +b.uid }
+    let data = null, id = String(b.id || '');
+    if (b.bid) { const r = await env.DB.prepare('SELECT char_id, data FROM backups WHERE bid = ? AND user_id = ?').bind(+b.bid, uid).first(); if (r) { data = r.data; id = r.char_id } }
+    else if (b.old) { const r = await env.DB.prepare('SELECT data FROM saves WHERE user_id = ?').bind(uid).first(); if (r) { const c = (JSON.parse(r.data).chars || []).find(c => c.id === id); if (c) data = JSON.stringify(c) } }
+    else { const r = await env.DB.prepare('SELECT data FROM chars WHERE user_id = ? AND id = ?').bind(uid, id).first(); if (r) data = r.data }   // só tirar da lixeira
+    if (!data || !CHAR_ID.test(id)) return err('Cópia não encontrada.', 404); const c = JSON.parse(data), now = Date.now();
+    await env.DB.batch([env.DB.prepare("INSERT INTO backups (user_id, char_id, name, lvl, data, created, why) SELECT user_id, id, name, lvl, data, ?, 'antes de restaurar' FROM chars WHERE user_id = ? AND id = ? AND data <> ?").bind(now, uid, id, data),
+      env.DB.prepare('INSERT INTO chars (user_id, id, name, cls, lvl, data, rev, sid, updated, deleted) VALUES (?, ?, ?, ?, ?, ?, 1, NULL, ?, 0) ON CONFLICT(user_id, id) DO UPDATE SET name = excluded.name, cls = excluded.cls, lvl = excluded.lvl, data = excluded.data, rev = chars.rev + 1, sid = NULL, updated = excluded.updated, deleted = 0').bind(uid, id, clip(c.name, 40), clip(c.cls, 20), c.lvl | 0 || 1, data, now)]);
+    if (uid !== u.id) { const stub = env.WORLD.get(env.WORLD.idFromName('aldor')); await stub.fetch('https://mundo/mod', { method: 'POST', body: JSON.stringify({ act: 'reload', uid, why: 'O ADM restaurou um personagem seu.' }) }) }
+    return json({ ok: true, name: c.name, lvl: c.lvl });
   }
   if (p.startsWith('/api/world/') && (m === 'PUT' || m === 'DELETE')) {
     if (!(await isAdmin(env, u))) return err('Só o ADM pode mudar o mundo.', 403);
@@ -179,6 +242,7 @@ export class World extends DurableObject {
       const nm = x => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim(), n = nm(o.name);
       let f = L.filter(([, a]) => nm(a.name) === n || nm(a.login) === n); if (!f.length && o.pre) f = L.filter(([, a]) => nm(a.name).startsWith(n));
       const ids = [...new Set(f.map(([, a]) => a.uid))]; return r({ uid: ids.length === 1 ? ids[0] : 0, many: ids.length > 1, name: ids.length === 1 ? f[0][1].name : '' }) }
+    if (o.act === 'reload') { let n = 0; for (const [ws, a] of L) if (a.uid === o.uid) { n++; this.send(ws, { t: 'reload', text: o.why }) } return r({ n }) }
     let n = 0; const kicked = []; for (const [ws, a] of L) if (a.uid === o.uid) { n++; this.send(ws, { t: 'note', text: o.act === 'ban' ? 'Sua conta foi bloqueada pelo ADM.' + (o.why ? ' Motivo: ' + o.why : '') : 'Você foi expulso pelo ADM.' + (o.why ? ' Motivo: ' + o.why : '') }); try { ws.close(o.act === 'ban' ? 4003 : 4004, o.act) } catch (e) { } kicked.push(ws) }
     for (const ws of kicked) await this.gone(ws);
     return r({ n });
@@ -192,7 +256,7 @@ export class World extends DurableObject {
     const t = Date.now(); a.n = (a.nt && t - a.nt < 1000) ? (a.n || 0) + 1 : 1; a.nt = a.n === 1 ? t : a.nt; if (a.n > 40) return save();   // limite de mensagens por segundo
     switch (m.t) {
       case 'hello': { a.name = clip(m.name, 24) || a.login; a.cls = clip(m.cls, 16); a.lvl = +m.lvl || 1; a.look = m.look && typeof m.look === 'object' ? JSON.parse(clip(JSON.stringify(m.look), 1500)) : null; a.cos = m.cos && typeof m.cos === 'object' ? JSON.parse(clip(JSON.stringify(m.cos), 400)) : null; save();
-        this.send(ws, { t: 'welcome', id: a.uid, online: this.all().length }); break }
+        this.send(ws, { t: 'welcome', v: APPV, id: a.uid, online: this.all().length }); break }
       case 'pos': { const old = a.map; a.map = clip(m.map, 60); a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir | 0; save(); const P = this.pub(a);
         for (const [w, b] of this.all()) { if (w === ws) continue;
           if (b.map === a.map) { this.send(w, { t: 'pos', p: P }); if (old !== a.map) this.send(ws, { t: 'pos', p: this.pub(b) }) }

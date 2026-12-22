@@ -35,7 +35,7 @@ $('crGo').addEventListener('click', () => {
   if (CR.edit) { CH.look = { ...CR.look }; refreshLook(); saveAcct(); show('game'); log('Visual atualizado!', 'b'); return }
   const name = $('crName').value.trim().slice(0, 16); if (name.length < 2) { alertWin('Escolha um nome com pelo menos 2 letras.'); return }
   if (ACCT.chars.some(c => c.name.toLowerCase() === name.toLowerCase())) { alertWin('Você já tem um personagem com esse nome.'); return }
-  const c = newChar(name, CR.cls, CR.spec, { ...CR.look }); ACCT.chars.push(c); selChar = ACCT.chars.length - 1; saveAcct(); enterGame(c);
+  const c = newChar(name, CR.cls, CR.spec, { ...CR.look }); ACCT.chars.push(c); selChar = ACCT.chars.length - 1; saveAcct(); cloudSave(true); enterGame(c);
 });
 function openAppearance() { CR = { cls: CH.cls, spec: CH.spec, look: { ...CH.look }, dir: 0, edit: 1 }; show('create'); $('crName').value = CH.name; renderCreate(1); $('crGo').textContent = 'Salvar visual' }
 function drawPreview(cnv, im, dir, t, big) {

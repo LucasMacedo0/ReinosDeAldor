@@ -8,7 +8,7 @@ function bootLogin() {
   api('me').then(me => { LOGIN_ME = me; $('lContB').textContent = 'Continuar como ' + me.login; $('lCont').hidden = false; $('lForms').hidden = true }).catch(() => { });
 }
 let LOGIN_ME = null;
-function enterOnline(me) { acctFromCloud(me); if (typeof onlineStart === 'function') onlineStart(); offerLocalImport(); bootChars() }
+async function enterOnline(me) { me = await safeRecover(me); acctFromCloud(me); if (typeof onlineStart === 'function') onlineStart(); offerLocalImport(); bootChars() }
 /* trazer personagens que estavam só neste navegador para a conta do servidor */
 function offerLocalImport() {
   const L = localChars().filter(c => !ACCT.chars.some(x => x.id === c.id)); if (!L.length || ACCT.importAsked) return; ACCT.importAsked = 1;
@@ -21,10 +21,10 @@ $('lTabIn').onclick = () => lTab(false); $('lTabUp').onclick = () => lTab(true);
 $('lContB').onclick = () => { if (LOGIN_ME) enterOnline(LOGIN_ME) };
 $('lOther').onclick = async () => { try { await api('logout', { method: 'POST' }) } catch (e) { } LOGIN_ME = null; $('lCont').hidden = true; $('lForms').hidden = false };
 $('fIn').addEventListener('submit', async e => { e.preventDefault(); $('iErr').textContent = ''; $('iGo').disabled = true;
-  try { const me = await api('login', { method: 'POST', body: { id: $('iId').value.trim(), senha: $('iPw').value } }); $('iPw').value = ''; enterOnline(me) } catch (er) { $('iErr').textContent = er.message } $('iGo').disabled = false });
+  try { const me = await api('login', { method: 'POST', body: { id: $('iId').value.trim(), senha: $('iPw').value } }); $('iPw').value = ''; await enterOnline(me) } catch (er) { $('iErr').textContent = er.message } $('iGo').disabled = false });
 $('fUp').addEventListener('submit', async e => { e.preventDefault(); $('uErr').textContent = '';
   if ($('uPw').value !== $('uPw2').value) { $('uErr').textContent = 'As senhas não são iguais.'; return } $('uGo').disabled = true;
-  try { const me = await api('register', { method: 'POST', body: { email: $('uEm').value.trim(), login: $('uLg').value.trim(), senha: $('uPw').value } }); $('uPw').value = $('uPw2').value = ''; enterOnline(me); if (me.adm) setTimeout(() => log('Você é o ADM deste servidor (primeira conta criada).', 'p'), 800) } catch (er) { $('uErr').textContent = er.message } $('uGo').disabled = false });
+  try { const me = await api('register', { method: 'POST', body: { email: $('uEm').value.trim(), login: $('uLg').value.trim(), senha: $('uPw').value } }); $('uPw').value = $('uPw2').value = ''; await enterOnline(me); if (me.adm) setTimeout(() => log('Você é o ADM deste servidor (primeira conta criada).', 'p'), 800) } catch (er) { $('uErr').textContent = er.message } $('uGo').disabled = false });
 /* instalar o jogo como app */
 function installUi() {
   const st = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua), and = /Android/i.test(ua), win = /Windows/.test(ua) && !and;

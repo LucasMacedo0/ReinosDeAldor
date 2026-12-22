@@ -14,7 +14,7 @@ function olConnect() {
   let ws; try { ws = new WebSocket(u) } catch (e) { return setTimeout(olConnect, 5000) } OL.ws = ws;
   ws.onopen = () => { OL.tries = 0; OL.last = ''; olHello(); olStatus(true) };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data) } catch (er) { return } olRecv(m) };
-  ws.onclose = e => { OL.ws = null; OL.rp.clear(); olStatus(false); if (e.code === 4003) { OL.on = false; if (typeof cloudFlush === 'function') CLOUD.dirty = false; alert('Sua conta foi bloqueada pelo ADM.'); location.reload(); return } if (e.code === 4004) { OL.on = false; alert('Você foi expulso do servidor pelo ADM.'); location.reload(); return } if (e.code === 4000) { log('Sua conta entrou em outra aba ou aparelho. Esta aba ficou desconectada do online.', 'r'); OL.on = false; return } if (OL.on) setTimeout(olConnect, Math.min(15000, 1500 * ++OL.tries)) };
+  ws.onclose = e => { if (OL.ws !== ws) return; OL.ws = null; OL.rp.clear(); olStatus(false); if (e.code === 4003) { OL.on = false; if (typeof cloudFlush === 'function') CLOUD.dirty = false; alert('Sua conta foi bloqueada pelo ADM.'); location.reload(); return } if (e.code === 4004) { OL.on = false; alert('Você foi expulso do servidor pelo ADM.'); location.reload(); return } if (e.code === 4000) { OL.on = false; safeClear(); cloudHalt('Sua conta foi aberta em outro lugar', 'Só dá para jogar em uma aba ou aparelho por vez. Seu progresso está no servidor e continua lá.'); return } if (OL.on) setTimeout(olConnect, Math.min(15000, 1500 * ++OL.tries)) };
 }
 function olSend(o) { if (OL.ws && OL.ws.readyState === 1) { try { OL.ws.send(JSON.stringify(o)) } catch (e) { } return true } return false }
 function olStatus(on) { const el = document.getElementById('olDot'); if (el) { el.dataset.on = on ? 1 : 0; el.title = on ? `Online · ${OL.online} jogador(es)` : 'Desconectado do online' } }
@@ -42,11 +42,12 @@ function olRemote(p) {
 function remotes() { return OL.on ? [...OL.rp.values()] : [] }
 function olRecv(m) {
   switch (m.t) {
-    case 'welcome': OL.me = m.id; OL.online = m.online; olStatus(true); log(`Conectado ao servidor · ${m.online} jogador(es) online.`, 'b'); break;
+    case 'welcome': checkVersion(m.v); OL.me = m.id; OL.online = m.online; olStatus(true); log(`Conectado ao servidor · ${m.online} jogador(es) online.`, 'b'); break;
     case 'pos': olRemote(m.p); break;
     case 'leave': OL.rp.delete(m.id); break;
     case 'chat': { chatPush({ ch: m.ch, from: m.from, t: m.text }); if (m.ch === 'local') { const e = OL.rp.get(m.id); showBubble(m.from, m.text, m.x, m.y, e) } break }
     case 'note': log(m.text, 'b'); break;
+    case 'reload': CLOUD.stop = false; safeClear(); cloudHalt('Personagem restaurado', m.text || 'Seu personagem foi atualizado pelo ADM.'); break;
     case 'pinv': openWin('Convite de grupo', `<p><b>${esc(m.from)}</b> chamou você para o grupo.</p><div class="acts"><button class="gbtn" id="piY">Aceitar</button><button class="sbtn" data-x>Recusar</button></div>`, { after: b => b.querySelector('#piY').onclick = () => { olSend({ t: 'pacc', id: m.id }); uiCloseAll() } }); sfx('bell'); break;
     case 'party': { OL.party = m.members || []; if (OL.party.length) log(`Grupo: ${OL.party.map(x => x.name).join(', ')}`, 'b'); else log('Você saiu do grupo online.', 'w'); break }
     case 'pqok': if (typeof pvpQueued === 'function') pvpQueued(m.waiting); break;
