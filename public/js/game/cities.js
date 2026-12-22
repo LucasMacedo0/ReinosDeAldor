@@ -65,9 +65,10 @@ function auroraFromJson() {
       { n: 'Bairro dos Artesãos', s: 'forja e alquimia', i: 'anvil-impact', r: [0, 0, 35, 49] }, { n: 'Lago Sereno', s: 'pesca', i: 'fishing-pole', r: [0, 50, 35, 77] }, { n: 'Pedreira Velha', s: 'mineração', i: 'mining', r: [71, 48, 99, 77] }, { n: 'Taverna do Javali Dourado', s: 'culinária', i: 'cooking-pot', r: [0, 0, 99, 77] }] };
 }
 /* cópia da cidade (com as edições do ADM salvas neste navegador por cima) */
+/* 'ger' = geração do mapa: uma cópia salva pelo ADM antes de o mapa ser refeito não esconde o mapa novo (ela continua guardada) */
 function getCity(id) {
   const ov = cityOverrides()[id];
-  if (ov) return unzipObjs(JSON.parse(JSON.stringify(ov)));
+  if (ov && !(CITIES[id] && CITIES[id].ger && ov.ger !== CITIES[id].ger)) return unzipObjs(JSON.parse(JSON.stringify(ov)));
   if (CITIES[id]) return unzipObjs(JSON.parse(JSON.stringify(CITIES[id])));
   if (id === 'aurora') { const a = addAuroraObjs(auroraFromJson()); try { const old = JSON.parse(localStorage.getItem('aldor-adm-city')); if (old) { if (old.objs) a.objs = old.objs; if (old.block) a.bloqueio = old.block; if (old.lights) a.luzes = old.lights; if (old.npcs) a.npcs = old.npcs } } catch (e) { } return a }   // edições da versão anterior do editor
   return null;
