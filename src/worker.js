@@ -109,6 +109,22 @@ async function api(req, env, url) {
   if (p === '/api/admin/users' && m === 'GET') { if (!(await isAdmin(env, u))) return err('Só o ADM.', 403); const r = await env.DB.prepare('SELECT id, login, email, adm, banned, created FROM users ORDER BY id DESC LIMIT 200').all(); return json(r.results) }
   if (p === '/api/admin/user' && m === 'POST') { if (!(await isAdmin(env, u))) return err('Só o ADM.', 403); let b; try { b = await body(req) } catch (e) { return err('Inválido.') } const id = +b.id; if (!id || id === u.id) return err('Inválido.');
     if ('adm' in b) await env.DB.prepare('UPDATE users SET adm = ? WHERE id = ?').bind(b.adm ? 1 : 0, id).run(); if ('banned' in b) { await env.DB.prepare('UPDATE users SET banned = ? WHERE id = ?').bind(b.banned ? 1 : 0, id).run(); if (b.banned) await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run() } return json({ ok: true }) }
+  if (p === '/api/admin/mod' && m === 'POST') {   // banir / desbanir / expulsar / lista de quem está online
+    if (!(await isAdmin(env, u))) return err('Só o ADM.', 403); let b; try { b = await body(req) } catch (e) { return err('Inválido.') }
+    const act = String(b.act || ''), name = clip(String(b.name || '').trim(), 24); if (!['ban', 'unban', 'kick', 'list'].includes(act)) return err('Inválido.');
+    const stub = env.WORLD.get(env.WORLD.idFromName('aldor'));
+    const ask = async o => (await stub.fetch('https://mundo/mod', { method: 'POST', body: JSON.stringify(o) })).json();
+    if (act === 'list') return json(await ask({ act: 'list' }));
+    if (!name) return err('Escreva o nome do jogador.');
+    let t = await env.DB.prepare('SELECT id, login, adm FROM users WHERE login = ?').bind(name).first();
+    if (!t) { const r = await ask({ act: 'find', name }); if (r.uid) t = await env.DB.prepare('SELECT id, login, adm FROM users WHERE id = ?').bind(r.uid).first() }
+    if (!t) return err(`Jogador "${name}" não encontrado (use o login da conta ou o nome do personagem online).`, 404);
+    if (t.id === u.id) return err('Você não pode fazer isso com a sua própria conta.');
+    if ((act === 'ban' || act === 'kick') && (t.adm || (env.ADMIN_LOGIN && t.login.toLowerCase() === env.ADMIN_LOGIN.toLowerCase()))) return err('Não dá para banir ou expulsar outro ADM. Tire o ADM dele antes.');
+    if (act === 'ban' || act === 'unban') { await env.DB.prepare('UPDATE users SET banned = ? WHERE id = ?').bind(act === 'ban' ? 1 : 0, t.id).run(); if (act === 'ban') await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(t.id).run() }
+    let on = false; if (act !== 'unban') on = (await ask({ act, uid: t.id, why: clip(String(b.why || ''), 120) })).n > 0;
+    return json({ ok: true, login: t.login, online: on });
+  }
   if (p === '/api/ws') {
     if (req.headers.get('upgrade') !== 'websocket') return err('WebSocket', 426);
     const o = req.headers.get('origin'); if (o && o !== url.origin) return err('origem recusada', 403);
@@ -136,11 +152,19 @@ const clip = (s, n) => String(s ?? '').slice(0, n);
 export class World extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.env = env }
   async fetch(req) {
+    if (new URL(req.url).pathname === '/mod') return this.mod(await req.json());
     const u = new URL(req.url), pair = new WebSocketPair(), [client, server] = Object.values(pair);
     const me = { uid: +u.searchParams.get('uid'), login: clip(u.searchParams.get('login'), 20), adm: u.searchParams.get('adm') === '1', name: '', map: '', x: 0, y: 0, party: '', q: null, match: '' };
     for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.uid === me.uid) { try { ws.close(4000, 'outra aba') } catch (e) { } } }   // uma conexão por conta
     this.ctx.acceptWebSocket(server); server.serializeAttachment(me);
     return new Response(null, { status: 101, webSocket: client });
+  }
+  mod(o) {   // chamado só pelo próprio servidor (rota de ADM já conferida)
+    const L = this.all(), r = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
+    if (o.act === 'list') return r(L.map(([, a]) => ({ login: a.login, name: a.name, lvl: a.lvl, map: a.map })));
+    if (o.act === 'find') { const n = String(o.name).toLowerCase(), f = L.find(([, a]) => (a.name || '').toLowerCase() === n || (a.login || '').toLowerCase() === n); return r({ uid: f ? f[1].uid : 0 }) }
+    let n = 0; for (const [ws, a] of L) if (a.uid === o.uid) { n++; this.send(ws, { t: 'note', text: o.act === 'ban' ? 'Sua conta foi bloqueada pelo ADM.' + (o.why ? ' Motivo: ' + o.why : '') : 'Você foi expulso pelo ADM.' + (o.why ? ' Motivo: ' + o.why : '') }); try { ws.close(o.act === 'ban' ? 4003 : 4004, o.act) } catch (e) { } }
+    return r({ n });
   }
   all() { return this.ctx.getWebSockets().map(ws => [ws, ws.deserializeAttachment()]).filter(([, a]) => a) }
   send(ws, o) { try { ws.send(JSON.stringify(o)) } catch (e) { } }

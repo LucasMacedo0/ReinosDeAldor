@@ -14,7 +14,7 @@ function olConnect() {
   let ws; try { ws = new WebSocket(u) } catch (e) { return setTimeout(olConnect, 5000) } OL.ws = ws;
   ws.onopen = () => { OL.tries = 0; OL.last = ''; olHello(); olStatus(true) };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data) } catch (er) { return } olRecv(m) };
-  ws.onclose = e => { OL.ws = null; OL.rp.clear(); olStatus(false); if (e.code === 4000) { log('Sua conta entrou em outra aba ou aparelho. Esta aba ficou desconectada do online.', 'r'); OL.on = false; return } if (OL.on) setTimeout(olConnect, Math.min(15000, 1500 * ++OL.tries)) };
+  ws.onclose = e => { OL.ws = null; OL.rp.clear(); olStatus(false); if (e.code === 4003) { OL.on = false; if (typeof cloudFlush === 'function') CLOUD.dirty = false; alert('Sua conta foi bloqueada pelo ADM.'); location.reload(); return } if (e.code === 4004) { OL.on = false; alert('Você foi expulso do servidor pelo ADM.'); location.reload(); return } if (e.code === 4000) { log('Sua conta entrou em outra aba ou aparelho. Esta aba ficou desconectada do online.', 'r'); OL.on = false; return } if (OL.on) setTimeout(olConnect, Math.min(15000, 1500 * ++OL.tries)) };
 }
 function olSend(o) { if (OL.ws && OL.ws.readyState === 1) { try { OL.ws.send(JSON.stringify(o)) } catch (e) { } return true } return false }
 function olStatus(on) { const el = document.getElementById('olDot'); if (el) { el.dataset.on = on ? 1 : 0; el.title = on ? `Online · ${OL.online} jogador(es)` : 'Desconectado do online' } }

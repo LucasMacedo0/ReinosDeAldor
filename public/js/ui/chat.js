@@ -60,11 +60,22 @@ function chatSubmit(v) {
     if (['g', 'global'].includes(cmd)) return txt && chatSend('global', txt);
     if (['p', 'grupo', 'party'].includes(cmd)) return txt && chatSend('grupo', txt);
     if (['ajuda', 'help', '?'].includes(cmd) && !isAdm()) return log('Chat: /l mensagem (perto de você) · /g mensagem (todos) · /p mensagem (seu grupo). Enter abre o chat, Esc fecha.', 'b');
+    if (isAdm() && window.ONLINE && ['banir', 'ban', 'desbanir', 'unban', 'expulsar', 'kick', 'online', 'quem'].includes(cmd)) { modCmd(cmd, rest); return }
     if (isAdm() && typeof CMDS !== 'undefined' && CMDS.some(c => c.id === cmd.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) { runCmd(v); return }
     if (isAdm()) { admMsg(`Comando "/${cmd}" não existe. Abra o painel (F10) e veja a aba Comandos.`, 'r'); return }
     log(`"/${cmd}" não é um comando. Para falar, escreva sem a barra. /ajuda mostra os atalhos.`, 'r'); return;
   }
   chatSend(CHAT.ch, v);
+}
+/* comandos de moderação do ADM (só no servidor online; o servidor confere se é ADM) */
+async function modCmd(cmd, rest) {
+  const act = { banir: 'ban', ban: 'ban', desbanir: 'unban', unban: 'unban', expulsar: 'kick', kick: 'kick', online: 'list', quem: 'list' }[cmd], name = rest[0] || '', why = rest.slice(1).join(' ');
+  if (act !== 'list' && !name) { admMsg(`Use: /${cmd} nome${act === 'unban' ? '' : ' motivo (opcional)'}`, 'r'); return }
+  try {
+    const r = await api('admin/mod', { method: 'POST', body: { act, name, why } });
+    if (act === 'list') { log(`Online agora (${r.length}): ` + (r.map(a => `${a.name || '?'} [${a.login}] nv ${a.lvl || '?'}`).join(' · ') || 'ninguém'), 'b'); return }
+    admMsg({ ban: `${r.login} foi banido${r.online ? ' e desconectado' : ''}.`, unban: `${r.login} foi desbanido e já pode entrar.`, kick: r.online ? `${r.login} foi expulso.` : `${r.login} não está online.` }[act]);
+  } catch (e) { admMsg(e.message, 'r') }
 }
 function chatSend(ch, t) {
   if (!CH || !P) return; if (Date.now() - CHAT.lastSend < 700) { log('Calma! Espere um instante para mandar outra mensagem.', 'w'); return } CHAT.lastSend = Date.now();
