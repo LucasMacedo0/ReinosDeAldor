@@ -144,6 +144,7 @@ function cosTrail(e, r) {
 }
 /* chamado pelo render: antes e depois do sprite */
 function cosBack(c, e, fx, fy) {
+  gearFx(e);
   const on = cosmOn(e); if (!on || e.deadT) { e.lift = 0; return } const sc = e.scale || 1, x = fx + T / 2; e.lift = on.asas ? 11 + 3.5 * Math.sin(wingPhase(e) * Math.PI * 2 + 1.6) : 0; const by = fy + T - 1 - e.lift;
   if (on.aura) drawAura(c, e, on.aura, x, by + e.lift, sc); if (on.asas && e.dir !== 1) drawWings(c, e, on.asas, x, by, sc); if (on.rastro) cosTrail(e, on.rastro);
 }
@@ -153,7 +154,7 @@ function cosFront(c, e, fx, fy) {
 }
 function equipCos(id) {
   const C = cosItem(id), M = cosmOf(CH); if (!C) return; M.on[C.t] = M.on[C.t] === id ? null : id;
-  const hat = !!M.on.chapeu; if (!!CH.look.cosHat !== hat) { CH.look.cosHat = hat; refreshLook() } saveAcct();
+  const hat = !!M.on.chapeu; if (!!CH.look.cosHat !== hat) { CH.look.cosHat = hat; refreshLook() } else if (typeof olHello === 'function') olHello(); saveAcct();
 }
 /* janela: loja e guarda-roupa */
 let cosTab = 'asas';
@@ -161,7 +162,7 @@ function openCosmetics() {
   const M = cosmOf(CH);
   openWin('Cosméticos', `<p class="mut">Só visual: não mudam atributos. Compre com fichas do cassino da taverna (fale com a Rosa). Você tem <b class="gold">${fmt(CH.fichas || 0)} fichas</b>.</p>
     <div class="cos-w"><canvas id="cosPv" width="168" height="168"></canvas><div><div class="tabs">${Object.entries(COSM_T).map(([k, n]) => `<button data-ct="${k}" aria-pressed="${cosTab === k}">${n}</button>`).join('')}</div>
-    <div class="cos-g">${COSM.filter(c => c.t === cosTab).map(c => { const own = M.owned.includes(c.id), on = M.on[c.t] === c.id; return `<div class="cos-i${on ? ' on' : ''}"><b>${c.n}</b>${c.mount ? `<small class="mut">+${c.spd}% velocidade na cidade${c.fly ? ' · voa' : ''}</small>` : ''}${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">ver</button></div>` }).join('')}</div></div></div>`, { wide: 1, after: b => {
+    <div class="cos-g">${COSM.filter(c => c.t === cosTab).map(c => { const own = M.owned.includes(c.id), on = M.on[c.t] === c.id; return `<div class="cos-i${on ? ' on' : ''}"><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">ver</button></div>` }).join('')}</div></div></div>`, { wide: 1, after: b => {
       b.querySelectorAll('[data-ct]').forEach(x => x.onclick = () => { cosTab = x.dataset.ct; openCosmetics() });
       b.querySelectorAll('[data-ce]').forEach(x => x.onclick = () => { equipCos(x.dataset.ce); openCosmetics() });
       b.querySelectorAll('[data-cb]').forEach(x => x.onclick = () => { const C = cosItem(x.dataset.cb); if ((CH.fichas || 0) < C.p) return; CH.fichas -= C.p; M.owned.push(C.id); sfx('tadaa'); equipCos(C.id); openCosmetics() });
@@ -175,6 +176,6 @@ function cosPreviewLoop(cnv) {
   const gr = g.createRadialGradient(84, 140, 4, 84, 140, 80); gr.addColorStop(0, 'rgba(242,212,136,.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 168, 168);
   const on = COS_PV.try || cosmOf(CH).on, hatOn = !!on.chapeu, img = hatOn === !!CH.look.cosHat ? P.spr.img : (COS_PV.alt && COS_PV.altK === hatOn ? COS_PV.alt : (COS_PV.altK = hatOn, COS_PV.alt = buildLook(CH.cls, { ...effLook(), cosHat: hatOn })));
   const e = { kind: 'p', spr: { type: 'lpc', img }, dir: Math.floor(now / 2500) % 4 === 3 ? 1 : [0, 3, 0, 2][Math.floor(now / 2500) % 4], moving: false, atkT: -9999, hurtT: -9999, scale: 1, ph: 0, cos: on, anim: 'slash', pv: 1 };
-  const mk = on.montaria ? 1.5 : 2.4; g.setTransform(mk, 0, 0, mk, 0, 0); const fx = 168 / mk / 2 - 16, fy = 168 / mk - 6 - T; const keepP = e; cosBack(g, keepP, fx, fy); drawSprite(g, e, fx, fy); cosFront(g, keepP, fx, fy);
+  const mk = 2.4; g.setTransform(mk, 0, 0, mk, 0, 0); const fx = 168 / mk / 2 - 16, fy = 168 / mk - 6 - T; const keepP = e; cosBack(g, keepP, fx, fy); drawSprite(g, e, fx, fy); cosFront(g, keepP, fx, fy);
   requestAnimationFrame(() => cosPreviewLoop(cnv));
 }

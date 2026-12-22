@@ -38,6 +38,7 @@ function mapKey() { return MAP ? (MAP.kind === 'dungeon' && RUN ? 'd:' + RUN.d.i
   $('chI').addEventListener('keydown', e => { if (e.key === 'Escape') { $('chI').value = ''; $('chI').blur() } e.stopPropagation() });
   $('chI').addEventListener('keyup', e => e.stopPropagation());
   addEventListener('keydown', e => { if (SCREEN === 'game' && e.key === 'Enter' && document.activeElement !== $('chI') && !typing(e) && $('win').hidden) { e.preventDefault(); e.stopImmediatePropagation(); $('chat').classList.remove('min'); $('chI').focus() } }, true);
+  $('log').addEventListener('click', e => { const w = e.target.closest('[data-pid]'), r = e.target.closest('[data-dm]'); if (r) openDm({ id: +r.dataset.dm, name: r.dataset.nm }); else if (w) { const id = +w.dataset.pid, q = OL.rp.get(id) || OL.party.find(x => x.id === id) || {}; openPlayer({ id, name: q.name || w.textContent.replace(/:$/, ''), lvl: q.lvl, cls: q.cls }) } });
   netInit();
 })();
 /* o log antigo do jogo passa a ir para o canal Sistema */
@@ -47,7 +48,7 @@ let chatRT = 0;
 function chatRender() {
   if (chatRT) return; chatRT = requestAnimationFrame(() => {
     chatRT = 0; const ul = $('log'); if (!ul) return; const L = CHAT.msgs.filter(m => CHAT.tab === 'tudo' ? true : m.ch === CHAT.tab).slice(CHAT.tab === 'tudo' ? -12 : -40);
-    ul.innerHTML = L.map(m => m.ch === 'sys' ? `<li class="${m.c || 'g'}"${m.col ? ` style="color:${m.col}"` : ''}>${esc(m.t)}</li>` : `<li class="cm ${m.ch}"><b class="chn" style="color:${CHAT_CH[m.ch][1]}">[${CHAT_CH[m.ch][0]}]</b> <b class="who">${esc(m.from)}:</b> ${esc(m.t)}</li>`).join('');
+    ul.innerHTML = L.map(m => m.ch === 'sys' ? `<li class="${m.c || 'g'}"${m.col ? ` style="color:${m.col}"` : ''}>${esc(m.t)}${m.id ? ` <button class="rep" data-dm="${m.id}" data-nm="${esc(m.from)}">Responder</button>` : ''}</li>` : `<li class="cm ${m.ch}"><b class="chn" style="color:${CHAT_CH[m.ch][1]}">[${CHAT_CH[m.ch][0]}]</b> <b class="who"${m.id ? ` data-pid="${m.id}"` : ''}>${esc(m.from)}:</b> ${esc(m.t)}</li>`).join('');
     ul.scrollTop = ul.scrollHeight;
     document.querySelectorAll('#chat [data-ct]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.ct === CHAT.tab); const n = CHAT.unread[b.dataset.ct] || 0; b.querySelector('i').textContent = n ? n > 9 ? '9+' : n : '' });
   });
@@ -59,7 +60,8 @@ function chatSubmit(v) {
     if (['l', 'local', 's'].includes(cmd)) return txt && chatSend('local', txt);
     if (['g', 'global'].includes(cmd)) return txt && chatSend('global', txt);
     if (['p', 'grupo', 'party'].includes(cmd)) { if (!txt && cmd === 'grupo' && typeof gInvite === 'function') return gInvite(); return txt && chatSend('grupo', txt) }
-    if (['ajuda', 'help', '?'].includes(cmd) && !isAdm()) return log('Chat: /l mensagem (perto de você) · /g mensagem (todos) · /p mensagem (seu grupo) · /grupo (entrar na dungeon do grupo). Enter abre o chat, Esc fecha.', 'b');
+    { const k = cmd.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (EMOTES.some(q => q[0] === k)) return doEmote(k); if (k === 'macro') return toggleMacro(); if (k === 'amigos') return openFriends(); if (k === 'codigo' || k === 'presente') return openGift() }
+    if (['ajuda', 'help', '?'].includes(cmd) && !isAdm()) return log('Chat: /l mensagem (perto de você) · /g mensagem (todos) · /p mensagem (seu grupo) · /grupo (entrar na dungeon do grupo) · /dancar /sentar /acenar /rir · /amigos · /codigo · /macro. Enter abre o chat, Esc fecha.', 'b');
     if (isAdm() && window.ONLINE && ['banir', 'ban', 'desbanir', 'unban', 'expulsar', 'kick', 'online', 'quem'].includes(cmd)) { modCmd(cmd, rest); return }
     if (isAdm() && typeof CMDS !== 'undefined' && CMDS.some(c => c.id === cmd.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) { runCmd(v); return }
     if (isAdm()) { admMsg(`Comando "/${cmd}" não existe. Abra o painel (F10) e veja a aba Comandos.`, 'r'); return }

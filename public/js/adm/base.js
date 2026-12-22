@@ -14,6 +14,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } cat
 const isAdm = () => !!(ACCT && ACCT.adm);
 const LPC_SPR = [];   // (as folhas LPC antigas foram trocadas pela arte própria em assets/mon)
 /* ---------- aplica edições salvas (monstros, dungeons, cidade) ---------- */
+const DUN_ORIG = JSON.parse(JSON.stringify(DUNGEONS)), MON_ORIG = JSON.parse(JSON.stringify(MONSTERS));   // originais, para voltar atrás ao vivo
 for (const [k, v] of Object.entries(lsGet(ADM_LS.m, {}))) MONSTERS[k] = v;
 for (const d of lsGet(ADM_LS.d, [])) { const i = DUNGEONS.findIndex(x => x.id === d.id); if (i >= 0) DUNGEONS[i] = d; else DUNGEONS.push(d) }
 /* ---------- interface base ---------- */

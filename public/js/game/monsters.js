@@ -8,8 +8,8 @@ function makeMon(key, x, y, boss) {
 }
 function spawnMon() {
   if (!RUN || RUN.bossAlive && MONS.length >= 4) return;
-  for (let t = 0; t < 12; t++) {
-    const [x, y] = pick(MAP.spawns); if (blocked(x, y, null) || (P && cheb({ x, y }, P) < 4)) continue;
+  for (let t = 0; t < 12; t++) {   // sorteia 3 lugares e prefere o mais perto do herói, para a caçada não esvaziar
+    const [x, y] = Array.from({ length: P && !RUN.d.mina ? 3 : 1 }, () => pick(MAP.spawns)).sort((a, b) => (P ? cheb({ x: a[0], y: a[1] }, P) - cheb({ x: b[0], y: b[1] }, P) : 0)).find(q => !blocked(q[0], q[1], null) && (!P || cheb({ x: q[0], y: q[1] }, P) >= 4)) || [-1, -1]; if (x < 0) continue;
     MONS.push(makeMon(pick(RUN.fi.monstros), x, y, false)); return;
   }
 }
@@ -42,7 +42,7 @@ function updMonsters() {
     }
     if (d <= rng && now - m.lastAtk >= M.aspd) {
       m.lastAtk = now; m.atkT = now; face(m, P);
-      if (rng > 1) { const [x, y] = ecen(m); proj(x, y, P, { style: { poisonShot: 'poison', iceShot: 'frost', fireShot: 'fireball', shadowShot: 'shadow' }[M.shot] || 'orb', col: { poisonShot: '#7bdc5a', iceShot: '#7fd3ff', fireShot: '#ff7a2f', shadowShot: '#b05cff' }[M.shot] || '#fff', spd: 340, size: 7, onHit: () => hurtPlayer(m, m.atk) }) }
+      if (rng > 1) (FXP[M.shot] || FXP.shadowShot)(m, P, null, () => hurtPlayer(m, m.atk));
       else setTimeout(() => hurtPlayer(m, m.atk), 160);
     }
     if (m.boss) bossAI(m);

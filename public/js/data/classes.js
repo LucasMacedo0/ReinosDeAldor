@@ -140,7 +140,7 @@ const CLASSES = {
     ]),
   },
   necromante: {
-    nome: 'Necromante', bt: 'male', anim: 'cast', papel: 'Invocador', res: 'Essência', range: 5, aspd: 1100,
+    nome: 'Necromante', bt: 'male', anim: 'cast', papel: 'Mortos e maldições', res: 'Essência', range: 5, aspd: 1100,
     desc: 'Comanda os mortos, espalha pragas e bebe a vida dos inimigos. Perfeito para o modo idle.',
     base: { hp: 95, mp: 120, atk: 10, def: 3 }, grow: { hp: 12, mp: 13, atk: 2.4, def: .7 },
     cores: { chest: '#2b2633', legs: '#1f1c26', feet: '#2a2420', acc: '#3a2f4a', hair: '#2a2a2a' }, proj: 'shadowBasic',
@@ -219,7 +219,7 @@ const SPEC_WHEELS = {
     ['Lua Cheia', 'sk', 4, 30, 'moon'], ['Constelação', 'aoe', 4, 30, 'star-swirl'], ['Eclipse Total', 'atk', 3, 30, 'eclipse'], ['Pó Estelar', 'gold', 3, 20, 'sparkles'], ['Prata', 'crit', .6, 30, 'crystal-ball'], ['Astróloga', 'xp', 2, 20, 'spell-book']],
   ossos: [['Ossada', 'summ', 4, 25, 'skeleton'], ['Lança Óssea', 'sk', 3, 25, 'bone-knife'], ['Couraça de Ossos', 'def', 3, 25, 'skull-shield'], ['Vitalidade', 'hp', 2, 20, 'heart-plus'], ['Essência', 'mpr', 5, 20, 'water-drop'], ['Comando', 'atk', 2, 20, 'raise-skeleton'],
     ['Legião', 'summ', 5, 30, 'skeleton'], ['Rei dos Mortos', 'sk', 4, 30, 'crown'], ['Ossário', 'def', 3, 30, 'skull-crack'], ['Saque Fúnebre', 'mf', 3, 20, 'chest'], ['Necrópole', 'hp', 3, 30, 'death-skull'], ['Grimório', 'xp', 2, 20, 'spell-book']],
-  praga: [['Contágio', 'dot', 4, 25, 'biohazard'], ['Miasma', 'aoe', 3, 25, 'poison-gas'], ['Peste', 'sk', 3, 25, 'plague'], ['Imunidade', 'def', 2, 20, 'shield'], ['Podridão', 'atk', 2, 20, 'skull-crack'], ['Fluxo Negro', 'mpr', 5, 20, 'water-drop'],
+  praga: [['Contágio', 'dot', 4, 25, 'biohazard'], ['Miasma', 'aoe', 3, 25, 'poison-gas'], ['Peste', 'sk', 3, 25, 'death-skull'], ['Imunidade', 'def', 2, 20, 'shield'], ['Podridão', 'atk', 2, 20, 'skull-crack'], ['Fluxo Negro', 'mpr', 5, 20, 'water-drop'],
     ['Pandemia', 'dot', 5, 30, 'biohazard'], ['Pestilência', 'aoe', 4, 30, 'poison-gas'], ['Flagelo', 'sk', 4, 30, 'death-skull'], ['Saqueador', 'gold', 3, 20, 'two-coins'], ['Corrupção', 'crit', .5, 30, 'crosshair'], ['Erudito', 'xp', 2, 20, 'spell-book']],
   sangue: [['Hemofagia', 'ls', .5, 25, 'heart-drop'], ['Sangue Quente', 'atk', 3, 25, 'blood'], ['Ritual', 'sk', 3, 25, 'bleeding-heart'], ['Carne Viva', 'hp', 3, 20, 'heart-plus'], ['Sacrifício', 'critDmg', 3, 20, 'scythe'], ['Couro Rubro', 'def', 2, 20, 'shield'],
     ['Lorde Vampiro', 'ls', .5, 30, 'vampire-dracula'], ['Banquete', 'sk', 4, 30, 'heart-drop'], ['Carmesim', 'atk', 3, 30, 'blood'], ['Dívida de Sangue', 'mf', 3, 20, 'chest'], ['Imortal', 'hp', 4, 30, 'ankh'], ['Arcano Sombrio', 'xp', 2, 20, 'spell-book']],

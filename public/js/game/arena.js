@@ -13,6 +13,8 @@ const AR_CLS = {
   guardiao: { range: 1, aspd: 1200, spd: 330, hp: 1.5, hit: .035, sp: 'shield', col: '#ffd166' },
   sacerdotisa: { range: 4, aspd: 1300, spd: 330, hp: .9, hit: .03, sp: 'heal', col: '#9dffb0', shot: 'orb' },
   necromante: { range: 5, aspd: 1300, spd: 340, hp: .9, hit: .045, sp: 'drain', col: '#b05cff', shot: 'shadow' },
+  monge: { range: 1, aspd: 850, spd: 280, hp: 1.1, hit: .045, sp: 'whirl', col: '#ffb347' },
+  invocador: { range: 5, aspd: 1250, spd: 340, hp: .95, hit: .043, sp: 'drain', col: '#7fffd4', shot: 'orb' },
 };
 let ARN = null;
 function arenaRec() { CH.arena = CH.arena || { pts: 0, w: 0, l: 0 }; return CH.arena }
@@ -168,7 +170,7 @@ function arenaEnd(win) {
       <div class="acts"><button class="gbtn" id="arAgain">Lutar de novo</button><button class="sbtn" id="arOut">Voltar para a cidade</button></div>`, { after: b => { b.querySelector('#arAgain').onclick = () => startArena(n, ARN && ARN.cfg); b.querySelector('#arOut').onclick = () => leaveArena() } });
   }, 1400);
 }
-function leaveArena() { if (!MAP || !MAP.arena) return; if (typeof OL !== 'undefined' && OL.pvp) { olSend({ t: 'pdead' }); OL.pvp = null; CH._eqLvl = 0; calcStats(CH) } uiCloseAll(); P.dead = false; P.deadT = 0; const c = ARN ? ARN.city : CH.city; ARN = null; enterCity(null, c); P.hp = STATS.mhp; P.mp = STATS.mmp }
+function leaveArena() { if (!MAP || !MAP.arena) return; if (typeof OL !== 'undefined' && OL.pvp) { olSend({ t: 'pdead' }); OL.pvp = null; CH._eqLvl = 0; CH._pvp = 0; calcStats(CH) } uiCloseAll(); P.dead = false; P.deadT = 0; const c = ARN ? ARN.city : CH.city; ARN = null; enterCity(null, c); P.hp = STATS.mhp; P.mp = STATS.mmp }
 /* painel do placar */
 function arenaHud() {
   const box = $('arenaH'); if (!box) return; const on = MAP && MAP.arena && ARN && SCREEN === 'game'; box.hidden = !on; if (!on) return;

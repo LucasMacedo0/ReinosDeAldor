@@ -16,10 +16,11 @@
   } catch (e) { }
   const set0 = Storage.prototype.setItem, rm0 = Storage.prototype.removeItem, pend = {};
   const amAdm = () => { try { return typeof ACCT !== 'undefined' && ACCT && ACCT.adm && ACCT.online } catch (e) { return false } };
+  window.lsRaw = (k, v) => v == null ? rm0.call(localStorage, k) : set0.call(localStorage, k, v);
   function push(k, del) {
     clearTimeout(pend[k]); pend[k] = setTimeout(() => {
       fetch('/api/world/' + encodeURIComponent(k), { method: del ? 'DELETE' : 'PUT', headers: { 'x-aldor': '1', 'content-type': 'application/json' }, body: del ? undefined : JSON.stringify({ v: localStorage.getItem(k) }) })
-        .then(r => { if (typeof admMsg === 'function') admMsg(r.ok ? 'Salvo no servidor: já vale para todos os jogadores.' : 'O servidor não aceitou salvar (' + r.status + ').', r.ok ? 'p' : 'r') })
+        .then(r => { if (typeof admMsg === 'function') admMsg(r.ok ? 'Salvo! Já vale para todos os jogadores, sem precisar recarregar.' : r.status === 413 ? 'Grande demais para o servidor (limite de 900 mil caracteres).' : 'O servidor não aceitou salvar (' + r.status + ').', r.ok ? 'p' : 'r') })
         .catch(() => { if (typeof admMsg === 'function') admMsg('Sem conexão com o servidor. Tente salvar de novo.', 'r') });
     }, 700);
   }

@@ -18,8 +18,8 @@ const SLOTS = [
   { id: 'anel', n: 'Anel', i: 'ring', main: { atk: .35, crit: .02 } },
   { id: 'amuleto', n: 'Amuleto', i: 'gem-necklace', main: { hp: 1.4, atk: .25 } },
 ];
-const WEAPON_NAMES = { guerreiro: 'Espada', mago: 'Cajado', arqueira: 'Arco', guardiao: 'Maça', sacerdotisa: 'Cetro', necromante: 'Foice' };
-const WEAPON_ICONS = { guerreiro: 'broadsword', mago: 'wizard-staff', arqueira: 'bow-arrow', guardiao: 'thor-hammer', sacerdotisa: 'holy-grail', necromante: 'scythe' };
+const WEAPON_NAMES = { guerreiro: 'Espada', mago: 'Cajado', arqueira: 'Arco', guardiao: 'Maça', sacerdotisa: 'Cetro', necromante: 'Foice', monge: 'Manopla', invocador: 'Grimório' };
+const WEAPON_ICONS = { guerreiro: 'broadsword', mago: 'wizard-staff', arqueira: 'bow-arrow', guardiao: 'thor-hammer', sacerdotisa: 'holy-grail', necromante: 'scythe', monge: 'fist', invocador: 'spell-book' };
 const BASE_NAMES = { elmo: ['Capuz', 'Elmo', 'Coroa'], peito: ['Gibão', 'Couraça', 'Peitoral'], calcas: ['Calças', 'Grevas', 'Perneiras'], botas: ['Sandálias', 'Botas', 'Escarpes'], anel: ['Anel', 'Aro', 'Selo'], amuleto: ['Pingente', 'Amuleto', 'Talismã'] };
 const MATERIALS = ['de Ferro', 'de Aço', 'Rúnico', 'de Mitril', 'Celestial', 'Abissal', 'Draconiano', 'Primordial'];
 /* afixos: stat, nome do sufixo, valor base por grau de raridade (multiplicado pelo grau) */
@@ -29,14 +29,19 @@ const AFFIXES = [
   { stat: 'ls', n: 'do Vampiro', v: .6 }, { stat: 'xp', n: 'do Sábio', v: 3 }, { stat: 'gold', n: 'da Ganância', v: 4 },
   { stat: 'mf', n: 'da Sorte', v: 4 }, { stat: 'cdr', n: 'do Tempo', v: 1.2 }, { stat: 'sk', n: 'da Maestria', v: 4 },
 ];
-/* Conjuntos: só caem de chefes (Lendário ou Mítico). bonus2 / bonus4 em % */
+/* Conjuntos: caem de chefes. Bônus em % com 2, 4 e 6 peças (qualquer uma das 7 posições conta) */
 const SETS = [
-  { id: 'bastiao', n: 'Vigília do Bastião', c: '#9ecbff', b2: { def: 20, hp: 15 }, b4: { def: 40, refl: 15 } },
-  { id: 'dragao', n: 'Fúria do Dragão', c: '#ff7a3d', b2: { atk: 20 }, b4: { critDmg: 60, aoe: 25 } },
-  { id: 'arcano', n: 'Sussurro Arcano', c: '#c58cff', b2: { crit: 8, mpr: 40 }, b4: { sk: 40, cdr: 10 } },
-  { id: 'ceifador', n: 'Mortalha do Ceifador', c: '#9be37c', b2: { ls: 4, dot: 25 }, b4: { summ: 60, atk: 25 } },
+  { id: 'bastiao', n: 'Vigília do Bastião', c: '#9ecbff', b2: { def: 20, hp: 15 }, b4: { def: 40, refl: 15 }, b6: { hp: 40, regen: 1.5, all: 8 } },
+  { id: 'dragao', n: 'Fúria do Dragão', c: '#ff7a3d', b2: { atk: 20 }, b4: { critDmg: 60, aoe: 25 }, b6: { atk: 35, crit: 10, all: 8 } },
+  { id: 'arcano', n: 'Sussurro Arcano', c: '#c58cff', b2: { crit: 8, mpr: 40 }, b4: { sk: 40, cdr: 10 }, b6: { sk: 60, cdr: 12, all: 8 } },
+  { id: 'ceifador', n: 'Mortalha do Ceifador', c: '#9be37c', b2: { ls: 4, dot: 25 }, b4: { summ: 60, atk: 25 }, b6: { dot: 80, ls: 5, all: 8 } },
+  { id: 'tempestade', n: 'Passos da Tempestade', c: '#7fe3ff', b2: { aspd: 12, mspd: 10 }, b4: { crit: 10, critDmg: 35 }, b6: { aspd: 35, mspd: 15, all: 8 } },
+  { id: 'aurora', n: 'Luz da Aurora', c: '#ffe08a', b2: { heal: 25, hp: 10 }, b4: { regen: 1.5, def: 25 }, b6: { heal: 60, hp: 30, all: 8 } },
+  { id: 'pacto', n: 'Pacto dos Espíritos', c: '#7fffd4', b2: { summ: 35, mpr: 20 }, b4: { summ: 70, hp: 20 }, b6: { summ: 130, atk: 15, all: 8 } },
+  { id: 'lotus', n: 'Lótus de Ferro', c: '#ff9ec8', b2: { atk: 12, hp: 10 }, b4: { ls: 5, aspd: 15 }, b6: { atk: 30, refl: 20, all: 8 } },
+  { id: 'fortuna', n: 'Tesouro do Rei', c: '#ffd166', b2: { gold: 40, mf: 30 }, b4: { xp: 30, gold: 80 }, b6: { mf: 120, xp: 40, all: 8 } },
 ];
-const SET_SLOTS = ['elmo', 'peito', 'calcas', 'botas'];
+const SET_SLOTS = ['arma', 'elmo', 'peito', 'calcas', 'botas', 'anel', 'amuleto'];
 /* Gemas: valor em % por nível de gema (1 a 5). 3 gemas iguais viram 1 do nível seguinte. */
 const GEMS = [
   { id: 'rubi', n: 'Rubi', stat: 'atk', c: '#ff4d5e', i: 'cut-diamond' },
@@ -107,7 +112,7 @@ const SHOP_MARTA = [
 /* Missões diárias e semanais. ev = evento contado, n = quantidade, r = recompensa */
 const DAILY_POOL = [
   { id: 'd_kill', t: 'Derrote {n} monstros', ev: 'kill', n: 80 },
-  { id: 'd_floor', t: 'Suba {n} andares em dungeons', ev: 'floor', n: 6 },
+  { id: 'd_floor', t: 'Suba {n} andares em dungeons', ev: 'floor', n: 3 },
   { id: 'd_boss', t: 'Derrote {n} chefe', ev: 'boss', n: 1 },
   { id: 'd_refine', t: 'Refine um item {n} vezes', ev: 'refine', n: 2 },
   { id: 'd_fish', t: 'Pesque {n} peixes', ev: 'pesca', n: 8 },
@@ -119,7 +124,7 @@ const DAILY_POOL = [
 const WEEKLY_POOL = [
   { id: 'w_kill', t: 'Derrote {n} monstros', ev: 'kill', n: 1500 },
   { id: 'w_boss', t: 'Derrote {n} chefes', ev: 'boss', n: 8 },
-  { id: 'w_floor', t: 'Suba {n} andares', ev: 'floor', n: 60 },
+  { id: 'w_floor', t: 'Suba {n} andares', ev: 'floor', n: 20 },
   { id: 'w_craft', t: 'Crie {n} itens', ev: 'craft', n: 20 },
 ];
 /* Recompensas de login (7 dias seguidos) */

@@ -190,3 +190,14 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Arena**: aba PvP online e aba Treino contra bots (nível, grau do set, refino, classe e especialização), sem recompensa.
 - **Magias em área** com alvo agora caem no alvo, não no personagem.
 - **Login**: abas Entrar / Criar conta e botão "Instalar o jogo".
+
+## Versão 30
+- **js/net/social.js** vida online: menu do jogador, amigos, mensagens, denúncia, código de presente, emotes, chefe da cidade, eventos e mundo ao vivo (`worldLive`).
+- **js/game/macro.js** macro de habilidades e seleção de alvo (Tab, Shift+Tab, V, clique com folga).
+- **js/adm/live.js** abas do ADM: Servidor, Eventos, Códigos, Denúncias (com suspeitas de trapaça).
+- **js/data/classes2.js** Monge, Invocador e habilidades próprias das 3 especializações do Guerreiro.
+- **js/engine/fx3.js + skfx.js** motor e receitas dos efeitos (uma receita por habilidade, em `SKFX`).
+- **js/data/pvpbal.js** balanceamento do PvP. Para refazer: `node ferramentas/pvp_sim.mjs ajustar`.
+- **js/game/floors.js** `KILLS_MIN` = monstros por andar (50) e `maxMon()` = quantos vivos ao mesmo tempo.
+- **Servidor (src/worker.js)** `checkChar` confere cada salvamento (ouro, nível, itens); tabelas friends, codes, code_uses, grants, reports, flags, admlog.
+- Montarias removidas (as fichas gastas voltam para o jogador).

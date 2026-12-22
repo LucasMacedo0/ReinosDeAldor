@@ -6,9 +6,9 @@ const typing = e => e.target && (e.target.tagName === 'INPUT' || e.target.tagNam
 const ACTIONS = [
   ['up', 'Andar para cima', 'w'], ['down', 'Andar para baixo', 's'], ['left', 'Andar para a esquerda', 'a'], ['right', 'Andar para a direita', 'd'],
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => ['sk' + i, 'Habilidade ' + i, String(i % 10)]),
-  ['potH', 'Poção de vida', 'q'], ['potM', 'Poção de mana', 'e'], ['target', 'Próximo alvo', 'Tab'], ['talk', 'Falar / interagir', 'f'], ['idle', 'Ligar/desligar idle', 'z'],
+  ['potH', 'Poção de vida', 'q'], ['potM', 'Poção de mana', 'e'], ['target', 'Próximo alvo (Shift volta)', 'Tab'], ['near', 'Alvo mais perto', 'v'], ['macro', 'Ligar/desligar macro', 'x'], ['talk', 'Falar / interagir', 'f'], ['idle', 'Ligar/desligar idle', 'z'],
   ['bag', 'Mochila', 'i'], ['wheel', 'Roda de habilidades', 'r'], ['map', 'Mapa', 'm'], ['dung', 'Dungeons', 'g'], ['quest', 'Missões', 'j'], ['pets', 'Pets', 'p'],
-  ['travel', 'Viagem (cidades)', 't'], ['story', 'História', 'h'], ['fish', 'Registro de pesca', 'k'], ['prof', 'Profissões', 'o'],
+  ['travel', 'Viagem (cidades)', 't'], ['story', 'História', 'h'], ['fish', 'Registro de pesca', 'k'], ['prof', 'Profissões', 'o'], ['friends', 'Amigos', 'l'], ['emote', 'Emotes', 'b'],
 ];
 const MOVE_TOK = { up: 'pu', down: 'pd', left: 'pl', right: 'pr' }, ARROWS = { ArrowUp: 'pu', ArrowDown: 'pd', ArrowLeft: 'pl', ArrowRight: 'pr' };
 function keyOf(a) { const d = ACTIONS.find(x => x[0] === a); return CFG.keys && a in CFG.keys ? CFG.keys[a] : d && d[2] }
@@ -24,7 +24,7 @@ addEventListener('keydown', e => {
   const a = actionFor(e.key); if (!a) return;
   if (a === 'target' || a === 'talk') e.preventDefault();
   if (a.startsWith('sk')) { castSkill(+a.slice(2) - 1); return }
-  const run = { potH: () => usePot('h'), potM: () => usePot('m'), target: nextTarget, talk: () => { const n = NPCE.find(n => cheb(P, n) <= 1); if (n) { face(P, n); openNpc(n) } },
+  const run = { potH: () => usePot('h'), potM: () => usePot('m'), target: () => nextTarget(e.shiftKey ? 1 : 0), near: nearTarget, macro: () => toggleMacro(), friends: () => openFriends(), emote: () => openEmotes(), talk: () => { const n = NPCE.find(n => cheb(P, n) <= 1); if (n) { face(P, n); openNpc(n) } },
     idle: () => { if (RUN) { setMode(RUN.mode === 'idle' ? 'manual' : 'idle'); uiMode() } }, bag: openBag, wheel: openWheel, map: openMap, dung: openDungeons, quest: openMissions, pets: () => openPets(),
     travel: openTravel, story: openStory, fish: openFishLog, prof: () => openProf() }[a];
   if (run) run();
@@ -35,9 +35,9 @@ let REBIND = null;
 cv.addEventListener('pointerdown', e => {
   if (!P || P.dead || !uiPlaying()) return;
   const r = cv.getBoundingClientRect(), wx = camX + (e.clientX - r.left) / zoom, wy = camY + (e.clientY - r.top) / zoom, tx = Math.floor(wx / T), ty = Math.floor(wy / T);
-  const m = MONS.find(m => { const [x, y] = pos(m), s = m.scale || 1; return wx > x + 16 - 18 * s && wx < x + 16 + 18 * s && wy > y + T - 56 * s && wy < y + T + 4 }); if (m) { P.tgt = m; P.follow = true; P.path = null; goal = null; P.talk = null; P.gather = null; return }
+  if (P.emo) P.emo = null; const m = monAt(wx, wy, e.pointerType === 'touch' ? 16 : 8); if (m) { P.gather = null; setTarget(m); return }
   const n = NPCE.find(n => n.x === tx && (n.y === ty || n.y === ty + 1)); if (n) { walkToNpc(n); return }
-  if (typeof olClickAt === 'function' && olClickAt(tx, ty)) return;
+  if (typeof olClickAt === 'function' && olClickAt(tx, ty, wx, wy)) return;
   const ca = CITIZ.find(n => n.animal && Math.abs(n.x - tx) <= 1 && (n.y === ty || n.y === ty + 1)); if (ca) { walkToNode({ k: 'animal', e: ca, x: ca.x, y: ca.y }); return }
   const c = CITIZ.find(n => n.x === tx && (n.y === ty || n.y === ty + 1)); if (c) { log(pick(['“Que dia lindo em Aurora!”', '“Dizem que o portal leva a lugares terríveis…”', '“Já provou o ensopado do Mestre Hiro?”', '“A Kaia tem um dragãozinho, sabia?”', '“Feliz Natal, aventureiro!”']), 'w'); return }
   if (MAP.nodes) { const nd = MAP.nodes.find(n => n.x === tx && (n.y === ty || n.y === ty + 1)); if (nd) { walkToNode(nd); return } }

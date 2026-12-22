@@ -5,6 +5,7 @@ async function enterGame(c) {
   const off = offlineGains(); await enterCity();
   setNpcList(); uiSkills(); uiMode(); if (typeof olHello === 'function' && window.ONLINE) { onlineStart(); olHello() }
   log(`Bem-vindo a Aldor, ${CH.name}!`, 'b');
+  if (CH._mback) { log(`As montarias saíram do jogo. Você recebeu ${fmt(CH._mback)} fichas de volta.`, 'y'); delete CH._mback }
   if (CH.login && !CH.login.claimed) log('Recompensa de login disponível em Missões!', 'y');
   if (isXmas()) log('Evento de Natal ativo! Fale com o Noel na praça.', 'p');
   if (off) showOffline(off);

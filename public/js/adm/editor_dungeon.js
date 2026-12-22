@@ -10,7 +10,7 @@ function saveDunLS(d) { const i = DUNGEONS.findIndex(x => x.id === d.id); if (i 
 function openDunEd(id, fl = 0) {
   if (!isAdm()) return; uiCloseAll();
   const base = id ? DUNGEONS.find(d => d.id === id) : null;
-  const d = base ? JSON.parse(JSON.stringify(base)) : { id: 'nova_' + ri(100, 999), nome: 'Nova Dungeon', nivel: Math.max(1, CH ? CH.lvl : 1), tema: 'cripta', nivelPorAndar: 2, killsPorAndar: 15, maxMonstros: 9, monstros: ['esqueleto', 'zumbi'], chefe: 'rei', descricao: 'Uma dungeon criada no modo ADM.', mapa: genDungeonMap(44, 30) };
+  const d = base ? JSON.parse(JSON.stringify(base)) : { id: 'nova_' + ri(100, 999), nome: 'Nova Dungeon', nivel: Math.max(1, CH ? CH.lvl : 1), tema: 'cripta', nivelPorAndar: 2, killsPorAndar: 50, maxMonstros: 14, monstros: ['esqueleto', 'zumbi'], chefe: 'rei', descricao: 'Uma dungeon criada no modo ADM.', mapa: genDungeonMap(44, 30) };
   d.andares = Array.from({ length: FLOORS_PER }, (_, i) => (d.andares && d.andares[i]) || {});
   const grids = Array.from({ length: FLOORS_PER }, (_, i) => { const m = i === 0 ? d.mapa : (d.andares[i].mapa || floorInfo({ ...d, andares: [] }, i + 1).mapa); const W = Math.max(...m.map(r => r.length)); return m.map(r => r.padEnd(W, '#').split('')) });
   DE = { d, fl, grids, edited: d.andares.map((a, i) => i === 0 || !!a.mapa), tool: 'pen', tile: '.', undo: [], down: false };
@@ -38,7 +38,7 @@ function renderDunEd() {
     <label>Carregar<select id="deLoad"><option value="">— escolher —</option>${DUNGEONS.map(q => `<option value="${q.id}">${esc(q.nome)}</option>`).join('')}<option value="__new">+ Nova dungeon</option></select></label>
     <label>id<input data-dm="id" value="${esc(d.id)}"></label><label>Nome<input data-dm="nome" value="${esc(d.nome)}"></label>
     <label>Nível (andar 1)<input data-dm="nivel" value="${d.nivel}"></label><label>Níveis a mais por andar<input data-dm="nivelPorAndar" value="${d.nivelPorAndar}"></label>
-    <label>Kills por andar<input data-dm="killsPorAndar" value="${d.killsPorAndar}"></label><label>Máx. monstros na tela<input data-dm="maxMonstros" value="${d.maxMonstros}"></label>
+    <label>Monstros por andar (mínimo 50)<input data-dm="killsPorAndar" value="${d.killsPorAndar}"></label><label>Máx. monstros na tela<input data-dm="maxMonstros" value="${d.maxMonstros}"></label>
     <label>Tema<select data-dm="tema">${themes.map(t => `<option ${t === d.tema ? 'selected' : ''} value="${t}">${A.dthemes.themes[t].n}</option>`).join('')}</select></label>
     <label>Chefe<select data-dm="chefe">${bosses.map(k => `<option ${k === d.chefe ? 'selected' : ''} value="${k}">${esc(MONSTERS[k].n)}</option>`).join('')}</select></label>
     <label>Largura × altura<span style="display:flex;gap:4px"><input id="deW" value="${G[0].length}" style="width:60px"><input id="deH" value="${G.length}" style="width:60px"><button class="sbtn" id="deSize" style="min-height:34px">Ok</button></span></label>

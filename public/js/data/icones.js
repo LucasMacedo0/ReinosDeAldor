@@ -5,7 +5,7 @@
 const ICON_MATS = ['ferro', 'aco', 'runico', 'mitril', 'celestial', 'abissal', 'draconiano', 'primordial'];
 /* ícone de um equipamento: formato vem do nome-base (Capuz/Elmo/Coroa...), cor vem do material ou do conjunto */
 function itemIconKey(it) {
-  const set = it.set && ['elmo', 'peito', 'calcas', 'botas'].includes(it.slot) ? it.set : null;
+  const set = it.set && PIXI.map[`eq_${it.slot}_0_${it.set}`] != null ? it.set : null;
   const mat = set || ICON_MATS[Math.max(0, Math.min(7, MATERIALS.findIndex(m => it.name.includes(m)) >= 0 ? MATERIALS.findIndex(m => it.name.includes(m)) : Math.floor(Math.log10((it.ilvl || 1) + 1) * 2.2)))];
   if (it.slot === 'arma') return `eq_arma_${it.cls || 'guerreiro'}_${mat}`;
   const B = BASE_NAMES[it.slot] || []; let d = B.findIndex(b => it.name.startsWith(b)); if (d < 0) d = (it.uid || 0) % 3;

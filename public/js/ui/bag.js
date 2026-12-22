@@ -32,13 +32,14 @@ function openQuickSell() {
       b.querySelector('#qsGo').onclick = () => { sellItems(pick(), Q.how); openQuickSell() }; b.querySelector('#qsBack').onclick = () => openBag();
     } });
 }
+const setCount = id => CH ? Object.values(CH.eq).filter(i => i && i.set === id).length : 0;
 function itemInfo(it, cmp) {
   const R = RARITIES[it.r], s = itemStats(it), set = it.set && SETS.find(x => x.id === it.set);
   let h = `<div class="iinfo" style="--rc:${R.c}"><h4 style="color:${R.c}">${esc(it.name)}${it.ref ? ' +' + it.ref : ''}</h4><div class="mut">${R.n} · ${SLOTS.find(x => x.id === it.slot).n} · nível do item ${fmt(it.ilvl)}</div><ul>`;
   for (const k in s.flat) h += `<li>${k === 'crit' ? statLine('crit', s.flat[k] * 100, 1) : statLine(k, s.flat[k])}</li>`;
   for (const a of it.aff) h += `<li class="af">${statLine(a.stat, a.v, 1)}</li>`;
   (it.sock || []).forEach(g => { if (g) { const [id, t] = g.split('_'); const G = GEMS.find(x => x.id === id); h += `<li style="color:${G.c}">${ic(gemIcon(id, +t), 'inl')} ${G.n} ${GEM_TIERS[t - 1]}: ${statLine(G.stat, GEM_VALUES[G.stat][t - 1], 1)}</li>` } else h += `<li class="mut">◇ engaste vazio</li>` });
-  h += '</ul>'; if (set) h += `<div class="set" style="color:${set.c}">Conjunto ${set.n}<br><span>2 peças: ${Object.entries(set.b2).map(([k, v]) => statLine(k, v, 1)).join(', ')}</span><br><span>4 peças: ${Object.entries(set.b4).map(([k, v]) => statLine(k, v, 1)).join(', ')}</span></div>`;
+  h += '</ul>'; if (set) h += `<div class="set" style="color:${set.c}">Conjunto ${set.n} <small>(${setCount(set.id)} de 6 equipadas)</small>${[2, 4, 6].map(q => `<br><span class="${setCount(set.id) >= q ? 'up' : 'mut'}">${setCount(set.id) >= q ? '✓ ' : ''}${q} peças: ${Object.entries(set['b' + q]).map(([k, v]) => statLine(k, v, 1)).join(', ')}</span>`).join('')}</div>`;
   if (cmp !== undefined) h += itemDiff(it, cmp);
   h += `<div class="mut">Valor de venda: ${fmt(itemValue(it))} ouro</div></div>`; return h;
 }

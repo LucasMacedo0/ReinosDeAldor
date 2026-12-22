@@ -47,7 +47,7 @@ function loadFloor() {
   const d = RUN.d, fi = RUN.fi = floorInfo(d, RUN.floor);
   MAP = buildDungeon({ ...d, mapa: fi.mapa }); MONS = []; ALLY = []; CORPSES = []; ZONES = []; NPCE = []; CITIZ = []; FX.tele = []; RUN.bossAlive = false; RUN.boss = null;
   makePlayer(MAP.start); P.hp = STATS.mhp; P.mp = STATS.mmp; spawnPet(); if (d.mina) mineSetup();
-  for (let i = 0; i < d.maxMonstros; i++) spawnMon();
+  for (let i = 0; i < maxMon(); i++) spawnMon();
   if (RUN.floor % FLOORS_PER === 0 && !d.mina) spawnBoss();
   area = ''; uiMapChanged(); audioScene(); storyEvent('floor', d.id, RUN.floor);
 }

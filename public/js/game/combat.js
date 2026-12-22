@@ -35,20 +35,20 @@ function playerDie(m) {
     if (RUN && RUN.mode === 'idle') {
       RUN.deaths++; if (RUN.floor % 10 === 0) RUN.floor--; RUN.floor = Math.max(1, RUN.floor - 1); RUN.kills = 0; RUN.bossAlive = false;
       MONS = []; FX.tele = []; P.dead = false; P.deadT = 0; P.x = P.fx = MAP.start[0]; P.y = P.fy = MAP.start[1]; P.hp = STATS.mhp; P.mp = STATS.mmp; P.moving = false;
-      for (let i = 0; i < RUN.d.maxMonstros; i++) spawnMon(); CH.idle = { id: RUN.d.id, floor: RUN.floor }; log(`Recomeçando no andar ${RUN.floor}.`, 'b');
+      for (let i = 0; i < maxMon(); i++) spawnMon(); CH.idle = { id: RUN.d.id, floor: RUN.floor }; log(`Recomeçando no andar ${RUN.floor}.`, 'b');
     } else { P.dead = false; P.deadT = 0; enterCity(); P.hp = STATS.mhp; P.mp = STATS.mmp }
   }, 2600);
 }
 function killMon(m) {
   if (m.ah) { arDown(m); return }
   MONS = MONS.filter(x => x !== m); CORPSES.push({ ...m, deadT: now, moving: false });
-  if (P && P.tgt === m) P.tgt = null; CH.kills++; track('kill'); TUTS.kills++; if (m.boss || Math.random() < .25) sfx(m.boss ? 'evil' : 'die', .6);
-  const B = STATS.B, gold = m.gold * (1 + B.gold / 100), xp = m.xp * (1 + B.xp / 100) * xpPenalty(m.lvl, CH.lvl) * ADMF.xp * (typeof partyXpMul === 'function' && !m.dummy ? partyXpMul() : 1);
+  if (P && P.tgt === m) { P.lastTgt = m; P.tgt = null } CH.kills++; track('kill'); TUTS.kills++; if (m.boss || Math.random() < .25) sfx(m.boss ? 'evil' : 'die', .6);
+  const B = STATS.B, gold = m.gold * (1 + B.gold / 100) * evMul('gold'), xp = evMul('xp') * m.xp * (1 + B.xp / 100) * xpPenalty(m.lvl, CH.lvl) * ADMF.xp * (typeof partyXpMul === 'function' && !m.dummy ? partyXpMul() : 1);
   CH.gold += gold; gainXp(xp); if (RUN) { RUN.gold += gold; RUN.xp += xp; RUN.killsTotal++ }
   const [x, y] = efeet(m); TX.push({ x, y: y - 50 * m.scale, t: '+' + fmt(gold) + ' ouro', c: '#f2c94c', t0: now, small: 1 });
-  const chance = m.boss ? 1 : Math.min(1, .055 * (1 + B.mf / 200) * ADMF.drop);
+  const chance = m.boss ? 1 : Math.min(1, .055 * (1 + B.mf / 200) * ADMF.drop * evMul('drop'));
   if (Math.random() < chance) dropItem(m, m.boss ? { min: 2 } : {});
-  if (m.boss) { dropItem(m, { min: 3, set: Math.random() < .35 }); if (Math.random() < .5) dropItem(m, { min: 2 }); giveGem(ri(1, 2)); track('boss') }
+  if (m.boss) { dropItem(m, { min: 3, set: Math.random() < .35 }); if (Math.random() < .5 * evMul('drop')) dropItem(m, { min: 2 }); giveGem(ri(1, 2)); track('boss') }
   if (RUN && RUN.d.id === 'natal' && Math.random() < .12) { CH.mats.presente = (CH.mats.presente || 0) + 1; log('Você recuperou um Presente Roubado!', 'y') }
   if (m.boss && RUN && RUN.d.id === 'natal' && !CH.pets.owned.rena) { CH.pets.owned.rena = { lvl: 1 }; log('O Krampus deixou cair um sino… Cometa, a Rena, agora é seu pet!', 'y') }
   if (!RUN) return;

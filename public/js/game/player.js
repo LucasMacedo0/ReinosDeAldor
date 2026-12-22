@@ -1,10 +1,10 @@
 /* ---------------- jogador ---------------- */
 const KD = { ArrowUp: [0, -1], w: [0, -1], W: [0, -1], ArrowDown: [0, 1], s: [0, 1], S: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0], ArrowRight: [1, 0], d: [1, 0], D: [1, 0], pu: [0, -1], pd: [0, 1], pl: [-1, 0], pr: [1, 0] };
 const held = [];
-const stepDur = () => (P.tb.some(b => b.b.spd && b.until > now) ? 150 : 225) / ADMF.spd / (1 + (((STATS && STATS.mspd) || 0) + (typeof mountSpeed === 'function' ? mountSpeed() : 0)) / 100);
+const stepDur = () => (P.tb.some(b => b.b.spd && b.until > now) ? 150 : 225) / ADMF.spd * (P.slowT > now ? 1.7 : 1) / (1 + (((STATS && STATS.mspd) || 0) + (MAP && MAP.kind === 'city' && !MAP.arena ? 25 : 0)) / 100);
 function updPlayer() {
   if (!P || P.dead) return;
-  if (P.moving && now - P.mt >= P.dur) P.moving = false;
+  if (P.moving && now - P.mt >= P.dur) P.moving = false; if (P.emo && (P.moving || now - P.atkT < 60)) P.emo = null;
   const S = STATS, R = S.C.range;
   if (P.tgt && (P.tgt.hp <= 0 || !MONS.includes(P.tgt))) P.tgt = null;
   const idle = RUN && RUN.mode === 'idle';
@@ -17,7 +17,7 @@ function updPlayer() {
     else if (P.tgt && P.follow && cheb(P, P.tgt) > R) { const tg = P.tgt, p = findPath(P.x, P.y, (x, y) => Math.max(Math.abs(x - tg.x), Math.abs(y - tg.y)) <= R, 2500); if (p && p.length) move(P, p[0].x, p[0].y, stepDur()) }
   }
   if (P.tgt && cheb(P, P.tgt) <= R && now - P.lastAtk >= S.aspd && !P.moving) {
-    P.lastAtk = now; P.atkT = now; const m = P.tgt; face(P, m); const f = FXP[S.C.proj] || FXP.slash;
+    P.lastAtk = now; P.atkT = now; const m = P.tgt; face(P, m); const f = BAS3[CH.cls] || FXP.slash; if (typeof olAct === 'function') olAct('0', [m]);
     setTimeout(() => { if (m.hp > 0 && P) f(P, m, null, () => playerHit(m, 1)) }, 160);
   }
   if (idle) { if (CH.set.autoPot && P.hp < S.mhp * .4) usePot('h', 1); if (CH.set.autoPot && P.mp < S.mmp * .2) usePot('m', 1); autoSkills() }
@@ -36,9 +36,10 @@ function idleAI() {
   const [px, py] = efeet(P);
   const danger = FX.tele.find(t => { const dx = px - t.x, dy = (py - t.y) / .55; return dx * dx + dy * dy <= (t.r + 10) ** 2 });
   if (danger) { const o = D4.map(([dx, dy]) => ({ x: P.x + dx, y: P.y + dy })).filter(p => !blocked(p.x, p.y, P)); const best = o.sort((a, b) => Math.hypot(b.x * T - danger.x, (b.y * T - danger.y) / .55) - Math.hypot(a.x * T - danger.x, (a.y * T - danger.y) / .55))[0]; if (best) { move(P, best.x, best.y, stepDur()); return true } }
-  if (!P.tgt) { const b = RUN.boss && RUN.boss.hp > 0 ? RUN.boss : null; P.tgt = b || nearest(P, 40)[0] || null; P.follow = true }
-  const R = STATS.C.range;
-  if (P.tgt && cheb(P, P.tgt) > R) { const tg = P.tgt, p = findPath(P.x, P.y, (x, y) => Math.max(Math.abs(x - tg.x), Math.abs(y - tg.y)) <= R, 3000); if (p && p.length) { move(P, p[0].x, p[0].y, stepDur()); return true } else P.tgt = null }
+  /* alvo: quem já está ao alcance vem primeiro; senão, o de caminho mais curto. Refaz a escolha o tempo todo. */
+  const R = STATS.C.range, near = MONS.filter(m => m.hp > 0 && !m.dummy && cheb(P, m) <= R).sort((a, b) => Math.hypot(P.x - a.x, P.y - a.y) - Math.hypot(P.x - b.x, P.y - b.y) || a.hp - b.hp)[0];
+  if (near) { if (!P.tgt || cheb(P, P.tgt) > R) P.tgt = near; P.follow = true; return false }
+  if (MONS.length) { const hit = (x, y) => MONS.find(m => m.hp > 0 && !m.dummy && Math.max(Math.abs(x - m.x), Math.abs(y - m.y)) <= R), p = findPath(P.x, P.y, (x, y) => !!hit(x, y), 6000); if (p && p.length) { const e = p[p.length - 1]; P.tgt = hit(e.x, e.y); P.follow = true; move(P, p[0].x, p[0].y, stepDur()); return true } P.tgt = null }
   if (!P.tgt && MAP.spawns.length) { const s = pick(MAP.spawns); const p = findPath(P.x, P.y, (x, y) => x === s[0] && y === s[1], 3000); if (p && p.length) P.path = p.slice(0, 6) }
   return false;
 }

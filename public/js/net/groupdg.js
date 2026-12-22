@@ -13,10 +13,10 @@ const gOthers = () => (OL.party || []).filter(x => x.id !== OL.me);
 function gSend(d, to) { return olSend(to ? { t: 'pg', to, d } : { t: 'pg', d }) }
 
 /* o mapa do andar sai igual para todos (mesma "semente" para o sorteio da decoração) */
-function seeded(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+function rngFrom(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
 function strHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
 const buildDungeon0 = buildDungeon;
-buildDungeon = function (d) { const r0 = Math.random; Math.random = seeded(strHash((d.id || '') + ':' + (RUN ? RUN.floor : 0) + ':' + (d.mapa ? JSON.stringify(d.mapa).length : 0))); try { return buildDungeon0(d) } finally { Math.random = r0 } };
+buildDungeon = function (d) { const r0 = Math.random; Math.random = rngFrom(strHash((d.id || '') + ':' + (RUN ? RUN.floor : 0) + ':' + (d.mapa ? JSON.stringify(d.mapa).length : 0))); try { return buildDungeon0(d) } finally { Math.random = r0 } };
 
 /* posição: dentro da dungeon do grupo todos usam a mesma "sala" */
 const olMap0 = olMap;
@@ -73,7 +73,7 @@ function gChase(m, r) {
   const M = m.M, slow = now < m.slow ? 1.8 : 1, d = cheb(m, r), rng = M.range || 1;
   for (const o of m.dots) if (now >= o.next && now < o.end) { o.next += o.tick; dmgMon(m, o.dmg, { col: o.col, small: 1 }) } m.dots = m.dots.filter(o => now < o.end); if (m.hp <= 0) return;
   if (!m.moving && now - m.lastStep >= M.spd * slow) { m.lastStep = now; const dur = M.spd * .9 * slow; if (d > rng) stepToward(m, r.x, r.y, dur); else if (rng > 1 && d <= 1) stepToward(m, r.x, r.y, dur, true); if (d <= rng) face(m, r) }
-  if (d <= rng && now - m.lastAtk >= M.aspd) { m.lastAtk = now; m.atkT = now; face(m, r); if (rng > 1) { const [x, y] = ecen(m); proj(x, y, r, { style: 'orb', col: '#fff', spd: 340, size: 7, onHit: () => { } }) } gSend({ k: 'dmg', n: m.nid, a: m.atk }, r.rid) }
+  if (d <= rng && now - m.lastAtk >= M.aspd) { m.lastAtk = now; m.atkT = now; face(m, r); if (rng > 1) (FXP[M.shot] || FXP.shadowShot)(m, r, null, null); gSend({ k: 'dmg', n: m.nid, a: m.atk }, r.rid) }
   if (m.boss) bossAI(m);
 }
 /* a cada 200 ms o anfitrião manda onde estão os monstros e a vida deles */

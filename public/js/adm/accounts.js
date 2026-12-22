@@ -19,10 +19,11 @@ accHtml = function () {
   if (!(ACCT && ACCT.online)) return accHtmlLocal();
   if (!ACC_ON) { api('admin/users').then(L => { ACC_ON = L; openAdm('Contas') }).catch(e => admMsg(e.message, 'r')); return '<p class="mut">Carregando contas do servidor…</p>' }
   const L = ACC_ON; ACC_ON = null;
-  return `<p class="mut">${L.length} conta(s) no servidor.</p>` + L.map(u => `<div class="row"><div><b>${esc(u.login)}</b> ${u.adm ? '<span class="tag">ADM</span>' : ''}${u.banned ? '<span class="tag" style="color:#ff8f8f">bloqueada</span>' : ''}<small>${esc(u.email)} · criada em ${new Date(u.created).toLocaleDateString('pt-BR')}</small></div>${u.login === ACCT.user ? '<span class="mut">você</span>' : `<div class="acts" style="margin:0"><button class="sbtn" data-uadm="${u.id}:${u.adm ? 0 : 1}">${u.adm ? 'Tirar ADM' : 'Dar ADM'}</button><button class="sbtn" data-uban="${u.id}:${u.banned ? 0 : 1}">${u.banned ? 'Desbloquear' : 'Bloquear'}</button></div>`}</div>`).join('');
+  return `<p class="mut">${L.length} conta(s) no servidor.</p>` + L.map(u => `<div class="row"><div><b>${esc(u.login)}</b> ${u.adm ? '<span class="tag">ADM</span>' : ''}${u.banned ? '<span class="tag" style="color:#ff8f8f">bloqueada</span>' : ''}<small>${esc(u.email)} · criada em ${new Date(u.created).toLocaleDateString('pt-BR')}</small></div>${u.login === ACCT.user ? '<span class="mut">você</span>' : `<div class="acts" style="margin:0"><button class="sbtn" data-ubk="${u.id}" data-n="${esc(u.login)}">Cópias</button><button class="sbtn" data-uadm="${u.id}:${u.adm ? 0 : 1}">${u.adm ? 'Tirar ADM' : 'Dar ADM'}</button><button class="sbtn" data-uban="${u.id}:${u.banned ? 0 : 1}">${u.banned ? 'Desbloquear' : 'Bloquear'}</button></div>`}</div>`).join('');
 };
 accBind = function (b) {
   if (!(ACCT && ACCT.online)) return accBindLocal(b);
+  b.querySelectorAll('[data-ubk]').forEach(x => x.onclick = () => openRestore(+x.dataset.ubk, x.dataset.n));
   b.querySelectorAll('[data-uadm]').forEach(x => x.onclick = async () => { const [id, v] = x.dataset.uadm.split(':').map(Number); try { await api('admin/user', { method: 'POST', body: { id, adm: v } }); openAdm('Contas') } catch (e) { admMsg(e.message, 'r') } });
   b.querySelectorAll('[data-uban]').forEach(x => x.onclick = async () => { const [id, v] = x.dataset.uban.split(':').map(Number); try { await api('admin/user', { method: 'POST', body: { id, banned: v } }); openAdm('Contas') } catch (e) { admMsg(e.message, 'r') } });
 };

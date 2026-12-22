@@ -49,7 +49,7 @@ function decoAnim(M, s, px, py) {
 }
 const isBlk = (x, y) => !MAP || x < 0 || y < 0 || x >= MAP.W || y >= MAP.H || MAP.blk[y * MAP.W + x] === 1 || (MAP.auto && MAP.auto[y * MAP.W + x] === 1);
 function blocked(x, y, who) {
-  if (who === P && P && ADMF.noclip) return !MAP || x < 0 || y < 0 || x >= MAP.W || y >= MAP.H;
+  if (who === P && P && (ADMF.noclip || (typeof CE !== 'undefined' && CE.on))) return !MAP || x < 0 || y < 0 || x >= MAP.W || y >= MAP.H;
   if (isBlk(x, y)) return true;
   if (P && who !== P && !P.dead && P.x === x && P.y === y) return true;
   for (const m of MONS) if (m !== who && m.x === x && m.y === y) return true;

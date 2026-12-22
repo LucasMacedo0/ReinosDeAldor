@@ -29,7 +29,9 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
     else if (at < A2.d) { row = A2.r + dr; const f = A2.f || 0; col = Math.min(A2.n - 1, f + Math.floor(at / A2.d * (A2.n - f))) }
     else if (e.moving && now - e.mt < e.dur) col = 1 + Math.floor(now / 70) % 8;
     else breathe = Math.sin(now / 420 + (e.ph || 0)) > 0 ? 1 : 0;
-    const w = 64 * sc, dx = cx - w / 2, dy = by - 62 * sc;
+    const w = 64 * sc; let dx = cx - w / 2, dy = by - 62 * sc; const em = e.emo && !e.deadT && at >= A2.d && emotePose(e);
+    if (em) { row = em.row; col = em.col; breathe = 0; dy += (em.dy || 0) * sc; dx += em.dx || 0 }
+    if (em && em.cut) { c.drawImage(S.img, col * 64, row * 64, 64, 64 - em.cut, dx, dy, w, (64 - em.cut) * sc); c.drawImage(S.img, col * 64 + 16, row * 64 + 62 - 6, 32, 6, dx + 16 * sc, by - 6 * sc, 32 * sc, 6 * sc) } else
     if (breathe) { c.drawImage(S.img, col * 64, row * 64, 64, 38, dx, dy + sc, w, 38 * sc); c.drawImage(S.img, col * 64, row * 64 + 38, 64, 26, dx, dy + 38 * sc, w, 26 * sc) }
     else c.drawImage(S.img, col * 64, row * 64, 64, 64, dx, dy, w, w);
   } else {

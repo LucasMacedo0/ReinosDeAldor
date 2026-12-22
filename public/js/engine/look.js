@@ -62,8 +62,8 @@ function effLook(ch = CH) {
 }
 /* brilho do equipamento raro (épico pra cima) */
 function gearFx(e) {
-  if (e !== P || !gearOn() || e.pv || e.deadT) return; const E = CH.eq || {}; let r = 0, n = 0; for (const k in E) if (E[k]) { r = Math.max(r, E[k].r); if (E[k].r >= 3) n++ }
-  if (r < 3 || Math.random() > .06 + n * .03) return; const col = RARITIES[r].c, [x, y] = ecen(P);
-  part({ x: x + rnd(-10, 10), y: y + rnd(-14, 12) - (P.lift || 0), vy: rnd(-26, -10), vx: rnd(-6, 6), life: rnd(600, 1000), s0: r >= 5 ? 3 : 2.2, col, shape: 'spark' });
+  if (e.pv || e.deadT) return; let r = 0, n = 0; if (e === P) { if (!gearOn()) return; const E = CH.eq || {}; for (const k in E) if (E[k]) { r = Math.max(r, E[k].r); if (E[k].r >= 3) n++ } } else { r = e.gr || 0; n = r >= 3 ? 3 : 0 }
+  if (r < 3 || Math.random() > .06 + n * .03) return; const col = RARITIES[r].c, [x, y] = ecen(e);
+  part({ x: x + rnd(-10, 10), y: y + rnd(-14, 12) - (e.lift || 0), vy: rnd(-26, -10), vx: rnd(-6, 6), life: rnd(600, 1000), s0: r >= 5 ? 3 : 2.2, col, shape: 'spark' });
   if (r >= 5 && Math.random() < .3) part({ x: x + rnd(-8, 8), y: y + 14, vy: rnd(-40, -18), life: 520, s0: 4, col: '#ff3d5a' });
 }

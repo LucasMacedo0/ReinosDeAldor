@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '29';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '30';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -37,6 +37,13 @@ async function schema(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS metas (user_id INTEGER PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS backups (bid INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, char_id TEXT NOT NULL, name TEXT, lvl INTEGER, data TEXT NOT NULL, created INTEGER NOT NULL, why TEXT)`),
     env.DB.prepare(`CREATE INDEX IF NOT EXISTS bk_uc ON backups (user_id, char_id, created)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS friends (user_id INTEGER NOT NULL, friend_id INTEGER NOT NULL, st INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, PRIMARY KEY (user_id, friend_id))`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY COLLATE NOCASE, reward TEXT NOT NULL, max INTEGER NOT NULL DEFAULT 0, uses INTEGER NOT NULL DEFAULT 0, expires INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS code_uses (code TEXT NOT NULL COLLATE NOCASE, user_id INTEGER NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (code, user_id))`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS grants (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, gold REAL NOT NULL DEFAULT 0, lvl INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, by_user INTEGER NOT NULL, by_name TEXT, target INTEGER, target_name TEXT, why TEXT, msgs TEXT, ts INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS flags (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, name TEXT, what TEXT NOT NULL, ts INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS admlog (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, login TEXT, what TEXT NOT NULL, ts INTEGER NOT NULL)`),
   ]); SCHEMA_OK = true;
 }
 function cookie(req, name) { const c = req.headers.get('cookie') || ''; for (const p of c.split(';')) { const [k, ...v] = p.trim().split('='); if (k === name) return v.join('=') } return null }
@@ -77,14 +84,42 @@ async function loadAccount(env, uid) {
   return { data: { ...meta, chars }, revs };
 }
 /* b = { sid, meta, chars: [só os que mudaram], revs: {id: rev}, del: [ids apagados pelo jogador] } */
-async function saveAccount(env, uid, b, now = Date.now()) {
+/* ANTI-TRAPAÇA — o combate roda no jogo de cada um, então o servidor confere o resultado:
+   quanto ouro e nível subiram no tempo que passou, e se os itens cabem nas regras.
+   Estranho = vira aviso para o ADM. Impossível = volta ao limite (com cópia guardada). Nunca apaga o personagem. */
+const AFX = { atk: 3, hp: 4, def: 3, crit: 1.2, critDmg: 6, aspd: 2, ls: .6, xp: 3, gold: 4, mf: 4, cdr: 1.2, sk: 4 };
+const itemVal = i => (10 + (+i.ilvl || 1) * 2.2) * Math.pow((+i.r || 0) + 1, 2.1) * (1 + (+i.ref || 0) * .2);
+function fixItem(it, lvl) {   // devolve true se precisou corrigir
+  if (!it || typeof it !== 'object') return false; let bad = false; const cap = (o, k, m) => { const v = +o[k]; if (!Number.isFinite(v) || v > m * 1.02) { o[k] = Number.isFinite(v) ? m : 0; bad = true } };
+  cap(it, 'r', 5); cap(it, 'ref', 15); cap(it, 'ilvl', lvl * 1.6 + 80); const L = +it.ilvl || 1, main = { atk: (5 + L * 1.05) * 4.2, def: (2 + L * .5) * 3.4, hp: (6 + L * 1.3) * 6.8, crit: .08 };
+  for (const k in it.main || {}) if (k in main) cap(it.main, k, main[k]); else { delete it.main[k]; bad = true }
+  if (Array.isArray(it.aff)) { if (it.aff.length > 6) { it.aff.length = 6; bad = true } const sc = (1 + Math.log10(L + 1) * .35) * 6 * 1.35; for (const a of it.aff) if (a) cap(a, 'v', (AFX[a.stat] || 6) * sc) }
+  if (Array.isArray(it.sock) && it.sock.length > 3) { it.sock.length = 3; bad = true } return bad;
+}
+function checkChar(c, r, now, grant) {   // r = linha anterior (com gold0 e cas0) ou undefined
+  const F = [], fix = {}; let hard = false; const num0 = v => Number.isFinite(+v) ? +v : 0; let lvl = Math.max(1, num0(c.lvl)), gold = Math.max(0, num0(c.gold));
+  if (r) {
+    const dt = Math.min(13 * 3600, Math.max(20, (now - r.updated) / 1000)), l0 = Math.max(1, r.lvl | 0), dl = lvl - l0, okL = 12 + dt / 6 + (l0 < 30 ? 20 : 0);
+    if (dl > okL) { F.push(['nivel', `subiu do nível ${l0} para ${lvl} em ${Math.round(dt)} s`]); if (dl > okL * 6) { lvl = l0 + Math.ceil(okL); fix.lvl = lvl; fix.xp = 0; hard = true } }
+    const g0 = num0(r.gold0), dg = gold - g0, okG = 20000 + dt * 60 * (l0 + 10) + grant;
+    if (dg > okG) { let inv = 0; try { const o = JSON.parse(r.data); for (const i of o.inv || []) inv += itemVal(i); inv += num0(o.fichas) * 12 } catch (e) { } const cas = Math.max(0, num0(c.casino && c.casino.ganho) - num0(r.cas0)) * 12, lim = okG + inv * 1.2 + 25000 * (l0 + 10);
+      if (dg > lim) { F.push(['ouro', `ganhou ${Math.round(dg).toLocaleString('pt-BR')} de ouro em ${Math.round(dt)} s${cas > dg * .8 ? ' (diz que foi no cassino)' : ''}`]); if (dg > lim * 10 && cas < dg * .8) { gold = Math.round(g0 + lim); fix.gold = gold; hard = true } } }
+  } else { if (lvl > 60) { F.push(['nivel', `personagem novo já no nível ${lvl}`]); lvl = 20; fix.lvl = 20; fix.xp = 0; hard = true } if (gold > 3e6 + grant) { F.push(['ouro', `personagem novo com ${Math.round(gold).toLocaleString('pt-BR')} de ouro`]); gold = 5000; fix.gold = gold; hard = true } }
+  if ('lvl' in fix) { c.lvl = lvl; c.xp = 0 } if ('gold' in fix) c.gold = gold;
+  let n = 0; if (Array.isArray(c.inv)) for (const i of c.inv) if (fixItem(i, lvl)) n++; for (const k in c.eq || {}) if (fixItem(c.eq[k], lvl)) n++; if (n) { F.push(['item', `${n} item(ns) com atributos impossíveis`]); hard = true }
+  return { F, fix: Object.keys(fix).length ? { id: c.id, ...fix } : null, hard };
+}
+async function saveAccount(env, uid, b, now = Date.now(), adm = false) {
   const sid = clip(b.sid, 24), list = (b.chars || []).filter(c => c && typeof c === 'object' && CHAR_ID.test(String(c.id))).slice(0, 12), ids = list.map(c => c.id), out = {}, conflict = [], q = [];
-  const cur = new Map(); if (ids.length) for (const r of (await env.DB.prepare(`SELECT id, data, rev, sid, name, lvl, updated, deleted, (SELECT MAX(created) FROM backups k WHERE k.user_id = chars.user_id AND k.char_id = chars.id) AS lastbk FROM chars WHERE user_id = ? AND id IN (${ids.map(() => '?').join(',')})`).bind(uid, ...ids).all()).results) cur.set(r.id, r);
+  const cur = new Map(); if (ids.length) for (const r of (await env.DB.prepare(`SELECT id, data, rev, sid, name, lvl, updated, deleted, json_extract(data, '$.gold') AS gold0, json_extract(data, '$.casino.ganho') AS cas0, (SELECT MAX(created) FROM backups k WHERE k.user_id = chars.user_id AND k.char_id = chars.id) AS lastbk FROM chars WHERE user_id = ? AND id IN (${ids.map(() => '?').join(',')})`).bind(uid, ...ids).all()).results) cur.set(r.id, r);
   const bk = (id, name, lvl, data, why) => q.push(env.DB.prepare('INSERT INTO backups (user_id, char_id, name, lvl, data, created, why) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(uid, id, clip(name, 40), lvl | 0, data, now, why));
   if (!cur.size && ids.length) { const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM chars WHERE user_id = ? AND deleted = 0').bind(uid).first(); if (n.n + ids.length > 12) return { error: 'Limite de personagens.' } }
+  let fix = null, grant = 0; if (!adm && ids.length) { const g = await env.DB.prepare('SELECT SUM(gold) AS g FROM grants WHERE user_id = ? AND ts > ?').bind(uid, Math.min(now - 60e3, ...[...cur.values()].map(r => r.updated - 60e3))).first(); grant = (g && g.g) || 0 }
   for (const c of list) {
-    const r = cur.get(c.id), text = JSON.stringify(c), base = +(b.revs || {})[c.id] || 0; if (text.length > MAX_SAVE) continue;
+    const r = cur.get(c.id); let text = JSON.stringify(c); const base = +(b.revs || {})[c.id] || 0; if (text.length > MAX_SAVE) continue;
     if (r && r.rev !== base && !(sid && r.sid === sid)) { conflict.push(c.id); if (!r.deleted && text !== r.data) bk(c.id, c.name, c.lvl, text, 'outro aparelho'); continue }   // a mesma aba nunca conflita com ela mesma
+    if (!adm) { const k = checkChar(c, r, now, grant); for (const [t, w] of k.F) q.push(env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM flags WHERE user_id = ? AND done = 0 AND ts > ? AND substr(what, 1, 5) = ?)').bind(uid, clip(c.name, 40), clip(t.padEnd(5).slice(0, 5) + ': ' + w, 200), now, uid, now - 1800e3, t.padEnd(5).slice(0, 5)));
+      if (k.hard) { if (!r || now - (r.lastbk || 0) > 60e3) bk(c.id, c.name, c.lvl, text, 'suspeito'); text = JSON.stringify(c) } if (k.fix) fix = k.fix }
     if (r && now - (r.lastbk || 0) >= BACKUP_MS) bk(c.id, r.name, r.lvl, r.data, r.lastbk ? 'a cada 30 min' : 'primeira cópia');
     const rev = (r ? r.rev : 0) + 1; out[c.id] = rev;
     q.push(env.DB.prepare('INSERT INTO chars (user_id, id, name, cls, lvl, data, rev, sid, updated, deleted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0) ON CONFLICT(user_id, id) DO UPDATE SET name = excluded.name, cls = excluded.cls, lvl = excluded.lvl, data = excluded.data, rev = excluded.rev, sid = excluded.sid, updated = excluded.updated, deleted = 0').bind(uid, c.id, clip(c.name, 40), clip(c.cls, 20), c.lvl | 0 || 1, text, rev, sid, now));
@@ -92,7 +127,16 @@ async function saveAccount(env, uid, b, now = Date.now()) {
   for (const id of (b.del || []).slice(0, 12)) if (CHAR_ID.test(String(id))) q.push(env.DB.prepare('UPDATE chars SET deleted = ?, rev = rev + 1 WHERE user_id = ? AND id = ?').bind(now, uid, id));
   if (b.meta && typeof b.meta === 'object') q.push(env.DB.prepare('INSERT INTO metas (user_id, data, updated) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind(uid, clip(JSON.stringify(metaOf(b.meta)), 200000), now));
   const bks = [...cur.values()].filter(r => now - (r.lastbk || 0) >= BACKUP_MS); for (const r of bks) q.push(env.DB.prepare('DELETE FROM backups WHERE user_id = ? AND char_id = ? AND bid NOT IN (SELECT bid FROM backups WHERE user_id = ? AND char_id = ? ORDER BY bid DESC LIMIT ?) AND created < ?').bind(uid, r.id, uid, r.id, BACKUP_KEEP, now - 3 * 864e5));
-  if (q.length) await env.DB.batch(q); return { ok: true, revs: out, conflict, backup: bks.length };
+  if (q.length) await env.DB.batch(q); return { ok: true, revs: out, conflict, backup: bks.length, fix: fix || undefined };
+}
+/* fala com o mundo em tempo real (Durable Object) */
+async function mundo(env, o) { try { return await (await env.WORLD.get(env.WORLD.idFromName('aldor')).fetch('https://mundo/mod', { method: 'POST', body: JSON.stringify(o) })).json() } catch (e) { return {} } }
+async function admLog(env, u, what) { await env.DB.prepare('INSERT INTO admlog (user_id, login, what, ts) VALUES (?, ?, ?, ?)').bind(u.id, u.login, clip(what, 200), Date.now()).run() }
+const num = (v, a, b, d = 0) => { v = +v; return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d };
+/* prêmio de código: só campos conhecidos, com limites */
+function cleanReward(r) {
+  r = r && typeof r === 'object' ? r : {}; const o = {}; if (+r.gold) o.gold = Math.floor(num(r.gold, 0, 1e12)); if (+r.fichas) o.fichas = Math.floor(num(r.fichas, 0, 1e6)); if (+r.ph) o.ph = Math.floor(num(r.ph, 0, 9999)); if (+r.pm) o.pm = Math.floor(num(r.pm, 0, 9999)); if (+r.gemas) o.gemas = Math.floor(num(r.gemas, 0, 100));
+  if (r.item != null && r.item !== '') o.item = num(r.item, 0, 5) | 0; if (typeof r.cosm === 'string' && /^[a-z_]{2,30}$/.test(r.cosm)) o.cosm = r.cosm; if (typeof r.mat === 'string' && /^[a-z_]{2,30}$/.test(r.mat) && +r.matN) { o.mat = r.mat; o.matN = Math.floor(num(r.matN, 1, 99999)) } if (r.msg) o.msg = clip(r.msg, 120); return o;
 }
 const MIGR = new Set();
 async function loadAccountOnce(env, uid) { if (MIGR.has(uid)) return; if (!(await env.DB.prepare('SELECT 1 FROM metas WHERE user_id = ?').bind(uid).first())) await loadAccount(env, uid); MIGR.add(uid) }
@@ -135,6 +179,7 @@ async function api(req, env, url) {
     if (at >= 0 && u.length < 280) { const s0 = at + mk.length; b.fill(0, s0, at + 300); b.set(u, s0) }
     return new Response(b, { headers: { 'content-type': 'application/vnd.microsoft.portable-executable', 'content-disposition': 'attachment; filename="Instalar Reinos de Aldor.exe"', 'cache-control': 'no-store' } }) }
   if (p === '/api/world' && m === 'GET') { const r = await env.DB.prepare('SELECT k, v FROM world').all(); const o = {}; for (const x of r.results) o[x.k] = x.v; return json(o) }
+  if (p.startsWith('/api/world/') && m === 'GET') { const k = decodeURIComponent(p.slice(11)), r = await env.DB.prepare('SELECT v FROM world WHERE k = ?').bind(k).first(); return json({ k, v: r ? r.v : null }) }
   if (p === '/api/rank' && m === 'GET') { const r = await env.DB.prepare('SELECT name, pts, w, l FROM pvp ORDER BY pts DESC, w DESC LIMIT 50').all(); return json(r.results) }
   const u = await userOf(req, env); if (!u) return err('Entre na sua conta.', 401);
   if (p === '/api/me' && m === 'GET') return json({ login: u.login, adm: await isAdmin(env, u), ...await loadAccount(env, u.id) });
@@ -143,9 +188,9 @@ async function api(req, env, url) {
     let b; try { b = JSON.parse(t) } catch (e) { return err('Save inválido.') } if (!b || typeof b !== 'object') return err('Save inválido.');
     await loadAccountOnce(env, u.id);
     if (b.data && Array.isArray(b.data.chars)) {   // aba aberta antes da atualização: aceita o formato antigo, sem nunca apagar ninguém
-      const revs = {}; for (const c of b.data.chars) if (c) revs[c.id] = 1; const r = await saveAccount(env, u.id, { sid: 'v1', meta: b.data, chars: b.data.chars, revs });
+      const revs = {}; for (const c of b.data.chars) if (c) revs[c.id] = 1; const r = await saveAccount(env, u.id, { sid: 'v1', meta: b.data, chars: b.data.chars, revs }, Date.now(), await isAdmin(env, u));
       return r.conflict && r.conflict.length ? json({ error: 'conflito' }, 409) : json({ ok: true, rev: (+b.rev || 0) + 1 }) }
-    if (!Array.isArray(b.chars)) return err('Save inválido.'); const r = await saveAccount(env, u.id, b); return r.error ? err(r.error) : json(r);
+    if (!Array.isArray(b.chars)) return err('Save inválido.'); const r = await saveAccount(env, u.id, b, Date.now(), await isAdmin(env, u)); return r.error ? err(r.error) : json(r);
   }
   /* cópias de segurança: o jogador vê e restaura as próprias; o ADM, as de qualquer conta */
   if (p === '/api/backups' && m === 'GET') {
@@ -169,11 +214,11 @@ async function api(req, env, url) {
   if (p.startsWith('/api/world/') && (m === 'PUT' || m === 'DELETE')) {
     if (!(await isAdmin(env, u))) return err('Só o ADM pode mudar o mundo.', 403);
     const k = decodeURIComponent(p.slice(11)); if (!/^aldor-adm-[a-z0-9-]{1,40}$/.test(k)) return err('Chave inválida.');
-    if (m === 'DELETE') { await env.DB.prepare('DELETE FROM world WHERE k = ?').bind(k).run(); return json({ ok: true }) }
+    if (m === 'DELETE') { await env.DB.prepare('DELETE FROM world WHERE k = ?').bind(k).run(); await mundo(env, { act: 'world', k, by: u.id }); await admLog(env, u, 'voltou ao original: ' + k); return json({ ok: true }) }
     const t = await req.text(); if (t.length > MAX_WORLD) return err('Grande demais.', 413); let b; try { b = JSON.parse(t) } catch (e) { return err('Inválido.') }
     if (typeof b.v !== 'string') return err('Inválido.');
     await env.DB.prepare('INSERT INTO world (k, v, updated, by_user) VALUES (?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, updated = excluded.updated, by_user = excluded.by_user').bind(k, b.v, Date.now(), u.id).run();
-    return json({ ok: true });
+    const r = await mundo(env, { act: 'world', k, by: u.id }); await admLog(env, u, 'salvou ' + k); return json({ ok: true, n: r.n || 0 });
   }
   if (p === '/api/admin/users' && m === 'GET') { if (!(await isAdmin(env, u))) return err('Só o ADM.', 403); const r = await env.DB.prepare('SELECT id, login, email, adm, banned, created FROM users ORDER BY id DESC LIMIT 200').all(); return json(r.results) }
   if (p === '/api/admin/user' && m === 'POST') { if (!(await isAdmin(env, u))) return err('Só o ADM.', 403); let b; try { b = await body(req) } catch (e) { return err('Inválido.') } const id = +b.id; if (!id || id === u.id) return err('Inválido.');
@@ -201,6 +246,63 @@ async function api(req, env, url) {
     let on = false; if (act !== 'unban') on = (await ask({ act, uid: t.id, why: clip(why, 120) })).n > 0;
     return json({ ok: true, login: shown.toLowerCase() === t.login.toLowerCase() ? t.login : `${shown} (conta ${t.login})`, online: on });
   }
+  /* ---------- amigos ---------- */
+  if (p === '/api/friends' && m === 'GET') {
+    const Q = 'SELECT f.friend_id AS id, f.st, u.login, (SELECT name FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS name, (SELECT lvl FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS lvl, (SELECT cls FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS cls FROM friends f JOIN users u ON u.id = f.friend_id WHERE f.user_id = ?';
+    const [a, b] = await env.DB.batch([env.DB.prepare(Q).bind(u.id), env.DB.prepare('SELECT f.user_id AS id, u.login, (SELECT name FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS name FROM friends f JOIN users u ON u.id = f.user_id WHERE f.friend_id = ? AND f.st = 0').bind(u.id)]);
+    const on = (await mundo(env, { act: 'online', ids: a.results.filter(x => x.st).map(x => x.id) })).on || {};
+    return json({ friends: a.results.map(x => ({ ...x, on: x.st ? on[x.id] || null : null })), asks: b.results });
+  }
+  if (p === '/api/friends' && m === 'POST') {
+    let b; try { b = await body(req) } catch (e) { return err('Inválido.') } const now = Date.now(); let id = +b.id || 0;
+    if (b.act === 'add') {
+      if (!id) { const n = clip(String(b.name || '').trim(), 24); if (!n) return err('Escreva o nome do jogador.'); const f = await mundo(env, { act: 'find', name: n }); id = f.uid || ((await env.DB.prepare('SELECT id FROM users WHERE login = ?').bind(n).first()) || {}).id || 0;
+        if (!id) { const r = (await env.DB.prepare('SELECT DISTINCT user_id FROM chars WHERE name = ? COLLATE NOCASE AND deleted = 0 LIMIT 3').bind(n).all()).results; if (r.length > 1) return err('Mais de um jogador usa esse nome. Peça o login dele.'); id = r[0] ? r[0].user_id : 0 } }
+      if (!id || !(await env.DB.prepare('SELECT 1 FROM users WHERE id = ?').bind(id).first())) return err('Jogador não encontrado. Use o login da conta ou o nome do personagem.', 404); if (id === u.id) return err('Esse é você!');
+      if ((await env.DB.prepare('SELECT COUNT(*) AS n FROM friends WHERE user_id = ?').bind(u.id).first()).n >= 100) return err('Sua lista está cheia (100).');
+      const back = await env.DB.prepare('SELECT st FROM friends WHERE user_id = ? AND friend_id = ?').bind(id, u.id).first();
+      if (back) { await env.DB.batch([env.DB.prepare('INSERT INTO friends (user_id, friend_id, st, created) VALUES (?, ?, 1, ?) ON CONFLICT(user_id, friend_id) DO UPDATE SET st = 1').bind(u.id, id, now), env.DB.prepare('UPDATE friends SET st = 1 WHERE user_id = ? AND friend_id = ?').bind(id, u.id)]); await mundo(env, { act: 'fnew', uid: id, from: u.login, ok: 1 }); return json({ ok: true, st: 1 }) }
+      await env.DB.prepare('INSERT OR IGNORE INTO friends (user_id, friend_id, st, created) VALUES (?, ?, 0, ?)').bind(u.id, id, now).run(); await mundo(env, { act: 'fnew', uid: id, from: u.login, by: u.id }); return json({ ok: true, st: 0 });
+    }
+    if (b.act === 'del' && id) { await env.DB.prepare('DELETE FROM friends WHERE (user_id = ? AND friend_id = ?) OR (user_id = ? AND friend_id = ?)').bind(u.id, id, id, u.id).run(); return json({ ok: true }) }
+    return err('Inválido.');
+  }
+  /* ---------- código de presente ---------- */
+  if (p === '/api/gift' && m === 'POST') {
+    if (await tooMany(env, 'g' + u.id)) return err('Muitas tentativas. Espere 15 minutos.', 429); let b; try { b = await body(req) } catch (e) { return err('Inválido.') }
+    const code = clip(String(b.code || '').trim().toUpperCase(), 24), c = code && await env.DB.prepare('SELECT * FROM codes WHERE code = ?').bind(code).first(), now = Date.now();
+    if (!c) { await failed(env, 'g' + u.id); return err('Código não encontrado.', 404) } if (c.expires && c.expires < now) return err('Este código já venceu.');
+    if (await env.DB.prepare('SELECT 1 FROM code_uses WHERE code = ? AND user_id = ?').bind(code, u.id).first()) return err('Você já usou este código.');
+    const up = await env.DB.prepare('UPDATE codes SET uses = uses + 1 WHERE code = ? AND (max = 0 OR uses < max)').bind(code).run(); if (!up.meta.changes) return err('Este código já foi usado por todos os jogadores possíveis.');
+    const ins = await env.DB.prepare('INSERT OR IGNORE INTO code_uses (code, user_id, ts) VALUES (?, ?, ?)').bind(code, u.id, now).run(); if (!ins.meta.changes) { await env.DB.prepare('UPDATE codes SET uses = uses - 1 WHERE code = ?').bind(code).run(); return err('Você já usou este código.') }
+    const rw = JSON.parse(c.reward); if (rw.gold) await env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)').bind(u.id, rw.gold, now).run(); return json({ ok: true, reward: rw });
+  }
+  /* ---------- denúncia ---------- */
+  if (p === '/api/report' && m === 'POST') {
+    let b; try { b = await body(req) } catch (e) { return err('Inválido.') } const why = clip(String(b.why || '').trim(), 300); if (why.length < 3) return err('Conte o que aconteceu.');
+    const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE by_user = ? AND ts > ?').bind(u.id, Date.now() - 3600e3).first(); if (n.n >= 5) return err('Você já fez 5 denúncias nesta hora.', 429);
+    const f = await mundo(env, { act: 'log', uid: +b.id || 0, name: clip(b.name, 24) }); if (!f.uid) return err('Jogador não encontrado. Ele precisa ter falado ou estar online.', 404); if (f.uid === u.id) return err('Esse é você!');
+    const me = await mundo(env, { act: 'online', ids: [u.id] });
+    await env.DB.prepare('INSERT INTO reports (by_user, by_name, target, target_name, why, msgs, ts) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(u.id, (me.on && me.on[u.id] && me.on[u.id].name) || u.login, f.uid, f.name || '', why, JSON.stringify(f.msgs || []).slice(0, 6000), Date.now()).run(); await mundo(env, { act: 'adm', text: `Denúncia nova contra ${f.name}: ${why.slice(0, 80)}` }); return json({ ok: true });
+  }
+  /* ---------- ferramentas do ADM ---------- */
+  if (p.startsWith('/api/admin/')) {
+    if (!(await isAdmin(env, u))) return err('Só o ADM.', 403); const q = p.slice(11); let b = {}; if (m === 'POST') try { b = await body(req) } catch (e) { return err('Inválido.') }
+    if (q === 'codes' && m === 'GET') return json((await env.DB.prepare('SELECT * FROM codes ORDER BY created DESC LIMIT 100').all()).results.map(c => ({ ...c, reward: JSON.parse(c.reward) })));
+    if (q === 'codes' && m === 'POST') { const code = clip(String(b.code || '').trim().toUpperCase(), 24); if (!/^[A-Z0-9_-]{3,24}$/.test(code)) return err('O código precisa ter de 3 a 24 letras ou números, sem espaço.'); if (b.act === 'del') { await env.DB.prepare('DELETE FROM codes WHERE code = ?').bind(code).run(); await admLog(env, u, 'apagou o código ' + code); return json({ ok: true }) }
+      const rw = cleanReward(b.reward); if (!Object.keys(rw).filter(k => k !== 'msg').length) return err('Escolha pelo menos um prêmio.'); if (await env.DB.prepare('SELECT 1 FROM codes WHERE code = ?').bind(code).first()) return err('Já existe um código com esse nome.', 409);
+      await env.DB.prepare('INSERT INTO codes (code, reward, max, expires, created) VALUES (?, ?, ?, ?, ?)').bind(code, JSON.stringify(rw), num(b.max, 0, 1e6) | 0, num(b.dias, 0, 3650) ? Date.now() + num(b.dias, 0, 3650) * 864e5 : 0, Date.now()).run(); await admLog(env, u, 'criou o código ' + code); return json({ ok: true }) }
+    if (q === 'event' && m === 'POST') { const ev = { xp: num(b.xp, 1, 10, 1), drop: num(b.drop, 1, 10, 1), gold: num(b.gold, 1, 10, 1), until: b.min ? Date.now() + num(b.min, 1, 10080) * 60e3 : 0 }; const v = ev.until && (ev.xp > 1 || ev.drop > 1 || ev.gold > 1) ? JSON.stringify(ev) : '{}';
+      await env.DB.prepare("INSERT INTO world (k, v, updated, by_user) VALUES ('_evento', ?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, updated = excluded.updated").bind(v, Date.now(), u.id).run(); await mundo(env, { act: 'ev', ev: JSON.parse(v) }); await admLog(env, u, v === '{}' ? 'desligou o evento' : `evento xp ×${ev.xp}, drop ×${ev.drop}, ouro ×${ev.gold}`); return json({ ok: true, ev: JSON.parse(v) }) }
+    if (q === 'boss' && m === 'POST') { if (b.act === 'del') { await mundo(env, { act: 'bossdel' }); return json({ ok: true }) } const r = await mundo(env, { act: 'boss', key: clip(b.key, 30), name: clip(b.name, 40), spr: clip(b.spr, 60), city: clip(b.city, 40), x: b.x | 0, y: b.y | 0, hp: num(b.hp, 50, 500000, 2000), min: num(b.min, 1, 120, 20) }); if (r.error) return err(r.error); await admLog(env, u, 'soltou o chefe ' + clip(b.name, 40)); return json(r) }
+    if (q === 'say' && m === 'POST') { const t = clip(String(b.text || '').trim(), 200); if (!t) return err('Escreva o aviso.'); const r = await mundo(env, { act: 'say', text: t }); await admLog(env, u, 'aviso: ' + t); return json({ ok: true, n: r.n }) }
+    if (q === 'reports' && m === 'GET') return json((await env.DB.prepare('SELECT r.*, t.login AS tlogin FROM reports r LEFT JOIN users t ON t.id = r.target ORDER BY r.done, r.id DESC LIMIT 60').all()).results.map(r => ({ ...r, msgs: JSON.parse(r.msgs || '[]') })));
+    if (q === 'reports' && m === 'POST') { await env.DB.prepare('UPDATE reports SET done = 1 WHERE id = ?').bind(+b.id || 0).run(); return json({ ok: true }) }
+    if (q === 'flags' && m === 'GET') return json((await env.DB.prepare('SELECT f.*, u.login FROM flags f JOIN users u ON u.id = f.user_id WHERE f.done = 0 ORDER BY f.id DESC LIMIT 80').all()).results);
+    if (q === 'flags' && m === 'POST') { await env.DB.prepare(b.uid ? 'UPDATE flags SET done = 1 WHERE user_id = ?' : 'UPDATE flags SET done = 1 WHERE id = ?').bind(+(b.uid || b.id) || 0).run(); return json({ ok: true }) }
+    if (q === 'log' && m === 'GET') return json((await env.DB.prepare('SELECT login, what, ts FROM admlog ORDER BY id DESC LIMIT 80').all()).results);
+    if (q === 'stats' && m === 'GET') { const [a, c, d, r, f] = await env.DB.batch([env.DB.prepare('SELECT COUNT(*) AS n FROM users'), env.DB.prepare('SELECT COUNT(*) AS n, MAX(lvl) AS top FROM chars WHERE deleted = 0'), env.DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM chars WHERE updated > ?').bind(Date.now() - 864e5), env.DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE done = 0'), env.DB.prepare('SELECT COUNT(*) AS n FROM flags WHERE done = 0')]); const l = await mundo(env, { act: 'list' }); return json({ users: a.results[0].n, chars: c.results[0].n, top: c.results[0].top, day: d.results[0].n, reports: r.results[0].n, flags: f.results[0].n, online: Array.isArray(l) ? l : [], boss: (await mundo(env, { act: 'bossget' })).boss || null }) }
+  }
   if (p === '/api/ws') {
     if (req.headers.get('upgrade') !== 'websocket') return err('WebSocket', 426);
     const o = req.headers.get('origin'); if (o && o !== url.origin) return err('origem recusada', 403);
@@ -225,70 +327,118 @@ export default {
 import { DurableObject } from 'cloudflare:workers';
 const LOCAL_R = 14;
 const clip = (s, n) => String(s ?? '').slice(0, n);
+const small = (o, n) => { if (!o || typeof o !== 'object') return null; const t = JSON.stringify(o); return t.length <= n ? JSON.parse(t) : null };
+/* maior golpe possível no PvP, pelos atributos que o jogador podia ter (o resto é cortado) */
+const capOf = (snap, eq) => { const s = snap || {}, L = Math.max(1, Math.min(1e9, +s.lvl || 1)), top = eq ? 1500 : 300 + L * 95; return Math.round(Math.min(+s.atk || 1, top) * 16) };
 export class World extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.env = env }
+  constructor(ctx, env) {
+    super(ctx, env); this.env = env; this.info = new Map(); this.boss = null; this.said = new Map();
+    ctx.blockConcurrencyWhile(async () => { for (const [k, v] of await ctx.storage.list({ prefix: 'i' })) this.info.set(+k.slice(1), v); this.boss = (await ctx.storage.get('boss')) || null; for (const [k, v] of await ctx.storage.list({ prefix: 'c' })) this.said.set(+k.slice(1), v) });
+  }
   async fetch(req) {
     if (new URL(req.url).pathname === '/mod') return await this.mod(await req.json());
     const u = new URL(req.url), pair = new WebSocketPair(), [client, server] = Object.values(pair);
-    const me = { uid: +u.searchParams.get('uid'), login: clip(u.searchParams.get('login'), 20), adm: u.searchParams.get('adm') === '1', name: '', map: '', x: 0, y: 0, party: '', q: null, match: '' };
-    for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.uid === me.uid) { try { ws.close(4000, 'outra aba') } catch (e) { } } }   // uma conexão por conta
+    const me = { uid: +u.searchParams.get('uid'), login: clip(u.searchParams.get('login'), 20), adm: u.searchParams.get('adm') === '1', name: '', map: '', x: 0, y: 0, party: '', q: 0, match: '' };
+    for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a && a.uid === me.uid) { await this.gone(ws); try { ws.close(4000, 'outra aba') } catch (e) { } } }   // uma conexão por conta
     this.ctx.acceptWebSocket(server); server.serializeAttachment(me);
     return new Response(null, { status: 101, webSocket: client });
   }
-  async mod(o) {   // chamado só pelo próprio servidor (rota de ADM já conferida)
-    const L = this.all(), r = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
-    if (o.act === 'list') return r(L.map(([, a]) => ({ login: a.login, name: a.name, lvl: a.lvl, map: a.map })));
+  async mod(o) {   // chamado só pelo próprio servidor (rota já conferida)
+    const L = this.all(), r = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } }), nm = x => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const all = m => { for (const [ws, a] of L) if (a.name) this.send(ws, m) };
+    if (o.act === 'list') return r(L.map(([, a]) => ({ uid: a.uid, login: a.login, name: a.name, cls: a.cls, lvl: a.lvl, map: a.map, x: a.x, y: a.y })));
+    if (o.act === 'online') { const on = {}; for (const [, a] of L) if ((o.ids || []).includes(a.uid) && a.name) on[a.uid] = { name: a.name, lvl: a.lvl, cls: a.cls, map: a.map }; return r({ on }) }
     if (o.act === 'find') {   // ignora maiúsculas e espaços repetidos; com "pre", aceita o começo do nome se só um jogador combinar
-      const nm = x => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim(), n = nm(o.name);
-      let f = L.filter(([, a]) => nm(a.name) === n || nm(a.login) === n); if (!f.length && o.pre) f = L.filter(([, a]) => nm(a.name).startsWith(n));
+      const n = nm(o.name); let f = L.filter(([, a]) => nm(a.name) === n || nm(a.login) === n); if (!f.length && o.pre) f = L.filter(([, a]) => nm(a.name).startsWith(n));
       const ids = [...new Set(f.map(([, a]) => a.uid))]; return r({ uid: ids.length === 1 ? ids[0] : 0, many: ids.length > 1, name: ids.length === 1 ? f[0][1].name : '' }) }
+    if (o.act === 'log') { let uid = o.uid, name = ''; const f = L.find(([, a]) => uid ? a.uid === uid : nm(a.name) === nm(o.name)); if (f) { uid = f[1].uid; name = f[1].name } if (!uid) for (const [k, v] of this.said) if (v.length && nm(v[v.length - 1].n) === nm(o.name)) uid = k; const ms = this.said.get(uid) || []; return r({ uid: uid || 0, name: name || (ms.length ? ms[ms.length - 1].n : ''), msgs: ms }) }
     if (o.act === 'reload') { let n = 0; for (const [ws, a] of L) if (a.uid === o.uid) { n++; this.send(ws, { t: 'reload', text: o.why }) } return r({ n }) }
+    if (o.act === 'world') { let n = 0; for (const [ws, a] of L) if (a.uid !== o.by) { n++; this.send(ws, { t: 'world', k: o.k }) } return r({ n }) }
+    if (o.act === 'ev') { all({ t: 'ev', ev: o.ev }); return r({ ok: 1 }) }
+    if (o.act === 'say') { all({ t: 'say', text: o.text }); return r({ n: L.length }) }
+    if (o.act === 'adm') { for (const [ws, a] of L) if (a.adm) this.send(ws, { t: 'admn', text: o.text }); return r({ ok: 1 }) }
+    if (o.act === 'fnew') { for (const [ws, a] of L) if (a.uid === o.uid) this.send(ws, { t: 'fnew', from: o.from, id: o.by, ok: o.ok }); return r({ ok: 1 }) }
+    if (o.act === 'bossget') return r({ boss: this.boss && { ...this.boss, dmg: undefined } });
+    if (o.act === 'bossdel') { if (this.boss) await this.bossEnd(false); return r({ ok: 1 }) }
+    if (o.act === 'boss') { if (this.boss) return r({ error: 'Já existe um chefe na cidade. Tire o atual antes.' }); this.boss = { id: 'b' + Date.now(), key: o.key, name: o.name, spr: o.spr, city: o.city, x: o.x, y: o.y, hp: o.hp, mhp: o.hp, end: Date.now() + o.min * 60e3, dmg: {} }; await this.ctx.storage.put('boss', this.boss); await this.ctx.storage.setAlarm(this.boss.end); all({ t: 'wb', b: this.bpub(), novo: 1 }); return r({ ok: true }) }
     let n = 0; const kicked = []; for (const [ws, a] of L) if (a.uid === o.uid) { n++; this.send(ws, { t: 'note', text: o.act === 'ban' ? 'Sua conta foi bloqueada pelo ADM.' + (o.why ? ' Motivo: ' + o.why : '') : 'Você foi expulso pelo ADM.' + (o.why ? ' Motivo: ' + o.why : '') }); try { ws.close(o.act === 'ban' ? 4003 : 4004, o.act) } catch (e) { } kicked.push(ws) }
     for (const ws of kicked) await this.gone(ws);
     return r({ n });
   }
+  /* ---------- chefe da cidade: a vida é uma só, para todos ---------- */
+  bpub() { const b = this.boss; return b && { id: b.id, key: b.key, name: b.name, spr: b.spr, city: b.city, x: b.x, y: b.y, hp: Math.max(0, Math.round(b.hp)), mhp: b.mhp, end: b.end } }
+  async alarm() { if (this.boss && Date.now() >= this.boss.end - 500) await this.bossEnd(false) }
+  async bossEnd(win) {
+    const b = this.boss; this.boss = null; await this.ctx.storage.delete('boss'); if (!b) return; const rank = Object.entries(b.dmg).map(([id, d]) => ({ id: +id, n: d.n, d: d.d })).sort((x, y) => y.d - x.d), tot = rank.reduce((a, x) => a + x.d, 0) || 1;
+    for (const [ws, a] of this.all()) { const i = rank.findIndex(x => x.id === a.uid); this.send(ws, { t: 'wbend', id: b.id, name: b.name, win, top: rank.slice(0, 5).map(x => ({ n: x.n, p: Math.round(x.d / tot * 100) })), pos: i + 1, pct: i >= 0 ? rank[i].d / tot : 0 }) }
+    if (win) { const st = rank.slice(0, 60).map(x => this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)').bind(x.id, 5e6, Date.now())); if (st.length) try { await this.env.DB.batch(st) } catch (e) { } }
+  }
   all() { return this.ctx.getWebSockets().map(ws => [ws, ws.deserializeAttachment()]).filter(([, a]) => a) }
   send(ws, o) { try { ws.send(JSON.stringify(o)) } catch (e) { } }
-  pub(a) { return { id: a.uid, name: a.name, cls: a.cls, lvl: a.lvl, look: a.look, cos: a.cos, map: a.map, x: a.x, y: a.y, dir: a.dir, party: a.party } }
+  pub(a) { const i = this.info.get(a.uid) || {}; return { id: a.uid, name: a.name, cls: a.cls, spec: i.spec, lvl: a.lvl, look: i.look, cos: i.cos, pet: i.pet, r: i.r, map: a.map, x: a.x, y: a.y, dir: a.dir, party: a.party } }
+  near(ws, a, m) { if (!a.map) return; for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, m) }
   async webSocketMessage(ws, raw) {
     if (typeof raw !== 'string' || raw.length > 6000) return; let m; try { m = JSON.parse(raw) } catch (e) { return }
     const a = ws.deserializeAttachment(); if (!a) return; const save = () => ws.serializeAttachment(a);
-    const t = Date.now(); a.n = (a.nt && t - a.nt < 1000) ? (a.n || 0) + 1 : 1; a.nt = a.n === 1 ? t : a.nt; if (a.n > 40) return save();   // limite de mensagens por segundo
+    const t = Date.now(); a.n = (a.nt && t - a.nt < 1000) ? (a.n || 0) + 1 : 1; a.nt = a.n === 1 ? t : a.nt; if (a.n > 50) return save();   // limite de mensagens por segundo
     switch (m.t) {
-      case 'hello': { a.name = clip(m.name, 24) || a.login; a.cls = clip(m.cls, 16); a.lvl = +m.lvl || 1; a.look = m.look && typeof m.look === 'object' ? JSON.parse(clip(JSON.stringify(m.look), 1500)) : null; a.cos = m.cos && typeof m.cos === 'object' ? JSON.parse(clip(JSON.stringify(m.cos), 400)) : null; save();
-        this.send(ws, { t: 'welcome', v: APPV, id: a.uid, online: this.all().length }); break }
-      case 'pos': { const old = a.map; a.map = clip(m.map, 60); a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir | 0; save(); const P = this.pub(a);
+      case 'hello': { const first = !a.name; a.name = clip(m.name, 24) || a.login; a.cls = clip(m.cls, 16); a.lvl = +m.lvl || 1; save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0 };
+        const o0 = this.info.get(a.uid) || {}, { snap: sn0, ...rest0 } = o0; if (JSON.stringify(inf) !== JSON.stringify(rest0)) { this.info.set(a.uid, { ...inf, snap: sn0 }); await this.ctx.storage.put('i' + a.uid, inf); this.near(ws, a, { t: 'pos', p: this.pub(a) }) }
+        if (first) { this.send(ws, { t: 'welcome', v: APPV, id: a.uid, online: this.all().length }); if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() });
+          const ev = await this.env.DB.prepare("SELECT v FROM world WHERE k = '_evento'").first(); if (ev && ev.v !== '{}') this.send(ws, { t: 'ev', ev: JSON.parse(ev.v), quiet: 1 });
+          const fr = (await this.env.DB.prepare('SELECT friend_id FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()).results.map(x => x.friend_id); if (fr.length) for (const [w, b] of this.all()) if (fr.includes(b.uid)) this.send(w, { t: 'fon', id: a.uid, name: a.name }) } break }
+      case 'pos': { const old = a.map; a.map = clip(m.map, 60); a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir | 0; save(); const P = { t: 'pos', p: this.pub(a) }, S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
         for (const [w, b] of this.all()) { if (w === ws) continue;
-          if (b.map === a.map) { this.send(w, { t: 'pos', p: P }); if (old !== a.map) this.send(ws, { t: 'pos', p: this.pub(b) }) }
-          else if (b.map === old && old !== a.map) this.send(w, { t: 'leave', id: a.uid }) } break }
+          if (b.map === a.map && a.map) { this.send(w, old === a.map && !m.full ? S : P); if (old !== a.map) this.send(ws, { t: 'pos', p: this.pub(b) }) }
+          else if (b.map === old && old && old !== a.map) this.send(w, { t: 'leave', id: a.uid }) } break }
+      case 'who': { const b = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map); if (b) this.send(ws, { t: 'pos', p: this.pub(b[1]) }); break }   // quem chegou pede o visual completo
+      /* habilidade ou ataque: os outros veem o efeito */
+      case 'act': { const ts = Array.isArray(m.ts) ? m.ts.slice(0, 8).map(q => [q[0] | 0, q[1] | 0]) : []; this.near(ws, a, { t: 'act', id: a.uid, s: clip(m.s, 8), x: m.x | 0, y: m.y | 0, d: m.d | 0, ts }); break }
+      case 'emote': { const e = clip(m.e, 12); if (/^[a-z]+$/.test(e)) this.near(ws, a, { t: 'emote', id: a.uid, e }); break }
       case 'chat': { const txt = clip(m.text, 160).trim(); if (!txt) break; const ch = ['local', 'global', 'grupo'].includes(m.ch) ? m.ch : 'local'; const o = { t: 'chat', ch, from: a.name, text: txt, x: a.x, y: a.y, id: a.uid, adm: a.adm };
-        for (const [w, b] of this.all()) { if (w === ws) continue; if (ch === 'global' || (ch === 'local' && b.map === a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= LOCAL_R) || (ch === 'grupo' && a.party && b.party === a.party)) this.send(w, o) } break }
-      case 'pinv': { const to = this.all().find(([, b]) => b.name.toLowerCase() === clip(m.to, 24).toLowerCase()); if (!to) { this.send(ws, { t: 'note', text: 'Jogador não encontrado ou fora do jogo.' }); break } this.send(to[0], { t: 'pinv', from: a.name, id: a.uid }); this.send(ws, { t: 'note', text: `Convite enviado para ${to[1].name}.` }); break }
+        for (const [w, b] of this.all()) { if (w === ws) continue; if (ch === 'global' || (ch === 'local' && b.map === a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= LOCAL_R) || (ch === 'grupo' && a.party && b.party === a.party)) this.send(w, o) } await this.remember(a, ch, txt); break }
+      case 'dm': { const txt = clip(m.text, 160).trim(), to = this.all().find(([, b]) => m.to ? b.uid === +m.to : b.name.toLowerCase() === clip(m.name, 24).toLowerCase()); if (!txt) break; if (!to) { this.send(ws, { t: 'note', text: 'Esse jogador não está online.' }); break } this.send(to[0], { t: 'dm', from: a.name, id: a.uid, text: txt }); this.send(ws, { t: 'dmok', to: to[1].name, id: to[1].uid, text: txt }); await this.remember(a, 'para ' + to[1].name, txt); break }
+      case 'pinv': { const to = this.all().find(([, b]) => m.id ? b.uid === +m.id : b.name.toLowerCase() === clip(m.to, 24).toLowerCase()); if (!to) { this.send(ws, { t: 'note', text: 'Jogador não encontrado ou fora do jogo.' }); break } this.send(to[0], { t: 'pinv', from: a.name, id: a.uid }); this.send(ws, { t: 'note', text: `Convite enviado para ${to[1].name}.` }); break }
       case 'pacc': { const inv = this.all().find(([, b]) => b.uid === +m.id); if (!inv) break; const pid = inv[1].party || 'p' + inv[1].uid + '_' + t; const mem = this.all().filter(([, b]) => b.party === pid).length; if (mem >= 5) { this.send(ws, { t: 'note', text: 'O grupo está cheio.' }); break }
         inv[1].party = pid; inv[0].serializeAttachment(inv[1]); a.party = pid; save(); this.party(pid); break }
       case 'pg': {   // dungeon em grupo: repassa para os outros membros do grupo (ou só para um, com "to")
         if (!a.party || !m.d || typeof m.d !== 'object') break; const d = JSON.stringify(m.d); if (d.length > 5000) break;
         for (const [w, b] of this.all()) if (b.party === a.party && b.uid !== a.uid && (!m.to || b.uid === +m.to)) this.send(w, { t: 'pg', from: a.uid, name: a.name, d: m.d }); break }
       case 'pleave': { const pid = a.party; a.party = ''; save(); this.send(ws, { t: 'party', members: [] }); if (pid) this.party(pid); break }
-      case 'pq': { if (a.match) break; a.cap = Math.max(1, (+((m.snap || {}).atk) || 1) * 16); a.q = { eq: !!m.eq, snap: m.snap && typeof m.snap === 'object' ? JSON.parse(clip(JSON.stringify(m.snap), 3500)) : null, at: t }; save();
-        const opp = this.all().find(([w, b]) => w !== ws && b.q && b.q.eq === a.q.eq && !b.match);
-        if (opp) { const id = 'm' + t + '_' + a.uid, [ow, ob] = opp; a.match = id; ob.match = id; a.side = 0; ob.side = 1; a.opp = ob.uid; ob.opp = a.uid; const sa = a.q.snap, sb = ob.q.snap; a.q = null; ob.q = null; save(); ow.serializeAttachment(ob);
-          this.send(ws, { t: 'pm', id, side: 0, eq: !!m.eq, opp: { ...sb, id: ob.uid } }); this.send(ow, { t: 'pm', id, side: 1, eq: !!m.eq, opp: { ...sa, id: a.uid } }) }
-        else this.send(ws, { t: 'pqok', waiting: this.all().filter(([, b]) => b.q).length }); break }
-      case 'pcancel': { a.q = null; save(); break }
-      case 'pa': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); if (!o) break; const d = m.d && typeof m.d === 'object' ? m.d : {};
+      /* PvP de ranking (fila) e duelo na cidade (convite, sem ranking) */
+      case 'pq': { if (a.match) break; a.q = 1; a.eq = !!m.eq; save(); this.snap(a, m.snap);
+        const opp = this.all().find(([w, b]) => w !== ws && b.q && b.eq === a.eq && !b.match);
+        if (opp) this.start([ws, a], opp, 'm', !!m.eq); else this.send(ws, { t: 'pqok', waiting: this.all().filter(([, b]) => b.q).length }); break }
+      case 'pcancel': { a.q = 0; save(); break }
+      case 'dinv': { if (a.match) break; const to = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map); if (!to || to[1].match) { this.send(ws, { t: 'note', text: 'Esse jogador não pode duelar agora.' }); break } this.snap(a, m.snap); a.duel = +m.id; a.duelT = t; save(); this.send(to[0], { t: 'dinv', from: a.name, id: a.uid, lvl: a.lvl, cls: a.cls }); this.send(ws, { t: 'note', text: `Desafio enviado para ${to[1].name}.` }); break }
+      case 'dacc': { const o = this.all().find(([, b]) => b.uid === +m.id && b.duel === a.uid && t - b.duelT < 60000); if (!o || o[1].match || a.match || o[1].map !== a.map) { this.send(ws, { t: 'note', text: 'O desafio não vale mais.' }); break } this.snap(a, m.snap); o[1].duel = 0; this.start(o, [ws, a], 'd', true); break }
+      case 'dno': { const o = this.all().find(([, b]) => b.uid === +m.id && b.duel === a.uid); if (o) { o[1].duel = 0; o[0].serializeAttachment(o[1]); this.send(o[0], { t: 'note', text: `${a.name} recusou o duelo.` }) } break }
+      case 'pa': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); if (!o) break; const d = small(m.d, 1500) || {};
         if ('hit' in d) d.hit = Math.max(0, Math.min(+d.hit || 0, a.cap || 1)); /* dano máximo para os atributos de quem bateu */ this.send(o[0], { t: 'pa', d }); break }
       case 'pdead': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); await this.finish(o, [ws, a]); break }
       case 'pclaim': { if (!a.match) break; const o = this.all().find(([w, b]) => w !== ws && b.uid === a.opp && b.match === a.match); if (o) break;   // o oponente sumiu: vitória
-        const lost = a.opp; a.match = ''; a.q = null; save(); this.send(ws, { t: 'pend', win: true, pts: 15, left: true });
+        const lost = a.opp, du = a.match[0] === 'd'; a.match = ''; a.q = 0; save(); this.send(ws, { t: 'pend', win: true, pts: du ? 0 : 15, left: true, duel: du }); if (du) break;
         await this.env.DB.batch([this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 15, 1, 0) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = pts + 15, w = w + 1').bind(a.uid, a.name), this.env.DB.prepare('UPDATE pvp SET pts = MAX(0, pts - 10), l = l + 1 WHERE user_id = ?').bind(lost)]); break }
+      /* golpe no chefe da cidade: "d" vem em múltiplos do ataque do jogador, então todo nível ajuda igual */
+      case 'wbh': { const b = this.boss; if (!b || a.map !== 'c:' + b.city || b.hp <= 0) break; a.wb = (a.wbt && t - a.wbt < 1000) ? a.wb || 0 : 0; if (!a.wb) a.wbt = t; const d = Math.max(0, Math.min(+m.d || 0, 25, 60 - a.wb)); a.wb += d; save(); if (!d) break;
+        const e = b.dmg[a.uid] || (b.dmg[a.uid] = { n: a.name, d: 0 }); e.d += d; b.hp -= d; if (b.hp <= 0) { await this.bossEnd(true); break }
+        if (t - (this.bt || 0) > 350) { this.bt = t; for (const [w, q] of this.all()) if (q.map === 'c:' + b.city) this.send(w, { t: 'wbhp', id: b.id, hp: Math.round(b.hp) }) } if (t - (this.bs || 0) > 5000) { this.bs = t; await this.ctx.storage.put('boss', b) } break }
       case 'ping': this.send(ws, { t: 'pong' }); break;
     }
   }
+  /* últimas mensagens de cada jogador (para as denúncias) */
+  async remember(a, ch, text) { const L = this.said.get(a.uid) || []; L.push({ n: a.name, ch, text, ts: Date.now() }); while (L.length > 15) L.shift(); this.said.set(a.uid, L); await this.ctx.storage.put('c' + a.uid, L); if (this.said.size > 400) { const k = this.said.keys().next().value; this.said.delete(k); await this.ctx.storage.delete('c' + k) } }
+  snap(a, s) { const i = this.info.get(a.uid) || {}; i.snap = small(s, 4500); this.info.set(a.uid, i) }
+  start(A1, B1, kind, eq) {
+    const [aw, a] = A1, [bw, b] = B1, id = kind + Date.now() + '_' + a.uid, sa = (this.info.get(a.uid) || {}).snap || {}, sb = (this.info.get(b.uid) || {}).snap || {};
+    a.match = b.match = id; a.q = b.q = 0; a.opp = b.uid; b.opp = a.uid; a.cap = capOf(sa, eq); b.cap = capOf(sb, eq); aw.serializeAttachment(a); bw.serializeAttachment(b); const du = kind === 'd';
+    this.send(aw, { t: 'pm', id, side: 0, eq, duel: du, opp: { ...sb, id: b.uid }, at: [b.x, b.y] }); this.send(bw, { t: 'pm', id, side: 1, eq, duel: du, opp: { ...sa, id: a.uid }, at: [a.x, a.y] });
+  }
   party(pid) { const mem = this.all().filter(([, b]) => b.party === pid), names = mem.map(([, b]) => ({ id: b.uid, name: b.name, cls: b.cls, lvl: b.lvl })); for (const [w] of mem) this.send(w, { t: 'party', members: names }) }
   async finish(win, lose) {   // win/lose = [ws, attachment]
-    const [lw, la] = lose; la.match = ''; la.q = null; try { lw.serializeAttachment(la) } catch (e) { } this.send(lw, { t: 'pend', win: false, pts: -10 });
-    if (win) { const [ww, wa] = win; wa.match = ''; wa.q = null; ww.serializeAttachment(wa); this.send(ww, { t: 'pend', win: true, pts: 15 });
+    const [lw, la] = lose, du = la.match[0] === 'd'; la.match = ''; la.q = 0; try { lw.serializeAttachment(la) } catch (e) { } this.send(lw, { t: 'pend', win: false, pts: du ? 0 : -10, duel: du });
+    if (win) { const [ww, wa] = win; wa.match = ''; wa.q = 0; ww.serializeAttachment(wa); this.send(ww, { t: 'pend', win: true, pts: du ? 0 : 15, duel: du });
+      if (du) { for (const [w, b] of this.all()) if (b.map === wa.map && w !== ww && w !== lw) this.send(w, { t: 'note', text: `${wa.name} venceu ${la.name} num duelo!` }); return }
       await this.env.DB.batch([
         this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 15, 1, 0) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = pts + 15, w = w + 1').bind(wa.uid, wa.name),
         this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 0, 0, 1) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = MAX(0, pts - 10), l = l + 1').bind(la.uid, la.name)]) }
@@ -297,8 +447,9 @@ export class World extends DurableObject {
   async webSocketError(ws) { await this.gone(ws) }
   async gone(ws) {
     let a = null; try { a = ws.deserializeAttachment() } catch (e) { } if (!a) return; try { ws.serializeAttachment(null) } catch (e) { }
-    for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, { t: 'leave', id: a.uid });
+    if (a.map) for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, { t: 'leave', id: a.uid });
     if (a.party) this.party(a.party);
     if (a.match) { const o = this.all().find(([w, b]) => w !== ws && b.uid === a.opp && b.match === a.match); if (o) await this.finish(o, [ws, a]) }
+    if (!this.all().some(([w, b]) => w !== ws && b.uid === a.uid)) { this.info.delete(a.uid); await this.ctx.storage.delete('i' + a.uid) }
   }
 }

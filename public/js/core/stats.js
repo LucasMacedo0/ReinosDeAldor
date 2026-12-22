@@ -24,12 +24,12 @@ function itemStats(it) {
 }
 let STATS = null;
 function calcStats(ch, now = Date.now()) {
-  const C = CLASSES[ch.cls], L = (ch._eqLvl || ch.lvl) - 1, B = emptyB(), flat = { hp: 0, atk: 0, def: 0, crit: 0 };
+  if (ch._eqLvl) return eqStats(ch, now); const C = CLASSES[ch.cls], L = ch.lvl - 1, B = emptyB(), flat = { hp: 0, atk: 0, def: 0, crit: 0 };
   const spec = C.specs.find(s => s.id === ch.spec) || C.specs[0];
   addB(B, spec.b);
   const sets = {};
   for (const sl in ch.eq) { const it = ch.eq[sl]; if (!it) continue; const s = itemStats(it); addB(flat, s.flat); addB(B, s.pct); if (it.set) sets[it.set] = (sets[it.set] || 0) + 1 }
-  for (const id in sets) { const S = SETS.find(x => x.id === id); if (sets[id] >= 2) addB(B, S.b2); if (sets[id] >= 4) addB(B, S.b4) }
+  for (const id in sets) { const S = SETS.find(x => x.id === id); if (!S) continue; if (sets[id] >= 2) addB(B, S.b2); if (sets[id] >= 4) addB(B, S.b4); if (sets[id] >= 6 && S.b6) addB(B, S.b6) }
   const nodes = wheelFor(ch.spec);
   for (const n of nodes) { const r = ch.wheel[n.id] || 0; if (r) B[n.stat] = (B[n.stat] || 0) + n.v * r }
   const core = ch.wheel.core || 0; if (core) B.all += WHEEL_CORE.v * core;
@@ -38,12 +38,19 @@ function calcStats(ch, now = Date.now()) {
   if (ch.house && typeof houseBonus === 'function') addB(B, houseBonus(ch));
   if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > now) addB(B, t.b);
   const base = C.base, g = C.grow;
-  const mhp = (base.hp + g.hp * L + flat.hp) * (1 + (B.hp + B.all) / 100);
+  const mhp = (ch._pvp ? PVP_HP : 1) * (base.hp + g.hp * L + flat.hp) * (1 + (B.hp + B.all) / 100);
   const mmp = (base.mp + g.mp * L) * (1 + B.mpr / 200);
   const atk = (base.atk + g.atk * L + flat.atk) * (1 + B.atk / 100);
   const def = (base.def + g.def * L + flat.def) * (1 + B.def / 100);
   const crit = clamp(5 + B.crit + flat.crit * 100, 0, 85);
   STATS = { C, spec, B, mhp, mmp, atk, def, crit, critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
   return STATS;
+}
+/* PvP com nível igualado: todos usam o mesmo equipamento emprestado; só a classe, a barra e a mão do jogador contam */
+const EQ_KIT = { atk: 493, def: 320, hp: 2320 };
+function eqStats(ch, now) {
+  const C = CLASSES[ch.cls], L = ch._eqLvl - 1, B = emptyB(), spec = C.specs.find(s => s.id === ch.spec) || C.specs[0]; addB(B, spec.b);
+  if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > now) addB(B, t.b); const b = C.base, g = C.grow;
+  return STATS = { C, spec, B, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100), mmp: (b.mp + g.mp * L) * (1 + B.mpr / 200), atk: (b.atk + g.atk * L + EQ_KIT.atk) * (1 + B.atk / 100), def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} };
 }
 function power(ch) { const S = calcStats(ch); return S.atk * (1 + S.crit / 100 * S.critDmg / 100) * 1000 / S.aspd + S.mhp * .3 + S.def * 2 }

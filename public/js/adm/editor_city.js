@@ -16,7 +16,7 @@ function objCat(n) {
 async function openCityEd() {
   if (!isAdm() || !need()) return; uiCloseAll();
   if (!MAP || MAP.kind !== 'city' || MAP.inside) await enterCity();
-  CE.on = true; CE.sel = null; $('cityEd').hidden = false; renderCityEd(); admMsg(`Editor da cidade ligado em ${MAP.def.nome}. Ande com WASD. Para passar por cima das coisas use /atravessar.`);
+  CE.on = true; CE.sel = null; $('cityEd').hidden = false; renderCityEd(); admMsg(`Editor da cidade ligado em ${MAP.def.nome}. Ande com WASD: no editor você passa por cima de tudo.`);
 }
 function closeCityEd() { CE.on = false; CE.sel = null; $('cityEd').hidden = true }
 /* ---------- desfazer e recarregar ---------- */
@@ -47,6 +47,7 @@ function renderCityEd() {
     body = `<p>Tamanho: <b>${MAP.W} × ${MAP.H}</b> quadros</p><div class="tools"><label>Quadros <input id="ceGrow" type="number" min="1" max="60" value="${CE.grow}" style="width:70px"></label><label>Piso novo <select id="ceFill"><option value="">vazio</option>${FLOOR_LIST.map(f => `<option value="${f.id}" ${CE.fill === f.id ? 'selected' : ''}>${esc(f.n)}</option>`).join('')}</select></label></div>
     <div class="grow"><span></span><button data-gr="top:1">⬆ Aumentar</button><span></span><button data-gr="left:1">⬅ Aumentar</button><b>Mapa</b><button data-gr="right:1">Aumentar ➡</button><span></span><button data-gr="bottom:1">⬇ Aumentar</button><span></span></div>
     <div class="grow sm"><span></span><button data-gr="top:-1">cortar em cima</button><span></span><button data-gr="left:-1">cortar esquerda</button><span></span><button data-gr="right:-1">cortar direita</button><span></span><button data-gr="bottom:-1">cortar embaixo</button><span></span></div>
+    <label class="sel"><input type="checkbox" id="ceEdge" ${CE.edge !== false ? 'checked' : ''}> ao aumentar, abrir a borda antiga (tira as árvores e pedras que fechavam o caminho)</label>
     <label class="sel"><input type="checkbox" id="ceCol" ${CE.col ? 'checked' : ''}> Pintar colisão (vermelho = não dá para andar)</label><p class="mut">Com a colisão ligada, clique e arraste no mapa para marcar ou desmarcar.</p>`;
   } else if (CE.tab === 'npc') {
     const list = MAP.def.npcs || [], n = CE.npc ? list.find(q => q.id === CE.npc) : null, lk = n && (n.look || {});
@@ -85,7 +86,7 @@ function bindCityEd() {
   const R = $('cityEd'), q = s => R.querySelector(s), all = (s, f) => R.querySelectorAll(s).forEach(f);
   all('[data-tab]', b => b.onclick = () => { CE.tab = b.dataset.tab; CE.sel = null; renderCityEd() });
   q('#ceExit').onclick = closeCityEd; q('#ceUndo').onclick = ceUndo;
-  q('#ceSave').onclick = () => { const d = cityFromMap(MAP), ov = cityOverrides(); ov[d.id] = d; try { localStorage.setItem(CITY_LS, JSON.stringify(ov)); admMsg(`${d.nome} salva neste navegador.`) } catch (e) { admMsg('Sem espaço para salvar no navegador. Use "Gerar código".', 'r') } };
+  q('#ceSave').onclick = () => { const d = cityFromMap(MAP), ov = cityOverrides(); ov[d.id] = d; try { localStorage.setItem(CITY_LS, JSON.stringify(ov)); CE.saved = JSON.stringify(d); admMsg(window.ONLINE ? `Enviando ${d.nome} para o servidor…` : `${d.nome} salva neste navegador.`) } catch (e) { admMsg('Sem espaço para salvar no navegador. Use "Gerar código".', 'r') } };
   q('#ceCode').onclick = () => { const d = cityFromMap(MAP); openWin('Código da cidade', codeBox(`/* ${d.nome} — gerado no modo ADM */\nregisterCity(${JSON.stringify(d)});\n`, `Crie (ou substitua) o arquivo <b>js/data/cities/${d.id}.js</b> com este código${CITIES[d.id] || d.id === 'aurora' ? '' : ' e adicione a linha &lt;script src="js/data/cities/' + d.id + '.js"&gt; no index.html, junto das outras cidades'}.`), { after: bindCopy }) };
   q('#ceReset').onclick = () => { const ov = cityOverrides(); delete ov[MAP.id]; localStorage.setItem(CITY_LS, JSON.stringify(ov)); ceReload(getCity(MAP.id)); admMsg('Cidade voltou ao original do código.'); renderCityEd() };
   if (CE.tab === 'obj') {
@@ -102,7 +103,7 @@ function bindCityEd() {
     all('[data-fth]', c => { const f = FLOORS[c.dataset.fth]; c.getContext('2d').drawImage(A.floors, (f.i % 8) * 256, Math.floor(f.i / 8) * 256, 96, 96, 0, 0, 40, 40) });
   }
   if (CE.tab === 'mapa') {
-    q('#ceGrow').onchange = e => CE.grow = clamp(+e.target.value || 1, 1, 60); q('#ceFill').onchange = e => CE.fill = e.target.value; q('#ceCol').onchange = e => { CE.col = e.target.checked };
+    q('#ceGrow').onchange = e => CE.grow = clamp(+e.target.value || 1, 1, 60); q('#ceFill').onchange = e => CE.fill = e.target.value; q('#ceEdge').onchange = e => CE.edge = e.target.checked; q('#ceCol').onchange = e => { CE.col = e.target.checked };
     all('[data-gr]', b => b.onclick = () => { const [side, sg] = b.dataset.gr.split(':'); resizeCity(side, CE.grow * +sg, CE.fill); renderCityEd() });
   }
   if (CE.tab === 'npc') {
@@ -177,6 +178,7 @@ function resizeCity(side, n, fill) {
   if (side === 'right') { piso = piso.map(r => n > 0 ? r + fc.repeat(n) : r.slice(0, W + n)); bl = bl.map(r => n > 0 ? r + '0'.repeat(n) : r.slice(0, W + n)) }
   if (side === 'top') { piso = n > 0 ? [...Array(n).fill(fc.repeat(W)), ...piso] : piso.slice(-n); bl = n > 0 ? [...Array(n).fill('0'.repeat(W)), ...bl] : bl.slice(-n) }
   if (side === 'bottom') { piso = n > 0 ? [...piso, ...Array(n).fill(fc.repeat(W))] : piso.slice(0, H + n); bl = n > 0 ? [...bl, ...Array(n).fill('0'.repeat(W))] : bl.slice(0, H + n) }
+  if (n > 0 && CE.edge !== false) openEdge(d, side, n, nw, nh, bl);
   const px = sx * T, py = sy * T, inT = (x, y) => x >= 0 && y >= 0 && x < nw && y < nh;
   d.W = nw; d.H = nh; d.piso = piso.map(r => r.replace(/\s+$/, '')); d.bloqueio = bl;
   if (d.base) { d.ox = (d.ox || 0) + sx; d.oy = (d.oy || 0) + sy }
@@ -186,8 +188,23 @@ function resizeCity(side, n, fill) {
   d.agua = (d.agua || []).map(([x, y]) => [x + sx, y + sy]).filter(([x, y]) => inT(x, y));
   if (d.dportal) { d.dportal = { tx: d.dportal.tx + sx, ty: d.dportal.ty + sy }; if (!inT(d.dportal.tx, d.dportal.ty)) d.dportal = null }
   d.inicio = [clamp(d.inicio[0] + sx, 0, nw - 1), clamp(d.inicio[1] + sy, 0, nh - 1)]; d.passeio = d.passeio.map(r => [r[0] + sx, r[1] + sy, r[2] + sx, r[3] + sy]);
+  if (d.fantoches) d.fantoches = d.fantoches.map(([x, y]) => [x + sx, y + sy]).filter(([x, y]) => inT(x, y));
+  if (n > 0) d.passeio.push([side === 'right' ? W : 0, side === 'bottom' ? H : 0, side === 'left' ? n - 1 : nw - 1, side === 'top' ? n - 1 : nh - 1]);
   d.zonas = (d.zonas || []).map(z => ({ ...z, r: [z.r[0] + sx, z.r[1] + sy, z.r[2] + sx, z.r[3] + sy] }));
-  ceReload(d, sx, sy); admMsg(`Mapa agora tem ${nw} × ${nh} quadros.`);
+  ceReload(d, sx, sy);
+  if (n > 0) { const q = { left: [n - 2, P.y], right: [W + 1, P.y], top: [P.x, n - 2], bottom: [P.x, H + 1] }[side], f = findFreeTile([clamp(q[0], 0, nw - 1), clamp(q[1], 0, nh - 1)]) || q; P.x = P.fx = f[0]; P.y = P.fy = f[1]; if (PET) { PET.x = PET.fx = P.x; PET.y = PET.fy = P.y } }
+  admMsg(`Mapa agora tem ${nw} × ${nh} quadros.${n > 0 ? ' Você está na parte nova. Clique em Salvar para valer para todos.' : ''}`);
+}
+/* a borda antiga ficava bloqueada (árvores, pedras, cerca invisível): abre a passagem para a parte nova.
+   "bl" já está no tamanho novo; os objetos de d.objs ainda estão nas posições antigas. */
+function openEdge(d, side, n, nw, nh, bl) {
+  const W = d.W0 || (side === 'left' || side === 'right' ? nw - n : nw), H = side === 'top' || side === 'bottom' ? nh - n : nh, vert = side === 'left' || side === 'right', len = vert ? H : W, DEEP = 8;
+  const wet = new Set((d.agua || []).map(a => a[0] + ',' + a[1])), open = new Set(), keep = new Set(); const nat = o => /^(oak|pine|tall|big|maple|apple|cherry|bush|boulder|rcluster|mboulder|rock|bcry|gcry|pcry|rcry|tgrass|xtree|mixed|flower)/.test(o.s.replace(/^[dx]:/, ''));
+  for (const o of d.objs) if (!nat(o)) for (const [x, y] of objFoot(o)) keep.add(x + ',' + y);
+  const row = y => side === 'top' ? y + n : y, col = x => side === 'left' ? x + n : x, G = bl.map(r => r.split(''));
+  for (let i = 0; i < len; i++) for (let k = 0; k < DEEP; k++) { const x = side === 'left' ? k : side === 'right' ? W - 1 - k : i, y = side === 'top' ? k : side === 'bottom' ? H - 1 - k : i; if (G[row(y)][col(x)] !== '1') { if (k > 2) break; continue } const key = x + ',' + y; if (wet.has(key) || keep.has(key)) continue; G[row(y)][col(x)] = '0'; open.add(key) }
+  bl.splice(0, bl.length, ...G.map(r => r.join('')));
+  d.objs = d.objs.filter(o => { if (!nat(o)) return true; const fx = Math.floor((o.x + (objBox(o).w >> 1)) / T), fy = Math.floor(((o.by ?? objBox(o).foot) - 4) / T); return !open.has(fx + ',' + fy) && !objFoot(o).some(([x, y]) => open.has(x + ',' + y)) });
 }
 function newCityDialog() {
   openWin('Criar cidade nova', `<div class="af1"><label>id (sem espaço)<input id="ncId" value="cidade_${ri(100, 999)}"></label><label>Nome<input id="ncN" value="Nova Cidade"></label><label>Largura<input id="ncW" type="number" value="50"></label><label>Altura<input id="ncH" type="number" value="40"></label>

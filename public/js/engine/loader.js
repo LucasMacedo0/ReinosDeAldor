@@ -14,8 +14,12 @@ async function loadBase(progress) {
   for (const bt of ['male', 'female']) { const b = m.base[bt]; for (const k of ['body', 'head', 'hair']) for (const v in b[k]) b[k][v].forEach(e => files.add(e.f)); b.eyes.forEach(e => files.add(e.f)); (b.beard || []).forEach(e => files.add(e.f)) }
   if (A.altm) for (const c in A.altm) if (m.classes[c]) m.classes[c].alt = A.altm[c];
   for (const c in m.classes) { const C = m.classes[c]; if (C.alt) { C.alt.layers.forEach(e => files.add(e.f)); for (const k of ['body', 'head']) if (C.alt[k]) for (const v in C.alt[k]) C.alt[k][v].forEach(e => files.add(e.f)) } C.layers.forEach(e => files.add(e.f)); for (const k of ['body', 'head']) if (C[k]) for (const v in C[k]) C[k][v].forEach(e => files.add(e.f)) }
-  total = jobs.length + NPCS_L.length + files.size;
-  await Promise.all([...[...files].map(async f => { A.layers[f] = await img('assets/chars/layers/' + f + '?v=17'); tick() }), ...NPCS_L.map(async n => { A.lpc[n] = await img('assets/chars/' + n + '.png'); tick() })]);
+  /* classes novas: cada corpo é uma tira só, com as camadas empilhadas (recortada aqui) */
+  const STRIP = [['legs', 20, 'legs'], ['feet', 25, 'feet'], ['chest', 40, 'chest'], ['det', 45, 'fix'], ['acc', 85, 'acc'], ['hatfix', 131, 'hatfix'], ['arma', 140, 'fix']], strips = [];
+  for (const [c, bt] of [['monge', 'male'], ['invocador', 'female']]) { const mk = b => { const o = { bt: b, layers: STRIP.map(([n, z, g]) => ({ f: `${c}_${b}_${n}`, z, g })) }; if (b === 'male') { o.body = {}; o.head = {}; for (const t of m.tones) { o.body[t] = [{ f: `male_body_${t}_std.png`, z: 10 }]; o.head[t] = [{ f: `male_head_${t}_std.png`, z: 100 }] } } return o }; m.classes[c] = { ...mk(bt), hideHair: false, hatTint: null, alt: mk(bt === 'male' ? 'female' : 'male') }; for (const b of ['male', 'female']) strips.push([c, b]) }
+  for (const t of m.tones) for (const k of ['body', 'head']) files.add(`male_${k}_${t}_std.png`);
+  total = jobs.length + NPCS_L.length + files.size + strips.length;
+  await Promise.all([...strips.map(async ([c, b]) => { const im = await img(`assets/chars/${c}_${b}.png?v=30`); STRIP.forEach(([n], i) => { const cv = document.createElement('canvas'); cv.width = 832; cv.height = 1088; cv.getContext('2d').drawImage(im, 0, 1088 * i, 832, 1088, 0, 0, 832, 1088); A.layers[`${c}_${b}_${n}`] = cv }); tick() }), ...[...files].map(async f => { A.layers[f] = await img('assets/chars/layers/' + f + '?v=17'); tick() }), ...NPCS_L.map(async n => { A.lpc[n] = await img('assets/chars/' + n + '.png'); tick() })]);
 }
 async function ensureSprites(keys) {
   await Promise.all(keys.map(async k => {

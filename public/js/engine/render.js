@@ -70,7 +70,7 @@ function render() {
   if (MAP.lava && MAP.lava.length) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .12 + .08 * Math.sin(now / 400); ctx.fillStyle = '#ff7a1a'; for (const [x, y] of MAP.lava) if (x * T > camX - T && x * T < camX + vw && y * T > camY - T && y * T < camY + vh) ctx.fillRect(x * T, y * T, T, T); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over' }
   if (MAP.exit) { const x = MAP.exit[0] * T + 16, y = MAP.exit[1] * T + 22; ctx.save(); ctx.translate(x, y); ctx.scale(1, .5); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(150,200,255,${.5 - i * .12})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 14 + i * 5 + Math.sin(now / 300 + i) * 2, now / 600 + i, now / 600 + i + 4.5); ctx.stroke() } ctx.restore(); ctx.globalCompositeOperation = 'source-over' }
   if (goal && P && P.path && P.path.length) { ctx.strokeStyle = 'rgba(242,212,136,.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(goal.x * T + 16, goal.y * T + 24, 10, 4, 0, 0, 7); ctx.stroke() }
-  if (P && P.tgt) { const [tx, ty] = pos(P.tgt), s = P.tgt.scale || 1; ctx.strokeStyle = 'rgba(255,70,70,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(tx + 16, ty + 29, 15 * s, 6 * s, 0, 0, 7); ctx.stroke() }
+  if (HOV.m && HOV.m !== P.tgt && HOV.m.hp > 0 && MONS.includes(HOV.m)) drawTarget(ctx, HOV.m, 1); if (P && P.tgt) drawTarget(ctx, P.tgt);
   // objetos e entidades ordenados
   const ox0 = camX - 220, ox1 = camX + vw + 220, oy0 = camY - 40, oy1 = camY + vh + 360, pp = P ? pos(P) : [0, 0], list = [];
   for (const o of MAP.objs) { const b = o._b || (o._b = objBox(o)); if (b.x < ox1 && b.x + b.w > ox0 && b.foot > oy0 && b.y < oy1) list.push({ k: o.by ?? b.foot, o, b }) }
@@ -119,11 +119,12 @@ function render() {
   // nomes e barras
   for (const it of list) {
     const e = it.e; if (!e || e.deadT) continue; const cx = it.x + 16, top = it.y + T - spriteTop(e) - 4 - (e.lift || 0);
+    if (e.emo) drawEmote(ctx, e, cx, top - 6);
     if (e === P) { label(CH.name, cx, top + 2, '#ffffff'); hpbar(cx, top + 5, P.hp / STATS.mhp); if (P.shield > 0) hpbar(cx, top + 11, Math.min(1, P.shield / STATS.mhp), 30, '#ffe08a'); if (P.gather) { const k = (now - P.gather.t0) / P.gather.dur; hpbar(cx, top - 10, k, 34, '#7fd3ff') } }
     else if (e.kind === 'n') { label(e.n, cx, top + 2, '#f2d488'); label(e.role, cx, top + 12, '#e6dcc2', 'italic 700 8px "Nunito Sans", sans-serif') }
     else if (e.kind === 'm' && e.dummy) label('Fantoche', cx, top, '#e6dcc2')
     else if (e.kind === 'm') { label((e.boss ? '★ ' : '') + e.M.n + ' · ' + fmt(e.lvl), cx, top, nameCol(e), e.boss ? '800 11px Cinzel, serif' : undefined); hpbar(cx, top + 3, e.hp / e.mhp, e.boss ? 46 : 30) }
-    else if (e.kind === 'r') { label(e.name, cx, top + 2, '#9ff0c8'); label('nv ' + fmt(e.lvl || 1), cx, top + 12, '#c9e8d8', '700 8px "Nunito Sans", sans-serif') }
+    else if (e.kind === 'r') { label(e.name, cx, top + 2, OL.party.some(q => q.id === e.rid) ? '#7fd3ff' : '#9ff0c8'); label('nv ' + fmt(e.lvl || 1), cx, top + 12, '#c9e8d8', '700 8px "Nunito Sans", sans-serif') }
     else if (e.kind === 'm' && e.pvp) { label(e.M.n, cx, top, '#ff9a9a', '800 11px Cinzel, serif'); hpbar(cx, top + 3, e.hp / e.mhp, 40) }
     else if (e.kind === 'a' && e.pm) { label(e.M.n.split(' · ')[0], cx, top, '#9fe3ff'); hpbar(cx, top + 3, e.hp / e.mhp, 30, '#5bc0eb') }
     else if (e.kind === 'a' && e.ah) { label(e.M.n.split(' · ')[0], cx, top, '#7fd3ff'); hpbar(cx, top + 3, e.hp / e.mhp, 30, '#5bc0eb') }

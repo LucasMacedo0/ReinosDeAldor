@@ -7,13 +7,14 @@
 <meta name="claude:search" content="RPG de fantasia jogável no navegador, em pixel art com visão de cima 3/4, cidade grande iluminada por tochas e dungeons por nível. O jogador entra pela tela de login, cria e personaliza o herói entre seis classes com especializações, e farma dungeons no modo manual ou idle automático, com itens raros, forja, gemas, pets, profissões e missões diárias. Lembra Tibia, Ragnarok e jogos idle de MMORPG.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Nunito+Sans:wght@500;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css?v=29">
-<link rel="stylesheet" href="css/telas.css?v=29">
-<link rel="stylesheet" href="css/hud.css?v=29">
-<link rel="stylesheet" href="css/janelas.css?v=29">
-<link rel="stylesheet" href="css/recursos.css?v=29">
-<link rel="stylesheet" href="css/adm.css?v=29">
-<link rel="stylesheet" href="css/ui2.css?v=29">
+<link rel="stylesheet" href="css/base.css?v=30">
+<link rel="stylesheet" href="css/telas.css?v=30">
+<link rel="stylesheet" href="css/hud.css?v=30">
+<link rel="stylesheet" href="css/janelas.css?v=30">
+<link rel="stylesheet" href="css/recursos.css?v=30">
+<link rel="stylesheet" href="css/adm.css?v=30">
+<link rel="stylesheet" href="css/ui2.css?v=30">
+<link rel="stylesheet" href="css/social.css?v=30">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090b">
 <link rel="icon" href="assets/icons/icon-192.png">
@@ -124,118 +125,122 @@
   <div class="ov" id="busy" hidden style="z-index:50"><div class="win frame" style="text-align:center;width:auto"><p class="rew">Abrindo a dungeon…</p></div></div>
 </div>
 <!-- biblioteca -->
-<script src="js/net/boot.js?v=29"></script>
-<script src="js/lib/pixicons.js?v=29"></script>
+<script src="js/net/boot.js?v=30"></script>
+<script src="js/lib/pixicons.js?v=30"></script>
 <!-- núcleo: utilidades, fórmulas, itens, contas e missões -->
-<script src="js/core/util.js?v=29"></script>
-<script src="js/core/stats.js?v=29"></script>
-<script src="js/core/items.js?v=29"></script>
-<script src="js/core/account.js?v=29"></script>
-<script src="js/net/cloud.js?v=29"></script>
-<script src="js/core/missions.js?v=29"></script>
+<script src="js/core/util.js?v=30"></script>
+<script src="js/core/stats.js?v=30"></script>
+<script src="js/core/items.js?v=30"></script>
+<script src="js/core/account.js?v=30"></script>
+<script src="js/net/cloud.js?v=30"></script>
+<script src="js/core/missions.js?v=30"></script>
 <!-- dados do jogo (edite estes para criar conteúdo) -->
-<script src="js/data/classes.js?v=29"></script>
-<script src="js/data/specskills.js?v=29"></script>
-<script src="js/data/monsters.js?v=29"></script>
-<script src="js/data/items.js?v=29"></script>
-<script src="js/data/shops.js?v=29"></script>
-<script src="js/data/floors.js?v=29"></script>
-<script src="js/data/fish.js?v=29"></script>
-<script src="js/data/farm.js?v=29"></script>
-<script src="js/data/story.js?v=29"></script>
-<script src="js/data/dungeons.js?v=29"></script>
-<script src="js/data/sprites_custom.js?v=29"></script>
-<script src="js/data/icones.js?v=29"></script>
+<script src="js/data/classes.js?v=30"></script>
+<script src="js/data/specskills.js?v=30"></script>
+<script src="js/data/classes2.js?v=30"></script>
+<script src="js/data/pvpbal.js?v=30"></script>
+<script src="js/data/monsters.js?v=30"></script>
+<script src="js/data/items.js?v=30"></script>
+<script src="js/data/shops.js?v=30"></script>
+<script src="js/data/floors.js?v=30"></script>
+<script src="js/data/fish.js?v=30"></script>
+<script src="js/data/farm.js?v=30"></script>
+<script src="js/data/story.js?v=30"></script>
+<script src="js/data/dungeons.js?v=30"></script>
+<script src="js/data/sprites_custom.js?v=30"></script>
+<script src="js/data/icones.js?v=30"></script>
 <!-- motor: estado, som, imagens, desenho, chão, efeitos -->
-<script src="js/engine/state.js?v=29"></script>
-<script src="js/engine/audio.js?v=29"></script>
-<script src="js/engine/loader.js?v=29"></script>
-<script src="js/engine/look.js?v=29"></script>
-<script src="js/engine/sprites.js?v=29"></script>
-<script src="js/engine/objects.js?v=29"></script>
-<script src="js/engine/ground.js?v=29"></script>
-<script src="js/engine/fx.js?v=29"></script>
-<script src="js/engine/fxanim.js?v=29"></script>
-<script src="js/engine/fxspells.js?v=29"></script>
-<script src="js/engine/fxspells2.js?v=29"></script>
+<script src="js/engine/state.js?v=30"></script>
+<script src="js/engine/audio.js?v=30"></script>
+<script src="js/engine/loader.js?v=30"></script>
+<script src="js/engine/look.js?v=30"></script>
+<script src="js/engine/sprites.js?v=30"></script>
+<script src="js/engine/objects.js?v=30"></script>
+<script src="js/engine/ground.js?v=30"></script>
+<script src="js/engine/fx.js?v=30"></script>
+<script src="js/engine/fxanim.js?v=30"></script>
+<script src="js/engine/fx3.js?v=30"></script>
+<script src="js/engine/skfx.js?v=30"></script>
 <!-- cidades (cada cidade é um arquivo em js/data/cities/) -->
-<script src="js/game/cities.js?v=29"></script>
-<script src="js/data/cities/porto.js?v=29"></script>
-<script src="js/data/cities/nevalia.js?v=29"></script>
-<script src="js/data/cities/casa.js?v=29"></script>
+<script src="js/game/cities.js?v=30"></script>
+<script src="js/data/cities/porto.js?v=30"></script>
+<script src="js/data/cities/nevalia.js?v=30"></script>
+<script src="js/data/cities/casa.js?v=30"></script>
 <!-- regras do jogo -->
-<script src="js/game/maps.js?v=29"></script>
-<script src="js/game/floors.js?v=29"></script>
-<script src="js/game/mines.js?v=29"></script>
-<script src="js/game/travel.js?v=29"></script>
-<script src="js/game/monsters.js?v=29"></script>
-<script src="js/game/combat.js?v=29"></script>
-<script src="js/game/progress.js?v=29"></script>
-<script src="js/game/loot.js?v=29"></script>
-<script src="js/game/skills.js?v=29"></script>
-<script src="js/game/player.js?v=29"></script>
-<script src="js/game/gather.js?v=29"></script>
-<script src="js/game/allies.js?v=29"></script>
-<script src="js/game/dummies.js?v=29"></script>
-<script src="js/game/interior.js?v=29"></script>
-<script src="js/game/house.js?v=29"></script>
-<script src="js/game/cosmetics.js?v=29"></script>
-<script src="js/game/mounts.js?v=29"></script>
-<script src="js/game/arena.js?v=29"></script>
-<script src="js/game/party.js?v=29"></script>
-<script src="js/game/fishing.js?v=29"></script>
-<script src="js/game/farm.js?v=29"></script>
-<script src="js/game/farm_animals.js?v=29"></script>
-<script src="js/game/story.js?v=29"></script>
-<script src="js/game/weather.js?v=29"></script>
+<script src="js/game/maps.js?v=30"></script>
+<script src="js/game/floors.js?v=30"></script>
+<script src="js/game/mines.js?v=30"></script>
+<script src="js/game/travel.js?v=30"></script>
+<script src="js/game/monsters.js?v=30"></script>
+<script src="js/game/combat.js?v=30"></script>
+<script src="js/game/progress.js?v=30"></script>
+<script src="js/game/loot.js?v=30"></script>
+<script src="js/game/skills.js?v=30"></script>
+<script src="js/game/player.js?v=30"></script>
+<script src="js/game/macro.js?v=30"></script>
+<script src="js/game/gather.js?v=30"></script>
+<script src="js/game/allies.js?v=30"></script>
+<script src="js/game/dummies.js?v=30"></script>
+<script src="js/game/interior.js?v=30"></script>
+<script src="js/game/house.js?v=30"></script>
+<script src="js/game/cosmetics.js?v=30"></script>
+<script src="js/game/arena.js?v=30"></script>
+<script src="js/game/party.js?v=30"></script>
+<script src="js/game/fishing.js?v=30"></script>
+<script src="js/game/farm.js?v=30"></script>
+<script src="js/game/farm_animals.js?v=30"></script>
+<script src="js/game/story.js?v=30"></script>
+<script src="js/game/weather.js?v=30"></script>
 <!-- desenho na tela, laço principal e controles -->
-<script src="js/engine/render.js?v=29"></script>
-<script src="js/engine/loop.js?v=29"></script>
-<script src="js/engine/input.js?v=29"></script>
+<script src="js/engine/render.js?v=30"></script>
+<script src="js/engine/loop.js?v=30"></script>
+<script src="js/engine/input.js?v=30"></script>
 <!-- telas e janelas -->
-<script src="js/ui/base.js?v=29"></script>
-<script src="js/ui/login.js?v=29"></script>
-<script src="js/ui/title.js?v=29"></script>
-<script src="js/ui/casino.js?v=29"></script>
-<script src="js/ui/chars.js?v=29"></script>
-<script src="js/ui/create.js?v=29"></script>
-<script src="js/ui/enter.js?v=29"></script>
-<script src="js/ui/hud.js?v=29"></script>
-<script src="js/ui/bag.js?v=29"></script>
-<script src="js/ui/forge.js?v=29"></script>
-<script src="js/ui/wheel.js?v=29"></script>
-<script src="js/ui/skills_ui.js?v=29"></script>
-<script src="js/ui/missions.js?v=29"></script>
-<script src="js/ui/pets.js?v=29"></script>
-<script src="js/ui/prof.js?v=29"></script>
-<script src="js/ui/dungeons.js?v=29"></script>
-<script src="js/ui/map.js?v=29"></script>
-<script src="js/ui/menu.js?v=29"></script>
-<script src="js/ui/npc.js?v=29"></script>
-<script src="js/ui/travel.js?v=29"></script>
-<script src="js/ui/fishing.js?v=29"></script>
-<script src="js/ui/farm.js?v=29"></script>
-<script src="js/ui/story.js?v=29"></script>
-<script src="js/ui/tutorial.js?v=29"></script>
-<script src="js/ui/mobile.js?v=29"></script>
+<script src="js/ui/base.js?v=30"></script>
+<script src="js/ui/login.js?v=30"></script>
+<script src="js/ui/title.js?v=30"></script>
+<script src="js/ui/casino.js?v=30"></script>
+<script src="js/ui/chars.js?v=30"></script>
+<script src="js/ui/create.js?v=30"></script>
+<script src="js/ui/enter.js?v=30"></script>
+<script src="js/ui/hud.js?v=30"></script>
+<script src="js/ui/bag.js?v=30"></script>
+<script src="js/ui/forge.js?v=30"></script>
+<script src="js/ui/wheel.js?v=30"></script>
+<script src="js/ui/skills_ui.js?v=30"></script>
+<script src="js/ui/missions.js?v=30"></script>
+<script src="js/ui/pets.js?v=30"></script>
+<script src="js/ui/prof.js?v=30"></script>
+<script src="js/ui/dungeons.js?v=30"></script>
+<script src="js/ui/map.js?v=30"></script>
+<script src="js/ui/menu.js?v=30"></script>
+<script src="js/ui/npc.js?v=30"></script>
+<script src="js/ui/travel.js?v=30"></script>
+<script src="js/ui/fishing.js?v=30"></script>
+<script src="js/ui/farm.js?v=30"></script>
+<script src="js/ui/story.js?v=30"></script>
+<script src="js/ui/tutorial.js?v=30"></script>
+<script src="js/ui/mobile.js?v=30"></script>
 <!-- modo ADM -->
-<script src="js/adm/base.js?v=29"></script>
-<script src="js/adm/commands.js?v=29"></script>
-<script src="js/adm/panel.js?v=29"></script>
-<script src="js/adm/editor_monster.js?v=29"></script>
-<script src="js/adm/accounts.js?v=29"></script>
-<script src="js/adm/editor_dungeon.js?v=29"></script>
-<script src="js/adm/dun_live.js?v=29"></script>
-<script src="js/adm/shop_editor.js?v=29"></script>
-<script src="js/adm/editor_city.js?v=29"></script>
-<script src="js/adm/sprite_import.js?v=29"></script>
-<script src="js/adm/theme.js?v=29"></script>
-<script src="js/adm/draw.js?v=29"></script>
-<script src="js/ui/chat.js?v=29"></script>
-<script src="js/ui/notify.js?v=29"></script>
-<script src="js/net/online.js?v=29"></script>
-<script src="js/net/groupdg.js?v=29"></script>
+<script src="js/adm/base.js?v=30"></script>
+<script src="js/adm/commands.js?v=30"></script>
+<script src="js/adm/panel.js?v=30"></script>
+<script src="js/adm/editor_monster.js?v=30"></script>
+<script src="js/adm/accounts.js?v=30"></script>
+<script src="js/adm/editor_dungeon.js?v=30"></script>
+<script src="js/adm/dun_live.js?v=30"></script>
+<script src="js/adm/shop_editor.js?v=30"></script>
+<script src="js/adm/editor_city.js?v=30"></script>
+<script src="js/adm/sprite_import.js?v=30"></script>
+<script src="js/adm/theme.js?v=30"></script>
+<script src="js/adm/draw.js?v=30"></script>
+<script src="js/adm/live.js?v=30"></script>
+<script src="js/ui/chat.js?v=30"></script>
+<script src="js/ui/notify.js?v=30"></script>
+<script src="js/net/online.js?v=30"></script>
+<script src="js/net/groupdg.js?v=30"></script>
+<script src="js/net/social.js?v=30"></script>
 <!-- início -->
-<script src="js/main.js?v=29"></script>
+<script src="js/main.js?v=30"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ async function openPets(shop) {
   openWin('Pets', `<p class="mut">Pets seguem você, lutam junto e dão bônus passivos. Nos níveis ${PET_EVOLVE.join(', ')} eles evoluem: mudam de cor, crescem, ganham aura e um nome novo. A Domadora Frida, em Nevália, deixa você escolher a forma.</p>${rows}`, { after: b => {
     b.querySelectorAll('[data-buy]').forEach(x => x.onclick = () => { const p = PETS.find(q => q.id === x.dataset.buy); CH.gold -= p.price; CH.pets.owned[p.id] = { lvl: 1 }; CH.pets.active = p.id; spawnPet(); calcStats(CH); log(`${p.n} agora é seu companheiro!`, 'y'); sfx('tadaa'); openPets(shop) });
     b.querySelectorAll('[data-feed]').forEach(x => x.onclick = () => { const p = PETS.find(q => q.id === x.dataset.feed), o = CH.pets.owned[p.id]; const c = petFeedCost(o.lvl); if (CH.gold < c) return; CH.gold -= c; o.lvl++; sfx('eat'); if (PET_EVOLVE.includes(o.lvl)) { o.forma = null; log(`${p.n} evoluiu: agora é ${petName(p, o)}!`, 'p'); sfx('tadaa'); if (PET) FXP.levelUp(PET) } if (CH.pets.active === p.id) spawnPet(); calcStats(CH); openPets(shop) });
-    b.querySelectorAll('[data-act]').forEach(x => x.onclick = () => { CH.pets.active = CH.pets.active === x.dataset.act ? null : x.dataset.act; spawnPet(); calcStats(CH); openPets(shop) });
+    b.querySelectorAll('[data-act]').forEach(x => x.onclick = () => { CH.pets.active = CH.pets.active === x.dataset.act ? null : x.dataset.act; spawnPet(); calcStats(CH); olHello(); openPets(shop) });
   }});
 }
 async function openEvolution(n) {
