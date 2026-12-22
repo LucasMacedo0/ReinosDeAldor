@@ -53,11 +53,12 @@ static float smin(float a, float b, float k) { if (k <= 0) return fminf(a, b); f
 #include <omp.h>
 #include <string.h>
 #define MG 256
+static v3 c3_[8192]; static float r3_[8192], MK; /* esfera que envolve cada peça: pula as que estão longe */
 static float cx_[8192], cy_[8192], cr_[8192]; /* círculo de cada primitiva na tela */
 typedef struct { int n; int *id; } List;
 static float scene(v3 p, int *gid, const int *id, int n) {
-  float GD[MG]; for (int g = 0; g < NG; g++) GD[g] = 1e9f;
-  for (int j = 0; j < n; j++) { const Prim *q = &PR[id[j]]; float d = prim(q, p); if (q->s) GD[q->g] = fmaxf(GD[q->g], -d); else GD[q->g] = GD[q->g] > 1e8f ? d : smin(GD[q->g], d, GK[q->g]); }
+  float GD[MG], bb = 1e9f; for (int g = 0; g < NG; g++) GD[g] = 1e9f;
+  for (int j = 0; j < n; j++) { const Prim *q = &PR[id[j]]; v3 e = sub(p, c3_[id[j]]); float lim = (q->s ? 0.f : bb) + MK + r3_[id[j]]; if (lim > 0 && dot(e, e) > lim * lim) continue; float d = prim(q, p); if (!q->s && d < bb) bb = d; if (q->s) GD[q->g] = fmaxf(GD[q->g], -d); else GD[q->g] = GD[q->g] > 1e8f ? d : smin(GD[q->g], d, GK[q->g]); }
   float best = 1e9f; int bg = -1; for (int g = 0; g < NG; g++) if (GD[g] < best) { best = GD[g]; bg = g; }
   if (gid) *gid = bg; return best;
 }
@@ -72,7 +73,7 @@ int main(void) {
   int *all = malloc(sizeof(int) * NP); float mk = 0; for (int g = 0; g < NG; g++) mk = fmaxf(mk, GK[g]);
   for (int i = 0; i < NP; i++) { Prim *q = &PR[i]; all[i] = i; v3 c = q->a; float r = 0;
     switch (q->t) { case 0: r = q->r.x; break; case 1: r = fmaxf(q->r.x, fmaxf(q->r.y, q->r.z)); break; case 2: case 6: c = mul(add(q->a, q->b), .5f); r = len(sub(q->a, q->b)) * .5f + fmaxf(q->r.x, q->r.y); break; case 3: r = len(q->r); break; case 4: r = q->r.x + q->r.y; break; case 5: r = sqrtf(q->r.x * q->r.x + q->r.y * q->r.y); break; }
-    cx_[i] = dot(c, R); cy_[i] = dot(c, U); cr_[i] = r + mk + 1.5f; }
+    c3_[i] = c; r3_[i] = r + .5f; MK = mk; cx_[i] = dot(c, R); cy_[i] = dot(c, U); cr_[i] = r + mk + 1.5f; }
   float *out = calloc((size_t)W * H * 8, sizeof(float));
   for (size_t i = 0; i < (size_t)W * H; i++) out[i * 8] = -1;
   const int B = 16;

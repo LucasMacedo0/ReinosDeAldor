@@ -37,14 +37,14 @@ function skillNumbers(s) {
 }
 function openSkills() {
   if (!CH) return; calcStats(CH); const L = specSkills(), S = slotsOf(), C = CLASSES[CH.cls], spec = C.specs.find(x => x.id === CH.spec);
-  const card = s => { const lock = s.lvl > CH.lvl, slot = S.indexOf(s.id), K = SK_KIND[s.k] || ['Habilidade', ''];
+  const card = s => { const lock = !skOk(s), slot = S.indexOf(s.id), K = SK_KIND[s.k] || ['Habilidade', ''];
     return `<div class="skc${skSel === s.id ? ' on' : ''}${lock ? ' lk' : ''}" draggable="${!lock}" data-sk="${s.id}">
-      <div class="skt"><span class="ski" style="color:${spec ? spec.c : '#f2d488'}">${skIc(s)}</span><div><b>${esc(s.n)}</b><small>${SK_TIPO[skTipo(s)]} · ${K[0]}${lock ? ` · libera no nível ${s.lvl}` : ''}</small></div>${slot >= 0 ? `<span class="skslot">${(slot + 1) % 10}</span>` : ''}</div>
+      <div class="skt"><span class="ski" style="color:${spec ? spec.c : '#f2d488'}">${skIc(s)}</span><div><b>${esc(s.n)}</b><small>${SK_TIPO[skTipo(s)]} · ${K[0]}${lock ? s.lvl <= CH.lvl ? ' · <b class="up">aprenda com um mestre sombrio</b>' : ` · nível ${s.lvl}` : ''}</small></div>${slot >= 0 ? `<span class="skslot">${(slot + 1) % 10}</span>` : ''}</div>
       <p>${esc(s.desc || '')}</p><p class="mut">${K[1]}</p>
-      <dl>${skillNumbers(s).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}<dt>Custo</dt><dd>${fmt(s.mp * (1 + CH.lvl * .02))} de ${esc(C.res || 'mana')}</dd><dt>Recarga</dt><dd>${secs(cdOf(s))}</dd>${s.range ? `<dt>Alcance</dt><dd>${s.range} quadros</dd>` : ''}</dl></div>` };
+      <dl>${skillNumbers(s).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}<dt>Custo</dt><dd>${fmt(custoOf(s))} de ${esc(C.res || 'mana')}</dd><dt>Recarga</dt><dd>${secs(cdOf(s))}</dd>${s.range ? `<dt>Alcance</dt><dd>${s.range} quadros</dd>` : ''}</dl></div>` };
   const slots = S.map((id, i) => { const s = id && L.find(x => x.id === id); return `<button class="sks${s ? '' : ' vaz'}" data-slot="${i}" ${s ? `draggable="true" data-sk="${s.id}"` : ''} title="${s ? esc(s.n) : 'Espaço vazio'}"><span class="k">${(i + 1) % 10}</span>${s ? `<span style="color:${spec ? spec.c : '#f2d488'}">${skIc(s)}</span>` : '<i>vazio</i>'}</button>` }).join('');
   openWin(`Habilidades · ${esc(spec ? spec.n : C.nome)}`, `<p class="mut">Os números usam os seus atributos de agora. Para mudar a barra: arraste uma habilidade até um espaço, ou clique nela e depois no espaço. Se o espaço já tiver outra, as duas trocam.</p>
-    <div class="skbar">${slots}</div><div class="acts"><button class="sbtn" id="skClr" ${skSel ? '' : 'disabled'}>Tirar da barra</button><button class="sbtn" id="skDef">Ordem padrão</button>${skSel ? `<span class="mut">Escolha um espaço para <b>${esc((L.find(x => x.id === skSel) || {}).n || '')}</b></span>` : ''}</div>
+    ${CH.apr ? (n => n ? `<div class="row msp"><div><b>${n === 1 ? '1 habilidade espera' : n + ' habilidades esperam'} por você</b><small>Os mestres sombrios ficam nas ruínas de cada cidade. O primeiro é Malakar, na Vila Aurora.</small></div>${NPCE.some(q => q.fn === 'mestre') ? '<button class="gbtn" id="skM">Ir até o mestre</button>' : ''}</div>` : '')(L.filter(s => !sabeSk(s) && s.lvl <= CH.lvl).length) : ''}${typeof EVO_NV !== 'undefined' ? `<p class="evo">${EVO_NV.map((v, i) => `<span class="${CH.lvl >= v ? 'on' : ''}">${EVO_NOME[i]}<small>nível ${v.toLocaleString('pt-BR')}</small></span>`).join('')}</p>` : ''}<div class="skbar">${slots}</div><div class="acts"><button class="sbtn" id="skClr" ${skSel ? '' : 'disabled'}>Tirar da barra</button><button class="sbtn" id="skDef">Ordem padrão</button>${skSel ? `<span class="mut">Escolha um espaço para <b>${esc((L.find(x => x.id === skSel) || {}).n || '')}</b></span>` : ''}</div>
     <div class="skgrid">${L.map(card).join('')}</div>`, { wide: 1, after: b => {
       const put = (id, slot) => { const S2 = slotsOf(), from = S2.indexOf(id); const cur = S2[slot]; S2[slot] = id; if (from >= 0 && from !== slot) S2[from] = cur; skSel = null; uiSkills(); saveAcct(); sfx('click'); openSkills() };
       b.querySelectorAll('.skc:not(.lk)').forEach(x => { x.onclick = () => { skSel = skSel === x.dataset.sk ? null : x.dataset.sk; openSkills() }; x.ondragstart = e => { e.dataTransfer.setData('text/plain', x.dataset.sk); x.classList.add('drag') } });
@@ -55,6 +55,7 @@ function openSkills() {
         x.ondrop = e => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); if (id) put(id, +x.dataset.slot) };
       });
       b.querySelector('#skClr').onclick = () => { const S2 = slotsOf(), i = S2.indexOf(skSel); if (i >= 0) S2[i] = null; skSel = null; uiSkills(); saveAcct(); openSkills() };
+      const mm = b.querySelector('#skM'); if (mm) mm.onclick = () => walkToNpc(NPCE.find(q => q.fn === 'mestre'));
       b.querySelector('#skDef').onclick = () => { delete CH.slotsBy[CH.spec]; skSel = null; uiSkills(); saveAcct(); openSkills() };
     } });
 }
@@ -63,10 +64,10 @@ function openSkills() {
 const SKT = { el: null, t: 0, longo: 0 };
 function skTip(b) {
   const s = b && b.dataset.s != null ? skillList()[+b.dataset.s] : null; if (!s || !CH) return skTipOff(); if (!SKT.el) { SKT.el = document.createElement('div'); SKT.el.id = 'skT'; SKT.el.className = 'frame'; SKT.el.setAttribute('role', 'tooltip'); document.body.appendChild(SKT.el) }
-  const K = SK_KIND[s.k] || ['Habilidade', ''], lock = s.lvl > CH.lvl, N = skillNumbers(s), cur = CH.cls === 'sacerdotisa' && (s.pct && s.k !== 'shield' || s.heal && s.k === 'zone' || s.healPct), M = macOf().sk.includes(s.id);
-  SKT.el.innerHTML = `<div class="skh"><span class="ski">${skIc(s)}</span><div><b>${esc(s.n)}</b><small>${K[0]}${lock ? ` · libera no nível ${s.lvl}` : ''}</small></div></div><p>${esc(s.desc || '')} <span class="mut">${K[1]}</span></p>
+  const K = SK_KIND[s.k] || ['Habilidade', ''], lock = !skOk(s), N = skillNumbers(s), cur = CH.cls === 'sacerdotisa' && (s.pct && s.k !== 'shield' || s.heal && s.k === 'zone' || s.healPct), M = macOf().sk.includes(s.id);
+  SKT.el.innerHTML = `<div class="skh"><span class="ski">${skIc(s)}</span><div><b>${esc(s.n)}</b><small>${K[0]}${lock ? s.lvl <= CH.lvl ? ' · <b class="up">aprenda com um mestre sombrio</b>' : ` · nível ${s.lvl}` : ''}</small></div></div><p>${esc(s.desc || '')} <span class="mut">${K[1]}</span></p>
     <dl>${N.map(([a, c]) => `<dt>${a}</dt><dd>${c}</dd>`).join('')}${cur ? `<dt>Grupo</dt><dd>aliados a até ${CURA_RAIO} quadros recebem um terço</dd>` : ''}</dl>
-    <div class="skf"><span>${fmt(s.mp * (1 + CH.lvl * .02))} de ${esc(CLASSES[CH.cls].res.toLowerCase())}</span><span>recarga ${secs(cdOf(s))}</span>${s.range ? `<span>alcance ${s.range}</span>` : ''}</div>${M ? `<p class="skm">No macro: ${regraTxt(s, regraDe(s))}</p>` : ''}<p class="mut ht">Botão direito: regras no macro</p>`;
+    <div class="skf"><span>${fmt(custoOf(s))} de ${esc(CLASSES[CH.cls].res.toLowerCase())}</span><span>recarga ${secs(cdOf(s))}</span>${s.range ? `<span>alcance ${s.range}</span>` : ''}</div>${M ? `<p class="skm">No macro: ${regraTxt(s, regraDe(s))}</p>` : ''}<p class="mut ht">Botão direito: regras no macro</p>`;
   SKT.el.hidden = false; const r = b.getBoundingClientRect(), w = SKT.el.offsetWidth, h = SKT.el.offsetHeight; SKT.el.style.left = clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8) + 'px'; SKT.el.style.top = Math.max(8, r.top - h - 10) + 'px';
 }
 function skTipOff() { if (SKT.el) SKT.el.hidden = true }

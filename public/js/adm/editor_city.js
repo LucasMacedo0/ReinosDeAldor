@@ -88,8 +88,8 @@ function bindCityEd() {
   const R = $('cityEd'), q = s => R.querySelector(s), all = (s, f) => R.querySelectorAll(s).forEach(f);
   all('[data-tab]', b => b.onclick = () => { CE.tab = b.dataset.tab; CE.sel = null; renderCityEd() });
   q('#ceExit').onclick = closeCityEd; q('#ceUndo').onclick = ceUndo;
-  q('#ceSave').onclick = () => { const d = cityFromMap(MAP), ov = cityOverrides(); ov[d.id] = d; try { localStorage.setItem(CITY_LS, JSON.stringify(ov)); CE.saved = JSON.stringify(d); admMsg(window.ONLINE ? `Enviando ${d.nome} para o servidor…` : `${d.nome} salva neste navegador.`) } catch (e) { admMsg('Sem espaço para salvar no navegador. Use "Gerar código".', 'r') } };
-  q('#ceCode').onclick = () => { const d = cityFromMap(MAP); openWin('Código da cidade', codeBox(`/* ${d.nome} — gerado no modo ADM */\nregisterCity(${JSON.stringify(d)});\n`, `Crie (ou substitua) o arquivo <b>js/data/cities/${d.id}.js</b> com este código${CITIES[d.id] || d.id === 'aurora' ? '' : ' e adicione a linha &lt;script src="js/data/cities/' + d.id + '.js"&gt; no index.html, junto das outras cidades'}.`), { after: bindCopy }) };
+  q('#ceSave').onclick = () => { const d = cityFromMap(MAP), ov = cityOverrides(); ov[d.id] = zipObjs(d); try { localStorage.setItem(CITY_LS, JSON.stringify(ov)); CE.saved = JSON.stringify(d); admMsg(window.ONLINE ? `Enviando ${d.nome} para o servidor…` : `${d.nome} salva neste navegador.`) } catch (e) { admMsg('Sem espaço para salvar no navegador. Use "Gerar código".', 'r') } };
+  q('#ceCode').onclick = () => { const d = cityFromMap(MAP); openWin('Código da cidade', codeBox(`/* ${d.nome} — gerado no modo ADM */\nregisterCity(${JSON.stringify(zipObjs(d))});\n`, `Crie (ou substitua) o arquivo <b>js/data/cities/${d.id}.js</b> com este código${CITIES[d.id] || d.id === 'aurora' ? '' : ' e adicione a linha &lt;script src="js/data/cities/' + d.id + '.js"&gt; no index.html, junto das outras cidades'}.`), { after: bindCopy }) };
   q('#ceReset').onclick = () => { const ov = cityOverrides(); delete ov[MAP.id]; localStorage.setItem(CITY_LS, JSON.stringify(ov)); ceReload(getCity(MAP.id)); admMsg('Cidade voltou ao original do código.'); renderCityEd() };
   if (CE.tab === 'est') ceEstBind(R);
   if (CE.tab === 'obj') { ceObjBind(R) }
@@ -213,7 +213,7 @@ function newCityDialog() {
     const d = { id, nome: b.querySelector('#ncN').value || id, sub: 'Criada no modo ADM', nivel: 1, icone: 'castle', musica: 'vila_aurora', clima: 'auto', desc: 'Uma cidade nova de Aldor.', W, H, base: null, ox: 0, oy: 0,
       piso: Array.from({ length: H }, () => ch.repeat(W)), bloqueio: Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => x < 1 || y < 1 || x >= W - 1 || y >= H - 1 ? '1' : '0').join('')), objs: [], luzes: [], chamas: [], fumacas: [], npcs: [], coleta: [],
       portais: [{ x: 4, y: 4, n: 'Portal das Cidades' }], inicio: [4, 7], passeio: [[2, 2, W - 3, H - 3]], zonas: [], cidadaos: 0 };
-    const ov = cityOverrides(); ov[id] = d; localStorage.setItem(CITY_LS, JSON.stringify(ov)); uiCloseAll(); await enterCity(null, id); CE.on = true; $('cityEd').hidden = false; CE.tab = 'piso'; renderCityEd(); admMsg(`${d.nome} criada! Ela já aparece no Portal das Cidades.`);
+    const ov = cityOverrides(); ov[id] = zipObjs(d); localStorage.setItem(CITY_LS, JSON.stringify(ov)); uiCloseAll(); await enterCity(null, id); CE.on = true; $('cityEd').hidden = false; CE.tab = 'piso'; renderCityEd(); admMsg(`${d.nome} criada! Ela já aparece no Portal das Cidades.`);
   }});
 }
 /* ---------- mouse no mapa ---------- */

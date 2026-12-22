@@ -24,7 +24,7 @@ addEventListener('keydown', e => {
   const a = actionFor(e.key); if (!a) return;
   if (a === 'target' || a === 'talk') e.preventDefault();
   if (a.startsWith('sk')) { castSkill(+a.slice(2) - 1); return }
-  const run = { potH: () => usePot('h'), potM: () => usePot('m'), target: () => nextTarget(e.shiftKey ? 1 : 0), near: nearTarget, macro: () => toggleMacro(), atk: () => toggleAtk(), friends: () => openFriends(), emote: () => openEmotes(), talk: () => { const n = NPCE.find(n => cheb(P, n) <= 1); if (n) { face(P, n); openNpc(n) } },
+  const run = { potH: () => usePot('h'), potM: () => usePot('m'), target: () => nextTarget(e.shiftKey ? 1 : 0), near: nearTarget, macro: () => toggleMacro(), atk: () => toggleAtk(), friends: () => openFriends(), emote: () => openEmotes(), talk: () => { const n = NPCE.find(n => cheb(P, n) <= (n.alc || 1)); if (n) { face(P, n); openNpc(n) } },
     idle: () => { if (RUN) { setMode(RUN.mode === 'idle' ? 'manual' : 'idle'); uiMode() } }, bag: openBag, wheel: openWheel, map: openMap, dung: openDungeons, quest: openMissions, pets: () => openPets(),
     travel: openTravel, story: openStory, fish: openFishLog, prof: () => openProf() }[a];
   if (run) run();
@@ -51,8 +51,8 @@ cv.addEventListener('pointerdown', e => {
   else { goal = null; P.path = findPath(P.x, P.y, (x, y) => Math.max(Math.abs(x - tx), Math.abs(y - ty)) <= 1) }
 });
 const WALK = { to: null, t0: 0 };
-function walkToNpc(n) { if (!P || P.dead) return; uiCloseAll(); WALK.to = n; WALK.t0 = now; if (cheb(P, n) <= 1) { face(P, n); openNpc(n); return } P.talk = n; P.follow = false; goal = null; P.gather = null; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, n) <= 1, 30000); if (!P.path) { P.talk = null; log('Não encontrei um caminho até ' + n.n + '.', 'r') } }
-function walkToNode(nd) { const t = { node: 1, ...nd }; if (cheb(P, nd) <= 1) { useNode(nd); return } P.talk = t; P.follow = false; goal = null; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, nd) <= 1 && !isBlk(x, y), 9000); if (!P.path) P.talk = null }
+function walkToNpc(n) { if (!P || P.dead) return; uiCloseAll(); WALK.to = n; WALK.t0 = now; if (cheb(P, n) <= (n.alc || 1)) { face(P, n); openNpc(n); return } P.talk = n; P.follow = false; goal = null; P.gather = null; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, n) <= (n.alc || 1), 48000); if (!P.path) { P.talk = null; log('Não encontrei um caminho até ' + n.n + '.', 'r') } }
+function walkToNode(nd) { const t = { node: 1, ...nd }; if (cheb(P, nd) <= 1) { useNode(nd); return } P.talk = t; P.follow = false; goal = null; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, nd) <= 1 && !isBlk(x, y), 48000); if (!P.path) P.talk = null }
 /* chegou num ponto de coleta: pesca, horta ou coleta normal */
 function useNode(n) { if (n.k === 'bicho') { carinho(n.e); return } if (n.k === 'animal') { collectAnimal(n.e); return } if (n.k === 'celeiro') { openBarn(); return } if (n.k === 'st') { openStation(n.st); return } if (n.k === 'afkmin') { openMines(); return } if (['dados', 'cartas', 'roleta'].includes(n.k)) openCasino(n.k); else if (n.k === 'pesca') startFishing(n); else if (n.k === 'horta') openPlot(n.i); else startGather(n) }
-function walkToPortal(p) { if (cheb(P, { x: p.x, y: p.y + 1 }) <= 1) { openTravel(); return } P.talk = { portal: 1, x: p.x, y: p.y + 1 }; P.follow = false; goal = null; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= 0, 9000) || findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= 1, 9000) }
+function walkToPortal(p) { if (cheb(P, { x: p.x, y: p.y + 1 }) <= 1) { openTravel(); return } P.talk = { portal: 1, x: p.x, y: p.y + 1 }; P.follow = false; goal = null; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= 0, 48000) || findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= 1, 9000) }

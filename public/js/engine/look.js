@@ -4,9 +4,13 @@
    camadas chegam; folha.pronto é a promessa de que terminou. */
 function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }
 const FOLW = 832, FOLH = 1088, BMPS = new Map(); let LKT = null, LKF = Promise.resolve();
+/* trajes da v36: vários webp num arquivo só; baixa uma vez e recorta o pedaço */
+const PACS = new Map();
+function pedaco(arq) { const [f, o, n] = PACOTE[arq]; let p = PACS.get(f); if (!p) { p = fetch('assets/trajes/' + f + '.webp?v=36').then(r => { if (!r.ok) throw new Error('pacote'); return r.blob() }); p.catch(() => PACS.delete(f)); PACS.set(f, p) } return p.then(b => b.slice(o, o + n, 'image/webp')) }
 /* recorta uma faixa do arquivo (fica guardada só por pouco tempo, para não encher a memória) */
 function faixa(arq, i) {
   const k = arq + '#' + i; let b = BMPS.get(k); if (b) { BMPS.delete(k); BMPS.set(k, b); return b }
+  if (typeof PACOTE !== 'undefined' && PACOTE[arq]) { b = pedaco(arq).then(bl => createImageBitmap(bl, 0, i * FOLH, FOLW, FOLH)); b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(q => setTimeout(() => q.close && q.close(), 4000)).catch(() => { }) } return b }
   b = img('assets/' + arq + '.webp?v=34').then(im => typeof createImageBitmap === 'function' ? createImageBitmap(im, 0, i * FOLH, FOLW, FOLH).catch(() => ({ im, y: i * FOLH })) : { im, y: i * FOLH });
   b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(q => setTimeout(() => q.close && q.close(), 4000)).catch(() => { }) } return b;
 }
@@ -32,7 +36,7 @@ function buildLook(cls, look, urgente) {
   if (!hidesHair) add(b.hair[look.hair] || Object.values(b.hair)[0], look.hairC);
   if (bt === 'male' && look.beard && b.beard && !(hidesHair && tj)) add(b.beard, look.hairC);
   for (const e of C.layers) {
-    const arma = /_arma/.test(e.f); if (tj && !arma) continue; if (arma && av >= 0) { L.push({ z: e.z, a: 'trajes/arma_' + cls, i: av * 2 + sx }); continue }
+    const arma = /_arma/.test(e.f); if (tj && !arma) continue; if (arma && av >= 0) { const w = ARMAS_V[av]; L.push(w.v36 ? { z: e.z, a: `trajes/a_${cls}_${w.id}`, i: sx } : { z: e.z, a: 'trajes/arma_' + cls, i: av * 2 + sx }); continue }
     if ((e.g === 'hat' || e.g === 'hatfix') && (!look.hat || look.cosHat)) continue;
     const hatT = 'hatTint' in C ? C.hatTint : (['mago', 'necromante'].includes(cls) ? 'acc' : null);
     const hex = e.g === 'chest' ? look.chestC : e.g === 'legs' ? look.legsC : e.g === 'feet' ? look.feetC : e.g === 'acc' ? look.accC : (e.g === 'hat' && hatT) ? look[hatT + 'C'] : null;

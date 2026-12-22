@@ -6,7 +6,7 @@
    tm (modo da cor: 'color' troca o tom, 'multiply' escurece, 'screen' clareia)
    Sprites "d:nome" vêm do atlas das dungeons (cristais, ossos, estandartes…)
    ===================================================================== */
-function objSrc(s) { if (s.startsWith('x:')) { const r = A.extra && A.extra[s.slice(2)]; return r ? { im: r.at === 2 ? A.extra2Atlas : A.extraAtlas, r } : null } if (s.startsWith('d:')) { const r = A.dthemes.rects[s.slice(2)]; return r ? { im: A.decor, r } : null } const r = A.city.rects[s]; return r ? { im: A.cityAtlas, r } : null }
+function objSrc(s) { if (s.startsWith('x:')) { const r = A.extra && A.extra[s.slice(2)]; return r ? { im: r.at === 3 ? A.extra3Atlas : r.at === 2 ? A.extra2Atlas : A.extraAtlas, r } : null } if (s.startsWith('d:')) { const r = A.dthemes.rects[s.slice(2)]; return r ? { im: A.decor, r } : null } const r = A.city.rects[s]; return r ? { im: A.cityAtlas, r } : null }
 function allObjNames() { return [...Object.keys(A.city.rects).filter(n => !/^flame/.test(n)), ...Object.keys(A.dthemes.rects).filter(n => !A.city.rects[n]).map(n => 'd:' + n), ...Object.keys(A.extra || {}).map(n => 'x:' + n)] }
 /* r = [x, y, larg, alt] é a caixa usada nas contas; os 4 números seguintes (opcionais) dizem quanto o desenho passa dela: esquerda, cima, direita, baixo */
 function rFull(r) { return r.length > 4 ? (r.f || (r.f = [r[0] - r[4], r[1] - r[5], r[2] + r[4] + r[6], r[3] + r[5] + r[7]])) : r }
@@ -61,6 +61,11 @@ function objFoot(o) {
   if (chaoObj(o.s)) return [];
   const b0 = objBox(o), b = { ...b0, w: b0.lw || b0.w, h: b0.lh || b0.h }, s = o.s.replace(/^[dx]:/, ''), tw = Math.max(1, Math.round(b.w / T)), tiles = [];
   let fw = 1, fh = 1;
+  const linha = (k, h) => { const c = Math.floor(b.cx / T), y = Math.floor((b.foot - 4) / T), d = k >> 1, sh = k % 2 ? 0 : Math.round(b.cx / T) - c; for (let j = 0; j < h; j++) for (let i = 0; i < k; i++) tiles.push([c - d + sh + i, y - j]); return tiles };   // peças da v36: largura e fundo em quadros
+  const V36 = { castelo: [21, 7], muralha_v: [1, 3], muralha: [3, 1], torre_muralha: [2, 2], farol: [3, 2], veleiro: [8, 2], portal_rachado: [6, 2], torre_ruina: [3, 3], estatua_sombria: [2, 2], altar_arcano: [4, 2], cristal_gigante: [3, 2], trono: [4, 2], mesa_banquete: [5, 1], banco_longo: [5, 1], cama_real: [3, 3], lareira_real: [4, 1], estante_real: [3, 1], fogao_real: [3, 1], balcao_cozinha: [3, 1], mesa_mapa: [3, 1], grade_cela: [3, 1], muro_ruina: [4, 1], tumulo_arcano: [3, 1], coluna_arcana_q: [2, 1], iglu: [3, 2], coreto: [4, 3], estatua_urso: [2, 2], estatua_rei: [2, 1], tonel: [2, 1], guarita: [2, 1], pedra_viagem: [2, 1], armadura: [1, 1], coluna_salao: [1, 1], coluna_arcana: [1, 1], pedestal_livro: [1, 1], braseiro_roxo: [1, 1], gaiola_alma: [1, 1], estandarte: [1, 1], arvore_morta: [1, 1], boneco_neve: [1, 1], aboboras: [2, 1], harpa: [1, 1], corvo: [1, 1], escada_porao: [2, 1] };
+  { const k = s.replace(/_(areia|gelo)$/, ''), q = V36[k] || (/^castelo_/.test(s) ? V36.castelo : /^trono_/.test(s) ? V36.trono : null); if (q) return linha(q[0], q[1]);
+    if (k === 'portao_castelo') { const y = Math.floor((b.foot - 4) / T), c = Math.floor(b.cx / T); for (let x = c - 4; x <= c + 4; x++) if (Math.abs((x + .5) * T - b.cx) > 42 * (o.sc || 1)) tiles.push([x, y], [x, y - 1]); return tiles }
+    if (k === 'arco_ruina') { const y = Math.floor((b.foot - 4) / T), c = Math.floor(b.cx / T); return [[c - 2, y], [c + 2, y]] } if (/^(quadro_rei|vitral|trigo)/.test(k)) return [] }
   if (/^(house|temple|tent|fbed|sfbed|cas|sobrado|cabana|celeiro|capela|ferraria|iurta|barraca|moinho|torre_vigia|torre_mago|tenda_l)/.test(s)) { fw = Math.max(1, Math.floor(b.w / T) - 1); fh = Math.max(1, Math.round(b.h / T) - 1) }
   else if (/^(muro_pedra_v|cerca_viva_v|cerca_ferro_v)/.test(s)) { fw = 1; fh = Math.max(1, Math.round(b.h / T) - 1) }
   else if (/^(portao_pedra)/.test(s)) { const y = Math.floor((b.foot - 4) / T), c = Math.floor(b.cx / T), k = Math.round(b.w / T / 2); for (let x = c - k; x <= c + k; x++) if (Math.abs((x + .5) * T - b.cx) > 34 * (o.sc || 1)) tiles.push([x, y]); return tiles }

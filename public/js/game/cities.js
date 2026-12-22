@@ -15,6 +15,9 @@
      inicio: [x, y], passeio: [[x0,y0,x1,y1]], zonas: [{ n, s, i, r:[x0,y0,x1,y1] }], amb: [r,g,b] }
    ===================================================================== */
 const CITIES = {};          // preenchido pelos arquivos js/data/cities/*.js
+/* objetos em formato curto (cidades grandes têm milhares): n = nomes, e = extras (cor, espelho…), v = [nome, x, y, by − y, extra] em sequência */
+function zipObjs(d) { if (!d.objs) return d; const n = [], e = [], v = [], ix = (L, k) => { let i = L.indexOf(k); if (i < 0) i = L.push(k) - 1; return i }; for (const o of d.objs) { const { s, x, y, by, ...r } = o, k = JSON.stringify(r); v.push(ix(n, s), Math.round(x), Math.round(y), Math.round((by ?? y) - y), k === '{}' ? 0 : ix(e, k) + 1) } const q = { ...d, oz: { n, e: e.map(k => JSON.parse(k)), v } }; delete q.objs; return q }
+function unzipObjs(d) { if (!d || !d.oz) return d; const { n, e, v } = d.oz; d.objs = []; for (let i = 0; i < v.length; i += 5) d.objs.push({ s: n[v[i]], x: v[i + 1], y: v[i + 2], by: v[i + 2] + v[i + 3], ...(v[i + 4] ? e[v[i + 4] - 1] : null) }); delete d.oz; return d }
 function registerCity(def) { CITIES[def.id] = def }
 const CITY_LS = 'aldor-adm-cities';
 function cityOverrides() { try { return JSON.parse(localStorage.getItem(CITY_LS)) || {} } catch (e) { return {} } }
@@ -64,8 +67,8 @@ function auroraFromJson() {
 /* cópia da cidade (com as edições do ADM salvas neste navegador por cima) */
 function getCity(id) {
   const ov = cityOverrides()[id];
-  if (ov) return JSON.parse(JSON.stringify(ov));
-  if (CITIES[id]) return JSON.parse(JSON.stringify(CITIES[id]));
+  if (ov) return unzipObjs(JSON.parse(JSON.stringify(ov)));
+  if (CITIES[id]) return unzipObjs(JSON.parse(JSON.stringify(CITIES[id])));
   if (id === 'aurora') { const a = addAuroraObjs(auroraFromJson()); try { const old = JSON.parse(localStorage.getItem('aldor-adm-city')); if (old) { if (old.objs) a.objs = old.objs; if (old.block) a.bloqueio = old.block; if (old.lights) a.luzes = old.lights; if (old.npcs) a.npcs = old.npcs } } catch (e) { } return a }   // edições da versão anterior do editor
   return null;
 }

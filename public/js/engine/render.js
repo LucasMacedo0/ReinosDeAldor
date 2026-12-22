@@ -93,8 +93,8 @@ function render() {
   // iluminação
   let target;
   if (MAP.kind === 'dungeon') target = MAP.amb;
-  else if (MAP.inside) target = [34, 18, 8, .5];
-  else { const h = gameHour(), d = dayDark(h) + (WX.type === 'rain' ? .12 : WX.type === 'snow' ? .05 : 0) + (MAP.def.escuro || 0); const dusk = h >= 16 && h < 20 ? 1 - Math.abs(h - 18) / 2 : 0, ab = MAP.amb || [14, 16, 40]; target = [ab[0] + dusk * 50, ab[1] + dusk * 10, ab[2] - dusk * 10, Math.min(.75, d)] }
+  else if (MAP.inside) target = MAP.inside.castelo ? [22, 14, 16, MAP.inside.castelo > 1 ? .68 : .42] : [34, 18, 8, .5];
+  else { const h = gameHour(), d = dayDark(h) + (WX.type === 'rain' ? .12 : WX.type === 'snow' ? .05 : 0) + (MAP.def.escuro || 0); const dusk = h >= 16 && h < 20 ? 1 - Math.abs(h - 18) / 2 : 0, ab = MAP.amb || [14, 16, 40]; target = [ab[0] + dusk * 50, ab[1] + dusk * 10, ab[2] - dusk * 10, Math.min(.75, d)]; const zs = P && MAP.zonas && typeof zonaSombria === 'function' && zonaSombria(P.x, P.y); if (zs) target = [34, 12, 62, Math.max(target[3], zs.esc)] }
   for (let i = 0; i < 4; i++) amb[i] += (target[i] - amb[i]) * .05;
   lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, lc.width, lc.height);
   lx.fillStyle = `rgba(${amb[0] | 0},${amb[1] | 0},${amb[2] | 0},${amb[3]})`; lx.fillRect(0, 0, lc.width, lc.height); lx.globalCompositeOperation = 'destination-out';

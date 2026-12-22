@@ -22,7 +22,7 @@ function olHello() {
   if (!CH) return; const pt = CH.pets && CH.pets.active, o = pt && CH.pets.owned[pt]; let r = 0; if (gearOn()) for (const k in CH.eq || {}) if (CH.eq[k]) r = Math.max(r, CH.eq[k].r);
   olSend({ t: 'hello', name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, pet: o ? { id: pt, l: o.lvl, f: o.forma ?? null } : null, r });
 }
-function olMap() { return MAP && MAP.kind === 'city' && !MAP.inside && !MAP.arena ? 'c:' + (MAP.id || CH.city) : '' }
+function olMap() { return MAP && MAP.kind === 'city' && !MAP.arena && (!MAP.inside || MAP.inside.castelo) ? 'c:' + (MAP.id || CH.city) : '' }
 /* manda a posição quando muda (e de vez em quando, para quem acabou de chegar) */
 function olTick() {
   if (!OL.ws || OL.ws.readyState !== 1 || !CH || !P || SCREEN !== 'game') return;

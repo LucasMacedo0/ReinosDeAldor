@@ -243,3 +243,15 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Mochila**: `vendeCerto` pede confirmação de Épico para cima.
 - **Mordomo**: vende só `MORDOMO_DECO` (decoração exclusiva) e melhorias da casa.
 - **Habilidades** (`js/engine/skfx4.js`): texturas de luz (`LUZ4`), folhas prontas por paleta (`folha4`, um desenho por efeito) e a assinatura de cada especialização (`ASSINA`).
+
+## v36 — cidades 240×200, castelos, mestres sombrios, 102 trajes e evolução das habilidades
+- **Cidades** (`js/data/cities/aurora.js`, `porto.js`, `nevalia.js`): geradas por `ferramentas_arte/cenario/cidades36.py` (+ `cidades36.js`, que roda dentro da página). A cidade antiga fica inteira no meio (`ox`, `oy`). Formato curto dos objetos: `oz` (`zipObjs`/`unzipObjs` em `js/game/cities.js`); o editor salva nesse formato. Campos novos: `viagens` (pedras de viagem), `bichos`, `zonas[].esc` (escuridão da zona). O gerador confere se dá para chegar a pé em todo NPC, porta e ponto de coleta.
+- **Catálogo novo** `assets/extra3.webp/json` (`ferramentas_arte/pintura/novos36.py`): castelos, muralhas (3 cores), salão do trono, ruínas arcanas, porto, neve. Mesmo prefixo `x:`.
+- **Castelos por dentro** (`js/game/reinos.js`): `SALAS` (salão, biblioteca, arsenal, cozinha, quarto, conselho, capela) e `PORAO` (celas, adega, tesouro, passagem secreta). Tudo fora de uma sala é parede. Jogadores se veem no castelo (mapa `c:<cidade>:castelo`).
+- **Reis** (`REIS`): fala, missão do dia (`CH.mrei`), favor (`CH.favor`) e prêmios (`PREMIOS_REI`). NPC com `alc` conversa de longe; `sit` desenha sentado; `guarda` some da lista; `bolhas` são falas soltas.
+- **NPCs**: a roupa (`look`, aceita `of` = traje) só fica na memória perto do jogador (`updReinos`).
+- **Mestres sombrios** (`js/game/mestre.js`): `CH.apr` guarda as habilidades aprendidas (`null` = personagem antigo, sabe todas). `skOk(s)` diz se pode usar. A última pede a Prova das Sombras (`PROVA`, `CH.prova`).
+- **Mana** (`custoOf`): o custo nunca passa de `s.mp / 320` da barra; regeneração de 5% por segundo. A arena foi rebalanceada (`ferramentas/pvp_sim.mjs ajustar`).
+- **Agilidade** da roda: +2% de velocidade de ataque e +2% de movimento por ponto (`stat2`, `v2`).
+- **Trajes** (`js/data/trajes36.js`, arte em `ferramentas_arte/r3d/outfits36.py`, depois `empacota36.py`): 12 por classe, com `tipo` `div`, `som` ou `npc`. Vários webp num arquivo só (`PACOTE`; `pedaco()` em `look.js`).
+- **Evolução das habilidades** (`js/engine/evolucao.js`): níveis 100, 1.000, 5.000 e 10.000. Só visual. `PALV` troca a paleta da magia; `EVO_HUE` tem a cor Suprema de cada especialização.

@@ -5,8 +5,8 @@
    defesa da praça, as ondas e quem ajudou.
    ===================================================================== */
 export const INV = {
-  cidade: 'aurora', centro: [50, 35], area: [37, 14, 63, 46], dur: 9 * 60e3,
-  portas: [[38, 35], [62, 35], [50, 45], [44, 45], [57, 45], [38, 28], [62, 28]],
+  cidade: 'aurora', centro: [120, 117], area: [107, 96, 133, 128], dur: 9 * 60e3,
+  portas: [[108, 117], [132, 117], [120, 127], [114, 127], [127, 127], [108, 110], [132, 110]],
   ondas: [
     { n: 'Bando de goblins', L: ['goblin', 'kobold', 'goblin', 'orc'], q: 7, hp: 7 },
     { n: 'Mortos que andam', L: ['esqueleto', 'zumbi', 'esqueleto', 'mumia'], q: 9, hp: 10 },
@@ -23,7 +23,7 @@ export class Invasao {
     const O = INV.ondas[this.onda++], g = Math.max(1, this.gente().length); this.pico = Math.max(this.pico, g); const n = Math.min(26, Math.round(O.q * (1 + (g - 1) * .45))), k = 1 + Math.min(1.2, (g - 1) * .12);
     for (let i = 0; i < n; i++) this.cria(R(O.L), O.hp * k, 0); if (O.chefe) this.cria(O.chefe, O.chp * (1 + (g - 1) * .8), 1); this.envia({ t: 'iv', k: 'onda', onda: this.onda, n: O.n, chefe: O.chefe || '' });
   }
-  cria(key, hp, b) { const p = b ? [50, 44] : R(INV.portas), id = ++this.seq; this.M.set(id, { id, key, b, hp, mhp: hp, x: p[0] + Math.floor(Math.random() * 3) - 1, y: p[1] + Math.floor(Math.random() * 3) - 1, p: 0 }) }
+  cria(key, hp, b) { const p = b ? [120, 126] : R(INV.portas), id = ++this.seq; this.M.set(id, { id, key, b, hp, mhp: hp, x: p[0] + Math.floor(Math.random() * 3) - 1, y: p[1] + Math.floor(Math.random() * 3) - 1, p: 0 }) }
   passo(t = Date.now()) {   // chamado a cada 500 ms
     if (this.over) return; const G = this.gente(), [cx, cy] = INV.centro;
     if (!this.M.size && t >= this.prox) { if (this.onda >= INV.ondas.length) return this.encerra(true, t); if (!this.espera) { this.espera = 1; this.prox = t + (this.onda ? 5000 : 0); if (this.onda) return this.envia({ t: 'iv', k: 'est', ...this.pub(t) }) } if (t >= this.prox) { this.espera = 0; this.novaOnda(t) } }

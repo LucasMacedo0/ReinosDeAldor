@@ -8,7 +8,7 @@
    3) Cada especialização ganha uma assinatura: um gesto ao conjurar e uma
       marca no impacto (ASSINA), por cima da receita própria de cada uma.
    ===================================================================== */
-const TX4 = new Map();
+const TX4 = new MapaV();
 function tx4(nome, pal, w, h, fn) { const k = nome + '|' + pal; let c = TX4.get(k); if (c) return c; c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: false }); fn(g, PAL3[pal] || PAL3.arcano, w, h); TX4.set(k, c); if (TX4.size > 220) TX4.delete(TX4.keys().next().value); return c }
 const rg4 = (g, x, y, r, L) => { const q = g.createRadialGradient(x, y, 0, x, y, r); for (const [s, c] of L) q.addColorStop(s, c); return q };
 const LUZ4 = {
@@ -47,8 +47,8 @@ glyph = function (n, pal) {
 stamp = function (g, n, pal, x, y, sc = 1, rot = 0, a = 1) { if (a <= 0) return; const im = glyph(n, pal), s = 11 * sc * 1.12, o = g.globalAlpha, sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = true; g.globalAlpha = o * a; if (rot) { g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(im, -s / 2, -s / 2, s, s); g.restore() } else g.drawImage(im, x - s / 2, y - s / 2, s, s); g.globalAlpha = o; g.imageSmoothingEnabled = sm };
 /* ---------- peças de desenho ---------- */
 /* folha de quadros feita uma vez por paleta: depois cada efeito é um único desenho por quadro (é o que mantém o FPS) */
-const FOLHA4 = new Map();
-function folha4(nome, pal, w, h, q, esc, fn) { const k = nome + '|' + pal; let c = FOLHA4.get(k); if (c) { c._u = now; return c } c = document.createElement('canvas'); c.width = Math.round(w * esc) * q; c.height = Math.round(h * esc); const g = c.getContext('2d'); g.imageSmoothingEnabled = true; for (let i = 0; i < q; i++) { g.save(); g.setTransform(esc, 0, 0, esc, i * Math.round(w * esc), 0); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.translate(w / 2, 0); fn(g, i / q); g.restore() } c._u = now; c._w = Math.round(w * esc); FOLHA4.set(k, c); if (FOLHA4.size > 44) { const v = [...FOLHA4.entries()].sort((a, b) => a[1]._u - b[1]._u)[0]; FOLHA4.delete(v[0]) } return c }
+const FOLHA4 = new MapaV();
+function folha4(nome, pal, w, h, q, esc, fn) { const k = nome + '|' + pal; let c = FOLHA4.get(k); if (c) { c._u = now; return c } c = document.createElement('canvas'); c.width = Math.round(w * esc) * q; c.height = Math.round(h * esc); const g = c.getContext('2d'); g.imageSmoothingEnabled = true; for (let i = 0; i < q; i++) { g.save(); g.setTransform(esc, 0, 0, esc, i * Math.round(w * esc), 0); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.translate(w / 2, 0); fn(g, i / q); g.restore() } c._u = now; c._w = Math.round(w * esc); FOLHA4.set(k, c); if (FOLHA4.size > 60) { const v = [...FOLHA4.entries()].sort((a, b) => a[1]._u - b[1]._u)[0]; FOLHA4.delete(v[0]) } return c }
 function quadro4(g, c, q, ph, x, y, w, h, m = 'lighter', fl = 0) { const i = Math.min(q - 1, Math.max(0, Math.floor(ph * q))), c0 = g.globalCompositeOperation; g.globalCompositeOperation = m; if (fl) { g.save(); g.translate(x, y); g.scale(-1, 1); g.drawImage(c, i * c._w, 0, c._w, c.height, -w / 2, 0, w, h); g.restore() } else g.drawImage(c, i * c._w, 0, c._w, c.height, x - w / 2, y, w, h); g.globalCompositeOperation = c0 }
 /* chama viva: bolhas de luz que sobem, afinam e esfriam (altura 70, largura 30, pé em y = 100) */
 function chamaBase(g, pal, ph, sd) {

@@ -6,7 +6,7 @@
 const ADL = { tabs: [['Servidor', 'crown'], ['Números', 'treasure-map'], ['Eventos', 'falling-star'], ['Códigos', 'present'], ['Denúncias', 'shouting']], q: '', n: 0 };
 const admPost = (k, body, ok) => api('admin/' + k, { method: 'POST', body }).then(r => { if (ok) admMsg(typeof ok === 'function' ? ok(r) : ok); return r }).catch(e => { admMsg(e.message, 'r'); return null });
 const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 90 ? 'agora' : s < 5400 ? `há ${Math.round(s / 60)} min` : s < 129600 ? `há ${Math.round(s / 3600)} h` : `há ${Math.round(s / 86400)} dias` };
-const whereIs = m => !m ? 'carregando ou numa dungeon' : m.startsWith('c:') ? ((getCity(m.slice(2)) || {}).nome || m.slice(2)) : m.startsWith('d:') || m.startsWith('g:') ? 'numa dungeon' : m.startsWith('i:') ? 'dentro de uma casa' : 'na arena';
+const whereIs = m => !m ? 'carregando ou numa dungeon' : m.startsWith('c:') ? ((CITIES[m.slice(2).split(':')[0]] || cityOverrides()[m.slice(2)] || {}).nome || m.slice(2)) + (m.includes(':castelo') ? ' (castelo)' : m.includes(':porao') ? ' (masmorra)' : '') : m.startsWith('d:') || m.startsWith('g:') ? 'numa dungeon' : m.startsWith('i:') ? 'dentro de uma casa' : 'na arena';
 const sect = (t, h, d = '') => `<section class="adsec"><h4>${t}</h4>${d ? `<p class="mut">${d}</p>` : ''}${h}</section>`;
 const bossList = () => { const s = new Set(DUNGEONS.map(d => d.chefe).filter(Boolean)); for (const d of DUNGEONS) for (const a of d.andares || []) if (a.chefe) s.add(a.chefe); return [...s].filter(k => MONSTERS[k]) };
 /* ---------- números: o que precisa melhorar ---------- */

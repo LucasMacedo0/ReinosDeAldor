@@ -19,7 +19,7 @@ function fight(A, B) {
   const a = mk(A), b = mk(B); let d = 14, t = 0; const tick = 50;
   for (; t < 180000; t += tick) { damp = Math.max(.1, 1 - t / 45000);
     for (const [x, y] of Math.random() < .5 ? [[a, b], [b, a]] : [[b, a], [a, b]]) {
-      if (x.hp <= 0 || y.hp <= 0) continue; if (t % 500 === 0) { const h = x.hp / x.S.mhp; x.S = stat(x.c, x.id, x.tb, t); x.mp = Math.min(x.S.mmp, x.mp + x.S.mmp * .015 * (1 + x.S.B.mpr / 100)); x.hp = Math.min(x.S.mhp, x.hp + x.S.mhp * .5 * .006) }
+      if (x.hp <= 0 || y.hp <= 0) continue; if (t % 500 === 0) { const h = x.hp / x.S.mhp; x.S = stat(x.c, x.id, x.tb, t); x.mp = Math.min(x.S.mmp, x.mp + x.S.mmp * .025 * (1 + x.S.B.mpr / 100)); x.hp = Math.min(x.S.mhp, x.hp + x.S.mhp * .5 * .006) }
       const rng = x.S.C.range, step = 225 * (x.slow > t ? 1.7 : 1) / (1 + x.S.mspd / 100); x.mv += tick;
       if (x.mv >= step) { if (d > rng) { d -= 1; x.mv = 0 } else if (rng > 1 && d <= 2 && y.S.C.range === 1 && Math.random() < .32) { d += 1; x.mv = 0; x.ls = t } else x.mv = step }
       if (d <= rng && t - x.la >= x.S.aspd) { x.la = t; hit(x, y, 1, {}, t) }
@@ -28,7 +28,7 @@ function fight(A, B) {
       for (const o of x.hots) if (t >= o.n && t < o.e) { o.n += o.k; heal(x, o.p) }
       for (const s of x.sum) if (t < s.e && t - s.l > 1100 && t > s.b) { s.l = t; if (Math.random() < .8) hit(x, y, s.p / 100, { summ: 1 }, t) } x.sum = x.sum.filter(s => t < s.e);
       if (t - x.ls < x.react) continue;
-      for (const s of x.sk) { const cost = s.mp * 3; if ((x.cd[s.id] || 0) > t || x.mp < cost) continue; const r = s.range || 1, o = { sk: 1, exec: s.exec, missing: s.missing, slow: s.slow };
+      for (const s of x.sk) { const cost = Math.min(s.mp * 3, x.S.mmp * s.mp / 320); if ((x.cd[s.id] || 0) > t || x.mp < cost) continue; const r = s.range || 1, o = { sk: 1, exec: s.exec, missing: s.missing, slow: s.slow };
         if (['heal', 'hot'].includes(s.k) && x.hp > x.S.mhp * .65) continue; if (s.k === 'shield' && x.hp > x.S.mhp * .85) continue; if (s.k === 'buff' && d > rng + 1) continue;
         if (['hit', 'dot', 'leech', 'dash', 'aoeT', 'line', 'chain', 'multi'].includes(s.k) && !near(r, d)) continue; if (s.k === 'aoe' && (s.at ? d > r : d > s.rad)) continue; if (s.k === 'zone' && (s.self ? d > s.rad : d > r)) continue; if (s.k === 'summon' && x.sum.filter(q => q.w === s.what).length >= s.max) continue;
         x.mp -= cost; x.cd[s.id] = t + s.cd * .8 * (1 - x.S.cdr / 100); x.ls = t; const miss = ['line', 'aoe', 'aoeT'].includes(s.k) ? .9 : 1; if (Math.random() > miss) break;

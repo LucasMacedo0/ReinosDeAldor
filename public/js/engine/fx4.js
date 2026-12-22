@@ -5,7 +5,7 @@
    fica guardada. As peças de fx3.js (explosão, chama, coluna, corte…)
    passam a usar estes sprites, então toda habilidade melhora junto.
    ===================================================================== */
-const TINT4 = new Map(); let FXN = 0;
+const TINT4 = new MapaV(); let FXN = 0;
 function lut4(pal) { const h = c => { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }, p = PAL3[pal].map(h), S = [p[0].map(v => v * .35), ...p], X = [0, .25, .5, .78, 1], L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const u = i / 255; let k = 0; while (k < 3 && u > X[k + 1]) k++; const f = (u - X[k]) / (X[k + 1] - X[k]); for (let j = 0; j < 3; j++) L[i * 3 + j] = S[k][j] + (S[k + 1][j] - S[k][j]) * f } return L }
 function sheet4(n, pal) {
   const key = n + '|' + pal; let c = TINT4.get(key); if (c) { c._u = ++FXN; return c } if (!A.fx4) return null;

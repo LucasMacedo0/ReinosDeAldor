@@ -58,3 +58,6 @@ function sprPreview(S) {
 }
 /* faíscas suaves do traje lendário, na cor do brilho dele */
 function lendaFx(e, x, y, sc) { if (Math.random() > .07) return; const l = e === P ? CH.look : e.look, t = l && TRAJE[l.of]; part({ x: x + rnd(-14, 14) * sc, y: y - rnd(4, 46) * sc, vy: rnd(-30, -10), vx: rnd(-5, 5), life: rnd(700, 1300), s0: rnd(1.6, 3), col: t ? t.br : '#ffe08a', drag: 1 }) }
+
+/* sentado: some com as pernas, que ficam atrás da mesa, do banco ou do trono */
+{ const d0 = drawSprite; drawSprite = function (c, e, fx, fy, alpha) { if (!e.sit) return d0(c, e, fx, fy, alpha); c.save(); c.beginPath(); c.rect(fx - 40, fy - 70, 112, 70 + T - 1 - e.sit); c.clip(); d0(c, e, fx, fy, alpha); c.restore() } }

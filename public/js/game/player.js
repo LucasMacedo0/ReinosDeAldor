@@ -15,8 +15,8 @@ function updPlayer() {
     const hd = held.length ? KD[held[held.length - 1]] : null;
     if (hd) { P.path = null; P.talk = null; P.gather = null; goal = null; const nx = P.x + hd[0], ny = P.y + hd[1]; if (!blocked(nx, ny, P)) move(P, nx, ny, stepDur()); else { P.dir = hd[1] > 0 ? 0 : hd[1] < 0 ? 1 : hd[0] < 0 ? 2 : 3; if (hd[1] < 0) { const dr = doorAt(P.x, P.y); if (dr) enterHouse(dr) } } }
     else if (idle && idleAI()) { }
-    else if (P.path && P.path.length) { const n = P.path[0]; if (blocked(n.x, n.y, P)) { P.path = goal ? findPath(P.x, P.y, (x, y) => x === goal.x && y === goal.y) : (P.talk ? findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= 1) : null) } else { P.path.shift(); move(P, n.x, n.y, stepDur()) } if (P.path && !P.path.length) goal = null }
-    else if (P.talk) { const n = P.talk; P.talk = null; if (n.portal) { if (cheb(P, n) <= 1) openTravel() } else if (n.node) { if (cheb(P, n) <= 1) useNode(n) } else if (cheb(P, n) <= 1) { face(P, n); openNpc(n) } else if (n.kind === 'n' && n.cx != null && now - (WALK.t0 || 0) < 60000) { P.talk = n; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, n) <= 1, 30000); if (!P.path) P.talk = null } }
+    else if (P.path && P.path.length) { const n = P.path[0]; if (blocked(n.x, n.y, P)) { P.path = goal ? findPath(P.x, P.y, (x, y) => x === goal.x && y === goal.y) : (P.talk ? findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= (P.talk.alc || 1)) : null) } else { P.path.shift(); move(P, n.x, n.y, stepDur()) } if (P.path && !P.path.length) goal = null }
+    else if (P.talk) { const n = P.talk; P.talk = null; if (n.portal) { if (cheb(P, n) <= 1) openTravel() } else if (n.node) { if (cheb(P, n) <= 1) useNode(n) } else if (cheb(P, n) <= (n.alc || 1)) { face(P, n); openNpc(n) } else if (n.kind === 'n' && n.cx != null && now - (WALK.t0 || 0) < 60000) { P.talk = n; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, n) <= (n.alc || 1), 48000); if (!P.path) P.talk = null } }
     else if (P.tgt && P.follow && (atkAuto() || MACRO.on) && !alcanca(P, P.tgt, R)) { const tg = P.tgt, p = findPath(P.x, P.y, (x, y) => Math.max(Math.abs(x - tg.x) - (tg.rx || 0), Math.abs(y - tg.y)) <= R && vendo({ x, y }, tg), 2500); if (p && p.length) move(P, p[0].x, p[0].y, stepDur()) }
   }
   if (P.tgt && atkAuto() && alcanca(P, P.tgt, R) && now - P.lastAtk >= S.aspd && !P.moving) {
@@ -28,7 +28,7 @@ function updPlayer() {
   houseTick(); mineTick();
   if (now - lastRegen >= 1000) {
     lastRegen = now; const city = MAP.kind === 'city' && !MAP.arena;
-    P.hp = Math.min(S.mhp, P.hp + S.mhp * (city ? .06 : .006 + (S.B.regen || 0) / 100)); P.mp = Math.min(S.mmp, P.mp + S.mmp * (city ? .1 : .03) * (1 + S.B.mpr / 100));
+    P.hp = Math.min(S.mhp, P.hp + S.mhp * (city ? .06 : .006 + (S.B.regen || 0) / 100)); P.mp = Math.min(S.mmp, P.mp + S.mmp * (city ? .12 : .05) * (1 + S.B.mpr / 100));
   }
   if (RUN && MAP.exit && P.x === MAP.exit[0] && P.y === MAP.exit[1] && !idle && now - RUN.enterT > 1500) leaveRun();
   if (MAP.kind === 'city' && MAP.portal && cheb(P, { x: MAP.portal.tx, y: MAP.portal.ty }) <= 1 && !P.portalShown) { P.portalShown = 1; openDungeons() }
@@ -49,7 +49,7 @@ function idleAI() {
 function autoSkills() {
   if (P.moving || now - (P.lastAuto || 0) < 350) return; P.lastAuto = now; const L = skillList();
   for (let i = L.length - 1; i >= 0; i--) {
-    const s = L[i]; if (!s || s.lvl > CH.lvl || (P.cds[s.id] || 0) > now) continue;
+    const s = L[i]; if (!s || !skOk(s) || (P.cds[s.id] || 0) > now) continue;
     if (['heal', 'hot', 'shield'].includes(s.k) && P.hp > STATS.mhp * .65) continue;
     if (s.k === 'buff' && !MONS.some(m => cheb(P, m) <= 6)) continue;
     if (s.healPct && P.hp > STATS.mhp * .5 && !MONS.some(m => m.boss)) continue;

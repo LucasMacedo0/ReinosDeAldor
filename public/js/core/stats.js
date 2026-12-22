@@ -31,7 +31,7 @@ function calcStats(ch, now = Date.now()) {
   for (const sl in ch.eq) { const it = ch.eq[sl]; if (!it) continue; const s = itemStats(it); addB(flat, s.flat); addB(B, s.pct); if (it.set) sets[it.set] = (sets[it.set] || 0) + 1 }
   for (const id in sets) { const S = SETS.find(x => x.id === id); if (!S) continue; if (sets[id] >= 2) addB(B, S.b2); if (sets[id] >= 4) addB(B, S.b4); if (sets[id] >= 6 && S.b6) addB(B, S.b6) }
   const nodes = wheelFor(ch.spec);
-  for (const n of nodes) { const r = ch.wheel[n.id] || 0; if (r) B[n.stat] = (B[n.stat] || 0) + n.v * r }
+  for (const n of nodes) { const r = ch.wheel[n.id] || 0; if (r) { B[n.stat] = (B[n.stat] || 0) + n.v * r; if (n.stat2) B[n.stat2] = (B[n.stat2] || 0) + n.v2 * r } }
   const core = ch.wheel.core || 0; if (core) B.all += WHEEL_CORE.v * core;
   if (ch.pets.active) { const p = PETS.find(x => x.id === ch.pets.active), o = ch.pets.owned[p.id]; if (o) B[p.stat] = (B[p.stat] || 0) + p.v + p.g * (o.lvl - 1) }
   for (const f of ch.buffs) if (f.until > now) addB(B, f.b);

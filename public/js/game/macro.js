@@ -39,7 +39,7 @@ function macroTick() {
   if (M.pot && P.hp < S.mhp * M.pot / 100 && !inPvp()) usePot('h', 1);
   let t = P.tgt && P.tgt.hp > 0 ? P.tgt : null; if (t && t.dummy && M.atk && MONS.some(m => !m.dummy && m.hp > 0 && alcanca(P, m, 9))) t = null; if (!t && M.atk && !idle) { t = nearest(P, 9, 1, m => !m.dummy)[0] || nearest(P, 9, 1, macFoe)[0] || null; if (t && !held.length && !P.path) { P.tgt = t; P.follow = true } }
   const foes = MONS.filter(m => macFoe(m) && cheb(P, m) <= 9 && vendo(P, m)); if (P.moving && S.C.range > 1 && held.length) return;
-  for (const id of M.sk) { const s = sk.find(q => q.id === id); if (!s || s.lvl > CH.lvl || (P.cds[s.id] || 0) > now) continue; if (regraOk(s, regraDe(s), t, foes) && castSkill(s, 1)) return }
+  for (const id of M.sk) { const s = sk.find(q => q.id === id); if (!s || !skOk(s) || (P.cds[s.id] || 0) > now) continue; if (regraOk(s, regraDe(s), t, foes) && castSkill(s, 1)) return }
 }
 /* resumo da regra em uma frase */
 function regraTxt(s, r) {
@@ -47,7 +47,7 @@ function regraTxt(s, r) {
   if (r.hp) L.push(`sua vida ${r.hp === 'menos' ? 'abaixo' : 'acima'} de ${r.hpv}%${r.hp === 'menos' && r.ali && CH.cls === 'sacerdotisa' ? ` ou aliado abaixo de ${r.ali}%` : ''}`); if (r.mp) L.push(`${STATS.C.res.toLowerCase()} acima de ${r.mp}%`); if (r.al) L.push(`alvo ${r.al === 'menos' ? 'abaixo' : 'acima'} de ${r.alv}%`); if (r.n > 1) L.push(`${r.n} ou mais inimigos juntos`); return L.join(' · ');
 }
 function openMacro(abre) {
-  if (!CH) return; if (abre !== undefined) MACRO.ab = abre; const M = macOf(), L = specSkills().filter(s => s.lvl <= CH.lvl), sel = M.sk.map(id => L.find(s => s.id === id)).filter(Boolean), rest = L.filter(s => !M.sk.includes(s.id)), col = (CLASSES[CH.cls].specs.find(x => x.id === CH.spec) || {}).c;
+  if (!CH) return; if (abre !== undefined) MACRO.ab = abre; const M = macOf(), L = specSkills().filter(skOk), sel = M.sk.map(id => L.find(s => s.id === id)).filter(Boolean), rest = L.filter(s => !M.sk.includes(s.id)), col = (CLASSES[CH.cls].specs.find(x => x.id === CH.spec) || {}).c;
   if (MACRO.ab && !M.sk.includes(MACRO.ab)) MACRO.ab = null;
   const pc = (v, k, L2) => `<select data-k="${k}">${L2.map(q => `<option value="${q}" ${+v === q ? 'selected' : ''}>${q}%</option>`).join('')}</select>`, P5 = Array.from({ length: 19 }, (_, i) => 95 - i * 5), op = (v, k, L2) => `<select data-k="${k}">${L2.map(([a, n]) => `<option value="${a}" ${String(v) === String(a) ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
   const painel = s => { const r = regraDe(s), dur = MC_DURA.includes(s.k); return `<div class="mcr" data-r="${s.id}">

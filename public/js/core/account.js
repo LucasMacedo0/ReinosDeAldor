@@ -23,11 +23,12 @@ function newChar(name, cls, spec, look) {
     inv: [], eq: {}, gems: {}, mats: {}, wheel: {}, pets: { owned: {}, active: null }, buffs: [],
     prof: { min: { l: 1, x: 0 }, erva: { l: 1, x: 0 }, pesca: { l: 1, x: 0 }, alquimia: { l: 1, x: 0 }, culinaria: { l: 1, x: 0 } },
     dung: {}, idle: null, daily: null, weekly: null, login: null, set: { autoSell: 0, autoPot: true, hat: true }, created: Date.now(), lastSeen: Date.now(), krampus: 0,
-    city: 'aurora', fish: {}, rod: 0, bait: null, farm: { plots: [], open: 4 }, seeds: { trigo: 3, cenoura: 2 }, story: { c: 0, p: 0, prog: 0 },
+    city: 'aurora', fish: {}, rod: 0, bait: null, farm: { plots: [], open: 4 }, seeds: { trigo: 3, cenoura: 2 }, story: { c: 0, p: 0, prog: 0 }, apr: {},
   };
 }
 function fixChar(c) {   // garante campos de saves antigos
   const d = newChar(c.name, c.cls, c.spec, c.look);
+  if (c.apr === undefined) c.apr = null;   // personagem de antes da v36: já sabe todas as habilidades
   for (const k in d) if (c[k] === undefined) c[k] = d[k];
   for (const k in d.prof) if (!c.prof[k]) c.prof[k] = { l: 1, x: 0 };
   for (const k in MATS) if (c.mats[k] === undefined) c.mats[k] = 0;

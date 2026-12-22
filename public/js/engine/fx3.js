@@ -6,7 +6,11 @@
    ---------------------------------------------------------------------
    Uma receita é uma função (de, alvo, centro, aoAcertar, habilidade).
    ===================================================================== */
-const PAL3 = {   // escuro, médio, claro, brilho
+/* PALV: variação de cor em uso (evolução das habilidades, js/engine/evolucao.js). Vazio = cores normais.
+   Quem pede PAL3.fogo com uma variação ligada recebe o fogo já na cor nova; as imagens guardadas também se separam por variação. */
+let PALV = '';
+class MapaV extends Map { get(k) { return super.get(PALV + k) } set(k, v) { return super.set(PALV + k, v) } }
+const PAL3 = new Proxy({   // escuro, médio, claro, brilho
   furia: ['#5a0f08', '#d8381a', '#ff8a3a', '#fff0b8'], armas: ['#6a0f1c', '#8d99ad', '#dfe7f2', '#ffffff'], gladiador: ['#5a3a12', '#c98a2a', '#ffd768', '#fffbe0'],
   fogo: ['#6b1408', '#e8491a', '#ffb03a', '#fff6c0'], gelo: ['#17406e', '#3f9be0', '#a5e6ff', '#ffffff'], arcano: ['#33126b', '#8a3df0', '#d79bff', '#ffffff'],
   precisao: ['#6a4a10', '#d9a72e', '#ffe98c', '#ffffff'], tempestade: ['#123a66', '#3a8ee8', '#aee6ff', '#fffde0'], selvagem: ['#1f4a1a', '#57a83a', '#b9ec6a', '#f6ffd8'],
@@ -16,7 +20,7 @@ const PAL3 = {   // escuro, médio, claro, brilho
   punho: ['#6a2a08', '#e07a1e', '#ffcf5a', '#fffbe0'], vento: ['#14524e', '#37b39f', '#a8f5e0', '#ffffff'], harmonia: ['#6a2a5a', '#e07ab0', '#ffd0e4', '#fffbe8'],
   elemental: ['#123c5a', '#2f9ac0', '#ffb04a', '#fff6d0'], draconico: ['#4a1030', '#c02a50', '#ff8a4a', '#ffe9a0'], espectral: ['#163a48', '#3f8f9f', '#9ff5e8', '#f0ffff'],
   terra: ['#3a2a18', '#7a5a36', '#b8935c', '#e8d0a0'], agua: ['#123a7a', '#2f7ae0', '#8ad0ff', '#ffffff'], ar: ['#4a6a7a', '#9ac8d8', '#e0f8ff', '#ffffff'],
-};
+}, { get(o, k) { if (!PALV || typeof k !== 'string' || !o[k]) return o[k]; const n = PALV + k; return o[n] || (o[n] = palVar(o[k], PALV)) } });
 /* símbolos 9×9: 1 = escuro, 2 = médio, 3 = claro, 4 = brilho */
 const GLY = {
   chama: '....1.... ...12.... ..1231... ..12321.. .1233321. .1234321. .1234421. ..12321.. ...111...', floco: '....3.... .2..3..2. ..2.3.2.. ...343... 333444333 ...343... ..2.3.2.. .2..3..2. ....3....',
@@ -34,18 +38,18 @@ const GLY = {
   fantasma: '..33333.. .3444443. 344444443 341441443 341441443 344444443 344444443 343443443 3..33..3.', espada: '........3 .......34 ......34. .....34.. ....34... 2..34.... .234..... .12...... 1..22....',
   vento: '...333... ..3...3.. .....33.. 33333.... ......... 3333333.. .......3. .....33.. .........', coracao: '......... .33...33. 344333333 344333333 333333333 .3333333. ..33333.. ...333... ....3....',
 };
-const GLYC = new Map();
+const GLYC = new MapaV();
 function glyph(n, pal) { const k = n + '|' + pal; let c = GLYC.get(k); if (c) return c; c = document.createElement('canvas'); const R = (GLY[n] || GLY.estrela).split(' ').filter(Boolean), p = PAL3[pal] || PAL3.arcano; c.width = c.height = 9; const g = c.getContext('2d'); R.slice(0, 9).forEach((r, y) => [...r].forEach((q, x) => { if (q > '0') { g.fillStyle = p[+q - 1]; g.fillRect(x, y, 1, 1) } })); GLYC.set(k, c); return c }
 /* ---------- lista de efeitos ---------- */
 const F3 = { L: [], g: null, cv: null, gl: [] };
 FX.s3 = F3.L;
-function f3(life, draw, o = {}) { FX.s3.push({ t: -(o.delay || 0), life, draw, gr: o.ground, at: o.at }); if (FX.s3.length > 260) FX.s3.splice(0, FX.s3.length - 260) }
+function f3(life, draw, o = {}) { FX.s3.push({ t: -(o.delay || 0), life, draw, gr: o.ground, at: o.at, pv: PALV && evoSorteia(PALV) }); if (FX.s3.length > 260) FX.s3.splice(0, FX.s3.length - 260) }
 function updF3(dt) { for (const e of FX.s3) e.t += dt; FX.s3 = FX.s3.filter(e => e.t < e.life) }
 function drawF3(c, ground) {
   const L = FX.s3.filter(e => !!e.gr === !!ground && e.t >= 0); if (!L.length) return;
   const K3 = GFX.lvl === 'alta' ? 1.5 : 1, W = Math.ceil((Math.ceil(vw) + 3) * K3), H = Math.ceil((Math.ceil(vh) + 3) * K3); if (!F3.cv) { F3.cv = document.createElement('canvas'); F3.g = F3.cv.getContext('2d') } if (F3.cv.width !== W || F3.cv.height !== H) { F3.cv.width = W; F3.cv.height = H }
   const g = F3.g, ox = Math.floor(camX) - 1, oy = Math.floor(camY) - 1; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.setTransform(K3, 0, 0, K3, -ox * K3, -oy * K3); g.imageSmoothingEnabled = true; g.lineJoin = 'round'; g.lineCap = 'butt'; F3.gl.length = 0;
-  for (const e of L) { g.save(); g.globalAlpha = 1; try { e.draw(g, Math.min(1, e.t / e.life), e.t, e) } catch (er) { e.life = 0; window.__fxe = String(er && er.stack).slice(0, 300) } g.restore() }
+  for (const e of L) { g.save(); g.globalAlpha = 1; PALV = e.pv || ''; try { e.draw(g, Math.min(1, e.t / e.life), e.t, e) } catch (er) { e.life = 0; window.__fxe = String(er && er.stack).slice(0, 300) } g.restore() } PALV = '';
   if (gq().glow) { c.save(); c.globalCompositeOperation = 'lighter'; for (const [x, y, r, col, a] of F3.gl) { c.globalAlpha = a; c.drawImage(softTex(col), x - r, y - r * .8, r * 2, r * 1.6) } c.restore() }
   const s = c.imageSmoothingEnabled; c.imageSmoothingEnabled = K3 > 1; c.drawImage(F3.cv, ox, oy, W / K3, H / K3); c.imageSmoothingEnabled = s;
 }

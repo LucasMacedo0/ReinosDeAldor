@@ -180,7 +180,7 @@ const WHEEL_RING1 = [
   { id: 'w_def', n: 'Couraça', stat: 'def', v: 2, max: 25, i: 'shield' },
   { id: 'w_crit', n: 'Precisão', stat: 'crit', v: .4, max: 25, i: 'crosshair' },
   { id: 'w_mp', n: 'Fluxo', stat: 'mpr', v: 4, max: 15, i: 'water-drop' },
-  { id: 'w_aspd', n: 'Agilidade', stat: 'aspd', v: 1, max: 20, i: 'sprint' },
+  { id: 'w_aspd', n: 'Agilidade', stat: 'aspd', v: 2, stat2: 'mspd', v2: 2, max: 20, i: 'sprint' },
   { id: 'w_mspd', n: 'Passos Leves', stat: 'mspd', v: 1.5, max: 20, i: 'boots' },
 ];
 /* nós de velocidade iguais para todas as especializações (anéis 2 e 3) */

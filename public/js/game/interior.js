@@ -8,7 +8,7 @@ const INW = 15, INH = 11;
 /* portas: o meio da frente de cada casa, uma linha abaixo dela */
 function cityDoors(M) {
   if (M.doors) return M.doors; M.doors = [];
-  M.objs.forEach((o, i) => { if (!/^(house|x:casa_|x:sobrado|x:capela)/.test(o.s)) return; const b = objBox(o), x = Math.floor(b.cx / T), y = Math.round((o.by ?? b.foot) / T); if (y < M.H && !isBlk(x, y)) M.doors.push({ x, y, o, i }) });
+  M.objs.forEach((o, i) => { if (!/^(house|x:casa_|x:sobrado|x:capela|x:cabana|x:castelo_)/.test(o.s)) return; const b = objBox(o), x = Math.floor(b.cx / T), y = Math.round((o.by ?? b.foot) / T); if (y < M.H && !isBlk(x, y)) M.doors.push({ x, y, o, i }) });
   return M.doors;
 }
 function doorAt(x, y) { return MAP && MAP.kind === 'city' && !MAP.inside ? cityDoors(MAP).find(d => d.x === x && d.y === y) : null }
@@ -93,7 +93,7 @@ function leaveHouse() { const I = MAP.inside; enterCity(I.door, I.city); sfx('do
 /* dentro do updPlayer: chegou na porta ou no capacho */
 function houseTick() {
   if (!MAP || MAP.kind !== 'city' || P.moving) return;
-  if (MAP.inside) { if (P.x === MAP.exitDoor[0] && P.y === MAP.exitDoor[1] && now - (P.inT || 0) > 600) leaveHouse(); return }
+  if (MAP.inside) { if (MAP.inside.castelo && !CH) return; if (P.x === MAP.exitDoor[0] && P.y === MAP.exitDoor[1] && now - (P.inT || 0) > 600) leaveHouse(); return }
   if (P.house && (!P.path || !P.path.length) && P.x === P.house.x && P.y === P.house.y) enterHouse(P.house);
 }
 /* luz das janelas (dia: claro; noite: azul escuro) desenhada por cima do chão */
