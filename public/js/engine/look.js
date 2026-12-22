@@ -38,6 +38,7 @@ function listaLook(cls, look) {
   if (bt === 'male' && look.beard && b.beard && !(hidesHair && tj)) add(b.beard, look.hairC);
   for (const e of C.layers) {
     const arma = /_arma/.test(e.f); if (tj && !arma) continue; if (arma && av >= 0) { const w = ARMAS_V[av]; L.push(w.v36 ? { z: e.z, a: `trajes/a_${cls}_${w.id}`, i: sx } : { z: e.z, a: 'trajes/arma_' + cls, i: av * 2 + sx }); continue }
+    if (arma && tj && tj.arco) { L.push({ z: e.z, a: `trajes/a_${cls}_${tj.arco}`, i: sx }); continue }   // traje que já vem com a sua arma
     if ((e.g === 'hat' || e.g === 'hatfix') && (!look.hat || look.cosHat)) continue;
     const hatT = 'hatTint' in C ? C.hatTint : (['mago', 'necromante'].includes(cls) ? 'acc' : null);
     const hex = e.g === 'chest' ? look.chestC : e.g === 'legs' ? look.legsC : e.g === 'feet' ? look.feetC : e.g === 'acc' ? look.accC : (e.g === 'hat' && hatT) ? look[hatT + 'C'] : null;
@@ -70,10 +71,13 @@ function buildLook(cls, look, urgente) {
 const FOLHAS = new Map(), chLook = (cls, L) => { const q = { ...L }; delete q.en; delete q.cos; return cls + JSON.stringify(q) };
 function folhaDe(cls, look) { const k = chLook(cls, look); let c = FOLHAS.get(k); if (c) FOLHAS.delete(k); else c = buildLook(cls, look, 1); FOLHAS.set(k, c); if (FOLHAS.size > 6) FOLHAS.delete(FOLHAS.keys().next().value); return c }
 /* miniatura: só o quadro parado de frente (64×64), montada uma vez, uma de cada vez */
-const MINIS = new Map(), PEDS = new Map(); let MINIF = Promise.resolve();
+const MINIS = new Map(), PEDS = new Map(), COLS = new Map(); let MINIF = Promise.resolve();
 function pedMini(l) {
   const arq = l.a, k = arq ? arq + '#' + l.i : l.f; let p = PEDS.get(k); if (p) return p;
-  if (arq && typeof PACOTE !== 'undefined' && PACOTE[arq]) p = pedaco(arq).then(b => createImageBitmap(b, 0, l.i * FOLH + 128, 64, 64));
+  if (arq && typeof PACOTE !== 'undefined' && PACOTE[arq]) {   // abre cada arquivo uma vez só e guarda a coluna do quadro parado enquanto a lista carrega
+    let c = COLS.get(arq); if (!c) { c = pedaco(arq).then(b => createImageBitmap(b, 0, 0, 64, FOLH * 6)); COLS.set(arq, c); const fim = () => setTimeout(() => COLS.delete(arq), 4000); c.then(fim, fim) }
+    p = c.then(b => { const q = document.createElement('canvas'); q.width = q.height = 64; q.getContext('2d').drawImage(b, 0, l.i * FOLH + 128, 64, 64, 0, 0, 64, 64); return q });
+  }
   else p = (arq ? faixa(arq, l.i) : camada(l.f)).then(b => { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').drawImage(b.im || b, 0, (b.y || 0) + 128, 64, 64, 0, 0, 64, 64); return c });
   p.catch(() => PEDS.delete(k)); PEDS.set(k, p); return p;
 }

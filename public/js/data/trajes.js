@@ -23,7 +23,6 @@ const TRAJES = [
   ["arq_neve", "Patrulheira da Neve", "arqueira", 1200, 0, 0, "#e0e8f0", "#7fe0ff"],
   ["arq_pirata", "Pirata dos Mares", "arqueira", 1500, 0, 0, "#a82a30", "#7fe0ff"],
   ["arq_falcoeira", "Falcoeira Real", "arqueira", 2000, 0, 0, "#2e6a4e", "#ffe08a"],
-  ["arq_fenix", "Arqueira Fênix", "arqueira", 6000, 1, 0, "#c8321e", "#ffb43a"],
   ["gua_vigia", "Vigia da Muralha", "guardiao", 0, 0, 0, "#4a5a7a", "#7fe0ff"],
   ["gua_templario", "Templário", "guardiao", 900, 0, 1, "#f0e8d8", "#7fe0ff"],
   ["gua_anao", "Anão da Montanha", "guardiao", 1200, 0, 0, "#5a3a28", "#7fe0ff"],

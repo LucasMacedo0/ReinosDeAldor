@@ -35,6 +35,7 @@ function fixChar(c) {   // garante campos de saves antigos
   /* as montarias saíram do jogo: devolve as fichas gastas */
   const MP = { m_cavalo: 600, m_guerra: 1400, m_unicornio: 2200, m_lobo: 800, m_sombras: 1600, m_tigre: 1800, m_javali: 900, m_pegaso: 3000, m_grifo: 3200, m_dragao: 4500, m_dragao_gelo: 4500, m_dragao_ossos: 4800, m_corcel_fogo: 5000 };
   if (c.cosm && c.cosm.owned) { let back = 0; c.cosm.owned = c.cosm.owned.filter(id => { if (MP[id]) { back += MP[id]; return false } return true }); if (c.cosm.on) delete c.cosm.on.montaria; if (back) { c.fichas = (c.fichas || 0) + back; c._mback = back } }
+  trocaArq(c);
   if (c.slotsBy) for (const k in c.slotsBy) if (!SPEC_SKILLS[k] || !c.slotsBy[k].some(id => SPEC_SKILLS[k].some(s => s.id === id))) delete c.slotsBy[k];
   return c;
 }

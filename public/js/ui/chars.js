@@ -2,7 +2,7 @@
 let selChar = 0, pvT = 0;
 function bootChars() {
   showcase(); show('chars'); $('cAcc').textContent = ACCT.user;
-  const L = ACCT.chars;
+  const L = ACCT.chars; L.forEach(trocaArq);
   $('cList').innerHTML = L.length ? L.map((c, i) => `<button class="cc${i === selChar ? ' on' : ''}" data-i="${i}"><canvas width="96" height="96" data-c="${i}"></canvas><div><b>${esc(c.name)}</b><span>${CLASSES[c.cls].nome} · ${CLASSES[c.cls].specs.find(s => s.id === c.spec).n}</span><span class="lv">Nível ${fmt(c.lvl)}</span></div></button>`).join('') : '<p class="mut">Nenhum personagem ainda. Crie o seu primeiro herói!</p>';
   $('cRec').hidden = !ACCT.online; $('cPlay').disabled = !L.length; $('cDel').disabled = !L.length;
   L.forEach((c, i) => { const cnv = document.querySelector(`canvas[data-c="${i}"]`); if (cnv) { cnv._img = buildLook(c.cls, c.look) } });
