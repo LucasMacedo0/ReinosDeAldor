@@ -69,10 +69,10 @@ function chatSubmit(v) {
 }
 /* comandos de moderação do ADM (só no servidor online; o servidor confere se é ADM) */
 async function modCmd(cmd, rest) {
-  const act = { banir: 'ban', ban: 'ban', desbanir: 'unban', unban: 'unban', expulsar: 'kick', kick: 'kick', online: 'list', quem: 'list' }[cmd], name = rest[0] || '', why = rest.slice(1).join(' ');
+  const act = { banir: 'ban', ban: 'ban', desbanir: 'unban', unban: 'unban', expulsar: 'kick', kick: 'kick', online: 'list', quem: 'list' }[cmd], q = rest.join(' ').trim(), name = q, why = '';
   if (act !== 'list' && !name) { admMsg(`Use: /${cmd} nome${act === 'unban' ? '' : ' motivo (opcional)'}`, 'r'); return }
   try {
-    const r = await api('admin/mod', { method: 'POST', body: { act, name, why } });
+    const r = await api('admin/mod', { method: 'POST', body: { act, name: q.slice(0, 24), q, why } });
     if (act === 'list') { log(`Online agora (${r.length}): ` + (r.map(a => `${a.name || '?'} [${a.login}] nv ${a.lvl || '?'}`).join(' · ') || 'ninguém'), 'b'); return }
     admMsg({ ban: `${r.login} foi banido${r.online ? ' e desconectado' : ''}.`, unban: `${r.login} foi desbanido e já pode entrar.`, kick: r.online ? `${r.login} foi expulso.` : `${r.login} não está online.` }[act]);
   } catch (e) { admMsg(e.message, 'r') }

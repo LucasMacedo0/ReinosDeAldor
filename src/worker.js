@@ -115,15 +115,19 @@ async function api(req, env, url) {
     const stub = env.WORLD.get(env.WORLD.idFromName('aldor'));
     const ask = async o => (await stub.fetch('https://mundo/mod', { method: 'POST', body: JSON.stringify(o) })).json();
     if (act === 'list') return json(await ask({ act: 'list' }));
-    if (!name) return err('Escreva o nome do jogador.');
-    let t = await env.DB.prepare('SELECT id, login, adm FROM users WHERE login = ?').bind(name).first();
-    if (!t) { const r = await ask({ act: 'find', name }); if (r.uid) t = await env.DB.prepare('SELECT id, login, adm FROM users WHERE id = ?').bind(r.uid).first() }
-    if (!t) return err(`Jogador "${name}" não encontrado (use o login da conta ou o nome do personagem online).`, 404);
+    // o nome pode ter espaços ("A Super Cura"): tenta do texto inteiro para o menor; o que sobrar é o motivo
+    const words = String(b.q || name).replace(/["“”]/g, ' ').trim().split(/\s+/).filter(Boolean).slice(0, 12); if (!words.length) return err('Escreva o nome do jogador.');
+    let t = null, why = String(b.why || ''), shown = name;
+    for (let i = words.length; i >= 1 && !t; i--) { const n = clip(words.slice(0, i).join(' '), 24);
+      t = await env.DB.prepare('SELECT id, login, adm FROM users WHERE login = ?').bind(n).first();
+      if (!t) { const r = await ask({ act: 'find', name: n }); if (r.uid) t = await env.DB.prepare('SELECT id, login, adm FROM users WHERE id = ?').bind(r.uid).first() }
+      if (t) { shown = n; if (b.q) why = words.slice(i).join(' ') } }
+    if (!t) return err(`Jogador "${words.join(' ')}" não encontrado. Use o login da conta ou o nome do personagem que está online (veja com /online).`, 404);
     if (t.id === u.id) return err('Você não pode fazer isso com a sua própria conta.');
     if ((act === 'ban' || act === 'kick') && (t.adm || (env.ADMIN_LOGIN && t.login.toLowerCase() === env.ADMIN_LOGIN.toLowerCase()))) return err('Não dá para banir ou expulsar outro ADM. Tire o ADM dele antes.');
     if (act === 'ban' || act === 'unban') { await env.DB.prepare('UPDATE users SET banned = ? WHERE id = ?').bind(act === 'ban' ? 1 : 0, t.id).run(); if (act === 'ban') await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(t.id).run() }
-    let on = false; if (act !== 'unban') on = (await ask({ act, uid: t.id, why: clip(String(b.why || ''), 120) })).n > 0;
-    return json({ ok: true, login: t.login, online: on });
+    let on = false; if (act !== 'unban') on = (await ask({ act, uid: t.id, why: clip(why, 120) })).n > 0;
+    return json({ ok: true, login: shown.toLowerCase() === t.login.toLowerCase() ? t.login : `${shown} (conta ${t.login})`, online: on });
   }
   if (p === '/api/ws') {
     if (req.headers.get('upgrade') !== 'websocket') return err('WebSocket', 426);
