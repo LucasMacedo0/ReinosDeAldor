@@ -2,7 +2,7 @@
 const SAVE_KEY = 'aldor-v3';
 let ACCT = null, CH = null;
 /* Flags do modo ADM (usadas pelo motor) */
-const ADMF = { god: 0, nocd: 0, infmp: 0, ts: 1, dmg: 1, drop: 1, xp: 1, spd: 1, invis: 0, freeze: 0, hit: 0, fps: 0, zoom: 1 };
+const ADMF = { god: 0, nocd: 0, infmp: 0, ts: 1, dmg: 1, drop: 1, xp: 1, spd: 1, invis: 0, freeze: 0, hit: 0, fps: 0, zoom: 1, vatq: 0, vhab: 0 };
 const ADM_HASH = '5dc7af4e5cfc17d4f8e02501f31cc4ebfc9eed93ef26b5ea73923f1d5324600d';   // conta adm123 / senha adm123
 function loadStore() {
   let s = null; try { s = JSON.parse(localStorage.getItem(SAVE_KEY)) } catch (e) { }

@@ -11,6 +11,8 @@ CL = {   # classe: (arquivo de arte, prefixo, nome no plural, ordem, trajes anti
   dict(aprendiz=0, real=900, piromante=1200, sombras=1500, gelo=2000, astronomo=6000, corte=1000, tempestade=1200, ilusao=1200, alquimia=1400, runas=1500, esmeralda=1600, livros=1800, areia=2000, cristal=5000, tempo=5000, divino=0, sombrio=0), {'divino': 'solar', 'sombrio': 'vazio'}),
  'sacerdotisa': ('sacerdotisas43', 'sac_', 'sacerdotisa', ['luz', 'vida', 'alvorada', 'aguas', 'penumbra', 'ceifavida', 'eclipse', 'ceifalma', 'sangue', 'alqsangue', 'santificada', 'vital'],
   dict(novica=0, sol=900, druida=1200, lua=1500, oraculo=2000, serafim=6000, cerejeira=1000, agua=1200, rosa=1200, esmeralda=1400, safira=1500, aurora=1600, chama=1800, colheita=2000, vestal=2200, lago=5000, divina=0, sombria=0), {'divina': 'luz', 'sombria': 'penumbra'}),
+ 'guardiao': ('guardioes44', 'gua_', 'guardiao', ['fortaleza', 'astral', 'sol', 'aurora', 'vazio', 'baluarte', 'pesadelo', 'abismo', 'santificado', 'carmesim', 'cavaleiro', 'monarca'],
+  dict(vigia=0, templario=900, anao=1200, imperial=1500, cristal=2000, tita=6000, muralha=1000, rubro=1200, leao=1200, bronze=1400, verde=1500, rosa=1600, gelo=1800, templo=2000, trovao=5000, marechal=5000, divino=0, sombrio=0), {'divino': 'fortaleza', 'sombrio': 'vazio'}),
 }
 for c in sys.argv[2:]:
     m, pf, _, ORD, _, _ = CL[c]; Q = importlib.import_module(m); PK = {}; L = []

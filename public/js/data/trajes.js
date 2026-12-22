@@ -26,7 +26,6 @@ const TRAJES = [
   ["gua_anao", "Anão da Montanha", "guardiao", 1200, 0, 0, "#5a3a28", "#7fe0ff"],
   ["gua_imperial", "Guarda Imperial", "guardiao", 1500, 0, 1, "#8a1e2a", "#ff8a7a"],
   ["gua_cristal", "Cavaleiro de Cristal", "guardiao", 2000, 0, 1, "#4a6a9a", "#a8f4ff"],
-  ["gua_tita", "Titã de Obsidiana", "guardiao", 6000, 1, 1, "#2a1c24", "#ff8a2a"],
   ["sac_novica", "Noviça", "sacerdotisa", 0, 0, 0, "#e8e0d0", "#7fe0ff"],
   ["sac_sol", "Sacerdotisa do Sol", "sacerdotisa", 900, 0, 0, "#fff2d8", "#ffe488"],
   ["sac_druida", "Druida da Floresta", "sacerdotisa", 1200, 0, 0, "#4e7a3a", "#7fe0ff"],

@@ -24,7 +24,7 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
     const k = sc / m.ns, w = fw * k, dx = cx - w / 2, dy = by - (fw - m.foot) * k + oy;
     pinta(col * fw, row * fw, fw, fw, dx, dy, w, w);
   } else if (S.type === 'lpc') {
-    const dr = LROW[e.dir] ?? 2, A2 = AN[e.anim || 'slash'], at = now - e.atkT; let row = dr, col = 0, breathe = 0;
+    const dr = LROW[e.dir] ?? 2, A1 = AN[e.anim || 'slash'], A2 = e === P && STATS && STATS.aspd < A1.d ? { ...A1, d: STATS.aspd } : A1, at = now - e.atkT; let row = dr, col = 0, breathe = 0;
     if (e.deadT) { row = 16; col = Math.min(5, Math.floor((now - e.deadT) / 100)) }
     else if (at < A2.d) { row = A2.r + dr; const f = A2.f || 0; col = Math.min(A2.n - 1, f + Math.floor(at / A2.d * (A2.n - f))) }
     else if (e.moving && now - e.mt < e.dur) col = 1 + Math.floor(now / 70) % 8;

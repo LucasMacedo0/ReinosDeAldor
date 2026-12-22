@@ -17,6 +17,10 @@ const CMDS = [
   { id: 'semcd', c: 'Personagem', n: 'Sem recarga', d: 'Habilidades sem tempo de espera.', flag: 'nocd', a: [{ k: 'v', ph: '1/0' }], run: a => tog('nocd', a.v) },
   { id: 'atravessar', c: 'Personagem', n: 'Atravessar paredes', flag: 'noclip', a: [{ k: 'v', ph: '1/0' }], run: a => tog('noclip', a.v) },
   { id: 'velocidade', c: 'Personagem', n: 'Velocidade de andar', a: [{ k: 'x', def: 2 }], run: a => { ADMF.spd = clamp(+a.x || 1, .25, 8) } },
+  { id: 'velcombate', c: 'Personagem', n: 'Velocidade de combate', d: '1º valor: % a mais de velocidade de ataque (100 = dobro). 2º valor: % a mais na velocidade das habilidades (recarga menor). 0 0 volta ao normal. Só no seu personagem, até recarregar a página.', a: [{ k: 'ataque', def: 100 }, { k: 'habilidades', def: 0 }], run: a => {
+    const n = (v, d) => { const x = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(x) ? clamp(x, 0, 5000) : d };
+    ADMF.vatq = n(a.ataque, 100); ADMF.vhab = n(a.habilidades, 0); const S = calcStats(CH), v = q => q.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+    admMsg(`Velocidade de combate: ataque +${v(ADMF.vatq)}% (${v(1000 / S.aspd)} golpes por segundo, 1 a cada ${v(S.aspd / 1000)} s) · habilidades +${v(ADMF.vhab)}%`) } },
   { id: 'classe', c: 'Personagem', n: 'Trocar de classe', a: [{ k: 'cls', opts: () => Object.keys(CLASSES) }], run: a => { if (!CLASSES[a.cls]) return admMsg('Classe inválida.', 'r'); CH.cls = a.cls; CH.spec = CLASSES[a.cls].specs[0].id; CH.look = defaultLook(a.cls); CH.wheel = {}; for (const k in CH.eq) if (CH.eq[k]) CH.eq[k].cls = a.cls; makePlayer([P.x, P.y]); spawnPet(); uiSkills() } },
   { id: 'spec', c: 'Personagem', n: 'Trocar especialização', a: [{ k: 'id', opts: () => CLASSES[CH.cls].specs.map(s => s.id) }], run: a => { if (!CLASSES[CH.cls].specs.some(s => s.id === a.id)) return admMsg('Especialização inválida.', 'r'); CH.spec = a.id; CH.wheel = {}; calcStats(CH); uiSkills() } },
   { id: 'renomear', c: 'Personagem', n: 'Renomear herói', a: [{ k: 'nome', ph: 'Novo nome' }], run: a => { if (a.nome) CH.name = a.nome.slice(0, 16) } },
@@ -63,7 +67,7 @@ const CMDS = [
   { id: 'colisao', c: 'Testes', n: 'Mostrar colisão', flag: 'hit', a: [{ k: 'v', ph: '1/0' }], run: a => tog('hit', a.v) },
   { id: 'fps', c: 'Testes', n: 'Mostrar FPS e números', flag: 'fps', a: [{ k: 'v', ph: '1/0' }], run: a => tog('fps', a.v) },
   { id: 'missoes', c: 'Testes', n: 'Completar missões', run: () => { for (const g of [CH.daily, CH.weekly]) if (g) g.list.forEach(m => { m.prog = m.goal; m.claimed = false }); if (CH.login) CH.login.claimed = false } },
-  { id: 'resetflags', c: 'Testes', n: 'Desligar todos os truques', run: () => { Object.assign(ADMF, { god: 0, nocd: 0, infmp: 0, ts: 1, dmg: 1, drop: 1, xp: 1, spd: 1, invis: 0, freeze: 0, hit: 0, fps: 0, zoom: 1, noclip: 0, hOff: 0, xmas: null, allEv: 0 }); resize() } },
+  { id: 'resetflags', c: 'Testes', n: 'Desligar todos os truques', run: () => { Object.assign(ADMF, { god: 0, nocd: 0, infmp: 0, ts: 1, dmg: 1, drop: 1, xp: 1, spd: 1, invis: 0, freeze: 0, hit: 0, fps: 0, zoom: 1, vatq: 0, vhab: 0, noclip: 0, hOff: 0, xmas: null, allEv: 0 }); resize() } },
   { id: 'salvar', c: 'Testes', n: 'Salvar agora', run: () => saveAcct() },
   // Editores
   { id: 'editordungeon', c: 'Editores', n: 'Editor de dungeons', d: 'Desenhe mapas, teste e gere o código.', run: () => openDunEd() },

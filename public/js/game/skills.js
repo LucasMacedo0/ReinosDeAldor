@@ -4,7 +4,7 @@ function specSkills() { return (typeof SPEC_SKILLS !== 'undefined' && SPEC_SKILL
 function skillList() { const L = specSkills(), S = CH.slotsBy && CH.slotsBy[CH.spec]; if (!S || !S.some(id => L.some(s => s.id === id))) return L; return S.map(id => id ? L.find(s => s.id === id) || null : null) }
 /* custo: sobe com o nível, mas nunca passa de uma fatia da barra (s.mp / 320). Assim a mana dura em qualquer nível e em qualquer classe */
 function custoOf(s) { return Math.min(s.mp * (1 + CH.lvl * .02), STATS.mmp * s.mp / 320) }
-function cdOf(s) { return s.cd * .8 * (1 - STATS.cdr / 100) }
+function cdOf(s) { return s.cd * .8 * (1 - STATS.cdr / 100) / (1 + (ADMF.vhab || 0) / 100) }
 function nearest(from, maxD, n = 1, filter) { return MONS.filter(m => m.hp > 0 && alcanca(from, m, maxD) && (!filter || filter(m))).sort((a, b) => cheb(from, a) - cheb(from, b)).slice(0, n) }
 function within(cx, cy, rad) { const R = rad * T, o = { x: Math.floor(cx / T), y: Math.floor((cy - 4) / T) }; return MONS.filter(m => { if (!vendo(o, m)) return false; const [x, y] = efeet(m); const dx = Math.max(0, Math.abs(x - cx) - (m.rx || 0) * T), dy = (y - cy) / .7; return dx * dx + dy * dy <= R * R }) }
 function castSkill(i, auto) {

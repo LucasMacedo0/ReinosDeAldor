@@ -43,7 +43,7 @@ function calcStats(ch, now = Date.now()) {
   const atk = (base.atk + g.atk * L + flat.atk) * (1 + B.atk / 100);
   const def = (base.def + g.def * L + flat.def) * (1 + B.def / 100);
   const crit = clamp(5 + B.crit + flat.crit * 100, 0, 85);
-  STATS = { C, spec, B, mhp, mmp, atk, def, crit, critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
+  STATS = { C, spec, B, mhp, mmp, atk, def, crit, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
   return STATS;
 }
 /* PvP com nível igualado: todos usam o mesmo equipamento emprestado; só a classe, a barra e a mão do jogador contam */

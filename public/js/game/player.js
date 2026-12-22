@@ -21,7 +21,7 @@ function updPlayer() {
   }
   if (P.tgt && atkAuto() && alcanca(P, P.tgt, R) && now - P.lastAtk >= S.aspd && !P.moving) {
     P.lastAtk = now; P.atkT = now; const m = P.tgt; face(P, m); const f = BAS3[CH.cls] || FXP.slash; if (typeof olAct === 'function') olAct('0', [m]);
-    setTimeout(() => { if (m.hp > 0 && P) f(P, m, null, () => playerHit(m, 1)) }, 160);
+    setTimeout(() => { if (m.hp > 0 && P) f(P, m, null, () => playerHit(m, 1)) }, Math.min(160, S.aspd * .4));
   }
   if (idle) { if (CH.set.autoPot && P.hp < S.mhp * .4) usePot('h', 1); if (CH.set.autoPot && P.mp < S.mmp * .2) usePot('m', 1); if (!MACRO.on) autoSkills() }
   if (P.gather) updGather();
