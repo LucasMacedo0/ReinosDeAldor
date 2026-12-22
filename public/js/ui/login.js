@@ -30,6 +30,7 @@ function installUi() {
   const st = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const b = $('lInst'), h = $('lInstHelp'); b.hidden = st; h.hidden = true; if (st) return;
   b.onclick = async () => {
+    if (!(typeof installEvt !== 'undefined' && installEvt) && !ios) { b.disabled = true; b.textContent = '📲 Preparando…'; for (let i = 0; i < 30 && !installEvt; i++) await new Promise(r => setTimeout(r, 100)); b.disabled = false; b.textContent = '📲 Instalar o jogo' }   // o navegador pode liberar a instalação alguns segundos depois de abrir
     if (typeof installEvt !== 'undefined' && installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; if (r && r.outcome === 'accepted') b.hidden = true; return }
     const ua = navigator.userAgent, edge = /Edg\//.test(ua), and = /Android/i.test(ua), embed = /Claude\//.test(ua);
     h.hidden = false; h.innerHTML = '<b>Como instalar:</b><br>' + (ios ? 'No iPhone/iPad (Safari): toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e depois em <b>Adicionar à Tela de Início</b>.'
@@ -37,7 +38,13 @@ function installUi() {
       : and ? 'No Android: toque no menu <b>⋮</b> do navegador e depois em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).'
       : edge ? 'No Edge: clique nos <b>três pontinhos (…)</b> no canto de cima → <b>Aplicativos</b> → <b>Instalar Reinos de Aldor</b>. Ou clique no ícone de app que aparece no fim da barra de endereço.'
       : 'No Chrome: clique no <b>ícone de instalar</b> no fim da barra de endereço (um monitor com uma seta) ou no menu <b>⋮</b> → <b>Transmitir, salvar e compartilhar</b> → <b>Instalar página como app</b>.')
-      + '<br><small>Se já estiver instalado, procure “Reinos de Aldor” no menu Iniciar ou na área de trabalho.</small>';
+      + '<br><small>Se já estiver instalado, procure “Reinos de Aldor” no menu Iniciar ou na área de trabalho.</small>'
+      + (/Windows/.test(ua) && !embed && location.protocol === 'https:' ? '<br><button class="sbtn" id="lShort" style="margin-top:8px;width:100%">⬇ Baixar atalho para a área de trabalho</button>' : '');
+    const sc = $('lShort'); if (sc) sc.onclick = () => {   // atalho do Windows (.url): abre o jogo no navegador com o ícone do Aldor
+      const o = location.origin, txt = `[InternetShortcut]\r\nURL=${o}/\r\nIconFile=${o}/assets/icons/aldor.ico\r\nIconIndex=0\r\n`;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/internet-shortcut' })); a.download = 'Reinos de Aldor.url'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000);
+      h.innerHTML += '<br><small>Pronto! Arraste o arquivo <b>Reinos de Aldor</b> dos Downloads para a área de trabalho e abra com dois cliques.</small>';
+    };
   };
 }
 addEventListener('appinstalled', () => { const b = document.getElementById('lInst'); if (b) b.hidden = true });
