@@ -1,6 +1,6 @@
 {
   "name": "reinos-de-aldor",
   "private": true,
-  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
+  "scripts": { "build": "node scripts/config-d1.mjs", "dev": "wrangler dev", "deploy": "node scripts/config-d1.mjs && wrangler deploy" },
   "devDependencies": { "wrangler": "^4" }
 }

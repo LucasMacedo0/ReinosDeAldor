@@ -10,7 +10,9 @@ RPG de navegador (Canvas 2D, JavaScript puro) com servidor na Cloudflare.
 
 ## Publicação automática
 Cada commit na branch `main` é publicado sozinho pela Cloudflare (Workers Builds).
-O banco de dados é criado sozinho no primeiro acesso (tabelas `users`, `sessions`, `saves`, `world`, `pvp`).
+O ID do banco D1 **não fica no código**: ele é guardado na Cloudflare como variável de build `D1_DATABASE_ID`
+e o comando de build (`npm run build`) o coloca na configuração só na hora de publicar.
+As tabelas do banco são criadas sozinhas no primeiro acesso (tabelas `users`, `sessions`, `saves`, `world`, `pvp`).
 
 ## ADM
 A **primeira conta criada** no servidor vira ADM. Para escolher outra, defina a variável `ADMIN_LOGIN`
