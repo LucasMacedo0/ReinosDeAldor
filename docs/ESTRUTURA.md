@@ -215,3 +215,8 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Regras**: a raide só começa com 5 ou 10 contas reais. Limite de 12 min; 5 ou 6 revividas do time; prêmio exclusivo uma vez por semana em cada modo. Quem cai da internet tem 90 s para voltar. A batalha com prêmio exige 10 jogadores; a amistosa aceita times iguais.
 - **Ajustar a dificuldade**: a vida do chefe é `jogadores × 8,5 × segundos` (570 no modo 5, 600 no modo 10). Mude só esses números primeiro.
 - **Teste**: as variáveis `TESTE` e `TESTE_HP` liberam a sala com menos gente. Use só na sua máquina; nunca coloque no `wrangler.jsonc`.
+
+## v33 · Sala de teste do ADM
+- Em Raide e Batalha, o ADM vê "Teste do ADM". O servidor confere o cargo (`a.adm`), a sala (`tst`) só aparece para ADM, começa com qualquer número e nunca dá prêmio. ADM do mesmo grupo entra automaticamente.
+- Raide: vida e golpe dividido na proporção de quem entrou. Botões mandam `xa` (fase, golpe, imune, fim), tratado em `admTeste`.
+- Batalha: `robos` completa o 5×5 e `robosTick` move os robôs pelas estradas (`VIAS`). Se mudar as estradas em `mapaBatalha`, mude também `VIAS`.

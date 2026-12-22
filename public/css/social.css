@@ -59,3 +59,6 @@
 @media(max-width:760px){.emPartida #bossbar{top:222px;bottom:auto}}
 @media(max-height:520px) and (min-width:761px){.emPartida #bossbar{left:190px;transform:none;width:360px;padding:5px 10px}.emPartida #bbN{font-size:13px}.emPartida #chat{display:none}}
 @media(max-height:520px) and (min-width:761px){#ptH{width:230px}.pt-l{grid-template-columns:1fr 1fr;gap:1px 8px}.emPartida #bossbar{left:250px;width:310px}}
+/* teste do ADM */
+.sl-adm{margin-top:12px;padding:10px 12px;border:1px dashed #8c5a3a;border-radius:8px;display:grid;gap:6px}.sl-adm small{opacity:.8}.pt-a{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.pt-a button{font:800 11px 'Nunito Sans',sans-serif;padding:6px 2px;border-radius:6px;border:1px solid #5a4630;background:#241c14;color:#f1ead8;cursor:pointer}.pt-a button:hover{border-color:#ffd76a}
+@media(max-width:760px),(max-height:520px){.pt-a{grid-template-columns:repeat(3,1fr);gap:3px}.pt-a button{padding:5px 1px;font-size:10px}}
