@@ -14,7 +14,7 @@ function updPlayer() {
     else if (idle && idleAI()) { }
     else if (P.path && P.path.length) { const n = P.path[0]; if (blocked(n.x, n.y, P)) { P.path = goal ? findPath(P.x, P.y, (x, y) => x === goal.x && y === goal.y) : (P.talk ? findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= 1) : null) } else { P.path.shift(); move(P, n.x, n.y, stepDur()) } if (P.path && !P.path.length) goal = null }
     else if (P.talk) { const n = P.talk; P.talk = null; if (n.portal) { if (cheb(P, n) <= 1) openTravel() } else if (n.node) { if (cheb(P, n) <= 1) useNode(n) } else if (cheb(P, n) <= 1) { face(P, n); openNpc(n) } }
-    else if (P.tgt && P.follow && cheb(P, P.tgt) > R) { const tg = P.tgt, p = findPath(P.x, P.y, (x, y) => Math.max(Math.abs(x - tg.x), Math.abs(y - tg.y)) <= R, 2500); if (p && p.length) move(P, p[0].x, p[0].y, stepDur()) }
+    else if (P.tgt && P.follow && cheb(P, P.tgt) > R) { const tg = P.tgt, p = findPath(P.x, P.y, (x, y) => Math.max(Math.abs(x - tg.x) - (tg.rx || 0), Math.abs(y - tg.y)) <= R, 2500); if (p && p.length) move(P, p[0].x, p[0].y, stepDur()) }
   }
   if (P.tgt && cheb(P, P.tgt) <= R && now - P.lastAtk >= S.aspd && !P.moving) {
     P.lastAtk = now; P.atkT = now; const m = P.tgt; face(P, m); const f = BAS3[CH.cls] || FXP.slash; if (typeof olAct === 'function') olAct('0', [m]);

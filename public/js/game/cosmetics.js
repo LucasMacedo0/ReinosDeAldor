@@ -32,6 +32,7 @@ const COSM = [
   { id: 'aura_divina', t: 'aura', n: 'Aura Divina', p: 1200, c: ['#fff4c2', '#ffd166', '#ffffff'], rays: 1 },
   { id: 'aura_celestial', t: 'aura', n: 'Aura Celestial', p: 1200, c: ['#bfe3ff', '#ffffff', '#c8d0ff'], rays: 1, stars: 1 },
   { id: 'aura_tempestade', t: 'aura', n: 'Aura da Tempestade', p: 1000, c: ['#5ac0ff', '#f6ff7a'], zap: 1 },
+  { id: 'aura_colosso', t: 'aura', n: 'Aura do Colosso', p: 5000, raide: 1, c: ['#ffb04a', '#7a3a10', '#ffe08a'], rays: 1, dark: 1 },
   { id: 'aura_rosa', t: 'aura', n: 'Aura Rosa', p: 400, c: ['#ff6bb0', '#ffc0e0'] },
   { id: 'aura_esmeralda', t: 'aura', n: 'Aura Esmeralda', p: 400, c: ['#3ddc84', '#c8ffd8'] },
   { id: 'ch_coroa', t: 'chapeu', n: 'Coroa', p: 600 }, { id: 'ch_festa', t: 'chapeu', n: 'Chapéu de Festa', p: 150 }, { id: 'ch_cartola', t: 'chapeu', n: 'Cartola', p: 250 },
@@ -162,7 +163,7 @@ function openCosmetics() {
   const M = cosmOf(CH);
   openWin('Cosméticos', `<p class="mut">Só visual: não mudam atributos. Compre com fichas do cassino da taverna (fale com a Rosa). Você tem <b class="gold">${fmt(CH.fichas || 0)} fichas</b>.</p>
     <div class="cos-w"><canvas id="cosPv" width="168" height="168"></canvas><div><div class="tabs">${Object.entries(COSM_T).map(([k, n]) => `<button data-ct="${k}" aria-pressed="${cosTab === k}">${n}</button>`).join('')}</div>
-    <div class="cos-g">${COSM.filter(c => c.t === cosTab).map(c => { const own = M.owned.includes(c.id), on = M.on[c.t] === c.id; return `<div class="cos-i${on ? ' on' : ''}"><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">ver</button></div>` }).join('')}</div></div></div>`, { wide: 1, after: b => {
+    <div class="cos-g">${COSM.filter(c => c.t === cosTab).map(c => { const own = M.owned.includes(c.id), on = M.on[c.t] === c.id; return `<div class="cos-i${on ? ' on' : ''}"><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? '<span class="mut">Prêmio da raide</span>' : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">ver</button></div>` }).join('')}</div></div></div>`, { wide: 1, after: b => {
       b.querySelectorAll('[data-ct]').forEach(x => x.onclick = () => { cosTab = x.dataset.ct; openCosmetics() });
       b.querySelectorAll('[data-ce]').forEach(x => x.onclick = () => { equipCos(x.dataset.ce); openCosmetics() });
       b.querySelectorAll('[data-cb]').forEach(x => x.onclick = () => { const C = cosItem(x.dataset.cb); if ((CH.fichas || 0) < C.p) return; CH.fichas -= C.p; M.owned.push(C.id); sfx('tadaa'); equipCos(C.id); openCosmetics() });

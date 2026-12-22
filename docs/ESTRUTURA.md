@@ -201,3 +201,17 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **js/game/floors.js** `KILLS_MIN` = monstros por andar (50) e `maxMon()` = quantos vivos ao mesmo tempo.
 - **Servidor (src/worker.js)** `checkChar` confere cada salvamento (ouro, nível, itens); tabelas friends, codes, code_uses, grants, reports, flags, admlog.
 - Montarias removidas (as fichas gastas voltam para o jogador).
+
+## v31 · mapa novo, desempenho e visual
+- **Arte do mapa**: `ferramentas_arte/pintura/` (C + Python). `montar.py <assets>` remonta os atlas. Um retângulo do atlas pode ter 8 números `[x,y,w,h,padL,padT,padR,padB]`: as folgas são o que passa da caixa lógica (copa, sombra). `rFull` devolve o recorte inteiro; `objBox` a caixa lógica.
+- **`js/engine/rapido.js`**: carimbos prontos de luz, brilho, sombra e texto. Não use `shadowBlur`, `filter` nem `createRadialGradient` por quadro; peça um carimbo. Para o HUD use `poe/poeH/larg`, que só mexem na página quando o valor muda.
+- **Luz**: `render.js` faz luz, brilho, névoa e vinheta num único passo em baixa resolução. `GFX_LV` limita os pixels por qualidade.
+- **`js/engine/look.js`**: as camadas do personagem carregam aos poucos; `buildLook` devolve um canvas com `.pronto`. Camada que falha é pulada (o herói nunca some).
+- **Trajes**: dados em `js/data/trajes.js`, arte em `assets/trajes/`, tela em `js/ui/guardaroupa.js`, entradas na cidade em `js/game/entradas.js`, inspecionar em `js/net/inspecionar.js`.
+
+## v32 · Raide e Batalha 5×5
+- **Servidor**: `src/partidas.js` (classe `Partidas`), dono da vida do chefe, fases, selos, golpe dividido, cura, placar, torres e bandeiras. O cliente só envia posição, dano (com teto por segundo) e a própria vida.
+- **Cliente**: `js/net/partidas.js` (sala, mapas, avisos no chão, painel `#ptH`, relatório).
+- **Regras**: a raide só começa com 5 ou 10 contas reais. Limite de 12 min; 5 ou 6 revividas do time; prêmio exclusivo uma vez por semana em cada modo. Quem cai da internet tem 90 s para voltar. A batalha com prêmio exige 10 jogadores; a amistosa aceita times iguais.
+- **Ajustar a dificuldade**: a vida do chefe é `jogadores × 8,5 × segundos` (570 no modo 5, 600 no modo 10). Mude só esses números primeiro.
+- **Teste**: as variáveis `TESTE` e `TESTE_HP` liberam a sala com menos gente. Use só na sua máquina; nunca coloque no `wrangler.jsonc`.

@@ -49,8 +49,8 @@ function buildChunk(M, cx, cy) {
     const mePr = f ? (f.hard ? 99 : f.pr ?? 5) : 0;
     // transições: o vizinho de prioridade maior invade a borda deste quadro
     [[0, -1, 0], [0, 1, 1], [-1, 0, 2], [1, 0, 3]].forEach(([dx, dy, dir]) => {
-      const n = floorAt(M, tx + dx, ty + dy); if (!n || n === f || n.hard || (f && f.hard)) return;
-      if ((n.pr ?? 5) <= mePr) return;
+      const n = floorAt(M, tx + dx, ty + dy); if (!n || n === f || n.hard) return; const gasta = f && f.hard && /^(laje|calc|pedra)/.test(f.id) && !n.agua && !n.blk;   // a grama entra um pouco nas pedras: beirada gasta, sem degrau reto
+      if (f && f.hard && !gasta) return; if (!gasta && (n.pr ?? 5) <= mePr) return;
       const [u, v] = texXY(n, px, py); _tg.globalCompositeOperation = 'source-over'; _tg.clearRect(0, 0, T, T); _tg.drawImage(A.floors, u, v, T, T, 0, 0, T, T);
       _tg.globalCompositeOperation = 'destination-in'; _tg.drawImage(masks[dir][(tx * 7 + ty * 13) % 6], 0, 0); g.drawImage(_tc, lx, ly);
       if (f && f.agua) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .18; g.drawImage(_tc, lx, ly); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over' }

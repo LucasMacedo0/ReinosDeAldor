@@ -79,7 +79,7 @@ function pvpPanel() {
   if (!window.ONLINE) return '<p class="mut">O PvP online funciona quando o jogo está no servidor (no site publicado).</p>';
   const eq = CH.set.pvpEq !== false;
   return `<div class="pvpbox"><p>Lute contra outro jogador de verdade. Vitória: <b>+15</b> pontos de ranking · derrota: <b>−10</b>.</p>
-    <div class="row"><div><b>Formato</b><small>3×3 e 5×5 online chegam depois</small></div><div class="chips"><button aria-pressed="true">1×1</button><button disabled>3×3</button><button disabled>5×5</button></div></div>
+    <div class="row"><div><b>Formato</b><small>Batalha 5×5 com torres e bandeira</small></div><div class="chips"><button aria-pressed="true">1×1</button><button id="pv55">5×5</button></div></div>
     <div class="row"><div><b>Nível igualado</b><small>Todos lutam no nível ${PVP_EQ_LVL} com o mesmo equipamento emprestado: só a classe e a sua mão decidem</small></div><button id="pvEq" aria-pressed="${eq}">${eq ? 'Ligado' : 'Desligado'}</button></div>
     <div class="acts"><button class="gbtn big" id="pvGo">${OL.q ? 'Procurando oponente… (cancelar)' : '⚔ Procurar partida'}</button></div><p class="mut" id="pvW"></p>
     <h4>Ranking PvP</h4><div id="pvRank" class="mut">Carregando…</div></div>`;
@@ -87,6 +87,7 @@ function pvpPanel() {
 function pvpBind(b) {
   const eqB = b.querySelector('#pvEq'); if (!eqB) return; eqB.onclick = () => { CH.set.pvpEq = CH.set.pvpEq === false; saveAcct(); openArena() };
   b.querySelector('#pvGo').onclick = () => { if (OL.q) { OL.q = false; olSend({ t: 'pcancel' }); openArena(); return } if (!OL.ws || OL.ws.readyState !== 1) { alertWin('Sem conexão com o servidor agora. Tente de novo em alguns segundos.'); return } const eq = CH.set.pvpEq !== false; OL.q = true; olSend({ t: 'pq', eq, snap: pvpSnap(eq) }); openArena() };
+  const b5 = b.querySelector('#pv55'); if (b5) b5.onclick = () => openPartidas('batalha');
   api('rank').then(L => { const el = b.querySelector('#pvRank'); if (el) el.innerHTML = L.length ? L.map((r, i) => `<div class="row"><div><b>${i + 1}. ${esc(r.name || '?')}</b></div><span>${fmt(r.pts)} pts · ${r.w}V ${r.l}D</span></div>`).join('') : 'Ninguém lutou ainda. Seja o primeiro!' }).catch(() => { });
 }
 function pvpQueued(n) { const el = document.getElementById('pvW'); if (el) el.textContent = `Na fila… (${n} procurando). A partida começa assim que outro jogador entrar.` }

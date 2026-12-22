@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '31';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '32';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -325,6 +325,7 @@ export default {
    cada jogador ficam no "attachment" do socket.
    --------------------------------------------------------------------- */
 import { DurableObject } from 'cloudflare:workers';
+import { Partidas } from './partidas.js';
 const LOCAL_R = 14;
 const clip = (s, n) => String(s ?? '').slice(0, n);
 const small = (o, n) => { if (!o || typeof o !== 'object') return null; const t = JSON.stringify(o); return t.length <= n ? JSON.parse(t) : null };
@@ -332,7 +333,7 @@ const small = (o, n) => { if (!o || typeof o !== 'object') return null; const t 
 const capOf = (snap, eq) => { const s = snap || {}, L = Math.max(1, Math.min(1e9, +s.lvl || 1)), top = eq ? 1500 : 300 + L * 95; return Math.round(Math.min(+s.atk || 1, top) * 16) };
 export class World extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.env = env; this.info = new Map(); this.boss = null; this.said = new Map();
+    super(ctx, env); this.env = env; this.info = new Map(); this.boss = null; this.said = new Map(); this.px = new Partidas(this);
     ctx.blockConcurrencyWhile(async () => { for (const [k, v] of await ctx.storage.list({ prefix: 'i' })) this.info.set(+k.slice(1), v); this.boss = (await ctx.storage.get('boss')) || null; for (const [k, v] of await ctx.storage.list({ prefix: 'c' })) this.said.set(+k.slice(1), v) });
   }
   async fetch(req) {
@@ -381,13 +382,14 @@ export class World extends DurableObject {
     if (typeof raw !== 'string' || raw.length > 6000) return; let m; try { m = JSON.parse(raw) } catch (e) { return }
     const a = ws.deserializeAttachment(); if (!a) return; const save = () => ws.serializeAttachment(a);
     const t = Date.now(); a.n = (a.nt && t - a.nt < 1000) ? (a.n || 0) + 1 : 1; a.nt = a.n === 1 ? t : a.nt; if (a.n > 50) return save();   // limite de mensagens por segundo
+    if (await this.px.msg(ws, a, m, t, save)) return;
     switch (m.t) {
       case 'hello': { const first = !a.name; a.name = clip(m.name, 24) || a.login; a.cls = clip(m.cls, 16); a.lvl = +m.lvl || 1; save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0 };
         const o0 = this.info.get(a.uid) || {}, { snap: sn0, ...rest0 } = o0; if (JSON.stringify(inf) !== JSON.stringify(rest0)) { this.info.set(a.uid, { ...inf, snap: sn0 }); await this.ctx.storage.put('i' + a.uid, inf); this.near(ws, a, { t: 'pos', p: this.pub(a) }) }
-        if (first) { this.send(ws, { t: 'welcome', v: APPV, id: a.uid, online: this.all().length }); if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() });
+        if (first) { this.send(ws, { t: 'welcome', v: APPV, id: a.uid, online: this.all().length }); this.px.volta(a, ws); if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() });
           const ev = await this.env.DB.prepare("SELECT v FROM world WHERE k = '_evento'").first(); if (ev && ev.v !== '{}') this.send(ws, { t: 'ev', ev: JSON.parse(ev.v), quiet: 1 });
           const fr = (await this.env.DB.prepare('SELECT friend_id FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()).results.map(x => x.friend_id); if (fr.length) for (const [w, b] of this.all()) if (fr.includes(b.uid)) this.send(w, { t: 'fon', id: a.uid, name: a.name }) } break }
-      case 'pos': { const old = a.map; a.map = clip(m.map, 60); a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir | 0; save(); const P = { t: 'pos', p: this.pub(a) }, S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
+      case 'pos': { const old = a.map; a.map = clip(m.map, 60); a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir | 0; save(); this.px.pos(a); const P = { t: 'pos', p: this.pub(a) }, S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
         for (const [w, b] of this.all()) { if (w === ws) continue;
           if (b.map === a.map && a.map) { this.send(w, old === a.map && !m.full ? S : old !== a.map ? { ...P, nv: 1 } : P); if (old !== a.map) this.send(ws, { t: 'pos', p: this.pub(b) }) }
           else if (b.map === old && old && old !== a.map) this.send(w, { t: 'leave', id: a.uid }) } break }
@@ -446,12 +448,13 @@ export class World extends DurableObject {
         this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 15, 1, 0) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = pts + 15, w = w + 1').bind(wa.uid, wa.name),
         this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 0, 0, 1) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = MAX(0, pts - 10), l = l + 1').bind(la.uid, la.name)]) }
   }
-  async webSocketClose(ws) { await this.gone(ws) }
+  async webSocketClose(ws, code) { try { ws.close(code >= 3000 || code === 1000 ? code : 1000) } catch (e) { } await this.gone(ws) }
   async webSocketError(ws) { await this.gone(ws) }
   async gone(ws) {
     let a = null; try { a = ws.deserializeAttachment() } catch (e) { } if (!a) return; try { ws.serializeAttachment(null) } catch (e) { }
     if (a.map) for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, { t: 'leave', id: a.uid });
     if (a.party) this.party(a.party);
+    this.px.gone(a, ws);
     if (a.match) { const o = this.all().find(([w, b]) => w !== ws && b.uid === a.opp && b.match === a.match); if (o) await this.finish(o, [ws, a]) }
     if (!this.all().some(([w, b]) => w !== ws && b.uid === a.uid)) { this.info.delete(a.uid); await this.ctx.storage.delete('i' + a.uid) }
   }

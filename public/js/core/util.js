@@ -6,7 +6,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+const cheb = (a, b) => Math.max(Math.abs(a.x - b.x) - (a.rx || 0) - (b.rx || 0), Math.abs(a.y - b.y));   // rx = meia largura dos chefes gigantes
 const D4 = [[0, -1], [0, 1], [-1, 0], [1, 0]];
 const T = 32;
 const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
