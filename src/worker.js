@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '50';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '51';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -378,10 +378,10 @@ const LOCAL_R = 14;
 const clip = (s, n) => String(s ?? '').slice(0, n);
 const small = (o, n) => { if (!o || typeof o !== 'object') return null; const t = JSON.stringify(o); return t.length <= n ? JSON.parse(t) : null };
 /* maior golpe possível no PvP, pelos atributos que o jogador podia ter (o resto é cortado) */
-const PVP_MAX = { atk: 1100, mhp: 265e3, def: 900 };   // o maior que dá para ter com qualquer classe, nível e roda (medido no jogo)
+const PVP_MAX = { atk: 1100, mhp: 663e3, def: 900 };   // o maior que dá para ter com qualquer classe, nível e roda (medido no jogo)
 const capOf = (s, eq) => eq ? Math.round(Math.min(+(s || {}).atk || 1, PVP_MAX.atk) * 16) : (+(s || {}).ref || 1) * 400;
 /* poder real: o maior que cada nível consegue ter, com o melhor equipamento e a roda inteira num atributo só (medido no jogo, com folga) */
-const realMax = L => ({ ref: 3 * (600 + 600 * L + .3 * L * L), mhp: 3 * (5000 + 1500 * L + .15 * L * L), def: 3 * (500 + 200 * L + .02 * L * L) });
+const realMax = L => ({ ref: 3 * (600 + 600 * L + .3 * L * L), mhp: 50 * 3 * (5000 + 1500 * L + .15 * L * L), def: 3 * (500 + 200 * L + .02 * L * L) });
 const eqm = a => a.me !== 0;   // luta no modo balanceado
 export class World extends DurableObject {
   constructor(ctx, env) {
@@ -456,7 +456,7 @@ export class World extends DurableObject {
   async webSocketMessage(ws, raw) {
     if (typeof raw !== 'string' || raw.length > 6000) return; let m; try { m = JSON.parse(raw) } catch (e) { return }
     const a = ws.deserializeAttachment(); if (!a) return; const save = () => ws.serializeAttachment(a);
-    const t = Date.now(); a.n = (a.nt && t - a.nt < 1000) ? (a.n || 0) + 1 : 1; a.nt = a.n === 1 ? t : a.nt; if (a.n > 50) return save();   // limite de mensagens por segundo
+    const t = Date.now(); a.n = (a.nt && t - a.nt < 1000) ? (a.n || 0) + 1 : 1; a.nt = a.n === 1 ? t : a.nt; if (a.n > (a.match ? 90 : 50)) return save();   // limite de mensagens por segundo
     if (await this.px.msg(ws, a, m, t, save)) return;
     switch (m.t) {
       case 'hello': { const first = !a.name, lv0 = a.lvl; a.name = nomeOk(m.name, a.uid); a.cls = clip(m.cls, 16); a.lvl = Math.max(1, Math.min(1e9, Math.floor(+m.lvl) || 1)); save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0 };
@@ -536,7 +536,7 @@ export class World extends DurableObject {
   }
   /* últimas mensagens de cada jogador (para as denúncias) */
   async remember(a, ch, text) { const L = this.said.get(a.uid) || []; L.push({ n: a.name, ch, text, ts: Date.now() }); while (L.length > 15) L.shift(); this.said.set(a.uid, L); await this.ctx.storage.put('c' + a.uid, L); if (this.said.size > 400) { const k = this.said.keys().next().value; this.said.delete(k); await this.ctx.storage.delete('c' + k) } }
-  snap(a, s, eq = true) { const i = this.info.get(a.uid) || {}, q = small(s, 4500) || {}; const M = eq ? PVP_MAX : realMax(Math.max(1, +a.lvl || 1)); for (const k in M) q[k] = Math.max(k === 'mhp' ? eq ? 3e4 : 50 : 1, Math.min(M[k], +q[k] || 1)); if (!eq) { q.atk = Math.max(1, Math.min(+q.atk || 1, q.ref)); q.dps = Math.max(q.ref, Math.min(+q.dps || 0, q.ref * 60)) } q.name = a.name; q.cls = a.cls; q.lvl = a.lvl; i.snap = q; this.info.set(a.uid, i) }
+  snap(a, s, eq = true) { const i = this.info.get(a.uid) || {}, q = small(s, 4500) || {}; const M = eq ? PVP_MAX : realMax(Math.max(1, +a.lvl || 1)); for (const k in M) q[k] = Math.max(k === 'mhp' ? eq ? 75e3 : 50 : 1, Math.min(M[k], +q[k] || 1)); if (!eq) { q.atk = Math.max(1, Math.min(+q.atk || 1, q.ref)); q.dps = Math.max(q.ref, Math.min(+q.dps || 0, q.ref * 60)) } q.name = a.name; q.cls = a.cls; q.lvl = a.lvl; i.snap = q; this.info.set(a.uid, i) }
   start(A1, B1, kind, eq) {
     const [aw, a] = A1, [bw, b] = B1, id = kind + Date.now() + '_' + a.uid, sa = (this.info.get(a.uid) || {}).snap || {}, sb = (this.info.get(b.uid) || {}).snap || {};
     a.match = b.match = id; a.q = b.q = 0; a.opp = b.uid; b.opp = a.uid; const k = 1; a.cap = capOf(sa, eq); b.cap = capOf(sb, eq); a.ra = eq ? sa.atk : sa.ref; b.ra = eq ? sb.atk : sb.ref; a.k = b.k = k; a.me = b.me = eq ? 1 : 0; a.dv = b.dv = null; aw.serializeAttachment(a); bw.serializeAttachment(b); const du = kind === 'd';

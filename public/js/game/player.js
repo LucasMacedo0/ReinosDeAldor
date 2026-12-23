@@ -21,7 +21,7 @@ function updPlayer() {
     else if (P.talk) { const n = P.talk; P.talk = null; if (n.portal) { if (cheb(P, n) <= 1) openTravel() } else if (n.node) { if (cheb(P, n) <= 1) useNode(n) } else if (cheb(P, n) <= (n.alc || 1)) { face(P, n); openNpc(n) } else if (n.kind === 'n' && n.cx != null && now - (WALK.t0 || 0) < 60000) { P.talk = n; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, n) <= (n.alc || 1), 48000); if (!P.path) P.talk = null } }
     else if (P.tgt && P.follow && (idle || CH.set.seguir !== false) && (atkAuto() || MACRO.on) && !alcanca(P, P.tgt, R)) { const tg = P.tgt, p = findPath(P.x, P.y, (x, y) => Math.max(Math.abs(x - tg.x) - (tg.rx || 0), Math.abs(y - tg.y)) <= R && vendo({ x, y }, tg), 2500); if (p && p.length) move(P, p[0].x, p[0].y, stepDur()) }
   }
-  if (P.tgt && atkAuto() && alcanca(P, P.tgt, R) && now - P.lastAtk >= S.aspd && !P.moving) {
+  if (P.tgt && atkAuto() && !(OL.pvp && ARN && ARN.w0 && !lutaValendo()) && alcanca(P, P.tgt, R) && now - P.lastAtk >= S.aspd && !P.moving) {
     P.lastAtk = now; P.atkT = now; const m = P.tgt; face(P, m); const f = BAS3[CH.cls] || FXP.slash; if (typeof olAct === 'function') olAct('0', [m]);
     setTimeout(() => { if (m.hp > 0 && P) f(P, m, null, () => { playerHit(m, 1); raioExtra(m) }) }, Math.min(160, S.aspd * .4));
   }
@@ -30,7 +30,7 @@ function updPlayer() {
   houseTick(); mineTick();
   if (now - lastRegen >= 1000) {
     lastRegen = now; const city = MAP.kind === 'city' && !MAP.arena;
-    if (emLuta()) { P.hp = Math.min(S.mhp, P.hp + S.mhp * (S.B.regen || 0) / 100 * pvpMul('heal')); P.mp = Math.min(S.mmp, P.mp + S.mmp * (pvpReal() ? .05 : PVP_MP.volta) * (1 + S.B.mpr / 100)) }
+    if (emLuta()) { P.hp = Math.min(S.mhp, P.hp + S.mhp * (S.B.regen || 0) / 100 * pvpCuraK() * pvpMul('heal')); P.mp = Math.min(S.mmp, P.mp + S.mmp * (pvpReal() ? .05 : PVP_MP.volta) * (1 + S.B.mpr / 100)) }
     else P.hp = Math.min(S.mhp, P.hp + S.mhp * (city ? .06 : .006 + (S.B.regen || 0) / 100)), P.mp = Math.min(S.mmp, P.mp + S.mmp * (city ? .12 : .05) * (1 + S.B.mpr / 100));
   }
   if (RUN && MAP.exit && P.x === MAP.exit[0] && P.y === MAP.exit[1] && !idle && now - RUN.enterT > 1500) leaveRun();

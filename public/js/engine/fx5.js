@@ -73,8 +73,12 @@ let AQ5 = '';
 const PED5 = new Set(); let FX5B = null;
 function preparaFx(n, pal, ja = 0) {
   const key = n + '|' + pal; if (T5.has(key) || PED5.has(key) || !oficina()) return Promise.resolve(); PED5.add(key); const [x, y, w, h, q, por] = FXB[n], W = Math.min(por * (w + 1), q * (w + 1)), H = Math.ceil(q / por) * (h + 1);
-  FX5B = FX5B || fetch('assets/fx/efeitos45.webp?v=45').then(r => r.blob()); return FX5B.then(b => ofiPede({ fx: 1, ja, b, x, y, w: W, h: H, lut: lut5(pal) })).then(([o]) => { if (T5.has(key)) { o.close(); return } o._u = ++T5N; o._b = W * H * 4; T5B += o._b; T5.set(key, o) }).catch(() => { FX5B = null; OFI.falha = (OFI.falha || 0) + 1; if (OFI.falha > 3) oficinaFora() }).finally(() => PED5.delete(key));
+  FX5B = FX5B || fetch('assets/fx/efeitos45.webp?v=45').then(r => r.blob()); return FX5B.then(b => ofiPede({ fx: 1, ja, b, x, y, w: W, h: H, lut: lut5(pal) })).then(([o]) => { if (T5.has(key)) { o.close(); return } o._u = ++T5N; o._b = W * H * 4; T5B += o._b; T5.set(key, o); limpaT5(o) }).catch(() => { FX5B = null; OFI.falha = (OFI.falha || 0) + 1; if (OFI.falha > 3) oficinaFora() }).finally(() => PED5.delete(key));
 }
+/* solta as folhas menos usadas quando passa do limite de memória (na v50 isto faltava e a memória só crescia) */
+function limpaT5(o) { if (T5B > T5LIM()) for (const [k, v] of [...T5].sort((a, b) => a[1]._u - b[1]._u)) { if (T5B <= T5LIM() * .8 || v === o) break; T5.delete(k); T5B -= v._b; if (v.close) v.close() } }
+/* deixa prontas as cores do oponente durante a contagem */
+async function aqueceEsp(pal) { if (!A.fx5 || AQ5V.has(pal) || !oficina()) return; AQ5V.add(pal); for (const n of Object.keys(FXB)) if (!['meteoro', 'gosma', 'agua'].includes(n)) await preparaFx(n, pal, 1) }
 let AQ5B = 0;
 async function aquece5() {
   if (!A.fx5 || !CH || SCREEN !== 'game' || AQ5B) return; const raro = ['meteoro', 'vortice', 'gosma', 'agua', 'sangue', 'pedra', 'gelo', 'cupula'], todos = Object.keys(FXB).filter(n => !raro.includes(n)); let pal = null;

@@ -81,10 +81,10 @@ function ptSai(quieto) { if (!PT) return; const bat = inBat(); PT = null; olSend
 /* ---------- dano ---------- */
 { const d0 = dmgMon; dmgMon = function (m, amount, o = {}) {
     if (!m || (!m.rd && !m.bt)) return d0(m, amount, o); if (!PT || now < PT.t0 || m.hp <= 0 || !P || P.dead) return 0; let v = amount;
-    if (m.rd) PT.acc += amount / atkRef(); else { amount *= pvpMul('dmg'); v = amount * (1.5 * STATS.atk) / (1.5 * STATS.atk + m.def); olSend({ t: 'bk', to: m.bt, h: Math.round(amount), slow: m.slow > now && !o.dot ? 1 : 0 }) }
+    if (m.rd) PT.acc += amount / atkRef(); else { amount *= pvpMul('dmg'); v = amount * (1.5 * STATS.atk) / (1.5 * STATS.atk + m.def); olSend({ t: 'bk', to: m.bt, h: Math.round(amount), slow: m.slow > now && !o.dot ? 1 : 0 }); m.hp = Math.max(1, m.hp - v) }
     m.hurtT = now; const [x, y] = ecen(m); TX.push({ x: x + rnd(-1, 1) * (m.rd ? 70 : 8), y: y - (m.rd ? rnd(0, 90) : 20), t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small });
     if (o.ls !== false && !o.small && STATS.B.ls > 0) { const c = v * STATS.B.ls / 100 * (m.rd ? .35 : .6 * PVP_BAL.heal); P.hp = Math.min(STATS.mhp, P.hp + c); if (m.bt) olSend({ t: 'bl', v: c }) } return v } }
-{ const h0 = healP; healP = function (pct, flat = 0) { if (!PT || !P) return h0(pct, flat); const a = P.hp; h0(pct, flat); const v = STATS.mhp * pct / 100 + flat; if (inBat()) olSend({ t: 'bl', v: Math.round(v * (1 + STATS.B.heal / 100) * PVP_BAL.heal) }); else if (CH.cls === 'sacerdotisa' && v / STATS.mhp > .01) olSend({ t: 'xr', v: Math.min(.5, v / STATS.mhp * (1 + STATS.B.heal / 100) * CURA_ALI) }); return a } }
+{ const h0 = healP; healP = function (pct, flat = 0) { if (!PT || !P) return h0(pct, flat); const a = P.hp; h0(pct, flat); const v = STATS.mhp * pct / 100 * pvpCuraK() + flat; if (inBat()) olSend({ t: 'bl', v: Math.round(v * (1 + STATS.B.heal / 100) * PVP_BAL.heal) }); else if (CH.cls === 'sacerdotisa' && v / STATS.mhp > .01) olSend({ t: 'xr', v: Math.min(.5, v / STATS.mhp * (1 + STATS.B.heal / 100) * CURA_ALI) }); return a } }
 const RD_MIT = { guardiao: .45, guerreiro: .62, monge: .72, sacerdotisa: .88 };
 function ptFere(v, tipo) {
   if (!P || P.dead || ADMF.god) return; v *= STATS.mhp * (RD_MIT[CH.cls] || 1); const [x, y] = ecen(P); if (P.shield > 0) { const a = Math.min(P.shield, v); P.shield -= a; v -= a } if (v <= 0) return TX.push({ x, y: y - 30, t: 'absorvido', c: '#ffe08a', t0: now, small: 1 });

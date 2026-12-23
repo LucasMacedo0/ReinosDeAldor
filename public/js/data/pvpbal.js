@@ -2,10 +2,12 @@
    all = dano geral entre jogadores, heal = força de curas e escudos,
    dmg = ajuste de cada especialização para todas ficarem perto de 50% de vitórias. */
 const PVP_BAL = { all: 1, heal: .24, dmg: {furia: 0.71, armas: 0.849, gladiador: 0.914, fogo: 1.064, gelo: 1.322, arcano: 1.33, precisao: 0.942, tempestade: 1.09, selvagem: 0.908, bastiao: 0.742, vinganca: 0.506, juramento: 0.73, luz: 1.223, natureza: 1.391, lua: 0.919, ossos: 1.305, praga: 1.197, sangue: 0.987, punho: 0.702, vento: 0.898, harmonia: 0.693, elemental: 1.024, draconico: 0.806, espectral: 1.296} };
-const PVP_HP = 20;   // vida multiplicada no PvP, para a luta durar perto de 25 segundos
+const PVP_HP = 50;   // v51: vida × 50 em todo PvP (duelo, arena e batalha 5×5), no balanceado e no poder real. Só a vida muda
 /* ritmo da luta: a mana volta rápido e cada habilidade gasta pouco; cura perde força com o tempo;
    depois de 22 s o dano dos dois lados sobe 6% por segundo, então nenhuma luta fica infinita */
 const PVP_MP = { custo: .5, volta: .07 }, pvpCansaco = t => Math.max(0, Math.min(1, 1 - (t - 6000) / 22000)), pvpFuria = t => 1 + Math.max(0, t - 22000) / 1000 * .06;
+/* as curas e escudos em % continuam devolvendo a MESMA quantidade de antes da v51 (senão seriam 50 vezes maiores também) */
+const pvpCuraK = () => !CH || !CH._pvp ? 1 : CH._pvp === 2 ? 1 / PVP_HP : 20 / PVP_HP;
 /* balanceado = mesmo nível para os dois: o nível do personagem não muda nada (v50) */
 const pvpNivel = () => ({ atk: 1, hp: 1 });
 /* a roda vale pelo JEITO de distribuir, não pela quantidade: cada atributo tem um teto e recebe a raiz da parte dos pontos que está nele.

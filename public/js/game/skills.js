@@ -9,7 +9,7 @@ function nearest(from, maxD, n = 1, filter) { return MONS.filter(m => m.hp > 0 &
 function within(cx, cy, rad) { const R = rad * T, o = { x: Math.floor(cx / T), y: Math.floor((cy - 4) / T) }; return MONS.filter(m => { if (!vendo(o, m)) return false; const [x, y] = efeet(m); const dx = Math.max(0, Math.abs(x - cx) - (m.rx || 0) * T), dy = (y - cy) / .7; return dx * dx + dy * dy <= R * R }) }
 function castSkill(i, auto) {
   if (!P || P.dead || !CH) return false; const s = typeof i === 'object' ? i : skillList()[i]; if (!s || (!skOk(s) && !SKDEMO)) return false;
-  if ((P.cds[s.id] || 0) > now && !SKDEMO) return false;
+  if ((P.cds[s.id] || 0) > now && !SKDEMO) return false; if (OL.pvp && ARN && ARN.w0 && !lutaValendo()) return false;   // na contagem ninguém gasta habilidade à toa
   const cost = SKDEMO ? 0 : custoOf(s); if (P.mp < cost) { if (!auto) log('Recurso insuficiente.', 'r'); return false }
   let t = P.tgt && P.tgt.hp > 0 ? P.tgt : null; const R = s.range || 1;
   const needT = ['hit', 'dot', 'leech', 'dash', 'aoeT', 'line', 'chain', 'salto', 'marca', 'julg', 'colhe'].includes(s.k) || (s.k === 'multi' && s.same) || (s.k === 'zone' && !s.self) || (s.k === 'aoe' && s.at && CLASSES[CH.cls].range > 1);   // quem ataca de longe solta a suprema no alvo, nunca em si mesmo
@@ -44,7 +44,7 @@ function castSkill(i, auto) {
     case 'leech': seen.push(t); fx(P, t, null, () => { const v = playerHit(t, mult, o); healP(0, v * s.heal / 100) }, s); break;
     case 'heal': fx(P); healP(s.pct); break;
     case 'hot': fx(P); P.tb = P.tb.filter(q => q.id !== s.id); P.tb.push({ id: s.id, b: {}, until: now + s.dur, hot: s.pct, tick: s.tick, next: now + s.tick }); break;
-    case 'shield': P.shield = STATS.mhp * s.pct / 100 * (1 + STATS.B.heal / 100) * pvpMul('heal'); P.shieldEnd = now + s.dur; fx(P, null, null, null, s); break;
+    case 'shield': P.shield = STATS.mhp * s.pct / 100 * pvpCuraK() * (1 + STATS.B.heal / 100) * pvpMul('heal'); P.shieldEnd = now + s.dur; fx(P, null, null, null, s); break;
     case 'buff': fx(P, null, null, null, s); if (s.cost) P.hp = Math.max(1, P.hp - STATS.mhp * s.cost / 100); P.tb = P.tb.filter(q => q.id !== s.id); P.tb.push({ id: s.id, b: s.b, raios: s.raios, until: now + s.dur * 1.3 }); calcStats(CH); break;
     case 'summon': { for (let k = 0; k < s.count; k++) { const f = findFree(P.x + ri(-1, 1), P.y + ri(-1, 1)); if (!f) continue; const A2 = ALLIES[s.what]; fx(P, null, { x: f[0] * T + 16, y: f[1] * T + 28 }, null, s); const al = ent({ kind: 'a', what: s.what, x: f[0], y: f[1], spr: spr(A2.spr), scale: A2.scale, aura: A2.tint, end: now + s.dur, pct: A2.atkPct, rng: A2.rng || 1, orb: A2.orb, lastAtk: 0, lastStep: 0, anim: 'slash', spd: 300 }); ALLY.push(al); ensureSprites([A2.spr]).then(() => al.spr = spr(A2.spr)) } break }
   }
@@ -89,13 +89,13 @@ let RZON = [];
 function updRZones() { for (const z of RZON) { if (z.s.caca) zonaCaca(z); if (z.s.fim && now >= z.end && !z.fez) { z.fez = 1; fxOf(z.s)(P, null, { x: z.x, y: z.y, fim: 1 }, null, z.s) } } for (const z of RZON) if (now >= z.next && now < z.end) { z.next += z.s.tick; if (z.e) [z.x, z.y] = efeet(z.e); fxOf(z.s)(z.e || P, null, { x: z.x, y: z.y, tick: 1 }, null, z.s) } RZON = RZON.filter(z => now < z.end) }
 /* ajuste só do PvP (curas e escudos valem menos entre jogadores) */
 /* cansaço: quanto mais longa a luta, menos as curas funcionam (senão dois curandeiros lutariam para sempre) */
-const pvpT = () => ARN ? Math.max(0, now - ARN.start) : 0, pvpDamp = () => pvpCansaco(pvpT());
+const pvpT = () => ARN ? Math.max(0, ARN.w0 ? performance.now() - ARN.w0 : now - ARN.start) : 0, pvpDamp = () => pvpCansaco(pvpT());
 /* força usada contra a defesa do outro: no poder real inclui tudo o que a roda dá */
 const pvpAtk = () => CH._pvp === 2 ? atkRef() : STATS.atk;
 const inPvp = () => !!(typeof OL !== 'undefined' && OL.pvp), emLuta = () => inPvp() || !!(typeof ARN !== 'undefined' && ARN && ARN.bot && MAP && MAP.arena);
 const pvpReal = () => CH && CH._pvp === 2;   // poder real: nenhuma conta de balanceamento
 const pvpMul = k => pvpReal() ? 1 : (k === 'heal' ? emLuta() : inPvp()) ? k === 'heal' ? PVP_BAL.heal * pvpDamp() : (PVP_BAL.dmg[CH.spec] || 1) * PVP_BAL.all : 1;
-function healP(pct, flat = 0) { if (!P) return; const v = (STATS.mhp * pct / 100 + flat) * (1 + STATS.B.heal / 100) * pvpMul('heal'); if (v <= 0) return; P.hp = Math.min(STATS.mhp, P.hp + v); const [x, y] = ecen(P); TX.push({ x, y: y - 34, t: '+' + fmt(v), c: '#86efac', t0: now }); curaGrupo(pct * (1 + STATS.B.heal / 100)) }
+function healP(pct, flat = 0) { if (!P) return; const v = (STATS.mhp * pct / 100 * pvpCuraK() + flat) * (1 + STATS.B.heal / 100) * pvpMul('heal'); if (v <= 0) return; P.hp = Math.min(STATS.mhp, P.hp + v); const [x, y] = ecen(P); TX.push({ x, y: y - 34, t: '+' + fmt(v), c: '#86efac', t0: now }); curaGrupo(pct * (1 + STATS.B.heal / 100)) }
 /* a Sacerdotisa cura também quem é do grupo e está perto: cada aliado recebe um terço da porcentagem, sobre a vida dele */
 const CURA_ALI = 1 / 3, CURA_RAIO = 8;
 function curaGrupo(pct) {

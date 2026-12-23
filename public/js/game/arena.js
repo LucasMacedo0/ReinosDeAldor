@@ -108,7 +108,7 @@ function startArena(n, cfg) {
   area = ''; uiMapChanged(); audioScene(); banner(`Arena ${n}×${n}`, 'A luta começa em 3 segundos!'); sfx('boss', .5);
 }
 /* aplica dano de um herói controlado pelo computador (AR_FORCA: ele não usa as 10 habilidades, então o golpe vale mais) */
-const AR_FORCA = 2.4, pvpDampB = () => pvpReal() ? 1 : pvpDamp();
+const AR_FORCA = 2.4, pvpDampB = () => (pvpReal() ? 1 : pvpDamp()) * pvpCuraK();
 function arHit(src, tgt, pct, col) {
   if (!tgt || tgt.hp <= 0 && tgt !== P) return;
   if (src.bs) { const C = AR_CLS[src.cls], k = pct / C.hit, ref = CH._pvp === 2 ? atkRef(src.bs) : src.bs.atk, atk = ref * (pvpReal() ? 1 : pvpFuria(pvpT())) * k * src.dif.dmg * (Math.random() * 100 < src.bs.crit ? 1 + src.bs.critDmg / 100 : 1);
@@ -176,7 +176,7 @@ function arenaHud() {
   const bar = (n, k, c) => `<div class="arb"><span>${esc(n)}</span><i><b style="width:${Math.max(0, Math.min(100, k * 100))}%;background:${c}"></b></i></div>`;
   const mine = [bar(CH.name, P.dead ? 0 : P.hp / STATS.mhp, '#5bd06a'), ...ALLY.filter(a => a.ah).map(a => bar(a.M.n.split(' · ')[0], a.hp / a.mhp, '#5bc0eb'))];
   const theirs = MONS.filter(m => m.ah || m.pvp).map(m => bar(m.M.n.split(' · ')[0], m.hp / m.mhp, '#e5484d'));
-  const cd = now < ARN.start ? `<div class="arc">${Math.ceil((ARN.start - now) / 1000)}</div>` : '';
+  const fal = ARN.w0 ? ARN.w0 - performance.now() : ARN.start - now, cd = fal > 0 ? `<div class="arc">${Math.ceil(fal / 1000)}</div>` : '';
   /* só troca o que mudou: refazer o botão toda hora fazia o clique em "Sair da arena" falhar */
   const top = `<div class="art"><div>${mine.join('')}</div><b class="vs">VS</b><div>${theirs.join('') || '<span class="mut">—</span>'}</div></div>${cd}`;
   let t = box.querySelector('.arTop'), q = box.querySelector('#arQuit');

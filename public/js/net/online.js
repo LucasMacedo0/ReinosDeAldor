@@ -36,8 +36,16 @@ function olTick() {
   if (k !== OL.last || now - OL.lastT > 25000) { OL.last = k; OL.lastT = now; olSend({ t: 'pos', map: olMap(), x: P.x, y: P.y, dir: P.dir }) }
   for (const e of OL.rp.values()) { if (e.moving && now - e.mt >= e.dur) e.moving = false; if (e.petE) olFollow(e.petE, e, 1); if (e.sum) { e.sum = e.sum.filter(q => q.end > now); e.sum.forEach((q, i) => olFollow(q, e, 1 + (i >> 1))) } }
   if (OL.pvp && ARN && now > ARN.start + 4000 && now - (OL.pvp.rx || ARN.start) > 8000 && now - (OL.pvp.claimT || 0) > 4000) { OL.pvp.claimT = now; olSend({ t: 'pclaim' }); if (!OL.pvp.warned) { OL.pvp.warned = 1; log('O oponente parou de responder. Se ele saiu, a vitória é sua.', 'w') } }
-  if (OL.pvp && OL.pvp.opp && now - (OL.pvp.lastS || 0) > 90) { OL.pvp.lastS = now; olSend({ t: 'pa', d: { x: P.x, y: P.y, dir: P.dir, hp: Math.max(0, P.hp), mhp: STATS.mhp, at: P.atkT } }) }
+  pvpEstado()
 }
+/* manda posição e vida para o oponente. Usa o relógio do computador, não o do jogo: com a janela escondida ou o PC engasgando
+   o relógio do jogo para, e a vida do alvo não descia na tela do outro (v51). Depois de levar um golpe, responde na hora */
+function pvpEstado(ja) {
+  const p = OL.pvp; if (!p || !p.opp || !P || !STATS) return; const t = performance.now(), falta = (ja ? 40 : 85) - (t - (p.lastS || 0)); if (falta > 0) { if (ja && !p.tS) p.tS = setTimeout(() => { p.tS = 0; if (OL.pvp === p) pvpEstado(1) }, falta); return }
+  p.lastS = t; olSend({ t: 'pa', d: { x: P.x, y: P.y, dir: P.dir, hp: Math.max(0, P.hp), mhp: STATS.mhp, at: P.atkT, r: p.rec || 0 } });
+}
+/* a luta começa 3 s depois do aviso, contados no relógio do computador, igual para os dois */
+const lutaValendo = (folga = 0) => !!ARN && (ARN.w0 ? performance.now() >= ARN.w0 - folga : now >= ARN.start);
 setInterval(olTick, 120);
 const LOOKC = new Map();
 function lookImg(cls, look) { const k = cls + JSON.stringify(look || {}); if (!LOOKC.has(k)) { try { LOOKC.set(k, buildLook(cls, { ...defaultLook(cls), ...(look || {}) })) } catch (e) { LOOKC.set(k, null) } if (LOOKC.size > 26) LOOKC.delete(LOOKC.keys().next().value) } return LOOKC.get(k) }
@@ -115,6 +123,8 @@ function pvpStart(m) {
   if (side === 1 && !m.duel) { P.x = P.fx = AR_W - 6; P.dir = 2 }
   const e = ent({ kind: 'm', pvp: 1, cls: s.cls, M: { n: s.name + ' · ' + (CLASSES[s.cls] ? CLASSES[s.cls].nome : ''), spd: 99999, range: 1, aspd: 1000 }, x: ox, y: oy, lvl: s.lvl, hp: s.mhp, mhp: s.mhp, atk: 0, def: s.def || 0, xp: 0, gold: 0,
     spr: { type: 'lpc', img: lookImg(s.cls, s.look) }, scale: 1, anim: (CLASSES[s.cls] || {}).anim || 'slash', dots: [], slow: 0, lastStep: 0, lastAtk: 0, dir: side === 0 ? 2 : 3, cos: s.cos || {}, home: { x: ox, y: oy } });
+  { const A0 = ARN; A0.w0 = performance.now() + 3000; for (const n of [2, 1, 0]) setTimeout(() => { if (ARN !== A0 || !OL.pvp) return; if (!n) A0.start = now; banner(n ? String(n) : 'Lute!', n ? 'prepare-se' : ''); if (!n) sfx('bell', .6) }, 3000 - n * 1000) }
+  if (PAL3[s.spec]) aqueceEsp(s.spec);
   MONS.push(e); OL.pvp.opp = e; banner((m.duel ? 'Duelo · ' : 'PvP · ') + s.name, (m.eq ? 'Balanceado' : 'Poder real') + ' · começa em 3 segundos'); sfx('boss', .5);
 }
 /* no PvP a defesa corta uma porcentagem do golpe (não um valor fixo), assim golpes rápidos e lentos valem igual */
@@ -129,17 +139,17 @@ function hurtPvp(e, hit) {
 function pvpRemote(d) {
   const p = OL.pvp; if (!p || !p.opp) return; const e = p.opp; p.rx = now;
   if ('x' in d) { const dd = Math.max(Math.abs(d.x - e.x), Math.abs(d.y - e.y)); if (dd > 3) { e.x = e.fx = d.x; e.y = e.fy = d.y; e.moving = false } else if (dd > 0) move(e, d.x, d.y, 130); e.dir = d.dir | 0 }
-  if ('hp' in d) { e.hp = Math.max(0, +d.hp || 0); if (d.mhp) e.mhp = +d.mhp } if (d.at && d.at !== p.lastAt) { p.lastAt = d.at; e.atkT = now }
+  if ('hp' in d) { /* o que eu já bati e ele ainda não contou continua descontado: a vida desce na hora e não volta */ const T0 = performance.now(); p.pend = (p.pend || []).filter(q => q.i > (+d.r || 0) && T0 - q.t < 1500); const vida = Math.max(0, +d.hp || 0), q = p.pend.reduce((a, b) => a + b.v, 0); e.hp = vida > 0 ? Math.max(1, vida - q) : 0; if (d.mhp) e.mhp = +d.mhp } if (d.at && d.at !== p.lastAt) { p.lastAt = d.at; e.atkT = now }
   if ('act' in d) olShow(e, String(d.act), d.ts);
   if (d.slow) P.slowT = now + 1800;
   if (d.preso && P && now > (P.presoI || 0)) { P.presoT = now + 1500; P.presoI = now + 8000; P.path = null; TX.push({ x: ecen(P)[0], y: ecen(P)[1] - 44, t: 'Preso!', c: '#b9ec6a', t0: now }) }
-  if ('hit' in d && P && !P.dead && ARN && now >= ARN.start) hurtPvp(e, +d.hit || 0);
+  if ('hit' in d) { if (d.i) p.rec = Math.max(p.rec || 0, d.i | 0); if (P && !P.dead && lutaValendo(500)) hurtPvp(e, +d.hit || 0); pvpEstado(1) }
 }
 /* dano do jogador no oponente: vai para o outro lado, que aplica na própria vida */
 const dmgMon0 = dmgMon;
 dmgMon = function (m, amount, o = {}) {
-  if (!m || !m.pvp) return dmgMon0(m, amount, o); if (!ARN || now < ARN.start || m.hp <= 0) return 0;
-  amount *= pvpMul('dmg'); const v = pvpReal() ? danoReal(amount, m.def) : amount * pvpRed(pvpAtk(), m.def) * pvpFuria(pvpT()); m.hp = Math.max(1, m.hp - v); if (STATS.B.ls && o.ls !== false && !o.small) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100 * (pvpReal() ? 1 : .6 * pvpDamp())); if (o.preso) olSend({ t: 'pa', d: { hit: Math.round(amount), preso: 1 } }); else if (m.slow > now && !o.dot) olSend({ t: 'pa', d: { hit: Math.round(amount), slow: 1 } }); else olSend({ t: 'pa', d: { hit: Math.round(amount) } }); m.hurtT = now; const [x, y] = ecen(m);
+  if (!m || !m.pvp) return dmgMon0(m, amount, o); if (!lutaValendo() || m.hp <= 0) return 0;
+  amount *= pvpMul('dmg'); const v = pvpReal() ? danoReal(amount, m.def) : amount * pvpRed(pvpAtk(), m.def) * pvpFuria(pvpT()); const nI = OL.pvp.nI = (OL.pvp.nI || 0) + 1; (OL.pvp.pend = OL.pvp.pend || []).push({ i: nI, v, t: performance.now() }); m.hp = Math.max(1, m.hp - v); if (STATS.B.ls && o.ls !== false && !o.small) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100 * (pvpReal() ? 1 : .6 * pvpDamp())); if (o.preso) olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI, preso: 1 } }); else if (m.slow > now && !o.dot) olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI, slow: 1 } }); else olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI } }); m.hurtT = now; const [x, y] = ecen(m);
   TX.push({ x: x + rnd(-8, 8), y: y - 20, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small }); return v;
 };
 const playerDie0 = playerDie;

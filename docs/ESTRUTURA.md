@@ -298,3 +298,8 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - Pets: `PET_NV = 1000`, regras em `js/game/petgear.js`; movimento e ataque em `updPet` (`js/game/allies.js`).
 - `pvpReal()`: poder real usa a mesma conta dos monstros (`danoReal`), sem ajuste. Balanceado: `pvpNivel` não muda mais nada.
 - Tempo real: `olMuda` (online.js), mensagens `lv`, `inspr`, `inspf`, `inspx`.
+
+## v51 — Vida × 50 no PvP e dano sem atraso
+- `PVP_HP = 50` (js/data/pvpbal.js) vale no duelo, arena e 5×5, nos dois modos. `pvpCuraK` mantém a quantidade das curas em %.
+- `lutaValendo` e `pvpEstado` (js/net/online.js) usam o relógio do computador. Cada golpe leva um número (`i`) e o alvo confirma com `r`.
+- `limpaT5` (fx5.js) solta as folhas de efeito menos usadas.

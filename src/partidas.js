@@ -195,7 +195,7 @@ export class Partidas {
     const pt = new Map(this.w.all().map(([, a]) => [a.uid, a.party || 'u' + a.uid])), G = Object.values([...I.P.keys()].reduce((o, u) => ((o[pt.get(u)] = o[pt.get(u)] || []).push(u), o), {})).sort((a, b) => b.length - a.length), T2 = [[], []], half = Math.ceil(I.P.size / 2);
     if (I.tst) this.robos(I, T2);
     else for (const g of G) for (const u of g) { const k = T2[0].length <= T2[1].length ? 0 : 1, pref = T2[0].includes(g[0]) ? 0 : T2[1].includes(g[0]) ? 1 : k; T2[T2[pref].length < half ? pref : 1 - pref].push(u) }
-    T2.forEach((L, k) => L.forEach((u, j) => { const p = I.P.get(u), s = p.sn; Object.assign(p, { time: k, atk: Math.min(+s.atk || 1, 1500), def: Math.max(0, Math.min(+s.def || 0, 4000)), mhp: Math.max(1, Math.min(+s.mhp || 1000, 400000)), kills: 0, caps: 0, tor: 0, sh: 0, x: BT.base[k][0], y: BT.base[k][1] - 4 + j * 2 }); p.hp = p.mhp; p.cap = Math.round(p.atk * 16); p.prot = I.t0 + 3000 }));
+    T2.forEach((L, k) => L.forEach((u, j) => { const p = I.P.get(u), s = p.sn; Object.assign(p, { time: k, atk: Math.min(+s.atk || 1, 1500), def: Math.max(0, Math.min(+s.def || 0, 4000)), mhp: Math.max(1, Math.min(+s.mhp || 1000, 1e6)), kills: 0, caps: 0, tor: 0, sh: 0, x: BT.base[k][0], y: BT.base[k][1] - 4 + j * 2 }); p.hp = p.mhp; p.cap = Math.round(p.atk * 16); p.prot = I.t0 + 3000 }));
     const S = this.lista(I);
     for (const p of I.P.values()) this.to(p.uid, { t: 'xi', tst: I.tst, k: 'batalha', id: I.id, em: 6000, min: BT.min, time: p.time, at: [p.x, p.y], S, am: I.am, base: BT.base, torres: BT.torres, alvo: BT.alvo });
   }
