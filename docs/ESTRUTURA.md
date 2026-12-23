@@ -400,3 +400,7 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - `js/ui/estilo.js`: tinturas (`TINTAS`/`tingeTraje` em `engine/look.js`, também na oficina), poses (`poseDe`), vitória (`vitoriaFx`, mensagem `vt`), balões (`BALOES`), presentes (`/api/presentes`, tabela `presentes`).
 - `js/game/salao.js`: salão (`SAL_OP`, `salaoMapa`; servidor: `salao()` e `SAL_N` em `src/guilda.js`, tabela `guild_sal`), fogueira (`cosm.on.fg` = até quando brilha) e fofocas da Dona Lia (`/api/fofocas`, tabela `sem_fofoca`).
 - Mapa do salão no servidor: `gs:<id da guilda>`; só entra quem é da guilda.
+
+## v71 — Magias exclusivas por especialização (menos a arqueira)
+- `js/engine/skfx71.js`: `MUNDO` (jeito de escurecer a tela), `CARGA` (força se juntando), `IMP` (marca no alvo), `ESPM` (movimento do espírito) e `final71` (suprema). Envolve as receitas antigas de `SKFX`; só visual.
+- Arte: `assets/fx/espiritos71.webp` e `selos71.webp`, feitas por `ferramentas_arte/pintura/espiritos71.py` (`prev` para ver, `build <pasta>` para gerar). As cores vêm de `PAL3`.
