@@ -20,7 +20,7 @@
 .acts input:focus,#rpT:focus{outline:2px solid var(--gold);outline-offset:1px}
 
 /* ícones das habilidades: desenho + moldura por tipo */
-.skp{position:relative;display:block;width:1em;height:1em;flex:none;background:url(../assets/ui/habilidades.webp?v=62) no-repeat;background-size:1600% 1500%;background-position:calc(var(--x)*100%/15) calc(var(--y)*100%/14);border-radius:.1em}
+.skp{position:relative;display:block;width:1em;height:1em;flex:none;background:url(../assets/ui/habilidades.webp?v=64) no-repeat;background-size:1600% 1500%;background-position:calc(var(--x)*100%/15) calc(var(--y)*100%/14);border-radius:.1em}
 .skp::after{content:"";position:absolute;inset:0;background:url(../assets/ui/molduras.png) no-repeat;background-size:500% 100%}
 .skp.t1::after{background-position:25% 0}.skp.t2::after{background-position:50% 0}.skp.t3::after{background-position:75% 0}.skp.t4::after{background-position:100% 0}
 .sl .skp{font-size:54px}.sl:has(.skp){border-color:transparent;background:#0c090c;overflow:visible}.sl:has(.skp) .cd{border-radius:5px}

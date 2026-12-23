@@ -52,7 +52,7 @@ const SPEC_SKILLS = {
     { id: 'ap6', n: 'Olho de Águia', i: 'eagle-emblem', k: 'buff', b: { crit: 25, critDmg: 40 }, dur: 10000, mp: 16, cd: 30000, fx: 'eagle', desc: '+25% de crítico por 10 s.' },
     { id: 'ap7', n: 'Constelação da Caçadora', i: 'star-swirl', k: 'aoeT', mult: 3.05, rad: 2, slow: 1, range: 8, mp: 18, cd: 9000, fx: 'doubleShot', desc: 'Sete estrelas acendem em volta do alvo, ligam-se numa constelação e cada uma dispara uma flecha de luz ao mesmo tempo. Quem for atingido fica lento.' },
     { id: 'ap8', n: 'Flecha Sangrenta', i: 'bloody-sword', k: 'dot', mult: 0.5, dur: 6000, tick: 1000, range: 6, mp: 14, cd: 8000, fx: 'bleedArrow', desc: 'Abre uma ferida que sangra.' },
-    { id: 'ap9', n: 'Tiro do Falcão', i: 'winged-sword', k: 'line', mult: 3.1, range: 9, mp: 30, cd: 20000, fx: 'falconShot', desc: 'Uma flecha que vira um falcão de luz.' },
+    { id: 'ap9', n: 'Flecha do Amanhecer', i: 'winged-sword', k: 'line', mult: 3.1, range: 9, mp: 30, cd: 20000, fx: 'falconShot', desc: 'Uma lança de sol atravessa todos em linha reta, com duas flechas girando em volta, e o caminho dela explode em lâminas de luz.' },
     { id: 'ap10', n: 'Julgamento do Falcão', i: 'falling-star', k: 'julg', mult: 4.75, larg: 46, range: 9, mp: 45, cd: 50000, fx: 'celestialArrow', desc: 'Tudo escurece, a mira trava no alvo e uma flecha gigante sai do seu arco, atravessando quem estiver no caminho.' },
   ],
   tempestade: [

@@ -365,6 +365,10 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Vagas do grupo**: `vagas`/`vagaEntra` em `src/worker.js`; mensagens `pvag` (líder escolhe), `plist` (grupos procurando) e `pent` (entrar). '' = só por convite, 'q' = qualquer classe.
 
 ## v63 — arcos e trajes da arqueira
-- **Arcos**: `assets/armas/arcos63.webp` + `.json` (quadro 176×292, mão em `mao`, `geo` = onde a corda prende e a cor). Um desenho por raridade (`t0`–`t3`), por aparência comprada e por traje (`l_*`). Arte: `ferramentas_arte/pintura/arcos63.py <pasta>`. No jogo: `arcoSkin`, `armaFolha(..., id)`, `arcoCorda` (a corda é desenhada pelo jogo) e `ARCO_PO` (o que cada arco solta) em `armas.js`. Parado, o arco fica atrás do corpo com o enfeite para fora.
+- **Arcos**: `assets/armas/arcos63.webp` + `.json` (quadro 176×292, mão em `mao`, `geo` = onde a corda prende e a cor). Um desenho por raridade (`t0`–`t3`), por aparência comprada e por traje (`l_*`). Arte: `ferramentas_arte/pintura/arcos63.py <pasta>`. No jogo: `arcoSkin`, `armaFolha(..., id)`, `arcoCorda` (a corda é desenhada pelo jogo) e `ARCO_PO` (o que cada arco solta) em `armas.js`.
 - **Trajes**: saíram arconte, astral, abismo e monarca (as fichas voltam por `trocaTraje`; o servidor aceita uma vez em `trajeDevolve`, `src/confere.js`). Entraram cerejeira, draconico, alfa, feerico, tempestade, estelar, inverno e faraonico (`r3d/arqueiros41.py`). Mudou o conteúdo de um pacote de trajes? Troque o nome do arquivo (`p63_`), por causa do cache.
 - **Tiro Certeiro** (`ap1`, skfx3.js): três flechas, um dano só (igual ao de antes).
+
+## v64 — posição do arco e Flecha do Amanhecer
+- **Arco parado** (`armaPose`): a linha da flecha vai para onde o herói olha. De frente fica centralizado na frente do corpo, abaixo do rosto, encurtado pela perspectiva (`ex`); de costas, o mesmo atrás do corpo; de lado, à frente.
+- **`ap9`** virou Flecha do Amanhecer (skfx3.js; mesmo dano e recarga de antes), com ícone novo em `habilidades.webp?v=64`.

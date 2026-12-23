@@ -148,8 +148,8 @@ def _(s, f, p):
     s.cone('wood', v(-3, -3, 1), v(4, 4, 1), 1, 1); s.pcone('steel', v(4, 4, 1), v(8, 8, 1), 2.4, .2); s.pcone('p2', v(-5, -5, 1), v(-1, -1, 1), 2.4, .4)
 @I('ap8')
 def _(s, f, p): arrow(s, v(-12, -12, 0), v(11, 11, 0), 'red', 'red', 'wood', 1.3); [drop(s, 'red', v(x, y, 3), q) for x, y, q in ((8, -1, .55), (3, -7, .4), (12, -8, .35))]; f.arc((8, 8), 8, 2.4, 4.6, (240, 50, 60), 3)
-@I('ap9')
-def _(s, f, p): bird(s, (0, 0, 0), 1.0, 'brown', 'p1'); f.ln([(-14, -12), (-3, -5)], p[2], .3, 2); f.ln([(14, -12), (4, -7)], p[2], .3, 2)
+@I('ap9', 'raios')   # v64: Flecha do Amanhecer (sol nascendo atrás da flecha)
+def _(s, f, p): s.sphere('g_yellow', v(4, 4, -6), 8.4); [s.pcone('gold', v(4 + C(a) * 9, 4 + S(a) * 9, -6), v(4 + C(a) * 14.4, 4 + S(a) * 14.4, -6), 1.9, .1) for a in np.linspace(0, 2 * pi, 11)[:-1]]; f.ln([(-15, -15), (4, 4)], p[2], .6, 6); arrow(s, v(-12, -12, 5), v(11, 11, 7), 'steel', 'red', 'wood', 1.5)
 @I('ap10', 'raios')
 def _(s, f, p): f.ln([(-15, -13), (6, 6)], p[1], 2, 13); [f.ring((6, 6), r, c, w, 1, 1) for r, c, w in ((9.4, p[3], 1.4), (13, p[2], 1.1))]; arrow(s, v(-13, -12, 3), v(9, 9, 6), 'g3', 'g2', 'gold', 2.6); wing(s, 'white', v(-5, -1, 1), -1, .62, 'cream'); wing(s, 'white', v(-1, -5, 1), 1, .62, 'cream'); f.star4((11, 11), 11, W_)
 # ---------------- TEMPESTADE
