@@ -439,3 +439,5 @@ v81: `js/engine/skfx80_necro.js` (ossos, praga, sangue). Peças novas no kit: `c
 v82: `js/engine/skfx80_guard.js` (bastião, vingança, juramento). Peças novas no kit: `escudo80`, `muro80`, `martelo80`, `asa80`, `corrente80`, `espinho80`.
 
 v83: `js/engine/skfx80_monge.js` (punho, vento, harmonia). Peça nova: `forma80(nome, w, h, paleta, silhueta, detalhe)` transforma qualquer silhueta em luz; daí saem `punho80`, `palma80`, `drag80`, `pet80`, `serpe80`, `lotus80`.
+
+v84: `js/engine/skfx80_inv.js` (elemental, dracônico, espectral). Formas novas: `fant80`, `olho80`, `crist80`, `asaD80`.
