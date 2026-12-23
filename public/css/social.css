@@ -52,7 +52,7 @@
 /* partidas em telas pequenas: o painel ocupa o lugar do nome da região */
 
 @media(max-width:760px),(max-height:520px){
-.emPartida #loc{display:none}
+.emPartida #loc{display:none!important}
 #ptH{top:56px;width:168px;padding:6px 8px;gap:4px}.pt-t{gap:6px;font-size:11px;flex-wrap:nowrap}.pt-t b{font-size:16px}.pt-t span{white-space:nowrap}
 .pt-l{gap:1px;font-size:10px;line-height:13px}.pt-l div{grid-template-columns:62px 1fr}#ptH small{font-size:10px;line-height:13px}#ptH .sbtn{min-height:28px;padding:3px 8px;font-size:12px}.pt-s>b{font-size:18px}
 }

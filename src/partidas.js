@@ -6,6 +6,7 @@
    ===================================================================== */
 import { RAIDES, CHEFES, QUESTS, NIVEIS_RAIDE } from './regras.js';
 import { Chefe } from './chefe.js';
+import { Quest } from './quest.js';
 const BT = { W: 96, H: 48, alvo: 1000, min: 10 * 60e3, base: [[6, 24], [89, 24]], torres: [[27, 12], [48, 24], [68, 36]] };
 /* caminhos dos robôs: as mesmas estradas desenhadas em js/net/partidas.js (mapaBatalha), que nunca têm obstáculo */
 const BCLS = ['guerreiro', 'mago', 'arqueira', 'sacerdotisa', 'guardiao', 'necromante', 'monge', 'invocador'];
@@ -38,20 +39,24 @@ export class Partidas {
     switch (m.t) {
       case 'xl': a.xl = 1; save(); this.w.send(ws, { t: 'xs', rooms: this.list(a.adm), premio: await this.premios(a.uid, t) }); return true;
       case 'xu': a.xl = 0; save(); return true;
+      case 'ql': this.w.send(ws, { t: 'ql', e: await this.questEstado(a.uid, a.cid || '') }); return true;
+      case 'qe': {   // entra sozinho (ou o ADM testando)
+        const tst = !!(m.tst && a.adm), q = String(m.q), nao = this.questNao(a, q, !tst); if (nao) { note(nao); return true } this.leaveRoom(a.uid); this.push(); await this.questStart({ mem: [a.uid], q, tst, deco: tst && m.deco ? 1 : 0 }, t); return true }
       case 'xc': {
+        if (m.k === 'quest') { const q = String(m.q), nao = this.questNao(a, q, 1); if (nao) { note(nao); return true } this.leaveRoom(a.uid); const id = 's' + t + a.uid; this.rooms.set(id, { id, k: 'quest', q, n: 5, nv: QUESTS[q].nv, mem: [a.uid], t }); a.xl = 1; save(); this.push(); for (const [w2, b] of this.w.all()) if (b.uid !== a.uid && b.name && a.party && b.party === a.party) this.w.send(w2, { t: 'xn', from: a.name, k: 'quest', q, id }); return true }
         if (a.inst || a.match) return true; const k = m.k === 'batalha' ? 'batalha' : 'raide', n = k === 'batalha' ? 10 : m.n === 10 ? 10 : 5; const tst = !!m.tst && !!a.adm; if (m.tst && !a.adm) { note('Só o ADM abre sala de teste.'); return true } if (k === 'raide' && a.lvl < 50 && !tst) { note('A raide exige nível 50.'); return true }
         const nv = k === 'raide' ? this.nivelRaide(m.nv, tst ? 1e9 : a.lvl) : 0; this.leaveRoom(a.uid); await this.w.snapV(a, m.snap); this.rooms.set('s' + t + a.uid, { id: 's' + t + a.uid, k, n, nv, tst, am: (!!m.am || tst) && k === 'batalha', mem: [a.uid], t }); this.push();
         for (const [w2, b] of this.w.all()) if (b.uid !== a.uid && b.name && (!tst || b.adm)) this.w.send(w2, { t: 'xn', from: a.name, k, n, nv, tst: tst ? 1 : 0, id: 's' + t + a.uid, gr: tst && a.party && b.party === a.party && !b.inst && !b.match && !this.roomOf(b.uid) ? 1 : 0 }); return true }
       case 'xj': {
-        const r = this.rooms.get(String(m.id)); if (!r || a.inst || a.match) { note('Essa sala não existe mais.'); return true } if (r.tst && !a.adm) return true; if (r.mem.length >= r.n) { note('A sala está cheia.'); return true } if (r.k === 'raide' && a.lvl < 50 && !r.tst) { note('A raide exige nível 50.'); return true }
+        const r = this.rooms.get(String(m.id)); if (!r || a.inst || a.match) { note('Essa sala não existe mais.'); return true } if (r.tst && !a.adm) return true; if (r.mem.length >= r.n) { note('A sala está cheia.'); return true } if (r.k === 'raide' && a.lvl < 50 && !r.tst) { note('A raide exige nível 50.'); return true } if (r.k === 'quest') { const nao = this.questNao(a, r.q, 0); if (nao) { note(nao); return true } }
         this.leaveRoom(a.uid); await this.w.snapV(a, m.snap); r.mem.push(a.uid); this.push(); if (r.mem.length === r.n) for (const u of r.mem) this.to(u, { t: 'note', text: 'A sala está completa! O líder já pode começar.' }); return true }
       case 'xq': this.leaveRoom(a.uid); this.push(); return true;
       case 'xv': { const r = this.roomOf(a.uid); if (r && r.k === 'raide' && r.mem[0] === a.uid) { r.nv = this.nivelRaide(m.nv, r.tst ? 1e9 : a.lvl); this.push() } return true }   // o líder troca o nível do chefe
       case 'xk': { const r = this.roomOf(a.uid); if (r && r.mem[0] === a.uid && +m.id !== a.uid) { this.leaveRoom(+m.id); this.to(+m.id, { t: 'note', text: 'O líder tirou você da sala.' }); this.push() } return true }
       case 'xg': {
-        const r = this.roomOf(a.uid); if (!r || r.mem[0] !== a.uid) return true; const need = r.am ? 2 : r.n, n = r.mem.length;
+        const r = this.roomOf(a.uid); if (!r || r.mem[0] !== a.uid) return true; const need = r.k === 'quest' ? 1 : r.am ? 2 : r.n, n = r.mem.length;
         if (!this.teste && !r.tst && (n < need || (r.am && n % 2))) { note(r.am ? 'A amistosa precisa de times iguais (2, 4, 6, 8 ou 10 jogadores).' : `Precisa de ${r.n} jogadores de verdade para começar. Faltam ${r.n - n}.`); return true }
-        this.rooms.delete(r.id); if (r.k === 'raide') await this.raideStart(r, t); else this.batStart(r, t); this.push(); return true }
+        this.rooms.delete(r.id); if (r.k === 'quest') await this.questStart(r, t); else if (r.k === 'raide') await this.raideStart(r, t); else this.batStart(r, t); this.push(); return true }
       case 'xout': this.leave(a, ws); return true;
     }
     if (m.t === 'xa') { const I = a.adm && a.inst && this.inst.get(a.inst); if (I && I.tst && !I.over) await this.admTeste(I, m, t); return true }
@@ -91,12 +96,12 @@ export class Partidas {
      Sala que só ADM abre e entra. Começa com qualquer número, não dá prêmio e não avisa ninguém.
      Raide: vida e golpe dividido na proporção de quem entrou. Batalha: robôs completam o 5×5. */
   async admTeste(I, m, t) {
-    if (m.k === 'fim') return I.k === 'raide' ? this.raideEnd(I, !!m.v, t) : this.batEnd(I, m.v ? 0 : 1, t);
-    if (I.k !== 'raide' || t < I.t0) return; I.suja = 1;
+    if (m.k === 'fim') return I.k === 'quest' ? this.questEnd(I, t) : I.k === 'raide' ? this.raideEnd(I, !!m.v, t) : this.batEnd(I, m.v ? 0 : 1, t);
+    if (I.k === 'batalha' || t < I.t0) return; if (m.k === 'etapa' && I.Q) { for (const s of [...I.sv.values()]) this.svMorre(I, s); I.ev = []; I.q = null; I.et = Math.max(0, Math.min(2, m.v | 0)); I.comeca = t + 500; this.allIn(I, { t: 'xo', k: 'porta', n: I.et }); return } I.suja = 1;
     if (m.k === 'imune') { I.imune = I.imune ? 0 : 1; this.allIn(I, { t: 'xo', k: 'imune', v: I.imune }) }
     const limpa = () => { I.ev = []; I.cura = null; I.tonto = 0; I.escudo = 0; for (const s of [...I.sv.values()]) this.svMorre(I, s); this.allIn(I, { t: 'xo', k: 'limpa' }) };
     if (m.k === 'atk' && I.B.g.flat().includes(m.v)) { this.golpe(I, m.v, this.vivos(I), t, 4); I.next = t + 3500 }
-    if (m.k === 'fase' && [1, 2, 3, 4].includes(m.v)) { limpa(); I.hp = I.mhp * [0, 1, .74, .49, .24][m.v]; I.ph = m.v === 1 ? 1 : m.v - 1; I.rev = I.R0.rev }
+    if (m.k === 'fase' && [1, 2, 3, 4].includes(m.v)) { limpa(); if (I.B.fases === 3) { I.hp = I.mhp * [0, 1, .66, .33, .1][m.v]; I.ph = Math.min(3, m.v) } else { I.hp = I.mhp * [0, 1, .74, .49, .24][m.v]; I.ph = m.v === 1 ? 1 : m.v - 1 } if (I.R0) I.rev = I.R0.rev }
     if (m.k === 'golpe' && ['selos', 'juntos', 'cura', 'servos', 'abrigo'].includes(m.v)) { limpa(); I.fz = m.v }
   }
   robos(I, T2) {
@@ -156,4 +161,4 @@ export class Partidas {
   }
   batEnd(I, w, t) { if (I.over) return; I.over = t + 90e3; if (!I.am && w >= 0) this.w.placar('batalha', [...I.P.values()].map(p => [p.cls, p.time === w])); if (!I.am && !I.tst && w >= 0 && t - I.t0 > 60e3) for (const k of [0, 1]) this.w.rankG('5x5', [...I.P.values(), ...I.saiu].filter(p => p.time === k).map(p => ({ id: p.uid, name: p.name, cls: p.cls })), { win: k === w }); const L = [...I.P.values(), ...I.saiu].map(p => ({ id: p.uid, name: p.name, cls: p.cls, time: p.time, dmg: Math.round(p.dmg), heal: Math.round(p.heal), kills: p.kills, mortes: p.mortes, caps: p.caps, tor: p.tor, fora: p.fora })); for (const p of I.P.values()) this.to(p.uid, { t: 'xf', tst: I.tst, k: 'batalha', w, win: w === p.time, emp: w < 0, pts: I.pts, tempo: t - I.t0, L, am: I.am, premio: !I.am && t - I.t0 > 60e3 }) }
 }
-Object.assign(Partidas.prototype, Chefe);
+Object.assign(Partidas.prototype, Chefe, Quest);

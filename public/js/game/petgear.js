@@ -20,11 +20,17 @@ const petBau = () => 5000 + CH.lvl * 180, petVenda = i => Math.round(400 * Math.
 /* v50: o pet vai até o nível 1.000. No máximo ele dá +25% de ataque ao herói e fica 25% mais forte.
    O golpe dele é sempre 25% do ataque do mestre (com o aumento do nível e da arma por cima). O bônus próprio de cada pet também para em 25%. */
 const PET_NV = 1000, petNv = o => Math.min(PET_NV, Math.max(1, +o.lvl || 1)) / PET_NV, petAtkPct = o => 25 * petNv(o);
+/* v59: no nível 1.000 o pet escolhe um lado. Os dois têm a mesma força, um ataca e o outro protege */
+const PET_LADO = {
+  som: { n: 'Sombrio', c: '#c05aff', b: { atk: 14, crit: 6, critDmg: 24 }, hab: 'Garra do Eclipse', txt: 'A cada 8 segundos explode em chamas roxas, fere todos em volta e envenena.' },
+  div: { n: 'Divino', c: '#ffe08a', b: { hp: 14, def: 14, heal: 16 }, hab: 'Bênção Celestial', txt: 'A cada 12 segundos cura 8% da sua vida e levanta um escudo de luz.' },
+};
 /* bônus passivo do pet ativo, com o equipamento */
 function petBonus(ch, B) {
   const id = ch.pets && ch.pets.active; if (!id) return; const p = PETS.find(x => x.id === id), o = ch.pets.owned[id]; if (!p || !o) return; let pp = 1;
   for (const k in o.eq || {}) if (o.eq[k]) for (const [, st, v] of petItB(o.eq[k])) if (st === '_pp') pp += v / 100; else if (st[0] !== '_') B[st] = (B[st] || 0) + v;
-  B.atk = (B.atk || 0) + petAtkPct(o); B[p.stat] = (B[p.stat] || 0) + (p.v + (25 - p.v) * petNv(o)) * pp;
+  B.atk = (B.atk || 0) + petAtkPct(o); B[p.stat] = (B[p.stat] || 0) + (p.v + ((p.max || 25) - p.v) * petNv(o)) * pp;
+  if (o.lado && petNv(o) >= 1) { const L = PET_LADO[o.lado]; if (L) for (const k in L.b) B[k] = (B[k] || 0) + L.b[k] }
 }
 function petDano(p, o) { let k = 1; const w = o.eq && o.eq.arma; if (w) k += petItB(w)[0][2] / 100; return 25 * (1 + petAtkPct(o) / 100) * k }
 /* peça nova. pMin = raridade mínima */
@@ -36,6 +42,7 @@ function petDrop(min, quieto, auto) {
 /* ---------- desenho: pet + armadura + arma numa folha só ---------- */
 const PETC = new Map();
 function petSprite(p, o) {
+  if (o && o.lado && +o.lvl >= PET_NV) { const E = spr(p.spr + '_' + o.lado); if (E.img) return E }
   const S = spr(p.spr), n = p.spr.slice(3), ev = petForm(p, o); if (!S.img) return S;
   const a = o && (o.a ?? (o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0)), w = o && (o.w ?? (o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0)), ia = a && A.mon[n + '_ar'], iw = w && A.mon[n + '_wp'];
   const base = ev && p.cores ? tintSheet(S.img, p.cores[ev - 1], [0, .28, .42, .46][ev]) : S.img; if (!ia && !iw) { S.img = base; return S }
@@ -44,4 +51,4 @@ function petSprite(p, o) {
     if (ia) g.drawImage(a > 1 ? tintSheet(ia, cor(a), .45) : ia, 0, 0); if (iw) g.drawImage(w > 1 ? tintSheet(iw, cor(w), .4) : iw, 0, 0); PETC.set(k, c); if (PETC.size > 24) PETC.delete(PETC.keys().next().value) } S.img = c; return S;
 }
 /* imagens que este pet precisa */
-const petKeys = (p, o) => [p.spr, ...(o && (o.a || (o.eq && o.eq.armadura)) ? [p.spr + '_ar'] : []), ...(o && (o.w || (o.eq && o.eq.arma)) ? [p.spr + '_wp'] : [])];
+const petKeys = (p, o) => [p.spr, ...(o && o.lado && +o.lvl >= PET_NV ? [p.spr + '_' + o.lado] : []), ...(o && (o.a || (o.eq && o.eq.armadura)) ? [p.spr + '_ar'] : []), ...(o && (o.w || (o.eq && o.eq.arma)) ? [p.spr + '_wp'] : [])];

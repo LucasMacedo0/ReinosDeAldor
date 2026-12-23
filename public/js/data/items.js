@@ -50,8 +50,8 @@ const GEMS = [
   { id: 'topazio', n: 'Topázio', stat: 'crit', c: '#ffd23d', i: 'cut-diamond' },
   { id: 'ametista', n: 'Ametista', stat: 'xp', c: '#b36bff', i: 'cut-diamond' },
 ];
-const GEM_VALUES = { atk: [3, 6, 10, 16, 25], def: [3, 6, 10, 16, 25], hp: [4, 8, 13, 20, 30], crit: [1, 2, 3.5, 5.5, 8], xp: [3, 6, 10, 15, 22] };
-const GEM_TIERS = ['Lascada', 'Bruta', 'Lapidada', 'Perfeita', 'Imperial'];
+const GEM_VALUES = { atk: [3, 6, 10, 16, 25, 35], def: [3, 6, 10, 16, 25, 35], hp: [4, 8, 13, 20, 30, 42], crit: [1, 2, 3.5, 5.5, 8, 11], xp: [3, 6, 10, 15, 22, 31] };
+const GEM_TIERS = ['Lascada', 'Bruta', 'Lapidada', 'Perfeita', 'Imperial', 'Mítica'];   // a Mítica (v58) só nasce na Forja de Gemas ou, com muita sorte, nas quests do Santuário
 /* Forja: chance de sucesso para ir de +n para +n+1. Falha a partir de +7 pode cair 1 nível. */
 const REFINE_CHANCE = [100, 95, 90, 85, 80, 70, 60, 50, 42, 35, 28, 22, 17, 12, 8];
 const REFINE_BONUS = 8;   // % dos atributos base do item por nível de refino
@@ -66,6 +66,15 @@ const PETS = [
   { id: 'pegaso', formas: ['Nimbo, Pégaso Veloz', 'Nimbo, Pégaso da Tempestade', 'Nimbo, Corcel Celestial'], cores: ['#cfe8ff', '#6fa8ff', '#ffd166'], n: 'Nimbo, o Pégaso', spr: 'm3:pet_pegaso', stat: 'aspd', v: 4, g: .3, dmg: 25, price: 25000, desc: 'Velocidade celestial nos seus golpes.' },
   { id: 'dragao', formas: ['Faísca, Dragão Jovem', 'Faísca, Dragão Rubro', 'Faísca, Dragão Ancião'], cores: ['#ff7a2f', '#e5484d', '#ffd166'], n: 'Faísca, o Dragãozinho', spr: 'm3:pet_dragao', stat: 'critDmg', v: 6, g: .5, dmg: 45, price: 80000, desc: 'Pequeno, mas cospe fogo de verdade.' },
   { id: 'rena', formas: ['Cometa, Rena Saltitante', 'Cometa, Rena do Norte', 'Cometa, Rena das Estrelas'], cores: ['#ff6b6b', '#9fd0ff', '#fff3a0'], n: 'Cometa, a Rena', spr: 'm3:pet_rena', stat: 'gold', v: 10, g: .7, dmg: 30, price: 0, event: 1, desc: 'Pet do evento de Natal: derrote o Krampus.' },
+  /* v59: cada um tem uma habilidade própria (esp, em js/game/petlado.js). max = até onde vai o bônus no nível 1.000 (sem max: 25%) */
+  { id: 'lobo', formas: ['Brasa, Lobo em Chamas', 'Brasa, Lobo do Vulcão', 'Brasa, Senhor da Lava'], cores: ['#ff8a3d', '#ff4d2d', '#ffd166'], n: 'Brasa, o Lobo de Lava', spr: 'm3:pet_lobo', stat: 'dot', v: 6, g: .5, dmg: 35, price: 120000, esp: 'O chão pega fogo onde ele morde.', desc: 'Nasceu dentro de um vulcão e ainda não esfriou.' },
+  { id: 'tartaruga', formas: ['Maré, Tartaruga das Ondas', 'Maré, Ilha Viva', 'Maré, Continente Antigo'], cores: ['#6ad8ff', '#3a9ae0', '#c8f4ff'], n: 'Maré, a Tartaruga-Ilha', spr: 'm3:pet_tartaruga', stat: 'def', v: 6, g: .5, dmg: 20, price: 150000, esp: 'Com a sua vida baixa, ela levanta um escudo.', desc: 'Leva uma ilhota inteira nas costas.' },
+  { id: 'coruja', formas: ['Trovão, Coruja do Vento', 'Trovão, Coruja Elétrica', 'Trovão, Voz da Tempestade'], cores: ['#8ae4ff', '#5a8aff', '#fff6a0'], n: 'Trovão, a Coruja da Tempestade', spr: 'm3:pet_coruja', stat: 'aoe', v: 6, g: .5, dmg: 30, price: 200000, esp: 'O golpe dela salta para outros inimigos.', desc: 'Voa em cima da própria nuvem.' },
+  { id: 'golem', formas: ['Cristal, Golem Polido', 'Cristal, Golem Lapidado', 'Cristal, Coração da Montanha'], cores: ['#ff8ad8', '#6ae8ff', '#fff3a0'], n: 'Cristal, o Golem de Gema', spr: 'm3:pet_golem', stat: 'hp', v: 6, g: .5, dmg: 25, price: 250000, esp: 'Encontra gemas nos monstros derrotados.', desc: 'As pedras das costas dele não param de crescer.' },
+  { id: 'espirito', formas: ['Musgo, Broto da Mata', 'Musgo, Guardião Verde', 'Musgo, Avô da Floresta'], cores: ['#a8e06a', '#5ab84a', '#ffd0e8'], n: 'Musgo, o Espírito da Floresta', spr: 'm3:pet_espirito', stat: 'heal', v: 6, g: .5, dmg: 15, price: 300000, esp: 'Cura você aos poucos, o tempo todo.', desc: 'Onde ele pisa nasce uma flor.' },
+  { id: 'corvo', formas: ['Vésper, Corvo do Minuto', 'Vésper, Corvo da Hora', 'Vésper, Fim dos Tempos'], cores: ['#b48aff', '#7a5ad0', '#ffe08a'], n: 'Vésper, o Corvo do Tempo', spr: 'm3:pet_corvo', stat: 'cdr', v: 2, g: .1, max: 10, dmg: 25, price: 400000, esp: 'De vez em quando adianta uma habilidade sua.', desc: 'Já viu como esta história termina.' },
+  { id: 'tigre', formas: ['Órion, Tigre da Noite', 'Órion, Tigre das Constelações', 'Órion, Caçador Celeste'], cores: ['#8ad8ff', '#6a7aff', '#fff6c8'], n: 'Órion, o Tigre Estelar', spr: 'm3:pet_tigre', stat: 'crit', v: 2, g: .1, max: 12, dmg: 45, price: 600000, esp: 'Depois de um crítico seu, ele ataca na hora.', desc: 'As estrelas do corpo dele são de verdade.' },
+  { id: 'nevasca', formas: ['Nevasca, Filhote Valente', 'Nevasca, Fera das Neves', 'Nevasca, Herdeira do Inverno'], cores: ['#9aeeff', '#6ab8ff', '#ffffff'], n: 'Nevasca, a Filhote do Gelo', spr: 'm3:pet_nevasca', stat: 'aspd', v: 4, g: .3, dmg: 40, price: 0, event: 1, quest: 'q5', esp: 'O golpe dela congela o alvo por um instante.', desc: 'Só para quem venceu o Pico do Inverno Eterno, no Santuário.' },
 ];
 const petFeedCost = (lvl) => Math.floor(80 * Math.pow(lvl, 1.55));
 const PET_EVOLVE = [25, 50, 100];   // níveis em que o pet evolui: muda de cor, cresce, ganha aura e um nome novo

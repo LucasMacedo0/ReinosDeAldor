@@ -87,9 +87,9 @@ function buildOwnHouse(door) {
     if (f.st) { nodes.push({ k: 'st', st: f.id, x: f.x, y: f.y, lbl: `${nomeEst(f.id)} · nv ${H.st[f.id] || 1}` }); lights.push({ x: f.x * T + 16, y: by - 26, r: 90, c: [255, 210, 140], f: 1 }) }
   }
   const G = interiorGround(4242 + H.lvl, false, W, Hh, H.lvl);
-  const def = { id: 'interior', nome: `Casa de ${CH.name}`, sub: `${L.n} · nível ${H.lvl} · conforto ${comfort()}`, icone: 'house', W, H: Hh, piso: [], bloqueio: bl, objs, luzes: lights, chamas: flames, coleta: nodes,
+  const def = { id: 'interior', nome: `Casa de ${VIS ? VIS.ch.name : CH.name}`, sub: `${L.n} · nível ${H.lvl} · conforto ${comfort()}`, icone: 'house', W, H: Hh, piso: [], bloqueio: bl, objs, luzes: lights, chamas: flames, coleta: nodes,
     inicio: [W >> 1, Hh - 2], passeio: [[2, 4, W - 3, Hh - 3]], cidadaos: 0, clima: 'limpo', musica: 'lar_doce_lar', amb: [40, 22, 10] };
-  const M = buildCityMap(def); M.auto.fill(0); M.ground = G.c; miniInterior(M); M.inside = { city: CH.city, door: door ? [door.x, door.y] : (MAP.inside && MAP.inside.door), wins: G.wins, own: 1, owner: CH.name }; M.exitDoor = [W >> 1, Hh - 1];
+  const M = buildCityMap(def); M.auto.fill(0); M.ground = G.c; miniInterior(M); M.inside = { city: CH.city, door: door ? [door.x, door.y] : (MAP.inside && MAP.inside.door), wins: G.wins, own: 1, owner: VIS ? VIS.ch.name : CH.name }; M.exitDoor = [W >> 1, Hh - 1];
   return M;
 }
 /* o mordomo fica perto da lareira, no quadro livre mais próximo */
@@ -100,7 +100,7 @@ function mordomo() {
 function enterOwnHouse(d) {
   P.house = null; MAP = buildOwnHouse(d); MONS = []; ALLY = []; CORPSES = []; ZONES = []; FX.tele = []; NPCE = mordomo(); CITIZ = [];
   makePlayer(MAP.start); P.dir = 1; P.inT = now; spawnPet(); area = ''; uiMapChanged(); audioScene(); sfx('door');
-  banner(`Casa de ${CH.name}`, 'Sua propriedade'); log(`Bem-vindo à sua casa, ${CH.name}! Aperte o botão Construir para decorar. Conforto dá bônus de XP e ouro.`, 'b'); if (houseData().pres) { houseData().pres = 0; log('Presente: sua casa ganhou estante, armário, plantas e mais. As peças estão guardadas em Construir.', 'y') } uiHouseBar();
+  banner(`Casa de ${VIS ? VIS.ch.name : CH.name}`, 'Sua propriedade'); log(`Bem-vindo à sua casa, ${CH.name}! Aperte o botão Construir para decorar. Conforto dá bônus de XP e ouro.`, 'b'); if (houseData().pres) { houseData().pres = 0; log('Presente: sua casa ganhou estante, armário, plantas e mais. As peças estão guardadas em Construir.', 'y') } uiHouseBar();
 }
 function rebuildHouse() { const px = P.x, py = P.y; MAP = buildOwnHouse(); P.x = px; P.y = py; if (isBlk(px, py)) { P.x = MAP.start[0]; P.y = MAP.start[1] } NPCE = mordomo(); uiMapChanged(); uiHouseBar(); saveAcct() }
 /* ---------- modo construção ---------- */

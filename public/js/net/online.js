@@ -20,12 +20,12 @@ function olSend(o) { if (OL.ws && OL.ws.readyState === 1) { try { OL.ws.send(JSO
 function olStatus(on) { const el = document.getElementById('olDot'); if (el) { el.dataset.on = on ? 1 : 0; el.title = on ? `Online · ${OL.online} jogador(es)` : 'Desconectado do online' } }
 function olHello() {
   if (!CH) return; const pt = CH.pets && CH.pets.active, o = pt && CH.pets.owned[pt]; let r = 0; if (gearOn()) for (const k in CH.eq || {}) if (CH.eq[k]) r = Math.max(r, CH.eq[k].r);
-  olSend({ t: 'hello', volta: voltaLe() ? 1 : 0, cid: CH.id, name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, pet: o ? { id: pt, l: o.lvl, f: o.forma ?? null, a: o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0, w: o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0 } : null, r, w: armaInfo() });
+  olSend({ t: 'hello', volta: voltaLe() ? 1 : 0, cid: CH.id, name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, pet: o ? { id: pt, l: o.lvl, f: o.forma ?? null, a: o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0, w: o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0, d: o.lado || 0 } : null, r, w: armaInfo() });
 }
 /* v50: nível, set, visual e pet são avisados na hora em que mudam (no máximo 1 vez por segundo, e só se mudou) */
 let olSg = '', olSgT = 0;
 function olMuda() {
-  if (now - olSgT < 1000) return; olSgT = now; const id = CH.pets && CH.pets.active, o = id && CH.pets.owned[id], s = CH.id + '|' + CH.lvl + '|' + CH.spec + '|' + JSON.stringify(effLook()) + '|' + Object.values(CH.eq || {}).map(i => i ? i.r + '.' + (i.ref | 0) : '').join('') + '|' + (o ? id + o.lvl : '');
+  if (now - olSgT < 1000) return; olSgT = now; const id = CH.pets && CH.pets.active, o = id && CH.pets.owned[id], s = CH.id + '|' + CH.lvl + '|' + CH.spec + '|' + JSON.stringify(effLook()) + '|' + Object.values(CH.eq || {}).map(i => i ? i.r + '.' + (i.ref | 0) : '').join('') + '|' + (o ? id + o.lvl + (o.lado || '') : '');
   if (s !== olSg) { const p = olSg; olSg = s; if (p) olHello() } inspAvisa();
 }
 function olMap() { return MAP && MAP.kind === 'city' && !MAP.arena && (!MAP.inside || MAP.inside.castelo) ? 'c:' + (MAP.id || CH.city) : '' }
@@ -54,7 +54,7 @@ function olRemote(p) {
   let e = OL.rp.get(p.id); const img = CLASSES[p.cls] ? lookImg(p.cls, p.look) : null;
   if (!e) { e = ent({ kind: 'r', rid: p.id, x: p.x, y: p.y, dir: p.dir || 0, spr: { type: 'lpc', img }, ph: Math.random() * 6, anim: (CLASSES[p.cls] || {}).anim || 'slash', hp: 1 }); OL.rp.set(p.id, e) } else olMove(e, p.x, p.y, p.dir);
   e.name = p.name; e.look = p.look; e.lvl = p.lvl; e.cls = p.cls; e.spec = p.spec; e.cos = p.cos || {}; e.gr = p.r || 0; e.wi = p.w || null; e.party = p.party; e.g = p.g || null; e.anim = (CLASSES[p.cls] || {}).anim || 'slash'; if (img) e.spr = { type: 'lpc', img };
-  const pk = p.pet ? [p.pet.id, p.pet.l, p.pet.f, p.pet.a, p.pet.w].join(':') : ''; if (e.petK !== pk) { e.petK = pk; e.petE = null; const d = p.pet && PETS.find(q => q.id === p.pet.id); if (d) { const o = { lvl: +p.pet.l || 1, forma: p.pet.f, a: p.pet.a | 0, w: p.pet.w | 0 }, ev = petForm(d, o); ensureSprites(petKeys(d, o)).then(() => { if (e.petK === pk) e.petE = ent({ kind: 'q', x: e.x, y: Math.min(e.y + 1, MAP.H - 1), spr: petSprite(d, o), scale: 1.22 + ev * .13, aura: ev ? (d.cores ? d.cores[ev - 1] : '#ffd166') : null }) }) } }
+  const pk = p.pet ? [p.pet.id, p.pet.l, p.pet.f, p.pet.a, p.pet.w, p.pet.d].join(':') : ''; if (e.petK !== pk) { e.petK = pk; e.petE = null; const d = p.pet && PETS.find(q => q.id === p.pet.id); if (d) { const o = { lvl: +p.pet.l || 1, forma: p.pet.f, a: p.pet.a | 0, w: p.pet.w | 0, lado: ['som', 'div'].includes(p.pet.d) ? p.pet.d : '' }, ev = petForm(d, o); ensureSprites(petKeys(d, o)).then(() => { if (e.petK === pk) e.petE = ent({ kind: 'q', x: e.x, y: Math.min(e.y + 1, MAP.H - 1), spr: petSprite(d, o), scale: o.lado ? 1.5 : 1.22 + ev * .13, lado: o.lado, aura: o.lado ? PET_LADO[o.lado].c : ev ? (d.cores ? d.cores[ev - 1] : '#ffd166') : null }) }) } }
 }
 function olMove(e, x, y, dir) { const d = Math.max(Math.abs(x - e.x), Math.abs(y - e.y)); if (d > 3) { e.x = e.fx = x; e.y = e.fy = y; e.moving = false; if (e.petE) { e.petE.x = e.petE.fx = x; e.petE.y = e.petE.fy = y } } else if (d > 0) move(e, x, y, 150); if (dir != null) e.dir = dir }
 /* pet e criaturas dos outros jogadores andam atrás do dono */

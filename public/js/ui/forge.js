@@ -23,7 +23,19 @@ function doMythic() {
   const eqSlot = Object.keys(CH.eq).find(k => CH.eq[k] === sel); if (eqSlot) CH.eq[eqSlot] = it; else CH.inv[CH.inv.indexOf(sel)] = it;
   forgeSel = it.uid; calcStats(CH); saveAcct(); sfx('tadaa'); flash('#ff3d6e', .25); const [x, y] = efeet(P); FXP.loot(x, y, '#ff3d6e'); anim && anim('pilar', x, y, { pal: 'sangue', sc: 1.2, ay: .96, life: 1200 }); log(`Forja Mítica: ${it.name}!`, 'loot', '#ff3d6e');
 }
+/* FORJA DE GEMAS (v58): 5 Imperiais iguais viram 1 Mítica */
+const gemaCusto = () => ({ gold: 60000 + CH.lvl * 1200, fragmento: 250, cristal: 60, adamantita: 40 });
+function openGemForge() {
+  const c = gemaCusto(), row = (n, v, q) => `<div class="row"><div>${n}</div><b class="${v >= q ? 'up' : 'down'}">${fmt(v)} / ${fmt(q)}</b></div>`, mats = CH.gold >= c.gold && ['fragmento', 'cristal', 'adamantita'].every(k => (CH.mats[k] || 0) >= c[k]);
+  return `<p>Junte <b>5 gemas Imperiais iguais</b> e forje uma <b style="color:#ff6bb0">Gema Mítica</b>, 40% mais forte. Ela só nasce aqui ou, com muita sorte, nas quests do Santuário.</p><div class="gmf">${GEMS.map(G => { const n = CH.gems[G.id + '_5'] || 0, m = CH.gems[G.id + '_6'] || 0; return `<div class="gmf-c" style="--c:${G.c}">${ic(gemIcon(G.id, 6))}<b>${G.n} Mítica</b><small>${statLine(G.stat, GEM_VALUES[G.stat][5], 1)}<br>Imperial dá ${statLine(G.stat, GEM_VALUES[G.stat][4], 1)}</small><span class="${n >= 5 ? 'up' : 'down'}">${n} / 5 Imperiais</span>${m ? `<small>Você tem ${m}</small>` : ''}<button class="gbtn" data-gm="${G.id}" ${n >= 5 && mats ? '' : 'disabled'}>Forjar</button></div>` }).join('')}</div>
+    <h4>Custo de cada uma</h4>${row('Ouro', CH.gold, c.gold)}${['fragmento', 'cristal', 'adamantita'].map(k => row(MATS[k].n, CH.mats[k] || 0, c[k])).join('')}`;
+}
+function doGema(id) {
+  const c = gemaCusto(), k5 = id + '_5', k6 = id + '_6'; if ((CH.gems[k5] || 0) < 5 || CH.gold < c.gold || ['fragmento', 'cristal', 'adamantita'].some(k => (CH.mats[k] || 0) < c[k])) return;
+  CH.gems[k5] -= 5; CH.gold -= c.gold; for (const k of ['fragmento', 'cristal', 'adamantita']) CH.mats[k] -= c[k]; CH.gems[k6] = (CH.gems[k6] || 0) + 1; saveAcct(); const G = GEMS.find(g => g.id === id); log(`Gema Mítica forjada: ${G.n}!`, 'loot', '#ff6bb0'); sfx('tadaa'); flash(G.c, .3); if (P) { const [x, y] = efeet(P); FXP.loot(x, y, G.c); eColumn(x, y, 60, 280, 'harmonia', { life: 1100 }) }
+}
 function openForge(it) {
+  if (forgeTab === 'gemas') { openWin('Forja do Mestre Brasa', forgeTabs() + openGemForge(), { wide: 1, after: b => { forgeTabBind(b); b.querySelectorAll('[data-gm]').forEach(x => x.onclick = () => { doGema(x.dataset.gm); openForge() }) } }); return }
   if (forgeTab === 'mitica') { if (it) forgeSel = it.uid; openWin('Forja do Mestre Brasa', forgeTabs() + openMythicForge(), { wide: 1, after: b => { forgeTabBind(b); b.querySelectorAll('[data-uid]').forEach(x => x.onclick = () => { forgeSel = +x.dataset.uid; openForge() }); const m = b.querySelector('#fMyth'); if (m) m.onclick = () => { doMythic(); openForge() } } }); return }
   if (it) forgeSel = it.uid; const all = [...Object.values(CH.eq).filter(Boolean), ...CH.inv].sort((a, b) => b.r - a.r || b.ilvl - a.ilvl);
   const sel = all.find(i => i.uid === forgeSel);
@@ -47,7 +59,7 @@ function openForge(it) {
     b.querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { const i = +x.dataset.rm, k = sel.sock[i]; CH.gems[k] = (CH.gems[k] || 0) + 1; sel.sock[i] = null; calcStats(CH); openForge() });
   }});
 }
-function forgeTabs() { return `<div class="tabs"><button data-ft="refino" aria-pressed="${forgeTab === 'refino'}">Refino e gemas</button><button data-ft="mitica" aria-pressed="${forgeTab === 'mitica'}" style="--c:#ff3d6e">Forja Mítica</button></div>` }
+function forgeTabs() { return `<div class="tabs"><button data-ft="refino" aria-pressed="${forgeTab === 'refino'}">Refino e gemas</button><button data-ft="mitica" aria-pressed="${forgeTab === 'mitica'}" style="--c:#ff3d6e">Forja Mítica</button><button data-ft="gemas" aria-pressed="${forgeTab === 'gemas'}" style="--c:#ff9ad8">Forja de Gemas</button></div>` }
 function forgeTabBind(b) { b.querySelectorAll('[data-ft]').forEach(x => x.onclick = () => { forgeTab = x.dataset.ft; openForge() }) }
 function openJeweler() {
   const rows = GEMS.map(G => [1, 2, 3, 4].map(t => { const k = G.id + '_' + t, n = CH.gems[k] || 0; return n >= 3 ? `<div class="row"><div>${ic(gemIcon(G.id, t), 'inl')} 3× ${G.n} ${GEM_TIERS[t - 1]} → 1× ${GEM_TIERS[t]}</div><button data-cb="${k}">Fundir (${n})</button></div>` : '' }).join('')).join('');

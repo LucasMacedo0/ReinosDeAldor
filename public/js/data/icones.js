@@ -11,7 +11,7 @@ function itemIconKey(it) {
   const B = BASE_NAMES[it.slot] || []; let d = B.findIndex(b => it.name.startsWith(b)); if (d < 0) d = (it.uid || 0) % 3;
   return `eq_${it.slot}_${d}_${mat}`;
 }
-const gemIcon = (id, t) => `gema_${id}_${Math.max(0, Math.min(4, (t || 1) - 1))}`;
+const gemIcon = (id, t) => `gema_${id}_${Math.max(0, Math.min(4, (t || 1) - 1))}`;   // a Mítica usa o desenho da Imperial com brilho próprio (css .gmit)
 (function () {
   for (const k in MATS) { if (PIXI.map['m_' + k] != null) MATS[k].i = 'm_' + k; else if (PIXI.map['peixe_' + k] != null) MATS[k].i = 'peixe_' + k }
   for (const g of GEMS) g.i = gemIcon(g.id, 3);

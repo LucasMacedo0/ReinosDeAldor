@@ -340,3 +340,9 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - `js/net/chefe.js`: desenho, avisos no chão, monstros que o servidor controla. `js/game/esquiva.js`: tecla Espaço, 6 s, 0,48 s sem tomar golpe.
 - PvP: vida × 100 (balanceado) e × 210 (poder real), FREIO_PVP novo (iguais em pvpbal.js e worker.js), nenhum golpe tira mais de 7% e no máximo 13% por segundo.
 - `js/engine/armas.js`: a arma é um desenho grande preso à mão (assets/armas/armas57.*, 8 classes × 4 formas + escudo). Brilho por refino em +5, +9, +12 e +15, na arma e na armadura. Os outros veem por `w` no hello.
+
+## v58, v59 e v60 — Santuário, pets novos e casa
+- **Santuário** (`js/net/quest.js`, `src/quest.js`, dados em `js/data/chefes.js`): 10 quests com duas salas e um chefe. Tudo decidido no servidor. Prêmio principal uma vez por personagem (`chars.srv.qs`), prêmio menor a cada 3 dias (`storage 'qs'+uid+':'+cid`). O aviso `sala` precisa sair antes de `placas` e `braseiros`, porque ele limpa a tela. O ADM edita cada quest pelo portal (chave de mundo `aldor-adm-quests`).
+- **Gema Mítica**: nível 6, só pela Forja de Gemas ou 5% nas quests.
+- **Pets** (`js/game/petlado.js`): evolução Sombria ou Divina no nível 1.000.
+- **Casa** (`js/game/casa60.js`): `CH.house.yard` (lugar da casa, Tio Zeca, celeiro e canteiros), `por` (porão), `vit` (vitrine), `est` (estação), `vis` (quem visita), `festaT`. `VIS` guarda o dono durante a visita; `/api/casa?u=` devolve só o que aparece. A festa usa a mensagem `hfesta`.

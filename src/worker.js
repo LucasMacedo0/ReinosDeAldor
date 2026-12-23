@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '57';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '60';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -152,6 +152,8 @@ function checkChar(c, r, now, x) {
   const pts = lvl <= 300 ? lvl - 1 : 299 + Math.floor((lvl - 300) / 10), rodas = [c.wheel, ...Object.values(c.wheelBy && typeof c.wheelBy === 'object' ? c.wheelBy : {})]; for (const w of rodas) if (w && typeof w === 'object') { let t = 0; for (const k in w) { const v = Math.floor(num0(w[k])); w[k] = v > 0 ? v : 0; t += w[k] } if (t > pts + 5) { for (const k in w) w[k] = Math.floor(w[k] * pts / t); F.push(['roda', `roda com ${t} pontos, mas o nível só dá ${pts}`]); hard = true } }
   for (const k in (c.pets && c.pets.owned) || {}) { const o = c.pets.owned[k]; if (!o || typeof o !== 'object') { delete c.pets.owned[k]; continue } o.lvl = Math.max(1, Math.min(1000, Math.floor(num0(o.lvl)) || 1)) }
   for (const L of [c.pets && c.pets.itens, ...Object.values((c.pets && c.pets.owned) || {}).map(o => Object.values((o && o.eq) || {}))]) if (Array.isArray(L)) { if (L.length > 200) L.length = 200; for (const i of L) if (i && typeof i === 'object') { i.r = Math.max(0, Math.min(5, num0(i.r) | 0)); i.ref = Math.max(0, Math.min(10, num0(i.ref) | 0)) } }
+  /* prêmios exclusivos das quests: só fica com quem venceu de verdade (chars.srv.qs) */
+  { const qs = srv.qs || {}, tira = (L, Q) => Array.isArray(L) ? L.filter(k => !Q[k] || qs[Q[k]]) : L; if (c.cosm) { c.cosm.owned = tira(c.cosm.owned, COS_Q); for (const k in c.cosm.on || {}) if (COS_Q[c.cosm.on[k]] && !qs[COS_Q[c.cosm.on[k]]]) c.cosm.on[k] = null } if (c.ward) c.ward.a = tira(c.ward.a, ARMA_Q); if (c.look && ARMA_Q[c.look.arm] && !qs[ARMA_Q[c.look.arm]]) c.look.arm = null; c.tits = tira(c.tits, TIT_Q); if (c.look && TIT_Q[c.look.tt] && !qs[TIT_Q[c.look.tt]]) c.look.tt = ''; const pw = (c.pets && c.pets.owned) || {}; for (const k in PET_Q) if (pw[k] && !qs[PET_Q[k]]) { delete pw[k]; if (c.pets.active === k) c.pets.active = null } for (const k in pw) if (pw[k] && pw[k].lado && (!PET_LADO[pw[k].lado] || pw[k].lvl < 1000)) delete pw[k].lado }
   if (ofensa(c.name)) c.name = 'Herói'; return { F, hard, b, loc: q.loc, k: q.k, ajuda: x.ajuda };
 }
 async function saveAccount(env, uid, b, now = Date.now(), adm = false) {
@@ -348,6 +350,12 @@ async function api(req, env, url) {
     return json({ ok: true, login: shown, online: on, min });
   }
   /* ---------- amigos ---------- */
+  /* visita: só o que aparece na casa. O dono escolhe quem entra (house.vis) */
+  if (p === '/api/casa' && m === 'GET') {
+    const id = +url.searchParams.get('u') || 0, r = id && await env.DB.prepare('SELECT id, name, data FROM chars WHERE user_id = ? AND deleted = 0 ORDER BY updated DESC LIMIT 1').bind(id).first(); if (!r) return err('Casa não encontrada.', 404); let c = {}; try { c = JSON.parse(r.data) } catch (e) { } const H = c.house || {}, v = H.vis || 'amigos', am = v === 'amigos' ? await env.DB.prepare('SELECT 1 FROM friends WHERE user_id = ? AND friend_id = ? AND st = 1').bind(id, u.id).first() : 1; if (v === 'fechada' || !am) return err('Essa casa não está recebendo visitas.');
+    const pets = {}; for (const k in (c.pets && c.pets.owned) || {}) { const o = c.pets.owned[k]; if (o) pets[k] = { lvl: o.lvl, forma: o.forma, lado: o.lado, eq: o.eq ? { arma: o.eq.arma, armadura: o.eq.armadura } : {} } } const ate = Math.min(+H.festaT || 0, Date.now()) + 6e5;
+    return json({ casa: { id: r.id, name: r.name, cls: c.cls, lvl: c.lvl, house: { lvl: H.lvl, furn: H.furn || [], st: H.st || {}, stock: {}, chest: [], init: 1, v34: 1, yard: H.yard || {}, vit: H.vit || {}, est: H.est }, pets: { owned: pets }, farm: { plots: (c.farm && c.farm.plots) || [], open: (c.farm && c.farm.open) || 4 }, farmA: (c.farmA || []).map(a => ({ t: a.t, last: Date.now() })) }, festa: ate > Date.now() ? ate : 0 });
+  }
   if (p === '/api/friends' && m === 'GET') {
     const Q = 'SELECT f.friend_id AS id, f.st, (SELECT name FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS name, (SELECT lvl FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS lvl, (SELECT cls FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS cls FROM friends f JOIN users u ON u.id = f.friend_id WHERE f.user_id = ?';
     const [a, b] = await env.DB.batch([env.DB.prepare(Q).bind(u.id), env.DB.prepare('SELECT f.user_id AS id, (SELECT name FROM chars c WHERE c.user_id = u.id AND c.deleted = 0 ORDER BY c.updated DESC LIMIT 1) AS name FROM friends f JOIN users u ON u.id = f.user_id WHERE f.friend_id = ? AND f.st = 0').bind(u.id)]);
@@ -432,6 +440,7 @@ export default {
    --------------------------------------------------------------------- */
 import { Invasao, INV, proxInvasao, horasOk } from '../public/js/net/invasao_motor.js';
 import { DurableObject } from 'cloudflare:workers';
+import { COS_Q, ARMA_Q, TIT_Q, PET_Q, PET_LADO } from './regras.js';
 import { Partidas } from './partidas.js';
 import { confere, limpa, ficha, xpTotal } from './confere.js';
 import { G_TABELAS, somaGuilda, rankChar, rankGrupo, ranks, guildaApi, guildaCurta, guildaDe } from './guilda.js';
@@ -484,7 +493,7 @@ export class World extends DurableObject {
     if (o.act === 'junto') { const x = L.find(([, a]) => a.uid === o.uid), a = x && x[1]; return r({ ok: a && a.party && /^g:/.test(a.map || '') && L.some(([, b]) => b.uid !== a.uid && b.party === a.party && b.map === a.map) ? 1 : 0 }) }   // está mesmo numa dungeon com o grupo?
     if (o.act === 'log') { let uid = o.uid, name = ''; const f = L.find(([, a]) => uid ? a.uid === uid : nm(a.name) === nm(o.name)); if (f) { uid = f[1].uid; name = f[1].name } if (!uid) for (const [k, v] of this.said) if (v.length && nm(v[v.length - 1].n) === nm(o.name)) uid = k; const ms = this.said.get(uid) || []; return r({ uid: uid || 0, name: name || (ms.length ? ms[ms.length - 1].n : ''), msgs: ms }) }
     if (o.act === 'reload') { let n = 0; for (const [ws, a] of L) if (a.uid === o.uid) { n++; this.send(ws, { t: 'reload', text: o.why }) } return r({ n }) }
-    if (o.act === 'world') { let n = 0; for (const [ws, a] of L) if (a.uid !== o.by) { n++; this.send(ws, { t: 'world', k: o.k }) } return r({ n }) }
+    if (o.act === 'world') { if (this.mdo) this.mdo.delete(o.k); let n = 0; for (const [ws, a] of L) if (a.uid !== o.by) { n++; this.send(ws, { t: 'world', k: o.k }) } return r({ n }) }
     if (o.act === 'ev') { all({ t: 'ev', ev: o.ev }); return r({ ok: 1 }) }
     if (o.act === 'say') { all({ t: 'say', text: o.text }); return r({ n: L.length }) }
     if (o.act === 'adm') { for (const [ws, a] of L) if (a.adm) this.send(ws, { t: 'admn', text: o.text }); return r({ ok: 1 }) }
@@ -559,6 +568,9 @@ export class World extends DurableObject {
       case 'chat': { const txt = clip(m.text, 160).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').trim(); if (!txt || !(await this.podeFalar(ws, a, txt, t))) break; const ch = ['local', 'global', 'grupo', ...(a.g ? ['guilda'] : [])].includes(m.ch) ? m.ch : 'local'; const o = { t: 'chat', ch, from: a.name, text: txt, x: a.x, y: a.y, id: a.uid };
         for (const [w, b] of this.all()) { if (w === ws) continue; if (ch === 'global' || (ch === 'local' && b.map === a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= LOCAL_R) || (ch === 'grupo' && a.party && b.party === a.party) || (ch === 'guilda' && a.g && b.g && b.g.i === a.g.i)) this.send(w, o) } await this.remember(a, ch, txt); break }
       case 'dm': { const txt = clip(m.text, 160).trim(); if (!txt || !(await this.podeFalar(ws, a, txt, t))) break; const to = this.all().find(([, b]) => m.to ? b.uid === +m.to : b.name.toLowerCase() === clip(m.name, 24).toLowerCase()); if (!txt) break; if (!to) { this.send(ws, { t: 'note', text: 'Esse jogador não está online.' }); break } this.send(to[0], { t: 'dm', from: a.name, id: a.uid, text: txt }); this.send(ws, { t: 'dmok', to: to[1].name, id: to[1].uid, text: txt }); await this.remember(a, 'para ' + to[1].name, txt); break }
+      case 'hfesta': {   // convite da festa: amigos e grupo, no máximo uma vez a cada 4 horas
+        const k = 'hf' + a.uid, ult = await this.ctx.storage.get(k) || 0; if (t - ult < 4 * 36e5 - 6e4) break; await this.ctx.storage.put(k, t); let am = new Set(); try { am = new Set((await this.env.DB.prepare('SELECT friend_id AS f FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()).results.map(x => x.f)) } catch (e) { }
+        for (const [w2, b] of this.all()) if (b.uid !== a.uid && b.name && !b.match && !b.inst && (am.has(b.uid) || (a.party && b.party === a.party))) this.send(w2, { t: 'hfesta', from: a.name, id: a.uid, ate: t + 6e5 }); break }
       case 'pinv': { const to = this.all().find(([, b]) => m.id ? b.uid === +m.id : b.name.toLowerCase() === clip(m.to, 24).toLowerCase()); if (!to) { this.send(ws, { t: 'note', text: 'Jogador não encontrado ou fora do jogo.' }); break } this.send(to[0], { t: 'pinv', from: a.name, id: a.uid }); this.send(ws, { t: 'note', text: `Convite enviado para ${to[1].name}.` }); break }
       case 'pacc': { const inv = this.all().find(([, b]) => b.uid === +m.id); if (!inv) break; const pid = inv[1].party || 'p' + inv[1].uid + '_' + t; const mem = this.all().filter(([, b]) => b.party === pid).length; if (mem >= 5) { this.send(ws, { t: 'note', text: 'O grupo está cheio.' }); break }
         inv[1].party = pid; inv[0].serializeAttachment(inv[1]); a.party = pid; save(); this.party(pid); for (const u of [inv[1].uid, a.uid]) await this.ctx.storage.put('g' + u, { p: pid, t: Date.now() }); break }
@@ -601,6 +613,10 @@ export class World extends DurableObject {
   /* ficha de luta: nunca passa do que o personagem salvo consegue ter, calculado com as regras do jogo */
   /* força de verdade do herói que está jogando, calculada do que está salvo no banco */
   async fichaDe(a) { if (!a.cid) return null; try { const r = await this.env.DB.prepare('SELECT data FROM chars WHERE user_id = ? AND id = ? AND deleted = 0').bind(a.uid, a.cid).first(); return r ? ficha(JSON.parse(r.data), 0) : null } catch (e) { console.log('ficha', e && e.message); return null } }
+  /* o que o ADM editou (guardado por 1 minuto) */
+  async mundoDe(k) { const M = (this.mdo = this.mdo || new Map()), h = M.get(k); if (h && Date.now() - h.t < 60e3) return h.v; let v = {}; try { const r = await this.env.DB.prepare('SELECT v FROM world WHERE k = ?').bind(k).first(); if (r) v = JSON.parse(r.v) || {} } catch (e) { } M.set(k, { t: Date.now(), v }); return v }
+  /* quests vencidas ficam gravadas no personagem: só assim os prêmios exclusivos valem */
+  async qsMarca(uid, cid, m) { try { await this.env.DB.prepare("UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.qs', json(?)) WHERE user_id = ? AND id = ?").bind(JSON.stringify(m), uid, cid).run() } catch (e) { console.log('qs', e && e.message) } }
   /* prêmio dado pelo servidor: a conferência passa a aceitar esse valor */
   doa(uid, v) { this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)').bind(uid, Math.round(v), Date.now()).run().catch(() => { }) }
   async snapV(a, s, eq = true) { let f = null; if (a.cid && !a.adm) try { const r = await this.env.DB.prepare('SELECT data FROM chars WHERE user_id = ? AND id = ? AND deleted = 0').bind(a.uid, a.cid).first(); if (r) f = ficha(JSON.parse(r.data), eq ? 1 : 2) } catch (e) { console.log('ficha', e && e.message) } if (f && s && typeof s === 'object') for (const k of ['atk', 'def', 'mhp', 'ref', 'dps']) if (+s[k] > f[k] * 1.25) s[k] = f[k] * 1.25; this.snap(a, s, eq) }

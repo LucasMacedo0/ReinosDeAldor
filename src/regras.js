@@ -1,7 +1,7 @@
 /* GERADO por ferramentas/gera_regras.mjs — não edite. São as mesmas regras do jogo, para o servidor calcular a força de cada personagem. */
 const localStorage={getItem:()=>null,setItem(){}},ADMF={},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=L=>L[0],A={},document={createElement:()=>({getContext:()=>null})};let CH=null,P=null;const PVP_EQ_LVL=100;
 
-const COS_P={"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_colosso":5000,"aura_rosa":400,"aura_esmeralda":400,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600};
+const COS_P={"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_colosso":5000,"aura_rosa":400,"aura_esmeralda":400,"aura_areia":0,"asa_mare":0,"asa_seda":0,"aura_trovao":0,"asa_vazio":0,"aura_vazio":0,"asa_rei":0,"aura_rei":0,"r_magma":0,"r_vazio":0,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600};
 /* data/classes.js */
 /* =====================================================================
    CLASSES, ESPECIALIZAÇÕES, HABILIDADES E RODAS DE HABILIDADE
@@ -658,8 +658,8 @@ const GEMS = [
   { id: 'topazio', n: 'Topázio', stat: 'crit', c: '#ffd23d', i: 'cut-diamond' },
   { id: 'ametista', n: 'Ametista', stat: 'xp', c: '#b36bff', i: 'cut-diamond' },
 ];
-const GEM_VALUES = { atk: [3, 6, 10, 16, 25], def: [3, 6, 10, 16, 25], hp: [4, 8, 13, 20, 30], crit: [1, 2, 3.5, 5.5, 8], xp: [3, 6, 10, 15, 22] };
-const GEM_TIERS = ['Lascada', 'Bruta', 'Lapidada', 'Perfeita', 'Imperial'];
+const GEM_VALUES = { atk: [3, 6, 10, 16, 25, 35], def: [3, 6, 10, 16, 25, 35], hp: [4, 8, 13, 20, 30, 42], crit: [1, 2, 3.5, 5.5, 8, 11], xp: [3, 6, 10, 15, 22, 31] };
+const GEM_TIERS = ['Lascada', 'Bruta', 'Lapidada', 'Perfeita', 'Imperial', 'Mítica'];   // a Mítica (v58) só nasce na Forja de Gemas ou, com muita sorte, nas quests do Santuário
 /* Forja: chance de sucesso para ir de +n para +n+1. Falha a partir de +7 pode cair 1 nível. */
 const REFINE_CHANCE = [100, 95, 90, 85, 80, 70, 60, 50, 42, 35, 28, 22, 17, 12, 8];
 const REFINE_BONUS = 8;   // % dos atributos base do item por nível de refino
@@ -674,6 +674,15 @@ const PETS = [
   { id: 'pegaso', formas: ['Nimbo, Pégaso Veloz', 'Nimbo, Pégaso da Tempestade', 'Nimbo, Corcel Celestial'], cores: ['#cfe8ff', '#6fa8ff', '#ffd166'], n: 'Nimbo, o Pégaso', spr: 'm3:pet_pegaso', stat: 'aspd', v: 4, g: .3, dmg: 25, price: 25000, desc: 'Velocidade celestial nos seus golpes.' },
   { id: 'dragao', formas: ['Faísca, Dragão Jovem', 'Faísca, Dragão Rubro', 'Faísca, Dragão Ancião'], cores: ['#ff7a2f', '#e5484d', '#ffd166'], n: 'Faísca, o Dragãozinho', spr: 'm3:pet_dragao', stat: 'critDmg', v: 6, g: .5, dmg: 45, price: 80000, desc: 'Pequeno, mas cospe fogo de verdade.' },
   { id: 'rena', formas: ['Cometa, Rena Saltitante', 'Cometa, Rena do Norte', 'Cometa, Rena das Estrelas'], cores: ['#ff6b6b', '#9fd0ff', '#fff3a0'], n: 'Cometa, a Rena', spr: 'm3:pet_rena', stat: 'gold', v: 10, g: .7, dmg: 30, price: 0, event: 1, desc: 'Pet do evento de Natal: derrote o Krampus.' },
+  /* v59: cada um tem uma habilidade própria (esp, em js/game/petlado.js). max = até onde vai o bônus no nível 1.000 (sem max: 25%) */
+  { id: 'lobo', formas: ['Brasa, Lobo em Chamas', 'Brasa, Lobo do Vulcão', 'Brasa, Senhor da Lava'], cores: ['#ff8a3d', '#ff4d2d', '#ffd166'], n: 'Brasa, o Lobo de Lava', spr: 'm3:pet_lobo', stat: 'dot', v: 6, g: .5, dmg: 35, price: 120000, esp: 'O chão pega fogo onde ele morde.', desc: 'Nasceu dentro de um vulcão e ainda não esfriou.' },
+  { id: 'tartaruga', formas: ['Maré, Tartaruga das Ondas', 'Maré, Ilha Viva', 'Maré, Continente Antigo'], cores: ['#6ad8ff', '#3a9ae0', '#c8f4ff'], n: 'Maré, a Tartaruga-Ilha', spr: 'm3:pet_tartaruga', stat: 'def', v: 6, g: .5, dmg: 20, price: 150000, esp: 'Com a sua vida baixa, ela levanta um escudo.', desc: 'Leva uma ilhota inteira nas costas.' },
+  { id: 'coruja', formas: ['Trovão, Coruja do Vento', 'Trovão, Coruja Elétrica', 'Trovão, Voz da Tempestade'], cores: ['#8ae4ff', '#5a8aff', '#fff6a0'], n: 'Trovão, a Coruja da Tempestade', spr: 'm3:pet_coruja', stat: 'aoe', v: 6, g: .5, dmg: 30, price: 200000, esp: 'O golpe dela salta para outros inimigos.', desc: 'Voa em cima da própria nuvem.' },
+  { id: 'golem', formas: ['Cristal, Golem Polido', 'Cristal, Golem Lapidado', 'Cristal, Coração da Montanha'], cores: ['#ff8ad8', '#6ae8ff', '#fff3a0'], n: 'Cristal, o Golem de Gema', spr: 'm3:pet_golem', stat: 'hp', v: 6, g: .5, dmg: 25, price: 250000, esp: 'Encontra gemas nos monstros derrotados.', desc: 'As pedras das costas dele não param de crescer.' },
+  { id: 'espirito', formas: ['Musgo, Broto da Mata', 'Musgo, Guardião Verde', 'Musgo, Avô da Floresta'], cores: ['#a8e06a', '#5ab84a', '#ffd0e8'], n: 'Musgo, o Espírito da Floresta', spr: 'm3:pet_espirito', stat: 'heal', v: 6, g: .5, dmg: 15, price: 300000, esp: 'Cura você aos poucos, o tempo todo.', desc: 'Onde ele pisa nasce uma flor.' },
+  { id: 'corvo', formas: ['Vésper, Corvo do Minuto', 'Vésper, Corvo da Hora', 'Vésper, Fim dos Tempos'], cores: ['#b48aff', '#7a5ad0', '#ffe08a'], n: 'Vésper, o Corvo do Tempo', spr: 'm3:pet_corvo', stat: 'cdr', v: 2, g: .1, max: 10, dmg: 25, price: 400000, esp: 'De vez em quando adianta uma habilidade sua.', desc: 'Já viu como esta história termina.' },
+  { id: 'tigre', formas: ['Órion, Tigre da Noite', 'Órion, Tigre das Constelações', 'Órion, Caçador Celeste'], cores: ['#8ad8ff', '#6a7aff', '#fff6c8'], n: 'Órion, o Tigre Estelar', spr: 'm3:pet_tigre', stat: 'crit', v: 2, g: .1, max: 12, dmg: 45, price: 600000, esp: 'Depois de um crítico seu, ele ataca na hora.', desc: 'As estrelas do corpo dele são de verdade.' },
+  { id: 'nevasca', formas: ['Nevasca, Filhote Valente', 'Nevasca, Fera das Neves', 'Nevasca, Herdeira do Inverno'], cores: ['#9aeeff', '#6ab8ff', '#ffffff'], n: 'Nevasca, a Filhote do Gelo', spr: 'm3:pet_nevasca', stat: 'aspd', v: 4, g: .3, dmg: 40, price: 0, event: 1, quest: 'q5', esp: 'O golpe dela congela o alvo por um instante.', desc: 'Só para quem venceu o Pico do Inverno Eterno, no Santuário.' },
 ];
 const petFeedCost = (lvl) => Math.floor(80 * Math.pow(lvl, 1.55));
 const PET_EVOLVE = [25, 50, 100];   // níveis em que o pet evolui: muda de cor, cresce, ganha aura e um nome novo
@@ -1091,11 +1100,17 @@ const petBau = () => 5000 + CH.lvl * 180, petVenda = i => Math.round(400 * Math.
 /* v50: o pet vai até o nível 1.000. No máximo ele dá +25% de ataque ao herói e fica 25% mais forte.
    O golpe dele é sempre 25% do ataque do mestre (com o aumento do nível e da arma por cima). O bônus próprio de cada pet também para em 25%. */
 const PET_NV = 1000, petNv = o => Math.min(PET_NV, Math.max(1, +o.lvl || 1)) / PET_NV, petAtkPct = o => 25 * petNv(o);
+/* v59: no nível 1.000 o pet escolhe um lado. Os dois têm a mesma força, um ataca e o outro protege */
+const PET_LADO = {
+  som: { n: 'Sombrio', c: '#c05aff', b: { atk: 14, crit: 6, critDmg: 24 }, hab: 'Garra do Eclipse', txt: 'A cada 8 segundos explode em chamas roxas, fere todos em volta e envenena.' },
+  div: { n: 'Divino', c: '#ffe08a', b: { hp: 14, def: 14, heal: 16 }, hab: 'Bênção Celestial', txt: 'A cada 12 segundos cura 8% da sua vida e levanta um escudo de luz.' },
+};
 /* bônus passivo do pet ativo, com o equipamento */
 function petBonus(ch, B) {
   const id = ch.pets && ch.pets.active; if (!id) return; const p = PETS.find(x => x.id === id), o = ch.pets.owned[id]; if (!p || !o) return; let pp = 1;
   for (const k in o.eq || {}) if (o.eq[k]) for (const [, st, v] of petItB(o.eq[k])) if (st === '_pp') pp += v / 100; else if (st[0] !== '_') B[st] = (B[st] || 0) + v;
-  B.atk = (B.atk || 0) + petAtkPct(o); B[p.stat] = (B[p.stat] || 0) + (p.v + (25 - p.v) * petNv(o)) * pp;
+  B.atk = (B.atk || 0) + petAtkPct(o); B[p.stat] = (B[p.stat] || 0) + (p.v + ((p.max || 25) - p.v) * petNv(o)) * pp;
+  if (o.lado && petNv(o) >= 1) { const L = PET_LADO[o.lado]; if (L) for (const k in L.b) B[k] = (B[k] || 0) + L.b[k] }
 }
 function petDano(p, o) { let k = 1; const w = o.eq && o.eq.arma; if (w) k += petItB(w)[0][2] / 100; return 25 * (1 + petAtkPct(o) / 100) * k }
 /* peça nova. pMin = raridade mínima */
@@ -1107,6 +1122,7 @@ function petDrop(min, quieto, auto) {
 /* ---------- desenho: pet + armadura + arma numa folha só ---------- */
 const PETC = new Map();
 function petSprite(p, o) {
+  if (o && o.lado && +o.lvl >= PET_NV) { const E = spr(p.spr + '_' + o.lado); if (E.img) return E }
   const S = spr(p.spr), n = p.spr.slice(3), ev = petForm(p, o); if (!S.img) return S;
   const a = o && (o.a ?? (o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0)), w = o && (o.w ?? (o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0)), ia = a && A.mon[n + '_ar'], iw = w && A.mon[n + '_wp'];
   const base = ev && p.cores ? tintSheet(S.img, p.cores[ev - 1], [0, .28, .42, .46][ev]) : S.img; if (!ia && !iw) { S.img = base; return S }
@@ -1115,7 +1131,7 @@ function petSprite(p, o) {
     if (ia) g.drawImage(a > 1 ? tintSheet(ia, cor(a), .45) : ia, 0, 0); if (iw) g.drawImage(w > 1 ? tintSheet(iw, cor(w), .4) : iw, 0, 0); PETC.set(k, c); if (PETC.size > 24) PETC.delete(PETC.keys().next().value) } S.img = c; return S;
 }
 /* imagens que este pet precisa */
-const petKeys = (p, o) => [p.spr, ...(o && (o.a || (o.eq && o.eq.armadura)) ? [p.spr + '_ar'] : []), ...(o && (o.w || (o.eq && o.eq.arma)) ? [p.spr + '_wp'] : [])];
+const petKeys = (p, o) => [p.spr, ...(o && o.lado && +o.lvl >= PET_NV ? [p.spr + '_' + o.lado] : []), ...(o && (o.a || (o.eq && o.eq.armadura)) ? [p.spr + '_ar'] : []), ...(o && (o.w || (o.eq && o.eq.arma)) ? [p.spr + '_wp'] : [])];
 
 /* data/chefes.js */
 /* =====================================================================
@@ -1206,7 +1222,7 @@ const QUESTS = {
   q2: { id: 'q2', n: 'Templo da Areia Viva', nv: 1000, chefe: 'escorpiao', tema: 'caverna', forma: 1, tinta: '#d8a24a', sub: 'O deserto guarda a rainha', etapas: [{ t: 'onda', n: 18, vivos: 6, k: ['mumia', 'lagarto'], hp: 1.6, f: 1.05, mv: ['linhas'], cada: 7 }, { t: 'sobrevive', s: 45, mv: ['abrigo', 'impacto', 'linhas'], cada: 3.4, k: ['mumia'], vivos: 3 }], premio: { cos: 'aura_areia', gemas: [4, 3], txt: 'Aura da Areia Viva e 3 gemas Perfeitas' } },
   q3: { id: 'q3', n: 'Fosso da Maré Negra', nv: 5000, chefe: 'kraken', tema: 'pantano', forma: 2, tinta: '#1f6a8a', sub: 'Um navio afundado, uma tripulação acordada', etapas: [{ t: 'placas', n: 5, vezes: 2, k: ['sapo'], vivos: 3, mv: ['impacto'], cada: 6 }, { t: 'onda', n: 18, vivos: 6, k: ['lamia', 'sapo'], hp: 1.7, f: 1.1, mv: ['xadrez'], cada: 8 }], premio: { cos: 'asa_mare', gemas: [4, 4], txt: 'Asas da Maré e 4 gemas Perfeitas' } },
   q4: { id: 'q4', n: 'Torre do Relógio Parado', nv: 10000, chefe: 'relojoeiro', tema: 'mina', forma: 0, tinta: '#a8782a', sub: 'Aqui sempre falta um minuto', etapas: [{ t: 'placas', n: 6, vezes: 3, mv: ['xadrez', 'linhas'], cada: 5 }, { t: 'sobrevive', s: 50, mv: ['xadrez', 'linhas', 'cruz'], cada: 2.7, k: ['golem'], vivos: 2 }], premio: { arma: 'relogio', gemas: [4, 5], txt: 'Arma “Ponteiro Eterno” e 5 gemas Perfeitas' } },
-  q5: { id: 'q5', n: 'Pico do Inverno Eterno', nv: 50000, chefe: 'nevrasca', tema: 'gelo', forma: 1, tinta: '#7ac0e8', sub: 'Ninguém lembra do último verão', etapas: [{ t: 'fogo', n: 4, s: 6, frio: .016, k: ['esqueleto_gelo'], vivos: 4, f: 1.1 }, { t: 'onda', n: 20, vivos: 6, k: ['golem_gelo', 'elemental_gelo', 'esqueleto_gelo'], hp: 1.8, f: 1.15, mv: ['meteoros'], cada: 8 }], premio: { pet: 'floquinho', gemas: [5, 1], txt: 'Pet exclusivo Nevasca e 1 gema Imperial' } },
+  q5: { id: 'q5', n: 'Pico do Inverno Eterno', nv: 50000, chefe: 'nevrasca', tema: 'gelo', forma: 1, tinta: '#7ac0e8', sub: 'Ninguém lembra do último verão', etapas: [{ t: 'fogo', n: 4, s: 6, frio: .016, k: ['esqueleto_gelo'], vivos: 4, f: 1.1 }, { t: 'onda', n: 20, vivos: 6, k: ['golem_gelo', 'elemental_gelo', 'esqueleto_gelo'], hp: 1.8, f: 1.15, mv: ['meteoros'], cada: 8 }], premio: { pet: 'nevasca', gemas: [5, 1], txt: 'Pet exclusivo Nevasca e 1 gema Imperial' } },
   q6: { id: 'q6', n: 'Coração do Vulcão', nv: 100000, chefe: 'ignara', tema: 'lava', forma: 2, tinta: '#c8441a', sub: 'O chão está vivo e com raiva', etapas: [{ t: 'sobrevive', s: 50, mv: ['xadrez', 'pocas', 'meteoros'], cada: 3, k: ['demonio'], vivos: 3 }, { t: 'alvos', n: 6, alvo: 'elemental_fogo', nome: 'Núcleo de Magma', hp: 7, k: ['demonio', 'esqueleto_fogo'], f: 1.2, vivos: 5 }], premio: { cos: 'r_magma', gemas: [5, 1], txt: 'Rastro de Magma e 1 gema Imperial' } },
   q7: { id: 'q7', n: 'Ninho da Tecelã', nv: 1e6, chefe: 'tecela', tema: 'abismo', forma: 0, tinta: '#5a2a5a', sub: 'Não toque nos fios', etapas: [{ t: 'alvos', n: 8, alvo: 'observador', nome: 'Ovo da Tecelã', hp: 6, choca: 16, k: ['gargula', 'vampiro'], f: 1.2, vivos: 4 }, { t: 'onda', n: 22, vivos: 7, k: ['observador', 'gargula', 'vampiro'], hp: 1.9, f: 1.25, mv: ['linhas', 'pocas'], cada: 6 }], premio: { cos: 'asa_seda', gemas: [5, 2], txt: 'Asas de Seda Viva (animadas) e 2 gemas Imperiais' } },
   q8: { id: 'q8', n: 'Cidadela da Tempestade', nv: 1e7, chefe: 'arauto', tema: 'cripta', forma: 1, tinta: '#3a5ac0', sub: 'O castelo que mora nas nuvens', etapas: [{ t: 'sobrevive', s: 60, mv: ['linhas', 'linhas', 'meteoros', 'abrigo'], cada: 2.4, k: ['gargula'], vivos: 3 }, { t: 'placas', n: 7, vezes: 3, mv: ['linhas', 'impacto'], cada: 3.6, k: ['gargula'], vivos: 3 }], premio: { cos: 'aura_trovao', gemas: [6, 1], txt: 'Aura do Trovão Vivo (animada) e 1 gema Mítica' } },
@@ -1214,5 +1230,13 @@ const QUESTS = {
   q10: { id: 'q10', n: 'Trono do Primeiro Rei', nv: 1e9, chefe: 'aurelion', tema: 'cripta', forma: 0, tinta: '#e0b040', sub: 'O fim de todas as lendas', etapas: [{ t: 'onda', n: 26, vivos: 8, k: ['cavaleiro_caos', 'serafim', 'draconiano'], hp: 2.1, f: 1.35, mv: ['linhas', 'cruz', 'meteoros'], cada: 5 }, { t: 'sobrevive', s: 75, mv: ['xadrez', 'linhas', 'abrigo', 'meteoros', 'impacto'], cada: 2, k: ['serafim'], vivos: 4 }], premio: { tit: 'Lenda Viva de Aldor', coss: ['asa_rei', 'aura_rei'], gemas: [6, 2], txt: 'Asas e Aura do Primeiro Rei, título “Lenda Viva de Aldor” e 2 gemas Míticas, com aviso para o servidor inteiro' } },
 };
 
+/* o que o ADM pode mudar em cada quest (painel Quests do Santuário). O servidor usa a mesma função */
+function questMescla(id, ed) {
+  const B = QUESTS[id], o = ed && ed[id]; if (!B) return null; if (!o || typeof o !== 'object') return B; const Q = { ...B, premio: { ...B.premio } }, tx = (k, n) => { if (typeof o[k] === 'string' && o[k].trim()) Q[k] = o[k].trim().slice(0, n) }, nu = (k, a, b) => { const v = +o[k]; if (Number.isFinite(v)) Q[k] = Math.max(a, Math.min(b, v)) };
+  tx('n', 40); tx('sub', 80); if (CHEFES[o.chefe]) Q.chefe = o.chefe; if (/^(esgoto|floresta|caverna|cripta|pantano|mina|gelo|lava|abismo|cristal|natal)$/.test(o.tema)) Q.tema = o.tema; if (/^#[0-9a-f]{6}$/i.test(o.tinta || '')) Q.tinta = o.tinta; nu('forca', .3, 5); nu('ouro', 0, 10);
+  if (Array.isArray(o.gemas)) Q.premio.gemas = [Math.max(1, Math.min(6, o.gemas[0] | 0)), Math.max(0, Math.min(10, o.gemas[1] | 0))]; if (Array.isArray(o.deco)) Q.deco = o.deco.slice(0, 400); return Q;
+}
+
 export function ficha(c, pvp) { CH = c; const b = c.buffs, h = c.house; c.buffs = []; c.house = null; const a = c._pvp, e = c._eqLvl; c._pvp = pvp || 0; c._eqLvl = 0; try { const S = calcStats(c); return { ...pvpFicha(S), S, pw: power(c), xp: S.B.xp, ouro: S.B.gold, mf: S.B.mf, golpe: danoRoda(S, { tag: c.spec }) } } finally { c.buffs = b; if (h) c.house = h; else delete c.house; if (a === undefined) delete c._pvp; else c._pvp = a; if (e === undefined) delete c._eqLvl; else c._eqLvl = e; CH = null } }
-export { monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, wheelPoints, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, SALAS_Q, PORTAO };
+export { monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, wheelPoints, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES };
+export const COS_Q = {}, ARMA_Q = {}, TIT_Q = {}, PET_Q = {}; for (const id in QUESTS) { const p = QUESTS[id].premio; for (const c of [p.cos, ...(p.coss || [])]) if (c) COS_Q[c] = id; if (p.arma) ARMA_Q[p.arma] = id; if (p.tit) TIT_Q[p.tit] = id; if (p.pet) PET_Q[p.pet] = id }

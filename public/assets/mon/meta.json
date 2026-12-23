@@ -498,5 +498,385 @@
 "atk": 5,
 "die": 5,
 "fly": 0
+},
+"pet_gato_som": {
+"fw": 124,
+"ns": 2.0,
+"foot": 8,
+"h": 43,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_gato_div": {
+"fw": 128,
+"ns": 2.0,
+"foot": 8,
+"h": 58,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_raposa_som": {
+"fw": 132,
+"ns": 2.0,
+"foot": 8,
+"h": 65,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_raposa_div": {
+"fw": 136,
+"ns": 2.0,
+"foot": 8,
+"h": 65,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_urso_som": {
+"fw": 128,
+"ns": 2.0,
+"foot": 8,
+"h": 45,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_urso_div": {
+"fw": 132,
+"ns": 2.0,
+"foot": 8,
+"h": 58,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_fada_som": {
+"fw": 128,
+"ns": 2.0,
+"foot": 8,
+"h": 78,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"pet_fada_div": {
+"fw": 132,
+"ns": 2.0,
+"foot": 8,
+"h": 81,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"pet_pegaso_som": {
+"fw": 148,
+"ns": 2.0,
+"foot": 8,
+"h": 57,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_pegaso_div": {
+"fw": 152,
+"ns": 2.0,
+"foot": 8,
+"h": 63,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_dragao_som": {
+"fw": 148,
+"ns": 2.0,
+"foot": 8,
+"h": 47,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_dragao_div": {
+"fw": 152,
+"ns": 2.0,
+"foot": 8,
+"h": 58,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_rena_som": {
+"fw": 136,
+"ns": 2.0,
+"foot": 8,
+"h": 58,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_rena_div": {
+"fw": 140,
+"ns": 2.0,
+"foot": 8,
+"h": 64,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_lobo": {
+"fw": 128,
+"ns": 2.0,
+"foot": 8,
+"h": 62,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_lobo_som": {
+"fw": 144,
+"ns": 2.0,
+"foot": 8,
+"h": 62,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_lobo_div": {
+"fw": 148,
+"ns": 2.0,
+"foot": 8,
+"h": 62,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_tartaruga": {
+"fw": 132,
+"ns": 2.0,
+"foot": 8,
+"h": 57,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_tartaruga_som": {
+"fw": 148,
+"ns": 2.0,
+"foot": 8,
+"h": 57,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_tartaruga_div": {
+"fw": 152,
+"ns": 2.0,
+"foot": 8,
+"h": 57,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_coruja": {
+"fw": 136,
+"ns": 2.0,
+"foot": 8,
+"h": 66,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"pet_coruja_som": {
+"fw": 152,
+"ns": 2.0,
+"foot": 8,
+"h": 69,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"pet_coruja_div": {
+"fw": 156,
+"ns": 2.0,
+"foot": 8,
+"h": 80,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"pet_golem": {
+"fw": 128,
+"ns": 2.0,
+"foot": 8,
+"h": 46,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_golem_som": {
+"fw": 144,
+"ns": 2.0,
+"foot": 8,
+"h": 46,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_golem_div": {
+"fw": 148,
+"ns": 2.0,
+"foot": 8,
+"h": 59,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_corvo": {
+"fw": 136,
+"ns": 2.0,
+"foot": 8,
+"h": 71,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"pet_corvo_som": {
+"fw": 152,
+"ns": 2.0,
+"foot": 8,
+"h": 71,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"pet_corvo_div": {
+"fw": 156,
+"ns": 2.0,
+"foot": 8,
+"h": 81,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"pet_espirito": {
+"fw": 112,
+"ns": 2.0,
+"foot": 8,
+"h": 78,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"pet_espirito_som": {
+"fw": 128,
+"ns": 2.0,
+"foot": 8,
+"h": 78,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"pet_espirito_div": {
+"fw": 132,
+"ns": 2.0,
+"foot": 8,
+"h": 86,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 1
+},
+"pet_tigre": {
+"fw": 132,
+"ns": 2.0,
+"foot": 8,
+"h": 53,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_tigre_som": {
+"fw": 148,
+"ns": 2.0,
+"foot": 8,
+"h": 53,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_tigre_div": {
+"fw": 152,
+"ns": 2.0,
+"foot": 8,
+"h": 59,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_nevasca": {
+"fw": 124,
+"ns": 2.0,
+"foot": 8,
+"h": 38,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_nevasca_som": {
+"fw": 140,
+"ns": 2.0,
+"foot": 8,
+"h": 45,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
+},
+"pet_nevasca_div": {
+"fw": 144,
+"ns": 2.0,
+"foot": 8,
+"h": 58,
+"walk": 6,
+"atk": 5,
+"die": 5,
+"fly": 0
 }
 }

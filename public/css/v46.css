@@ -97,3 +97,19 @@
 /* v56: raides */
 .gig-p{display:block;width:150px;height:146px;margin:-6px auto -4px;background-size:700% 200%;background-position:0 0;background-repeat:no-repeat;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
 .nvr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;margin:8px 0;border:1px solid #6d5733;border-radius:8px;background:rgba(0,0,0,.28)}.nvr small{display:block;opacity:.75}.nvr select{min-width:150px}
+
+/* v58: Santuário e Forja de Gemas */
+.gig-p.mini{width:64px;height:62px;margin:0;flex:none}.qsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:10px 0}.qs-i{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border:1px solid var(--c);border-radius:9px;background:rgba(0,0,0,.3)}.qs-i small{display:block;opacity:.8}.qs-i.lk{opacity:.6}
+.qs-h{display:flex;gap:14px;align-items:center;border:1px solid var(--c);border-radius:10px;padding:10px 14px;background:rgba(0,0,0,.28)}.qs-h .chip{display:inline-block;border:1px solid #6d5733;border-radius:20px;padding:2px 9px;margin:2px 4px 2px 0;font-size:12px}@media(max-width:620px){.qs-h{flex-direction:column}}
+.qob{margin:4px 0;padding:6px 8px;border-radius:6px;background:rgba(255,220,140,.12);color:#ffe9b0;font-weight:800;font-size:12px}
+.gmf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}.gmf-c{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:1px solid var(--c);border-radius:10px;padding:12px 8px;background:radial-gradient(circle at 50% 18%,color-mix(in srgb,var(--c) 30%,transparent),rgba(0,0,0,.3) 65%)}.gmf-c .pi{font-size:44px;filter:drop-shadow(0 0 9px var(--c)) drop-shadow(0 0 3px #fff)}
+#qdP{position:absolute;right:10px;top:200px;width:250px;padding:12px;z-index:30;display:flex;flex-direction:column;gap:7px;pointer-events:auto}#qdP[hidden]{display:none}#qdP select,#qdP input{width:100%}
+/* v59: lados do pet */
+.lados{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.lado{border:1px solid var(--c);border-radius:10px;padding:8px;text-align:center;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 26%,transparent),rgba(0,0,0,.35) 70%)}.lado canvas{width:100%;max-width:190px;height:auto}.lado ul{list-style:none;margin:4px 0;padding:0;font-size:12px}.lado h4{color:var(--c);margin:2px 0}
+
+/* v60: casa */
+#yardBar{position:absolute;left:50%;top:142px;transform:translateX(-50%);z-index:5;max-width:min(720px,94vw);pointer-events:auto;background:rgba(20,14,8,.86);border:1px solid #6d5733;border-radius:10px;padding:7px 12px}#yardBar[hidden],#porB[hidden]{display:none}#yardBar .hbh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#yardBar .hbl{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}#yardBar .hbl button[aria-pressed=true]{outline:2px solid #ffd166}
+#porB{position:absolute;left:8px;top:216px;width:236px;z-index:5;padding:10px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;pointer-events:auto}button.row{width:100%;text-align:left}
+body.noPorao #side{display:none!important}#body button.row,.win button.row,button.row{background:rgba(255,255,255,.05);border:1px solid #6d5733;border-radius:8px;color:inherit;margin:0 0 6px;padding:10px 12px;cursor:pointer}button.row:hover{border-color:#ffd166}
+@media(max-width:760px){#yardBar{top:120px}#porB{top:150px;width:200px;font-size:12px}}
+body.noPorao #layG{display:none!important}

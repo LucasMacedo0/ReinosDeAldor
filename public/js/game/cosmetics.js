@@ -35,6 +35,17 @@ const COSM = [
   { id: 'aura_colosso', t: 'aura', n: 'Aura do Colosso', p: 5000, raide: 1, c: ['#ffb04a', '#7a3a10', '#ffe08a'], rays: 1, dark: 1 },
   { id: 'aura_rosa', t: 'aura', n: 'Aura Rosa', p: 400, c: ['#ff6bb0', '#ffc0e0'] },
   { id: 'aura_esmeralda', t: 'aura', n: 'Aura Esmeralda', p: 400, c: ['#3ddc84', '#c8ffd8'] },
+  /* prêmios principais das quests do Santuário (v58): não se compram */
+  { id: 'aura_areia', t: 'aura', n: 'Aura da Areia Viva', p: 0, raide: 1, quest: 'q2', c: ['#ffcf7a', '#8a5a1a', '#fff0c0'], rays: 1, stars: 1 },
+  { id: 'asa_mare', t: 'asas', n: 'Asas da Maré', p: 0, raide: 1, quest: 'q3', c: ['#4ad8e8', '#1a5a8a'], spr: 'asa_mare', q: .5, ay: 88, sp: '#a8f4ff' },
+  { id: 'asa_seda', t: 'asas', n: 'Asas de Seda Viva', p: 0, raide: 1, quest: 'q7', c: ['#ff6aa8', '#ffd0e8'], spr: 'asa_seda', q: .5, ay: 88, sp: '#ffc0e0', fire: 1 },
+  { id: 'aura_trovao', t: 'aura', n: 'Aura do Trovão Vivo', p: 0, raide: 1, quest: 'q8', c: ['#6ad4ff', '#f6ff9a', '#ffffff'], zap: 1, rays: 1, stars: 1 },
+  { id: 'asa_vazio', t: 'asas', n: 'Asas do Vazio', p: 0, raide: 1, quest: 'q9', c: ['#a070ff', '#46f0e0'], spr: 'asa_vazio', q: .5, ay: 88, sp: '#d6c4ff', zap: 1 },
+  { id: 'aura_vazio', t: 'aura', n: 'Aura do Vazio', p: 0, raide: 1, quest: 'q9', c: ['#8a5aff', '#0a0618', '#46f0e0'], dark: 1, rays: 1, stars: 1 },
+  { id: 'asa_rei', t: 'asas', n: 'Asas do Primeiro Rei', p: 0, raide: 1, quest: 'q10', c: ['#ffe28a', '#ffffff'], spr: 'asa_rei', q: .5, ay: 88, sp: '#fff3b0', fire: 1 },
+  { id: 'aura_rei', t: 'aura', n: 'Aura do Primeiro Rei', p: 0, raide: 1, quest: 'q10', c: ['#ffd84a', '#ffffff', '#ffb03a'], rays: 1, stars: 1, zap: 1 },
+  { id: 'r_magma', t: 'rastro', n: 'Rastro de Magma', p: 0, raide: 1, quest: 'q6', c: ['#ff5a1a', '#ffb03a', '#fff0a0', '#8a1a0a'], sh: 'glow' },
+  { id: 'r_vazio', t: 'rastro', n: 'Rastro do Vazio', p: 0, raide: 1, quest: 'q9', c: ['#a070ff', '#46f0e0', '#1a0a3a'], sh: 'spark' },
   { id: 'ch_coroa', t: 'chapeu', n: 'Coroa', p: 600 }, { id: 'ch_festa', t: 'chapeu', n: 'Chapéu de Festa', p: 150 }, { id: 'ch_cartola', t: 'chapeu', n: 'Cartola', p: 250 },
   { id: 'ch_cozinheiro', t: 'chapeu', n: 'Chapéu de Cozinheiro', p: 200 }, { id: 'ch_rena', t: 'chapeu', n: 'Chifres de Rena', p: 250 }, { id: 'ch_aureola', t: 'chapeu', n: 'Auréola', p: 500 },
   { id: 'ch_peixe', t: 'chapeu', n: 'Peixe na Cabeça', p: 120 }, { id: 'ch_pato', t: 'chapeu', n: 'Patinho', p: 180 },
@@ -99,7 +110,7 @@ const ASA_AB = { asa_borboleta: [.10, 1.34], asa_gelo: [.10, 1.34], asa_folhas: 
 function drawWingSprite(c, e, C, x, by, sc, im) {
   const fw = im.width / 4, fh = im.height / 2, ph = wingPhase(e), fl = Math.sin(ph * Math.PI * 2) * (.25 + .85 * (e.wG || .5)), row = e.dir === 1 ? 1 : 0, side = e.dir === 2 || e.dir === 3;
   const fr = fl > .5 ? 2 : fl > -.2 ? 1 : 0; // quadro desenhado mais próximo da batida
-  const k = .62 * sc, h = fh * k,   /* v35: maiores e mais abertas para o lado; abre = quanto a ponta sobe */ V = ASA_AB[C.spr] || [.60, 1.44], ab = now - (e.atkT || -9e9) < 420 ? Math.sin((now - e.atkT) / 420 * Math.PI) : 0, abre = V[0] + .10 * fl + .16 * ab, lg = V[1] * (1 + .10 * ab), ay = (C.ay || 34) * k, hw = fw / 2;
+  const k = .62 * sc * (C.q || 1), h = fh * k,   /* v35: maiores e mais abertas para o lado; abre = quanto a ponta sobe */ V = ASA_AB[C.spr] || [.60, 1.44], ab = now - (e.atkT || -9e9) < 420 ? Math.sin((now - e.atkT) / 420 * Math.PI) : 0, abre = V[0] + .10 * fl + .16 * ab, lg = V[1] * (1 + .10 * ab), ay = (C.ay || 34) * k, hw = fw / 2;
   c.save(); c.imageSmoothingEnabled = false; c.translate(x + (side ? (e.dir === 2 ? 2 : -2) * sc : 0), by - (row ? 27 : 33) * sc);
   if (side) {   // de lado: as duas asas saem das costas e abrem para trás; a de longe fica mais escura, um pouco acima
     if (e.dir === 3) c.scale(-1, 1); const esc = asaEscura(im);
@@ -173,7 +184,7 @@ function openCosmetics() {
   const M = cosmOf(CH);
   openWin('Cosméticos', `<p class="mut">Só visual: não mudam atributos. Compre com fichas do cassino da taverna (fale com a Rosa). Você tem <b class="gold">${fmt(CH.fichas || 0)} fichas</b>.</p>
     <div class="cos-w"><canvas id="cosPv" width="168" height="168"></canvas><div><div class="tabs">${Object.entries(COSM_T).map(([k, n]) => `<button data-ct="${k}" aria-pressed="${cosTab === k}">${n}</button>`).join('')}</div>
-    <div class="cos-g">${COSM.filter(c => c.t === cosTab).map(c => { const own = M.owned.includes(c.id), on = M.on[c.t] === c.id; return `<div class="cos-i${on ? ' on' : ''}"><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? '<span class="mut">Prêmio da raide</span>' : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">ver</button></div>` }).join('')}</div></div></div>`, { wide: 1, after: b => {
+    <div class="cos-g">${COSM.filter(c => c.t === cosTab).map(c => { const own = M.owned.includes(c.id), on = M.on[c.t] === c.id; return `<div class="cos-i${on ? ' on' : ''}"><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">ver</button></div>` }).join('')}</div></div></div>`, { wide: 1, after: b => {
       b.querySelectorAll('[data-ct]').forEach(x => x.onclick = () => { cosTab = x.dataset.ct; openCosmetics() });
       b.querySelectorAll('[data-ce]').forEach(x => x.onclick = () => { equipCos(x.dataset.ce); openCosmetics() });
       b.querySelectorAll('[data-cb]').forEach(x => x.onclick = () => { const C = cosItem(x.dataset.cb); if ((CH.fichas || 0) < C.p) return; CH.fichas -= C.p; M.owned.push(C.id); sfx('tadaa'); equipCos(C.id); openCosmetics() });

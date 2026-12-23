@@ -52,4 +52,4 @@ const TRAJES = [
   ["inv_portais", "Senhor dos Portais", "invocador", 6000, 1, 0, "#3a1e7a", "#7af0ff"]
 ].map(([id, n, cls, p, lend, semCab, c, br]) => ({ id, n, cls, p, lend, semCab, c, br }));
 const TRAJE = Object.fromEntries(TRAJES.map(t => [t.id, t]));
-const ARMAS_V = [{ id: 'chamas', n: 'Forjada em Chamas', p: 1400, br: '#ffb43a' }, { id: 'geada', n: 'Geada Eterna', p: 1400, br: '#a8f4ff' }, { id: 'sombras', n: 'Eco das Sombras', p: 1800, br: '#d07aff' }, { id: 'colosso', n: 'Relíquia do Colosso', raide: 1, br: '#ffe08a' }];
+const ARMAS_V = [{ id: 'chamas', n: 'Forjada em Chamas', p: 1400, br: '#ffb43a' }, { id: 'geada', n: 'Geada Eterna', p: 1400, br: '#a8f4ff' }, { id: 'sombras', n: 'Eco das Sombras', p: 1800, br: '#d07aff' }, { id: 'colosso', n: 'Relíquia do Colosso', raide: 1, br: '#ffe08a' }, { id: 'relogio', n: 'Ponteiro Eterno', raide: 1, quest: 'q4', br: '#ffd27a' }, { id: 'vazio', n: 'Caco do Vazio', raide: 1, quest: 'q9', br: '#a070ff' }];

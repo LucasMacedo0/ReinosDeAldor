@@ -40,9 +40,10 @@ function liquidBubbles() {
 }
 function zoneName() {
   if (!P || !MAP) return ['', '', 'castle'];
-  if (MAP.raide) return ['Santuário do Colosso', 'Raide', 'skull-crossed-bones'];
+  if (MAP.raide) return PT && PT.k === 'quest' ? [QUESTS[PT.m.ch].n, 'Santuário das Quests', 'portal'] : [PT && PT.B ? 'Santuário de ' + PT.B.n.split(',')[0] : 'Santuário', 'Raide', 'skull-crossed-bones'];
+  if (MAP.porao) return ['Porão secreto', `${houseData().por.n}º subsolo`, 'ore'];
   if (MAP.kind === 'dungeon') return [MAP.d.nome, `Andar ${RUN ? RUN.floor : 1} · ${A.dthemes.themes[MAP.theme].n}`, 'skull-crossed-bones'];
-  const z = cityZone(MAP, P.x, P.y), nm = MAP.def.nome;
+  const z = cityZone(MAP, P.x, P.y), nm = MAP.id === 'casa' && !MAP.inside && VIS ? 'Casa de ' + VIS.ch.name : MAP.def.nome;
   return z ? [z.n, nm + ' · ' + z.s, z.i] : [nm, MAP.def.sub || '', MAP.def.icone || 'castle'];
 }
 function label(t, x, y, c, font) { const e = textoPronto(t, c, font || '700 10px Cinzel, Georgia, serif', ZOOM.al === ZOOM.z ? zoom * dpr : txtQ || zoom * dpr); ctx.drawImage(e.c, x - e.ox, y - e.oy, e.w, e.h) }
@@ -86,6 +87,7 @@ function render() {
   for (const e of [...MONS, ...ALLY, ...NPCE.filter(n => !n.dentro), ...CITIZ, ...(typeof remotes === 'function' ? remotes() : []), ...CORPSES, ...(P && !P.dead ? [P] : P && P.dead ? [P] : [])]) { const [x, y] = pos(e); if (x > camX - 160 && x < camX + vw + 96 && y > camY - 160 && y < camY + vh + 160) list.push({ k: y + T - (e.deadT ? 20 : 0), e, x, y }) }
   list.sort((a, b) => a.k - b.k);
   for (const it of list) {
+    if (it.qp) { drawQPortal(ctx, it.qp); continue } if (it.fn) { it.fn(ctx); continue }
     if (it.o) { const o = it.o, b = it.b; let a = 1; if (P && (o.occ || /^(big|oak|pine|tall|maple|apple|cherry|house|temple|xtree|tent|portal|x:cas|x:sobrado|x:cabana|x:celeiro|x:capela|x:ferraria|x:iurta|x:barraca|x:moinho|x:torre|x:tenda|x:portao|x:arco|x:estatua|x:obelisco|x:cogumelo_g)/.test(o.s))) { const px = pp[0] + 16, py = pp[1] + 8, by = it.k; const hw = (b.lw || b.w) / 2 - 6; if (px > b.cx - hw && px < b.cx + hw && py > b.foot - (b.lh || b.h) - 16 && py < by - 8 && pp[1] + T < by + 2) a = .5 } o.anim ? drawObjAnim(ctx, o, a) : drawObj(ctx, o, a) }
     else { const e = it.e, al = e.deadT && e !== P ? Math.max(0, 1 - Math.max(0, now - e.deadT - 700) / 800) : 1, cs = e === P || e.cos; if (cs) cosBack(ctx, e, it.x, it.y); drawSprite(ctx, e, it.x, it.y, al); if (cs) cosFront(ctx, e, it.x, it.y) }
   }

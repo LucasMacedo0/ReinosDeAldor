@@ -71,6 +71,9 @@ function ptSai(quieto) { if (!PT) return; const bat = inBat(); PT = null; olSend
 { const e0 = enterCity; enterCity = function (...a) { if (PT) ptSai(true); return e0(...a) }; const o0 = olMap; olMap = function () { return PT ? PT.id : o0() }; const s0 = startRun; startRun = async function (...a) { if (PT) return log('Saia da partida primeiro.', 'w'); return s0(...a) } }
 { const p0 = usePot; usePot = function (k, auto) { if (inBat()) { if (!auto) log('Poções não valem na batalha.', 'w'); return } return p0(k, auto) } }
 
+/* reconectou e a partida não existe mais (servidor reiniciou): volta para a cidade */
+let PTV = 0; { const r0 = olRecv; olRecv = function (m) { if (m.t === 'welcome' && PT && !PT.over) { const id = PT.id; PTV = id; setTimeout(() => { if (PT && PTV === id && PT.id === id && !PT.over) { ptSai(); log('A partida terminou porque a conexão caiu. Você voltou para a cidade.', 'w') } PTV = 0 }, 4000) } return r0(m) } }
+
 /* ---------- dano ---------- */
 { const d0 = dmgMon; dmgMon = function (m, amount, o = {}) {
     if (!m || (!m.rd && !m.bt)) return d0(m, amount, o); if (!PT || now < PT.t0 || m.hp <= 0 || !P || P.dead) return 0; let v = amount;
@@ -85,8 +88,6 @@ function ptFere(v, tipo) {
   P.hp -= v; P.hurtT = now; TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now, big: v > STATS.mhp * .4 }); if (tipo !== 'aura') shake(5); if (P.hp <= 0) { P.hp = 0; ptMorre(); olSend({ t: 'xh', hp: 0, dead: 1 }) }
 }
 function ptMorre(em) { P.dead = true; P.deadT = now; P.tgt = null; P.path = null; P.tb = []; held.length = 0; PT.volta = em ? now + em * 1000 : 0; sfx('die') }
-function questPainel() { return '' }
-function questFim() { }
 /* a cada 0,3 s manda o dano acumulado e a própria vida; na batalha liga os inimigos aos jogadores vistos */
 setInterval(() => {
   if (!PT || !P || !CH) return; if (inRaide()) { let temS = 0; for (const k in PT.accS) temS = 1; if (PT.acc > 0 || temS) { olSend({ t: 'xd', d: +PT.acc.toFixed(2), s: temS ? Object.fromEntries(Object.entries(PT.accS).map(([k, v]) => [k, +v.toFixed(2)])) : undefined }); PT.acc = 0; PT.accS = {} } const h = P.dead ? 0 : P.hp / STATS.mhp; if (Math.abs(h - PT.hpS) > .015 || (h === 1 && PT.hpS !== 1)) { PT.hpS = h; if (!P.dead) olSend({ t: 'xh', hp: h }) } }
@@ -102,7 +103,7 @@ function ptRecv(m) {
   switch (m.t) {
     case 'xs': SALA.L = m.rooms || []; if (m.premio) SALA.premio = m.premio; if (!$('win').hidden && WINSTACK[0] === 'partidas') { const s = JSON.stringify([SALA.L, SALA.premio, SALA.tab]); if (s !== SALA.s) { SALA.s = s; const o = olSend; olSend = () => true; try { openPartidas() } finally { olSend = o } } } return true;
     case 'xn': if (m.tst) { log(`${m.from} abriu uma sala de teste (${m.k === 'raide' ? 'raide de ' + m.n : 'batalha 5×5'}). ${m.gr ? 'Você entrou junto.' : 'Entre pelo botão Raide, ao lado do mapa.'}`, 'p'); sfx('bell', .5); if (m.gr && !PT && !ARN) { SALA.tab = m.k; olSend({ t: 'xj', id: m.id, snap: m.k === 'raide' ? null : pvpSnap(true) }); openPartidas(m.k) } return true } log(`${m.from} abriu uma sala de ${m.k === 'raide' ? `raide ${RAIDES[m.n].nome} (chefe nível ${fmt(m.nv)}) para ${m.n} jogadores` : 'Batalha 5×5'}. Entre pelo botão Raide, ao lado do mapa.`, 'p'); sfx('bell', .5); return true;
-    case 'xi': ptStart(m); return true;
+    case 'xi': PTV = 0; ptStart(m); return true;
     case 'sv': if (PT) svEntra(m.L); return true; case 'su': if (PT) svAnda(m.L); return true; case 'so': if (PT) svSai(m); return true;
     case 'bh': if (inBat()) batHp(m.L); return true;
     case 'xe': if (PT) ptEvento(m.e); return true;
@@ -167,7 +168,7 @@ function batTopo(c) {   // bandeiras das torres e de quem está carregando
 function ptPanel() {
   let el = $('ptH'); if (!el) { el = document.createElement('div'); el.id = 'ptH'; el.className = 'frame'; $('hud').appendChild(el); el.addEventListener('click', e => { const z = e.target.dataset; if (z.ta) { if (z.ta === 'abre') { PT.admO = !PT.admO; ptPanel() } else olSend({ t: 'xa', k: z.ta, v: isNaN(+z.v) ? z.v : +z.v }); return } if (e.target.id === 'ptX') { if (e.target.dataset.ok !== '1' && !PT.over) { e.target.dataset.ok = '1'; e.target.textContent = 'Sair mesmo?'; return } ptSai() } }) }
   el.hidden = !PT; document.body.classList.toggle('emPartida', !!PT); if (!PT) return; const fim = PT.fim - (now - PT.fimT), ok = el.querySelector('#ptX'), sair = ok && ok.dataset.ok === '1';
-  let h; if (inRaide()) { h = `${PT.k === 'quest' ? questPainel() : `<div class="pt-t"><b>${mmss(fim)}</b><span>Fase ${PT.ph || 1}/${PT.B.fases}</span><span>${PT.rev ?? PT.m.rev} revividas</span></div>`}<div class="pt-l">${[...PT.P.values()].map(p => `<div class="${p.rv >= 0 ? 'off' : ''}"><span>${esc(p.name)}</span><i><b style="width:${p.hp}%;background:${p.hp > 50 ? '#5bd06a' : p.hp > 25 ? '#f2c94c' : '#ef4444'}"></b></i></div>`).join('')}</div>` }
+  let h; if (PT.k === 'quest') h = questPainel(); else if (inRaide()) { h = `${`<div class="pt-t"><b>${mmss(fim)}</b><span>Fase ${PT.ph || 1}/${PT.B.fases}</span><span>${PT.rev ?? PT.m.rev} revividas</span></div>`}<div class="pt-l">${[...PT.P.values()].map(p => `<div class="${p.rv >= 0 ? 'off' : ''}"><span>${esc(p.name)}</span><i><b style="width:${p.hp}%;background:${p.hp > 50 ? '#5bd06a' : p.hp > 25 ? '#f2c94c' : '#ef4444'}"></b></i></div>`).join('')}</div>` }
   else h = `<div class="pt-t"><b>${mmss(fim)}</b></div><div class="pt-s"><b style="color:${TIMEC[0]}">${PT.pts[0]}</b><div>${PT.tor.map(([d], i) => `<i style="background:${d < 0 ? '#6a6258' : TIMEC[d]}">${i + 1}</i>`).join('')}</div><b style="color:${TIMEC[1]}">${PT.pts[1]}</b></div><div class="pt-b"><i style="width:${PT.pts[0] / 10}%;background:${TIMEC[0]}"></i><i style="width:${PT.pts[1] / 10}%;background:${TIMEC[1]}"></i></div><small>${PT.band.map((b, k) => `Bandeira ${TIMEN[k]}: ${b[0] === 0 ? 'na base' : b[0] === 1 ? 'com ' + esc(nomeDe(b[1])) : 'no chão'}`).join('<br>')}</small>`;
   if (PT.tst && isAdm() && !PT.over) { const q = (k, v, n) => `<button data-ta="${k}" data-v="${v}">${n}</button>`; h += `<button class="sbtn" data-ta="abre">${PT.admO ? 'Fechar testes' : 'Testes do ADM'}</button>`; if (PT.admO) h += `<div class="pt-a">${inRaide() ? [1, 2, 3, 4].map(n => q('fase', n, 'Fase ' + n)).join('') + q('golpe', 'selos', 'Selos') + q('golpe', 'juntos', 'Dividido') + q('golpe', 'cura', 'Cura') + (PT.B.servo ? q('golpe', 'servos', 'Fragmentos') : '') + (PT.B.m.abrigo ? q('golpe', 'abrigo', 'Eclipse') : '') + [...new Set(PT.B.g.flat())].map(k => q('atk', k, k)).join('') + q('imune', 1, PT.imune ? 'Com dano' : 'Sem dano') : ''}${q('fim', 1, 'Vencer')}${q('fim', 0, 'Perder')}</div>` }
   h += `<button class="sbtn" id="ptX"${sair ? ' data-ok="1"' : ''}>${sair ? 'Sair mesmo?' : 'Sair da partida'}</button>`; if (el._h !== h) { el._h = h; el.innerHTML = h }

@@ -25,18 +25,20 @@ export function fixItem(it, lvl) {   // devolve true se precisou corrigir; cada 
   for (const k in it.main) if (k in M) cap(it.main, k, k === 'crit' ? M[k] * (1 + it.r * .5) : base[k] * M[k] * R); else { delete it.main[k]; bad = true }
   if (!Array.isArray(it.aff)) it.aff = []; if (it.aff.length > Math.max(it.r, 1) + 1) { it.aff.length = Math.max(it.r, 1) + 1; bad = true } const sc = (1 + Math.log10(L + 1) * .35) * (it.r + 1) * 1.32;
   it.aff = it.aff.filter(a => a && typeof a === 'object' && AFX[a.stat]); for (const a of it.aff) { if (a.stat === 'ls' && it.slot !== 'arma') { a.stat = 'hp'; a.v = num(a.v) * 4 / .6; a.n = 'do Urso' } cap(a, 'v', AFX[a.stat] * sc) }
-  if (!Array.isArray(it.sock)) it.sock = []; if (it.sock.length > 3) { it.sock.length = 3; bad = true } it.sock = it.sock.map(g => { if (g == null) return null; const [a, t] = String(g).split('_'); if (GID.has(a) && /^[1-5]$/.test(t)) return g; bad = true; return null });
+  if (!Array.isArray(it.sock)) it.sock = []; if (it.sock.length > 3) { it.sock.length = 3; bad = true } it.sock = it.sock.map(g => { if (g == null) return null; const [a, t] = String(g).split('_'); if (GID.has(a) && /^[1-6]$/.test(t)) return g; bad = true; return null });
   if (it.set && !SETID.has(it.set)) { it.set = null; bad = true } return bad;
 }
 const itensDe = c => [...(Array.isArray(c.inv) ? c.inv : []), ...Object.values(c.eq || {}), ...((c.house && Array.isArray(c.house.chest)) ? c.house.chest : [])].filter(i => i && typeof i === 'object');
 const chave = i => `${i.uid}|${i.slot}|${Math.floor(num(i.ilvl))}|${i.r}`;
 /* quanto vale cada coisa, em ouro */
 const PRECO = { carvao: 6, cobre: 12, ferro: 24, prata: 45, ouro: 75, mitril: 120, cristal: 180, adamantita: 450, ovo: 25, la: 90, leite: 80, trufa: 420, fragmento: 20 }; for (const f of FISH) PRECO[f.id] = f.preco * (f.kg[0] + f.kg[1]) / 2 * 1.6;
-const vItem = i => (10 + num(i.ilvl) * 2.2) * Math.pow(num(i.r) + 1, 2.1), refSoma = []; { let s = 0; for (let n = 0; n <= 15; n++) { refSoma.push(s); s += Math.pow(n + 1, 1.6) } }
+/* gema: cada nível vale 3 do anterior; a Mítica vale 5 Imperiais. A gema engastada conta igual à guardada */
+const vGema = k => { const t = clampN(String(k).split('_')[1], 1, 6) | 0; return 400 * Math.pow(3, t - 1) * (t === 6 ? 5 / 3 : 1) };
+const vItem = i => (10 + num(i.ilvl) * 2.2) * Math.pow(num(i.r) + 1, 2.1) + (Array.isArray(i.sock) ? i.sock : []).reduce((s, g) => g ? s + vGema(g) : s, 0), refSoma = []; { let s = 0; for (let n = 0; n <= 15; n++) { refSoma.push(s); s += Math.pow(n + 1, 1.6) } }
 const vRef = i => (60 + num(i.ilvl) * 9) * refSoma[clampN(i.ref, 0, 15) | 0] * .4, petSoma = [0, 0]; { let s = 0; for (let n = 1; n <= 1000; n++) { s += petFeedCost(n) * .9; petSoma.push(s) } }
 const PP = Object.fromEntries(PETS.map(p => [p.id, p.price || 0]));
 export function riqueza(c) {
-  let v = Math.max(0, num(c.gold)) + 10 * Math.max(0, num(c.fichas)); for (const i of itensDe(c)) v += vItem(i) + vRef(i); for (const k in c.mats || {}) v += num(c.mats[k]) * (PRECO[k] || 15); for (const k in c.gems || {}) v += num(c.gems[k]) * 400 * Math.pow(3, clampN(String(k).split('_')[1], 1, 5) - 1);
+  let v = Math.max(0, num(c.gold)) + 10 * Math.max(0, num(c.fichas)); for (const i of itensDe(c)) v += vItem(i) + vRef(i); for (const k in c.mats || {}) v += num(c.mats[k]) * (PRECO[k] || 15); for (const k in c.gems || {}) v += num(c.gems[k]) * vGema(k);
   const pt = c.pets || {}; for (const k in pt.owned || {}) { const o = pt.owned[k]; if (o) { v += (PP[k] || 0) * .9 + petSoma[clampN(o.lvl, 1, 1000) | 0]; for (const e of Object.values(o.eq || {})) if (e) v += petVenda(e) } } for (const e of pt.itens || []) if (e) v += petVenda(e);
   const cs = c.cosm && Array.isArray(c.cosm.owned) ? new Set(c.cosm.owned) : []; for (const k of cs) v += k === 'aura_colosso' ? 0 : (COS_P[k] || 0) * 9; return v;
 }
