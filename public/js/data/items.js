@@ -34,11 +34,11 @@ const SETS = [
   { id: 'bastiao', n: 'Vigília do Bastião', c: '#9ecbff', b2: { def: 20, hp: 15 }, b4: { def: 40, refl: 15 }, b6: { hp: 40, regen: 1.5, all: 8 } },
   { id: 'dragao', n: 'Fúria do Dragão', c: '#ff7a3d', b2: { atk: 20 }, b4: { critDmg: 60, aoe: 25 }, b6: { atk: 35, crit: 10, all: 8 } },
   { id: 'arcano', n: 'Sussurro Arcano', c: '#c58cff', b2: { crit: 8, mpr: 40 }, b4: { sk: 40, cdr: 10 }, b6: { sk: 60, cdr: 12, all: 8 } },
-  { id: 'ceifador', n: 'Mortalha do Ceifador', c: '#9be37c', b2: { ls: 4, dot: 25 }, b4: { summ: 60, atk: 25 }, b6: { dot: 80, ls: 5, all: 8 } },
+  { id: 'ceifador', n: 'Mortalha do Ceifador', c: '#9be37c', b2: { atk: 10, dot: 25 }, b4: { summ: 60, atk: 25 }, b6: { dot: 80, hp: 20, all: 8 } },
   { id: 'tempestade', n: 'Passos da Tempestade', c: '#7fe3ff', b2: { aspd: 12, mspd: 10 }, b4: { crit: 10, critDmg: 35 }, b6: { aspd: 35, mspd: 15, all: 8 } },
   { id: 'aurora', n: 'Luz da Aurora', c: '#ffe08a', b2: { heal: 25, hp: 10 }, b4: { regen: 1.5, def: 25 }, b6: { heal: 60, hp: 30, all: 8 } },
   { id: 'pacto', n: 'Pacto dos Espíritos', c: '#7fffd4', b2: { summ: 35, mpr: 20 }, b4: { summ: 70, hp: 20 }, b6: { summ: 130, atk: 15, all: 8 } },
-  { id: 'lotus', n: 'Lótus de Ferro', c: '#ff9ec8', b2: { atk: 12, hp: 10 }, b4: { ls: 5, aspd: 15 }, b6: { atk: 30, refl: 20, all: 8 } },
+  { id: 'lotus', n: 'Lótus de Ferro', c: '#ff9ec8', b2: { atk: 12, hp: 10 }, b4: { atk: 12, aspd: 15 }, b6: { atk: 30, refl: 20, all: 8 } },
   { id: 'fortuna', n: 'Tesouro do Rei', c: '#ffd166', b2: { gold: 40, mf: 30 }, b4: { xp: 30, gold: 80 }, b6: { mf: 120, xp: 40, all: 8 } },
 ];
 const SET_SLOTS = ['arma', 'elmo', 'peito', 'calcas', 'botas', 'anel', 'amuleto'];

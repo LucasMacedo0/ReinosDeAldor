@@ -3,7 +3,9 @@ const SAVE_KEY = 'aldor-v3';
 let ACCT = null, CH = null;
 /* Flags do modo ADM (usadas pelo motor) */
 const ADMF = { god: 0, nocd: 0, infmp: 0, ts: 1, dmg: 1, drop: 1, xp: 1, spd: 1, invis: 0, freeze: 0, hit: 0, fps: 0, zoom: 1, vatq: 0, vhab: 0 };
+ADMF.allLv = 0;   // o ADM também obedece ao nível das dungeons; o comando /niveis libera
 const ADMF0 = { ...ADMF };
+const livreNv = () => !!(ACCT && ACCT.adm && ADMF.allLv);
 const ADM_HASH = '5dc7af4e5cfc17d4f8e02501f31cc4ebfc9eed93ef26b5ea73923f1d5324600d';   // conta adm123 / senha adm123
 function loadStore() {
   let s = null; try { s = JSON.parse(localStorage.getItem(SAVE_KEY)) } catch (e) { }
@@ -39,7 +41,7 @@ function fixChar(c) {   // garante campos de saves antigos
   if (c.cosm && c.cosm.owned) { let back = 0; c.cosm.owned = c.cosm.owned.filter(id => { if (MP[id]) { back += MP[id]; return false } return true }); if (c.cosm.on) delete c.cosm.on.montaria; if (back) { c.fichas = (c.fichas || 0) + back; c._mback = back } }
   for (const k in (c.pets && c.pets.owned) || {}) { const o = c.pets.owned[k]; if (o && o.lvl > 1000) o.lvl = 1000 }   // v50: o pet vai até o nível 1.000
   if (!c.nv46) { c.city = 'nevalia'; c.nv46 = 1 }   // v46: Nevália é a cidade principal, todos acordam no centro dela
-  trocaTraje(c);
+  trocaTraje(c); for (const L of [c.inv, Object.values(c.eq || {}), c.house && c.house.chest]) if (Array.isArray(L)) L.forEach(semVampiro);
   if (!c.wv) { let n = 0; for (const w of [c.wheel, ...Object.values(c.wheelBy || {})]) if (w && w.core) { if (w === c.wheel) n = w.core; w.core = 0 } c.wv = 45; if (n) c._wback = n }   // v45: os pontos do meio voltam para distribuir
   if (c.slotsBy) for (const k in c.slotsBy) if (!SPEC_SKILLS[k] || !c.slotsBy[k].some(id => SPEC_SKILLS[k].some(s => s.id === id))) delete c.slotsBy[k];
   return c;

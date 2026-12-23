@@ -13,10 +13,13 @@ function handleLoot(it, quiet) {
   if (rule === 2) { const n = dismantle(it); if (it.r >= 2 && !quiet) log(`Desmontado: ${it.name} (+${n} fragmentos).`, 'w'); return ['frag', n] }
   CH.inv.push(it); if (it.r >= 2 && !quiet) log(`Item ${R.n}: ${it.name}`, 'loot', R.c); return ['kept', 0];
 }
+/* v53: regras separadas para itens de pet (por raridade) e gemas (por tamanho). 0 guardar · 1 vender */
+const lootPet = r => ((CH.set.lootPet || (CH.set.lootPet = [0, 0, 0, 0, 0, 0]))[r]) || 0, lootGem = t => ((CH.set.lootGem || (CH.set.lootGem = [0, 0, 0, 0, 0]))[t - 1]) || 0;
+const gemVenda = t => Math.round((400 + CH.lvl * 60) * .25 * Math.pow(3, t - 1));
 function dropItem(m, o) {
   const it = genItem(m.lvl, CH.cls, { mf: STATS.B.mf + (typeof partyMf === 'function' ? partyMf() : 0), ...o }); const R = RARITIES[it.r];
   if (it.r >= 2) { const [x, y] = efeet(m); FXP.loot(x, y, R.c); track('rare'); if (it.r >= 3) sfx('loot') }
   if (RUN) RUN.items++;
   handleLoot(it);
 }
-function giveGem(t = 1) { const G = pick(GEMS), k = G.id + '_' + t; CH.gems[k] = (CH.gems[k] || 0) + 1; log(`Gema obtida: ${G.n} ${GEM_TIERS[t - 1]}.`, 'p') }
+function giveGem(t = 1, auto) { if (auto && lootGem(t)) { CH.gold += gemVenda(t); return } const G = pick(GEMS), k = G.id + '_' + t; CH.gems[k] = (CH.gems[k] || 0) + 1; log(`Gema obtida: ${G.n} ${GEM_TIERS[t - 1]}.`, 'p') }

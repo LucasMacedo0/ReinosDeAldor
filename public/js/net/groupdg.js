@@ -132,7 +132,7 @@ function gRecv(m) {
 }
 function gInvite() {
   const o = GDG.lastOpen, d = o && DUNGEONS.find(q => q.id === o.d); if (!d) { log('Nenhuma dungeon do grupo aberta agora.', 'w'); return }
-  const fi = floorInfo(d, o.f), low = CH.lvl < fi.req && !(ACCT && ACCT.adm);
+  const fi = floorInfo(d, o.f), low = CH.lvl < fi.req && !livreNv();
   openWin('Dungeon do grupo', `<p><b>${esc(o.hostName)}</b> entrou em <b>${esc(d.nome)}</b>, andar ${o.f}.</p>${low ? `<p class="mut">Esse andar exige nível ${fmt(fi.req)}. Você ainda não pode entrar.</p>` : '<p class="mut">Vocês lutam contra os mesmos monstros e cada um ganha a sua parte.</p>'}<div class="acts">${low ? '' : '<button class="gbtn" id="gdY">Entrar junto</button>'}<button class="sbtn" data-x>Agora não</button></div>`,
     { after: b => { const y = b.querySelector('#gdY'); if (y) y.onclick = () => { uiCloseAll(); if (OL.dg) gClose(true); GDG.joining = { key: o.key, host: o.host, hostName: o.hostName }; startRun(d, o.f, 'manual') } } });
 }

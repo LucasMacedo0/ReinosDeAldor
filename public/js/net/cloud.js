@@ -1,7 +1,7 @@
 /* =====================================================================
    CONTA NA NUVEM — login, criar conta e salvamento no banco de dados.
    · Cada personagem é salvo separado no servidor (só vai o que mudou).
-   · Salva a cada 20 s, ao trocar de aba, ao sair e em momentos importantes.
+   · Salva a cada 30 s, ao trocar de aba, ao sair e em momentos importantes.
    · O servidor guarda uma cópia de segurança a cada 30 minutos.
    · Se a internet cair, o progresso fica guardado neste aparelho e é
      enviado sozinho quando a conexão voltar ou no próximo login.
@@ -65,7 +65,7 @@ async function safeRecover(me) {
   let s = null; try { s = JSON.parse(localStorage.getItem(safeKey(me.login))) } catch (e) { } if (!s || !s.b || !Array.isArray(s.b.chars)) return me;
   try { await api('save', { method: 'PUT', body: s.b }); localStorage.removeItem(safeKey(me.login)); return await api('me') } catch (e) { return me }
 }
-setInterval(() => { if (cloudOn() && (CLOUD.dirty || CLOUD.del.length)) cloudFlush() }, 20000);
+let cloudV = 0; setInterval(() => { if (document.hidden && ++cloudV % 2) return; if (cloudOn() && (CLOUD.dirty || CLOUD.del.length)) cloudFlush() }, 30000);   // minimizado: a cada 1 minuto
 document.addEventListener('visibilitychange', () => { if (document.hidden && cloudOn()) { if (typeof saveAcct === 'function') saveAcct(); safeStore(); cloudFlush() } });
 addEventListener('pagehide', () => { if (cloudOn()) { if (CH) CH.lastSeen = RELOGIO.agora(); safeStore();
   try { const { b, any } = cloudPack(), t = JSON.stringify(b); if (any && t.length < 60000) fetch('/api/save', { method: 'PUT', keepalive: true, headers: { 'x-aldor': '1', 'content-type': 'application/json' }, body: t }) } catch (e) { } } });
@@ -87,7 +87,7 @@ async function openRestore(uid, who) {
     } });
 }
 /* ---------- aviso de versão nova ---------- */
-const APPV = '52';
+const APPV = '53';
 function checkVersion(v) {
   if (!v || String(v) === APPV || document.getElementById('newV')) return; const d = document.createElement('button'); d.id = 'newV'; d.className = 'gbtn'; d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:900';
   d.textContent = 'Nova versão do jogo — clique para atualizar'; d.onclick = async () => { d.disabled = true; if (typeof saveAcct === 'function') saveAcct(); await cloudFlush(); location.reload() }; document.body.appendChild(d);

@@ -3,11 +3,15 @@ const xpFor = (L) => Math.floor(60 * Math.pow(L, 1.65) + 40);
 const killsNeeded = (L) => 8 + 3.2 * Math.pow(Math.log(L + 1), 1.6);
 const refAtk = (L) => 12 + 2.3 * (L - 1), refHP = (L) => 110 + 16 * (L - 1), refDef = (L) => 4 + (L - 1);
 /* v45: os monstros acompanham os pontos da roda que alguém do nível deles teria. Defesa e dano também subiram na base. */
+/* v53: do nível 10 em diante os jogadores batiam cada vez mais forte que os monstros do mesmo nível. A vida deles agora sobe junto,
+   para todo nível ter o mesmo ritmo de luta da primeira dungeon (cerca de meia habilidade por monstro). */
+const MON_VIDA = [[10, 1], [30, 1.6], [100, 2.4], [1000, 2.8], [5000, 3.3], [10000, 4.6], [20000, 6.4], [100000, 8]];
+const monVida = L => { const F = MON_VIDA, n = F.length - 1; if (L <= F[0][0]) return 1; if (L >= F[n][0]) return F[n][1]; let i = 0; while (L > F[i + 1][0]) i++; const [a, x] = F[i], [b, y] = F[i + 1]; return x + (y - x) * Math.log(L / a) / Math.log(b / a) };
 const monRoda = (L, k) => 1 + k * wheelPoints(L);
 function monStats(key, L, boss, M, forca = 1) {
   const m = M || MONSTERS[key], b = boss ? 1 : 0, u = Math.min(1, L / 120);   // u: do nível 1 ao 120 a dificuldade nova entra aos poucos
   return {
-    mhp: 3.4 * refAtk(L) * m.hp * (b ? 24 * (1 + .8 * Math.max(0, Math.log10(L / 1000))) : 1) * (1 + .7 * u) * forca * (monRoda(L, .010) + .03 * Math.max(0, wheelPoints(L) - 400)), atk: (refDef(L) * .85 + .06 * refHP(L)) * m.atk * (b ? 1.5 : 1) * (1.15 + .65 * u) * forca * monRoda(L, .0012),
+    mhp: 3.4 * refAtk(L) * m.hp * (b ? 24 * (1 + .8 * Math.max(0, Math.log10(L / 1000))) : 1) * (1 + .7 * u) * forca * monVida(L) * (monRoda(L, .010) + .03 * Math.max(0, wheelPoints(L) - 400)), atk: (refDef(L) * .85 + .06 * refHP(L)) * m.atk * (b ? 1.5 : 1) * (1.15 + .65 * u) * forca * monRoda(L, .0012),
     def: (.14 + .1 * u) * refAtk(L) * m.def * monRoda(L, .0012), gold: (4 + L * 1.1) * m.gold * (b ? 30 : 1), lvl: L,
     xp: xpFor(L) * m.xp / killsNeeded(L) * (b ? 12 : 1)
   };
@@ -20,7 +24,7 @@ function addB(a, b, k = 1) { for (const s in b) a[s] = (a[s] || 0) + b[s] * k }
 function itemStats(it) {
   const flat = {}, pct = {}; const rm = 1 + it.ref * REFINE_BONUS / 100;
   for (const s in it.main) flat[s] = it.main[s] * rm;
-  for (const a of it.aff) pct[a.stat] = (pct[a.stat] || 0) + a.v;
+  for (const a of it.aff) if (a.stat !== 'ls' || it.slot === 'arma') pct[a.stat] = (pct[a.stat] || 0) + a.v;
   for (const g of it.sock || []) if (g) { const [id, t] = g.split('_'); const G = GEMS.find(x => x.id === id); pct[G.stat] = (pct[G.stat] || 0) + GEM_VALUES[G.stat][t - 1] }
   return { flat, pct };
 }
@@ -37,6 +41,7 @@ function somaNo(B, X, n, r) {
 function danoRoda(S, o, crit) { const X = S.X; return X ? 1 + (X.all + X.atk + (o.tag && o.tag === CH.spec ? X.sk : 0) + (o.aoe ? X.aoe : 0) + (o.dot ? X.dot : 0) + (o.summ ? X.summ : 0) + (crit ? X.cd : 0)) / 100 : 1 }
 /* ataque de referência para o que o servidor mede em "vezes o ataque" (raide, invasão, chefe mundial) */
 const atkRef = (S = STATS) => { const X = S.X; return Math.max(1, S.atk * (X ? 1 + (X.all + X.atk + Math.max(X.sk + X.aoe, X.dot, X.summ) + X.cd * S.crit / 100) / 100 : 1)) };
+const critReal = v => v <= 50 ? v : 50 + 35 * (1 - Math.exp(-(v - 50) / 110));
 let STATS = null;
 /* os efeitos das habilidades (P.tb) usam o relógio do jogo; as poções e comidas (ch.buffs) usam a hora do computador */
 const relogio = () => typeof VT === 'number' ? VT : 0;
@@ -55,14 +60,16 @@ function calcStats(ch, now = Date.now()) {
   if (ch.house && typeof houseBonus === 'function') addB(B, houseBonus(ch));
   if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > relogio()) addB(B, t.b);
   /* o que passa do limite de um atributo vira outro, para nenhum ponto ser jogado fora */
-  const passa = (k, lim, d, q) => { if (B[k] > lim) { X[d] += (B[k] - lim) * q; B[k] = lim } }; passa('aspd', 200, 'all', .5); passa('cdr', 50, 'sk', 1); passa('mspd', 120, 'hp', .5); passa('ls', 40, 'hp', 1); passa('refl', 150, 'def', 1); passa('crit', 80, 'cd', .5);
+  const passa = (k, lim, d, q) => { if (B[k] > lim) { X[d] += (B[k] - lim) * q; B[k] = lim } }; passa('aspd', 200, 'all', .5); passa('cdr', 50, 'sk', 1); passa('mspd', 120, 'hp', .5); passa('ls', 40, 'hp', 1); passa('refl', 150, 'def', 1); 
+  /* crítico: até 50% conta inteiro; daí para cima rende cada vez menos e nunca passa de 85%. A metade do que não coube vira dano crítico */
+  const critT = 5 + B.crit + flat.crit * 100, crit = Math.max(0, critReal(critT)); X.cd += Math.max(0, critT - crit) * .5;
   const base = C.base, g = C.grow;
   const mhp = (base.hp + g.hp * L + flat.hp) * (1 + (B.hp + B.all + X.hp + X.all) / 100);
   const mmp = (base.mp + g.mp * L) * (1 + B.mpr / 200);
   const atk = (base.atk + g.atk * L + flat.atk) * (1 + B.atk / 100);
   const def = (base.def + g.def * L + flat.def) * (1 + (B.def + X.def) / 100);
-  const crit = clamp(5 + B.crit + flat.crit * 100, 0, 85);   // PvP com poder real: estes mesmos números; só a vida é × PVP_HP
-  STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: ch._pvp === 2 ? mhp * PVP_HP : mhp, mmp, atk, def, crit, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
+     // PvP com poder real: estes mesmos números; só a vida é × PVP_HP
+  STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: ch._pvp === 2 ? mhp * PVP_HP : mhp, mmp, atk, def, crit, critT, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
   return STATS;
 }
 /* PvP (v45): a armadura não conta. Valem a classe, a especialização, a roda e um pouquinho o nível.

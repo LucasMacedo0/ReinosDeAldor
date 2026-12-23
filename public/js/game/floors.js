@@ -9,6 +9,8 @@
        mobs   = mudanças nos monstros só neste andar  { rato: { hp: 2, cor: '#ff0' } }
      mobs: { … }  = mudanças nos monstros só nesta dungeon (todos os andares)
    O que não for definido é gerado automaticamente.
+   A cada ciclo os monstros sobem de nível e ganham só um pouco de força a mais (até a v52 a força
+   crescia 25% por ciclo e somava com o nível: no andar 300 o golpe vinha 8 vezes mais forte).
    ===================================================================== */
 const FLOORS_PER = 10;
 const FLOOR_NAMES = ['Entrada', 'Corredores', 'Galerias', 'Salões Esquecidos', 'Profundezas', 'Câmaras Antigas', 'Ninho', 'Covil', 'Antecâmara', 'Trono do Chefe'];
@@ -42,7 +44,7 @@ function floorInfo(d, f) {
   let mapa = a.mapa; if (!mapa) { if (i === 0) mapa = d.mapa; else { const k = d.id + ':' + i; mapa = AUTO_MAPS[k] || (AUTO_MAPS[k] = genDungeonMap(40 + i * 2, 28 + Math.floor(i / 2) * 2, k, 6 + (i >> 2))) } }
   const base = a.nivel ?? (d.nivel + i * npa);
   return { i, c, a, nome: a.nome || `Andar ${i + 1} · ${FLOOR_NAMES[i]}`, mapa, monstros: a.monstros && a.monstros.length ? a.monstros : d.monstros, chefe: a.chefe || d.chefe,
-    kills: Math.max(d.mina ? 0 : KILLS_MIN, a.kills || d.killsPorAndar || 0), forca: (a.forca ?? (1 + i * .06)) * (1 + c * .25), lvl: d.evento && d.evento.escala ? null : base + c * FLOORS_PER * npa, req: d.evento ? 1 : base + c * FLOORS_PER * npa };
+    kills: Math.max(d.mina ? 0 : KILLS_MIN, a.kills || d.killsPorAndar || 0), forca: (a.forca ?? (1 + i * .06)) * (1 + .12 * Math.log(1 + c)), lvl: d.evento && d.evento.escala ? null : base + c * FLOORS_PER * npa, req: d.evento ? 1 : base + c * FLOORS_PER * npa };
 }
 /* monstro com as mudanças desta dungeon e deste andar */
 function runMon(key) { const M = MONSTERS[key]; if (!RUN) return M; const d = RUN.d.mobs && RUN.d.mobs[key], a = RUN.fi && RUN.fi.a.mobs && RUN.fi.a.mobs[key]; return d || a ? { ...M, ...(d || {}), ...(a || {}) } : M }

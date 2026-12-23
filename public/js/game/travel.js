@@ -30,7 +30,7 @@ function monLevel() { const d = RUN.d; if (d.mina) return mineLevel(RUN.floor); 
 async function startRun(d, floor, mode) {
   if (d.mina) mode = 'manual';
   const fi = floorInfo(d, floor);
-  if (CH.lvl < fi.req && !(ACCT && ACCT.adm)) { log(`O ${fi.nome} de ${d.nome} exige nível ${fmt(fi.req)}.`, 'r'); return }
+  if (CH.lvl < Math.max(fi.req, d.evento ? 1 : d.nivel || 1) && !livreNv()) { log(`O ${fi.nome} de ${d.nome} exige nível ${fmt(fi.req)}.`, 'r'); return }
   const all = new Set([...d.monstros, d.chefe]); for (const a of d.andares || []) { (a.monstros || []).forEach(k => all.add(k)); if (a.chefe) all.add(a.chefe) }
   const keys = [...new Set([...all].filter(k => MONSTERS[k]).map(k => runMonSpr(d, k)).flat().concat(['m3:esqueleto', 'm3:lobo_cinza']))];
   uiLoading(true);
@@ -46,7 +46,7 @@ function runMonSpr(d, k) { const out = [MONSTERS[k].spr]; if (d.mobs && d.mobs[k
 /* monta o mapa do andar atual */
 function loadFloor() {
   const d = RUN.d, fi = RUN.fi = floorInfo(d, RUN.floor);
-  MAP = buildDungeon({ ...d, mapa: fi.mapa, deco: fi.a.deco }); MONS = []; ALLY = []; CORPSES = []; ZONES = []; NPCE = []; CITIZ = []; FX.tele = []; RUN.bossAlive = false; RUN.boss = null;
+  MAP = buildDungeon({ ...d, mapa: fi.mapa, deco: fi.a.deco }); MONS = []; ALLY = []; CORPSES = []; ZONES = []; NPCE = []; CITIZ = []; FX.tele = []; RUN.bossAlive = false; RUN.boss = null; RUN.espera = 0;
   makePlayer(MAP.start); P.hp = STATS.mhp; P.mp = STATS.mmp; spawnPet(); if (d.mina) mineSetup();
   for (let i = 0; i < maxMon(); i++) spawnMon();
   if (RUN.floor % FLOORS_PER === 0 && !d.mina) spawnBoss();

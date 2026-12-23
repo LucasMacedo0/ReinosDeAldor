@@ -127,3 +127,13 @@
 #houseBar{width:236px!important}
 @media(min-width:761px){#houseBar{right:8px}}
 @media(max-width:760px){#houseBar{left:8px;transform:none;width:168px!important;bottom:154px;padding:7px 9px}#houseBar button{min-height:32px;font-size:12px}}
+
+/* v53: travar o andar */
+.trava{width:100%;min-height:40px;margin:0 0 8px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.3);font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.trava small{font-weight:600;opacity:.75;font-size:11px}.trava[aria-pressed=true]{border-color:var(--gold2);background:rgba(232,195,106,.16)}.trava[hidden]{display:none}
+@media(max-width:760px){.trava{min-height:34px}.trava small{display:none}}
+/* v53: arrastar itens na mochila */
+.it.barr{position:fixed;z-index:9000;transform:translate(-50%,-50%) scale(1.08);pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.6);opacity:.95}.it.saiu{opacity:.3}
+.pslot.solta .it,.i2grid.solta{outline:2px dashed var(--gold2);outline-offset:2px;border-radius:8px}.pslot.solta.em .it,.i2grid.solta.em{outline-style:solid;background-color:rgba(232,195,106,.18)}
+.i2grid [data-uid],.pslot [data-uid]{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.runB{display:grid;grid-template-columns:auto 1fr;gap:6px;margin-top:8px}.runB .sbtn{padding-inline:8px;min-width:0;font-size:12px}

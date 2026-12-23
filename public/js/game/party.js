@@ -18,25 +18,7 @@ function partyXpMul() { const n = partySize(); return n <= 1 ? 1 : (1 + .3 * (n 
 function partyHeroic() { return partyOn() && CH.party.heroic && RUN && !RUN.d.mina && !RUN.edit }
 function partyMf() { return partyHeroic() ? 60 * (partySize() - 1) : 0 }
 function hireCost() { return Math.round(500 + CH.lvl * 60) }
-function openParty() {
-  const P0 = partyData(), n = partySize(), xpk = Math.round(partyXpMul() * 100);
-  const rows = P0.members.map((m, i) => `<div class="row"><div><b>${esc(m.name)}</b> <span class="tag" style="color:${AR_CLS[m.cls].col}">${CLASSES[m.cls].nome}</span><small>Controlado pelo computador · nível ${fmt(CH.lvl)}</small></div><button class="sbtn" data-pk="${i}">Dispensar</button></div>`).join('');
-  openWin('Grupo', `<div class="row"><div><b>${esc(CH.name)}</b> <span class="tag">líder</span><small>${CLASSES[CH.cls].nome} · nível ${fmt(CH.lvl)}</small></div></div>${rows}
-    <p class="mut">Membros: <b>${n}/${PARTY_MAX}</b> · você recebe <b>${xpk}%</b> da experiência de cada monstro${n > 1 ? ' (o resto vai para o grupo, mas vocês matam bem mais rápido)' : ''}.</p>
-    ${n < PARTY_MAX ? `<h4>Contratar aventureiro</h4><p class="mut">Ele luta ao seu lado nas dungeons. Custa <b class="gold">${fmt(hireCost())} ouro</b> (uma vez).</p><div class="chips">${Object.keys(AR_CLS).map(c => `<button data-ph="${c}" ${CH.gold >= hireCost() ? '' : 'disabled'} style="color:${AR_CLS[c].col}">${CLASSES[c].nome}</button>`).join('')}</div>` : ''}
-    <div class="row"><div><b>Modo Heroico</b><small>Só com grupo. Monstros com muito mais vida e força, +${60 * Math.max(1, n - 1)}% de chance de itens e +25% de ouro.</small></div><button id="pHero" ${partyOn() ? '' : 'disabled'} aria-pressed="${!!P0.heroic}">${P0.heroic ? 'Ligado' : 'Desligado'}</button></div>
-    ${window.ONLINE ? `<h4>Grupo com outros jogadores</h4>${OL.party.length ? OL.party.map(m => `<div class="row"><div><b>${esc(m.name)}</b><small>${CLASSES[m.cls] ? CLASSES[m.cls].nome : ''} · nível ${fmt(m.lvl || 1)}</small></div></div>`).join('') + '<div class="acts"><button class="sbtn" id="pOLeave">Sair do grupo online</button></div>' : '<p class="mut">Você ainda não está num grupo online.</p>'}
-      <div class="acts"><input id="pInvN" placeholder="Nome do personagem" maxlength="24" style="flex:1;min-width:160px"><button class="gbtn" id="pInv">Convidar</button></div><p class="mut">Dica: clique num jogador na cidade para convidar. O chat de Grupo fala com todos do grupo.</p>` : '<p class="mut">Jogar em grupo com outras pessoas funciona no jogo publicado no servidor.</p>'}
-    <div class="acts">${partyOn() ? '<button class="sbtn" id="pLeave">Desfazer grupo</button>' : ''}<button class="sbtn" data-x>Fechar</button></div>`, { after: b => {
-      b.querySelectorAll('[data-ph]').forEach(x => x.onclick = () => { if (CH.gold < hireCost() || partySize() >= PARTY_MAX) return; CH.gold -= hireCost(); const used = new Set(P0.members.map(m => m.name).concat(CH.name)); const name = pick(AR_NAMES.filter(q => !used.has(q))) || 'Aventureiro';
-        P0.members.push({ name, cls: x.dataset.ph, look: randLook(x.dataset.ph), cos: randCos() }); sfx('coins'); log(`${name} entrou no seu grupo!`, 'b'); chatPush({ ch: 'grupo', from: name, t: pick(['Oi, chefe! Bora farmar?', 'Pronto pra aventura!', 'Me chama que eu vou.']) }); partySpawn(); openParty() });
-      b.querySelectorAll('[data-pk]').forEach(x => x.onclick = () => { const m = P0.members.splice(+x.dataset.pk, 1)[0]; log(`${m.name} saiu do grupo.`, 'w'); if (!P0.members.length) P0.heroic = false; partySpawn(); openParty() });
-      const h = b.querySelector('#pHero'); if (h) h.onclick = () => { P0.heroic = !P0.heroic; log(P0.heroic ? 'Modo Heroico ligado: vale a partir do próximo andar.' : 'Modo Heroico desligado.', P0.heroic ? 'p' : 'w'); openParty() };
-      const iv = b.querySelector('#pInv'); if (iv) { const n = b.querySelector('#pInvN'); n.onkeydown = e => e.stopPropagation(); iv.onclick = () => { if (n.value.trim()) { olSend({ t: 'pinv', to: n.value.trim() }); n.value = '' } } }
-      const ol = b.querySelector('#pOLeave'); if (ol) ol.onclick = () => { olSend({ t: 'pleave' }); OL.party = []; openParty() };
-      const l = b.querySelector('#pLeave'); if (l) l.onclick = () => { P0.members = []; P0.heroic = false; partySpawn(); openParty() };
-    } });
-}
+let openParty = () => { };   // a janela fica em js/ui/nova46.js; os contratos de 2 horas, em js/net/progresso.js
 /* coloca os membros no mapa (dungeons e cidade) */
 function partySpawn() {
   ALLY = ALLY.filter(a => !a.pm); if (!partyOn() || !P || !MAP || MAP.arena || MAP.inside) return;

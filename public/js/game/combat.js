@@ -32,17 +32,22 @@ function hurtPlayer(m, atk, pierce) {
 function playerDie(m) {
   if (MAP && MAP.arena) { P.hp = 0; P.dead = true; P.deadT = now; P.tgt = null; P.path = null; log(ALLY.some(a => a.ah) ? 'Você caiu! Seus aliados continuam lutando.' : 'Você caiu na arena!', 'r'); return }
   P.hp = 0; P.dead = true; P.deadT = now; P.tgt = null; P.path = null; P.gather = null; uiDead(true);
-  const lost = m && (m.iv || m.wb) ? 0 : Math.min(CH.xp, Math.floor(xpFor(CH.lvl) * .1)); CH.xp -= lost;
-  log(`Você caiu${m ? ' diante de ' + m.M.n : ''}. Perdeu ${fmt(lost)} de experiência.`, 'r');
-  setTimeout(() => {
-    uiDead(false); if (!CH) return;
-    if (RUN && RUN.mode === 'idle') {
-      RUN.deaths++; if (RUN.floor % 10 === 0) RUN.floor--; RUN.floor = Math.max(1, RUN.floor - 1); RUN.kills = 0; RUN.bossAlive = false;
-      MONS = []; FX.tele = []; P.dead = false; P.deadT = 0; P.x = P.fx = MAP.start[0]; P.y = P.fy = MAP.start[1]; P.hp = STATS.mhp; P.mp = STATS.mmp; P.moving = false;
-      for (let i = 0; i < maxMon(); i++) spawnMon(); CH.idle = { id: RUN.d.id, floor: RUN.floor }; log(`Recomeçando no andar ${RUN.floor}.`, 'b');
-    } else { P.dead = false; P.deadT = 0; enterCity(); P.hp = STATS.mhp; P.mp = STATS.mmp }
-  }, 2600);
+  /* quem cai várias vezes seguidas (descendo os andares) só perde experiência na primeira */
+  const seg = now - (P0DIE.t || -1e9) < 300000; P0DIE.t = now; const lost = seg || (m && (m.iv || m.wb)) ? 0 : Math.min(CH.xp, Math.floor(xpFor(CH.lvl) * .1)); CH.xp -= lost;
+  log(`Você caiu${m ? ' diante de ' + m.M.n : ''}.${lost ? ` Perdeu ${fmt(lost)} de experiência.` : ''}`, 'r'); const run = RUN;
+  setTimeout(() => { uiDead(false); if (!CH || !P || !P.dead || RUN !== run) return; if (RUN) renasce(); else { P.dead = false; P.deadT = 0; enterCity(); P.hp = STATS.mhp; P.mp = STATS.mmp } }, 2600);
 }
+const P0DIE = { t: 0 };
+/* morreu na dungeon (qualquer uma, Manual ou Idle): renasce nela, no último andar vencido, e fica repetindo lá. Caiu de novo: desce mais um */
+function renasce() {
+  const grupo = typeof OL !== 'undefined' && OL.dg, de = RUN.floor; RUN.deaths++; RUN.kills = 0; if (grupo && OL.dg.role === 'guest') { const f = MAP.start; Object.assign(P, { dead: false, deadT: 0, x: f[0], fx: f[0], y: f[1], fy: f[1], hp: STATS.mhp, mp: STATS.mmp, moving: false }); return }
+  if (!grupo && !RUN.d.mina) { RUN.floor = Math.max(1, de - 1); RUN.segura = 1 } if (CH.idle) CH.idle.floor = RUN.floor; loadFloor(); if (typeof uiTrava === 'function') uiTrava();
+  if (!grupo && !RUN.d.mina) log(de > 1 ? `Você renasceu no andar ${RUN.floor}, o último que venceu, e vai repetir ele. Para tentar subir de novo, aperte "Subir andares".` : 'Você renasceu no andar 1 e vai repetir ele até ficar mais forte.', 'b');
+}
+/* o andar está travado? pelo jogador (CH.set.trava) ou porque ele caiu (RUN.segura) */
+const andarPreso = () => !!(RUN && !RUN.d.mina && (CH.set.trava || RUN.segura));
+/* repete o andar. No andar do chefe ele só volta depois de vencer a leva de monstros */
+function repeteAndar() { RUN.kills = 0; RUN.voltas = (RUN.voltas || 0) + 1; if (RUN.floor % FLOORS_PER !== 0) return; if (RUN.espera) { RUN.espera = 0; spawnBoss() } else RUN.espera = 1 }
 function killMon(m) {
   if (m.ah) { arDown(m); return }
   MONS = MONS.filter(x => x !== m); CORPSES.push({ ...m, deadT: now, moving: false });
@@ -52,7 +57,7 @@ function killMon(m) {
   const [x, y] = efeet(m); TX.push({ x, y: y - 50 * m.scale, t: '+' + fmt(gold) + ' ouro', c: '#f2c94c', t0: now, small: 1 });
   const chance = m.boss ? 1 : Math.min(1, .055 * (1 + B.mf / 200) * ADMF.drop * evMul('drop'));
   if (Math.random() < chance) dropItem(m, m.boss ? { min: 2 } : {});
-  if (m.boss) { dropItem(m, { min: 3, set: Math.random() < .35 }); if (Math.random() < .5 * evMul('drop')) dropItem(m, { min: 2 }); giveGem(ri(1, 2)); track('boss'); if (Math.random() < .4 * evMul('drop')) petDrop(m.lvl > 500 ? 2 : 1) } else if (RUN && Math.random() < .004 * evMul('drop')) petDrop(0);
+  if (m.boss) { dropItem(m, { min: 3, set: Math.random() < .35 }); if (Math.random() < .5 * evMul('drop')) dropItem(m, { min: 2 }); giveGem(ri(1, 2), 1); track('boss'); if (Math.random() < .4 * evMul('drop')) petDrop(m.lvl > 500 ? 2 : 1, 0, 1) } else if (RUN && Math.random() < .004 * evMul('drop')) petDrop(0, 0, 1);
   if (RUN && RUN.d.id === 'natal' && Math.random() < .12) { CH.mats.presente = (CH.mats.presente || 0) + 1; log('Você recuperou um Presente Roubado!', 'y') }
   if (m.boss && RUN && RUN.d.id === 'natal' && !CH.pets.owned.rena) { CH.pets.owned.rena = { lvl: 1 }; log('O Krampus deixou cair um sino… Cometa, a Rena, agora é seu pet!', 'y') }
   if (!RUN) return;
@@ -61,10 +66,10 @@ function killMon(m) {
   else if (!RUN.bossAlive) { RUN.kills++; if (RUN.kills >= RUN.fi.kills) nextFloor() }
 }
 function nextFloor() {
+  if (andarPreso() && !(typeof gHost === 'function' && gHost())) { repeteAndar(); return }
   const next = floorInfo(RUN.d, RUN.floor + 1);
-  if (CH.lvl < next.req && !(ACCT && ACCT.adm)) {   // nível baixo: continua no mesmo andar
-    RUN.kills = 0; if (!RUN.warnLvl || now - RUN.warnLvl > 60000) { RUN.warnLvl = now; banner('Andar bloqueado', `O próximo andar exige nível ${fmt(next.req)}`); log(`Para descer ao andar ${RUN.floor + 1} você precisa do nível ${fmt(next.req)}. Continue caçando aqui!`, 'w') }
-    if (RUN.floor % FLOORS_PER === 0) spawnBoss(); return;
+  if (CH.lvl < next.req && !livreNv()) {   // nível baixo: continua no mesmo andar
+    repeteAndar(); if (!RUN.warnLvl || now - RUN.warnLvl > 60000) { RUN.warnLvl = now; banner('Andar bloqueado', `O próximo andar exige nível ${fmt(next.req)}`); log(`Para descer ao andar ${RUN.floor + 1} você precisa do nível ${fmt(next.req)}. Continue caçando aqui!`, 'w') } return;
   }
   RUN.floor++; RUN.kills = 0; track('floor'); const best = CH.dung[RUN.d.id] || 0; if (RUN.floor > best) CH.dung[RUN.d.id] = RUN.floor;
   if (CH.idle) CH.idle.floor = RUN.floor;

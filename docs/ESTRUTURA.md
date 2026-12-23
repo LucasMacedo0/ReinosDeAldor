@@ -306,3 +306,12 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 
 ## v52 — Dano do PvP cresce junto com a vida
 - `pvpFreio(nível)` (js/data/pvpbal.js e src/worker.js, mesma tabela): só no poder real do duelo e da arena. O balanceado e o 5×5 já lutam todos como nível 100.
+
+## v53 — Jogo em segundo plano, progresso no servidor e dungeons justas
+- `js/core/fundo.js` (primeiro script): com a janela escondida, um worker bate a cada 50 ms, chama `fundoPasso` (loop.js) e dispara os setTimeout/setInterval vencidos. `passo(t)` é a simulação sem desenho.
+- `js/net/progresso.js` + `POST /api/entrar`: o tempo fora e o ritmo do Idle são do servidor (`chars.srv.run`). Offline = 40% do ritmo medido, até 12 h, pago uma vez. Contratos de 2 h: `POST /api/contrato` (`chars.srv.ct`).
+- `confereJogo` (worker.js): em todo salvamento corta andares sem nível (por personagem), Idle em dungeon proibida e aventureiros vencidos.
+- Dungeons: `CH.set.trava` (jogador) e `RUN.segura` (caiu) repetem o andar; `renasce()` e `repeteAndar()` em combat.js. No andar do chefe, ele só volta depois de vencer a leva.
+- Força por ciclo agora é logarítmica (floors.js) e a vida dos monstros sobe com o nível (`monVida`, stats.js).
+- Crítico: `critReal` (inteiro até 50%, teto 85%). Roubo de vida só na arma (`semVampiro`).
+- ADM também respeita o nível das dungeons; `/niveis 1` libera.
