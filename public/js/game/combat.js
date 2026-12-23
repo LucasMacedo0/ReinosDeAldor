@@ -15,7 +15,9 @@ function dmgMon(m, amount, o = {}) {
   if (m.dummy) { dummyHit(m, v, o.crit); return v }
   if (m.hp <= 0) killMon(m); return v;
 }
-function playerHit(m, mult, sk = {}) { if (!m || m.hp <= 0) return 0; sfx(clsSfx(), .45); const r = rollDmg(mult, sk); let v = r.v; if (sk.exec && m.hp / m.mhp < .3) v *= sk.exec; if (sk.missing && P) v *= 1 + (1 - P.hp / STATS.mhp) * sk.missing; if (sk.slow) m.slow = now + 3500; return dmgMon(m, v, { crit: r.crit, col: sk.col }) }
+function playerHit(m, mult, sk = {}) { if (!m || m.hp <= 0) return 0; sfx(clsSfx(), .45); const r = rollDmg(mult, sk); let v = r.v; if (sk.exec && m.hp / m.mhp < .3) v *= sk.exec; if (sk.missing && P) v *= 1 + (1 - P.hp / STATS.mhp) * sk.missing; if (sk.slow) m.slow = now + 3500; if (sk.longe && P) v *= 1 + sk.longe * Math.max(0, cheb(P, m) - 2);
+  if (sk.preso) { if (fixo(m) && !m.pvp && !m.bt) m.slow = now + 3500; else if (m.bt) m.slow = now + 2500; else m.preso = now + sk.preso } if (r.crit && CH.cls === 'arqueira' && now - (P.crT || 0) > 1100 && v > STATS.atk * 2.2) { P.crT = now; const [x, y] = ecen(m); shake(3); eFlare(x, y, 40, CH.spec, { life: 240 }) }
+  const d = dmgMon(m, v, { crit: r.crit, col: sk.col, preso: sk.preso }); if (m.marca && !sk.mk) marcaConta(m); return d }
 /* a defesa nunca segura tudo: pelo menos esta parte do golpe sempre passa */
 const MON_MIN = .2;
 function hurtPlayer(m, atk, pierce) {

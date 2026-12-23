@@ -135,20 +135,20 @@ def _(s, f, p): [s.torus(g, v(4, 4, -3), r, 1.5, M=rot_x(R(90))) for g, r in (('
 def _(s, f, p): skull(s, v(3, -1, -2), 1.05); arrow(s, v(-13, 14, 8), v(1.4, 2.6, 6), 'silver', 'red', 'wood', 1.1); f.star4((2, 3), 7, p[3])
 @I('ap3')
 def _(s, f, p): [s.box('p0', v(x, 0, 0), (1.2, 9 - i, 5), rr=.5) for i, x in enumerate((-5, 2))]; arrow(s, v(-14, 0, 2), v(14, 0, 2), 'silver', 'yellow', 'gold', 1.5); [f.ring((x, 0), 5, p[2], 1.3, 1.6, 1) for x in (-5, 2)]
-@I('ap4', 'giro')
-def _(s, f, p): s.ell('p0', v(0, 0, -2), (10, 10, 2)); [_pc(s, 'g_red', d * 13.5, d * 5, 2.4, .2) for d in (v(1, 0, 0), v(-1, 0, 0), v(0, 1, 0), v(0, -1, 0))]; s.torus('g_red', v(0, 0, 0), 9.4, 1.1, M=rot_x(R(90))); s.sphere('g_yellow', v(0, 0, 1), 2)
+@I('ap4', 'raios')
+def _(s, f, p): s.torus('gold', v(0, 0, 0), 10, 1.5, M=rot_x(R(90))); s.torus('g_yellow', v(0, 0, 1), 5.6, .9, M=rot_x(R(90))); [_pc(s, 'gold', d * 14.5, d * 6.4, 2.3, .2) for d in (v(1, 0, 0), v(-1, 0, 0), v(0, 1, 0), v(0, -1, 0))]; s.sphere('g3', v(0, 0, 2), 2.2); [(lambda x, y: [_pc(s, 'g3', v(x, y, 5), v(x, y + h, 5), 1.7, .05) for h in (3, -3)])(C(a) * 13, S(a) * 13) for a in np.linspace(-pi / 2 - .9, -pi / 2 + .9, 5)]
 @I('ap5', 'raios')
-def _(s, f, p): P = [v(C(a) * 5 - 2, S(a) * 14, 0) for a in np.linspace(-1.35, 1.35, 11)]; [s.cone('wood', P[i], P[i + 1], 1.2, 1.2) for i in range(10)]; s.cone('white', P[0], v(-10, 0, 0), .4, .4); s.cone('white', P[-1], v(-10, 0, 0), .4, .4); arrow(s, v(-10, 0, 1), v(13, 0, 1), 'g3', 'g2', 'gold', 1.1); f.star4((10, 0), 9, p[3]); f.dots(7, p[2], 8, (6, 12))
+def _(s, f, p): [f.ring((x, x), r, p[2], w, 1.5, 1) for x, r, w in ((-11, 3.4, 1), (-4, 6, 1.5), (4, 9, 2.1))]; f.ln([(-15, -15), (4, 4)], p[1], .4, 7); arrow(s, v(-13, -13, 2), v(11, 11, 6), 'g3', 'gold', 'gold', 1.9); f.star4((11, 11), 10, p[3])
 @I('ap6', 'raios')
 def _(s, f, p): s.ell('brown', v(-2, 1, 0), (9, 8.6, 6), k=1); s.ell('white', v(-4, 5, 1), (8, 5.4, 6)); s.cone('gold', v(5, 0, 3), v(11, -2.6, 3), 3.2, 1.6); s.cone('gold', v(11, -2.6, 3), v(10.4, -7.4, 3), 1.7, .3); s.sphere('g_yellow', v(2.4, 3, 5.4), 2.2); s.sphere('black', v(2.8, 3, 7.2), 1); s.cone('brown', v(-2, 6.4, 5), v(5.4, 4.6, 6), 1.4, .9)
-@I('ap7')
-def _(s, f, p): [(arrow(s, v(-13, y - 3, 0), v(12, y + 3, 0), 'silver', 'yellow', 'wood', 1.2), f.ln([(-15, y - 4), (0, y - .6)], p[2], .2, 2, front=0)) for y in (5, -5)]
+@I('ap7', 'giro')
+def _(s, f, p): boot(s, (-4, -1, 2), .95, 'leather', 'gold'); wing(s, 'white', v(-6, 5, 0), -1, .85, 'cream'); [arrow(s, v(1, y - 1, 1), v(14, y + 2, 1), 'silver', 'yellow', 'wood', .9) for y in (8, 0)]; f.arc((-2, -10), 12, .4, 2.8, p[2], 3, flat=.5); f.arc((-2, -12), 9, .4, 2.8, p[3], 1.6, flat=.4)
 @I('ap8')
 def _(s, f, p): arrow(s, v(-12, -12, 0), v(11, 11, 0), 'red', 'red', 'wood', 1.3); [drop(s, 'red', v(x, y, 3), q) for x, y, q in ((8, -1, .55), (3, -7, .4), (12, -8, .35))]; f.arc((8, 8), 8, 2.4, 4.6, (240, 50, 60), 3)
 @I('ap9')
 def _(s, f, p): bird(s, (0, 0, 0), 1.0, 'brown', 'p1'); f.ln([(-14, -12), (-3, -5)], p[2], .3, 2); f.ln([(14, -12), (4, -7)], p[2], .3, 2)
 @I('ap10', 'raios')
-def _(s, f, p): f.ln([(0, 15), (0, -8)], p[1], 8, 4); arrow(s, v(0, 15, 1), v(0, -12, 1), 'g3', 'g2', 'g2', 1.7); wing(s, 'white', v(-1, 4, -1), -1, .8, 'cream'); wing(s, 'white', v(1, 4, -1), 1, .8, 'cream'); f.ring((0, -11), 10, p[3], 1.6, .35, 1)
+def _(s, f, p): f.ln([(-15, -13), (6, 6)], p[1], 2, 13); [f.ring((6, 6), r, c, w, 1, 1) for r, c, w in ((9.4, p[3], 1.4), (13, p[2], 1.1))]; arrow(s, v(-13, -12, 3), v(9, 9, 6), 'g3', 'g2', 'gold', 2.6); wing(s, 'white', v(-5, -1, 1), -1, .62, 'cream'); wing(s, 'white', v(-1, -5, 1), 1, .62, 'cream'); f.star4((11, 11), 11, W_)
 # ---------------- TEMPESTADE
 @I('at1')
 def _(s, f, p): [arrow(s, v(-11, -11, i * .5), v(-11 + C(a) * 26, -11 + S(a) * 26, i * .5), 'silver', 'cyan', 'wood', 1) for i, a in enumerate(np.linspace(.25, 1.32, 4))]; f.star4((-9, -9), 6, W_)
@@ -156,20 +156,20 @@ def _(s, f, p): [arrow(s, v(-11, -11, i * .5), v(-11 + C(a) * 26, -11 + S(a) * 2
 def _(s, f, p): arrow(s, v(-12, -12, 0), v(11, 11, 0), 'g3', 'cyan', 'wood', 1.2); [f.zap(a, b, p[2], i + 2, 1.7, 2.4) for i, (a, b) in enumerate((((-9, -3), (9, 12)), ((-3, -10), (13, 5))))]
 @I('at3', 'chuva')
 def _(s, f, p): [arrow(s, v(x + 5, y + 9, i), v(x - 2, y - 5, i), 'silver', 'cyan', 'wood', .9) for i, (x, y) in enumerate(((-9, 5), (-3, -5), (3, 6), (9, -3), (-10, -8)))]; f.ring((0, -12), 12, p[2], 1.2, .25)
-@I('at4', 'giro')
-def _(s, f, p): boot(s, (1, 0, 0), 1.0, 'blue', 'silver'); wing(s, 'white', v(-3, 6, 1), -1, .75, 'cream'); [f.arc((0, -8), 13, a, a + 1.6, p[2], 2.4, flat=.4) for a in (3.4, 5)]
+@I('at4', 'raios')
+def _(s, f, p): boot(s, (2, 1, 2), 1.05, 'blue', 'silver'); f.zap((-15, 9), (-2, -8), p[3], 3, 2.6, 2.4); f.zap((-13, 1), (-3, -11), p[2], 7, 1.8, 2.2); f.ring((0, -11), 13, p[2], 1.7, .32, 1); [f.zap((C(a) * 12, -11 + S(a) * 4), (C(a) * 16, -7 + S(a) * 6), p[3], i, 1.2) for i, a in enumerate((.2, 2.6, 5.4))]
 @I('at5', 'raios')
 def _(s, f, p): shard_ring(s, 9, 2, 'g_orange', 10, 3); s.sphere('g_yellow', v(4, 4, 0), 5); arrow(s, v(-13, -13, 5), v(5, 5, 4), 'iron', 'red', 'wood', 1.2); f.dots(10, AM, 7)
 @I('at6', 'nuvem')
 def _(s, f, p): [f.ln(curve(lambda t, i=i: (-14 + t * 24 + (S(t * 5) * 0), 7 - i * 6.5 + (0 if t < .7 else S((t - .7) * 10) * 4)), 16), p[2], 1, 3.6) for i in range(3)]; [leaf(s, 'leaf2', v(x, y, 0), v(1, .4, 0), 6, 1.8) for x, y in ((-8, 1), (2, -6), (4, 10))]
-@I('at7', 'giro')
-def _(s, f, p): U.D['tornado'][0](s); [f.arc((0, -11 + i * 6), 3 + i * 3.4, .4 + i, 4.4 + i, p[3], 2.4, flat=.4) for i in range(5)]; [rock(s, v(*q, 2), 1.5, 'stone', i) for i, q in enumerate(((-11, -6), (11, 0), (-12, 7)))]
-@I('at8')
-def _(s, f, p): [f.zap((-15, y - 4), (13, y + 4), c, i + 5, 2.6, 2.4) for i, (y, c) in enumerate(((8, p[2]), (0, p[3]), (-8, p[2])))]; [_pc(s, 'g3', v(9, y + 2.8, 1), v(15, y + 4.6, 1), 2.4, .05) for y in (8, 0, -8)]
+@I('at7', 'nuvem')
+def _(s, f, p): U.D['tornado'][0](s); [f.arc((0, -11 + i * 6), 3 + i * 3.4, .4 + i, 4.4 + i, p[3], 2.6, flat=.4) for i in range(5)]; [s.ell('g_yellow', v(x * 3.6, 5, 10), (2, 1.2, .8), M=rot_z(R(x * -20))) for x in (-1, 1)]; f.zap((-12, 12), (-9, -4), p[3], 4, 1.8); f.zap((12, 13), (9, -2), p[3], 8, 1.8); f.arc((0, -12), 12, 2.6, 6.6, p[2], 2.4, flat=.35)
+@I('at8', 'raios')
+def _(s, f, p): P = [v(C(a) * 6 - 2, S(a) * 14, 0) for a in np.linspace(-1.35, 1.35, 11)]; [s.cone('blue', P[i], P[i + 1], 1.7, 1.7) for i in range(10)]; [s.sphere('gold', q, 2.1) for q in (P[0], P[5], P[-1])]; f.zap((float(P[0][0]), float(P[0][1])), (-9, 0), p[3], 2, 1.6); f.zap((float(P[-1][0]), float(P[-1][1])), (-9, 0), p[3], 5, 1.6); arrow(s, v(-9, 0, 1), v(13, 0, 1), 'g3', 'g2', 'silver', 1.1); f.zap((6, 2), (15, 12), p[2], 9, 2.2); f.zap((6, -2), (15, -12), p[2], 12, 2.2)
 @I('at9', 'nuvem')
 def _(s, f, p): eye(s, (0, 0, 0), .92, 'g2', 'p1'); f.zap((-6, -7), (-11, -15), p[3], 3, 1.6); f.zap((6, -7), (10, -15), p[3], 6, 1.6); [f.arc((0, 0), 14, a, a + 1.8, p[2], 2.4) for a in (.6, 3.8)]
 @I('at10', 'noite')
-def _(s, f, p): [(star(s, 'g3' if i % 2 else 'g2', v(x, y, i), 5.4 * q, 2.3 * q), f.ln([(x + 9 * q, y + 11 * q), (x, y)], p[2], .2, 3 * q, front=0)) for i, (x, y, q) in enumerate(((-7, -5, 1.3), (4, 1, 1), (-5, 8, .7), (8, -9, .8)))]
+def _(s, f, p): [f.arc((0, 5), r, a, a + 2.5, c, w, flat=.46) for r, a, c, w in ((15, .3, p[1], 4), (15, 3.4, p[1], 4), (11, 1.5, p[2], 3.4), (11, 4.7, p[2], 3.4), (7, .2, p[3], 2.6), (7, 3.2, p[3], 2.6))]; s.ell('g3', v(0, 5, 2), (3.6, 1.8, 1.4)); [f.zap(a, b, c, i + 3, w, 2.2) for i, (a, b, c, w) in enumerate((((0, 4), (1, -14), W_, 4.4), ((-7, 1), (-9, -11), p[2], 1.7), ((8, 1), (10, -10), p[2], 1.7)))]; f.ring((1, -13), 9, p[3], 1.6, .34, 1)
 # ---------------- SELVAGEM
 @I('as1')
 def _(s, f, p): arrow(s, v(-12, -12, 0), v(11, 11, 0), 'g_green', 'green', 'wood', 1.3); [s.sphere('g_green', v(x, y, 2), r) for x, y, r in ((9, 3, 1.8), (6, -2, 1.2), (12, -3, 1.4), (4, 10, 1.3))]; drop(s, 'g_green', v(9, -8, 2), .4)
@@ -183,14 +183,14 @@ def _(s, f, p): s.torus('iron', v(0, -7, 0), 10, 1.4, M=rot_x(R(20))); [s.pcone(
 def _(s, f, p): s.ell('brown', v(-2, 0, 0), (8, 8, 7), k=1); s.cone('brown', v(1, 1, 2), v(8, 2, 3), 5, 3.4, k=1); s.cone('brown', v(0, -4, 2), v(6, -8, 3), 3.6, 2.4); s.ell('dark', v(5, -3, 4), (4.6, 3, 3)); [s.pcone('white', v(5 + i * 2.6, -.4, 5.4), v(5.4 + i * 2.4, -4, 5.6), 1, .05) for i in range(2)]; s.sphere('black', v(11, 3.4, 4), 1.5); s.sphere('g_yellow', v(1.6, 4, 7), 1.3); [s.sphere('brown', v(-6, 8, z), 2.8) for z in (-3, 4)]; [f.ln([(C(a) * k + 4, S(a) * k - 3) for a in np.linspace(-.7, .5, 8)], p[2], 1.4) for k in (8, 11)]
 @I('as6', 'noite')
 def _(s, f, p): wolf_head(s, v(-6, 3, -4), 'stone2', .72, 'g_green'); wolf_head(s, v(7, 3, -4), 'stone2', .72, 'g_green'); wolf_head(s, v(0, -4, 3), 'fur', .95, 'g_yellow')
-@I('as7', 'nuvem')
-def _(s, f, p): mushroom(s, (-3, -1, 0), 1.0, 'purple'); mushroom(s, (8, -7, 3), .55, 'green'); f.dots(16, p[2], 9, (7, 15), (.6, 1.9))
-@I('as8')
-def _(s, f, p): [f.arc((-6 + i * 5.4 + 9, -2 - i * 1.2), 17, 2.35, 3.9, p[2], 4.6) for i in range(4)]; [s.pcone('bone', v(-8 + i * 5.4, 13, -1), v(-9 + i * 5.4, 4, 0), 1.8, .1) for i in range(4)]
-@I('as9')
-def _(s, f, p): [arrow(s, v(-12, y - 5, 0), v(11, y + 4, 0), 'g_green', 'leaf2', 'leaf', 1.1) for y in (8, 0, -8)]; [leaf(s, 'leaf2', v(x, y, 2), v(-1, .5, 0), 6, 2) for x, y in ((10, -2), (3, 13), (-2, -9))]
+@I('as7', 'raios')
+def _(s, f, p): shard_ring(s, 9, 6.6, 'g_green', 7, 3); s.sphere('green', v(0, 0, -2), 7.4); skull(s, v(0, .6, 4), .95, 'bone', 'g_green'); f.dots(12, p[3], 6, (10, 15), (.8, 1.9))
+@I('as8', 'noite')
+def _(s, f, p): s.ell('dark', v(0, 2, 0), (10.4, 9.6, 8), k=2); s.ell('dark', v(0, -4, 6), (6.6, 4.6, 5), k=2); [s.cone('dark', v(x * 6.6, 8, 0), v(x * 9, 14, -1), 3.8, 1.8, k=1) for x in (-1, 1)]; [s.ell('g_yellow', v(x * 4.4, 3.4, 7.6), (2.5, 1.4, 1), M=rot_z(R(x * 20))) for x in (-1, 1)]; s.ell('red', v(0, -1.6, 11), (1.9, 1.2, 1)); s.ell('red', v(0, -8.4, 7), (4, 2.6, 3)); [_pc(s, 'white', v(x, -6, 11), v(x, -11, 11.4), 1.3, .05) for x in (-2.7, 2.7)]; [f.ln([(-15 + i * 2.6, 13 - i), (-12 + i * 2.6, -13 + i)], p[2], .4, 2.4, front=0) for i in (0, 1)]; [f.ln([(15 - i * 2.6, 13 - i), (12 - i * 2.6, -13 + i)], p[2], .4, 2.4, front=0) for i in (0, 1)]
+@I('as9', 'chao')
+def _(s, f, p): [vine(s, [(x + (y / 9) * (1 if k else -1) * 3, y, (4 if (i + k) % 2 else 1)) for y in (13, 7, 0, -7, -13)], 1.25, 'green' if k else 'leaf') for k in (0, 1) for i, x in enumerate((-9, 0, 9))]; [vine(s, [(x, y + S(x * .25) * 1.6, 3) for x in (-14, -7, 0, 7, 14)], 1.25) for y in (8, -1, -9)]; s.torus('brown', v(0, 0, -1), 13.4, 1.5, M=rot_x(R(90))); arrow(s, v(-13, 13, 7), v(4, -4, 9), 'g_green', 'leaf2', 'wood', 1.1)
 @I('as10', 'raios')
-def _(s, f, p): wolf_head(s, v(0, -1, 0), 'p1', 1.25, 'g_yellow'); [s.pcone('white', v(x, -7, 11), v(x, -10.6, 11), 1.1, .05) for x in (-2.6, 2.6)]; [f.ln([(C(a) * 12, S(a) * 12), (C(a) * 16, S(a) * 16)], p[3], 2, .4) for a in np.linspace(0, 2 * pi, 15)]
+def _(s, f, p): bird(s, (0, 9, -3), .62, 'brown', 'gold'); wolf_head(s, v(-7, -4, 2), 'stone2', .8, 'g_green'); s.ell('brown', v(8, -3, 2), (6.8, 6.4, 6), k=2); s.ell('cream', v(8, -6, 7), (3.3, 2.6, 3), k=1); s.ell('black', v(8, -4.8, 10), (1.4, 1, .8)); [s.sphere('brown', v(8 + x * 5.2, 3, 0), 2.6) for x in (-1, 1)]; [s.sphere('g_yellow', v(8 + x * 2.7, -1.8, 7.4), 1.1) for x in (-1, 1)]; [f.arc((0, -12), 12 + i * 3, 3.5, 5.9, p[2 + i], 2.2, flat=.4) for i in (0, 1)]
 # ---------------- BASTIÃO
 @I('tb1', 'raios')
 def _(s, f, p): kite(s, v(-3, 1, 0), 1.0, 'p1', 'silver', 'gold'); f.star4((9, 4), 10, W_); [f.ln([(9, 4), (9 + C(a) * 7, 4 + S(a) * 7)], p[2], 1.4, .3) for a in (-.8, .8, 2.4, -2.4)]

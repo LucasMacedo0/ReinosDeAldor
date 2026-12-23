@@ -12,14 +12,15 @@ function castSkill(i, auto) {
   if ((P.cds[s.id] || 0) > now && !SKDEMO) return false;
   const cost = SKDEMO ? 0 : custoOf(s); if (P.mp < cost) { if (!auto) log('Recurso insuficiente.', 'r'); return false }
   let t = P.tgt && P.tgt.hp > 0 ? P.tgt : null; const R = s.range || 1;
-  const needT = ['hit', 'dot', 'leech', 'dash', 'aoeT', 'line', 'chain'].includes(s.k) || (s.k === 'multi' && s.same) || (s.k === 'zone' && !s.self) || (s.k === 'aoe' && s.at && CLASSES[CH.cls].range > 1);   // quem ataca de longe solta a suprema no alvo, nunca em si mesmo
+  const needT = ['hit', 'dot', 'leech', 'dash', 'aoeT', 'line', 'chain', 'salto', 'marca', 'julg', 'colhe'].includes(s.k) || (s.k === 'multi' && s.same) || (s.k === 'zone' && !s.self) || (s.k === 'aoe' && s.at && CLASSES[CH.cls].range > 1);   // quem ataca de longe solta a suprema no alvo, nunca em si mesmo
   if (needT) { const t0 = t; if (!t || !alcanca(P, t, R)) t = nearest(P, R)[0]; if (!t) { if (!auto) log(t0 && cheb(P, t0) <= R ? 'Tem uma parede no caminho.' : 'Nenhum alvo ao alcance.', 'r'); return false } }
   if (s.k === 'multi' && !s.same && !nearest(P, R).length) { if (!auto) log('Nenhum alvo ao alcance.', 'r'); return false }
   if (s.k === 'aoe' && s.at && (!t || !alcanca(P, t, R))) t = nearest(P, R)[0] || null;
   if (s.k === 'aoe' && auto && !within(...(s.at && t ? efeet(t) : efeet(P)), s.rad).length) return false;
   if (s.k === 'summon' && ALLY.filter(a => a.what === s.what).length >= s.max + (['ossos', 'espectral'].includes(CH.spec) ? 1 : 0)) return false;
+  if (auto && (s.k === 'salto' ? cheb(P, t) > 3 : s.k === 'passo' && !nearest(P, 3).length)) return false;   // sozinho, o macro só foge quando o inimigo está perto
   P.mp -= ADMF.infmp ? 0 : cost; if (!SKDEMO) P.cds[s.id] = ADMF.nocd ? now + 150 : now + cdOf(s); P.atkT = now; TUTS.cast = 1; sfx(clsSfx(), .8); if (t) { face(P, t); if (!P.tgt) P.tgt = t }
-  const o = { tag: s.tag, exec: s.exec, missing: s.missing, slow: s.slow, col: CLASSES[CH.cls].specs.find(x => x.id === s.tag)?.c }, mult = s.mult || 1, fx = fxOf(s);
+  const o = { tag: s.tag, exec: s.exec, missing: s.missing, slow: s.slow, longe: s.longe, preso: s.preso, col: CLASSES[CH.cls].specs.find(x => x.id === s.tag)?.c }, mult = s.mult || 1, fx = fxOf(s);
   const [px, py] = efeet(P), seen = [];   // "seen" = pontos que os outros jogadores precisam para ver a mesma magia
   switch (s.k) {
     case 'hit': seen.push(t); fx(P, t, { x: 0, y: 0 }, () => playerHit(t, mult, o), s); break;
@@ -27,21 +28,46 @@ function castSkill(i, auto) {
     case 'multi': { const ts = s.same ? Array(s.cnt).fill(t) : nearest(P, R, s.cnt); if (!s.same && ts.length === 1) while (ts.length < Math.min(s.cnt, 3)) ts.push(ts[0]); if (s.same && SKFX[s.id] && s.cnt > 1 && s.id !== 'hp7' && s.id !== 'ap7') { seen.push(t); fx(P, t, null, null, s); ts.forEach((m, k) => setTimeout(() => m.hp > 0 && playerHit(m, mult, o), 90 + k * 75)); break } seen.push(...ts); ts.forEach((m, k) => setTimeout(() => m.hp > 0 && P && fx(P, m, null, () => playerHit(m, k && !s.same && ts[k] === ts[0] ? mult * .5 : mult, o), s), k * 90)); break }
     case 'chain': { let cur = t, done = [t], sx = ecen(P), m2 = mult; for (let k = 0; k < s.cnt && cur; k++) { seen.push(cur); fx(P, cur, { from: sx, k }, null, s); { const c0 = cur, mm = m2; setTimeout(() => c0.hp > 0 && playerHit(c0, mm, o), 60 + k * 70) } m2 *= .85; sx = ecen(cur); cur = MONS.filter(x => x.hp > 0 && !done.includes(x) && alcanca(done[done.length - 1], x, 4))[0]; if (cur) done.push(cur) } break }
     case 'line': { seen.push(t); const c = lineOf(P, t, R), L = R * T; fx(P, t, c, null, s);
-      setTimeout(() => MONS.filter(m => { if (!P || !vendo(P, m)) return false; const [mx, my] = ecen(m); const u = ((mx - c.sx) * (c.ex - c.sx) + (my - c.sy) * (c.ey - c.sy)) / (L * L); if (u < 0 || u > 1) return false; const qx = c.sx + (c.ex - c.sx) * u, qy = c.sy + (c.ey - c.sy) * u; return Math.hypot(Math.max(0, Math.abs(mx - qx) - (m.rx || 0) * T), my - qy) < 28 + (m.rx || 0) * 14 }).forEach(m => playerHit(m, mult, o)), 110); break }
+      setTimeout(() => naLinha(c, L, s.larg).forEach(m => playerHit(m, mult, o)), s.espera || 110); break }
+    case 'julg': { seen.push(t); fx(P, t, { x: 0, y: 0 }, null, s); setTimeout(() => { if (!P || P.dead || !MONS.includes(t)) return; const c = lineOf(P, t, R), H = naLinha(c, R * T, s.larg); if (!H.includes(t)) H.push(t); H.forEach(m => playerHit(m, mult, o)) }, JULG_T); break }
+    case 'salto': { seen.push(t); const de = ecen(P); if (!SKDEMO) fuga(Math.sign(P.x - t.x), Math.sign(P.y - t.y), s.pulo); fx(P, t, { de }, () => playerHit(t, mult, o), s); break }
+    case 'marca': seen.push(t); fx(P, t, { x: 0, y: 0 }, () => { playerHit(t, mult, { ...o, mk: 1 }); t.marca = { s, n: 0, ate: now + s.dur, o } }, s); break;
+    case 'passo': { const [ox, oy] = efeet(P), de = { x: P.x, y: P.y }; seen.push(de); const hd = held.length ? KD[held[held.length - 1]] : null, ini = nearest(P, 3)[0], d = hd || (ini ? [Math.sign(P.x - ini.x), Math.sign(P.y - ini.y)] : [[0, 1], [0, -1], [-1, 0], [1, 0]][P.dir]); if (!SKDEMO) fuga(d[0], d[1], s.pulo); const [nx, ny] = efeet(P);
+      fx(P, null, { x: nx, y: ny, de: [ox, oy] }, null, s); P.tb = P.tb.filter(q => q.id !== s.id); P.tb.push({ id: s.id, b: s.b, until: now + s.dur * 1.3 }); calcStats(CH); ZONES.push({ s: { id: 'at4z', rad: s.rad, tick: s.tick, tag: s.tag }, x: ox, y: oy, end: now + s.chao, next: now + 200, o, mult }); break }
+    case 'colhe': { seen.push(t); fx(P, t, { x: 0, y: 0 }, () => { const V = t.dots || [], rest = V.reduce((a, d) => a + d.dmg * Math.max(0, Math.ceil((d.end - now) / d.tick)), 0); t.dots = []; playerHit(t, mult, o); if (rest && t.hp > 0) dmgMon(t, rest * s.junta, { col: o.col, dot: 1, crit: 1 });
+      const [cx, cy] = efeet(t); for (const m of within(cx, cy, s.rad)) if (m !== t && m.hp > 0) { playerHit(m, mult * .5, { ...o, aoe: 1 }); m.dots = m.dots.filter(d => d.id !== 'as1'); m.dots.push({ id: 'as1', dmg: rollDmg(.5, { ...o, dot: 1 }).v, tick: 1000, next: now + 1000, end: now + 5050, col: o.col }) } }, s); break }
     case 'aoe': { const tg = s.at && t, [ax, ay] = tg ? efeet(t) : [px, py]; if (tg) seen.push(t);   // magias de área com alvo caem no alvo
       fx(P, t, { x: ax, y: ay }, () => { const hits = within(ax, ay, s.rad); hits.forEach(m => { const v = playerHit(m, mult, { ...o, aoe: 1 }); if (s.leech && v && P) P.hp = Math.min(STATS.mhp, P.hp + v * s.leech / 100 * (inPvp() ? .6 * pvpDamp() : 1)) }); if (s.healPct) healP(s.healPct) }, s); break }
-    case 'aoeT': { seen.push(t); const [cx, cy] = efeet(t); fx(P, t, { x: cx, y: cy }, () => within(cx, cy, s.rad).forEach(m => playerHit(m, mult, { ...o, aoe: 1 })), s); break }
-    case 'zone': { if (t && !s.self) seen.push(t); const c = s.self ? null : efeet(t), z = { s, x: c ? c[0] : px, y: c ? c[1] : py, self: s.self, end: now + s.dur, next: now + 150, o, mult }; ZONES.push(z); fx(P, t, { x: z.x, y: z.y, start: 1 }, null, s); break }
+    case 'aoeT': { seen.push(t); const [cx, cy] = efeet(t); fx(P, t, { x: cx, y: cy }, () => within(cx, cy, s.rad).forEach(m => playerHit(m, mult * (s.venSe && m.dots && m.dots.length ? s.venSe : 1), { ...o, aoe: 1 })), s); break }
+    case 'zone': { if (t && !s.self) seen.push(t); const c = s.self ? null : efeet(t), z = { s, x: c ? c[0] : px, y: c ? c[1] : py, self: s.self, end: now + s.dur, next: now + 150, o, mult }; if (s.caca) z.alvo = t; ZONES.push(z); fx(P, t, s.caca ? Object.assign(z, { start: 1 }) : { x: z.x, y: z.y, start: 1 }, null, s); break }
     case 'dot': { seen.push(t); const r = rollDmg(mult, { ...o, dot: 1 }); fx(P, t, null, () => { if (t.hp > 0) { t.dots = t.dots.filter(d => d.id !== s.id); t.dots.push({ id: s.id, dmg: r.v, tick: s.tick, next: now + s.tick, end: now + s.dur + 50, col: o.col }) } }, s); break }
     case 'leech': seen.push(t); fx(P, t, null, () => { const v = playerHit(t, mult, o); healP(0, v * s.heal / 100) }, s); break;
     case 'heal': fx(P); healP(s.pct); break;
     case 'hot': fx(P); P.tb = P.tb.filter(q => q.id !== s.id); P.tb.push({ id: s.id, b: {}, until: now + s.dur, hot: s.pct, tick: s.tick, next: now + s.tick }); break;
     case 'shield': P.shield = STATS.mhp * s.pct / 100 * (1 + STATS.B.heal / 100) * pvpMul('heal'); P.shieldEnd = now + s.dur; fx(P, null, null, null, s); break;
-    case 'buff': fx(P, null, null, null, s); if (s.cost) P.hp = Math.max(1, P.hp - STATS.mhp * s.cost / 100); P.tb = P.tb.filter(q => q.id !== s.id); P.tb.push({ id: s.id, b: s.b, until: now + s.dur * 1.3 }); calcStats(CH); break;
+    case 'buff': fx(P, null, null, null, s); if (s.cost) P.hp = Math.max(1, P.hp - STATS.mhp * s.cost / 100); P.tb = P.tb.filter(q => q.id !== s.id); P.tb.push({ id: s.id, b: s.b, raios: s.raios, until: now + s.dur * 1.3 }); calcStats(CH); break;
     case 'summon': { for (let k = 0; k < s.count; k++) { const f = findFree(P.x + ri(-1, 1), P.y + ri(-1, 1)); if (!f) continue; const A2 = ALLIES[s.what]; fx(P, null, { x: f[0] * T + 16, y: f[1] * T + 28 }, null, s); const al = ent({ kind: 'a', what: s.what, x: f[0], y: f[1], spr: spr(A2.spr), scale: A2.scale, aura: A2.tint, end: now + s.dur, pct: A2.atkPct, rng: A2.rng || 1, orb: A2.orb, lastAtk: 0, lastStep: 0, anim: 'slash', spd: 300 }); ALLY.push(al); ensureSprites([A2.spr]).then(() => al.spr = spr(A2.spr)) } break }
   }
   if (typeof olAct === 'function') olAct(s.id, seen);
   return true;
+}
+/* quem está no caminho de um tiro reto; larg = meia largura em pixels */
+function naLinha(c, L, larg = 28) { return MONS.filter(m => { if (!P || m.hp <= 0 || !vendo(P, m)) return false; const [mx, my] = ecen(m), u = ((mx - c.sx) * (c.ex - c.sx) + (my - c.sy) * (c.ey - c.sy)) / (L * L); if (u < 0 || u > 1) return false; const qx = c.sx + (c.ex - c.sx) * u, qy = c.sy + (c.ey - c.sy) * u; return Math.hypot(Math.max(0, Math.abs(mx - qx) - (m.rx || 0) * T), my - qy) < larg + (m.rx || 0) * 14 }) }
+/* salto para longe: tenta o lugar mais distante na direção pedida, sem atravessar parede */
+function fuga(dx, dy, max) {
+  if (P.presoT > now) return false; if (!dx && !dy) dy = 1; const lados = [[dx, dy], [dx, 0], [0, dy], [dx - dy, dy + dx].map(Math.sign), [dx + dy, dy - dx].map(Math.sign)].filter(q => q[0] || q[1]);
+  for (const [n, a, b] of lados.flatMap(([a, b], i) => Array.from({ length: max }, (_, k) => [k + 1, a, b, k + 1 - (i && (a !== dx || b !== dy) ? 1.5 : 0)])).sort((u, v) => v[3] - u[3])) { const q = { x: P.x + a * n, y: P.y + b * n }; if (blocked(q.x, q.y, P) || !vendo(P, q)) continue; P.x = P.fx = q.x; P.y = P.fy = q.y; P.moving = false; P.path = null; goal = null; return true } return false;
+}
+const JULG_T = 900;   // mira (650 ms) + voo da flecha gigante
+/* a marca do Alvo Marcado: cinco acertos e explode */
+function marcaConta(m) {
+  const K = m.marca; if (!K) return; if (now > K.ate) { m.marca = null; return } if (++K.n < 5) { sfx('click', .3); return } m.marca = null; const [x, y] = efeet(m); if (SKFX.ap4x) SKFX.ap4x(P, m, { x, y }, null, K.s);
+  setTimeout(() => { if (P) within(x, y, K.s.rad).forEach(q => playerHit(q, K.s.fim, { ...K.o, aoe: 1, mk: 1 })) }, 120);
+}
+/* raio extra do Arco Sobrecarregado */
+function raioExtra(m) {
+  const b = P && P.tb.find(q => q.raios && q.until > now); if (!b || !m) return; const L = MONS.filter(q => q !== m && q.hp > 0 && !q.dummy && alcanca(m, q, 4)).sort((a, c) => cheb(m, a) - cheb(m, c)).slice(0, 2), o = { tag: CH.spec, col: '#aee6ff' };
+  if (!L.length) { raioFx(ecen(P), m); setTimeout(() => playerHit(m, b.raios * .6, o), 60); return } let de = ecen(m); for (const q of L) { raioFx(de, q); de = ecen(q); setTimeout(() => playerHit(q, b.raios, o), 70) }
 }
 function lineOf(a, b, R) { const [tx, ty] = ecen(b), [sx, sy] = ecen(a), an = Math.atan2(ty - sy, tx - sx), L = R * T; return { sx, sy, ex: sx + Math.cos(an) * L, ey: sy + Math.sin(an) * L, a: an } }
 /* mostra a habilidade de OUTRO jogador (só o visual, sem dano) */
@@ -53,13 +79,14 @@ function castVisual(e, s, ts) {
   if (s.k === 'chain') { let from = ecen(e); return ts.forEach((m, k) => { fx(e, m, { from, k }, null, s); from = ecen(m) }) }
   if (s.k === 'line') return t && fx(e, t, lineOf(e, t, s.range || 1), null, s);
   if (s.k === 'aoe') return fx(e, t, s.at && t ? at(t) : here(), null, s);
-  if (s.k === 'aoeT') return t && fx(e, t, at(t), null, s);
-  if (s.k === 'zone') { const c = s.self || !t ? here() : at(t); fx(e, t, { ...c, start: 1 }, null, s); RZON.push({ s, e: s.self ? e : null, x: c.x, y: c.y, next: now + 150, end: now + s.dur }); return }
+  if (s.k === 'aoeT' || ['salto', 'marca', 'julg', 'colhe'].includes(s.k)) return t && fx(e, t, s.k === 'salto' ? { de: ecen(e) } : at(t), null, s);
+  if (s.k === 'passo') { const de = t ? at(t) : here(); return fx(e, null, { ...here(), de: [de.x, de.y] }, null, s) }
+  if (s.k === 'zone') { const c = s.self || !t ? here() : at(t); const z = { s, e: s.self ? e : null, x: c.x, y: c.y, next: now + 150, end: now + s.dur, alvo: s.caca ? t : null, start: 1 }; fx(e, t, s.caca ? z : { ...c, start: 1 }, null, s); RZON.push(z); return }
   if (s.k === 'summon') { fx(e, null, here(), null, s); return typeof olSummon === 'function' && olSummon(e, s) }
   fx(e, null, null, null, s);
 }
 let RZON = [];
-function updRZones() { for (const z of RZON) if (now >= z.next && now < z.end) { z.next += z.s.tick; if (z.e) [z.x, z.y] = efeet(z.e); fxOf(z.s)(z.e || P, null, { x: z.x, y: z.y, tick: 1 }, null, z.s) } RZON = RZON.filter(z => now < z.end) }
+function updRZones() { for (const z of RZON) { if (z.s.caca) zonaCaca(z); if (z.s.fim && now >= z.end && !z.fez) { z.fez = 1; fxOf(z.s)(P, null, { x: z.x, y: z.y, fim: 1 }, null, z.s) } } for (const z of RZON) if (now >= z.next && now < z.end) { z.next += z.s.tick; if (z.e) [z.x, z.y] = efeet(z.e); fxOf(z.s)(z.e || P, null, { x: z.x, y: z.y, tick: 1 }, null, z.s) } RZON = RZON.filter(z => now < z.end) }
 /* ajuste só do PvP (curas e escudos valem menos entre jogadores) */
 /* cansaço: quanto mais longa a luta, menos as curas funcionam (senão dois curandeiros lutariam para sempre) */
 const pvpT = () => ARN ? Math.max(0, now - ARN.start) : 0, pvpDamp = () => pvpCansaco(pvpT());
@@ -76,11 +103,20 @@ function curaGrupo(pct) {
   if (typeof OL !== 'undefined' && OL.on && OL.party.length > 1 && !OL.pvp && !(typeof PT !== 'undefined' && PT)) olSend({ t: 'cura', v: +f.toFixed(4) });
 }
 function curaVista(e, v) { const [x, y] = ecen(e), [fx, fy] = efeet(e); TX.push({ x, y: y - 34, t: '+' + fmt(v), c: '#86efac', t0: now }); eColumn(fx, fy, 22, 90, 'luz', { life: 600 }) }
+/* o Tornado Caçador anda atrás do alvo (ou do inimigo mais perto) */
+function zonaCaca(z) {
+  if (!z.alvo || z.alvo.hp <= 0) z.alvo = MONS.filter(m => m.hp > 0).map(m => [m, Math.hypot(...efeet(m).map((v, i) => v - [z.x, z.y][i]))]).filter(q => q[1] < 9 * T).sort((a, b) => a[1] - b[1]).map(q => q[0])[0]; if (!z.alvo) return;
+  const [x, y] = efeet(z.alvo), d = Math.hypot(x - z.x, y - z.y), v = z.s.caca * Math.min(50, dt) / 1000; if (d > 3) { z.x += (x - z.x) / d * Math.min(v, d); z.y += (y - z.y) / d * Math.min(v, d) }
+}
+const fixo = m => m.boss || m.dummy || m.rd || m.wb || m.iv || m.bt || m.pvp || m.chefeIv;   // quem não pode ser puxado nem preso
 function updZones() {
   updRZones();
   for (const z of ZONES) {
+    if (z.s.caca) zonaCaca(z);
+    if (z.s.fim && now >= z.end && !z.fez) { z.fez = 1; const zz = z; fxOf(z.s)(P, null, { x: z.x, y: z.y, fim: 1 }, () => within(zz.x, zz.y, zz.s.rad).forEach(m => playerHit(m, zz.s.fim, { ...zz.o, aoe: 1 })), z.s) }
     if (now >= z.next && now < z.end) {
       z.next += z.s.tick; if (z.self) [z.x, z.y] = efeet(P);
+      if (z.s.puxa && !(typeof gGuest === 'function' && gGuest())) { const tx = Math.floor(z.x / T), ty = Math.floor((z.y - 4) / T); for (const m of within(z.x, z.y, z.s.rad + 1.6)) if (!fixo(m) && !m.ah && !m.moving && Math.max(Math.abs(m.x - tx), Math.abs(m.y - ty)) > 0) { stepToward(m, tx, ty, 240); m.lastStep = now } }
       const hitFn = () => { within(z.x, z.y, z.s.rad).forEach(m => playerHit(m, z.mult, { ...z.o, aoe: 1, slow: z.s.slow })); if (z.s.heal) healP(z.s.heal) };
       fxOf(z.s)(P, null, { x: z.x, y: z.y, tick: 1 }, hitFn, z.s);
     }

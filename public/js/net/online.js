@@ -123,13 +123,14 @@ function pvpRemote(d) {
   if ('hp' in d) { e.hp = Math.max(0, +d.hp || 0); if (d.mhp) e.mhp = +d.mhp } if (d.at && d.at !== p.lastAt) { p.lastAt = d.at; e.atkT = now }
   if ('act' in d) olShow(e, String(d.act), d.ts);
   if (d.slow) P.slowT = now + 1800;
+  if (d.preso && P && now > (P.presoI || 0)) { P.presoT = now + 1500; P.presoI = now + 8000; P.path = null; TX.push({ x: ecen(P)[0], y: ecen(P)[1] - 44, t: 'Preso!', c: '#b9ec6a', t0: now }) }
   if ('hit' in d && P && !P.dead && ARN && now >= ARN.start) hurtPvp(e, +d.hit || 0);
 }
 /* dano do jogador no oponente: vai para o outro lado, que aplica na própria vida */
 const dmgMon0 = dmgMon;
 dmgMon = function (m, amount, o = {}) {
   if (!m || !m.pvp) return dmgMon0(m, amount, o); if (!ARN || now < ARN.start || m.hp <= 0) return 0;
-  amount *= pvpMul('dmg'); const v = amount * pvpRed(pvpAtk(), m.def) * pvpFuria(pvpT()); m.hp = Math.max(1, m.hp - v); if (STATS.B.ls && o.ls !== false && !o.small) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100 * .6 * pvpDamp()); if (m.slow > now && !o.dot) olSend({ t: 'pa', d: { hit: Math.round(amount), slow: 1 } }); else olSend({ t: 'pa', d: { hit: Math.round(amount) } }); m.hurtT = now; const [x, y] = ecen(m);
+  amount *= pvpMul('dmg'); const v = amount * pvpRed(pvpAtk(), m.def) * pvpFuria(pvpT()); m.hp = Math.max(1, m.hp - v); if (STATS.B.ls && o.ls !== false && !o.small) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100 * .6 * pvpDamp()); if (o.preso) olSend({ t: 'pa', d: { hit: Math.round(amount), preso: 1 } }); else if (m.slow > now && !o.dot) olSend({ t: 'pa', d: { hit: Math.round(amount), slow: 1 } }); else olSend({ t: 'pa', d: { hit: Math.round(amount) } }); m.hurtT = now; const [x, y] = ecen(m);
   TX.push({ x: x + rnd(-8, 8), y: y - 20, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small }); return v;
 };
 const playerDie0 = playerDie;

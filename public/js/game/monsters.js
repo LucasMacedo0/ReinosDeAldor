@@ -33,7 +33,7 @@ function updMonsters() {
     const M = m.M, slow = now < m.slow ? 1.8 : 1, d = P && !P.dead && !ADMF.invis ? cheb(m, P) : 99, rng = M.range || 1, ve = d <= rng && vendo(m, P);
     for (const o of m.dots) if (now >= o.next && now < o.end) { o.next += o.tick; dmgMon(m, o.dmg, { col: o.col, small: 1 }) }
     m.dots = m.dots.filter(o => now < o.end); if (m.hp <= 0 || m.dummy || m.ah) continue;
-    if (!m.moving && now - m.lastStep >= M.spd * slow) {
+    if (!m.moving && !(m.preso > now) && now - m.lastStep >= M.spd * slow) {
       m.lastStep = now; const dur = M.spd * .9 * slow;
       if (d <= 8 && !ve) stepToward(m, P.x, P.y, dur);
       else if (rng > 1 && d <= 1) stepToward(m, P.x, P.y, dur, true);

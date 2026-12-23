@@ -7,6 +7,7 @@
 const SK_KIND = {
   hit: ['Golpe', 'Ataque forte em um alvo.'], dash: ['Investida', 'Avança até o inimigo e golpeia.'], multi: ['Rajada', 'Vários golpes ou projéteis.'], chain: ['Corrente', 'Salta de inimigo em inimigo, perdendo um pouco de força a cada salto.'],
   line: ['Raio em linha', 'Atinge todos os inimigos numa linha reta até o alcance.'], aoe: ['Área', 'Atinge todos os inimigos dentro do raio.'], aoeT: ['Área no alvo', 'Explode em volta do alvo e atinge quem estiver perto dele.'],
+  marca: ['Marca', 'Marca o alvo. Os seus acertos carregam a marca até ela explodir.'], salto: ['Tiro e fuga', 'Atira e salta para longe do alvo.'], passo: ['Fuga', 'Muda de lugar na hora, na direção em que você anda.'], julg: ['Suprema em linha', 'Trava no alvo e atravessa quem estiver no caminho.'], colhe: ['Detonar veneno', 'Transforma o veneno que falta em dano imediato.'],
   zone: ['Zona', 'Deixa o chão afetado por alguns segundos, causando dano a cada intervalo.'], dot: ['Dano contínuo', 'O dano acontece aos poucos, enquanto o efeito durar.'], leech: ['Dreno', 'Causa dano e devolve parte em vida.'],
   heal: ['Cura', 'Recupera a sua vida na hora.'], hot: ['Cura contínua', 'Recupera vida aos poucos.'], shield: ['Escudo', 'Cria um escudo que absorve dano.'], buff: ['Fortalecer', 'Aumenta seus atributos por um tempo.'], summon: ['Invocação', 'Chama aliados que lutam por você.'],
 };
@@ -19,7 +20,10 @@ function skillNumbers(s) {
   const o = { tag: s.tag }, m = s.mult || 1, L = [];
   const per = (k) => fmt(avgHit(m, { ...o, ...k }));
   switch (s.k) {
-    case 'hit': case 'dash': case 'leech': L.push(['Dano', `~${per({})}`]); if (s.k === 'leech') L.push(['Cura', `${s.heal}% do dano`]); break;
+    case 'marca': L.push(['Dano', `~${per({})}`], ['Explosão', `~${fmt(avgHit(s.fim, { ...o, aoe: 1 }))} no 5º acerto`], ['Marca dura', secs(s.dur)]); break;
+    case 'passo': L.push(['Dano', `~${per({ aoe: 1 })} a cada ${secs(s.tick)} no chão`], ['Bônus', Object.entries(s.b).filter(([k]) => k !== 'spd').map(([k, v]) => statLine(k, v, 1)).join(', ')], ['Salto', s.pulo + ' quadros']); break;
+    case 'colhe': L.push(['Dano', `~${per({})}`], ['Bônus', 'mais 135% do veneno que ainda faltava']); break;
+    case 'hit': case 'dash': case 'leech': case 'salto': case 'julg': L.push(['Dano', `~${per({})}`]); if (s.k === 'leech') L.push(['Cura', `${s.heal}% do dano`]); break;
     case 'multi': L.push(['Dano', `~${per({})} × ${s.cnt}`]); break;
     case 'chain': L.push(['Dano', `~${per({})} no primeiro, −15% a cada salto`], ['Saltos', s.cnt]); break;
     case 'line': L.push(['Dano', `~${per({})} em cada inimigo da linha`]); break;
@@ -32,6 +36,7 @@ function skillNumbers(s) {
     case 'buff': L.push(['Bônus', Object.entries(s.b || {}).map(([k, v]) => statLine(k, v, 1)).join(', ')], ['Duração', secs(s.dur * (s.tag === CH.spec ? 1.3 : 1))]); if (s.cost) L.push(['Custo', `${s.cost}% da vida`]); break;
     case 'summon': { const A2 = ALLIES[s.what]; L.push(['Aliados', `${s.count} por ${secs(s.dur)}`]); if (A2) L.push(['Dano de cada', `~${fmt(avgHit(A2.atkPct / 100, { summ: 1 }))}`]); break }
   }
+  if (s.longe) L.push(['Efeito', 'até +112% de dano no alvo mais distante']); if (s.preso) L.push(['Efeito', `prende por ${secs(s.preso)}`]); if (s.pulo && s.k === 'salto') L.push(['Salto', s.pulo + ' quadros para trás']); if (s.raios) L.push(['Raio extra', `~${fmt(avgHit(s.raios, o))} por ataque básico`]); if (s.fim && s.k === 'zone') L.push(['Raio final', `~${fmt(avgHit(s.fim, { ...o, aoe: 1 }))}`]); if (s.venSe) L.push(['Efeito', '+60% em alvo envenenado']); if (s.caca) L.push(['Efeito', 'persegue o alvo e puxa quem está perto']);
   if (s.slow) L.push(['Efeito', 'deixa os inimigos lentos']); if (s.exec) L.push(['Efeito', 'mais forte em inimigos com pouca vida']);
   return L;
 }

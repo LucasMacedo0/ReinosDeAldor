@@ -137,7 +137,7 @@ function updArena() {
   for (const b of bots) {
     if (b.moving && now - b.mt >= b.dur) b.moving = false; if (now < ARN.start || b.hp <= 0) continue;
     const foes = arFoes(b); if (!foes.length) continue; const t = foes.slice().sort((p, q) => cheb(b, p) - cheb(b, q))[0], d = cheb(b, t), C = AR_CLS[b.cls], slow = now < b.slow ? 1.8 : 1;
-    if (!b.moving && now - b.lastStep >= C.spd * slow) {
+    if (!b.moving && !(b.preso > now) && now - b.lastStep >= C.spd * slow) {
       b.lastStep = now; const dur = C.spd * .9 * slow;
       if (d > C.range) stepToward(b, t.x, t.y, dur); else if (C.range > 1 && d <= 1 && Math.random() < .6) stepToward(b, t.x, t.y, dur, true);
       if (d <= C.range) face(b, t);

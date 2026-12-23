@@ -5,23 +5,25 @@ const stepDur = () => (P.tb.some(b => b.b.spd && b.until > now) ? 150 : 225) / A
 /* ataque básico automático: ligado, o herói vai até o alvo e bate; desligado, só as habilidades atacam (no idle ele sempre bate) */
 const atkAuto = () => CH.set.autoAtk !== false || (RUN && RUN.mode === 'idle');
 function toggleAtk() { if (!CH) return; CH.set.autoAtk = CH.set.autoAtk === false; const on = CH.set.autoAtk; log(on ? 'Ataque básico ligado: o herói vai até o alvo e bate sozinho.' : 'Ataque básico desligado: agora só as suas habilidades atacam.', on ? 'b' : 'w'); sfx('click'); if (typeof qkDots === 'function') qkDots(); saveAcct() }
+/* seguir o alvo: desligado, o herói nunca anda sozinho atrás do inimigo (no idle ele sempre anda) */
+function toggleSeguir() { if (!CH) return; const on = CH.set.seguir = CH.set.seguir === false; if (!on && P && P.follow) P.path = null; log(on ? 'Seguir o alvo ligado: o herói vai atrás do inimigo.' : 'Seguir o alvo desligado: o herói fica onde você parar e só ataca quem estiver ao alcance.', on ? 'b' : 'w'); sfx('click'); if (typeof qkDots === 'function') qkDots(); saveAcct() }
 function updPlayer() {
   if (!P || P.dead) return;
   if (P.moving && now - P.mt >= P.dur) P.moving = false; if (P.emo && (P.moving || now - P.atkT < 60)) P.emo = null;
   const S = STATS, R = S.C.range;
   if (P.tgt && (P.tgt.hp <= 0 || !MONS.includes(P.tgt))) P.tgt = null;
   const idle = RUN && RUN.mode === 'idle';
-  if (!P.moving) {
+  if (!P.moving && !(P.presoT > now)) {
     const hd = held.length ? KD[held[held.length - 1]] : null;
     if (hd) { P.path = null; P.talk = null; P.gather = null; goal = null; const nx = P.x + hd[0], ny = P.y + hd[1]; if (!blocked(nx, ny, P)) move(P, nx, ny, stepDur()); else { P.dir = hd[1] > 0 ? 0 : hd[1] < 0 ? 1 : hd[0] < 0 ? 2 : 3; if (hd[1] < 0) { const dr = doorAt(P.x, P.y); if (dr) enterHouse(dr) } } }
     else if (idle && idleAI()) { }
     else if (P.path && P.path.length) { const n = P.path[0]; if (blocked(n.x, n.y, P)) { P.path = goal ? findPath(P.x, P.y, (x, y) => x === goal.x && y === goal.y) : (P.talk ? findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= (P.talk.alc || 1)) : null) } else { P.path.shift(); move(P, n.x, n.y, stepDur()) } if (P.path && !P.path.length) goal = null }
     else if (P.talk) { const n = P.talk; P.talk = null; if (n.portal) { if (cheb(P, n) <= 1) openTravel() } else if (n.node) { if (cheb(P, n) <= 1) useNode(n) } else if (cheb(P, n) <= (n.alc || 1)) { face(P, n); openNpc(n) } else if (n.kind === 'n' && n.cx != null && now - (WALK.t0 || 0) < 60000) { P.talk = n; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, n) <= (n.alc || 1), 48000); if (!P.path) P.talk = null } }
-    else if (P.tgt && P.follow && (atkAuto() || MACRO.on) && !alcanca(P, P.tgt, R)) { const tg = P.tgt, p = findPath(P.x, P.y, (x, y) => Math.max(Math.abs(x - tg.x) - (tg.rx || 0), Math.abs(y - tg.y)) <= R && vendo({ x, y }, tg), 2500); if (p && p.length) move(P, p[0].x, p[0].y, stepDur()) }
+    else if (P.tgt && P.follow && (idle || CH.set.seguir !== false) && (atkAuto() || MACRO.on) && !alcanca(P, P.tgt, R)) { const tg = P.tgt, p = findPath(P.x, P.y, (x, y) => Math.max(Math.abs(x - tg.x) - (tg.rx || 0), Math.abs(y - tg.y)) <= R && vendo({ x, y }, tg), 2500); if (p && p.length) move(P, p[0].x, p[0].y, stepDur()) }
   }
   if (P.tgt && atkAuto() && alcanca(P, P.tgt, R) && now - P.lastAtk >= S.aspd && !P.moving) {
     P.lastAtk = now; P.atkT = now; const m = P.tgt; face(P, m); const f = BAS3[CH.cls] || FXP.slash; if (typeof olAct === 'function') olAct('0', [m]);
-    setTimeout(() => { if (m.hp > 0 && P) f(P, m, null, () => playerHit(m, 1)) }, Math.min(160, S.aspd * .4));
+    setTimeout(() => { if (m.hp > 0 && P) f(P, m, null, () => { playerHit(m, 1); raioExtra(m) }) }, Math.min(160, S.aspd * .4));
   }
   if (idle) { if (CH.set.autoPot && P.hp < S.mhp * .4) usePot('h', 1); if (CH.set.autoPot && P.mp < S.mmp * .2) usePot('m', 1); if (!MACRO.on) autoSkills() }
   if (P.gather) updGather();

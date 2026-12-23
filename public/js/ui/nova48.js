@@ -4,7 +4,7 @@
    ===================================================================== */
 /* ---------- barra de cima: uma fileira para o herói, uma para a luta, uma para o mundo ---------- */
 (function () {
-  const top = $('top'), G = [['Herói', ['bag', 'wheel', 'skills', 'pets', 'visual', 'prof']], ['Combate', ['dung', 'arena', 'raide', 'macro', 'atk']], ['Mundo', ['quest', 'map', 'travel', 'party', 'friends', 'emote', 'gift']]];
+  const top = $('top'), G = [['Herói', ['bag', 'wheel', 'skills', 'pets', 'visual', 'prof']], ['Combate', ['dung', 'arena', 'raide', 'macro', 'atk', 'seguir']], ['Mundo', ['quest', 'map', 'travel', 'party', 'friends', 'emote', 'gift']]];
   const L = document.createElement('div'); L.className = 'tfs';
   for (const [n, ks] of G) { const f = document.createElement('div'); f.className = 'tf1'; f.innerHTML = `<span class="tfn">${n}</span>`; for (const k of ks) { const b = top.querySelector(`[data-m=${k}]`); if (b) f.append(b) } L.append(f) }
   const lado = document.createElement('div'); lado.className = 'tlado'; for (const b of [...top.children]) lado.append(b); top.append(lado, L);

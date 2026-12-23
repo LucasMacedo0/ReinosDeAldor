@@ -30,7 +30,7 @@ function regraOk(s, r, t, foes) {
   if (r.mp && mp < r.mp) return false;
   if (r.hp === 'menos' && hp >= r.hpv && !(r.ali && aliadoFraco(r.ali))) return false; if (r.hp === 'mais' && hp < r.hpv) return false;
   if (r.al && !(t && (r.al === 'menos' ? t.hp < t.mhp * r.alv / 100 : t.hp >= t.mhp * r.alv / 100))) return false;
-  if (r.n > 1) { const c = s.k === 'aoeT' || (s.k === 'zone' && !s.self) || s.at ? t : P; if (!c || foes.filter(m => cheb(c, m) <= Math.ceil(s.rad || 3)).length < r.n) return false }
+  if (r.n > 1) { const c = ['aoeT', 'colhe', 'julg'].includes(s.k) || (s.k === 'zone' && !s.self) || s.at ? t : P; if (!c || foes.filter(m => cheb(c, m) <= Math.ceil(s.rad || 3)).length < r.n) return false }
   if (MC_DURA.includes(s.k) && !r.rep) { if (s.k === 'shield' ? P.shield > 0 && P.shieldEnd > now + 300 : P.tb.some(b => b.id === s.id && b.until > now + 300)) return false }
   return true;
 }
@@ -62,8 +62,10 @@ function openMacro(abre) {
   const it = (s, i) => `<div class="mci${MACRO.ab === s.id ? ' ab' : ''}"><span class="ski" style="color:${col}">${skIc(s)}</span><b>${i != null ? i + 1 + '. ' : ''}${esc(s.n)}${i != null ? `<small>${regraTxt(s, regraDe(s))}</small>` : `<small>${esc(s.desc || '')}</small>`}</b>${i != null ? `<button class="${MACRO.ab === s.id ? 'gbtn' : 'sbtn'}" data-mg="${s.id}" aria-expanded="${MACRO.ab === s.id}">Regras</button><button class="sbtn" data-mu="${s.id}" ${i ? '' : 'disabled'} aria-label="Subir">▲</button><button class="sbtn" data-md="${s.id}" ${i < sel.length - 1 ? '' : 'disabled'} aria-label="Descer">▼</button><button class="sbtn" data-mr="${s.id}" aria-label="Tirar">✕</button>` : `<button class="gbtn" data-ma="${s.id}">Usar</button>`}</div>${i != null && MACRO.ab === s.id ? painel(s) : ''}`;
   const rol = (document.querySelector('#win') || {}).scrollTop, el = () => document.querySelector('.win'), y0 = el() ? el().scrollTop : 0;
   openWin('Macro de habilidades', `<p class="mut">Ligado, o herói olha esta lista de cima para baixo e usa a primeira habilidade que estiver pronta e cumprir a regra dela. Clique em <b>Regras</b> para escolher quando cada uma entra. Tecla <b>${keyLabel(keyOf('macro'))}</b> liga e desliga.</p>
-    <div class="acts"><button class="gbtn big" id="mcT">${MACRO.on ? '■ Desligar macro' : '▶ Ligar macro'}</button><button class="sbtn" id="mcS">Montar para mim</button></div><h4>Usar nesta ordem</h4><div class="mcl">${sel.map(it).join('') || '<p class="mut">Escolha habilidades abaixo ou clique em Montar para mim.</p>'}</div>${rest.length ? `<h4>Fora do macro</h4><div class="mcl">${rest.map(s => it(s)).join('')}</div>` : ''}
-    <h4>Opções</h4><label class="row"><div>Procurar alvo sozinho<small>Vai até o inimigo mais perto</small></div><input type="checkbox" id="mcA" ${M.atk ? 'checked' : ''}></label>
+    <div class="acts"><button class="gbtn big" id="mcT">${MACRO.on ? '■ Desligar macro' : '▶ Ligar macro'}</button><button class="sbtn" id="mcS">Montar para mim</button></div>
+    <label class="row"><div>Seguir o alvo<small>Ligado, o herói anda atrás do inimigo até alcançar. Desligado, ele fica onde você parar: bom para quem ataca de longe. Tecla ${keyLabel(keyOf('seguir'))}</small></div><input type="checkbox" id="mcF" ${CH.set.seguir !== false ? 'checked' : ''}></label>
+    <h4>Usar nesta ordem</h4><div class="mcl">${sel.map(it).join('') || '<p class="mut">Escolha habilidades abaixo ou clique em Montar para mim.</p>'}</div>${rest.length ? `<h4>Fora do macro</h4><div class="mcl">${rest.map(s => it(s)).join('')}</div>` : ''}
+    <h4>Opções</h4><label class="row"><div>Procurar alvo sozinho<small>Escolhe o inimigo mais perto</small></div><input type="checkbox" id="mcA" ${M.atk ? 'checked' : ''}></label>
     <label class="row"><div>Ataque básico automático<small>Desligado, só as habilidades atacam. Tecla ${keyLabel(keyOf('atk'))}</small></div><input type="checkbox" id="mcB" ${CH.set.autoAtk !== false ? 'checked' : ''}></label>
     <label class="row"><div>Beber poção de vida abaixo de</div><select id="mcP">${[0, 80, 70, 60, 50, 40, 30, 20].map(v => `<option value="${v}" ${M.pot === v ? 'selected' : ''}>${v ? v + '%' : 'não usar'}</option>`).join('')}</select></label>`, { wide: 1, after: b => {
       if (el()) el().scrollTop = y0;
@@ -71,7 +73,7 @@ function openMacro(abre) {
       const fora = M.sk.filter(id => !L.some(s => s.id === id)); M.sk = sel.map(s => s.id).concat(fora); on('[data-ma]', x => M.sk.splice(sel.length, 0, x.dataset.ma)); on('[data-mr]', x => M.sk = M.sk.filter(i => i !== x.dataset.mr)); on('[data-mu]', x => mv(x.dataset.mu, -1)); on('[data-md]', x => mv(x.dataset.md, 1)); on('[data-mg]', x => MACRO.ab = MACRO.ab === x.dataset.mg ? null : x.dataset.mg); on('[data-rz]', x => { if (M.cf) delete M.cf[x.dataset.rz] });
       b.querySelectorAll('.mcr [data-k]').forEach(x => x.onchange = () => { const id = x.closest('.mcr').dataset.r, k = x.dataset.k; M.cf = M.cf || {}; (M.cf[id] = M.cf[id] || {})[k] = ['q', 'hp', 'al'].includes(k) ? x.value : +x.value; saveAcct(); openMacro() });
       b.querySelector('#mcS').onclick = () => { M.sk = macSugerido(); M.cf = {}; MACRO.ab = null; saveAcct(); sfx('click'); openMacro() };
-      b.querySelector('#mcT').onclick = () => { toggleMacro(); if (MACRO.on) uiCloseAll(); else openMacro() }; b.querySelector('#mcA').onchange = e => { M.atk = e.target.checked ? 1 : 0; saveAcct() }; b.querySelector('#mcB').onchange = () => toggleAtk(); b.querySelector('#mcP').onchange = e => { M.pot = +e.target.value; saveAcct() };
+      b.querySelector('#mcT').onclick = () => { toggleMacro(); if (MACRO.on) uiCloseAll(); else openMacro() }; b.querySelector('#mcA').onchange = e => { M.atk = e.target.checked ? 1 : 0; saveAcct() }; b.querySelector('#mcB').onchange = () => toggleAtk(); b.querySelector('#mcF').onchange = () => toggleSeguir(); b.querySelector('#mcP').onchange = e => { M.pot = +e.target.value; saveAcct() };
     } });
 }
 /* ---------- alvo ---------- */

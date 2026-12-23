@@ -284,3 +284,9 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Falas**: `js/data/falas.js`. **Dona Lia**: `js/game/lia.js` (dicas de verdade, segredos, quem está na cidade e o cafezinho do dia).
 - **Taverna**: às 19h os lojistas entram pela porta da casa mais perto do Mestre Hiro e atendem lá dentro.
 - **js/ui/nova48.js**: barra em fileiras, zoom do jogo (`ZOOM`), chat com foco, balões empilhados e atualização automática (`atualiza`, `voltaEntra`). ADM: `/atualizar nome` ou `/atualizar todos`.
+
+## v49 — Arqueiro refeito e opção de seguir o alvo
+- `js/data/specskills.js`: 12 habilidades trocadas (ap4, ap5, ap7, ap10, at4, at7, at8, at10, as7–as10). Tipos novos em `js/game/skills.js`: `salto`, `marca`, `julg`, `passo`, `colhe`; campos novos: `longe`, `preso`, `caca`, `puxa`, `raios`, `fim`, `venSe`, `larg`, `espera`.
+- `js/engine/skfx49.js`: efeitos das 12 e o ataque básico novo. Pantera e urso: `assets/fx/bichos49.webp` (`ferramentas_arte/r3d/bichos49.py`).
+- `CH.set.seguir` (padrão ligado): desligado, o herói não anda sozinho até o alvo. Opção na janela Macro, botão "Seguir" e tecla U.
+- `preso`: monstros param 2 s; em PvP 1,5 s com 8 s de imunidade; chefes só ficam lentos.

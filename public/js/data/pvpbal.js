@@ -1,7 +1,7 @@
 /* Balanceamento só do PvP, medido por simulação (ferramentas/pvp_sim.mjs):
    all = dano geral entre jogadores, heal = força de curas e escudos,
    dmg = ajuste de cada especialização para todas ficarem perto de 50% de vitórias. */
-const PVP_BAL = { all: 1, heal: .24, dmg: {furia: 0.704, armas: 0.841, gladiador: 0.902, fogo: 1.123, gelo: 1.362, arcano: 1.295, precisao: 0.777, tempestade: 1.299, selvagem: 0.968, bastiao: 0.742, vinganca: 0.507, juramento: 0.72, luz: 1.371, natureza: 1.432, lua: 0.909, ossos: 1.279, praga: 1.171, sangue: 1.036, punho: 0.704, vento: 0.899, harmonia: 0.689, elemental: 1.021, draconico: 0.802, espectral: 1.281} };
+const PVP_BAL = { all: 1, heal: .24, dmg: {furia: 0.717, armas: 0.855, gladiador: 0.915, fogo: 1.103, gelo: 1.339, arcano: 1.289, precisao: 0.931, tempestade: 1.113, selvagem: 0.887, bastiao: 0.741, vinganca: 0.511, juramento: 0.734, luz: 1.362, natureza: 1.404, lua: 0.886, ossos: 1.269, praga: 1.16, sangue: 1.027, punho: 0.71, vento: 0.908, harmonia: 0.7, elemental: 1.001, draconico: 0.797, espectral: 1.276} };
 const PVP_HP = 20;   // vida multiplicada no PvP, para a luta durar perto de 25 segundos
 const PVP_RITMO = 140;   // poder real: vida ÷ dano por segundo de uma luta entre iguais (medido no modo balanceado)
 /* ritmo da luta: a mana volta rápido e cada habilidade gasta pouco; cura perde força com o tempo;

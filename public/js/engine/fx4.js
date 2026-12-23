@@ -8,8 +8,8 @@
 const TINT4 = new Map(); let FXN = 0;
 function lut4(pal) { const h = c => { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }, p = PAL3[pal].map(h), S = [p[0].map(v => v * .35), ...p], X = [0, .25, .5, .78, 1], L = new Uint8Array(768); for (let i = 0; i < 256; i++) { const u = i / 255; let k = 0; while (k < 3 && u > X[k + 1]) k++; const f = (u - X[k]) / (X[k + 1] - X[k]); for (let j = 0; j < 3; j++) L[i * 3 + j] = S[k][j] + (S[k + 1][j] - S[k][j]) * f } return L }
 function sheet4(n, pal) {
-  const key = n + '|' + pal; let c = TINT4.get(key); if (c) { c._u = ++FXN; return c } if (!A.fx4) return null;
-  const [x, y, w, h, q] = FXA[n]; c = document.createElement('canvas'); c.width = w * q; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(A.fx4, x, y, w * q, h, 0, 0, w * q, h); const d = g.getImageData(0, 0, w * q, h), a = d.data, L = lut4(PAL3[pal] ? pal : 'arcano');
+  const key = n + '|' + pal; let c = TINT4.get(key); if (c) { c._u = ++FXN; return c } const F = FXA[n][5] ? A[FXA[n][5]] : A.fx4; if (!F) return null;
+  const [x, y, w, h, q] = FXA[n]; c = document.createElement('canvas'); c.width = w * q; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(F, x, y, w * q, h, 0, 0, w * q, h); const d = g.getImageData(0, 0, w * q, h), a = d.data, L = lut4(PAL3[pal] ? pal : 'arcano');
   for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const v = a[i] * 3; a[i] = L[v]; a[i + 1] = L[v + 1]; a[i + 2] = L[v + 2] } g.putImageData(d, 0, 0); c._u = ++FXN; TINT4.set(key, c);
   if (TINT4.size > 90) { const old = [...TINT4.entries()].sort((p, r) => p[1]._u - r[1]._u).slice(0, 20); for (const [k] of old) TINT4.delete(k) } return c;
 }

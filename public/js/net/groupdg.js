@@ -72,7 +72,7 @@ function gChase(m, r) {
   if (m.moving && now - m.mt >= m.dur) m.moving = false; if (ADMF.freeze) return;
   const M = m.M, slow = now < m.slow ? 1.8 : 1, d = cheb(m, r), rng = M.range || 1, ve = d <= rng && vendo(m, r);
   for (const o of m.dots) if (now >= o.next && now < o.end) { o.next += o.tick; dmgMon(m, o.dmg, { col: o.col, small: 1 }) } m.dots = m.dots.filter(o => now < o.end); if (m.hp <= 0) return;
-  if (!m.moving && now - m.lastStep >= M.spd * slow) { m.lastStep = now; const dur = M.spd * .9 * slow; if (!ve) stepToward(m, r.x, r.y, dur); else if (rng > 1 && d <= 1) stepToward(m, r.x, r.y, dur, true); if (ve) face(m, r) }
+  if (!m.moving && !(m.preso > now) && now - m.lastStep >= M.spd * slow) { m.lastStep = now; const dur = M.spd * .9 * slow; if (!ve) stepToward(m, r.x, r.y, dur); else if (rng > 1 && d <= 1) stepToward(m, r.x, r.y, dur, true); if (ve) face(m, r) }
   if (ve && now - m.lastAtk >= M.aspd) { m.lastAtk = now; m.atkT = now; face(m, r); if (rng > 1) (FXP[M.shot] || FXP.shadowShot)(m, r, null, null); gSend({ k: 'dmg', n: m.nid, a: m.atk }, r.rid) }
   if (m.boss) bossAI(m);
 }
@@ -108,7 +108,7 @@ dmgMon = function (m, amount, o = {}) {
   const v = Math.max(amount * .05, amount - m.def * (o.dot ? .3 : 1)); m.hp = Math.max(1, m.hp - v); m.hurtT = now; const [x, y] = ecen(m);
   TX.push({ x: x + rnd(-8, 8), y: y - 20 * m.scale, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small });
   if (o.ls !== false && STATS.B.ls > 0 && P) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100);
-  GDG.hits.push([m.nid, Math.round(amount), o.dot ? 1 : 0, o.crit ? 1 : 0]); return v;
+  GDG.hits.push([m.nid, Math.round(amount), o.dot ? 1 : 0, o.crit ? 1 : 0, o.preso ? 1 : 0]); return v;
 };
 setInterval(() => { if (!GDG.hits.length) return; if (!gGuest()) { GDG.hits = []; return } const h = GDG.hits.splice(0, 60); gSend({ k: 'hit', h }, OL.dg.host) }, 100);
 
@@ -126,7 +126,7 @@ function gRecv(m) {
     case 'floor': if (gGuest() && m.from === OL.dg.host && d.f !== RUN.floor) { RUN.floor = d.f; RUN.kills = 0; const best = CH.dung[RUN.d.id] || 0; if (d.f > best) CH.dung[RUN.d.id] = d.f; flash('#000000', .6); loadFloor(); sfx('door'); banner(`${RUN.fi.nome}`, `Monstros nível ${fmt(monLevel())}${RUN.floor % FLOORS_PER === 0 ? ' · CHEFE!' : ''}`) } break;
     case 'ms': if (OL.dg && m.from === OL.dg.host) gSync(d); break;
     case 'kill': if (gGuest() && m.from === OL.dg.host) { const t = MONS.find(q => q.nid === d.n); if (t) { GDG.allowKill = true; t.hp = 0; try { killMon0(t) } finally { GDG.allowKill = false } } } break;
-    case 'hit': if (gHost() && Array.isArray(d.h)) for (const [n, a, dot, crit] of d.h.slice(0, 60)) { const t = MONS.find(q => q.nid === n); if (t && t.hp > 0) dmgMon0(t, Math.min(+a || 0, atkRef() * 60 + 1e6), { dot: !!dot, crit: !!crit, small: 1, col: '#9fd3ff', ls: false }) } break;
+    case 'hit': if (gHost() && Array.isArray(d.h)) for (const [n, a, dot, crit, pr] of d.h.slice(0, 60)) { const t = MONS.find(q => q.nid === n); if (t && pr && !fixo(t)) t.preso = now + 2000; if (t && t.hp > 0) dmgMon0(t, Math.min(+a || 0, atkRef() * 60 + 1e6), { dot: !!dot, crit: !!crit, small: 1, col: '#9fd3ff', ls: false }) } break;
     case 'dmg': if (gGuest() && m.from === OL.dg.host && P && !P.dead) { const t = MONS.find(q => q.nid === d.n); if (t) { t.atkT = now; face(t, P) } hurtPlayer(t || null, +d.a || 0) } break;
   }
 }

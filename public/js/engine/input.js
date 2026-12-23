@@ -6,7 +6,7 @@ const typing = e => e.target && (e.target.tagName === 'INPUT' || e.target.tagNam
 const ACTIONS = [
   ['up', 'Andar para cima', 'w'], ['down', 'Andar para baixo', 's'], ['left', 'Andar para a esquerda', 'a'], ['right', 'Andar para a direita', 'd'],
   ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => ['sk' + i, 'Habilidade ' + i, String(i % 10)]),
-  ['potH', 'Poção de vida', 'q'], ['potM', 'Poção de mana', 'e'], ['target', 'Próximo alvo (Shift volta)', 'Tab'], ['near', 'Alvo mais perto', 'v'], ['macro', 'Ligar/desligar macro', 'x'], ['atk', 'Ligar/desligar ataque básico', 'c'], ['talk', 'Falar / interagir', 'f'], ['idle', 'Ligar/desligar idle', 'z'],
+  ['potH', 'Poção de vida', 'q'], ['potM', 'Poção de mana', 'e'], ['target', 'Próximo alvo (Shift volta)', 'Tab'], ['near', 'Alvo mais perto', 'v'], ['macro', 'Ligar/desligar macro', 'x'], ['atk', 'Ligar/desligar ataque básico', 'c'], ['seguir', 'Ligar/desligar seguir o alvo', 'u'], ['talk', 'Falar / interagir', 'f'], ['idle', 'Ligar/desligar idle', 'z'],
   ['bag', 'Mochila', 'i'], ['wheel', 'Roda de habilidades', 'r'], ['map', 'Mapa', 'm'], ['dung', 'Dungeons', 'g'], ['quest', 'Missões', 'j'], ['pets', 'Pets', 'p'],
   ['travel', 'Viagem (cidades)', 't'], ['story', 'História', 'h'], ['fish', 'Registro de pesca', 'k'], ['prof', 'Profissões', 'o'], ['friends', 'Amigos', 'l'], ['emote', 'Emotes', 'b'],
 ];
@@ -24,7 +24,7 @@ addEventListener('keydown', e => {
   const a = actionFor(e.key); if (!a) return;
   if (a === 'target' || a === 'talk') e.preventDefault();
   if (a.startsWith('sk')) { castSkill(+a.slice(2) - 1); return }
-  const run = { potH: () => usePot('h'), potM: () => usePot('m'), target: () => nextTarget(e.shiftKey ? 1 : 0), near: nearTarget, macro: () => toggleMacro(), atk: () => toggleAtk(), friends: () => openFriends(), emote: () => openEmotes(), talk: () => { const n = NPCE.find(n => !n.dentro && cheb(P, n) <= (n.alc || 1)); if (n) { face(P, n); openNpc(n) } },
+  const run = { potH: () => usePot('h'), potM: () => usePot('m'), target: () => nextTarget(e.shiftKey ? 1 : 0), near: nearTarget, macro: () => toggleMacro(), atk: () => toggleAtk(), seguir: () => toggleSeguir(), friends: () => openFriends(), emote: () => openEmotes(), talk: () => { const n = NPCE.find(n => !n.dentro && cheb(P, n) <= (n.alc || 1)); if (n) { face(P, n); openNpc(n) } },
     idle: () => { if (RUN) { setMode(RUN.mode === 'idle' ? 'manual' : 'idle'); uiMode() } }, bag: openBag, wheel: openWheel, map: openMap, dung: openDungeons, quest: openMissions, pets: () => openPets(),
     travel: openTravel, story: openStory, fish: openFishLog, prof: () => openProf() }[a];
   if (run) run();
