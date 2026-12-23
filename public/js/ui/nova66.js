@@ -19,6 +19,7 @@ setInterval(() => { if (typeof SCREEN !== 'undefined' && SCREEN === 'game') audi
 
 /* ---------- novidades ---------- */
 const NOVIDADES = [
+  [85, 'Mago e Sacerdotisa novos', ['Revisei as 60 habilidades: 56 foram refeitas em luz e 4 chamas do mago ficaram.', 'Mago: fênix que vira estrela na Supernova, floco gigante no Zero Absoluto e portais no Cometa Primordial.', 'Sacerdotisa: Portões do Céu, Árvore do Mundo e a Lua Cheia que racha e explode.', 'Ícones novos nas duas classes. Dano, área e recarga não mudaram.']],
   [84, 'Invocador novo', ['As 30 habilidades foram refeitas em luz.', 'Elemental: cristais, raios, tempestade, golem e a suprema Convergência.', 'Dracônico: cabeça, asas e garras de dragão, com a suprema Revoada de Dragões.', 'Espectral: fantasmas, o Terceiro Olho e a suprema Olho do Além.', 'Dano, área e recarga não mudaram.']],
   [83, 'Monge novo', ['As 30 habilidades foram refeitas em luz.', 'Punho: punhos de chi, Terremoto, Cem Punhos e a suprema Palma do Céu.', 'Vento: asas, furacão e a suprema Dragão do Vento, que voa em círculos e mergulha.', 'Harmonia: pétalas, mandala, aurora e a suprema Lótus Infinito.', 'Dano, área e recarga não mudaram.']],
   [82, 'Guardião novo', ['As 30 habilidades foram refeitas em luz.', 'Bastião: escudos e muros de luz azul, Cidadela e a suprema Muralha Eterna.', 'Vingança: ferro em brasa, correntes, Meteoro de Ferro e a suprema Jardim da Dor.', 'Juramento: ouro sagrado, Asas do Arcanjo, Veredito e a suprema Julgamento Celestial.', 'Dano, área e recarga não mudaram.']],
