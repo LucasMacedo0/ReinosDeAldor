@@ -315,3 +315,11 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - Força por ciclo agora é logarítmica (floors.js) e a vida dos monstros sobe com o nível (`monVida`, stats.js).
 - Crítico: `critReal` (inteiro até 50%, teto 85%). Roubo de vida só na arma (`semVampiro`).
 - ADM também respeita o nível das dungeons; `/niveis 1` libera.
+
+## v54 — Guildas e ranks
+- `src/guilda.js`: tabelas (`guilds`, `guild_mem`, `guild_ped`, `guild_log`, `rk`, `rk_g`), regras, preços e limites. Rotas: `GET/POST /api/guilda`, `GET /api/guildas?q=`, `GET /api/ranks?t=&e=`.
+- Experiência da guilda: `confereJogo` conta os monstros de cada salvamento (até 6 por segundo) e solta a cada 5 min (`somaGuilda`). A mesma batida grava a linha dos ranks (`rankChar`).
+- Expedição: 2 h por dia por conta (`expIni`/`expFim`); se o jogo fechar, vale o último salvamento. No jogo é a dungeon `GDUN` (js/ui/guilda.js), fora da lista DUNGEONS.
+- Brasão: texto `forma.cor1.cor2.divisão.símbolo.corSímbolo`; as opções são as do servidor (`BRASAO`) e o desenho é `brasao()`.
+- Tempo real: o nome da guilda vai junto da posição (`a.g`); mensagens `gmin`, `gmuda`, `gconv` e canal de chat `guilda`.
+- Ranks: `srv` separa Servidor de Global. Conta de ADM aparece com selo e sem posição. Raide e 5×5 guardam o grupo inteiro numa linha só.

@@ -9,7 +9,7 @@
    e o mesmo código passa a falar com todos os jogadores.
    ===================================================================== */
 const CHAT = { tab: 'tudo', ch: 'local', msgs: [], max: 120, lastSend: 0, unread: {} };
-const CHAT_CH = { local: ['Local', '#f1ead8'], global: ['Global', '#ffcf6e'], grupo: ['Grupo', '#7fd3ff'], sys: ['Sistema', null] };
+const CHAT_CH = { local: ['Local', '#f1ead8'], global: ['Global', '#ffcf6e'], grupo: ['Grupo', '#7fd3ff'], guilda: ['Guilda', '#5fe07a'], sys: ['Sistema', null] };
 const LOCAL_R = 14;
 const NET_URL = (() => { try { return localStorage.getItem('aldor-server') || '' } catch (e) { return '' } })();
 const NET = { bc: null, ws: null, id: Math.random().toString(36).slice(2, 10) };
@@ -30,7 +30,7 @@ function mapKey() { return MAP ? (MAP.kind === 'dungeon' && RUN ? 'd:' + RUN.d.i
 (function () {
   const box = $('chat'); box.innerHTML = `<div class="chtabs">${[['tudo', 'Tudo'], ['local', 'Local'], ['global', 'Global'], ['grupo', 'Grupo'], ['sys', 'Sistema']].map(([k, n]) => `<button data-ct="${k}" aria-pressed="${k === 'tudo'}">${n}<i></i></button>`).join('')}${window.ONLINE ? '<i id="olDot" data-on="0" title="Online"></i>' : ''}<button class="chmin" id="chMin" title="Esconder/mostrar">–</button></div>
     <ul id="log" aria-live="polite"></ul>
-    <form id="chF" autocomplete="off"><select id="chC" aria-label="Canal">${['local', 'global', 'grupo'].map(k => `<option value="${k}">${CHAT_CH[k][0]}</option>`).join('')}</select><input id="chI" maxlength="160" placeholder="Enter para falar…" aria-label="Mensagem"><button aria-label="Enviar">➤</button></form>`;
+    <form id="chF" autocomplete="off"><select id="chC" aria-label="Canal">${['local', 'global', 'grupo', 'guilda'].map(k => `<option value="${k}">${CHAT_CH[k][0]}</option>`).join('')}</select><input id="chI" maxlength="160" placeholder="Enter para falar…" aria-label="Mensagem"><button aria-label="Enviar">➤</button></form>`;
   box.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { CHAT.tab = b.dataset.ct; CHAT.unread[CHAT.tab] = 0; if (['local', 'global', 'grupo'].includes(CHAT.tab)) { CHAT.ch = CHAT.tab; $('chC').value = CHAT.ch } chatRender() });
   $('chMin').onclick = () => box.classList.toggle('min');
   $('chC').onchange = e => CHAT.ch = e.target.value;
@@ -66,9 +66,10 @@ function chatSubmit(v) {
     const [w, ...rest] = v.slice(1).split(' '), cmd = w.toLowerCase(), txt = rest.join(' ').trim();
     if (['l', 'local', 's'].includes(cmd)) return txt && chatSend('local', txt);
     if (['g', 'global'].includes(cmd)) return txt && chatSend('global', txt);
+    if (['gu', 'guilda'].includes(cmd)) return txt ? chatSend('guilda', txt) : openGuilda();
     if (['p', 'grupo', 'party'].includes(cmd)) { if (!txt && cmd === 'grupo' && typeof gInvite === 'function') return gInvite(); return txt && chatSend('grupo', txt) }
     { const k = cmd.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); if (EMOTES.some(q => q[0] === k)) return doEmote(k); if (k === 'macro') return toggleMacro(); if (k === 'amigos') return openFriends(); if (k === 'codigo' || k === 'presente') return openGift() }
-    if (['ajuda', 'help', '?'].includes(cmd) && !isAdm()) return log('Chat: /l mensagem (perto de você) · /g mensagem (todos) · /p mensagem (seu grupo) · /grupo (entrar na dungeon do grupo) · /dancar /sentar /acenar /rir · /amigos · /codigo · /macro. Enter abre o chat, Esc fecha.', 'b');
+    if (['ajuda', 'help', '?'].includes(cmd) && !isAdm()) return log('Chat: /l mensagem (perto de você) · /g mensagem (todos) · /p mensagem (seu grupo) · /gu mensagem (sua guilda) · /grupo (entrar na dungeon do grupo) · /dancar /sentar /acenar /rir · /amigos · /codigo · /macro. Enter abre o chat, Esc fecha.', 'b');
     if (isAdm() && window.ONLINE && ['banir', 'ban', 'desbanir', 'unban', 'expulsar', 'kick', 'online', 'quem', 'mutar', 'mute', 'desmutar', 'unmute'].includes(cmd)) { modCmd(cmd, rest); return }
     if (isAdm() && typeof CMDS !== 'undefined' && CMDS.some(c => c.id === cmd.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) { runCmd(v); return }
     if (isAdm()) { admMsg(`Comando "/${cmd}" não existe. Abra o painel (F10) e veja a aba Comandos.`, 'r'); return }
@@ -89,6 +90,7 @@ async function modCmd(cmd, rest) {
 function chatSend(ch, t) {
   if (!CH || !P) return; if (window.ONLINE && (CHAT.mudo || 0) > Date.now()) return log(`Você está sem falar no chat. Tempo que falta: ${mudoFalta()}.`, 'r'); if (Date.now() - CHAT.lastSend < 700) { log('Calma! Espere um instante para mandar outra mensagem.', 'w'); return } CHAT.lastSend = Date.now();
   t = t.slice(0, 160); if (ch === 'grupo' && !partyOn() && !(typeof OL !== 'undefined' && OL.party.length)) { log('Você não está num grupo. Abra o botão Grupo para montar um.', 'w'); return }
+  if (ch === 'guilda' && !GL.min) { log('Você não está numa guilda. Abra o botão Guilda.', 'w'); return }
   const o = { k: 'chat', ch, from: CH.name, t, map: mapKey(), x: P.x, y: P.y, party: CH.party && CH.party.net };
   chatPush({ ch, from: CH.name, t, eu: 1 }); if (ch === 'local') showBubble(CH.name, t, P.x, P.y, P);
   netSend(o); if (ch === 'grupo' && typeof partyReply === 'function') partyReply(t);

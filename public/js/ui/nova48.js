@@ -4,7 +4,7 @@
    ===================================================================== */
 /* ---------- barra de cima: uma fileira para o herói, uma para a luta, uma para o mundo ---------- */
 (function () {
-  const top = $('top'), G = [['Herói', ['bag', 'wheel', 'skills', 'pets', 'visual', 'prof']], ['Combate', ['dung', 'arena', 'raide', 'macro', 'atk', 'seguir']], ['Mundo', ['quest', 'map', 'travel', 'party', 'friends', 'emote', 'gift']]];
+  const top = $('top'), G = [['Herói', ['bag', 'wheel', 'skills', 'pets', 'visual', 'prof']], ['Combate', ['dung', 'arena', 'raide', 'macro', 'atk', 'seguir']], ['Mundo', ['quest', 'map', 'travel', 'party', 'guilda', 'ranks', 'friends', 'emote', 'gift']]];
   const L = document.createElement('div'); L.className = 'tfs';
   for (const [n, ks] of G) { const f = document.createElement('div'); f.className = 'tf1'; f.innerHTML = `<span class="tfn">${n}</span>`; for (const k of ks) { const b = top.querySelector(`[data-m=${k}]`); if (b) f.append(b) } L.append(f) }
   const lado = document.createElement('div'); lado.className = 'tlado'; for (const b of [...top.children]) lado.append(b); top.append(lado, L);
@@ -82,7 +82,7 @@ async function voltaEntra(me) {
   const v = voltaLe(); if (!v || !me || v.user !== me.login) return false; atuTela('Voltando ao jogo', 'Carregando o seu herói…');
   try {
     me = await safeRecover(me); acctFromCloud(me); const c = ACCT.chars.find(q => q.id === v.id); if (!c) { $('atuW').remove(); sessionStorage.removeItem(VOLTA_K); return false } selChar = ACCT.chars.indexOf(c); onlineStart();
-    await Promise.race([enterGame(c, v), new Promise(r => setTimeout(r, 15000))]); if (v.run) { const d = DUNGEONS.find(q => q.id === v.run.id); if (d) await startRun(d, v.run.floor, v.run.mode) } if (v.macro && !MACRO.on) toggleMacro();
+    await Promise.race([enterGame(c, v), new Promise(r => setTimeout(r, 15000))]); if (v.run) { if (v.run.id === 'guilda') await expEntra(); else { const d = DUNGEONS.find(q => q.id === v.run.id); if (d) await startRun(d, v.run.floor, v.run.mode) } } if (v.macro && !MACRO.on) toggleMacro();
     if (v.v !== APPV) { sessionStorage.removeItem(VOLTA_K); log('Jogo atualizado! Você voltou para o mesmo lugar.', 'y') } else log('Você voltou para o mesmo lugar.', 'b');
   } catch (e) { console.error(e); sessionStorage.removeItem(VOLTA_K); if (SCREEN !== 'game') { const d = $('atuW'); if (d) d.remove(); return false } }
   const d = $('atuW'); if (d) { d.classList.add('sai'); setTimeout(() => d.remove(), 500) } return true;

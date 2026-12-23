@@ -53,7 +53,7 @@ function olRemote(p) {
   if (!p || !CH || p.map !== olMap() || !p.map) { OL.rp.delete(p && p.id); return }
   let e = OL.rp.get(p.id); const img = CLASSES[p.cls] ? lookImg(p.cls, p.look) : null;
   if (!e) { e = ent({ kind: 'r', rid: p.id, x: p.x, y: p.y, dir: p.dir || 0, spr: { type: 'lpc', img }, ph: Math.random() * 6, anim: (CLASSES[p.cls] || {}).anim || 'slash', hp: 1 }); OL.rp.set(p.id, e) } else olMove(e, p.x, p.y, p.dir);
-  e.name = p.name; e.look = p.look; e.lvl = p.lvl; e.cls = p.cls; e.spec = p.spec; e.cos = p.cos || {}; e.gr = p.r || 0; e.party = p.party; e.anim = (CLASSES[p.cls] || {}).anim || 'slash'; if (img) e.spr = { type: 'lpc', img };
+  e.name = p.name; e.look = p.look; e.lvl = p.lvl; e.cls = p.cls; e.spec = p.spec; e.cos = p.cos || {}; e.gr = p.r || 0; e.party = p.party; e.g = p.g || null; e.anim = (CLASSES[p.cls] || {}).anim || 'slash'; if (img) e.spr = { type: 'lpc', img };
   const pk = p.pet ? [p.pet.id, p.pet.l, p.pet.f, p.pet.a, p.pet.w].join(':') : ''; if (e.petK !== pk) { e.petK = pk; e.petE = null; const d = p.pet && PETS.find(q => q.id === p.pet.id); if (d) { const o = { lvl: +p.pet.l || 1, forma: p.pet.f, a: p.pet.a | 0, w: p.pet.w | 0 }, ev = petForm(d, o); ensureSprites(petKeys(d, o)).then(() => { if (e.petK === pk) e.petE = ent({ kind: 'q', x: e.x, y: Math.min(e.y + 1, MAP.H - 1), spr: petSprite(d, o), scale: 1.22 + ev * .13, aura: ev ? (d.cores ? d.cores[ev - 1] : '#ffd166') : null }) }) } }
 }
 function olMove(e, x, y, dir) { const d = Math.max(Math.abs(x - e.x), Math.abs(y - e.y)); if (d > 3) { e.x = e.fx = x; e.y = e.fy = y; e.moving = false; if (e.petE) { e.petE.x = e.petE.fx = x; e.petE.y = e.petE.fy = y } } else if (d > 0) move(e, x, y, 150); if (dir != null) e.dir = dir }
@@ -88,6 +88,7 @@ function olRecv(m) {
     case 'pa': pvpRemote(m.d || {}); break;
     case 'pend': pvpEnd(m); break;
     case 'pg': if (typeof gRecv === 'function') gRecv(m); break;
+    case 'gmin': case 'gmuda': case 'gconv': guildaRecv(m); break;
     default: if (typeof socRecv === 'function') socRecv(m);
   }
 }

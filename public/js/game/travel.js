@@ -26,7 +26,7 @@ async function travelTo(id) {
   uiCloseAll(); flash('#b9a6ff', .35); await enterCity(def.portais && def.portais[0] ? [def.portais[0].x, def.portais[0].y + 2] : null, id);
   banner(def.nome, def.sub || ''); if (typeof sfx === 'function') sfx('portal');
 }
-function monLevel() { const d = RUN.d; if (d.mina) return mineLevel(RUN.floor); return d.evento && d.evento.escala ? Math.max(1, CH.lvl - 2 + (RUN.floor - 1)) : RUN.fi.lvl }
+function monLevel() { const d = RUN.d; if (d.guilda) return CH.lvl; if (d.mina) return mineLevel(RUN.floor); return d.evento && d.evento.escala ? Math.max(1, CH.lvl - 2 + (RUN.floor - 1)) : RUN.fi.lvl }
 async function startRun(d, floor, mode) {
   if (d.mina) mode = 'manual';
   const fi = floorInfo(d, floor);
@@ -56,4 +56,4 @@ function leaveRun() {
   if (!RUN) return; const r = RUN; log(`Você saiu de ${r.d.nome}. Ganhos: ${fmt(r.gold)} ouro, ${fmt(r.xp)} xp, ${r.items} itens.`, 'y');
   const def = getCity(CH.city || CIDADE_INICIAL), dp = def && def.dportal; enterCity(dp ? [dp.tx - 2, dp.ty + 1] : null);
 }
-function setMode(m) { if (!RUN) return; if (RUN.d.mina && m === 'idle') { log('Nas minas você joga no modo manual.', 'w'); return } RUN.mode = m; CH.idle = m === 'idle' ? { id: RUN.d.id, floor: RUN.floor } : null; P.path = null; goal = null; log(m === 'idle' ? 'Modo Idle ligado: seu herói luta sozinho.' : 'Modo Manual: você controla o herói.', 'b') }
+function setMode(m) { if (!RUN) return; if (RUN.d.mina && m === 'idle') { log('Nas minas você joga no modo manual.', 'w'); return } if (RUN.d.guilda && m !== 'idle') { log('Na expedição o herói luta sozinho.', 'w'); return } RUN.mode = m; CH.idle = m === 'idle' ? { id: RUN.d.id, floor: RUN.floor } : null; P.path = null; goal = null; log(m === 'idle' ? 'Modo Idle ligado: seu herói luta sozinho.' : 'Modo Manual: você controla o herói.', 'b') }

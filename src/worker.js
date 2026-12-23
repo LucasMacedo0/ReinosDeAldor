@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '53';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '54';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -65,8 +65,10 @@ async function schema(env) {
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT, by_user INTEGER NOT NULL, by_name TEXT, target INTEGER, target_name TEXT, why TEXT, msgs TEXT, ts INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS flags (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, name TEXT, what TEXT NOT NULL, ts INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS admlog (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, login TEXT, what TEXT NOT NULL, ts INTEGER NOT NULL)`),
+    ...G_TABELAS.map(t => env.DB.prepare(t)),
   ]);
   try { await env.DB.prepare('ALTER TABLE chars ADD COLUMN srv TEXT').run() } catch (e) { }   // v53: parte do personagem que só o servidor escreve (Idle, contratos, expedição)
+  if (!(await env.DB.prepare('SELECT 1 AS x FROM rk LIMIT 1').first())) await env.DB.prepare("INSERT OR IGNORE INTO rk (user_id, id, srv, name, cls, lvl) SELECT user_id, id, 'aldor-1', name, cls, lvl FROM chars WHERE deleted = 0").run();   // primeira vez: quem já existia entra nos ranks
   SCHEMA_OK = true;
 }
 function cookie(req, name) { const c = req.headers.get('cookie') || ''; for (const p of c.split(';')) { const [k, ...v] = p.trim().split('='); if (k === name) return v.join('=') } return null }
@@ -136,10 +138,15 @@ function confereJogo(c, r, now, ed) {
   if (i && id !== 'guilda' && andarMax(id, lvl, ed) < 1) { c.idle = null; id = '' } if (i && id && +i.floor > andarMax(id, lvl, ed)) i.floor = andarMax(id, lvl, ed);
   if (id && r && run.on && run.id === id) { const dt = (now - run.t) / 1000; if (dt >= 5 && dt <= 300) { const x = Math.max(0, xpTotal(lvl, c.xp) - xpTotal(Math.max(1, +r.lvl || 1), r.xp0)) / dt, k = Math.min(6, Math.max(0, (+c.kills || 0) - (+r.kills0 || 0)) / dt), n = Math.min(40, (run.n || 0) + 1), w = Math.max(.05, 1 / n); run.x = (run.x || 0) + (x - (run.x || 0)) * w; run.k = (run.k || 0) + (k - (run.k || 0)) * w; run.n = n } }
   else if (id) { run.x = 0; run.k = 0; run.n = 0 }
+  /* monstros para a guilda: nunca mais do que 6 por segundo */
+  if (r) { const dt = Math.min(300, Math.max(0, (now - r.updated) / 1000)), k = Math.floor(Math.min(6 * dt, Math.max(0, (+c.kills || 0) - (+r.kills0 || 0)))); if (id === 'guilda' && run.id === 'guilda') run.ge = (run.ge || 0) + k; else run.gk = (run.gk || 0) + k }
+  let solta = null; if (!run.gt || now - run.gt >= 300e3) { solta = { k: run.gk || 0, e: run.ge || 0 }; run.gt = now; run.gk = 0; run.ge = 0 }
   run.on = id ? 1 : 0; run.id = id; run.f = i ? Math.max(1, Math.floor(+i.floor || 1)) : 0; run.t = now;
   /* aventureiros: só fica quem tem contrato valendo */
   const p = c.party; if (p && Array.isArray(p.members)) { const ct = o.ct ? o.ct.filter(q => q.u > now) : null; if (ct) { p.members = p.members.filter(m => m && ct.some(q => q.n === m.name)).slice(0, 4); for (const m of p.members) { const q = ct.find(q => q.n === m.name); m.cls = q.c; m.ate = q.u } } else p.members = p.members.slice(0, 4) }
-  return { run, F };
+  /* ranks: poder com teto pelo nível, e o andar mais fundo já vencido (pelo nível dos monstros) */
+  let pve = [0, '', 0]; if (solta) for (const k in c.dung || {}) { const q = (ed || {})[k] || DGN[k], f = c.dung[k] | 0; if (!q || f < 1) continue; const v = q[0] + (f - 1) * q[1]; if (v > pve[0]) pve = [v, k, f] }
+  const M = realMax(lvl); return { run, F, solta, pve, pw: Math.max(0, Math.min(+c.pw || 0, M.ref * 40 + M.mhp * .01 + M.def * 2)) };
 }
 function checkChar(c, r, now, grant) {   // r = linha anterior (com gold0 e cas0) ou undefined
   const F = [], fix = {}; let hard = false; const num0 = v => Number.isFinite(+v) ? +v : 0; let lvl = Math.max(1, num0(c.lvl)), gold = Math.max(0, num0(c.gold));
@@ -171,12 +178,14 @@ async function saveAccount(env, uid, b, now = Date.now(), adm = false) {
     if (r && r.rev !== base && !(sid && r.sid === sid)) { conflict.push(c.id); if (!r.deleted && text !== r.data) bk(c.id, c.name, c.lvl, text, 'outro aparelho'); continue }   // a mesma aba nunca conflita com ela mesma
     if (!adm) { const k = checkChar(c, r, now, grant); for (const [t, w] of k.F) q.push(env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM flags WHERE user_id = ? AND done = 0 AND ts > ? AND substr(what, 1, 5) = ?)').bind(uid, clip(c.name, 40), clip(t.padEnd(5).slice(0, 5) + ': ' + w, 200), now, uid, now - 1800e3, t.padEnd(5).slice(0, 5)));
       if (k.hard) { if (!r || now - (r.lastbk || 0) > 60e3) bk(c.id, c.name, c.lvl, text, 'suspeito') } if (k.fix) fix = k.fix }
-    const J = confereJogo(c, r, now, adm ? new Proxy({}, { get: () => [1, 1, true] }) : ed); for (const [t, w] of J.F) q.push(env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM flags WHERE user_id = ? AND done = 0 AND ts > ? AND substr(what, 1, 5) = ?)').bind(uid, clip(c.name, 40), clip(t + ': ' + w, 200), now, uid, now - 1800e3, t)); text = JSON.stringify(c);
+    const J = confereJogo(c, r, now, adm ? new Proxy({}, { get: (_, k) => { const q = (ed || {})[k] || DGN[k]; return q ? [q[0], q[1], true] : undefined } }) : ed);
+    if (J.solta) { q.push(rankChar(env, uid, c, J.pw, J.pve)); if (J.solta.k + J.solta.e > 0) q.push(...somaGuilda(env, uid, J.solta.k, J.solta.e, now)) }
+    for (const [t, w] of J.F) q.push(env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM flags WHERE user_id = ? AND done = 0 AND ts > ? AND substr(what, 1, 5) = ?)').bind(uid, clip(c.name, 40), clip(t + ': ' + w, 200), now, uid, now - 1800e3, t)); text = JSON.stringify(c);
     if (r && now - (r.lastbk || 0) >= BACKUP_MS) bk(c.id, r.name, r.lvl, r.data, r.lastbk ? 'a cada 30 min' : 'primeira cópia');
     const rev = (r ? r.rev : 0) + 1; out[c.id] = rev;
     q.push(env.DB.prepare(`INSERT INTO chars (user_id, id, name, cls, lvl, data, rev, sid, updated, srv, deleted) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, json_set('{}', '$.run', json(?10)), 0) ON CONFLICT(user_id, id) DO UPDATE SET name = excluded.name, cls = excluded.cls, lvl = excluded.lvl, data = excluded.data, rev = excluded.rev, sid = excluded.sid, updated = excluded.updated, srv = json_set(COALESCE(chars.srv, '{}'), '$.run', json(?10)), deleted = 0`).bind(uid, c.id, clip(c.name, 40), clip(c.cls, 20), c.lvl | 0 || 1, text, rev, sid, now, JSON.stringify(J.run)));
   }
-  for (const id of (b.del || []).slice(0, 12)) if (CHAR_ID.test(String(id))) q.push(env.DB.prepare('UPDATE chars SET deleted = ?, rev = rev + 1 WHERE user_id = ? AND id = ?').bind(now, uid, id));
+  for (const id of (b.del || []).slice(0, 12)) if (CHAR_ID.test(String(id))) q.push(env.DB.prepare('UPDATE chars SET deleted = ?, rev = rev + 1 WHERE user_id = ? AND id = ?').bind(now, uid, id), env.DB.prepare('DELETE FROM rk WHERE user_id = ? AND id = ?').bind(uid, id));
   if (b.meta && typeof b.meta === 'object') q.push(env.DB.prepare('INSERT INTO metas (user_id, data, updated) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind(uid, clip(JSON.stringify(metaOf(b.meta)), 200000), now));
   const bks = [...cur.values()].filter(r => now - (r.lastbk || 0) >= BACKUP_MS); for (const r of bks) q.push(env.DB.prepare('DELETE FROM backups WHERE user_id = ? AND char_id = ? AND bid NOT IN (SELECT bid FROM backups WHERE user_id = ? AND char_id = ? ORDER BY bid DESC LIMIT ?) AND created < ?').bind(uid, r.id, uid, r.id, BACKUP_KEEP, now - 3 * 864e5));
   if (q.length) await env.DB.batch(q); return { ok: true, revs: out, conflict, backup: bks.length, fix: fix || undefined };
@@ -237,7 +246,9 @@ async function api(req, env, url) {
   if (p === '/api/world' && m === 'GET') { const r = await env.DB.prepare('SELECT k, v FROM world').all(); const o = {}; for (const x of r.results) o[x.k] = x.v; return json(o) }
   if (p.startsWith('/api/world/') && m === 'GET') { const k = decodeURIComponent(p.slice(11)), r = await env.DB.prepare('SELECT v FROM world WHERE k = ?').bind(k).first(); return json({ k, v: r ? r.v : null }) }
   if (p === '/api/rank' && m === 'GET') { const r = await env.DB.prepare('SELECT name, pts, w, l FROM pvp ORDER BY pts DESC, w DESC LIMIT 50').all(); return json(r.results) }
+  if (p === '/api/ranks' && m === 'GET') { const t = url.searchParams.get('t'); if (!['poder', 'nivel', 'pvp', 'pve', 'raide', '5x5', 'guilda'].includes(t)) return err('Rank inválido.'); return json(await ranks(env, t, url.searchParams.get('e') === 'global')) }
   const u = await userOf(req, env); if (!u) return err('Entre na sua conta.', 401);
+  if (p === '/api/guilda' || (p === '/api/guildas' && m === 'GET')) return guildaApi(req, env, url, u, { json, err, body, ofensa, mundo, clip });
   if (p === '/api/me' && m === 'GET') return json({ login: u.login, adm: await isAdmin(env, u), ...await loadAccount(env, u.id) });
   if (p === '/api/save' && m === 'PUT') {
     { const k = SALVA.get(u.id) || { t: 0, n: 0 }, n0 = Date.now(); if (n0 - k.t > 60e3) { k.t = n0; k.n = 0 } if (++k.n > 40) return err('Salvando rápido demais. Espere um pouco.', 429); SALVA.set(u.id, k); if (SALVA.size > 2000) SALVA.delete(SALVA.keys().next().value) }
@@ -252,13 +263,13 @@ async function api(req, env, url) {
   /* entrou com um personagem: o servidor diz quanto tempo passou, o ritmo do Idle e os contratos que ainda valem. Cada período é pago uma vez só */
   if (p === '/api/entrar' && m === 'POST') {
     let b; try { b = await body(req) } catch (e) { return err('Inválido.') } const id = String(b.id || ''), now = Date.now(); if (!CHAR_ID.test(id)) return err('Inválido.');
-    const r = await env.DB.prepare("SELECT srv, updated, json_extract(data, '$.party.members') AS pm, json_extract(data, '$.afkMine') AS am FROM chars WHERE user_id = ? AND id = ? AND deleted = 0").bind(u.id, id).first(); if (!r) return json({ el: 0, ct: [], agora: now });
-    const o = srvDe(r), run = o.run, el = Math.min(OFF_MAX, Math.max(0, now - ((run && run.t) || r.updated))), out = { el: 0, xps: 0, kps: 0, agora: now }; let ct = o.ct;
+    const r = await env.DB.prepare("SELECT srv, updated, json_extract(data, '$.party.members') AS pm, json_extract(data, '$.afkMine') AS am FROM chars WHERE user_id = ? AND id = ? AND deleted = 0").bind(u.id, id).first(); if (!r) return json({ el: 0, ct: [], agora: now, guild: await guildaCurta(env, u.id) });
+    const o = srvDe(r), run = o.run && o.run.id === 'guilda' ? { ...o.run, on: 0 } : o.run, el = Math.min(OFF_MAX, Math.max(0, now - ((run && run.t) || r.updated))), out = { el: 0, xps: 0, kps: 0, agora: now }; let ct = o.ct;
     if (!ct) { ct = []; try { for (const m of JSON.parse(r.pm || '[]').slice(0, 4)) if (m && CONTRATO_CLS.includes(m.cls)) ct.push({ n: clip(m.name, 24), c: m.cls, u: now + CONTRATO_MS }) } catch (e) { } }   // quem já tinha aventureiros ganha um último contrato de 2 horas
     ct = ct.filter(q => q.u > now); const novo = { ...(run || { on: 0 }), t: now };
     if (el >= 60e3 && ((run && run.on) || r.am || !run)) { const q = await env.DB.prepare("UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.run', json(?), '$.ct', json(?)) WHERE user_id = ? AND id = ? AND COALESCE(json_extract(srv, '$.run.t'), 0) = ?").bind(JSON.stringify(novo), JSON.stringify(ct), u.id, id, (run && run.t) || 0).run(); if (q.meta.changes) Object.assign(out, { el, xps: (run && run.n >= 2 && run.x) || 0, kps: (run && run.n >= 2 && run.k) || 0 }) }
     else if (!o.ct || o.ct.length !== ct.length) await env.DB.prepare("UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.ct', json(?)) WHERE user_id = ? AND id = ?").bind(JSON.stringify(ct), u.id, id).run();
-    return json({ ...out, ct });
+    return json({ ...out, ct, guild: await guildaCurta(env, u.id) });
   }
   /* contratar ou dispensar um aventureiro */
   if (p === '/api/contrato' && m === 'POST') {
@@ -414,6 +425,7 @@ export default {
 import { Invasao, INV, proxInvasao, horasOk } from '../public/js/net/invasao_motor.js';
 import { DurableObject } from 'cloudflare:workers';
 import { Partidas } from './partidas.js';
+import { G_TABELAS, somaGuilda, rankChar, rankGrupo, ranks, guildaApi, guildaCurta, guildaDe } from './guilda.js';
 import { ofensa, MUTE_MS, MOTIVO } from './moderacao.js';
 /* nome que os outros veem: nunca o login da conta, sem símbolos invisíveis e sem ofensa */
 const nomeOk = (n, uid) => { n = clip(n, 24).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').replace(/\s+/g, ' ').trim(); return n && !ofensa(n) ? n : 'Herói ' + uid };
@@ -455,6 +467,10 @@ export class World extends DurableObject {
     if (o.act === 'find') {   // ignora maiúsculas e espaços repetidos; com "pre", aceita o começo do nome se só um jogador combinar
       const n = nm(o.name); let f = L.filter(([, a]) => nm(a.name) === n || nm(a.login) === n); if (!f.length && o.pre) f = L.filter(([, a]) => nm(a.name).startsWith(n));
       const ids = [...new Set(f.map(([, a]) => a.uid))]; return r({ uid: ids.length === 1 ? ids[0] : 0, many: ids.length > 1, name: ids.length === 1 ? f[0][1].name : '' }) }
+    /* guilda: muda o que aparece em cima do nome, avisa os membros e entrega convites */
+    if (o.act === 'guild' || o.act === 'gicone') { for (const [ws, a] of L) if (o.act === 'guild' ? a.uid === o.uid : a.g && a.g.i === o.gid) { a.g = o.g || undefined; ws.serializeAttachment(a); this.send(ws, { t: 'gmin', g: o.g || null }); if (a.name) this.near(ws, a, { t: 'pos', p: this.pub(a) }) } return r({ ok: 1 }) }
+    if (o.act === 'gmuda') { for (const [ws, a] of L) if (a.g && a.g.i === o.gid) this.send(ws, { t: 'gmuda' }); return r({ ok: 1 }) }
+    if (o.act === 'gconv') { for (const [ws, a] of L) if (a.uid === o.uid) this.send(ws, { t: 'gconv', gid: o.gid, nome: o.nome, icone: o.icone, de: o.de }); return r({ ok: 1 }) }
     if (o.act === 'log') { let uid = o.uid, name = ''; const f = L.find(([, a]) => uid ? a.uid === uid : nm(a.name) === nm(o.name)); if (f) { uid = f[1].uid; name = f[1].name } if (!uid) for (const [k, v] of this.said) if (v.length && nm(v[v.length - 1].n) === nm(o.name)) uid = k; const ms = this.said.get(uid) || []; return r({ uid: uid || 0, name: name || (ms.length ? ms[ms.length - 1].n : ''), msgs: ms }) }
     if (o.act === 'reload') { let n = 0; for (const [ws, a] of L) if (a.uid === o.uid) { n++; this.send(ws, { t: 'reload', text: o.why }) } return r({ n }) }
     if (o.act === 'world') { let n = 0; for (const [ws, a] of L) if (a.uid !== o.by) { n++; this.send(ws, { t: 'world', k: o.k }) } return r({ n }) }
@@ -498,7 +514,7 @@ export class World extends DurableObject {
   }
   all() { return this.ctx.getWebSockets().map(ws => [ws, ws.deserializeAttachment()]).filter(([, a]) => a) }
   send(ws, o) { try { ws.send(JSON.stringify(o)) } catch (e) { } }
-  pub(a) { const i = this.info.get(a.uid) || {}; return { id: a.uid, name: a.name, cls: a.cls, spec: i.spec, lvl: a.lvl, look: i.look, cos: i.cos, pet: i.pet, r: i.r, map: a.map, x: a.x, y: a.y, dir: a.dir, party: a.party } }
+  pub(a) { const i = this.info.get(a.uid) || {}; return { id: a.uid, name: a.name, cls: a.cls, spec: i.spec, lvl: a.lvl, look: i.look, cos: i.cos, pet: i.pet, r: i.r, g: a.g, map: a.map, x: a.x, y: a.y, dir: a.dir, party: a.party } }
   near(ws, a, m) { if (!a.map) return; for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, m) }
   async webSocketMessage(ws, raw) {
     if (typeof raw !== 'string' || raw.length > 6000) return; let m; try { m = JSON.parse(raw) } catch (e) { return }
@@ -506,7 +522,7 @@ export class World extends DurableObject {
     const t = Date.now(); a.n = (a.nt && t - a.nt < 1000) ? (a.n || 0) + 1 : 1; a.nt = a.n === 1 ? t : a.nt; if (a.n > (a.match ? 90 : 50)) return save();   // limite de mensagens por segundo
     if (await this.px.msg(ws, a, m, t, save)) return;
     switch (m.t) {
-      case 'hello': { const first = !a.name, lv0 = a.lvl; a.name = nomeOk(m.name, a.uid); a.cls = clip(m.cls, 16); a.lvl = Math.max(1, Math.min(1e9, Math.floor(+m.lvl) || 1)); save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0 };
+      case 'hello': { const first = !a.name, lv0 = a.lvl; if (first) { const g = await guildaDe(this.env, a.uid).catch(() => null); if (g) a.g = g } a.name = nomeOk(m.name, a.uid); a.cls = clip(m.cls, 16); a.lvl = Math.max(1, Math.min(1e9, Math.floor(+m.lvl) || 1)); save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0 };
         const o0 = this.info.get(a.uid) || {}, { snap: sn0, ...rest0 } = o0; if (JSON.stringify(inf) !== JSON.stringify(rest0)) { this.info.set(a.uid, { ...inf, snap: sn0 }); await this.ctx.storage.put('i' + a.uid, inf); this.near(ws, a, { t: 'pos', p: this.pub(a) }) } else if (!first && lv0 !== a.lvl) this.near(ws, a, { t: 'lv', id: a.uid, lvl: a.lvl });   // subiu de nível: mensagem curtinha
         if (!first && lv0 !== a.lvl && a.party) for (const [w, b] of this.all()) if (w !== ws && b.party === a.party && b.map !== a.map) this.send(w, { t: 'lv', id: a.uid, lvl: a.lvl });
         /* quem recarregou para atualizar volta para o mesmo grupo */
@@ -529,8 +545,8 @@ export class World extends DurableObject {
       case 'inspr': { const to = this.all().find(([, b]) => b.uid === +m.to && b.insp === a.uid), d = small(m.d, 5000); if (to && d) this.send(to[0], { t: 'inspr', id: a.uid, lvl: a.lvl, d }); else if (!to) this.send(ws, { t: 'inspf', id: +m.to }); break }   // enquanto a janela estiver aberta, cada troca de set chega na hora
       case 'inspx': { a.insp = 0; save(); break }
       case 'emote': { const e = clip(m.e, 12); if (/^[a-z]+$/.test(e)) this.near(ws, a, { t: 'emote', id: a.uid, e }); break }
-      case 'chat': { const txt = clip(m.text, 160).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').trim(); if (!txt || !(await this.podeFalar(ws, a, txt, t))) break; const ch = ['local', 'global', 'grupo'].includes(m.ch) ? m.ch : 'local'; const o = { t: 'chat', ch, from: a.name, text: txt, x: a.x, y: a.y, id: a.uid, adm: a.adm };
-        for (const [w, b] of this.all()) { if (w === ws) continue; if (ch === 'global' || (ch === 'local' && b.map === a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= LOCAL_R) || (ch === 'grupo' && a.party && b.party === a.party)) this.send(w, o) } await this.remember(a, ch, txt); break }
+      case 'chat': { const txt = clip(m.text, 160).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').trim(); if (!txt || !(await this.podeFalar(ws, a, txt, t))) break; const ch = ['local', 'global', 'grupo', ...(a.g ? ['guilda'] : [])].includes(m.ch) ? m.ch : 'local'; const o = { t: 'chat', ch, from: a.name, text: txt, x: a.x, y: a.y, id: a.uid, adm: a.adm };
+        for (const [w, b] of this.all()) { if (w === ws) continue; if (ch === 'global' || (ch === 'local' && b.map === a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= LOCAL_R) || (ch === 'grupo' && a.party && b.party === a.party) || (ch === 'guilda' && a.g && b.g && b.g.i === a.g.i)) this.send(w, o) } await this.remember(a, ch, txt); break }
       case 'dm': { const txt = clip(m.text, 160).trim(); if (!txt || !(await this.podeFalar(ws, a, txt, t))) break; const to = this.all().find(([, b]) => m.to ? b.uid === +m.to : b.name.toLowerCase() === clip(m.name, 24).toLowerCase()); if (!txt) break; if (!to) { this.send(ws, { t: 'note', text: 'Esse jogador não está online.' }); break } this.send(to[0], { t: 'dm', from: a.name, id: a.uid, text: txt }); this.send(ws, { t: 'dmok', to: to[1].name, id: to[1].uid, text: txt }); await this.remember(a, 'para ' + to[1].name, txt); break }
       case 'pinv': { const to = this.all().find(([, b]) => m.id ? b.uid === +m.id : b.name.toLowerCase() === clip(m.to, 24).toLowerCase()); if (!to) { this.send(ws, { t: 'note', text: 'Jogador não encontrado ou fora do jogo.' }); break } this.send(to[0], { t: 'pinv', from: a.name, id: a.uid }); this.send(ws, { t: 'note', text: `Convite enviado para ${to[1].name}.` }); break }
       case 'pacc': { const inv = this.all().find(([, b]) => b.uid === +m.id); if (!inv) break; const pid = inv[1].party || 'p' + inv[1].uid + '_' + t; const mem = this.all().filter(([, b]) => b.party === pid).length; if (mem >= 5) { this.send(ws, { t: 'note', text: 'O grupo está cheio.' }); break }
@@ -592,6 +608,7 @@ export class World extends DurableObject {
   party(pid) { const mem = this.all().filter(([, b]) => b.party === pid), names = mem.map(([, b]) => ({ id: b.uid, name: b.name, cls: b.cls, lvl: b.lvl })); for (const [w] of mem) this.send(w, { t: 'party', members: names }) }
   /* números para o painel do ADM: uma visita por conta e por dia, e o pico de gente online */
   visita(a) { const d = diaBR(); this.vis = this.vis && this.vis.d === d ? this.vis : { d, s: new Set(), p: 0 }; const L = [], n = this.all().length; if (!this.vis.s.has(a.uid)) { this.vis.s.add(a.uid); L.push(this.env.DB.prepare('INSERT OR IGNORE INTO visitas (user_id, dia) VALUES (?, ?)').bind(a.uid, d)) } if (n > this.vis.p) { this.vis.p = n; L.push(this.env.DB.prepare('INSERT INTO picos (dia, n) VALUES (?, ?) ON CONFLICT(dia) DO UPDATE SET n = MAX(n, excluded.n)').bind(d, n)) } if (L.length) this.env.DB.batch(L).catch(() => { }) }
+  rankG(tipo, mem, o) { const S = rankGrupo(this.env, tipo, mem, o); if (S.length) this.env.DB.batch(S).catch(e => console.log('rank', e && e.message)) }
   placar(tipo, L) { const S = L.filter(q => q[0]).map(([c, v]) => this.env.DB.prepare('INSERT INTO placar (cls, tipo, v, d) VALUES (?, ?, ?, ?) ON CONFLICT(cls, tipo) DO UPDATE SET v = v + excluded.v, d = d + excluded.d').bind(clip(c, 16), tipo, v ? 1 : 0, v ? 0 : 1)); if (S.length) this.env.DB.batch(S).catch(() => { }) }
   async finish(win, lose) {   // win/lose = [ws, attachment]
     const [lw, la] = lose, du = la.match[0] === 'd'; la.match = ''; la.q = 0; try { lw.serializeAttachment(la) } catch (e) { } this.send(lw, { t: 'pend', win: false, pts: du ? 0 : -10, duel: du });

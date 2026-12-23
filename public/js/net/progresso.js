@@ -19,7 +19,7 @@ setInterval(() => {
 /* pede ao servidor o tempo fora e os contratos. Devolve { el, xps, kps } */
 async function progEntra(c) {
   if (window.ONLINE && ACCT && ACCT.online) {
-    try { const r = await api('entrar', { method: 'POST', body: { id: c.id } }); contratosPoe(c, r.ct || []); return r } catch (e) { return { el: 0 } }   // sem resposta: o tempo continua anotado e é pago na próxima entrada
+    try { const r = await api('entrar', { method: 'POST', body: { id: c.id } }); contratosPoe(c, r.ct || []); GL.min = r.guild || null; GL.d = null; return r } catch (e) { return { el: 0 } }   // sem resposta: o tempo continua anotado e é pago na próxima entrada
   }
   const t = RELOGIO.agora(), r = c.ritmo && c.idle && c.ritmo.id === c.idle.id ? c.ritmo : null; for (const m of (c.party && c.party.members) || []) if (!m.ate) m.ate = t + CONTRATO_MS; contratosVe(c);
   return { el: Math.min(OFF_MAX, Math.max(0, t - (c.lastSeen || t))), xps: r ? r.x : 0, kps: r ? r.k : 0 };

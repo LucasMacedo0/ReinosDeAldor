@@ -42,17 +42,17 @@ const P0DIE = { t: 0 };
 function renasce() {
   const grupo = typeof OL !== 'undefined' && OL.dg, de = RUN.floor; RUN.deaths++; RUN.kills = 0; if (grupo && OL.dg.role === 'guest') { const f = MAP.start; Object.assign(P, { dead: false, deadT: 0, x: f[0], fx: f[0], y: f[1], fy: f[1], hp: STATS.mhp, mp: STATS.mmp, moving: false }); return }
   if (!grupo && !RUN.d.mina) { RUN.floor = Math.max(1, de - 1); RUN.segura = 1 } if (CH.idle) CH.idle.floor = RUN.floor; loadFloor(); if (typeof uiTrava === 'function') uiTrava();
-  if (!grupo && !RUN.d.mina) log(de > 1 ? `Você renasceu no andar ${RUN.floor}, o último que venceu, e vai repetir ele. Para tentar subir de novo, aperte "Subir andares".` : 'Você renasceu no andar 1 e vai repetir ele até ficar mais forte.', 'b');
+  if (RUN.d.guilda) return; if (!grupo && !RUN.d.mina) log(de > 1 ? `Você renasceu no andar ${RUN.floor}, o último que venceu, e vai repetir ele. Para tentar subir de novo, aperte "Subir andares".` : 'Você renasceu no andar 1 e vai repetir ele até ficar mais forte.', 'b');
 }
 /* o andar está travado? pelo jogador (CH.set.trava) ou porque ele caiu (RUN.segura) */
-const andarPreso = () => !!(RUN && !RUN.d.mina && (CH.set.trava || RUN.segura));
+const andarPreso = () => !!(RUN && !RUN.d.mina && (RUN.d.guilda || CH.set.trava || RUN.segura));
 /* repete o andar. No andar do chefe ele só volta depois de vencer a leva de monstros */
-function repeteAndar() { RUN.kills = 0; RUN.voltas = (RUN.voltas || 0) + 1; if (RUN.floor % FLOORS_PER !== 0) return; if (RUN.espera) { RUN.espera = 0; spawnBoss() } else RUN.espera = 1 }
+function repeteAndar() { RUN.kills = 0; RUN.voltas = (RUN.voltas || 0) + 1; if (RUN.floor % FLOORS_PER !== 0 && !RUN.d.guilda) return; if (RUN.espera || (RUN.d.guilda && !RUN.gch)) { RUN.espera = 0; RUN.gch = 1; spawnBoss() } else { RUN.espera = 1; RUN.gch = 0 } }
 function killMon(m) {
   if (m.ah) { arDown(m); return }
   MONS = MONS.filter(x => x !== m); CORPSES.push({ ...m, deadT: now, moving: false });
   if (P && P.tgt === m) { P.lastTgt = m; P.tgt = null } CH.kills++; track('kill'); TUTS.kills++; if (m.boss || Math.random() < .25) sfx(m.boss ? 'evil' : 'die', .6);
-  const B = STATS.B, gold = m.gold * (1 + B.gold / 100) * evMul('gold'), xp = evMul('xp') * m.xp * (1 + B.xp / 100) * xpPenalty(m.lvl, CH.lvl) * ADMF.xp * (typeof partyXpMul === 'function' && !m.dummy ? partyXpMul() : 1);
+  const B = STATS.B, gold = m.gold * (1 + B.gold / 100) * evMul('gold'), xp = evMul('xp') * m.xp * (1 + B.xp / 100) * xpPenalty(m.lvl, CH.lvl) * ADMF.xp * (RUN && RUN.d.guilda ? 2.5 : 1) * (typeof partyXpMul === 'function' && !m.dummy ? partyXpMul() : 1);
   CH.gold += gold; gainXp(xp); if (RUN) { RUN.gold += gold; RUN.xp += xp; RUN.killsTotal++ }
   const [x, y] = efeet(m); TX.push({ x, y: y - 50 * m.scale, t: '+' + fmt(gold) + ' ouro', c: '#f2c94c', t0: now, small: 1 });
   const chance = m.boss ? 1 : Math.min(1, .055 * (1 + B.mf / 200) * ADMF.drop * evMul('drop'));
