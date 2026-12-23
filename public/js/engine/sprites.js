@@ -30,7 +30,7 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
     else if (e.moving && now - e.mt < e.dur) col = 1 + Math.floor(now / 70) % 8;
     else if (S.img._lend) col = 9 + Math.floor(now / 190 + (e.ph || 0)) % 4;
     else breathe = Math.sin(now / 420 + (e.ph || 0)) > 0 ? 1 : 0;
-    if (S.img.pronto && !S.img._ok && !S.img._pv) { vulto(c, cx, by, sc); if (alpha < 1) c.globalAlpha = 1; if (lf) c.restore(); return }   // ainda montando: um vulto, nunca vazio
+    if (S.img.pronto && !S.img._ok && !S.img._pv) { const mi = S.img._mini && miniLook(...S.img._mini); if (mi && mi._ok) c.drawImage(mi, cx - 32 * sc, by - 62 * sc, 64 * sc, 64 * sc); else vulto(c, cx, by, sc); if (alpha < 1) c.globalAlpha = 1; if (lf) c.restore(); return }   // ainda montando: um vulto, nunca vazio
     const w = 64 * sc; let dx = cx - w / 2, dy = by - 62 * sc; const em = e.emo && !e.deadT && at >= A2.d && emotePose(e);
     if (em) { row = em.row; col = em.col; breathe = 0; dy += (em.dy || 0) * sc; dx += em.dx || 0 }
     if (em && em.cut) { pinta(col * 64, row * 64, 64, 64 - em.cut, dx, dy, w, (64 - em.cut) * sc); pinta(col * 64 + 16, row * 64 + 62 - 6, 32, 6, dx + 16 * sc, by - 6 * sc, 32 * sc, 6 * sc) } else

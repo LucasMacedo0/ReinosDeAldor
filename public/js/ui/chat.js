@@ -96,16 +96,7 @@ function chatSend(ch, t) {
 /* balão de fala em cima da cabeça */
 const BUBBLES = [];
 function showBubble(from, t, x, y, ent2) { const e = ent2 || (from === CH.name ? P : null); BUBBLES.push({ e, from, t: t.length > 60 ? t.slice(0, 58) + '…' : t, x, y, t0: now, until: now + 4500 + t.length * 40 }); while (BUBBLES.length > 8) BUBBLES.shift() }
-function drawBubbles(c) {
-  for (let i = BUBBLES.length - 1; i >= 0; i--) { const b = BUBBLES[i]; if (now > b.until) { BUBBLES.splice(i, 1); continue }
-    let x, y; if (b.e) { const p = pos(b.e); x = p[0] + 16; y = p[1] - 46 - (b.e.lift || 0) } else { x = b.x * T + 16; y = b.y * T - 46 }
-    const a = Math.min(1, (b.until - now) / 400, (now - b.t0) / 150); c.save(); c.globalAlpha = a; c.font = '700 11px "Nunito Sans", sans-serif';
-    const words = b.t.split(' '), lines = []; let ln = ''; for (const w of words) { if (c.measureText(ln + ' ' + w).width > 150 && ln) { lines.push(ln); ln = w } else ln = ln ? ln + ' ' + w : w } lines.push(ln);
-    const w = Math.max(...lines.map(l => c.measureText(l).width)) + 14, h = lines.length * 13 + 8, bx = x - w / 2, by = y - h;
-    c.fillStyle = 'rgba(255,250,236,.96)'; c.strokeStyle = '#3a2a16'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(bx, by, w, h, 6); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(x - 5, by + h - .5); c.lineTo(x, by + h + 6); c.lineTo(x + 5, by + h - .5); c.fill(); c.stroke();
-    c.fillStyle = '#2a1a0a'; c.textAlign = 'center'; c.textBaseline = 'top'; lines.forEach((l, k) => c.fillText(l, x, by + 4 + k * 13)); c.restore() }
-}
+let drawBubbles = function () { };   // desenho em js/ui/nova48.js
 /* ---------- avisos do ADM fora do chat ---------- */
 function admMsg(t, c = 'p') {
   let el = $('admToast'); if (!el) { el = document.createElement('div'); el.id = 'admToast'; $('hud').appendChild(el) }

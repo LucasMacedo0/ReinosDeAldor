@@ -1,8 +1,8 @@
 /* ---------------- entrar no jogo ---------------- */
-async function enterGame(c) {
+async function enterGame(c, volta) {
   CH = fixChar(c); ACCT.last = c.id; rollMissions(CH); calcStats(CH);
   $('log').innerHTML = ''; show('game'); P = null;
-  const off = offlineGains(); await enterCity();
+  const off = offlineGains(); await enterCity(volta && volta.at, volta && volta.city);
   setNpcList(); uiSkills(); uiMode(); if (typeof olHello === 'function' && window.ONLINE) { onlineStart(); olHello() }
   log(`Bem-vindo a Aldor, ${CH.name}!`, 'b');
   if (CH._mback) { log(`As montarias saíram do jogo. Você recebeu ${fmt(CH._mback)} fichas de volta.`, 'y'); delete CH._mback }
@@ -15,7 +15,7 @@ async function enterGame(c) {
   if (CH.tut == null) { if (CH.lvl <= 2 && !Object.keys(CH.dung).length) setTimeout(() => startTutorial(), 800); else CH.tut = TUT.length } else if (CH.tut < TUT.length) startTutorial();
 }
 function offlineGains() {
-  const id = CH.idle, el = Math.min(12 * 3600e3, Date.now() - (CH.lastSeen || Date.now()));
+  const id = CH.idle, el = Math.min(12 * 3600e3, RELOGIO.agora() - (CH.lastSeen || RELOGIO.agora()));
   if (!id && CH.afkMine && el >= 60e3 && typeof afkMineRate === 'function') { const got = afkMineRate().map(([m, n]) => [m, Math.floor(n * .35 * el / 3600e3)]).filter(([, n]) => n > 0); for (const [m, n] of got) CH.mats[m] = (CH.mats[m] || 0) + n; const pr = CH.prof.min; pr.x += Math.floor(el / 3000); while (pr.x >= profXp(pr.l)) { pr.x -= profXp(pr.l); pr.l++ } return { el, mine: got } }
   if (!id || el < 60e3) return null; const d = DUNGEONS.find(x => x.id === id.id); if (!d) return null;
   const floor = id.floor, L = d.evento && d.evento.escala ? CH.lvl : d.nivel + (floor - 1) * (d.nivelPorAndar || 1), S = calcStats(CH);

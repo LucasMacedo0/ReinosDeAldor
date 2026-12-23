@@ -13,7 +13,7 @@ function loadStore() {
 }
 function loadAcct(user) { const s = loadStore(); const u = user ?? s.last; return u && s.accounts[u] ? s.accounts[u] : null }
 function saveAcct() {
-  if (!ACCT) return; if (CH) CH.lastSeen = Date.now();
+  if (!ACCT) return; if (CH) CH.lastSeen = RELOGIO.agora();
   if (ACCT.online) { if (typeof cloudSave === 'function') cloudSave(); return }   // online: vai para o banco de dados do servidor
   try { const s = loadStore(); s.accounts[ACCT.user] = ACCT; s.last = ACCT.user; localStorage.setItem(SAVE_KEY, JSON.stringify(s)) } catch (e) { }
 }

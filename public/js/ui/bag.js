@@ -24,6 +24,8 @@ function sellItems(list, how) {
 function openQuickSell() {
   const Q = CH.set.qs || (CH.set.qs = { maxR: 1, worse: 1, keepSet: 1, below: 0, how: 'sell' });
   const pick = () => CH.inv.filter(i => !i.lock && i.r <= Q.maxR && (!Q.keepSet || !i.set) && (!Q.worse || !CH.eq[i.slot] || itemScore(i) <= itemScore(CH.eq[i.slot])) && (!Q.below || i.ilvl < Q.below));
+  const passa = CH.inv.filter(i => i.r <= Q.maxR && (!Q.below || i.ilvl < Q.below)), fora = { set: passa.filter(i => !i.lock && Q.keepSet && i.set), worse: passa.filter(i => !i.lock && !(Q.keepSet && i.set) && Q.worse && CH.eq[i.slot] && itemScore(i) > itemScore(CH.eq[i.slot])), lock: passa.filter(i => i.lock) };
+  const nR = L => { const m = L.filter(i => i.r === 5).length; return `<b>${L.length}</b>${m ? ` (${m} mítico${m > 1 ? 's' : ''})` : ''}` };
   const L = pick(), g = L.reduce((a, i) => a + itemValue(i), 0), f = L.reduce((a, i) => a + Math.ceil(FRAG_BY_RARITY[i.r] * (1 + i.ref * .3)), 0);
   openWin('Venda rápida', `<p class="mut">Escolha as regras. Itens com 🔒 nunca são vendidos.</p>
     <div class="row"><div>Raridade até</div><div class="chips">${RARITIES.map((R, i) => `<button data-qr="${i}" aria-pressed="${Q.maxR === i}" style="color:${R.c}">${R.n}</button>`).join('')}</div></div>
@@ -32,10 +34,12 @@ function openQuickSell() {
     <div class="row"><div>Só abaixo do nível<small>0 = qualquer nível</small></div><input id="qsLv" type="number" min="0" value="${Q.below}" style="width:90px"></div>
     <div class="row"><div>O que fazer</div><div class="chips"><button data-qh="sell" aria-pressed="${Q.how === 'sell'}">Vender</button><button data-qh="dis" aria-pressed="${Q.how === 'dis'}">Desmontar</button></div></div>
     <div class="qsprev">${L.length ? `<b>${L.length}</b> itens · ${Q.how === 'sell' ? `<b class="gold">${fmt(g)} ouro</b>` : `<b>${fmt(f)} fragmentos</b>`}<div class="igrid">${L.slice(0, 40).map(i => itemCell(i)).join('')}</div>` : '<span class="mut">Nenhum item com essas regras.</span>'}</div>
+    ${fora.set.length + fora.worse.length + fora.lock.length ? `<h4>Ficaram de fora</h4>${fora.set.length ? `<div class="row"><div>${nR(fora.set)} por ser peça de conjunto</div><button class="sbtn" data-qt="keepSet">Incluir</button></div>` : ''}${fora.worse.length ? `<div class="row"><div>${nR(fora.worse)} por ser melhor que o seu equipado</div><button class="sbtn" data-qt="worse">Incluir</button></div>` : ''}${fora.lock.length ? `<div class="row"><div>${nR(fora.lock)} com cadeado 🔒</div><button class="sbtn" id="qsUn">Tirar os cadeados</button></div>` : ''}` : ''}
     <div class="acts"><button class="gbtn" id="qsGo" ${L.length ? '' : 'disabled'}>${Q.how === 'sell' ? 'Vender' : 'Desmontar'} ${L.length} itens</button><button class="sbtn" id="qsBack">Voltar</button></div>`, { after: b => {
       b.querySelectorAll('[data-qr]').forEach(x => x.onclick = () => { Q.maxR = +x.dataset.qr; openQuickSell() });
       b.querySelectorAll('[data-qt]').forEach(x => x.onclick = () => { Q[x.dataset.qt] = Q[x.dataset.qt] ? 0 : 1; openQuickSell() });
       b.querySelectorAll('[data-qh]').forEach(x => x.onclick = () => { Q.how = x.dataset.qh; openQuickSell() });
+      const un = b.querySelector('#qsUn'); if (un) un.onclick = () => { for (const i of fora.lock) i.lock = false; saveAcct(); openQuickSell() };
       b.querySelector('#qsLv').onchange = e => { Q.below = Math.max(0, +e.target.value || 0); openQuickSell() };
       b.querySelector('#qsGo').onclick = () => { const S = pick(); vendeCerto(S, Q.how, () => { sellItems(S, Q.how); openQuickSell() }) }; b.querySelector('#qsBack').onclick = () => openBag();
     } });

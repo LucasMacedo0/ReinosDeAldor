@@ -64,7 +64,7 @@ function buildLook(cls, look, urgente) {
     let falta = 0; const B = await Promise.all(pega().map(q => prazo(q, 15000).then(b => { usa(b, 1); return b }).catch(() => { falta++; return null })));
     try {
       /* a folha urgente usa um rascunho só dela: assim também pode pausar entre as camadas sem misturar com outra */
-      let R = LKT; if (urgente || !R) { R = document.createElement('canvas'); R.width = FOLW; R.height = FOLH; if (!urgente) LKT = R } const t = R.getContext('2d', { willReadFrequently: true }), pausa = pausaCurta; g.clearRect(0, 0, FOLW, FOLH);
+      let R = LKT; if (urgente || !R) { R = document.createElement('canvas'); R.width = FOLW; R.height = FOLH; if (!urgente) LKT = R } const t = R.getContext('2d', { willReadFrequently: true }), pausa = async () => { if (performance.now() - tp > 9) { await pausaCurta(); tp = performance.now() } }; let tp = performance.now(); g.clearRect(0, 0, FOLW, FOLH);
       for (let i = 0; i < L.length; i++) {
         const l = L[i]; if (!B[i]) continue; const dir = !l.hex && !lend; if (dir) { poeFaixa(g, B[i]); continue }
         t.clearRect(0, 0, FOLW, FOLH); poeFaixa(t, B[i]); if (l.hex) for (let q = 0; q < 4; q++) { tinge(t, l.hex, FOLW, FOLH / 4, q * FOLH / 4); if (SCREEN === 'game') await pausa() }
@@ -76,7 +76,7 @@ function buildLook(cls, look, urgente) {
     if (falta < L.length) c._ok = 1; if (falta) throw new Error(falta + ' camada(s) não carregaram'); if (typeof ImageData !== 'undefined' && TINGIDA.has(c)) TINGIDA.delete(c);
   };
   /* se algo falhar (internet caiu, peça sumiu), monta de novo mais tarde em vez de deixar o herói invisível para sempre */
-  let vez = 0; const tenta = () => monta().catch(e => { console.warn('aparência', e && e.message); if (++vez < 6) setTimeout(tenta, 1500 * vez) }), feito = antes.then(tenta);
+  c._mini = [cls, look]; let vez = 0; const tenta = () => monta().catch(e => { console.warn('aparência', e && e.message); if (++vez < 6) setTimeout(tenta, 1500 * vez) }), feito = antes.then(tenta);
   c.pronto = feito; if (!urgente) LKF = feito; return c;
 }
 /* últimas folhas inteiras do herói: provar, vestir e voltar atrás não monta de novo */

@@ -67,7 +67,7 @@ async function safeRecover(me) {
 }
 setInterval(() => { if (cloudOn() && (CLOUD.dirty || CLOUD.del.length)) cloudFlush() }, 20000);
 document.addEventListener('visibilitychange', () => { if (document.hidden && cloudOn()) { if (typeof saveAcct === 'function') saveAcct(); safeStore(); cloudFlush() } });
-addEventListener('pagehide', () => { if (cloudOn()) { if (CH) CH.lastSeen = Date.now(); safeStore();
+addEventListener('pagehide', () => { if (cloudOn()) { if (CH) CH.lastSeen = RELOGIO.agora(); safeStore();
   try { const { b, any } = cloudPack(), t = JSON.stringify(b); if (any && t.length < 60000) fetch('/api/save', { method: 'PUT', keepalive: true, headers: { 'x-aldor': '1', 'content-type': 'application/json' }, body: t }) } catch (e) { } } });
 /* personagens antigos guardados neste navegador (antes do servidor) */
 function localChars() { try { const s = loadStore(); return Object.values(s.accounts || {}).flatMap(a => (a.chars || []).map(c => ({ ...c, _from: a.user }))) } catch (e) { return [] } }
@@ -87,9 +87,9 @@ async function openRestore(uid, who) {
     } });
 }
 /* ---------- aviso de versão nova ---------- */
-const APPV = '47';
+const APPV = '48';
 function checkVersion(v) {
   if (!v || String(v) === APPV || document.getElementById('newV')) return; const d = document.createElement('button'); d.id = 'newV'; d.className = 'gbtn'; d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:900';
   d.textContent = 'Nova versão do jogo — clique para atualizar'; d.onclick = async () => { d.disabled = true; if (typeof saveAcct === 'function') saveAcct(); await cloudFlush(); location.reload() }; document.body.appendChild(d);
 }
-if (window.ONLINE) setInterval(() => api('health').then(r => checkVersion(r.v)).catch(() => { }), 10 * 60e3);
+/* a troca automática fica em js/ui/nova48.js */

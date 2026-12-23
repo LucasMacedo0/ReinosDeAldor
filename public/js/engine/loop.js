@@ -2,7 +2,7 @@
 let titT = 0, last = performance.now(), VT = performance.now();
 function frame(t) {
   if (CLOUD.halt) return;   // conta aberta em outro lugar: o jogo para aqui
-  gfxTick(t);
+  gfxTick(t); if (ZOOM.z !== ZOOM.al) { ZOOM.z += (ZOOM.al - ZOOM.z) * .22; if (Math.abs(ZOOM.z - ZOOM.al) < .004) ZOOM.z = ZOOM.al; zoomTela() }
   const rd = Math.min(50, t - last); last = t; VT += rd * ADMF.ts; now = VT; dt = Math.min(250, rd * ADMF.ts); if (ADMF.infmp && P && STATS) P.mp = STATS.mmp;
   if (CH && P && MAP) {
     if (now - lastStat > 1000) { lastStat = now; calcStats(CH) }

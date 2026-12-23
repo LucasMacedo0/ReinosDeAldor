@@ -7,7 +7,7 @@ function bootLogin() {
   $('lOn').hidden = !window.ONLINE; $('lOff').hidden = !!window.ONLINE;
   if (!window.ONLINE) { const a = loadAcct(); if (a) $('lUser').value = a.user; return }
   $('lCont').hidden = true; $('lForms').hidden = false;
-  api('me').then(me => { LOGIN_ME = me; $('lContB').textContent = 'Continuar como ' + me.login; $('lCont').hidden = false; $('lForms').hidden = true }).catch(() => { });
+  api('me').then(async me => { LOGIN_ME = me; if (await voltaEntra(me)) return; $('lContB').textContent = 'Continuar como ' + me.login; $('lCont').hidden = false; $('lForms').hidden = true }).catch(() => { const d = $('atuW'); if (d) d.remove() });
 }
 let LOGIN_ME = null;
 async function enterOnline(me) { me = await safeRecover(me); acctFromCloud(me); if (typeof onlineStart === 'function') onlineStart(); offerLocalImport(); bootChars() }

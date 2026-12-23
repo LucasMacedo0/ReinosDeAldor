@@ -19,8 +19,13 @@ let VIG = null;
 function resize() {
   const r = cv.getBoundingClientRect(); cw = r.width; ch_ = r.height; dpr = Math.min(gq().dpr, window.devicePixelRatio || 1); { const mp = cw * ch_ * dpr * dpr, lim = gq().mp; if (mp > lim) dpr *= Math.sqrt(lim / mp) } VIG = null;
   cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(ch_ * dpr));
-  zoom = cw < 700 ? clamp(cw / (11 * T), 1.15, 1.5) : clamp(cw / (24 * T), 1.35, 2); zoom *= ADMF.zoom; vw = cw / zoom; vh = ch_ / zoom;
+  zoomTela();
   lc.width = Math.ceil(cw / gq().ld); lc.height = Math.ceil(ch_ / gq().ld);
+}
+/* zoom do jogo (roda do mouse, pinça no celular): só muda a câmera, a interface fica do mesmo tamanho */
+const ZOOM = { z: 1, al: 1, min: .55, max: 1.6 }; try { ZOOM.z = ZOOM.al = Math.min(ZOOM.max, Math.max(ZOOM.min, +localStorage.getItem('aldor-zoom') || 1)) } catch (e) { }
+function zoomTela() {
+  zoom = cw < 700 ? clamp(cw / (11 * T), 1.15, 1.5) : clamp(cw / (24 * T), 1.35, 2); zoom *= ADMF.zoom * ZOOM.z; vw = cw / zoom; vh = ch_ / zoom;
 }
 const ro = new ResizeObserver(resize); ro.observe(cv);
 function flames(kind) {
@@ -40,7 +45,7 @@ function zoneName() {
   const z = cityZone(MAP, P.x, P.y), nm = MAP.def.nome;
   return z ? [z.n, nm + ' · ' + z.s, z.i] : [nm, MAP.def.sub || '', MAP.def.icone || 'castle'];
 }
-function label(t, x, y, c, font) { const e = textoPronto(t, c, font || '700 10px Cinzel, Georgia, serif', zoom * dpr); ctx.drawImage(e.c, x - e.ox, y - e.oy, e.w, e.h) }
+function label(t, x, y, c, font) { const e = textoPronto(t, c, font || '700 10px Cinzel, Georgia, serif', ZOOM.al === ZOOM.z ? zoom * dpr : txtQ || zoom * dpr); ctx.drawImage(e.c, x - e.ox, y - e.oy, e.w, e.h) }
 function hpbar(x, y, p, w = 30, col) { ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillRect(x - w / 2 - 1, y, w + 2, 5); ctx.fillStyle = col || (p > .5 ? '#5bd06a' : p > .25 ? '#f2c94c' : '#ef4444'); ctx.fillRect(x - w / 2, y + 1, Math.max(0, w * p), 3) }
 function nameCol(m) { if (m.boss) return '#ff9be0'; const d = m.lvl - CH.lvl; return d >= 5 ? '#ff7b7b' : d >= -2 ? '#ffd166' : '#c8f7b8' }
 function render() {
@@ -78,7 +83,7 @@ function render() {
   const ox0 = camX - 220, ox1 = camX + vw + 220, oy0 = camY - 40, oy1 = camY + vh + 360, pp = P ? pos(P) : [0, 0], list = [];
   objsVis(MAP, ox0, oy0, ox1, oy1, list);
   if (MAP.portals) for (const p of MAP.portals) { const o = { s: 'portal', x: p.x * T + 16 - 64, y: (p.y + 1) * T - 176, tint: '#46d9ff', ta: .75 }; list.push({ k: (p.y + 1) * T, o, b: objBox(o), portal: 1 }) }
-  for (const e of [...MONS, ...ALLY, ...NPCE, ...CITIZ, ...(typeof remotes === 'function' ? remotes() : []), ...CORPSES, ...(P && !P.dead ? [P] : P && P.dead ? [P] : [])]) { const [x, y] = pos(e); if (x > camX - 160 && x < camX + vw + 96 && y > camY - 160 && y < camY + vh + 160) list.push({ k: y + T - (e.deadT ? 20 : 0), e, x, y }) }
+  for (const e of [...MONS, ...ALLY, ...NPCE.filter(n => !n.dentro), ...CITIZ, ...(typeof remotes === 'function' ? remotes() : []), ...CORPSES, ...(P && !P.dead ? [P] : P && P.dead ? [P] : [])]) { const [x, y] = pos(e); if (x > camX - 160 && x < camX + vw + 96 && y > camY - 160 && y < camY + vh + 160) list.push({ k: y + T - (e.deadT ? 20 : 0), e, x, y }) }
   list.sort((a, b) => a.k - b.k);
   for (const it of list) {
     if (it.o) { const o = it.o, b = it.b; let a = 1; if (P && (o.occ || /^(big|oak|pine|tall|maple|apple|cherry|house|temple|xtree|tent|portal|x:cas|x:sobrado|x:cabana|x:celeiro|x:capela|x:ferraria|x:iurta|x:barraca|x:moinho|x:torre|x:tenda|x:portao|x:arco|x:estatua|x:obelisco|x:cogumelo_g)/.test(o.s))) { const px = pp[0] + 16, py = pp[1] + 8, by = it.k; const hw = (b.lw || b.w) / 2 - 6; if (px > b.cx - hw && px < b.cx + hw && py > b.foot - (b.lh || b.h) - 16 && py < by - 8 && pp[1] + T < by + 2) a = .5 } o.anim ? drawObjAnim(ctx, o, a) : drawObj(ctx, o, a) }
@@ -125,7 +130,7 @@ function render() {
     const e = it.e; if (!e || e.deadT) continue; const cx = it.x + 16, top = it.y + T - spriteTop(e) - 4 - (e.lift || 0);
     if (e.emo) drawEmote(ctx, e, cx, top - 6);
     if (e === P) { if (CH.look.tt && !PT) label(CH.look.tt, cx, top - 9, '#ffcf6a', 'italic 800 8px "Nunito Sans", sans-serif'); label(CH.name, cx, top + 2, '#ffffff'); hpbar(cx, top + 5, P.hp / STATS.mhp); if (P.shield > 0) hpbar(cx, top + 11, Math.min(1, P.shield / STATS.mhp), 30, '#ffe08a'); if (P.gather) { const k = (now - P.gather.t0) / P.gather.dur; hpbar(cx, top - 10, k, 34, '#7fd3ff') } }
-    else if (e.kind === 'n') { label(e.n, cx, top + 2, '#f2d488'); label(e.role, cx, top + 12, '#e6dcc2', 'italic 700 8px "Nunito Sans", sans-serif') }
+    else if (e.kind === 'n') { label(e.n, cx, top + 2, e.id === 'lia' ? '#ff9ed2' : '#f2d488'); label(e.role, cx, top + 12, '#e6dcc2', 'italic 700 8px "Nunito Sans", sans-serif') }
     else if (e.kind === 'm' && e.dummy) label('Fantoche', cx, top, '#e6dcc2')
     else if (e.gig) { }
     else if (e.bt) { label(e.M.n, cx, top, '#ff8a8a'); hpbar(cx, top + 3, e.hp / e.mhp, 34, '#ef4444') }
@@ -140,9 +145,9 @@ function render() {
   if (MAP.nodes && (MAP.kind === 'city' || (RUN && RUN.d.mina))) for (const n of MAP.nodes) { const x = n.x * T + 16, y = n.y * T - 12; if (x < camX || x > camX + vw || y < camY || y > camY + vh) continue; const G = n.lbl ? { n: n.lbl } : GATHER[n.k]; if (!G) continue; ctx.globalAlpha = .7 + .3 * Math.sin(now / 400 + n.x); label(G.n, x, y - (n.k === 'pesca' ? -20 : 8), '#a9e8ff', '800 8px "Nunito Sans", sans-serif'); ctx.globalAlpha = 1 }
   TX = TX.filter(t => now - t.t0 < 1100);
   for (const t of TX) { if (t.x < camX - 60 || t.x > camX + vw + 60) continue; const k = (now - t.t0) / 1100; ctx.globalAlpha = 1 - k * k; label(t.t, t.x, t.y - k * 30, t.c, (t.big ? '900 16px' : t.small ? '800 10px' : '900 13px') + ' "Nunito Sans", sans-serif'); ctx.globalAlpha = 1 }
-  // tela: clima, vinheta, flash
+  drawClima(ctx);
+  // tela: vinheta, flash
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (WXP.length) { if (WX.type === 'rain') { ctx.strokeStyle = 'rgba(170,200,230,.45)'; ctx.lineWidth = 1; ctx.beginPath(); for (const p of WXP) { ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 3, p.y + 12) } ctx.stroke() } else { ctx.fillStyle = 'rgba(255,255,255,.85)'; for (const p of WXP) { ctx.beginPath(); ctx.arc(p.x, p.y, 1 + p.s * 1.6, 0, 7); ctx.fill() } } }
   if (FX.flash) { ctx.globalAlpha = FX.flash.a * (1 - FX.flash.t / FX.flash.life); ctx.fillStyle = FX.flash.col; ctx.fillRect(0, 0, cw, ch_); ctx.globalAlpha = 1 }
   if (GFX.showFps) { ctx.font = '800 11px "Nunito Sans", sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = GFX.fps < 30 ? '#ff8a8a' : GFX.fps < 45 ? '#ffd166' : '#9ff0c8'; ctx.fillText(`${Math.round(GFX.fps)} FPS · ${GFX.lvl}`, 8, ch_ - 8) }
   if (typeof admHud === 'function') admHud(ctx);

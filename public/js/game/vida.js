@@ -1,33 +1,91 @@
 /* =====================================================================
-   VIDA NA CIDADE — NPCs com rotina (de dia na loja, à noite no pátio da
-   taverna, onde continuam atendendo) e gatos e cachorros de rua.
+   VIDA NA CIDADE — NPCs com rotina, gente andando, gatos e cachorros.
+   v48: tudo isto sai do relógio do servidor. Dado o horário, só existe um
+   lugar possível para cada NPC, então todos os jogadores veem a mesma cena
+   e ninguém consegue mudar a cidade dos outros pelo navegador.
+   Às 19h os lojistas andam até a taverna, entram pela porta e ficam lá
+   dentro (e atendem lá). Às 6h eles voltam para a loja.
    ===================================================================== */
-const ROTINA = ['tobias', 'safira', 'marta', 'brasa', 'lira', 'elandra', 'tome', 'durga', 'kaia'];   // quem vai para a taverna
-const FALA_N = ['Um caldo quente agora cai bem!', 'Fechei a loja, mas atendo você aqui.', 'O Hiro caprichou no ensopado hoje.', 'Alguém aí sabe cantar?', 'Que dia! As pernas pedem banco.', 'Viram o tamanho do peixe do Tomé?', 'Mais uma rodada de suco!'];
-const FALA_D = ['Bom dia! Já abri a loja.', 'Hora de trabalhar.', 'Hoje tem novidade!'];
-const VIDA = { noite: null, t: 0, fila: [], falaT: 0 };
-const ehNoite = () => { const h = gameHour(); return h >= 19 || h < 6 };
-/* lugares livres em volta do Mestre Hiro, um para cada NPC */
-function lugaresTaverna() { const h = NPCE.find(n => n.id === 'hiro'); if (!h) return null; const L = []; for (let r = 2; r <= 6 && L.length < 30; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || (dx + dy) % 2) continue; const x = h.x + dx, y = h.y + dy; if (!isBlk(x, y) && !doorAt(x, y) && !(MAP.nodes || []).some(n => n.x === x && n.y === y)) L.push([x, y]) } return L }
+const ROTINA = ['tobias', 'safira', 'marta', 'brasa', 'lira', 'elandra', 'tome', 'durga', 'kaia', 'bardo', 'gorim'];
+const VIDA = { noite: null, t: 0, tav: null, quer: '', fs: 0 };
+const NOITE_I = 19, NOITE_F = 6, NPC_PASSO = 300;   // 300 ms por quadro andado; 1 h do jogo = 60 s
+const ehNoite = () => { const h = gameHour(); return h >= NOITE_I || h < NOITE_F };
 function npcCasa(n) { if (n.cx == null) { n.cx = n.x; n.cy = n.y; n.cd = n.dir || 0; n.papel = n.role } return n }
-function rotinaDestino(n, noite, L) { npcCasa(n); if (!noite) return [n.cx, n.cy]; const i = ROTINA.indexOf(n.id); return L[i % L.length] }
-function rotinaRotulo(n, noite) { n.role = noite ? 'na taverna · atende aqui' : n.papel }
-/* ao entrar na cidade todos já estão no lugar certo */
-function rotinaEntra() { VIDA.fila = []; VIDA.noite = ehNoite(); const L = lugaresTaverna(); if (!L || !L.length) return; for (const n of NPCE) if (ROTINA.includes(n.id)) { npcCasa(n); if (VIDA.noite) { const [x, y] = rotinaDestino(n, 1, L); n.x = n.fx = x; n.y = n.fy = y; n.dir = pick([0, 2, 3]); rotinaRotulo(n, 1) } } }
-function rotinaVolta() { for (const n of NPCE) if (n.cx != null) { n.x = n.fx = n.cx; n.y = n.fy = n.cy; n.dir = n.cd; n.moving = false; n.cam = null; n.role = n.papel } VIDA.fila = []; VIDA.noite = false }   // para o editor do ADM salvar os lugares de verdade
-function updRotina() {
-  if (!MAP || MAP.kind !== 'city' || MAP.inside || MAP.arena || PT || !P) return; if (typeof CE !== 'undefined' && CE.on) { if (VIDA.noite) rotinaVolta(); return }
-  const N = NPCE.filter(n => n.cx != null); for (const n of N) { if (n.moving && now - n.mt >= n.dur) n.moving = false; if (n.moving || !n.cam) continue; const q = n.cam[0]; if (!q) { n.cam = null; n.dir = VIDA.noite ? pick([0, 2, 3]) : n.cd; continue } if (blocked(q.x, q.y, n)) { if ((n.esp = (n.esp || 0) + 1) > 90) { n.esp = 0; n.cam.shift(); n.x = n.fx = q.x; n.y = n.fy = q.y } continue } n.esp = 0; n.cam.shift(); move(n, q.x, q.y, 300) }
-  if (now - VIDA.t < 900) return; VIDA.t = now; const nt = ehNoite();
-  if (nt !== VIDA.noite) { VIDA.noite = nt; VIDA.fila = NPCE.filter(n => ROTINA.includes(n.id)); if (VIDA.fila.length && lugaresTaverna()) log(nt ? 'Anoiteceu: os lojistas fecham as portas e vão para a taverna do Hiro.' : 'Amanheceu: os lojistas estão voltando para as lojas.', 'b') }
-  const n = VIDA.fila.shift(); if (n) { const L = lugaresTaverna(); if (L && L.length) { const [x, y] = rotinaDestino(n, nt, L), c = findPath(n.x, n.y, (a, b) => a === x && b === y, 16000, n); rotinaRotulo(n, nt); if (c && c.length) { n.cam = c; if (Math.random() < .7 && typeof bolhaNpc === 'function') bolhaNpc(n, pick(nt ? FALA_N.slice(0, 2) : FALA_D)) } else { n.x = n.fx = x; n.y = n.fy = y } } }
-  if (nt && now > VIDA.falaT) { VIDA.falaT = now + rnd(7000, 14000); const L = N.filter(q => !q.cam && cheb(q, P) < 14); if (L.length) bolhaNpc(pick(L), pick(FALA_N)) }
+/* a porta da taverna: a casa mais perto do Mestre Hiro */
+function portaTaverna() { if (!MAP || MAP.kind !== 'city' || MAP.inside) return null; if (VIDA.tav && VIDA.tav.m === MAP) return VIDA.tav.d; const h = NPCE.find(n => n.id === 'hiro' || n.fn === 'culinaria'); let d = null; if (h) d = cityDoors(MAP).filter(q => cheb(q, h) < 26 && !/castelo|capela/.test(q.o.s)).sort((a, b) => cheb(a, h) - cheb(b, h))[0] || null; VIDA.tav = { m: MAP, d }; return d }
+/* caminho de casa até a taverna: calculado uma vez, sem depender de quem está na frente */
+function npcRota(n) {
+  if (n.rota) return n.rota; const d = portaTaverna(), e0 = MONS, e1 = NPCE, p0 = P; let r = null; try { MONS = []; NPCE = []; P = null; r = d && findPath(n.cx, n.cy, (x, y) => x === d.x && y === d.y, 48000, n) } finally { MONS = e0; NPCE = e1; P = p0 }
+  return n.rota = [{ x: n.cx, y: n.cy }, ...(r || [])];
 }
+/* onde o NPC está nesta hora: índice no caminho, ou 'dentro' */
+function rotinaOnde(n, h) {
+  const at = ROTINA.indexOf(n.id) * .055, ida = ((h - NOITE_I - at) % 24 + 24) % 24, dur = (24 - NOITE_I + NOITE_F);
+  if (ida < dur) { const L = npcRota(n), k = Math.floor(ida * 60000 / NPC_PASSO); return k < L.length ? L[k] : null }
+  const L = npcRota(n), k = Math.floor((ida - dur) * 60000 / NPC_PASSO); return k < L.length ? L[L.length - 1 - k] : { ...L[0], casa: 1 };
+}
+function rotinaVolta() { for (const n of NPCE) if (n.cx != null) { n.x = n.fx = n.cx; n.y = n.fy = n.cy; n.dir = n.cd; n.moving = false; n.cam = null; n.dentro = false; n.role = n.papel } VIDA.noite = false }   // para o editor do ADM salvar os lugares de verdade
+const npcRotina = n => ROTINA.includes(n.id);
+function rotinaEntra() { VIDA.noite = null; VIDA.tav = null; updRotina(1) }
+function updRotina(ja) {
+  if (!MAP || MAP.kind !== 'city' || MAP.arena || PT || !P) return; if (typeof CE !== 'undefined' && CE.on) { if (VIDA.noite !== false) rotinaVolta(); return }
+  if (MAP.inside) { if (MAP.inside.tavern) tavernaGente(); return }
+  if (!ja && now - VIDA.t < 100) return; VIDA.t = now; const h = gameHour(), nt = h >= NOITE_I || h < NOITE_F, d = portaTaverna();
+  if (d) for (const n of NPCE) {
+    if (!npcRotina(n)) continue; npcCasa(n); if (n.moving && now - n.mt >= n.dur) n.moving = false; if (!n.rota && !ja && VIDA.rt === now) continue; if (!n.rota) VIDA.rt = now;
+    const q = rotinaOnde(n, h); n.role = nt ? 'na taverna · atende lá' : n.papel;
+    if (!q) { n.dentro = true; n.cam = null; n.x = n.fx = d.x; n.y = n.fy = d.y; n.moving = false; continue }
+    n.dentro = false; n.cam = q.casa ? null : 1; if (n.x === q.x && n.y === q.y) { if (q.casa && !n.moving) n.dir = n.cd; continue } if (n.moving) continue;
+    if (!ja && cheb(n, q) <= 2) move(n, q.x, q.y, NPC_PASSO * Math.max(1, cheb(n, q))); else { n.x = n.fx = q.x; n.y = n.fy = q.y }
+  }
+  if (VIDA.noite !== nt) { if (VIDA.noite !== null && d) log(nt ? 'Anoiteceu: os lojistas estão indo para a taverna do Hiro. Eles atendem lá dentro.' : 'Amanheceu: os lojistas estão voltando para as lojas.', 'b'); VIDA.noite = nt }
+  falasDaRua(nt);
+}
+/* de vez em quando alguém fala sozinho: quem e o quê também saem do relógio */
+function falasDaRua(nt) {
+  const s = Math.floor(RELOGIO.agora() / 7000); if (s === VIDA.fs) return; VIDA.fs = s;
+  for (const n of NPCE) { if (n.dentro || n.guarda || cheb(n, P) > 15) continue; if (n.id === 'lia') { if (!n.jaChamou && cheb(n, P) <= 7) { n.jaChamou = 1; bolhaNpc(n, `Psiu! ${CH.name}! Vem cá, tenho novidade!`); continue } } const F = FALAS[n.id], r = sorteio('fala', MAP.id, n.id, s); if (r > .14) continue;
+    const L = n.cam ? (nt ? FALA_VAI : FALA_VOLTA) : n.id === 'lia' ? FALA_LIA : F && (nt && F.noite ? F.noite : F.dia); if (L && L.length) bolhaNpc(n, L[Math.floor(r / .14 * L.length * .999)]) }
+  const C = CITIZ.filter(c => !c.bicho && !c.animal && c.roam && cheb(c, P) <= 13); if (C.length && sorteio('povo', MAP.id, s) < .22) bolhaNpc(C[Math.floor(sorteio('quem', s) * C.length)], FALA_POVO[Math.floor(sorteio('oq', s) * FALA_POVO.length)]);
+}
+/* ---------- dentro da taverna ---------- */
+const TAV_LUGAR = [[2, 4], [10, 9], [5, 4], [5, 7], [9, 6], [13, 4], [2, 8], [12, 8], [2, 6], [5, 9], [13, 9]];
+function tavernaGente() {
+  if (now - (MAP._tg || -9999) < 700) return; MAP._tg = now; const C = MAP.inside.gente || (MAP.inside.gente = (getCity(MAP.inside.city).npcs || []).filter(npcRotina)), h = gameHour(); let mudou = false;
+  C.forEach(d => { const i = ROTINA.indexOf(d.id), at = i * .055 + (d.tl || .3), la = ((h - NOITE_I - at) % 24 + 24) % 24 < 11 - at, e = NPCE.find(n => n.id === d.id);
+    if (la && !e) { const p = TAV_LUGAR[i % TAV_LUGAR.length], l = isBlk(p[0], p[1]) ? findFree(p[0], p[1]) || p : p; NPCE.push(ent({ kind: 'n', ...d, x: l[0], y: l[1], dir: [0, 2, 3][i % 3], spr: npcSprite(d), n: d.n, role: d.r })); mudou = true }
+    if (!la && e) { NPCE = NPCE.filter(n => n !== e); mudou = true } });
+  if (mudou) setNpcList(); const s = Math.floor(RELOGIO.agora() / 6000); if (s !== VIDA.fs) { VIDA.fs = s; const L = NPCE.filter(n => npcRotina(n)); if (L.length && sorteio('tq', s) < .75) { const n = L[Math.floor(sorteio('tn', s) * L.length)], F = FALAS[n.id], T0 = [...FALA_TAV, ...((F && F.noite) || []), ...((F && F.noite) || [])]; bolhaNpc(n, T0[Math.floor(sorteio('tf', s) * T0.length)]) } }
+  if (VIDA.quer) { const n = NPCE.find(q => q.id === VIDA.quer); VIDA.quer = ''; if (n) walkToNpc(n) }
+}
+/* clicou num NPC que está lá dentro: o herói vai até a taverna, entra e fala com ele */
+function vaiTaverna(n) { const d = portaTaverna(); if (!d) return; VIDA.quer = n.id; log(`${n.n} está na taverna. Indo até lá.`, 'b'); walkToDoor(d) }
 /* balão de fala curto */
 function bolhaNpc(n, t) { n.fala_ = { t, t0: now } }
 function drawVida(c) {
-  for (const n of [...NPCE, ...CITIZ]) { const f = n.fala_; if (!f) continue; const k = now - f.t0; if (k > 4200) { n.fala_ = null; continue } const [x, y] = pos(n), a = Math.min(1, k / 160, (4200 - k) / 400), X = x + 16, Y = y - 46; c.save(); c.globalAlpha = a; c.font = '700 9px "Nunito Sans", sans-serif'; const w = c.measureText(f.t).width + 14; c.fillStyle = 'rgba(255,250,236,.96)'; c.strokeStyle = '#3a2a16'; c.lineWidth = 1; c.beginPath(); c.roundRect(X - w / 2, Y - 17, w, 17, 6); c.fill(); c.stroke(); c.beginPath(); c.moveTo(X - 4, Y); c.lineTo(X, Y + 5); c.lineTo(X + 4, Y); c.fill(); c.fillStyle = '#2a1c0c'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(f.t, X, Y - 8); c.restore() }
+  { const d = !MAP.inside && MAP.kind === 'city' && !MAP.arena && portaTaverna(); if (d && Math.abs(d.x * T - camX - vw / 2) < vw && Math.abs(d.y * T - camY - vh / 2) < vh) label('Taverna do Hiro', d.x * T + 16, d.y * T - 74, '#ffcf7a', '800 11px Cinzel, Georgia, serif') }
+  for (const n of NPCE) if (n.id === 'lia' && !n.dentro && CH && liaNova()) { const [x, y] = pos(n), b = Math.sin(now / 260) * 2; label('!', x + 16, y - 42 + b, '#ff7fc4', '900 19px "Nunito Sans", sans-serif') }
+  for (const n of [...NPCE, ...CITIZ]) { const f = n.fala_; if (!f || n.dentro) continue; const dur = 3200 + f.t.length * 45, k = now - f.t0; if (k > dur) { n.fala_ = null; continue } const [x, y] = pos(n); balao(c, x + 16, y - (n.bicho ? 22 : 40), f.t, Math.min(1, k / 160, (dur - k) / 400), 9, 128) }
 }
+/* balão com quebra de linha; devolve a altura usada */
+const BALC = new Map();
+function balao(c, x, y, t, a = 1, px = 11, larg = 150) {
+  const ch = px + '|' + t; let q = BALC.get(ch); c.save(); c.globalAlpha = Math.max(0, a); c.font = `700 ${px}px "Nunito Sans", sans-serif`; if (!q) { const L = []; let l = ''; for (const w of t.split(' ')) { if (l && c.measureText(l + ' ' + w).width > larg) { L.push(l); l = w } else l = l ? l + ' ' + w : w } L.push(l); q = { L, w: Math.max(...L.map(z => c.measureText(z).width)) + 14 }; if (BALC.size > 80) BALC.clear(); BALC.set(ch, q) }
+  const lh = px + 2, h = q.L.length * lh + 8, bx = x - q.w / 2, by = y - h; c.fillStyle = 'rgba(255,250,236,.97)'; c.strokeStyle = '#3a2a16'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(bx, by, q.w, h, 6); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x - 4, y - .6); c.lineTo(x, y + 5); c.lineTo(x + 4, y - .6); c.closePath(); c.fill(); c.fillStyle = '#2a1a0a'; c.textAlign = 'center'; c.textBaseline = 'top'; q.L.forEach((z, i) => c.fillText(z, x, by + 5 + i * lh)); c.restore(); return h;
+}
+/* ---------- gente e bichos andando: passeio de ida e volta que recomeça a cada 5 minutos, igual para todos ---------- */
+const PASSEIO_N = 130, PASSEIO_MS = 1150;
+function passeio(c, i) {
+  const E = Math.floor(RELOGIO.agora() / (2 * PASSEIO_N * PASSEIO_MS)); if (c.pE === E) return c.pL; c.pE = E; const R = c.roam, L = []; let x = 0, y = 0, d = 0, k = 0;
+  do { x = R[0] + Math.floor(sorteio('px', MAP.id, i, k) * (R[2] - R[0] + 1)); y = R[1] + Math.floor(sorteio('py', MAP.id, i, k) * (R[3] - R[1] + 1)); k++ } while (k < 60 && isBlk(x, y)); let s = sorteio('p', MAP.id, i, E) * 4294967295 >>> 0; const rr = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (let n = 0; n < PASSEIO_N; n++) { L.push([x, y]); if (rr() < .34) continue; if (rr() < .28) d = Math.floor(rr() * 4); const q = D4[d], a = x + q[0], b = y + q[1]; if (a < R[0] || a > R[2] || b < R[1] || b > R[3] || isBlk(a, b)) { d = Math.floor(rr() * 4); continue } x = a; y = b } return c.pL = L;
+}
+updCitizens = function () {
+  if (!MAP || !P) return; const t = Math.floor(RELOGIO.agora() / PASSEIO_MS) % (2 * PASSEIO_N); let i = 0;
+  for (const c of CITIZ) { if (c.moving && now - c.mt >= c.dur) c.moving = false; if (c.animal || c.nobre || !c.roam || MAP.inside) { if (!c.moving && c.roam && now - c.lastStep > 900 + Math.random() * 1600) { c.lastStep = now; const [dx, dy] = pick(D4), nx = c.x + dx, ny = c.y + dy, R = c.roam; if (nx >= R[0] && nx <= R[2] && ny >= R[1] && ny <= R[3] && !blocked(nx, ny, c)) move(c, nx, ny, 420) } continue }
+    const L = passeio(c, i++), q = L[t < PASSEIO_N ? t : 2 * PASSEIO_N - 1 - t]; if (c.segue > now || c.moving || (c.car || 0) > now) continue; const d = Math.max(Math.abs(q[0] - c.x), Math.abs(q[1] - c.y)); if (!d) continue; if (!c.pOk || d > 12) { c.pOk = 1; c.x = c.fx = q[0]; c.y = c.fy = q[1] } else if (d === 1) move(c, q[0], q[1], c.bicho ? 340 : 460); else stepToward(c, q[0], q[1], 260) }
+  updRotina(); updBichos();
+};
 /* ---------- gatos e cachorros ---------- */
 const BICHOS = [   // [nome, tipo, cor, clareia]
   ['Biscoito', 'cao', '#b0763c', .1], ['Mingau', 'gato', '#e8e0d0', .8], ['Farofa', 'cao', '#8a5a34', 0], ['Pipoca', 'gato', '#e08a34', .55], ['Bento', 'cao', '#4a4038', -.4], ['Azeitona', 'gato', null, 0], ['Paçoca', 'cao', '#d8a860', .2], ['Fubá', 'gato', '#c9a86a', .5],
@@ -46,4 +104,4 @@ function carinho(e) {
   log(`${B.nome} trouxe um presente para você: ${g}!`, 'y'); TX.push({ x, y: y - 40, t: 'Presente: ' + g, c: '#ffe08a', t0: now }); sfx('coins'); eFly(x, y - 14, 8, 'estrela', 'precisao', { v: 60, life: 700 }); saveAcct();
 }
 { const e0 = enterCity; enterCity = async function (...a) { const r = await e0(...a); try { rotinaEntra(); bichosEntra() } catch (e) { } return r } }
-{ const u0 = updCitizens; updCitizens = function () { u0(); updRotina(); updBichos() }; const w0 = drawWalkTrail; drawWalkTrail = function (c) { w0(c); drawVida(c) } }
+{ const w0 = drawWalkTrail; drawWalkTrail = function (c) { w0(c); drawVida(c) } }

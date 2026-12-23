@@ -11,6 +11,7 @@ const NPC_FN = {
 function openNpc(n) {
   const id = n.id, say = t => `<p class="say">“${t}”</p>`; sfx('click'); TUTS.npc = 1;
   if (typeof storyTalk === 'function' && storyTalk(id)) return;
+  if (id === 'lia') { openLia(n); return }
   if (n.fn && n.fn !== 'fala' && NPC_FN[n.fn]) { NPC_FN[n.fn][1](n); return }
   if (n.fn === 'fala' || (n.fala && n.fala.length)) { openWin(n.n, say(esc(pick(n.fala && n.fala.length ? n.fala : ['Bom dia, aventureiro!']))) + '<div class="acts"><button class="sbtn" data-x>Até logo</button></div>'); return }
   if (id === 'mirela') { openMissions(); return }

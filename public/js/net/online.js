@@ -20,7 +20,7 @@ function olSend(o) { if (OL.ws && OL.ws.readyState === 1) { try { OL.ws.send(JSO
 function olStatus(on) { const el = document.getElementById('olDot'); if (el) { el.dataset.on = on ? 1 : 0; el.title = on ? `Online · ${OL.online} jogador(es)` : 'Desconectado do online' } }
 function olHello() {
   if (!CH) return; const pt = CH.pets && CH.pets.active, o = pt && CH.pets.owned[pt]; let r = 0; if (gearOn()) for (const k in CH.eq || {}) if (CH.eq[k]) r = Math.max(r, CH.eq[k].r);
-  olSend({ t: 'hello', name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, pet: o ? { id: pt, l: o.lvl, f: o.forma ?? null, a: o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0, w: o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0 } : null, r });
+  olSend({ t: 'hello', volta: voltaLe() ? 1 : 0, name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, pet: o ? { id: pt, l: o.lvl, f: o.forma ?? null, a: o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0, w: o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0 } : null, r });
 }
 function olMap() { return MAP && MAP.kind === 'city' && !MAP.arena && (!MAP.inside || MAP.inside.castelo) ? 'c:' + (MAP.id || CH.city) : '' }
 /* manda a posição quando muda (e de vez em quando, para quem acabou de chegar) */
@@ -52,7 +52,9 @@ function olShow(e, id, ts) { const L = (ts || []).map(([x, y]) => { const near =
 function remotes() { if (!OL.on) return []; const L = [], hid = OL.pvp && OL.pvp.duel ? OL.pvp.oppSnap.id : 0; for (const e of OL.rp.values()) { if (e.rid !== hid) L.push(e); if (e.petE) L.push(e.petE); if (e.sum) for (const q of e.sum) if (q.end > now) L.push(q) } return L }
 function olRecv(m) {
   switch (m.t) {
-    case 'welcome': checkVersion(m.v); CHAT.mudo = m.mudo || 0; OL.me = m.id; OL.online = m.online; olStatus(true); log(`Conectado ao servidor · ${m.online} jogador(es) online.`, 'b'); break;
+    case 'hora': RELOGIO.acerta(m); break;
+    case 'atualiza': atualiza(1, 400 + Math.random() * (m.todos ? 5000 : 300)); break;
+    case 'welcome': RELOGIO.acerta(m); checkVersion(m.v); CHAT.mudo = m.mudo || 0; OL.me = m.id; OL.online = m.online; olStatus(true); log(`Conectado ao servidor · ${m.online} jogador(es) online.`, 'b'); break;
     case 'pos': { const novo = m.nv && m.p && !OL.rp.has(m.p.id); olRemote(m.p); const e = novo && OL.rp.get(m.p.id); if (e) Promise.resolve(e.spr.img && e.spr.img.pronto).then(() => entrada(e, (m.p.look || {}).en)); break }
     case 'insp': case 'inspr': inspRecv(m); break;
     case 'leave': OL.rp.delete(m.id); break;

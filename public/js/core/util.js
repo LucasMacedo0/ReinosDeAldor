@@ -16,7 +16,7 @@ function fmt(n) {
   let i = 0; while (Math.abs(n) >= 1000 && i < SUF.length - 1) { n /= 1000; i++ }
   return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)).replace('.', ',') + SUF[i];
 }
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
-const weekId = () => { const d = new Date(); const j = new Date(d.getFullYear(), 0, 1); return d.getFullYear() + '-S' + Math.ceil(((d - j) / 864e5 + j.getDay() + 1) / 7) };
-const isXmas = () => (typeof ADMF !== 'undefined' && ADMF.xmas != null) ? ADMF.xmas : new Date().getMonth() === 11;
+const today = () => { const d = new Date(RELOGIO.agora()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
+const weekId = () => { const d = new Date(RELOGIO.agora()); const j = new Date(d.getFullYear(), 0, 1); return d.getFullYear() + '-S' + Math.ceil(((d - j) / 864e5 + j.getDay() + 1) / 7) };
+const isXmas = () => (typeof ADMF !== 'undefined' && ADMF.xmas != null) ? ADMF.xmas : new Date(RELOGIO.agora()).getMonth() === 11;
 const MAXLVL = 1e9;

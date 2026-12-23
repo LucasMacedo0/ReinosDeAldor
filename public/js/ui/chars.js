@@ -5,7 +5,7 @@ function bootChars() {
   const L = ACCT.chars; L.forEach(trocaTraje);
   $('cList').innerHTML = L.length ? L.map((c, i) => `<button class="cc${i === selChar ? ' on' : ''}" data-i="${i}"><canvas width="96" height="96" data-c="${i}"></canvas><div><b>${esc(c.name)}</b><span>${CLASSES[c.cls].nome} · ${CLASSES[c.cls].specs.find(s => s.id === c.spec).n}</span><span class="lv">Nível ${fmt(c.lvl)}</span></div></button>`).join('') : '<p class="mut">Nenhum personagem ainda. Crie o seu primeiro herói!</p>';
   $('cRec').hidden = !ACCT.online; $('cPlay').disabled = !L.length; $('cDel').disabled = !L.length;
-  L.forEach((c, i) => { const cnv = document.querySelector(`canvas[data-c="${i}"]`); if (cnv) { cnv._img = buildLook(c.cls, c.look) } });
+  L.forEach((c, i) => { const cnv = document.querySelector(`canvas[data-c="${i}"]`); if (cnv) { cnv._img = i === selChar ? folhaDe(c.cls, effLook(c)) : buildLook(c.cls, c.look) } });   // o herói escolhido já fica pronto aqui: entrar no jogo não espera
 }
 $('cList').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; selChar = +b.dataset.i; bootChars() });
 $('cList').addEventListener('dblclick', e => { if (e.target.closest('[data-i]')) $('cPlay').click() });

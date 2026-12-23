@@ -6,7 +6,7 @@
    ===================================================================== */
 (function () {
   let ok = false;
-  try { const x = new XMLHttpRequest(); x.open('GET', '/api/health', false); x.send(); ok = x.status === 200 && /"ok":true/.test(x.responseText) } catch (e) { }
+  try { const x = new XMLHttpRequest(); x.open('GET', '/api/health', false); x.send(); ok = x.status === 200 && /"ok":true/.test(x.responseText); if (ok) { const t = (JSON.parse(x.responseText) || {}).t; if (t) window.__SRV_T = { t, at: performance.now() } } } catch (e) { }
   window.ONLINE = ok; if (!ok) return;
   try {
     const x = new XMLHttpRequest(); x.open('GET', '/api/world', false); x.send();

@@ -79,7 +79,7 @@ function blocked(x, y, who) {
   if (isBlk(x, y)) return true;
   if (P && who !== P && !P.dead && P.x === x && P.y === y) return true;
   for (const m of MONS) if (m !== who && m.x === x && m.y === y) return true;
-  for (const n of NPCE) if (n !== who && n.x === x && n.y === y) return true;
+  for (const n of NPCE) if (n !== who && !n.dentro && !n.cam && n.x === x && n.y === y) return true;
   return false;
 }
 function move(e, nx, ny, dur) { const dx = nx - e.x, dy = ny - e.y; e.dir = dy > 0 ? 0 : dy < 0 ? 1 : dx < 0 ? 2 : 3; e.fx = e.x; e.fy = e.y; e.x = nx; e.y = ny; e.mt = now; e.dur = dur; e.moving = true }

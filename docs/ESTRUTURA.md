@@ -277,3 +277,10 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Telas**: `js/ui/nova46.js` (barra de cima, menu, visual, profissões, missões, pets, grupo, mapa) e `css/v46.css`.
 - **Chat**: `src/moderacao.js` no servidor. Racismo, homofobia e xingamento: 1 hora sem falar. ADM: `/mutar nome minutos motivo` e `/desmutar nome`.
 - **Segurança**: limites de login, cadastro e salvamento; o servidor confere roda, pets, itens e golpes do PvP; cabeçalhos de proteção no `src/worker.js` e em `public/_headers`.
+
+## v47 e v48
+- **PvP**: escolha entre *Poder real* (tudo conta; `pvpK` acerta a vida dos dois lados) e *Balanceado* (`eqStats`). Contas em `js/data/pvpbal.js`; o servidor confere os limites em `src/worker.js` (`realMax`, `pvpK`).
+- **Relógio do servidor**: `js/core/relogio.js`. Hora, clima, rotina dos NPCs e passeio das pessoas saem dele (`js/game/weather.js`, `js/game/vida.js`). O ADM muda por `/hora`, `/clima` ou pela aba Servidor (`/api/admin/mundo`).
+- **Falas**: `js/data/falas.js`. **Dona Lia**: `js/game/lia.js` (dicas de verdade, segredos, quem está na cidade e o cafezinho do dia).
+- **Taverna**: às 19h os lojistas entram pela porta da casa mais perto do Mestre Hiro e atendem lá dentro.
+- **js/ui/nova48.js**: barra em fileiras, zoom do jogo (`ZOOM`), chat com foco, balões empilhados e atualização automática (`atualiza`, `voltaEntra`). ADM: `/atualizar nome` ou `/atualizar todos`.

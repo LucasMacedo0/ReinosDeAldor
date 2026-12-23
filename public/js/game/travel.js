@@ -1,7 +1,7 @@
 /* ---------------- entrar na cidade / dungeon ---------------- */
 function makePlayer(at) {
   const C = CLASSES[CH.cls]; calcStats(CH);
-  const old = P; P = ent({ kind: 'p', x: at[0], y: at[1], spr: { type: 'lpc', img: old && old.spr && old.lk === JSON.stringify(effLook()) ? old.spr.img : buildLook(CH.cls, effLook(), 1) }, lk: JSON.stringify(effLook()), anim: C.anim, hp: old ? old.hp : STATS.mhp, mp: old ? old.mp : STATS.mmp, cds: old ? old.cds : {}, shield: 0, tb: old ? old.tb : [], lastAtk: 0, path: null, tgt: null, follow: false, talk: null, gather: null, dead: false });
+  const old = P; P = ent({ kind: 'p', x: at[0], y: at[1], spr: { type: 'lpc', img: old && old.spr && old.lk === JSON.stringify(effLook()) ? old.spr.img : folhaDe(CH.cls, effLook()) }, lk: JSON.stringify(effLook()), anim: C.anim, hp: old ? old.hp : STATS.mhp, mp: old ? old.mp : STATS.mmp, cds: old ? old.cds : {}, shield: 0, tb: old ? old.tb : [], lastAtk: 0, path: null, tgt: null, follow: false, talk: null, gather: null, dead: false });
   P.hp = Math.min(P.hp, STATS.mhp); P.mp = Math.min(P.mp, STATS.mmp);
 }
 function refreshLook() { if (P) { const k = JSON.stringify(effLook()), im = folhaDe(CH.cls, effLook()); P.lk = k; im.pronto.then(() => { if (P && P.lk === k) P.spr = { type: 'lpc', img: im } }) } if (typeof olHello === 'function') olHello() }
