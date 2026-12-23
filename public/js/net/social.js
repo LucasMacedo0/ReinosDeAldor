@@ -68,7 +68,7 @@ function drawEmote(c, e, x, y) { const m = e.emo; if (!m) return; const t = now 
 /* desenho do corpo em cada emote: devolve o quadro da folha e o deslocamento */
 function emotePose(e) {
   const m = e.emo; if (!m || e.moving || now > m.end) return null; const t = now - m.t0;
-  if (m.k === 'dancar') { const b = Math.floor(t / 260) % 8; return { row: LROW[[0, 3, 1, 2, 0, 2, 1, 3][b]] + (b % 2 ? 4 : 0), col: b % 2 ? 3 : 0, dy: -Math.abs(Math.sin(t / 130)) * 5 } }
+  if (m.k.startsWith('po_')) return poseDe(m.k, t); if (m.k === 'dancar') { const b = Math.floor(t / 260) % 8; return { row: LROW[[0, 3, 1, 2, 0, 2, 1, 3][b]] + (b % 2 ? 4 : 0), col: b % 2 ? 3 : 0, dy: -Math.abs(Math.sin(t / 130)) * 5 } }
   if (m.k === 'acenar') return { row: 4 + 2, col: 3 + (Math.floor(t / 170) % 2), dy: 0 };
   if (m.k === 'festa') return { row: 4 + 2, col: 4, dy: -Math.abs(Math.sin(t / 150)) * 9 };
   if (m.k === 'sentar') return { row: 2, col: 0, dy: 9, cut: 12 };

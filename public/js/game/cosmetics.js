@@ -78,10 +78,11 @@ function cosmOf(ch) { ch.cosm = ch.cosm || { owned: [], on: {} }; return ch.cosm
 function cosmOn(e) { return e === P ? (CH && CH.cosm ? CH.cosm.on : null) : e.cos }
 function cosItem(id) { return COSM.find(c => c.id === id) }
 /* asas da Torre: a cor muda a cada 100 andares (o número vai em cosm.on.tf, para os outros verem) */
+const asaTinta = (im, q) => tintSheet(im, `hsl(${q[1]},${Math.round(75 * Math.min(1, q[2]))}%,${Math.round(55 * q[3])}%)`, q[2] < .2 ? .92 : .72);
 const ASACEM = new Map(); function asaCem(im, e, arco) { const on = cosmOn(e) || {}, n = (on.tf | 0) % 24, k = `hsl(${arco ? Math.floor(now / 380) % 18 * 20 : (185 + n * 47) % 360},85%,62%)`, ch = (arco ? 'a' : '') + k; let q = ASACEM.get(ch); if (!q) { q = tintSheet(im, k, .8); ASACEM.set(ch, q) } return q }   /* arco = arco-íris que não para (Festival) */
 /* asas: atrás do corpo (ou na frente quando o herói está de costas) */
 function drawWings(c, e, w, x, by, sc) {
-  const C = cosItem(w); if (!C) return; if (C.spr) { let im = cosImg(C.spr); if (im && C.cem) im = asaCem(im, e, C.arco); if (im) drawWingSprite(c, e, C, x, by, sc, im); return } const t = now / 1000, flap = Math.sin(t * (e.moving ? 9 : 5) + (e.ph || 0)) * (e.moving ? .42 : .3), side = e.dir === 2 || e.dir === 3;
+  const C = cosItem(w); if (!C) return; if (C.spr) { let im = cosImg(C.spr); if (im && C.cem) im = asaCem(im, e, C.arco); else if (im) { const o = cosmOn(e), q = o && TINTAS[o.ta | 0]; if (q) im = asaTinta(im, q) } if (im) drawWingSprite(c, e, C, x, by, sc, im); return } const t = now / 1000, flap = Math.sin(t * (e.moving ? 9 : 5) + (e.ph || 0)) * (e.moving ? .42 : .3), side = e.dir === 2 || e.dir === 3;
   const cx = x, cy = by - 34 * sc; c.save(); c.translate(cx, cy);
   if (side) c.translate((e.dir === 2 ? 3 : -3) * sc, 0);
   if (C.glow) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .35 + .15 * Math.sin(t * 3); c.drawImage(glowTex(C.c[0]), -34 * sc, -26 * sc, 68 * sc, 52 * sc); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 }

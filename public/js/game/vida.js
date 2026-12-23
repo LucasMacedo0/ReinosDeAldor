@@ -69,9 +69,9 @@ function drawVida(c) {
 }
 /* balão com quebra de linha; devolve a altura usada */
 const BALC = new Map();
-function balao(c, x, y, t, a = 1, px = 11, larg = 150) {
+function balao(c, x, y, t, a = 1, px = 11, larg = 150, est) {
   const ch = px + '|' + t; let q = BALC.get(ch); c.save(); c.globalAlpha = Math.max(0, a); c.font = `700 ${px}px "Nunito Sans", sans-serif`; if (!q) { const L = []; let l = ''; for (const w of t.split(' ')) { if (l && c.measureText(l + ' ' + w).width > larg) { L.push(l); l = w } else l = l ? l + ' ' + w : w } L.push(l); q = { L, w: Math.max(...L.map(z => c.measureText(z).width)) + 14 }; if (BALC.size > 80) BALC.clear(); BALC.set(ch, q) }
-  const lh = px + 2, h = q.L.length * lh + 8, bx = x - q.w / 2, by = y - h; c.fillStyle = 'rgba(255,250,236,.97)'; c.strokeStyle = '#3a2a16'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(bx, by, q.w, h, 6); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x - 4, y - .6); c.lineTo(x, y + 5); c.lineTo(x + 4, y - .6); c.closePath(); c.fill(); c.fillStyle = '#2a1a0a'; c.textAlign = 'center'; c.textBaseline = 'top'; q.L.forEach((z, i) => c.fillText(z, x, by + 5 + i * lh)); c.restore(); return h;
+  const lh = px + 2, h = q.L.length * lh + 8, bx = x - q.w / 2, by = y - h; if (est && BALOES[est]) { balaoEst(c, x, y, bx, by, q, h, lh, px, BALOES[est]); c.restore(); return h } c.fillStyle = 'rgba(255,250,236,.97)'; c.strokeStyle = '#3a2a16'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(bx, by, q.w, h, 6); c.fill(); c.stroke(); c.beginPath(); c.moveTo(x - 4, y - .6); c.lineTo(x, y + 5); c.lineTo(x + 4, y - .6); c.closePath(); c.fill(); c.fillStyle = '#2a1a0a'; c.textAlign = 'center'; c.textBaseline = 'top'; q.L.forEach((z, i) => c.fillText(z, x, by + 5 + i * lh)); c.restore(); return h;
 }
 /* ---------- gente e bichos andando: passeio de ida e volta que recomeça a cada 5 minutos, igual para todos ---------- */
 const PASSEIO_N = 130, PASSEIO_MS = 1150;

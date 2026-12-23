@@ -42,3 +42,9 @@ Só fichas, fragmentos da Torre, títulos e visuais. Títulos não dão bônus.
 - O usuário quer criar músicas para o jogo (formato do jogo: .ogg em assets/audio/music).
 - Tema da Torre pronto (BeepBox), esperando o usuário aprovar: repo/ferramentas_arte/som/tema_torre.ogg
 - 15 músicas prontas para o usuário aprovar (repo/ferramentas_arte/som/beepbox/prontas) + amostra de sons de magia (sfx.py). Ainda fora do jogo.
+
+## 7. MAGIAS DAS OUTRAS 7 CLASSES (pedido 23/12 17:09) — depois da v70, antes da conferência do Poder
+- Reformular todas as habilidades de todas as classes menos a arqueira (que ficou incrível e não muda).
+- NÃO copiar a arqueira: cada classe e cada especialização tem forma, cor, movimento e escurecimento de tela próprios.
+- Mais bonitas, mais visíveis, mais animação, sensação de poder: carga, lançamento, impacto, final.
+- Referência: /home/claude/ref/magia_arqueira.png (anéis dourados girando em volta do alvo).

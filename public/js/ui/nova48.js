@@ -30,7 +30,7 @@ function zoomPoe(v) { ZOOM.al = clamp(v, ZOOM.min, ZOOM.max); clearTimeout(ZOOM.
 drawBubbles = function (c) {
   const alt = new Map(); for (let i = BUBBLES.length - 1; i >= 0; i--) {
     const b = BUBBLES[i]; if (now > b.until) { BUBBLES.splice(i, 1); continue } let x, y; if (b.e) { const p = pos(b.e); x = p[0] + 16; y = p[1] + T - spriteTop(b.e) - 20 - (b.e.lift || 0) } else { x = b.x * T + 16; y = b.y * T - 46 }
-    const k = b.e || b.from, up = alt.get(k) || 0, h = balao(c, x, y - up, b.t, Math.min(1, (b.until - now) / 400, (now - b.t0) / 150), 11, 150); alt.set(k, up + h + 7);
+    const k = b.e || b.from, up = alt.get(k) || 0, h = balao(c, x, y - up, b.t, Math.min(1, (b.until - now) / 400, (now - b.t0) / 150), 11, 150, b.e && ((b.e === P ? CH.look : b.e.look) || {}).bl); alt.set(k, up + h + 7);
   }
 };
 /* ---------- ADM: hora, clima e atualização valem para o servidor ---------- */

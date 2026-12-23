@@ -395,3 +395,8 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 
 ## v69 — Hoje, metas, comparar, medidor e queda
 - Tudo em `js/ui/hoje.js`: `hojeCartoes` (um cartão por assunto), metas (`CH.metas`, `metaInfo`), `comparar` (servidor: `/api/comparar`), medidor (`xm`, mandado por `medidor()` em `src/partidas.js`) e `QUEDA` (últimos golpes).
+
+## v70 — Estilo, presentes, fofocas e Salão da Guilda
+- `js/ui/estilo.js`: tinturas (`TINTAS`/`tingeTraje` em `engine/look.js`, também na oficina), poses (`poseDe`), vitória (`vitoriaFx`, mensagem `vt`), balões (`BALOES`), presentes (`/api/presentes`, tabela `presentes`).
+- `js/game/salao.js`: salão (`SAL_OP`, `salaoMapa`; servidor: `salao()` e `SAL_N` em `src/guilda.js`, tabela `guild_sal`), fogueira (`cosm.on.fg` = até quando brilha) e fofocas da Dona Lia (`/api/fofocas`, tabela `sem_fofoca`).
+- Mapa do salão no servidor: `gs:<id da guilda>`; só entra quem é da guilda.

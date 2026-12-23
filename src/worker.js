@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '69';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '70';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -255,6 +255,25 @@ async function api(req, env, url) {
   const u = await userOf(req, env); if (!u) return err('Entre na sua conta.', 401);
   if (p === '/api/guilda' || (p === '/api/guildas' && m === 'GET')) return guildaApi(req, env, url, u, { json, err, body, ofensa, mundo, clip, adm: () => isAdmin(env, u) });
   if (p === '/api/me' && m === 'GET') return json({ login: u.login, adm: await isAdmin(env, u), ...await loadAccount(env, u.id) });
+  /* presente para um amigo: o servidor confere a amizade, o preço e as fichas */
+  if (p === '/api/presentes') {
+    const DB = env.DB, heroi = id => DB.prepare("SELECT name, cls, json_extract(data, '$.ward.o') AS o, json_extract(data, '$.cosm.owned') AS c FROM chars WHERE user_id = ? AND deleted = 0 ORDER BY updated DESC LIMIT 1").bind(id).first(), amigo = id => DB.prepare('SELECT 1 AS x FROM friends WHERE user_id = ? AND friend_id = ? AND st = 1').bind(u.id, id).first(), J = t => { try { return JSON.parse(t) || [] } catch (e) { return [] } };
+    if (m === 'GET') { const para = +url.searchParams.get('para') || 0; if (!para) return json({ L: (await DB.prepare('SELECT id, nome AS de, tipo, item FROM presentes WHERE para = ? AND st = 0 ORDER BY id LIMIT 20').bind(u.id).all()).results });
+      if (!(await amigo(para))) return err('Só dá para presentear amigos.'); const h = await heroi(para); if (!h) return err('Esse amigo ainda não tem personagem.'); const pd = (await DB.prepare('SELECT item FROM presentes WHERE para = ? AND st = 0').bind(para).all()).results.map(x => x.item); return json({ nome: h.name, cls: h.cls, tem: [...J(h.o), ...J(h.c), ...pd], precos: { of: Object.fromEntries(Object.entries(PRES_T).filter(([, q]) => q[1] === h.cls).map(([k, q]) => [k, q[0]])), cos: PRES_C } }) }
+    let b; try { b = await body(req) } catch (e) { return err('Inválido.') }
+    if (b.a === 'manda') { const para = +b.para || 0, tipo = b.tipo === 'of' ? 'of' : 'cos', item = clip(b.item, 40), q = tipo === 'of' ? Object.hasOwn(PRES_T, item) && PRES_T[item] : Object.hasOwn(PRES_C, item) && [PRES_C[item]], pr = q && q[0]; if (!pr || !(await amigo(para))) return err('Não dá para enviar esse presente.'); const h = await heroi(para); if (!h) return err('Esse amigo ainda não tem personagem.'); if (q[1] && q[1] !== h.cls) return err('Esse traje é de outra classe.');
+      if ([...J(h.o), ...J(h.c)].includes(item) || await DB.prepare('SELECT 1 AS x FROM presentes WHERE para = ? AND item = ? AND st = 0').bind(para, item).first()) return err('Seu amigo já tem isso.'); if ((await DB.prepare('SELECT COUNT(*) AS n FROM presentes WHERE de = ? AND ts > ?').bind(u.id, Date.now() - 864e5).first()).n >= 10) return err('Você já mandou 10 presentes hoje. Amanhã dá para mandar mais.');
+      const r = await DB.prepare("UPDATE chars SET data = json_set(data, '$.fichas', json_extract(data, '$.fichas') - ?1) WHERE user_id = ?2 AND id = ?3 AND deleted = 0 AND json_extract(data, '$.fichas') >= ?1").bind(pr, u.id, String(b.eu || '')).run(); if (!r.meta.changes) return err('Faltam fichas.'); const eu = (await DB.prepare('SELECT name FROM chars WHERE user_id = ? AND id = ?').bind(u.id, String(b.eu || '')).first() || {}).name || 'Um amigo';
+      await DB.prepare('INSERT INTO presentes (de, nome, para, tipo, item, ts) VALUES (?, ?, ?, ?, ?, ?)').bind(u.id, clip(eu, 40), para, tipo, item, Date.now()).run(); await mundo(env, { act: 'pres', uid: para, de: clip(eu, 40) }); return json({ ok: true, p: pr }) }
+    if (b.a === 'abre') { const g = await DB.prepare('SELECT * FROM presentes WHERE id = ? AND para = ? AND st = 0').bind(+b.id || 0, u.id).first(); if (!g) return err('Esse presente já foi aberto.'); const h = await DB.prepare('SELECT cls FROM chars WHERE user_id = ? AND id = ? AND deleted = 0').bind(u.id, String(b.eu || '')).first(); if (!h || (g.tipo === 'of' && (PRES_T[g.item] || [])[1] !== h.cls)) return err('Entre com um herói da classe desse traje.'); const r = await DB.prepare('UPDATE presentes SET st = 1 WHERE id = ? AND st = 0').bind(g.id).run(); return r.meta.changes ? json({ ok: true }) : err('Esse presente já foi aberto.') } return err('Inválido.');
+  }
+  /* fofocas da Dona Lia: só o que já é público nos ranks. O ADM nunca aparece (os ranks já o escondem), nem quem desligou */
+  if (p === '/api/fofocas') {
+    if (m === 'POST') { let b; try { b = await body(req) } catch (e) { return err('Inválido.') } await env.DB.prepare(b.off ? 'INSERT OR IGNORE INTO sem_fofoca (user_id) VALUES (?)' : 'DELETE FROM sem_fofoca WHERE user_id = ?').bind(u.id).run(); FOF.t = 0; return json({ off: b.off ? 1 : 0 }) }
+    if (Date.now() - FOF.t > 6e5) { const S = new Set((await env.DB.prepare('SELECT user_id AS i FROM sem_fofoca').all()).results.map(x => x.i)), L = []; for (const [t, k, n] of [['nivel', 'nivel', 4], ['poder', 'poder', 3], ['torre', 'torre', 4], ['pvp', 'pvp', 2], ['pve', 'subiu', 3], ['guilda', 'guilda', 2]]) for (const r of (await ranks(env, t, false)).L.slice(0, n)) if (r.n && !S.has(r.uid)) L.push({ k, n: r.n, v: t === 'pve' ? r.pf : Math.round(r.v ?? r.l), u: r.uid }); for (const x of L) if (x.k === 'guilda') { const g = (await ranks(env, 'guilda', false)).L.find(q => q.n === x.n); if (g) x.v = g.l }
+      for (const r of (await ranks(env, 'raide', false)).L.slice(0, 2)) { const g = (r.mem || [])[0]; if (g && !(r.mem || []).some(q => S.has(q.id))) { const a = await env.DB.prepare('SELECT 1 AS x FROM users WHERE adm = 1 AND id IN (' + r.mem.map(() => '?').join(',') + ')').bind(...r.mem.map(q => q.id)).first(); if (!a) L.push({ k: 'raide', n: g.n, v: r.w + (r.w === 1 ? ' vez' : ' vezes'), u: g.id }) } } FOF.L = L; FOF.t = Date.now() }
+    const off = !!(await env.DB.prepare('SELECT 1 AS x FROM sem_fofoca WHERE user_id = ?').bind(u.id).first()); return json({ off: off ? 1 : 0, L: FOF.L.filter(x => x.u !== u.id).sort(() => Math.random() - .5).slice(0, 7).map(({ u, ...x }) => x) });
+  }
   /* comparar atributos: os dois são calculados aqui, com o que está salvo e sem efeitos temporários */
   if (p === '/api/comparar' && m === 'GET') {
     const id = +url.searchParams.get('id') || 0, eu = String(url.searchParams.get('eu') || ''), k = CMP_T.get(u.id) || 0; if (Date.now() - k < 1500) return err('Espere um instante e tente de novo.', 429); CMP_T.set(u.id, Date.now()); if (CMP_T.size > 1000) CMP_T.clear();
@@ -448,7 +467,7 @@ export default {
    --------------------------------------------------------------------- */
 import { Invasao, INV, proxInvasao, horasOk } from '../public/js/net/invasao_motor.js';
 import { DurableObject } from 'cloudflare:workers';
-import { COS_Q, ARMA_Q, TIT_Q, PET_Q, PET_LADO, MONSTERS, eventosConfere, evHora, evPremio, EV_TIPOS, EV_GRANDE_P, EV_CIDADE } from './regras.js';
+import { COS_Q, ARMA_Q, TIT_Q, PET_Q, PET_LADO, MONSTERS, eventosConfere, evHora, evPremio, EV_TIPOS, EV_GRANDE_P, EV_CIDADE, PRES_T, PRES_C } from './regras.js';
 const CHEFES_HORA = ['dragao', 'balrog', 'lamia', 'gigante_gelo', 'serafim', 'minotauro_rei', 'rei'];
 import { Partidas } from './partidas.js';
 import { confere, limpa, ficha, xpTotal } from './confere.js';
@@ -459,7 +478,7 @@ const nomeOk = (n, uid) => { n = clip(n, 24).replace(/[\u0000-\u001f\u007f-\u009
 const quanto = ms => { const m = Math.max(1, Math.ceil(ms / 60e3)); return m >= 60 ? '1 hora' : `${m} minuto${m > 1 ? 's' : ''}` };
 const LOCAL_R = 14;
 const clip = (s, n) => String(s ?? '').slice(0, n);
-const CMP_T = new Map();
+const CMP_T = new Map(), FOF = { t: 0, L: [] };
 const small = (o, n) => { if (!o || typeof o !== 'object') return null; const t = JSON.stringify(o); return t.length <= n ? JSON.parse(t) : null };
 /* maior golpe possível no PvP, pelos atributos que o jogador podia ter (o resto é cortado) */
 const CLS_N = { guerreiro: 'Guerreiro', mago: 'Mago', arqueira: 'Arqueira', guardiao: 'Guardião', sacerdotisa: 'Sacerdotisa', necromante: 'Necromante', monge: 'Monge', invocador: 'Invocador' }, CLS = Object.keys(CLS_N);
@@ -508,6 +527,7 @@ export class World extends DurableObject {
     if (o.act === 'ev') { all({ t: 'ev', ev: o.ev }); return r({ ok: 1 }) }
     if (o.act === 'say') { all({ t: 'say', text: o.text }); return r({ n: L.length }) }
     if (o.act === 'adm') { for (const [ws, a] of L) if (a.adm) this.send(ws, { t: 'admn', text: o.text }); return r({ ok: 1 }) }
+    if (o.act === 'pres') { for (const [ws, a] of L) if (a.uid === o.uid) this.send(ws, { t: 'pres', de: o.de }); return r({ ok: 1 }) }
     if (o.act === 'fnew') { for (const [ws, a] of L) if (a.uid === o.uid) this.send(ws, { t: 'fnew', from: o.from, id: o.by, ok: o.ok }); return r({ ok: 1 }) }
     if (o.act === 'invget') return r({ horas: this.invH, prox: this.invH.length ? proxInvasao(this.invH) : 0, on: !!this.inv });
     if (o.act === 'invcfg') { this.invH = o.horas; await this.ctx.storage.put('invh', o.horas); await this.agenda(); all(this.invProx()); return r({ horas: o.horas, prox: o.horas.length ? proxInvasao(o.horas) : 0 }) }
@@ -581,7 +601,7 @@ export class World extends DurableObject {
         if (first) { this.send(ws, { t: 'welcome', v: APPV, ...this.hora(), id: a.uid, online: this.all().length, mudo: this.mudoAte(a.uid) }); this.px.volta(a, ws); this.visita(a); this.send(ws, this.invProx()); if (this.inv) this.send(ws, { t: 'iv', k: 'ini' }); if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() }); if (this.evx && t < this.evx.fim) this.send(ws, { t: 'evx', e: this.evx });
           const ev = await this.env.DB.prepare("SELECT v FROM world WHERE k = '_evento'").first(); if (ev && ev.v !== '{}') this.send(ws, { t: 'ev', ev: JSON.parse(ev.v), quiet: 1 });
           const fr = (await this.env.DB.prepare('SELECT friend_id FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()).results.map(x => x.friend_id); if (fr.length) for (const [w, b] of this.all()) if (fr.includes(b.uid)) this.send(w, { t: 'fon', id: a.uid, name: a.name }) } break }
-      case 'pos': { const old = a.map; a.map = clip(m.map, 60); a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir | 0; save(); this.px.pos(a); const P = { t: 'pos', p: this.pub(a) }, S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
+      case 'pos': { const old = a.map; a.map = clip(m.map, 60); if (/^gs:/.test(a.map) && !(a.g && a.map === 'gs:' + a.g.i)) a.map = ''; a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir | 0; save(); this.px.pos(a); const P = { t: 'pos', p: this.pub(a) }, S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
         for (const [w, b] of this.all()) { if (w === ws) continue;
           if (b.map === a.map && a.map) { this.send(w, old === a.map && !m.full ? S : old !== a.map ? { ...P, nv: 1 } : P); if (old !== a.map) this.send(ws, { t: 'pos', p: this.pub(b) }) }
           else if (b.map === old && old && old !== a.map) this.send(w, { t: 'leave', id: a.uid }) } break }
@@ -595,6 +615,7 @@ export class World extends DurableObject {
       case 'insp': { const to = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map); if (to) { a.insp = to[1].uid; save(); this.send(to[0], { t: 'insp', id: a.uid }) } break }
       case 'inspr': { const to = this.all().find(([, b]) => b.uid === +m.to && b.insp === a.uid), d = small(m.d, 5000); if (to && d) this.send(to[0], { t: 'inspr', id: a.uid, lvl: a.lvl, d }); else if (!to) this.send(ws, { t: 'inspf', id: +m.to }); break }   // enquanto a janela estiver aberta, cada troca de set chega na hora
       case 'inspx': { a.insp = 0; save(); break }
+      case 'vt': if (t - (this['vt' + a.uid] || 0) > 8000) { this['vt' + a.uid] = t; this.near(ws, a, { t: 'vt', id: a.uid }) } break;
       case 'emote': { const e = clip(m.e, 12); if (/^[a-z]+$/.test(e)) this.near(ws, a, { t: 'emote', id: a.uid, e }); break }
       case 'chat': { const txt = clip(m.text, 160).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').trim(); if (!txt || !(await this.podeFalar(ws, a, txt, t))) break; const ch = ['local', 'global', 'grupo', ...(a.g ? ['guilda'] : [])].includes(m.ch) ? m.ch : 'local'; const o = { t: 'chat', ch, from: a.name, text: txt, x: a.x, y: a.y, id: a.uid };
         for (const [w, b] of this.all()) { if (w === ws) continue; if (ch === 'global' || (ch === 'local' && b.map === a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= LOCAL_R) || (ch === 'grupo' && a.party && b.party === a.party) || (ch === 'guilda' && a.g && b.g && b.g.i === a.g.i)) this.send(w, o) } await this.remember(a, ch, txt); break }

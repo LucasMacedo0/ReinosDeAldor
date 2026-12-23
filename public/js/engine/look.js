@@ -31,6 +31,16 @@ function tinge(g, hex, w = FOLW, h = FOLH, y0 = 0) {
   for (let i = 0; i < u.length; i++) { const p = u[i]; if (p >>> 24) u[i] = lut[((p & 255) * 77 + (p >> 8 & 255) * 151 + (p >> 16 & 255) * 28) >> 8] | (p & 0xff000000) }
   g.putImageData(d, 0, y0);
 }
+/* tinturas (v70): gira só a cor principal do traje; ouro, pele e brilhos de outra cor ficam como estão.
+   tin = [matiz, saturação, luz]. Devolve o matiz principal, para o chapéu usar o mesmo do corpo. Roda aqui e na oficina */
+const TINTAS = [null, ['Carmim', 350, 1.1, .95], ['Laranja', 24, 1.15, 1.05], ['Dourado', 45, 1.1, 1.1], ['Verde', 130, 1, .95], ['Verde-água', 172, 1.05, 1], ['Azul', 212, 1.1, 1], ['Anil', 240, 1.05, .95], ['Roxo', 276, 1.05, 1], ['Rosa', 325, 1.1, 1.1], ['Branco', 40, .1, 1.45], ['Preto', 240, .16, .5], ['Vinho', 340, .9, .62]];
+function tingeTraje(a, tin, dom) {
+  const hsl = (r, g, b) => { const M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, d = M - m; if (!d) return [0, 0, l]; const s = d / (1 - Math.abs(2 * l - 1) + 1e-6), h = M === r ? ((g - b) / d + 6) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, Math.min(1, s), l] };
+  if (!dom) { const H = new Float64Array(24); let c = 0, t = 0; for (let i = 0; i < a.length; i += 28) if (a[i + 3] > 128) { const [h, s, l] = hsl(a[i] / 255, a[i + 1] / 255, a[i + 2] / 255); if (l < .08 || l > .95) continue; t++; if (s > .2) { c++; H[Math.floor(h / 15) % 24] += s } } let b = 0, v = -1; for (let i = 0; i < 24; i++) { const q = H[i] + .6 * (H[(i + 1) % 24] + H[(i + 23) % 24]); if (q > v) { v = q; b = i } } dom = { h: b * 15 + 7.5, cinza: c < t * .3 } }
+  const [, th, ts, tl] = tin;
+  for (let i = 0; i < a.length; i += 4) { if (!a[i + 3]) continue; let [h, s, l] = hsl(a[i] / 255, a[i + 1] / 255, a[i + 2] / 255); if (l < .06) continue; const dh = Math.abs(((h - dom.h) % 360 + 540) % 360 - 180); let k = dom.cinza ? s < .3 ? 1 : 0 : s < .12 ? 0 : dh < 34 ? 1 : dh < 58 ? (58 - dh) / 24 : 0; if (!k) continue;
+    const ns = Math.min(1, (dom.cinza ? .55 : Math.max(.3, s)) * ts), nl = Math.min(.96, tl > 1 ? 1 - (1 - l) / tl : l * tl), c = (1 - Math.abs(2 * nl - 1)) * ns, x = c * (1 - Math.abs(th / 60 % 2 - 1)), m = nl - c / 2, q = Math.floor(th / 60) % 6, R = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][q]; for (let j = 0; j < 3; j++) a[i + j] = a[i + j] * (1 - k) + (R[j] + m) * 255 * k } return dom;
+}
 /* lista de camadas de uma aparência, de baixo para cima */
 function listaLook(cls, look) {
   const m = A.meta, C0 = m.classes[cls], C = look.bt && look.bt !== C0.bt && C0.alt ? { ...C0, bt: C0.alt.bt, body: C0.alt.body, head: C0.alt.head, layers: C0.alt.layers } : C0, bt = C.bt, b = m.base[bt], L = [];
@@ -53,7 +63,7 @@ function listaLook(cls, look) {
     const hex = e.g === 'chest' ? look.chestC : e.g === 'legs' ? look.legsC : e.g === 'feet' ? look.feetC : e.g === 'acc' ? look.accC : (e.g === 'hat' && hatT) ? look[hatT + 'C'] : null;
     L.push({ z: e.z, f: e.f, hex });
   }
-  if (tj) { L.push({ z: 60, a: 'trajes/' + tj.id, i: sx * 3, t: 1 }); if (cabeca) L.push({ z: 131, a: 'trajes/' + tj.id, i: sx * 3 + 1, t: 1 }) }
+  const hue = TINTAS[look.tin | 0] || null; if (tj) { L.push({ z: 60, a: 'trajes/' + tj.id, i: sx * 3, t: 1, hue }); if (cabeca) L.push({ z: 131, a: 'trajes/' + tj.id, i: sx * 3 + 1, t: 1, hue }) }
   L.sort((a, b) => a.z - b.z); return { L, tj, sx };
 }
 function buildLook(cls, look, urgente) {
@@ -66,10 +76,11 @@ function buildLook(cls, look, urgente) {
     let falta = 0; const B = await Promise.all(pega().map(q => prazo(q, 15000).then(b => { usa(b, 1); return b }).catch(() => { falta++; return null })));
     try {
       /* a folha urgente usa um rascunho só dela: assim também pode pausar entre as camadas sem misturar com outra */
-      let R = LKT; if (urgente || !R) { R = document.createElement('canvas'); R.width = FOLW; R.height = FOLH; if (!urgente) LKT = R } const t = R.getContext('2d', { willReadFrequently: true }), pausa = async () => { if (performance.now() - tp > 9) { await pausaCurta(); tp = performance.now() } }; let tp = performance.now(); g.clearRect(0, 0, FOLW, FOLH);
+      let R = LKT; if (urgente || !R) { R = document.createElement('canvas'); R.width = FOLW; R.height = FOLH; if (!urgente) LKT = R } const t = R.getContext('2d', { willReadFrequently: true }), pausa = async () => { if (performance.now() - tp > 9) { await pausaCurta(); tp = performance.now() } }; let tp = performance.now(), dom = null; g.clearRect(0, 0, FOLW, FOLH);
       for (let i = 0; i < L.length; i++) {
-        const l = L[i]; if (!B[i]) continue; const dir = !l.hex && !lend; if (dir) { poeFaixa(g, B[i]); continue }
+        const l = L[i]; if (!B[i]) continue; const dir = !l.hex && !lend && !l.hue; if (dir) { poeFaixa(g, B[i]); continue }
         t.clearRect(0, 0, FOLW, FOLH); poeFaixa(t, B[i]); if (l.hex) for (let q = 0; q < 4; q++) { tinge(t, l.hex, FOLW, FOLH / 4, q * FOLH / 4); if (SCREEN === 'game') await pausa() }
+        if (l.hue) { const d = t.getImageData(0, 0, FOLW, FOLH); dom = tingeTraje(d.data, l.hue, dom); t.putImageData(d, 0, 0); if (SCREEN === 'game') await pausa() }
         if (lend && !l.t) for (let q = 9; q < 13; q++) { t.clearRect(q * 64, 0, 64, 256); t.drawImage(R, 0, 0, 64, 256, q * 64, 0, 64, 256) }   // parado com capa ao vento
         g.drawImage(R, 0, 0);
       }
@@ -82,7 +93,7 @@ function buildLook(cls, look, urgente) {
   c.pronto = feito; if (!urgente) LKF = feito; return c;
 }
 /* últimas folhas inteiras do herói: provar, vestir e voltar atrás não monta de novo */
-const FOLHAS = new Map(), chLook = (cls, L) => { const q = { ...L }; delete q.en; delete q.cos; return cls + JSON.stringify(q) };
+const FOLHAS = new Map(), chLook = (cls, L) => { const q = { ...L }; for (const k of ['en', 'cos', 'tt', 'po', 'vt', 'bl']) delete q[k]; if (!q.of || !q.tin) delete q.tin; return cls + JSON.stringify(q) };
 function folhaDe(cls, look) { const k = chLook(cls, look); let c = FOLHAS.get(k); if (c) FOLHAS.delete(k); else c = buildLook(cls, look, 1); FOLHAS.set(k, c); if (FOLHAS.size > 6) FOLHAS.delete(FOLHAS.keys().next().value); return c }
 /* miniatura: só o quadro parado de frente (64×64), montada uma vez, uma de cada vez */
 const MINIS = new Map(), PEDS = new Map(), COLS = new Map(); let MINIF = Promise.resolve();
@@ -97,8 +108,8 @@ function pedMini(l) {
 }
 function miniLook(cls, look) {
   const k = chLook(cls, look), m = MINIS.get(k); if (m) return m; const c = document.createElement('canvas'); c.width = c.height = 64; MINIS.set(k, c); if (MINIS.size > 160) MINIS.delete(MINIS.keys().next().value);
-  c.pronto = MINIF = MINIF.then(async () => { const g = c.getContext('2d'), t = document.createElement('canvas'); t.width = t.height = 64; const tg = t.getContext('2d', { willReadFrequently: true });
-    for (const l of listaLook(cls, look).L) { const b = await pedMini(l).catch(() => null); if (!b) continue; if (!l.hex) { g.drawImage(b, 0, 0); continue } tg.clearRect(0, 0, 64, 64); tg.drawImage(b, 0, 0); tinge(tg, l.hex, 64, 64); g.drawImage(t, 0, 0) }
+  c.pronto = MINIF = MINIF.then(async () => { const g = c.getContext('2d'), t = document.createElement('canvas'); t.width = t.height = 64; const tg = t.getContext('2d', { willReadFrequently: true }); let dom = null;
+    for (const l of listaLook(cls, look).L) { const b = await pedMini(l).catch(() => null); if (!b) continue; if (!l.hex && !l.hue) { g.drawImage(b, 0, 0); continue } tg.clearRect(0, 0, 64, 64); tg.drawImage(b, 0, 0); if (l.hue) { const d = tg.getImageData(0, 0, 64, 64); dom = tingeTraje(d.data, l.hue, dom); tg.putImageData(d, 0, 0) } else tinge(tg, l.hex, 64, 64); g.drawImage(t, 0, 0) }
     c._ok = 1; await new Promise(r => setTimeout(r, 0)) }).catch(() => MINIS.delete(k)); return c;
 }
 function defaultLook(cls) { const C = CLASSES[cls]; return { tone: 'light', hair: A.meta.hair[C.bt][0], hairC: C.cores.hair, chestC: C.cores.chest, legsC: C.cores.legs, feetC: C.cores.feet, accC: C.cores.acc, beard: cls === 'mago', hat: true, eyes: 'normal', eyeC: '#3a2a2e', tatC: '#2a4a9a', brows: false, scar: '', tattoo: '' } }
