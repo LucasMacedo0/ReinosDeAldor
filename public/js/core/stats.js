@@ -68,8 +68,8 @@ function calcStats(ch, now = Date.now()) {
   const mmp = (base.mp + g.mp * L) * (1 + B.mpr / 200);
   const atk = (base.atk + g.atk * L + flat.atk) * (1 + B.atk / 100);
   const def = (base.def + g.def * L + flat.def) * (1 + (B.def + X.def) / 100);
-     // PvP com poder real: estes mesmos números; só a vida é × PVP_HP
-  STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: ch._pvp === 2 ? mhp * PVP_HP : mhp, mmp, atk, def, crit, critT, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
+     // PvP com poder real: estes mesmos números; só a vida é × PVP_HPR
+  STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: ch._pvp === 2 ? mhp * PVP_HPR * pvpVida(ch.lvl) : mhp, mmp, atk, def, crit, critT, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
   return STATS;
 }
 /* PvP (v45): a armadura não conta. Valem a classe, a especialização, a roda e um pouquinho o nível.

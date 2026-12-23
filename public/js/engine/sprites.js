@@ -32,11 +32,14 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
     else breathe = Math.sin(now / 420 + (e.ph || 0)) > 0 ? 1 : 0;
     if (S.img.pronto && !S.img._ok && !S.img._pv) { const mi = S.img._mini && miniLook(...S.img._mini); if (mi && mi._ok) c.drawImage(mi, cx - 32 * sc, by - 62 * sc, 64 * sc, 64 * sc); else vulto(c, cx, by, sc); if (alpha < 1) c.globalAlpha = 1; if (lf) c.restore(); return }   // ainda montando: um vulto, nunca vazio
     const w = 64 * sc; let dx = cx - w / 2, dy = by - 62 * sc; const em = e.emo && !e.deadT && at >= A2.d && emotePose(e);
+    const h57 = typeof armaAntes === 'function' && (e === P || e.eu || e.cls); if (h57) { armaAntes(c, e, cx, by, sc, S, em ? em.col : col, em ? em.row : row, alpha); c.globalAlpha = alpha }
     if (em) { row = em.row; col = em.col; breathe = 0; dy += (em.dy || 0) * sc; dx += em.dx || 0 }
     if (em && em.cut) { pinta(col * 64, row * 64, 64, 64 - em.cut, dx, dy, w, (64 - em.cut) * sc); pinta(col * 64 + 16, row * 64 + 62 - 6, 32, 6, dx + 16 * sc, by - 6 * sc, 32 * sc, 6 * sc) } else
-    if (breathe) { pinta(col * 64, row * 64, 64, 38, dx, dy + sc, w, 38 * sc); pinta(col * 64, row * 64 + 38, 64, 26, dx, dy + 38 * sc, w, 26 * sc) }
+    if (h57 && !hurt && !e.deadT && at >= A2.d && !em && gq().glow) { if (breathe) dy += .5 * sc; corpoVento(c, SI, col * 64, row * 64, dx, dy, sc, e, e.cls || CH.cls) }
+    else if (breathe) { pinta(col * 64, row * 64, 64, 38, dx, dy + sc, w, 38 * sc); pinta(col * 64, row * 64 + 38, 64, 26, dx, dy + 38 * sc, w, 26 * sc) }
     else pinta(col * 64, row * 64, 64, 64, dx, dy, w, w);
     if (S.img._bri && !(em && em.cut)) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = alpha * (.35 + .35 * Math.sin(now / 330 + (e.ph || 0))); c.drawImage(S.img._bri, col * 64, row * 64, 64, 64, dx, dy, w, w); c.globalAlpha = alpha; c.globalCompositeOperation = 'source-over'; lendaFx(e, cx, by, sc) }
+    if (h57) { armaDepois(c, e, cx, by, sc, alpha); c.globalAlpha = alpha }
   } else {
     const row = SROW[e.dir] ?? 2, mv = e.moving && now - e.mt < e.dur; let col = 1, ox = 0, oy = 0, sy = 1;
     if (mv) col = [0, 1, 2, 1][Math.floor(now / 120) % 4];

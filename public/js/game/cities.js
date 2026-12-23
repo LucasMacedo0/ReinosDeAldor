@@ -75,7 +75,7 @@ function getCity(id) {
 }
 function cityIds() { const s = new Set(['aurora', ...Object.keys(CITIES), ...Object.keys(cityOverrides())]); return [...s] }
 function npcSprite(n) {
-  if (n.look) { const k = 'look:' + n.id; return { type: 'lpc', get img() { return A.lpc[k] || (A.lpc[k] = buildLook(n.look.cls, { ...defaultLook(n.look.cls), ...n.look })) } } }   // só monta quando aparece na tela
+  if (n.look) { const k = 'look:' + n.id; return { type: 'lpc', get img() { return A.lpc[k] || (A.lpc[k] = buildLook(n.look.cls, { ...defaultLook(n.look.cls), ...n.look, npcArma: 1 })) } } }   // só monta quando aparece na tela
   return { type: 'lpc', img: A.lpc[n.spr || n.id] || A.lpc.cid1 };
 }
 /* monta o mapa jogável a partir dos dados */

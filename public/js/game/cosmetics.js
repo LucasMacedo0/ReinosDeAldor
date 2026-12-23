@@ -89,16 +89,17 @@ function drawWings(c, e, w, x, by, sc) {
 const COSIMG = {};
 function cosImg(n) { if (COSIMG[n] !== undefined) return COSIMG[n] && COSIMG[n].complete && COSIMG[n].naturalWidth ? COSIMG[n] : null; const im = new Image(); im.src = 'assets/cos/' + n + '.png?v=14'; COSIMG[n] = im; return null }
 /* batida das asas: 0..1 de fase; mais rápida andando */
-function wingPhase(e) { return (now / (e.moving ? 520 : 1100) + (e.ph || 0)) % 1 }
+/* a fase anda sozinha: bate rápido correndo, plana parado e abre de uma vez no golpe (v57) */
+function wingPhase(e) { if (e.wF == null) { e.wF = e.ph || 0; e.wT = now } const d = Math.min(200, Math.max(0, now - e.wT)); e.wT = now; const bate = now - (e.atkT || -9e9) < 420; e.wF = (e.wF + d / (bate ? 260 : e.moving ? 430 : 2300)) % 1; e.wG = (e.wG || 0) + ((bate ? 1 : e.moving ? .85 : .42) - (e.wG || 0)) * Math.min(1, d / 160); return e.wF }
 /* cópia escurecida da folha de asas (asa do lado de lá) */
 const ASAESC = new WeakMap();
 function asaEscura(im) { let k = ASAESC.get(im); if (!k) { k = document.createElement('canvas'); k.width = im.width; k.height = im.height; const g = k.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(18,14,34,.42)'; g.fillRect(0, 0, k.width, k.height); ASAESC.set(im, k) } return k }
 /* quanto cada asa abre: [ponta mais alta, largura] */
 const ASA_AB = { asa_borboleta: [.10, 1.34], asa_gelo: [.10, 1.34], asa_folhas: [.20, 1.36], asa_demonio: [.34, 1.40], asa_diabo: [.34, 1.40], asa_ossos: [.34, 1.40], asa_raio: [.30, 1.40] };
 function drawWingSprite(c, e, C, x, by, sc, im) {
-  const fw = im.width / 4, fh = im.height / 2, ph = wingPhase(e), fl = Math.sin(ph * Math.PI * 2), row = e.dir === 1 ? 1 : 0, side = e.dir === 2 || e.dir === 3;
+  const fw = im.width / 4, fh = im.height / 2, ph = wingPhase(e), fl = Math.sin(ph * Math.PI * 2) * (.25 + .85 * (e.wG || .5)), row = e.dir === 1 ? 1 : 0, side = e.dir === 2 || e.dir === 3;
   const fr = fl > .5 ? 2 : fl > -.2 ? 1 : 0; // quadro desenhado mais próximo da batida
-  const k = .62 * sc, h = fh * k,   /* v35: maiores e mais abertas para o lado; abre = quanto a ponta sobe */ V = ASA_AB[C.spr] || [.60, 1.44], abre = V[0] + .10 * fl, lg = V[1], ay = (C.ay || 34) * k, hw = fw / 2;
+  const k = .62 * sc, h = fh * k,   /* v35: maiores e mais abertas para o lado; abre = quanto a ponta sobe */ V = ASA_AB[C.spr] || [.60, 1.44], ab = now - (e.atkT || -9e9) < 420 ? Math.sin((now - e.atkT) / 420 * Math.PI) : 0, abre = V[0] + .10 * fl + .16 * ab, lg = V[1] * (1 + .10 * ab), ay = (C.ay || 34) * k, hw = fw / 2;
   c.save(); c.imageSmoothingEnabled = false; c.translate(x + (side ? (e.dir === 2 ? 2 : -2) * sc : 0), by - (row ? 27 : 33) * sc);
   if (side) {   // de lado: as duas asas saem das costas e abrem para trás; a de longe fica mais escura, um pouco acima
     if (e.dir === 3) c.scale(-1, 1); const esc = asaEscura(im);
@@ -185,7 +186,7 @@ function cosPreviewLoop(cnv) {
   if (!cnv || !cnv.isConnected) return; const g = cnv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cnv.width, cnv.height); g.imageSmoothingEnabled = false;
   const gr = g.createRadialGradient(84, 140, 4, 84, 140, 80); gr.addColorStop(0, 'rgba(242,212,136,.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 168, 168);
   const on = COS_PV.try || cosmOf(CH).on, hatOn = !!on.chapeu, img = hatOn === !!CH.look.cosHat ? P.spr.img : (COS_PV.alt && COS_PV.altK === hatOn ? COS_PV.alt : (COS_PV.altK = hatOn, COS_PV.alt = buildLook(CH.cls, { ...effLook(), cosHat: hatOn })));
-  const e = { kind: 'p', spr: { type: 'lpc', img }, dir: Math.floor(now / 2500) % 4 === 3 ? 1 : [0, 3, 0, 2][Math.floor(now / 2500) % 4], moving: false, atkT: -9999, hurtT: -9999, scale: 1, ph: 0, cos: on, anim: 'slash', pv: 1 };
+  const e = { kind: 'p', spr: { type: 'lpc', img }, dir: Math.floor(now / 2500) % 4 === 3 ? 1 : [0, 3, 0, 2][Math.floor(now / 2500) % 4], moving: false, atkT: -9999, hurtT: -9999, scale: 1, ph: 0, cos: on, anim: 'slash', pv: 1, eu: 1 };
   const mk = 2.4; g.setTransform(mk, 0, 0, mk, 0, 0); const fx = 168 / mk / 2 - 16, fy = 168 / mk - 6 - T; const keepP = e; cosBack(g, keepP, fx, fy); drawSprite(g, e, fx, fy); cosFront(g, keepP, fx, fy);
   requestAnimationFrame(() => cosPreviewLoop(cnv));
 }

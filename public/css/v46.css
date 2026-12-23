@@ -93,3 +93,7 @@
 .rkn small,.rkv small{display:block;color:var(--mut);font-size:11.5px;font-weight:700}.rkv{text-align:right;font-weight:900}.rkg{display:flex;flex-wrap:wrap;gap:4px 12px}.rkg span{display:flex;align-items:center;gap:4px;font-weight:800}.gnm{display:inline-flex;align-items:center;gap:5px;margin-left:10px;font-style:normal;font-weight:800;font-size:12.5px;color:#6fe88a}.gnm .brs{width:20px!important;height:20px!important}.gnm.gr{margin:0;font-size:16px;gap:10px}.gnm.gr .brs{width:34px!important;height:34px!important}
 @media(max-width:760px){.gled{grid-template-columns:1fr}.glmt{grid-template-columns:1fr}.glm{grid-template-columns:8px 26px minmax(0,1fr) auto}.glm span{display:none}}
 #side:has(#runBox:not([hidden])) #storyBox{display:none}
+
+/* v56: raides */
+.gig-p{display:block;width:150px;height:146px;margin:-6px auto -4px;background-size:700% 200%;background-position:0 0;background-repeat:no-repeat;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.nvr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;margin:8px 0;border:1px solid #6d5733;border-radius:8px;background:rgba(0,0,0,.28)}.nvr small{display:block;opacity:.75}.nvr select{min-width:150px}

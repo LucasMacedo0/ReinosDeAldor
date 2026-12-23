@@ -8,7 +8,7 @@ function bootChars() {
   const L = ACCT.chars; L.forEach(trocaTraje); if (selChar >= L.length) selChar = 0;
   $('cList').innerHTML = L.length ? L.map((c, i) => `<button class="cc${i === selChar ? ' on' : ''}" data-i="${i}"><canvas width="96" height="96" data-c="${i}"></canvas><div><b>${esc(c.name)}</b><span>${CLASSES[c.cls].nome} · ${CLASSES[c.cls].specs.find(s => s.id === c.spec).n}</span><span class="lv">Nível ${fmt(c.lvl)}</span></div></button>`).join('') : '<p class="mut">Nenhum personagem ainda. Crie o seu primeiro herói!</p>';
   $('cRec').hidden = !ACCT.online; $('cPlay').disabled = !L.length; $('cDel').disabled = !L.length; for (const id of CFOL.keys()) if (!L.some(c => c.id === id)) CFOL.delete(id);
-  const ord = L.map((_, i) => i).sort((a, b) => (b === selChar) - (a === selChar)); for (const i of ord) { const cnv = document.querySelector(`canvas[data-c="${i}"]`); if (cnv) cnv._img = charFolha(L[i]) }
+  const ord = L.map((_, i) => i).sort((a, b) => (b === selChar) - (a === selChar)); for (const i of ord) { const cnv = document.querySelector(`canvas[data-c="${i}"]`); if (cnv) { const E = L[i].eq || {}, w = E.arma; cnv._img = charFolha(L[i]); cnv._w57 = { cls: L[i].cls, r: w ? w.r : 0, ref: w ? w.ref | 0 : 0, s: (L[i].look || {}).arm } } }
 }
 /* o herói que vai entrar usa a folha que já está pronta na lista */
 function charPronto(c) { const v = CFOL.get(c.id); if (v && !FOLHAS.has(v.k)) FOLHAS.set(v.k, v.im) }

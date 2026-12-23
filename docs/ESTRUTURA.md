@@ -332,3 +332,11 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - Cassino: `/api/cassino` sorteia no servidor (`joga` em worker.js).
 - Tempo real: `quem` (nome, classe e nível do banco) e `snapV` (ficha do PvP conferida com as regras).
 - Cópias "suspeito" e "outro aparelho" só o ADM restaura. Contas de ADM nunca são indicadas aos outros.
+
+## v56 e v57 — chefes gigantes, esquiva e armas grandes
+- `js/data/chefes.js` (lido pelo jogo e pelo servidor): CHEFES (arte, golpes por fase, mecânicas, textos), RAIDES, NIVEIS_RAIDE, REF_NV (herói de referência por nível) e o mapa da arena em texto.
+- `src/chefe.js`: a luta toda (raide e quest). O chefe tem um nível só, escolhido pelo líder. O dano chega em "vezes o ataque" e é multiplicado pela força de verdade (ficha do banco) dividida pela régua do nível do chefe. O golpe pesa pela vida e defesa de cada um (`pesoGolpe`). A vida de cada herói também é conferida: só sobe no ritmo de uma cura possível.
+- Golpes: impacto, meteoros, faixas, cruz, anel, cone, giro, pocas, onda, marca, puxa, xadrez, linhas, abrigo, servos, juntos, selos, cura. Para criar um chefe: arte (ferramentas_arte/pintura/chefes56.py, 13 quadros), entrada em CHEFES e pronto.
+- `js/net/chefe.js`: desenho, avisos no chão, monstros que o servidor controla. `js/game/esquiva.js`: tecla Espaço, 6 s, 0,48 s sem tomar golpe.
+- PvP: vida × 100 (balanceado) e × 210 (poder real), FREIO_PVP novo (iguais em pvpbal.js e worker.js), nenhum golpe tira mais de 7% e no máximo 13% por segundo.
+- `js/engine/armas.js`: a arma é um desenho grande preso à mão (assets/armas/armas57.*, 8 classes × 4 formas + escudo). Brilho por refino em +5, +9, +12 e +15, na arma e na armadura. Os outros veem por `w` no hello.

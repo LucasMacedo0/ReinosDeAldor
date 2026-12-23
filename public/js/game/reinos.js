@@ -134,7 +134,7 @@ npcSprite = (s0 => function (n) { if (!n.look) return s0(n); return { type: 'lpc
 let reiT = 0;
 function updReinos() {
   if (!P || !MAP || now - reiT < 250) return; reiT = now; const usa = new Set(), todos = [...NPCE, ...CITIZ];
-  for (const e of todos) { const s = e.spr; if (!s || !s.ln) continue; const d = cheb(e, P), k = npcChave(s.ln); if (d < 34) { usa.add(k); if (!A.lpc[k]) { const im = A.lpc[k] = buildLook(s.ln.look.cls, { ...defaultLook(s.ln.look.cls), ...s.ln.look }); im._n = 1 } if (s.img !== A.lpc[k]) s.img = A.lpc[k]; A.lpc[k]._t = now } }
+  for (const e of todos) { const s = e.spr; if (!s || !s.ln) continue; const d = cheb(e, P), k = npcChave(s.ln); if (d < 34) { usa.add(k); if (!A.lpc[k]) { const im = A.lpc[k] = buildLook(s.ln.look.cls, { npcArma: 1, ...defaultLook(s.ln.look.cls), ...s.ln.look }); im._n = 1 } if (s.img !== A.lpc[k]) s.img = A.lpc[k]; A.lpc[k]._t = now } }
   for (const k in A.lpc) { const im = A.lpc[k]; if (k.startsWith('look:') && im._n && !usa.has(k) && now - im._t > 9000) { for (const e of todos) if (e.spr && e.spr.img === im) e.spr.img = VAZIO1; delete A.lpc[k] } }
   if (MAP.kind !== 'city') return;
   for (const e of NPCE) if (e.bolhas && now > (e.bt_ || (e.bt_ = now + rnd(800, 4000))) && cheb(e, P) < 16) { e.bt_ = now + rnd(6000, 11000); let t = pick(e.bolhas); if (e.rei) { const iv = typeof IV !== 'undefined' && IV.prox > Date.now() ? (IV.prox - Date.now()) / 6e4 : 99; if (iv < 15) t = `Preparem-se! A invasão começa em ${Math.max(1, Math.round(iv))} min!`; else if (REI1 && REI1.n && Math.random() < .2) t = `Um brinde a ${REI1.n}, o melhor da arena!`; else if (Math.random() < .12) t = `Seja bem-vindo, ${CH.name}!` } bolhaNpc(e, t) }

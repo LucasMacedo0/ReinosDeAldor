@@ -45,7 +45,8 @@ function listaLook(cls, look) {
   if (!hidesHair) add(b.hair[look.hair] || Object.values(b.hair)[0], look.hairC);
   if (bt === 'male' && look.beard && b.beard && !(hidesHair && tj)) add(b.beard, look.hairC);
   for (const e of C.layers) {
-    const arma = /_arma/.test(e.f); if (tj && !arma) continue; if (arma && av >= 0) { const w = ARMAS_V[av]; L.push(w.v36 ? { z: e.z, a: `trajes/a_${cls}_${w.id}`, i: sx } : { z: e.z, a: 'trajes/arma_' + cls, i: av * 2 + sx }); continue }
+    const arma = /_arma/.test(e.f); if (arma && !look.npcArma) continue; if (tj && !arma) continue;   // v57: a arma do jogador é desenhada à parte (armas.js)
+    if (arma && av >= 0) { const w = ARMAS_V[av]; L.push(w.v36 ? { z: e.z, a: `trajes/a_${cls}_${w.id}`, i: sx } : { z: e.z, a: 'trajes/arma_' + cls, i: av * 2 + sx }); continue }
     if (arma && tj && tj.arma) { L.push({ z: e.z, a: `trajes/a_${cls}_${tj.arma}`, i: sx }); continue }   // traje que já vem com a sua arma
     if ((e.g === 'hat' || e.g === 'hatfix') && (!look.hat || look.cosHat)) continue;
     const hatT = 'hatTint' in C ? C.hatTint : (['mago', 'necromante'].includes(cls) ? 'acc' : null);

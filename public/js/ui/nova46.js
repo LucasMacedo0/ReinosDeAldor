@@ -41,7 +41,7 @@ openMenu = function (tab) {
     figura(b.querySelector('#mFig')) } });
 };
 /* herói parado, respirando, dentro de uma janela */
-function figura(c) { if (!c || !P || !P.spr || !P.spr.img) return; const l = () => { if (!c.isConnected || !P) return; drawPreview(c, P.spr.img, 0, performance.now(), false); requestAnimationFrame(l) }; l() }
+function figura(c) { if (!c || !P || !P.spr || !P.spr.img) return; const l = () => { if (!c.isConnected || !P) return; drawPreview(c, P.spr.img, 0, performance.now(), false, armaDe(P)); requestAnimationFrame(l) }; l() }
 /* ---------- VISUAL: trajes, asas e rosto num lugar só ---------- */
 function openVisual(t) { t === 'cos' ? openCosmetics() : openWardrobe(typeof t === 'string' ? t : undefined) }
 { const nav = a => { const b = $('winB'); $('winT').innerHTML = `<span class="wmed">${ic('angel-outfit')}</span><span>Visual</span>`; $('win').classList.add('visual'); b.insertAdjacentHTML('afterbegin', `<div class="vnav">${[['g', 'angel-outfit', 'Trajes e armas'], ['c', 'angel-wings', 'Asas, auras e chapéus'], ['r', 'male', 'Rosto, cabelo e cores']].map(([k, i, n]) => `<button data-vn="${k}" aria-pressed="${k === a}">${ic(i)}<span>${n}</span></button>`).join('')}<em>${ic('ficha')} ${fmt(CH.fichas || 0)} fichas</em></div>`); b.querySelectorAll('[data-vn]').forEach(x => x.onclick = () => x.dataset.vn === 'g' ? openWardrobe() : x.dataset.vn === 'c' ? openCosmetics() : (uiCloseAll(), openAppearance())) };

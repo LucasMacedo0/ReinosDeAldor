@@ -15,9 +15,9 @@ function uiSkills() {
   if (!CH) return; const C = CLASSES[CH.cls];
   $('slots').innerHTML = skillList().map((s, i) => { if (!s) return `<button class="sl empty" data-s="${i}" title="Espaço vazio — monte em Habilidades"><span class="k">${(i + 1) % 10}</span><i class="cd"></i><span class="cs"></span></button>`; const lock = !skOk(s), sp = C.specs.find(x => x.id === s.tag), col = sp ? sp.c : '#f2d488', fav = s.tag === CH.spec;
     return `<button class="sl${lock ? ' lock' : ''}${fav ? ' fav' : ''}" data-s="${i}" aria-label="${esc(s.n)}: ${esc(s.desc)}${lock ? ' (nível ' + s.lvl + ')' : ''}"><span class="k">${(i + 1) % 10}</span><span style="color:${col}">${skIc(s)}</span>${lock ? `<span class="lk">${s.lvl}</span>` : ''}<i class="cd"></i><span class="cs"></span></button>` }).join('') +
-    `<span class="sep"></span><button class="sl pot" data-p="h" title="Poção de vida (Q)"><span class="k">Q</span><span style="color:#ff5a5a">${ic('health-potion')}</span><span class="n" id="ph">0</span></button><button class="sl pot" data-p="m" title="Poção de mana (E)"><span class="k">E</span><span style="color:#5aa0ff">${ic('magic-potion')}</span><span class="n" id="pm">0</span></button>`;
+    `<span class="sep"></span><button class="sl pot" data-p="h" title="Poção de vida (Q)"><span class="k">Q</span><span style="color:#ff5a5a">${ic('health-potion')}</span><span class="n" id="ph">0</span></button><button class="sl pot" data-p="m" title="Poção de mana (E)"><span class="k">E</span><span style="color:#5aa0ff">${ic('magic-potion')}</span><span class="n" id="pm">0</span></button><button class="sl esq" id="esqB" data-e="1" aria-label="Esquiva"><span class="k"></span><span style="color:#9ff5e8">${ic('sprint')}</span><i class="cd"></i><span class="cs"></span></button>`;
 }
-$('slots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || SKT.longo) { SKT.longo = 0; return } if (b.dataset.s) castSkill(+b.dataset.s); else if (b.dataset.p) usePot(b.dataset.p) });
+$('slots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || SKT.longo) { SKT.longo = 0; return } if (b.dataset.e) esquiva(); else if (b.dataset.s) castSkill(+b.dataset.s); else if (b.dataset.p) usePot(b.dataset.p) });
 let lastUi = 0, miniCnv = null;
 function buildMini() {
   if (!MAP) return; if (MAP.kind === 'city') { miniCnv = null; return }
@@ -27,8 +27,8 @@ function buildMini() {
 }
 let chT = 0;
 function uiTick() {
-  if (SCREEN === 'chars' && now - chT > 110) { chT = now; document.querySelectorAll('#cList canvas').forEach(c => drawPreview(c, c._img, 0, now)) }
-  if (SCREEN === 'create' && CR && CR.img) drawPreview($('crPv'), CR.img, CR.dir, now, 1);
+  if (SCREEN === 'chars' && now - chT > 110) { chT = now; document.querySelectorAll('#cList canvas').forEach(c => drawPreview(c, c._img, 0, now, 0, c._w57)) }
+  if (SCREEN === 'create' && CR && CR.img) drawPreview($('crPv'), CR.img, CR.dir, now, 1, CR.edit && P ? armaDe(P) : { cls: CR.cls, r: 0, ref: 0 });
   if (SCREEN !== 'game' || !CH || !P || now - lastUi < 100) return; lastUi = now;
   if (TUTS.lx !== undefined && (TUTS.lx !== P.x || TUTS.ly !== P.y)) TUTS.moved++; TUTS.lx = P.x; TUTS.ly = P.y; tutTick(); if (now - (TUTS.st || 0) > 1000) { TUTS.st = now; uiStory() }
   const S = STATS, C = S.C;
@@ -40,7 +40,7 @@ function uiTick() {
   const ph = $('ph'), pm = $('pm'); if (ph) { poe(ph, fmt(CH.ph)); poe(pm, fmt(CH.pm)) }
   skillList().forEach((s, i) => { const b = document.querySelector(`#slots [data-s="${i}"]`); if (!b || !s) return; const left = (P.cds[s.id] || 0) - now, cd = cdOf(s); const hc = left > 0 ? Math.round(100 * left / cd) : 0; if (b._hc !== hc) { b._hc = hc; b.querySelector('.cd').style.height = hc + '%' } const sc = left > 0 ? Math.ceil(left / 1000) : ''; if (b._sc !== sc) { b._sc = sc; b.querySelector('.cs').textContent = sc } if (left > 0) b._cd = 1; else if (b._cd) { b._cd = 0; b.classList.remove('pronta'); void b.offsetWidth; b.classList.add('pronta') } b.classList.toggle('off', P.mp < s.mp * (1 + CH.lvl * .02)) });
   if (CH.lvl >= 2 && document.querySelector('#slots .lock') && skillList().some(s => s && skOk(s) && document.querySelector(`#slots [data-s="${skillList().indexOf(s)}"].lock`))) uiSkills();
-  const t = P.tgt, tf = $('tf'); if (t && !t.boss) { tf.hidden = false; poe($('tfn'), t.dummy ? t.M.n : `${t.M.n} · nível ${fmt(t.lvl)}`); $('tfn').style.color = nameCol(t); larg($('tfb'), (100 * t.hp / t.mhp)); poe($('tfh'), t.dummy ? '∞' : fmt(t.hp)) } else tf.hidden = true;
+  const t = P.tgt, tf = $('tf'); if (t && !t.boss && t.rd !== 1) { tf.hidden = false; poe($('tfn'), t.dummy ? t.M.n : `${t.M.n} · nível ${fmt(t.lvl)}`); $('tfn').style.color = nameCol(t); larg($('tfb'), (100 * t.hp / t.mhp)); poe($('tfh'), t.dummy ? '∞' : t.rd ? Math.ceil(t.hp) + '%' : fmt(t.hp)) } else tf.hidden = true;
   if (RUN) {
     poe($('runN'), RUN.d.nome); poe($('runF'), RUN.d.guilda ? `Faltam ${durTxt(Math.max(0, (GL.exp ? GL.exp.fim : 0) - RELOGIO.agora()))} · nível ${fmt(monLevel())}` : `Andar ${RUN.floor} · nível ${fmt(monLevel())}`);
     const bossF = RUN.floor % 10 === 0 && !RUN.d.mina && !RUN.espera; larg($('runP'), bossF ? 100 : (100 * RUN.kills / RUN.fi.kills)); poe($('runPt'), RUN.d.mina ? `${MINE_LAYERS[RUN.floor - 1].n} · ${RUN.floor < 10 ? 'desça pela escada' : 'fundo da mina'}` : bossF ? 'Derrote o chefe!' : `${RUN.kills} / ${RUN.fi.kills} monstros · ${RUN.d.guilda ? 'guardião' : RUN.fi.nome}`);

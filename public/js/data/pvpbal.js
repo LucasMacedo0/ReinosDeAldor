@@ -2,16 +2,22 @@
    all = dano geral entre jogadores, heal = força de curas e escudos,
    dmg = ajuste de cada especialização para todas ficarem perto de 50% de vitórias. */
 const PVP_BAL = { all: 1, heal: .24, dmg: {furia: 0.71, armas: 0.849, gladiador: 0.914, fogo: 1.064, gelo: 1.322, arcano: 1.33, precisao: 0.942, tempestade: 1.09, selvagem: 0.908, bastiao: 0.742, vinganca: 0.506, juramento: 0.73, luz: 1.223, natureza: 1.391, lua: 0.919, ossos: 1.305, praga: 1.197, sangue: 0.987, punho: 0.702, vento: 0.898, harmonia: 0.693, elemental: 1.024, draconico: 0.806, espectral: 1.296} };
-const PVP_HP = 50;   // v51: vida × 50 em todo PvP (duelo, arena e batalha 5×5), no balanceado e no poder real. Só a vida muda
+const PVP_HP = 100, PVP_HPR = 210;   // vida × 100 no balanceado e × 210 no poder real: dois heróis iguais lutam de 1 a 1 minuto e meio (v56)
 /* ritmo da luta: a mana volta rápido e cada habilidade gasta pouco; cura perde força com o tempo;
-   depois de 22 s o dano dos dois lados sobe 6% por segundo, então nenhuma luta fica infinita */
-const PVP_MP = { custo: .5, volta: .07 }, pvpCansaco = t => Math.max(0, Math.min(1, 1 - (t - 6000) / 22000)), pvpFuria = t => 1 + Math.max(0, t - 22000) / 1000 * .06;
-/* v52: no PvP com poder real o dano cresce junto com a vida. Do nível 30 ao 5.000 a vida cresce 382 vezes e o dano crescia 3.841; agora cresce 385.
-   O freio depende só do NÍVEL de quem bate (nunca da build) e não existe fora do PvP. A mesma tabela está em src/worker.js */
-const FREIO_PVP = [[30, 1], [60, .97], [100, .84], [300, .45], [1000, .34], [2500, .24], [5000, .097], [20000, .031], [100000, .0204], [1000000, .0163]];
+   depois de 60 s o dano dos dois lados sobe 5% por segundo, então nenhuma luta fica infinita */
+const PVP_MP = { custo: .5, volta: .07 }, pvpCansaco = t => Math.max(0, Math.min(1, 1 - (t - 12000) / 45000)), pvpFuria = t => 1 + Math.max(0, t - 60000) / 1000 * .05;
+/* PvP com poder real: o dano cresce no mesmo passo da vida. Do nível 30 ao 5.000 a vida cresce 350 vezes e o dano 355 (v56), e a proporção
+   continua a mesma até o nível 1 bilhão. O freio depende só do NÍVEL de quem bate (nunca da build) e não existe fora do PvP.
+   A mesma tabela está em src/worker.js */
+const FREIO_PVP = [[30, 1], [60, .902], [100, .551], [300, .315], [1000, .242], [2500, .183], [5000, .085], [1e4, .0373], [2e4, .0241], [1e5, .0151], [1e6, .0127], [1e7, .0112], [1e8, .0102], [1e9, .00938]];
 const pvpFreio = L => { L = Math.max(1, +L || 1); const F = FREIO_PVP, n = F.length - 1; if (L <= F[0][0]) return 1; if (L >= F[n][0]) return F[n][1]; let i = 0; while (L > F[i + 1][0]) i++; const [a, x] = F[i], [b, y] = F[i + 1], k = Math.log(L / a) / Math.log(b / a); return x * Math.pow(y / x, k) };
+/* a vida no poder real cresce um tiquinho mais devagar */
+const pvpVida = L => L <= 30 ? 1 : L >= 5000 ? .916 : 1 - .084 * Math.log(L / 30) / Math.log(5000 / 30);
+/* nenhum golpe tira mais de 7% da vida, e em 1 segundo não passa de 13%: o mais forte vence mais rápido, mas nunca num golpe só */
+const PVP_TETO_G = .07, PVP_TETO_S = .13;
+function pvpTeto(o, v, mhp, t) { if (t - (o.tgT || 0) > 1000) { o.tgT = t; o.tgS = 0 } const c = Math.max(0, Math.min(v, mhp * PVP_TETO_G, mhp * PVP_TETO_S - o.tgS)); o.tgS += c; return c }
 /* as curas e escudos em % continuam devolvendo a MESMA quantidade de antes da v51 (senão seriam 50 vezes maiores também) */
-const pvpCuraK = () => !CH || !CH._pvp ? 1 : CH._pvp === 2 ? 1 / PVP_HP : 20 / PVP_HP;
+const pvpCuraK = () => !CH || !CH._pvp ? 1 : CH._pvp === 2 ? 1 / PVP_HPR : 20 / PVP_HP;
 /* balanceado = mesmo nível para os dois: o nível do personagem não muda nada (v50) */
 const pvpNivel = () => ({ atk: 1, hp: 1 });
 /* a roda vale pelo JEITO de distribuir, não pela quantidade: cada atributo tem um teto e recebe a raiz da parte dos pontos que está nele.

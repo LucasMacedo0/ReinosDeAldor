@@ -36,7 +36,7 @@ function openWardrobe(tab) {
       b.querySelectorAll('[data-su]').forEach(x => x.onclick = () => { const s = w.set[+x.dataset.su]; GR.try = {}; Object.assign(CH.look, { of: s.of, arm: s.arm, en: s.en, ofSem: s.ofSem, cosHat: !!(s.cos && s.cos.chapeu) }); cosmOf(CH).on = { ...s.cos }; refreshLook(); saveAcct(); sfx('clang', .5); openWardrobe() });
       /* miniaturas: prontas aparecem na hora; as outras só são montadas quando ficam à vista */
       const fila = new Map(), IO = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting && fila.has(e.target)) { const f = fila.get(e.target); fila.delete(e.target); IO.unobserve(e.target); f() } }), pinta = (c, im) => { const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 64, 64, 0, 0, 96, 96) }, mini = (c, L2) => { const m = MINIS.get(chLook(CH.cls, L2)); if (m && m._ok) return pinta(c, m); fila.set(c, () => { const q = miniLook(CH.cls, L2); q.pronto.then(() => { if (c.isConnected) pinta(c, q) }) }); IO.observe(c) }, base = effLook();
-      b.querySelectorAll('canvas[data-m]').forEach(c => mini(c, { ...base, of: c.dataset.m || null, arm: TRAJE[c.dataset.m] && TRAJE[c.dataset.m].arma ? null : L.arm })); b.querySelectorAll('canvas[data-a]').forEach(c => mini(c, { ...base, of: L.of, arm: c.dataset.a || null })); b.querySelectorAll('canvas[data-s]').forEach(c => { const s = w.set[+c.dataset.s]; if (s) mini(c, { ...base, ...s, cos: undefined }) });
+      b.querySelectorAll('canvas[data-m]').forEach(c => mini(c, { ...base, of: c.dataset.m || null, arm: TRAJE[c.dataset.m] && TRAJE[c.dataset.m].arma ? null : L.arm })); b.querySelectorAll('canvas[data-a]').forEach(c => armaCarta(c, CH.cls, CH.eq.arma ? CH.eq.arma.r : 0, c.dataset.a)); b.querySelectorAll('canvas[data-s]').forEach(c => { const s = w.set[+c.dataset.s]; if (s) mini(c, { ...base, ...s, cos: undefined }) });
       ['#winB', '.gr-r', '.gr-g'].forEach((q, i) => { const e = document.querySelector(q); if (e && rola[i]) e.scrollTop = rola[i] });
       grLoop(b.querySelector('#grPv'));
     } });
@@ -44,6 +44,6 @@ function openWardrobe(tab) {
 function grLoop(c) {
   if (!c || !c.isConnected) return; const g = c.getContext('2d'), t = performance.now(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256, 256); g.imageSmoothingEnabled = false;
   const gr = g.createRadialGradient(128, 216, 4, 128, 216, 120); gr.addColorStop(0, 'rgba(242,212,136,.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-  const on = cosmOf(CH).on, e = { kind: 'p', spr: { type: 'lpc', img: grImg() }, dir: [0, 3, 1, 2][GR.dir], moving: !!GR.anda, mt: t, dur: 1e9, atkT: -9999, hurtT: -9999, scale: 1, ph: 0, cos: on, anim: 'slash', pv: 1 };
+  const on = cosmOf(CH).on, e = { kind: 'p', spr: { type: 'lpc', img: grImg() }, dir: [0, 3, 1, 2][GR.dir], moving: !!GR.anda, mt: t, dur: 1e9, atkT: -9999, hurtT: -9999, scale: 1, ph: 0, cos: on, anim: 'slash', pv: 1, eu: 1, lookPv: grLook() };
   if (GR.anda) e.mt = now; const mk = 3.6, fx = 256 / mk / 2 - 16, fy = 256 / mk - 7 - T; g.setTransform(mk, 0, 0, mk, 0, 0); cosBack(g, e, fx, fy); drawSprite(g, e, fx, fy); cosFront(g, e, fx, fy); requestAnimationFrame(() => grLoop(c));
 }

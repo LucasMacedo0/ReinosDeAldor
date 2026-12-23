@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '55';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '57';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -443,12 +443,12 @@ const LOCAL_R = 14;
 const clip = (s, n) => String(s ?? '').slice(0, n);
 const small = (o, n) => { if (!o || typeof o !== 'object') return null; const t = JSON.stringify(o); return t.length <= n ? JSON.parse(t) : null };
 /* maior golpe possível no PvP, pelos atributos que o jogador podia ter (o resto é cortado) */
-const PVP_MAX = { atk: 1100, mhp: 663e3, def: 900 };   // o maior que dá para ter com qualquer classe, nível e roda (medido no jogo)
+const PVP_MAX = { atk: 1100, mhp: 1326e3, def: 900 };   // o maior que dá para ter com qualquer classe, nível e roda (medido no jogo)
 const capOf = (s, eq) => eq ? Math.round(Math.min(+(s || {}).atk || 1, PVP_MAX.atk) * 16) : (+(s || {}).ref || 1) * 400;
 /* poder real: o maior que cada nível consegue ter, com o melhor equipamento e a roda inteira num atributo só (medido no jogo, com folga) */
-const realMax = L => ({ ref: 3 * (600 + 600 * L + .3 * L * L), mhp: 50 * 3 * (5000 + 1500 * L + .15 * L * L), def: 3 * (500 + 200 * L + .02 * L * L) });
+const realMax = L => ({ ref: 3 * (600 + 600 * L + .3 * L * L), mhp: 210 * 3 * (5000 + 1500 * L + .15 * L * L), def: 3 * (500 + 200 * L + .02 * L * L) });
 /* freio do dano no poder real: a mesma tabela de js/data/pvpbal.js */
-const FREIO_PVP = [[30, 1], [60, .97], [100, .84], [300, .45], [1000, .34], [2500, .24], [5000, .097], [20000, .031], [100000, .0204], [1000000, .0163]];
+const FREIO_PVP = [[30, 1], [60, .902], [100, .551], [300, .315], [1000, .242], [2500, .183], [5000, .085], [1e4, .0373], [2e4, .0241], [1e5, .0151], [1e6, .0127], [1e7, .0112], [1e8, .0102], [1e9, .00938]];
 const pvpFreio = L => { L = Math.max(1, +L || 1); const F = FREIO_PVP, n = F.length - 1; if (L <= F[0][0]) return 1; if (L >= F[n][0]) return F[n][1]; let i = 0; while (L > F[i + 1][0]) i++; const [a, x] = F[i], [b, y] = F[i + 1], k = Math.log(L / a) / Math.log(b / a); return x * Math.pow(y / x, k) };
 const eqm = a => a.me !== 0;   // luta no modo balanceado
 export class World extends DurableObject {
@@ -525,7 +525,7 @@ export class World extends DurableObject {
   }
   all() { return this.ctx.getWebSockets().map(ws => [ws, ws.deserializeAttachment()]).filter(([, a]) => a) }
   send(ws, o) { try { ws.send(JSON.stringify(o)) } catch (e) { } }
-  pub(a) { const i = this.info.get(a.uid) || {}; return { id: a.uid, name: a.name, cls: a.cls, spec: i.spec, lvl: a.lvl, look: i.look, cos: i.cos, pet: i.pet, r: i.r, g: a.g, map: a.map, x: a.x, y: a.y, dir: a.dir, party: a.party } }
+  pub(a) { const i = this.info.get(a.uid) || {}; return { id: a.uid, name: a.name, cls: a.cls, spec: i.spec, lvl: a.lvl, look: i.look, cos: i.cos, pet: i.pet, r: i.r, w: i.w, g: a.g, map: a.map, x: a.x, y: a.y, dir: a.dir, party: a.party } }
   near(ws, a, m) { if (!a.map) return; for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, m) }
   async webSocketMessage(ws, raw) {
     if (typeof raw !== 'string' || raw.length > 6000) return; let m; try { m = JSON.parse(raw) } catch (e) { return }
@@ -533,7 +533,7 @@ export class World extends DurableObject {
     const t = Date.now(); a.n = (a.nt && t - a.nt < 1000) ? (a.n || 0) + 1 : 1; a.nt = a.n === 1 ? t : a.nt; if (a.n > (a.match ? 90 : 50)) return save();   // limite de mensagens por segundo
     if (await this.px.msg(ws, a, m, t, save)) return;
     switch (m.t) {
-      case 'hello': { const first = !a.name, lv0 = a.lvl; if (first) { const g = await guildaDe(this.env, a.uid).catch(() => null); if (g) a.g = g } await this.quem(a, m, t); save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0 };
+      case 'hello': { const first = !a.name, lv0 = a.lvl; if (first) { const g = await guildaDe(this.env, a.uid).catch(() => null); if (g) a.g = g } await this.quem(a, m, t); save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0, w: Array.isArray(m.w) ? [5, 15, 15, 5].map((x, i) => Math.max(0, Math.min(x, m.w[i] | 0))) : undefined };
         const o0 = this.info.get(a.uid) || {}, { snap: sn0, ...rest0 } = o0; if (JSON.stringify(inf) !== JSON.stringify(rest0)) { this.info.set(a.uid, { ...inf, snap: sn0 }); if (t - (a.it || 0) > 15e3) { a.it = t; save(); await this.ctx.storage.put('i' + a.uid, inf) } this.near(ws, a, { t: 'pos', p: this.pub(a) }) } else if (!first && lv0 !== a.lvl) this.near(ws, a, { t: 'lv', id: a.uid, lvl: a.lvl });   // subiu de nível: mensagem curtinha
         if (!first && lv0 !== a.lvl && a.party) for (const [w, b] of this.all()) if (w !== ws && b.party === a.party && b.map !== a.map) this.send(w, { t: 'lv', id: a.uid, lvl: a.lvl });
         /* quem recarregou para atualizar volta para o mesmo grupo */
@@ -599,6 +599,10 @@ export class World extends DurableObject {
     a.lvl = Math.min(L, a.lm);
   }
   /* ficha de luta: nunca passa do que o personagem salvo consegue ter, calculado com as regras do jogo */
+  /* força de verdade do herói que está jogando, calculada do que está salvo no banco */
+  async fichaDe(a) { if (!a.cid) return null; try { const r = await this.env.DB.prepare('SELECT data FROM chars WHERE user_id = ? AND id = ? AND deleted = 0').bind(a.uid, a.cid).first(); return r ? ficha(JSON.parse(r.data), 0) : null } catch (e) { console.log('ficha', e && e.message); return null } }
+  /* prêmio dado pelo servidor: a conferência passa a aceitar esse valor */
+  doa(uid, v) { this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)').bind(uid, Math.round(v), Date.now()).run().catch(() => { }) }
   async snapV(a, s, eq = true) { let f = null; if (a.cid && !a.adm) try { const r = await this.env.DB.prepare('SELECT data FROM chars WHERE user_id = ? AND id = ? AND deleted = 0').bind(a.uid, a.cid).first(); if (r) f = ficha(JSON.parse(r.data), eq ? 1 : 2) } catch (e) { console.log('ficha', e && e.message) } if (f && s && typeof s === 'object') for (const k of ['atk', 'def', 'mhp', 'ref', 'dps']) if (+s[k] > f[k] * 1.25) s[k] = f[k] * 1.25; this.snap(a, s, eq) }
   suspeito(a, what) { this.env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) VALUES (?, ?, ?, ?)').bind(a.uid, clip(a.name, 40), clip('pvp  : ' + what, 200), Date.now()).run().catch(() => { }) }
   /* ---------- moderação ---------- */
@@ -618,7 +622,7 @@ export class World extends DurableObject {
   }
   /* últimas mensagens de cada jogador (para as denúncias) */
   async remember(a, ch, text) { const L = this.said.get(a.uid) || []; L.push({ n: a.name, ch, text, ts: Date.now() }); while (L.length > 15) L.shift(); this.said.set(a.uid, L); await this.ctx.storage.put('c' + a.uid, L); if (this.said.size > 400) { const k = this.said.keys().next().value; this.said.delete(k); await this.ctx.storage.delete('c' + k) } }
-  snap(a, s, eq = true) { const i = this.info.get(a.uid) || {}, q = small(s, 4500) || {}; const M = eq ? PVP_MAX : realMax(Math.max(1, +a.lvl || 1)); for (const k in M) q[k] = Math.max(k === 'mhp' ? eq ? 75e3 : 50 : 1, Math.min(M[k], +q[k] || 1)); if (!eq) { q.atk = Math.max(1, Math.min(+q.atk || 1, q.ref)); q.dps = Math.max(q.ref, Math.min(+q.dps || 0, q.ref * 60)) } q.name = a.name; q.cls = a.cls; q.lvl = a.lvl; i.snap = q; this.info.set(a.uid, i) }
+  snap(a, s, eq = true) { const i = this.info.get(a.uid) || {}, q = small(s, 4500) || {}; const M = eq ? PVP_MAX : realMax(Math.max(1, +a.lvl || 1)); for (const k in M) q[k] = Math.max(k === 'mhp' ? eq ? 15e4 : 100 : 1, Math.min(M[k], +q[k] || 1)); if (!eq) { q.atk = Math.max(1, Math.min(+q.atk || 1, q.ref)); q.dps = Math.max(q.ref, Math.min(+q.dps || 0, q.ref * 60)) } q.name = a.name; q.cls = a.cls; q.lvl = a.lvl; i.snap = q; this.info.set(a.uid, i) }
   start(A1, B1, kind, eq) {
     const [aw, a] = A1, [bw, b] = B1, id = kind + Date.now() + '_' + a.uid, sa = (this.info.get(a.uid) || {}).snap || {}, sb = (this.info.get(b.uid) || {}).snap || {};
     a.match = b.match = id; a.q = b.q = 0; a.opp = b.uid; b.opp = a.uid; const k = 1; a.cap = capOf(sa, eq); b.cap = capOf(sb, eq); a.ra = eq ? sa.atk : sa.ref; b.ra = eq ? sb.atk : sb.ref; a.k = b.k = k; a.me = b.me = eq ? 1 : 0; a.dv = b.dv = null; aw.serializeAttachment(a); bw.serializeAttachment(b); const du = kind === 'd';
