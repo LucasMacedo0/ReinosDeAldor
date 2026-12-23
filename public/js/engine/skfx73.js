@@ -9,6 +9,7 @@ const fio = (g, P0, L) => { if (P0.length < 2) return; g.lineCap = 'round'; g.li
 const soma = (g, fn) => { const c = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; fn(); g.globalCompositeOperation = c };
 const comA = (g, a, fn) => { if (a <= .01) return; const a0 = g.globalAlpha; g.globalAlpha = a0 * Math.min(1, a); fn(); g.globalAlpha = a0 };
 const em = (g, x, y, rot, sx, sy, fn) => { g.save(); g.translate(x, y); if (rot) g.rotate(rot); if (sx !== 1 || sy !== 1) g.scale(sx, sy); fn(); g.restore() };
+const eio = k => { k = clamp01(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2 };
 const env = (k, e = .12, s = .3) => k < e ? k / e : k > 1 - s ? Math.max(0, (1 - k) / s) : 1;
 const mola3 = k => { k = clamp01(k); return k === 0 ? 0 : 1 + Math.pow(2, -9 * k) * Math.sin((k * 10 - .75) * 2.094) };
 const rumo = (s, t) => { const [x, y] = ecen(s), [X, Y] = t.hp !== undefined ? ecen(t) : t; return { x, y, X, Y, a: Math.atan2(Y - y, X - x), D: Math.hypot(X - x, Y - y) } };

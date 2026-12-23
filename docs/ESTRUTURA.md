@@ -417,3 +417,7 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 
 ## v73 — Magias refeitas, uma por uma
 - `js/engine/skfx73.js`: peças (fio, em, aroRuna, risco, lascas, onda, brasaChao, poliN, estrelaP). `skfx73_<classe>.js`: receitas de cada classe, carregadas ANTES de `skfx71.js`, que põe a cena da suprema e a sombra de contraste (`contraste71`).
+
+
+### v73–v76 — magias refeitas uma por uma
+`js/engine/skfx73.js` tem as peças (fio, fita, lascas, bicho73…); cada classe tem o seu `skfx73_<classe>.js` com 30 funções `SKFX[id]`. Só visual: dano fica em `js/data/`. Figuras de luz: `assets/fx/figuras73.webp` (`ferramentas_arte/pintura/figuras73.py`).
