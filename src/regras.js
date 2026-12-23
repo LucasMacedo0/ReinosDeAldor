@@ -35,7 +35,7 @@ const CLASSES = {
     base: { hp: 140, mp: 40, atk: 12, def: 6 }, grow: { hp: 22, mp: 3, atk: 2.3, def: 1.2 },
     cores: { chest: '#8f96a3', legs: '#5d6270', feet: '#4b505c', acc: '#8b2323', hair: '#c49a62' }, proj: null,
     specs: [
-      { id: 'furia', n: 'Fúria', i: 'enrage', c: '#ff6b3d', desc: 'Golpes brutais e críticos devastadores.', b: { atk: 10, critDmg: 30 } },
+      { id: 'furia', n: 'Ruína', i: 'enrage', c: '#ff5a2e', desc: 'Espada amaldiçoada e críticos devastadores.', b: { atk: 10, critDmg: 30 } },
       { id: 'armas', n: 'Mestre de Armas', i: 'crossed-sabres', c: '#e8e2d0', desc: 'Sangramentos, execuções e precisão letal.', b: { crit: 8, dot: 30 } },
       { id: 'gladiador', n: 'Gladiador', i: 'sword-spin', c: '#ffd166', desc: 'Giros e terremotos que limpam salas inteiras.', b: { aoe: 20, ls: 4 } },
     ],
@@ -192,8 +192,8 @@ const WHEEL_RING1 = [
 const WHEEL_SPEED = { 2: [{ id: 'w2_aspd', n: 'Ritmo de Combate', stat: 'aspd', v: 1, max: 20, i: 'lightning-arc' }, { id: 'w2_mspd', n: 'Vento nos Pés', stat: 'mspd', v: 1, max: 20, i: 'boots' }],
   3: [{ id: 'w3_aspd', n: 'Frenesi', stat: 'aspd', v: 1.2, max: 25, i: 'lightning-storm' }, { id: 'w3_mspd', n: 'Asas de Hermes', stat: 'mspd', v: 1.2, max: 25, i: 'angel-wings' }] };
 const SPEC_WHEELS = {
-  furia: [['Sede de Sangue', 'critDmg', 3, 25, 'enrage'], ['Massacre', 'sk', 3, 25, 'broadsword'], ['Brutalidade', 'atk', 2, 25, 'muscle-up'], ['Ímpeto', 'aspd', 1, 20, 'sprint'], ['Couro Grosso', 'hp', 2, 20, 'heart-plus'], ['Carnificina', 'ls', .3, 20, 'bleeding-heart'],
-    ['Golpe Final', 'critDmg', 4, 30, 'decapitation'], ['Fúria Eterna', 'sk', 4, 30, 'enrage'], ['Dominação', 'atk', 3, 30, 'strong'], ['Cobiça', 'gold', 3, 20, 'two-coins'], ['Instinto', 'crit', .5, 30, 'crosshair'], ['Veterano', 'xp', 2, 20, 'star-medal']],
+  furia: [['Sede de Sangue', 'critDmg', 3, 25, 'enrage'], ['Massacre', 'sk', 3, 25, 'broadsword'], ['Fio Negro', 'atk', 2, 25, 'muscle-up'], ['Ímpeto', 'aspd', 1, 20, 'sprint'], ['Couro Grosso', 'hp', 2, 20, 'heart-plus'], ['Carnificina', 'ls', .3, 20, 'bleeding-heart'],
+    ['Golpe Final', 'critDmg', 4, 30, 'decapitation'], ['Maldição Eterna', 'sk', 4, 30, 'enrage'], ['Dominação', 'atk', 3, 30, 'strong'], ['Cobiça', 'gold', 3, 20, 'two-coins'], ['Instinto', 'crit', .5, 30, 'crosshair'], ['Veterano', 'xp', 2, 20, 'star-medal']],
   armas: [['Fio da Navalha', 'crit', .6, 25, 'crossed-sabres'], ['Hemorragia', 'dot', 3, 25, 'bloody-sword'], ['Maestria', 'sk', 3, 25, 'swords-emblem'], ['Guarda Alta', 'def', 2, 20, 'shield'], ['Recuperação', 'cdr', .6, 20, 'sands-of-time'], ['Talho', 'critDmg', 3, 20, 'sword-wound'],
     ['Executor', 'sk', 4, 30, 'decapitation'], ['Veias Abertas', 'dot', 4, 30, 'blood'], ['Mão Firme', 'crit', .6, 30, 'crosshair'], ['Sorte', 'mf', 3, 20, 'dice-six-faces-six'], ['Lâmina Viva', 'atk', 3, 30, 'energy-sword'], ['Estudo', 'xp', 2, 20, 'spell-book']],
   gladiador: [['Arena', 'aoe', 3, 25, 'sword-spin'], ['Glória', 'sk', 3, 25, 'trophy-cup'], ['Sangue na Areia', 'ls', .4, 25, 'heart-drop'], ['Pele de Aço', 'def', 2, 20, 'shield'], ['Resistência', 'hp', 3, 20, 'heart-plus'], ['Tempo', 'cdr', .6, 20, 'sands-of-time'],
@@ -477,16 +477,16 @@ Object.assign(ALLIES, {
 });
 const SPEC2 = {
   furia: [
-    { id: 'gf1', n: 'Machado em Brasa', i: 'broadsword', k: 'hit', mult: 1.6, mp: 4, cd: 1000, desc: 'Um machado em brasa desce e racha o chão.' },
-    { id: 'gf2', n: 'Queda do Meteoro', i: 'charging-bull', k: 'dash', mult: 1.85, mp: 10, cd: 8000, range: 6, desc: 'Salta sobre o alvo e cai abrindo uma cratera.' },
-    { id: 'gf3', n: 'Berrante de Guerra', i: 'shouting', k: 'buff', b: { atk: 25 }, dur: 10000, mp: 12, cd: 24000, desc: '+25% de ataque por 10 s.' },
-    { id: 'gf4', n: 'Frenesi', i: 'crossed-swords', k: 'multi', mult: 1, cnt: 3, same: 1, mp: 14, cd: 7000, desc: 'Três cortes em ângulos diferentes, cada um mais largo.' },
-    { id: 'gf5', n: 'Veias de Magma', i: 'enrage', k: 'aoe', mult: 2.05, rad: 2.2, mp: 16, cd: 9000, desc: 'A raiva corre pelo chão e estoura à sua volta.' },
-    { id: 'gf6', n: 'Meia-Lua Flamejante', i: 'energy-sword', k: 'hit', mult: 2.55, range: 5, mp: 14, cd: 8000, desc: 'Lança um corte de fogo à distância.' },
-    { id: 'gf7', n: 'Presas da Fera', i: 'bleeding-heart', k: 'buff', b: { aspd: 40, ls: 10 }, dur: 8000, mp: 18, cd: 30000, desc: '+40% de velocidade de ataque e roubo de vida.' },
-    { id: 'gf8', n: 'Touro de Fogo', i: 'fist', k: 'aoeT', mult: 2.75, rad: 1.5, range: 3, mp: 20, cd: 11000, desc: 'Um touro em chamas atropela a área.' },
-    { id: 'gf9', n: 'Campo de Machados', i: 'lava', k: 'zone', mult: 0.84, rad: 1.9, dur: 4000, tick: 500, range: 4, mp: 24, cd: 16000, desc: 'Machados em brasa fincados cortam e queimam quem ficar na área.' },
-    { id: 'gf10', n: 'Fúria do Titã', i: 'muscle-up', k: 'aoe', mult: 5.35, rad: 3.4, mp: 35, cd: 45000, desc: 'As mãos do titã batem no chão e tudo explode.' },
+    { id: 'gf1', n: 'Corte Abissal', i: 'broadsword', k: 'hit', mult: 1.6, mp: 4, cd: 1000, desc: 'Um corte negro fica aberto no ar e estoura.' },
+    { id: 'gf2', n: 'Passo Sangrento', i: 'charging-bull', k: 'dash', mult: 1.85, mp: 10, cd: 8000, range: 6, desc: 'Atravessa o alvo. Os cortes só aparecem depois.' },
+    { id: 'gf3', n: 'Pacto da Lâmina', i: 'shouting', k: 'buff', b: { atk: 25 }, dur: 10000, mp: 12, cd: 24000, desc: 'A espada amaldiçoada desperta: +25% de ataque por 10 s.' },
+    { id: 'gf4', n: 'Três Ruínas', i: 'crossed-swords', k: 'multi', mult: 1, cnt: 3, same: 1, mp: 14, cd: 7000, desc: 'Três golpes seguidos, cada um maior que o outro.' },
+    { id: 'gf5', n: 'Fenda', i: 'enrage', k: 'aoe', mult: 2.05, rad: 2.2, mp: 16, cd: 9000, desc: 'Crava a espada e o chão se abre em brasa à sua volta.' },
+    { id: 'gf6', n: 'Lua de Ruína', i: 'energy-sword', k: 'hit', mult: 2.55, range: 5, mp: 14, cd: 8000, desc: 'Um corte em meia-lua voa rasgando o chão até o alvo.' },
+    { id: 'gf7', n: 'Sede de Sangue', i: 'bleeding-heart', k: 'buff', b: { aspd: 40, ls: 10 }, dur: 8000, mp: 18, cd: 30000, desc: '+40% de velocidade de ataque e roubo de vida.' },
+    { id: 'gf8', n: 'Execução', i: 'fist', k: 'aoeT', mult: 2.75, rad: 1.5, range: 3, mp: 20, cd: 11000, desc: 'Tudo para por um instante. Um único corte, e a área explode.' },
+    { id: 'gf9', n: 'Solo Maldito', i: 'lava', k: 'zone', mult: 0.84, rad: 1.9, dur: 4000, tick: 500, range: 4, mp: 24, cd: 16000, desc: 'O chão racha e cortes negros se abrem no ar sem parar.' },
+    { id: 'gf10', n: 'Fim dos Tempos', i: 'muscle-up', k: 'aoe', mult: 5.35, rad: 3.4, mp: 35, cd: 45000, desc: 'Um corte gigante parte o cenário ao meio e a fenda explode.' },
   ],
   armas: [
     { id: 'gm1', n: 'Risco Escarlate', i: 'bloody-sword', k: 'dot', mult: .75, ini: 1, dur: 6000, tick: 1000, mp: 4, cd: 1000, desc: 'Um risco fino, e a ferida sangra por 6 s.' },

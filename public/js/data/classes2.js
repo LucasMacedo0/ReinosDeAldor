@@ -35,16 +35,16 @@ Object.assign(ALLIES, {
 });
 const SPEC2 = {
   furia: [
-    { id: 'gf1', n: 'Machado em Brasa', i: 'broadsword', k: 'hit', mult: 1.6, mp: 4, cd: 1000, desc: 'Um machado em brasa desce e racha o chão.' },
-    { id: 'gf2', n: 'Queda do Meteoro', i: 'charging-bull', k: 'dash', mult: 1.85, mp: 10, cd: 8000, range: 6, desc: 'Salta sobre o alvo e cai abrindo uma cratera.' },
-    { id: 'gf3', n: 'Berrante de Guerra', i: 'shouting', k: 'buff', b: { atk: 25 }, dur: 10000, mp: 12, cd: 24000, desc: '+25% de ataque por 10 s.' },
-    { id: 'gf4', n: 'Frenesi', i: 'crossed-swords', k: 'multi', mult: 1, cnt: 3, same: 1, mp: 14, cd: 7000, desc: 'Três cortes em ângulos diferentes, cada um mais largo.' },
-    { id: 'gf5', n: 'Veias de Magma', i: 'enrage', k: 'aoe', mult: 2.05, rad: 2.2, mp: 16, cd: 9000, desc: 'A raiva corre pelo chão e estoura à sua volta.' },
-    { id: 'gf6', n: 'Meia-Lua Flamejante', i: 'energy-sword', k: 'hit', mult: 2.55, range: 5, mp: 14, cd: 8000, desc: 'Lança um corte de fogo à distância.' },
-    { id: 'gf7', n: 'Presas da Fera', i: 'bleeding-heart', k: 'buff', b: { aspd: 40, ls: 10 }, dur: 8000, mp: 18, cd: 30000, desc: '+40% de velocidade de ataque e roubo de vida.' },
-    { id: 'gf8', n: 'Touro de Fogo', i: 'fist', k: 'aoeT', mult: 2.75, rad: 1.5, range: 3, mp: 20, cd: 11000, desc: 'Um touro em chamas atropela a área.' },
-    { id: 'gf9', n: 'Campo de Machados', i: 'lava', k: 'zone', mult: 0.84, rad: 1.9, dur: 4000, tick: 500, range: 4, mp: 24, cd: 16000, desc: 'Machados em brasa fincados cortam e queimam quem ficar na área.' },
-    { id: 'gf10', n: 'Fúria do Titã', i: 'muscle-up', k: 'aoe', mult: 5.35, rad: 3.4, mp: 35, cd: 45000, desc: 'As mãos do titã batem no chão e tudo explode.' },
+    { id: 'gf1', n: 'Corte Abissal', i: 'broadsword', k: 'hit', mult: 1.6, mp: 4, cd: 1000, desc: 'Um corte negro fica aberto no ar e estoura.' },
+    { id: 'gf2', n: 'Passo Sangrento', i: 'charging-bull', k: 'dash', mult: 1.85, mp: 10, cd: 8000, range: 6, desc: 'Atravessa o alvo. Os cortes só aparecem depois.' },
+    { id: 'gf3', n: 'Pacto da Lâmina', i: 'shouting', k: 'buff', b: { atk: 25 }, dur: 10000, mp: 12, cd: 24000, desc: 'A espada amaldiçoada desperta: +25% de ataque por 10 s.' },
+    { id: 'gf4', n: 'Três Ruínas', i: 'crossed-swords', k: 'multi', mult: 1, cnt: 3, same: 1, mp: 14, cd: 7000, desc: 'Três golpes seguidos, cada um maior que o outro.' },
+    { id: 'gf5', n: 'Fenda', i: 'enrage', k: 'aoe', mult: 2.05, rad: 2.2, mp: 16, cd: 9000, desc: 'Crava a espada e o chão se abre em brasa à sua volta.' },
+    { id: 'gf6', n: 'Lua de Ruína', i: 'energy-sword', k: 'hit', mult: 2.55, range: 5, mp: 14, cd: 8000, desc: 'Um corte em meia-lua voa rasgando o chão até o alvo.' },
+    { id: 'gf7', n: 'Sede de Sangue', i: 'bleeding-heart', k: 'buff', b: { aspd: 40, ls: 10 }, dur: 8000, mp: 18, cd: 30000, desc: '+40% de velocidade de ataque e roubo de vida.' },
+    { id: 'gf8', n: 'Execução', i: 'fist', k: 'aoeT', mult: 2.75, rad: 1.5, range: 3, mp: 20, cd: 11000, desc: 'Tudo para por um instante. Um único corte, e a área explode.' },
+    { id: 'gf9', n: 'Solo Maldito', i: 'lava', k: 'zone', mult: 0.84, rad: 1.9, dur: 4000, tick: 500, range: 4, mp: 24, cd: 16000, desc: 'O chão racha e cortes negros se abrem no ar sem parar.' },
+    { id: 'gf10', n: 'Fim dos Tempos', i: 'muscle-up', k: 'aoe', mult: 5.35, rad: 3.4, mp: 35, cd: 45000, desc: 'Um corte gigante parte o cenário ao meio e a fenda explode.' },
   ],
   armas: [
     { id: 'gm1', n: 'Risco Escarlate', i: 'bloody-sword', k: 'dot', mult: .75, ini: 1, dur: 6000, tick: 1000, mp: 4, cd: 1000, desc: 'Um risco fino, e a ferida sangra por 6 s.' },

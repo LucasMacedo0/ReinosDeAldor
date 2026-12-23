@@ -5,7 +5,7 @@
    ===================================================================== */
 const FOCO_C = { 'Ataque': '#ff6a5a', 'Defesa': '#7fb4ff', 'Cura': '#6ae09a', 'Área': '#ffb24a', 'Veneno': '#a8e04a', 'Invocação': '#c08aff', 'Controle': '#6ad8f0', 'Velocidade': '#8affd8', 'Sombras': '#a070e0' };
 const FOCO = {
-  furia: { f: 'Ataque', t: 'O guerreiro que troca segurança por pancada. Quanto mais a luta esquenta, mais forte ele bate, com críticos enormes.', n: [5, 2, 1, 3], bom: 'Derrubar chefes e um alvo por vez.', cuidado: 'Apanha bastante: precisa de poção.' },
+  furia: { f: 'Ataque', t: 'Carrega uma espada amaldiçoada. Troca segurança por dano: cada golpe racha o chão, com críticos enormes.', n: [5, 2, 1, 3], bom: 'Derrubar chefes e um alvo por vez.', cuidado: 'Apanha bastante: precisa de poção.' },
   armas: { f: 'Ataque', t: 'Técnica em vez de força bruta. Abre feridas que sangram e finaliza quem está com pouca vida.', n: [4, 3, 1, 2], bom: 'Duelos e alvos com muita vida.', cuidado: 'O dano demora um pouco para aparecer.' },
   gladiador: { f: 'Área', t: 'Lutador de arena que gira no meio da multidão e recupera vida batendo.', n: [4, 3, 2, 5], bom: 'Limpar salas cheias nas dungeons.', cuidado: 'Rende menos contra um alvo só.' },
   fogo: { f: 'Ataque', t: 'Queima tudo de longe. Os golpes deixam fogo no alvo, que continua perdendo vida.', n: [5, 1, 1, 4], bom: 'Dano alto à distância.', cuidado: 'Frágil: não deixe chegarem perto.' },

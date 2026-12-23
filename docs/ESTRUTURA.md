@@ -424,3 +424,6 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 
 ### v77 — Arqueira Sombria
 Tomou o lugar da Selvagem. O código interno continua `selvagem` (ids `as1`..`as10`) para os personagens salvos continuarem funcionando; na tela o nome é Sombria. Visual em `js/engine/skfx77_sombria.js`, ícones em `ferramentas_arte/r3d/skicons_lista.py`.
+
+### v78 — Ruína e as peças de luz
+A Ruína tomou o lugar da Fúria (código interno `furia`, ids `gf1`..`gf10`). `js/engine/skfx78.js` tem as peças: `golpe78` (corte curvo), `risca78` (talho reto), `estouro78`, `brasas78`, `racha78`, `aneis78`, `espada78`, `sombra78`. Regra do estilo: sem contorno; núcleo branco quente + brilho somado + mancha escura embaixo.

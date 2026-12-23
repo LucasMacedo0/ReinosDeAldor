@@ -30,7 +30,7 @@ const CLASSES = {
     base: { hp: 140, mp: 40, atk: 12, def: 6 }, grow: { hp: 22, mp: 3, atk: 2.3, def: 1.2 },
     cores: { chest: '#8f96a3', legs: '#5d6270', feet: '#4b505c', acc: '#8b2323', hair: '#c49a62' }, proj: null,
     specs: [
-      { id: 'furia', n: 'Fúria', i: 'enrage', c: '#ff6b3d', desc: 'Golpes brutais e críticos devastadores.', b: { atk: 10, critDmg: 30 } },
+      { id: 'furia', n: 'Ruína', i: 'enrage', c: '#ff5a2e', desc: 'Espada amaldiçoada e críticos devastadores.', b: { atk: 10, critDmg: 30 } },
       { id: 'armas', n: 'Mestre de Armas', i: 'crossed-sabres', c: '#e8e2d0', desc: 'Sangramentos, execuções e precisão letal.', b: { crit: 8, dot: 30 } },
       { id: 'gladiador', n: 'Gladiador', i: 'sword-spin', c: '#ffd166', desc: 'Giros e terremotos que limpam salas inteiras.', b: { aoe: 20, ls: 4 } },
     ],
@@ -187,8 +187,8 @@ const WHEEL_RING1 = [
 const WHEEL_SPEED = { 2: [{ id: 'w2_aspd', n: 'Ritmo de Combate', stat: 'aspd', v: 1, max: 20, i: 'lightning-arc' }, { id: 'w2_mspd', n: 'Vento nos Pés', stat: 'mspd', v: 1, max: 20, i: 'boots' }],
   3: [{ id: 'w3_aspd', n: 'Frenesi', stat: 'aspd', v: 1.2, max: 25, i: 'lightning-storm' }, { id: 'w3_mspd', n: 'Asas de Hermes', stat: 'mspd', v: 1.2, max: 25, i: 'angel-wings' }] };
 const SPEC_WHEELS = {
-  furia: [['Sede de Sangue', 'critDmg', 3, 25, 'enrage'], ['Massacre', 'sk', 3, 25, 'broadsword'], ['Brutalidade', 'atk', 2, 25, 'muscle-up'], ['Ímpeto', 'aspd', 1, 20, 'sprint'], ['Couro Grosso', 'hp', 2, 20, 'heart-plus'], ['Carnificina', 'ls', .3, 20, 'bleeding-heart'],
-    ['Golpe Final', 'critDmg', 4, 30, 'decapitation'], ['Fúria Eterna', 'sk', 4, 30, 'enrage'], ['Dominação', 'atk', 3, 30, 'strong'], ['Cobiça', 'gold', 3, 20, 'two-coins'], ['Instinto', 'crit', .5, 30, 'crosshair'], ['Veterano', 'xp', 2, 20, 'star-medal']],
+  furia: [['Sede de Sangue', 'critDmg', 3, 25, 'enrage'], ['Massacre', 'sk', 3, 25, 'broadsword'], ['Fio Negro', 'atk', 2, 25, 'muscle-up'], ['Ímpeto', 'aspd', 1, 20, 'sprint'], ['Couro Grosso', 'hp', 2, 20, 'heart-plus'], ['Carnificina', 'ls', .3, 20, 'bleeding-heart'],
+    ['Golpe Final', 'critDmg', 4, 30, 'decapitation'], ['Maldição Eterna', 'sk', 4, 30, 'enrage'], ['Dominação', 'atk', 3, 30, 'strong'], ['Cobiça', 'gold', 3, 20, 'two-coins'], ['Instinto', 'crit', .5, 30, 'crosshair'], ['Veterano', 'xp', 2, 20, 'star-medal']],
   armas: [['Fio da Navalha', 'crit', .6, 25, 'crossed-sabres'], ['Hemorragia', 'dot', 3, 25, 'bloody-sword'], ['Maestria', 'sk', 3, 25, 'swords-emblem'], ['Guarda Alta', 'def', 2, 20, 'shield'], ['Recuperação', 'cdr', .6, 20, 'sands-of-time'], ['Talho', 'critDmg', 3, 20, 'sword-wound'],
     ['Executor', 'sk', 4, 30, 'decapitation'], ['Veias Abertas', 'dot', 4, 30, 'blood'], ['Mão Firme', 'crit', .6, 30, 'crosshair'], ['Sorte', 'mf', 3, 20, 'dice-six-faces-six'], ['Lâmina Viva', 'atk', 3, 30, 'energy-sword'], ['Estudo', 'xp', 2, 20, 'spell-book']],
   gladiador: [['Arena', 'aoe', 3, 25, 'sword-spin'], ['Glória', 'sk', 3, 25, 'trophy-cup'], ['Sangue na Areia', 'ls', .4, 25, 'heart-drop'], ['Pele de Aço', 'def', 2, 20, 'shield'], ['Resistência', 'hp', 3, 20, 'heart-plus'], ['Tempo', 'cdr', .6, 20, 'sands-of-time'],

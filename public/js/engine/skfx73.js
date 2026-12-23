@@ -40,4 +40,4 @@ function fig73(n, pal) {
 }
 /* tam = largura na tela; o desenho olha para a direita (flip espelha) */
 function bicho73(g, n, pal, x, y, tam, o = {}) { const c = fig73(n, pal); if (!c) return; comA(g, o.a ?? 1, () => em(g, x, y, o.rot || 0, (o.flip ? -1 : 1) * (o.sx ?? 1), o.sy ?? 1, () => { g.imageSmoothingEnabled = true; g.drawImage(c, -tam / 2, -tam / 2, tam, tam); if (gq().glow && o.luz !== 0) soma(g, () => comA(g, o.luz ?? .22, () => g.drawImage(c, -tam / 2, -tam / 2, tam, tam))) })) }
-setTimeout(() => fig73('touro', 'furia'), 4000);
+
