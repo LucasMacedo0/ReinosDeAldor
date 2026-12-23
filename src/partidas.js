@@ -44,11 +44,11 @@ export class Partidas {
       case 'xu': a.xl = 0; save(); return true;
       case 'xc': {
         if (a.inst || a.match) return true; const k = m.k === 'batalha' ? 'batalha' : 'raide', n = k === 'batalha' ? 10 : m.n === 10 ? 10 : 5; const tst = !!m.tst && !!a.adm; if (m.tst && !a.adm) { note('Só o ADM abre sala de teste.'); return true } if (k === 'raide' && a.lvl < 50 && !tst) { note('A raide exige nível 50.'); return true }
-        this.leaveRoom(a.uid); this.w.snap(a, m.snap); this.rooms.set('s' + t + a.uid, { id: 's' + t + a.uid, k, n, tst, am: (!!m.am || tst) && k === 'batalha', mem: [a.uid], t }); this.push();
+        this.leaveRoom(a.uid); await this.w.snapV(a, m.snap); this.rooms.set('s' + t + a.uid, { id: 's' + t + a.uid, k, n, tst, am: (!!m.am || tst) && k === 'batalha', mem: [a.uid], t }); this.push();
         for (const [w2, b] of this.w.all()) if (b.uid !== a.uid && b.name && (!tst || b.adm)) this.w.send(w2, { t: 'xn', from: a.name, k, n, tst: tst ? 1 : 0, id: 's' + t + a.uid, gr: tst && a.party && b.party === a.party && !b.inst && !b.match && !this.roomOf(b.uid) ? 1 : 0 }); return true }
       case 'xj': {
         const r = this.rooms.get(String(m.id)); if (!r || a.inst || a.match) { note('Essa sala não existe mais.'); return true } if (r.tst && !a.adm) return true; if (r.mem.length >= r.n) { note('A sala está cheia.'); return true } if (r.k === 'raide' && a.lvl < 50 && !r.tst) { note('A raide exige nível 50.'); return true }
-        this.leaveRoom(a.uid); this.w.snap(a, m.snap); r.mem.push(a.uid); this.push(); if (r.mem.length === r.n) for (const u of r.mem) this.to(u, { t: 'note', text: 'A sala está completa! O líder já pode começar.' }); return true }
+        this.leaveRoom(a.uid); await this.w.snapV(a, m.snap); r.mem.push(a.uid); this.push(); if (r.mem.length === r.n) for (const u of r.mem) this.to(u, { t: 'note', text: 'A sala está completa! O líder já pode começar.' }); return true }
       case 'xq': this.leaveRoom(a.uid); this.push(); return true;
       case 'xk': { const r = this.roomOf(a.uid); if (r && r.mem[0] === a.uid && +m.id !== a.uid) { this.leaveRoom(+m.id); this.to(+m.id, { t: 'note', text: 'O líder tirou você da sala.' }); this.push() } return true }
       case 'xg': {

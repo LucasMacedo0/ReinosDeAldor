@@ -323,3 +323,12 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - Brasão: texto `forma.cor1.cor2.divisão.símbolo.corSímbolo`; as opções são as do servidor (`BRASAO`) e o desenho é `brasao()`.
 - Tempo real: o nome da guilda vai junto da posição (`a.g`); mensagens `gmin`, `gmuda`, `gconv` e canal de chat `guilda`.
 - Ranks: `srv` separa Servidor de Global. Conta de ADM aparece com selo e sem posição. Raide e 5×5 guardam o grupo inteiro numa linha só.
+
+## v55 — Conferência do progresso no servidor
+- `src/regras.js` é GERADO por `ferramentas/gera_regras.mjs` a partir dos arquivos do jogo (classes, itens, atributos, monstros). Rode sempre que mudar uma dessas regras; o servidor usa as mesmas contas.
+- `src/confere.js`: caixinhas de experiência e riqueza (`chars.srv.b`), que enchem no ritmo máximo do andar (`CH.loc`). O que passa é cortado e o personagem corrigido volta para o jogo em `fix.tudo` (`cloudFix`).
+- Riqueza soma ouro, fichas, itens, materiais, gemas, pets, refino e cosméticos. Limites próprios: itens raros, andares e passos da história.
+- `b.s` conta as correções: com 4 ou mais o personagem sai dos ranks até o ADM resolver os avisos (ou passar o tempo).
+- Cassino: `/api/cassino` sorteia no servidor (`joga` em worker.js).
+- Tempo real: `quem` (nome, classe e nível do banco) e `snapV` (ficha do PvP conferida com as regras).
+- Cópias "suspeito" e "outro aparelho" só o ADM restaura. Contas de ADM nunca são indicadas aos outros.

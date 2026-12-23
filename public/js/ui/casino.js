@@ -48,14 +48,23 @@ function openCasino(game) {
     if (g === 'dados') drawDice(); if (g === 'roleta') drawWheel(CAS.spin ? CAS.spin.ang : 0, CAS.spin && CAS.spin.done ? CAS.spin.n : null);
   } });
 }
+/* no site quem sorteia é o servidor; aqui só aparece o resultado */
+const casOn = () => !!(window.ONLINE && ACCT && ACCT.online);
+async function casPede(o) {
+  if (CAS.oc) return null; CAS.oc = 1; try { if (!CLOUD.revs[CH.id]) { saveAcct(); await cloudFlush() } const d = await api('cassino', { method: 'POST', body: { id: CH.id, ...o } }); return d } catch (e) { alertWin(esc(e.message)); return null } finally { CAS.oc = 0 }
+}
+function casPaga(d) { CH.casino = CH.casino || { ganho: 0, perdido: 0, jogos: 0 }; CH.casino.sn = d.n; CH.casino.jogos++; CH.fichas = Math.max(0, chips() + d.delta); if (d.delta > 0) CH.casino.ganho += d.delta; else CH.casino.perdido -= d.delta; saveAcct() }
+const casAposta = () => { const v = Math.min(CAS.bet, chips()); if (v <= 0) alertWin('Você não tem fichas. Compre no Caixa.'); return Math.floor(v) };
+const casCarta = c => ({ s: NAIPES[Math.floor(c / 13)], v: VALS[c % 13] });
 function takeBet() { const v = Math.min(CAS.bet, chips()); if (v <= 0) { alertWin('Você não tem fichas. Compre no Caixa.'); return 0 } addChips(-v); CH.casino.jogos++; track('cassino'); return v }
 /* ---------- dados ---------- */
-function playDice(kind) {
-  if (CAS.dice && CAS.dice.rolling) return; const v = takeBet(); if (!v) return; sfx('click');
-  const a = ri(1, 6), b = ri(1, 6), s = a + b; CAS.dice = { rolling: 1, t0: performance.now(), a, b, msg: '' };
+async function playDice(kind) {
+  if (CAS.dice && CAS.dice.rolling) return; const on = casOn(), v = on ? casAposta() : takeBet(); if (!v) return; const R = on ? await casPede({ jogo: 'dados', q: kind, v }) : null; if (on && !R) return; if (on) track('cassino'); sfx('click');
+  const a = on ? R.a : ri(1, 6), b = on ? R.b : ri(1, 6), s = a + b; CAS.dice = { rolling: 1, t0: performance.now(), a, b, msg: '' };
   const win = kind === 'baixo' ? s <= 6 : kind === 'alto' ? s >= 8 : kind === 'sete' ? s === 7 : a === b, mult = { baixo: 1, alto: 1, sete: 4, par: 5 }[kind];
+  if (on) casPaga(R);
   const anim = () => { const c = $('diceC'); if (!c || !CAS.dice) return; const k = (performance.now() - CAS.dice.t0) / 900; if (k < 1) { drawDice(ri(1, 6), ri(1, 6), k); requestAnimationFrame(anim); return }
-    CAS.dice.rolling = 0; if (win) { addChips(v * (mult + 1)); sfx('coins') } CAS.dice.msg = `Saiu <b>${a} + ${b} = ${s}</b>. ${win ? `<span class="up">Você ganhou ${fmt(v * mult)} fichas!</span>` : `<span class="down">Perdeu ${fmt(v)} fichas.</span>`}`; openCasino() };
+    CAS.dice.rolling = 0; if (win) { if (!on) addChips(v * (mult + 1)); sfx('coins') } CAS.dice.msg = `Saiu <b>${a} + ${b} = ${s}</b>. ${win ? `<span class="up">Você ganhou ${fmt(v * mult)} fichas!</span>` : `<span class="down">Perdeu ${fmt(v)} fichas.</span>`}`; openCasino() };
   openCasino(); requestAnimationFrame(anim);
 }
 function drawDice(a, b, k = 1) {
@@ -72,7 +81,14 @@ const NAIPES = ['♠', '♥', '♦', '♣'], VALS = ['A', '2', '3', '4', '5', '6
 function newDeck() { const d = []; for (const s of NAIPES) for (const v of VALS) d.push({ s, v }); for (let i = d.length - 1; i > 0; i--) { const j = ri(0, i); [d[i], d[j]] = [d[j], d[i]] } return d }
 function cardHtml(c) { return `<span class="pcard${c.s === '♥' || c.s === '♦' ? ' red' : ''}">${c.v}<i>${c.s}</i></span>` }
 function bjVal(h) { let t = 0, a = 0; for (const c of h) { t += c.v === 'A' ? 11 : 'JQK'.includes(c.v) || c.v === '10' ? 10 : +c.v; if (c.v === 'A') a++ } while (t > 21 && a) { t -= 10; a-- } return t }
+async function bjOnline(act) {
+  let v = 0; if (act === 'deal') { if (CAS.bj && !CAS.bj.done) return; v = casAposta(); if (!v) return } else if (!CAS.bj || CAS.bj.done) return;
+  let d = await casPede({ jogo: 'cartas', q: act, v }); if (!d && act === 'deal') { d = await casPede({ jogo: 'cartas', q: 'ver' }); if (!d) return } if (!d) return; if (act === 'deal') track('cassino'); casPaga(d); sfx(d.paga > d.v ? 'coins' : 'click');
+  const b = CAS.bj = { dk: [], bet: d.v, p: d.p.map(casCarta), d: d.d.map(casCarta), done: d.fim ? 1 : 0, msg: '' }; if (!d.fim) { if (b.d.length < 2) b.d.push({ s: NAIPES[0], v: '2' }); return openCasino() }
+  const pv = bjVal(b.p), dv = bjVal(b.d), pay = d.paga; b.msg = pv > 21 ? `<span class="down">Passou de 21! Perdeu ${fmt(b.bet)} fichas.</span>` : d.nat && pay > b.bet ? `<span class="up">Vinte e um de primeira! Ganhou ${fmt(pay - b.bet)} fichas.</span>` : pay > b.bet ? `<span class="up">Você venceu! Ganhou ${fmt(b.bet)} fichas.</span>` : pay === b.bet ? 'Empate: a aposta volta para você.' : `<span class="down">A banca venceu com ${dv}. Perdeu ${fmt(b.bet)} fichas.</span>`; openCasino();
+}
 function playBJ(act) {
+  if (casOn()) return bjOnline(act);
   let b = CAS.bj;
   if (act === 'deal') { const v = takeBet(); if (!v) return; const dk = newDeck(); b = CAS.bj = { dk, bet: v, p: [dk.pop(), dk.pop()], d: [dk.pop(), dk.pop()], done: 0, msg: '' }; sfx('click'); if (bjVal(b.p) === 21) return bjEnd(true) }
   else if (!b || b.done) return;
@@ -95,13 +111,13 @@ function bjEnd(natural) {
 /* ---------- roleta ---------- */
 const ROL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-function playRoulette(kind, num) {
+async function playRoulette(kind, num) {
   if (CAS.spin && !CAS.spin.done) return; if (kind === 'n' && (num < 0 || num > 36)) return alertWin('Escolha um número de 0 a 36.');
-  const v = takeBet(); if (!v) return; const n = ROL[ri(0, 36)], idx = ROL.indexOf(n), seg = Math.PI * 2 / 37, end = Math.PI * 2 * 5 - idx * seg - seg / 2 - Math.PI / 2;
+  const on = casOn(), v = on ? casAposta() : takeBet(); if (!v) return; const R = on ? await casPede({ jogo: 'roleta', q: kind, num, v }) : null; if (on && !R) return; if (on) { casPaga(R); track('cassino') } const n = on ? R.n : ROL[ri(0, 36)], idx = ROL.indexOf(n), seg = Math.PI * 2 / 37, end = Math.PI * 2 * 5 - idx * seg - seg / 2 - Math.PI / 2;
   CAS.spin = { t0: performance.now(), ang: 0, end, n, done: 0, msg: 'Girando…' }; sfx('click'); openCasino('roleta');
   const win = kind === 'v' ? RED.has(n) : kind === 'p' ? n && !RED.has(n) : kind === 'par' ? n && n % 2 === 0 : kind === 'imp' ? n % 2 === 1 : kind === 'baixo' ? n >= 1 && n <= 18 : kind === 'alto' ? n >= 19 : n === num, mult = kind === 'n' ? 35 : 1;
   const anim = () => { const s = CAS.spin; if (!s) return; const k = Math.min(1, (performance.now() - s.t0) / 3200), e = 1 - Math.pow(1 - k, 3); s.ang = s.end * e; drawWheel(s.ang, k >= 1 ? n : null);
-    if (k < 1) { requestAnimationFrame(anim); return } s.done = 1; if (win) { addChips(v * (mult + 1)); sfx('coins') }
+    if (k < 1) { requestAnimationFrame(anim); return } s.done = 1; if (win) { if (!on) addChips(v * (mult + 1)); sfx('coins') }
     s.msg = `Saiu <b style="color:${n === 0 ? '#5bd06a' : RED.has(n) ? '#ff6b6b' : '#ddd'}">${n}${n ? (RED.has(n) ? ' vermelho' : ' preto') : ' verde'}</b>. ${win ? `<span class="up">Ganhou ${fmt(v * mult)} fichas!</span>` : `<span class="down">Perdeu ${fmt(v)} fichas.</span>`}`; openCasino('roleta') };
   requestAnimationFrame(anim);
 }

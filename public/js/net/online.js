@@ -20,7 +20,7 @@ function olSend(o) { if (OL.ws && OL.ws.readyState === 1) { try { OL.ws.send(JSO
 function olStatus(on) { const el = document.getElementById('olDot'); if (el) { el.dataset.on = on ? 1 : 0; el.title = on ? `Online · ${OL.online} jogador(es)` : 'Desconectado do online' } }
 function olHello() {
   if (!CH) return; const pt = CH.pets && CH.pets.active, o = pt && CH.pets.owned[pt]; let r = 0; if (gearOn()) for (const k in CH.eq || {}) if (CH.eq[k]) r = Math.max(r, CH.eq[k].r);
-  olSend({ t: 'hello', volta: voltaLe() ? 1 : 0, name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, pet: o ? { id: pt, l: o.lvl, f: o.forma ?? null, a: o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0, w: o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0 } : null, r });
+  olSend({ t: 'hello', volta: voltaLe() ? 1 : 0, cid: CH.id, name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, pet: o ? { id: pt, l: o.lvl, f: o.forma ?? null, a: o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0, w: o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0 } : null, r });
 }
 /* v50: nível, set, visual e pet são avisados na hora em que mudam (no máximo 1 vez por segundo, e só se mudou) */
 let olSg = '', olSgT = 0;
