@@ -437,3 +437,5 @@ A Ruína tomou o lugar da Fúria (código interno `furia`, ids `gf1`..`gf10`). `
 v81: `js/engine/skfx80_necro.js` (ossos, praga, sangue). Peças novas no kit: `caveira80`, `poca80`, `espiral80`.
 
 v82: `js/engine/skfx80_guard.js` (bastião, vingança, juramento). Peças novas no kit: `escudo80`, `muro80`, `martelo80`, `asa80`, `corrente80`, `espinho80`.
+
+v83: `js/engine/skfx80_monge.js` (punho, vento, harmonia). Peça nova: `forma80(nome, w, h, paleta, silhueta, detalhe)` transforma qualquer silhueta em luz; daí saem `punho80`, `palma80`, `drag80`, `pet80`, `serpe80`, `lotus80`.

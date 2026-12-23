@@ -19,6 +19,7 @@ setInterval(() => { if (typeof SCREEN !== 'undefined' && SCREEN === 'game') audi
 
 /* ---------- novidades ---------- */
 const NOVIDADES = [
+  [83, 'Monge novo', ['As 30 habilidades foram refeitas em luz.', 'Punho: punhos de chi, Terremoto, Cem Punhos e a suprema Palma do Céu.', 'Vento: asas, furacão e a suprema Dragão do Vento, que voa em círculos e mergulha.', 'Harmonia: pétalas, mandala, aurora e a suprema Lótus Infinito.', 'Dano, área e recarga não mudaram.']],
   [82, 'Guardião novo', ['As 30 habilidades foram refeitas em luz.', 'Bastião: escudos e muros de luz azul, Cidadela e a suprema Muralha Eterna.', 'Vingança: ferro em brasa, correntes, Meteoro de Ferro e a suprema Jardim da Dor.', 'Juramento: ouro sagrado, Asas do Arcanjo, Veredito e a suprema Julgamento Celestial.', 'Dano, área e recarga não mudaram.']],
   [81, 'Necromante novo', ['As 30 habilidades foram refeitas em luz, no estilo da Ruína.', 'Ossos: fogo de almas, Garras do Túmulo, Crânios Famintos e a suprema Rei dos Mortos.', 'Praga: ácido aceso, Nuvem Tóxica, Implosão e a suprema Apocalipse Ácido.', 'Sangue: Drenar Vida, Foice Rubra, Lâminas Rubras e a suprema Lua de Sangue.', 'Dano, área e recarga não mudaram.']],
   [80, 'Mestre de Armas e Gladiador novos', ['As 20 habilidades são novas, feitas de luz como a Ruína e a arqueira.', 'Mestre de Armas: Fio de Luz, Espada Viva, Saque Relâmpago, Silêncio, a suprema Mil Cortes e outras.', 'Gladiador: Lança do Sol, Passo do Colosso, Ciclone Dourado, Queda do Sol, a suprema Arena Eterna e outras.', 'Dano, área e recarga não mudaram.']],
