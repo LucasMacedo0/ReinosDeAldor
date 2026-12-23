@@ -19,6 +19,7 @@ setInterval(() => { if (typeof SCREEN !== 'undefined' && SCREEN === 'game') audi
 
 /* ---------- novidades ---------- */
 const NOVIDADES = [
+  [67, 'Torre Infinita', ['Botão Torre, ao lado de Dungeons: suba sozinho, andar por andar, até o 1 bilhão. Você sempre continua de onde parou.', 'Cada andar dá Fragmentos do Infinito e fichas. A loja da Torre tem traje para cada classe, asas, aura, rastro, arma e um pet.', 'Ranking da Torre com filtro por classe.', 'Botão Títulos: use e retire seus títulos quando quiser.']],
   [66, 'Músicas novas', ['16 músicas compostas para o jogo: cada cidade, tipo de dungeon, arena, chefes e taverna tem a sua.', 'O som começa baixo, em 20%. Ajuste na tela de entrada ou em Menu, Som e avisos.', 'Juramento Sagrado: a Investida Sagrada entrou no lugar da Aura de Devoção. Ela voa até o alvo e prende por 1,5 s. Ele também tem mais vida no PvP.']],
   [65, 'PvP equilibrado', ['As 24 especializações foram medidas de novo. Quem quase não dava dano agora bate de verdade.', 'Dungeon em grupo: ninguém mais fica para trás quando o líder sobe de andar.']],
   [63, 'Arqueira nova', ['38 arcos com desenho próprio e 8 trajes novos.', 'Tiro Certeiro solta três flechas e chegou a Flecha do Amanhecer.']]
@@ -28,4 +29,4 @@ function openNovidades(desde = 0) {
   const L = NOVIDADES.filter(n => n[0] > desde); if (!L.length) return; try { localStorage.setItem('aldor-nov', NOVIDADES[0][0]) } catch (e) { }
   openWin('Novidades', `<div class="nov66">${L.map(([v, t, I]) => `<section><h4><span>v${v}</span>${esc(t)}</h4><ul>${I.map(i => `<li>${esc(i)}</li>`).join('')}</ul></section>`).join('')}</div><div class="acts"><button class="gbtn big" id="novOk">Entendi</button></div>`, { cls: 'medio', after: b => b.querySelector('#novOk').onclick = uiCloseAll });
 }
-{ let ok = 0; const t = setInterval(() => { if (typeof SCREEN === 'undefined' || SCREEN !== 'game' || !CH || !P || !$('win').hidden || document.querySelector('#tut:not([hidden])')) { ok = 0; return } if (++ok < 3) return; clearInterval(t); const v = novVista(); if (CH.lvl < 2 && !v) { try { localStorage.setItem('aldor-nov', NOVIDADES[0][0]) } catch (e) { } return } if (NOVIDADES[0][0] > v) openNovidades(v || NOVIDADES[0][0] - 1) }, 1000) }
+{ let ok = 0; const t = setInterval(() => { if (typeof SCREEN === 'undefined' || SCREEN !== 'game' || !CH || !P || RUN || OL.pvp || !$('win').hidden || document.querySelector('#tut:not([hidden])')) { ok = 0; return } if (++ok < 3) return; clearInterval(t); const v = novVista(); if (CH.lvl < 2 && !v) { try { localStorage.setItem('aldor-nov', NOVIDADES[0][0]) } catch (e) { } return } if (NOVIDADES[0][0] > v) openNovidades(v || NOVIDADES[0][0] - 1) }, 1000) }

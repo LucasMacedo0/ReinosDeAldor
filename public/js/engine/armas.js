@@ -8,7 +8,7 @@
    Os outros jogadores veem: a raridade e o refino vão no "hello".
    ===================================================================== */
 const ARM = { im: null, m: null, C: new Map() };
-(async () => { try { const [i, m] = await Promise.all([img('assets/armas/armas57.webp?v=62'), json('assets/armas/armas57.json?v=62')]), [ai, am] = await Promise.all([img('assets/armas/arcos63.webp?v=63'), json('assets/armas/arcos63.json?v=63')]); ARM.ai = ai; ARM.am = am; ARM.m = m; ARM.im = i } catch (e) { console.warn('armas', e) } })();
+(async () => { try { const [i, m] = await Promise.all([img('assets/armas/armas57.webp?v=62'), json('assets/armas/armas57.json?v=62')]), [ai, am] = await Promise.all([img('assets/armas/arcos67.webp?v=67'), json('assets/armas/arcos67.json?v=67')]); ARM.ai = ai; ARM.am = am; ARM.m = m; ARM.im = i } catch (e) { console.warn('armas', e) } })();
 const armaTier = r => r >= 5 ? 3 : r >= 4 ? 2 : r >= 2 ? 1 : 0, REF_COR = ['#c8b090', '#7ae08a', '#6ab0ff', '#c88aff', '#ffc23a', '#ff4a66'];
 /* aparência comprada de arma: usa a forma de uma arma melhor com as cores dela */
 const armaSkin = id => { const a = id && ARMAS_V.find(q => q.id === id); return a ? { t: a.raide || a.tipo ? 3 : 2, cor: a.br, id } : null };

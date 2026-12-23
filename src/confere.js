@@ -11,7 +11,7 @@
      o herói bate e aguenta. Fraco demais para o andar = não ganha ali.
    A folga é grande de propósito: jogador honesto não sente.
    ===================================================================== */
-import { ficha, monStats, killsNeeded, xpFor, petFeedCost, petVenda, SLOTS, SETS, GEMS, PETS, FISH, STORY, COS_P, RARITIES, CLASSES } from './regras.js';
+import { ficha, monStats, killsNeeded, xpFor, petFeedCost, petVenda, SLOTS, SETS, GEMS, PETS, FISH, STORY, COS_P, RARITIES, CLASSES, torreConfere } from './regras.js';
 const num = v => Number.isFinite(+v) ? +v : 0, clampN = (v, a, b) => Math.max(a, Math.min(b, num(v)));
 /* experiência somada desde o nível 1 */
 /* v63: quatro trajes da arqueira saíram da loja e as fichas voltam uma vez só. Vale apenas para quem já tinha o traje guardado aqui; ninguém consegue colocá-lo de novo. */
@@ -84,7 +84,7 @@ export function confere(c, ant, b, now, o) {
   const maxX = Math.max(rx * 150, xpMob(L0) * 260 + 1500), maxW = Math.max(rw * 240, 2500 * (L0 + 10) + 300e3); if (novo) { b.x = maxX; b.w = maxW; b.r4 = 14; b.r5 = 2; b.f = 5; b.h = 10 }
   b.x = Math.min(maxX, num(b.x) + rx * dt); b.w = Math.min(maxW, num(b.w) + rw * dt); b.r4 = Math.min(20, num(b.r4) + dt / 15); b.r5 = Math.min(3, num(b.r5) + dt / 90); b.f = Math.min(6, num(b.f) + dt / 13); b.h = Math.min(10, num(b.h) + dt / 20); b.t = now;
   /* tempo fora: 40% do ritmo, uma vez só (vem de /api/entrar) */
-  const of = clampN(o.off, 0, 12 * 3600), exX = rx * .5 * of + (b.xo || 0), exW = rw * .5 * of + (b.wo || 0), doa = num(o.doado) + trajeDevolve(ant, c); b.xo = b.wo = 0; if (of) { b.r4 = Math.min(30, b.r4 + 12) }
+  const of = clampN(o.off, 0, 12 * 3600), exX = rx * .5 * of + (b.xo || 0), exW = rw * .5 * of + (b.wo || 0), doa = num(o.doado) + trajeDevolve(ant, c) + torreConfere(c, ant, dt, Math.max(1, num(ant.lvl))) * 10; b.xo = b.wo = 0; if (of) { b.r4 = Math.min(30, b.r4 + 12) }
   /* missões da história: o prêmio entra quando o passo é cumprido */
   const st0 = ant.story || {}, st1 = c.story && typeof c.story === 'object' ? c.story : (c.story = { c: 0, p: 0, prog: 0 }), pos = s => { let n = 0; for (let i = 0; i < Math.min(num(s.c), STORY.length); i++) n += STORY[i].passos.length; return n + num(s.p) }; let a0 = pos(st0), a1 = pos(st1), hist = 0; if (a1 - a0 > b.h) { Object.assign(st1, { c: num(st0.c), p: num(st0.p), prog: 0 }); F.push(['histo', `pulou ${a1 - a0} passos da história`]); duro = 1 } else if (a1 > a0) { b.h -= a1 - a0; const T = STORY.flatMap(q => q.passos); for (let i = a0; i < a1; i++) hist += num(((T[i] || {}).recompensa || {}).ouro) }
   /* andares vencidos */

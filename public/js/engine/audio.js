@@ -45,6 +45,6 @@ function audioScene() {
   if (!ACX) return;
   if (typeof SCREEN !== 'undefined' && SCREEN !== 'game') return playMusic(MUSIC.login);
   if (!MAP) return; if (typeof OL !== 'undefined' && OL.pvp) return playMusic(MUSIC.arena);
-  if (MAP.kind === 'dungeon') { if (RUN && RUN.bossAlive) return playMusic(MUSIC.boss); return playMusic(MUSIC[MAP.theme] || (RUN && RUN.d.id === 'natal' ? MUSIC.natal : MUSIC.dungeon)) }
+  if (MAP.kind === 'dungeon') { if (RUN && RUN.bossAlive) return playMusic(MUSIC.boss); if (RUN && RUN.d.torre) return playMusic(MUSIC.torre); return playMusic(MUSIC[MAP.theme] || (RUN && RUN.d.id === 'natal' ? MUSIC.natal : MUSIC.dungeon)) }
   playMusic(MAP.def.musica || MUSIC.aurora);
 }

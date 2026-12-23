@@ -131,14 +131,14 @@ function render() {
   for (const it of list) {
     const e = it.e; if (!e || e.deadT) continue; const cx = it.x + 16, top = it.y + T - spriteTop(e) - 4 - (e.lift || 0);
     if (e.emo) drawEmote(ctx, e, cx, top - 6);
-    if (e === P) { if (CH.look.tt && !PT) label(CH.look.tt, cx, top - 9, '#ffcf6a', 'italic 800 8px "Nunito Sans", sans-serif'); if (GL.min && !PT) guildaNome(GL.min, cx, top - (CH.look.tt ? 19 : 9)); label(CH.name, cx, top + 2, '#ffffff'); hpbar(cx, top + 5, P.hp / STATS.mhp); if (P.shield > 0) hpbar(cx, top + 11, Math.min(1, P.shield / STATS.mhp), 30, '#ffe08a'); if (P.gather) { const k = (now - P.gather.t0) / P.gather.dur; hpbar(cx, top - 10, k, 34, '#7fd3ff') } }
+    if (e === P) { if (CH.look.tt && !PT) label(CH.look.tt, cx, top - 9, titCor(CH.look.tt), 'italic 800 8px "Nunito Sans", sans-serif'); if (GL.min && !PT) guildaNome(GL.min, cx, top - (CH.look.tt ? 19 : 9)); label(CH.name, cx, top + 2, '#ffffff'); hpbar(cx, top + 5, P.hp / STATS.mhp); if (P.shield > 0) hpbar(cx, top + 11, Math.min(1, P.shield / STATS.mhp), 30, '#ffe08a'); if (P.gather) { const k = (now - P.gather.t0) / P.gather.dur; hpbar(cx, top - 10, k, 34, '#7fd3ff') } }
     else if (e.kind === 'n') { label(e.n, cx, top + 2, e.id === 'lia' ? '#ff9ed2' : '#f2d488'); label(e.role, cx, top + 12, '#e6dcc2', 'italic 700 8px "Nunito Sans", sans-serif') }
     else if (e.kind === 'm' && e.dummy) label('Fantoche', cx, top, '#e6dcc2')
     else if (e.gig) { }
     else if (e.bt) { label(e.M.n, cx, top, '#ff8a8a'); hpbar(cx, top + 3, e.hp / e.mhp, 34, '#ef4444') }
     else if (e.kind === 'm') { label((e.boss ? '★ ' : '') + e.M.n + ' · ' + fmt(e.lvl), cx, top, nameCol(e), e.boss ? '800 11px Cinzel, serif' : undefined); hpbar(cx, top + 3, e.hp / e.mhp, e.boss ? 46 : 30) }
     else if (e.kind === 'r' && e.mhp && PT) { label(e.name, cx, top, '#9fd4ff'); hpbar(cx, top + 3, e.hp / e.mhp, 34) }
-    else if (e.kind === 'r') { if (e.look && e.look.tt) label(String(e.look.tt).slice(0, 24), cx, top - 9, '#ffcf6a', 'italic 800 8px "Nunito Sans", sans-serif'); if (e.g) guildaNome(e.g, cx, top - (e.look && e.look.tt ? 19 : 9)); label(e.name, cx, top + 2, OL.party.some(q => q.id === e.rid) ? '#7fd3ff' : '#9ff0c8'); label('nv ' + fmt(e.lvl || 1), cx, top + 12, '#c9e8d8', '700 8px "Nunito Sans", sans-serif') }
+    else if (e.kind === 'r') { if (e.look && e.look.tt) label(String(e.look.tt).slice(0, 24), cx, top - 9, titCor(e.look.tt), 'italic 800 8px "Nunito Sans", sans-serif'); if (e.g) guildaNome(e.g, cx, top - (e.look && e.look.tt ? 19 : 9)); label(e.name, cx, top + 2, OL.party.some(q => q.id === e.rid) ? '#7fd3ff' : '#9ff0c8'); label('nv ' + fmt(e.lvl || 1), cx, top + 12, '#c9e8d8', '700 8px "Nunito Sans", sans-serif') }
     else if (e.kind === 'm' && e.pvp) { label(e.M.n, cx, top, '#ff9a9a', '800 11px Cinzel, serif'); hpbar(cx, top + 3, e.hp / e.mhp, 40) }
     else if (e.kind === 'a' && e.pm) { label(e.M.n.split(' · ')[0], cx, top, '#9fe3ff'); hpbar(cx, top + 3, e.hp / e.mhp, 30, '#5bc0eb') }
     else if (e.kind === 'a' && e.ah) { label(e.M.n.split(' · ')[0], cx, top, '#7fd3ff'); hpbar(cx, top + 3, e.hp / e.mhp, 30, '#5bc0eb') }

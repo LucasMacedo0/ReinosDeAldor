@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '66';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '67';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -168,13 +168,13 @@ async function saveAccount(env, uid, b, now = Date.now(), adm = false) {
     let K = null; if (!adm) { K = checkChar(c, r, now, { ed, ev, grant: G.g || 0, gid: G.m || 0, ajuda: junto || (srvDe(r).ct || []).some(q => q.u > now) }); for (const [t, w] of K.F) q.push(env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM flags WHERE user_id = ? AND done = 0 AND ts > ? AND substr(what, 1, 5) = ?)').bind(uid, clip(c.name, 40), clip(t.padEnd(5).slice(0, 5) + ': ' + w, 200), now, uid, now - 1800e3, t.padEnd(5).slice(0, 5)));
       if (K.hard) { if (!r || now - (r.lastbk || 0) > 60e3) bk(c.id, c.name, c.lvl, text, 'suspeito'); fix = { id: c.id, tudo: c } } }
     const J = confereJogo(c, r, now, adm ? new Proxy({}, { get: (_, k) => { const q = (ed || {})[k] || DGN[k]; return q ? [q[0], q[1], true] : undefined } }) : ed, K ? Math.min(6, K.k + 1) : 6); if (K) J.run.loc = K.loc;
-    if (J.solta || (K && K.hard && K.b.s >= 4)) { if (K && K.b.s >= 4) q.push(env.DB.prepare('DELETE FROM rk WHERE user_id = ? AND id = ?').bind(uid, c.id)); else q.push(rankChar(env, uid, c, J.pw, J.pve)); if (J.solta && J.solta.k + J.solta.e > 0) q.push(...somaGuilda(env, uid, J.solta.k, J.solta.e, now)) }
+    if (J.solta || (K && K.hard && K.b.s >= 4)) { if (K && K.b.s >= 4) q.push(env.DB.prepare('DELETE FROM rk WHERE user_id = ? AND id = ?').bind(uid, c.id)); else { q.push(rankChar(env, uid, c, J.pw, J.pve)); if (c.torre && c.torre.f > 0) q.push(rankTorre(env, uid, c, now)) } if (J.solta && J.solta.k + J.solta.e > 0) q.push(...somaGuilda(env, uid, J.solta.k, J.solta.e, now)) }
     for (const [t, w] of J.F) q.push(env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM flags WHERE user_id = ? AND done = 0 AND ts > ? AND substr(what, 1, 5) = ?)').bind(uid, clip(c.name, 40), clip(t + ': ' + w, 200), now, uid, now - 1800e3, t)); text = JSON.stringify(c);
     if (r && now - (r.lastbk || 0) >= BACKUP_MS) bk(c.id, r.name, r.lvl, r.data, r.lastbk ? 'a cada 30 min' : 'primeira cópia');
     const rev = (r ? r.rev : 0) + 1; out[c.id] = rev;
     q.push(env.DB.prepare(`INSERT INTO chars (user_id, id, name, cls, lvl, data, rev, sid, updated, srv, deleted) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, json_set('{}', '$.run', json(?10), '$.b', json(?11)), 0) ON CONFLICT(user_id, id) DO UPDATE SET name = excluded.name, cls = excluded.cls, lvl = excluded.lvl, data = excluded.data, rev = excluded.rev, sid = excluded.sid, updated = excluded.updated, srv = json_remove(json_set(COALESCE(chars.srv, '{}'), '$.run', json(?10), '$.b', json(?11)), '$.off'), deleted = 0`).bind(uid, c.id, clip(c.name, 40), clip(c.cls, 20), c.lvl | 0 || 1, text, rev, sid, now, JSON.stringify(J.run), JSON.stringify(K ? K.b : {})));
   }
-  for (const id of (b.del || []).slice(0, 12)) if (CHAR_ID.test(String(id))) q.push(env.DB.prepare('UPDATE chars SET deleted = ?, rev = rev + 1 WHERE user_id = ? AND id = ?').bind(now, uid, id), env.DB.prepare('DELETE FROM rk WHERE user_id = ? AND id = ?').bind(uid, id));
+  for (const id of (b.del || []).slice(0, 12)) if (CHAR_ID.test(String(id))) q.push(env.DB.prepare('UPDATE chars SET deleted = ?, rev = rev + 1 WHERE user_id = ? AND id = ?').bind(now, uid, id), env.DB.prepare('DELETE FROM rk WHERE user_id = ? AND id = ?').bind(uid, id), env.DB.prepare('DELETE FROM rk_t WHERE user_id = ? AND id = ?').bind(uid, id));
   if (b.meta && typeof b.meta === 'object') q.push(env.DB.prepare('INSERT INTO metas (user_id, data, updated) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated = excluded.updated').bind(uid, clip(JSON.stringify(metaOf(b.meta)), 200000), now));
   const bks = [...cur.values()].filter(r => now - (r.lastbk || 0) >= BACKUP_MS); for (const r of bks) q.push(env.DB.prepare('DELETE FROM backups WHERE user_id = ? AND char_id = ? AND bid NOT IN (SELECT bid FROM backups WHERE user_id = ? AND char_id = ? ORDER BY bid DESC LIMIT ?) AND created < ?').bind(uid, r.id, uid, r.id, BACKUP_KEEP, now - 3 * 864e5));
   if (q.length) await env.DB.batch(q); return { ok: true, revs: out, conflict, backup: bks.length, fix: fix || undefined };
@@ -250,7 +250,7 @@ async function api(req, env, url) {
   if (p === '/api/world' && m === 'GET') { const r = await env.DB.prepare('SELECT k, v FROM world').all(); const o = {}; for (const x of r.results) o[x.k] = x.v; return json(o) }
   if (p.startsWith('/api/world/') && m === 'GET') { const k = decodeURIComponent(p.slice(11)), r = await env.DB.prepare('SELECT v FROM world WHERE k = ?').bind(k).first(); return json({ k, v: r ? r.v : null }) }
   if (p === '/api/rank' && m === 'GET') { const r = await env.DB.prepare('SELECT name, pts, w, l FROM pvp ORDER BY pts DESC, w DESC LIMIT 50').all(); return json(r.results) }
-  if (p === '/api/ranks' && m === 'GET') { const t = url.searchParams.get('t'); if (!['poder', 'nivel', 'pvp', 'pve', 'raide', '5x5', 'guilda'].includes(t)) return err('Rank inválido.'); return json(await ranks(env, t, url.searchParams.get('e') === 'global')) }
+  if (p === '/api/ranks' && m === 'GET') { const t = url.searchParams.get('t'); if (!['poder', 'nivel', 'pvp', 'pve', 'torre', 'raide', '5x5', 'guilda'].includes(t)) return err('Rank inválido.'); return json(await ranks(env, t, url.searchParams.get('e') === 'global')) }
   const u = await userOf(req, env); if (!u) return err('Entre na sua conta.', 401);
   if (p === '/api/guilda' || (p === '/api/guildas' && m === 'GET')) return guildaApi(req, env, url, u, { json, err, body, ofensa, mundo, clip, adm: () => isAdmin(env, u) });
   if (p === '/api/me' && m === 'GET') return json({ login: u.login, adm: await isAdmin(env, u), ...await loadAccount(env, u.id) });
@@ -443,7 +443,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { COS_Q, ARMA_Q, TIT_Q, PET_Q, PET_LADO } from './regras.js';
 import { Partidas } from './partidas.js';
 import { confere, limpa, ficha, xpTotal } from './confere.js';
-import { G_TABELAS, somaGuilda, rankChar, rankGrupo, ranks, guildaApi, guildaCurta, guildaDe } from './guilda.js';
+import { G_TABELAS, somaGuilda, rankChar, rankTorre, rankGrupo, ranks, guildaApi, guildaCurta, guildaDe } from './guilda.js';
 import { ofensa, MUTE_MS, MOTIVO } from './moderacao.js';
 /* nome que os outros veem: nunca o login da conta, sem símbolos invisíveis e sem ofensa */
 const nomeOk = (n, uid) => { n = clip(n, 24).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').replace(/\s+/g, ' ').trim(); return n && !ofensa(n) ? n : 'Herói ' + uid };

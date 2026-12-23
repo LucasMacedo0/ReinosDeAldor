@@ -31,6 +31,7 @@ export const G_TABELAS = [
   `CREATE TABLE IF NOT EXISTS guild_log (id INTEGER PRIMARY KEY AUTOINCREMENT, guild_id INTEGER NOT NULL, txt TEXT NOT NULL, ts INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS gl_g ON guild_log (guild_id)`,
   `CREATE TABLE IF NOT EXISTS rk (user_id INTEGER NOT NULL, id TEXT NOT NULL, srv TEXT NOT NULL, name TEXT, cls TEXT, lvl INTEGER NOT NULL DEFAULT 1, pw REAL NOT NULL DEFAULT 0, pve INTEGER NOT NULL DEFAULT 0, pd TEXT, pf INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, id))`,
+  `CREATE TABLE IF NOT EXISTS rk_t (user_id INTEGER NOT NULL, id TEXT NOT NULL, srv TEXT NOT NULL, name TEXT, cls TEXT, lvl INTEGER NOT NULL DEFAULT 1, f INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, id))`,
   `CREATE TABLE IF NOT EXISTS rk_g (tipo TEXT NOT NULL, srv TEXT NOT NULL, chave TEXT NOT NULL, mem TEXT NOT NULL, v REAL NOT NULL DEFAULT 0, info TEXT, w INTEGER NOT NULL DEFAULT 0, l INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL, PRIMARY KEY (tipo, srv, chave))`,
 ];
 /* experiência juntada por um jogador: vai para ele e para a guilda dele. k = monstros comuns, e = monstros da expedição */
@@ -52,10 +53,13 @@ export function rankGrupo(env, tipo, mem, o) {
 }
 /* linha do personagem nos ranks (a cada 5 minutos de jogo) */
 export const rankChar = (env, uid, c, pw, pve) => env.DB.prepare('INSERT INTO rk (user_id, id, srv, name, cls, lvl, pw, pve, pd, pf) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(user_id, id) DO UPDATE SET srv = excluded.srv, name = excluded.name, cls = excluded.cls, lvl = excluded.lvl, pw = excluded.pw, pve = excluded.pve, pd = excluded.pd, pf = excluded.pf').bind(uid, c.id, SRV, String(c.name || '').slice(0, 40), String(c.cls || '').slice(0, 20), Math.floor(+c.lvl || 1), pw, pve[0], pve[1], pve[2]);
+/* Torre Infinita: andar mais alto de cada personagem */
+export const rankTorre = (env, uid, c, t) => env.DB.prepare('INSERT INTO rk_t (user_id, id, srv, name, cls, lvl, f, ts) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT(user_id, id) DO UPDATE SET name = excluded.name, cls = excluded.cls, lvl = excluded.lvl, ts = CASE WHEN excluded.f > rk_t.f THEN excluded.ts ELSE rk_t.ts END, f = excluded.f').bind(uid, c.id, SRV, String(c.name || '').slice(0, 40), String(c.cls || '').slice(0, 20), Math.floor(+c.lvl || 1), c.torre.f, t);
 export async function ranks(env, tipo, global) {
   const k = tipo + (global ? 'g' : 's'), h = RC.get(k); if (h && Date.now() - h.t < 60e3) return h.r; const W = global ? '' : ` AND r.srv = '${SRV}'`; let L = [];
   const q = s => env.DB.prepare(s).all().then(r => r.results), g = ' LEFT JOIN guild_mem m ON m.user_id = r.user_id LEFT JOIN guilds g ON g.id = m.guild_id', N = ` AND u.banned = 0 AND u.adm = 0 AND LOWER(u.login) <> '${String(env.ADMIN_LOGIN || '').toLowerCase().replace(/[^a-z0-9_]/g, '')}'`, J = `FROM rk r JOIN users u ON u.id = r.user_id${N}${g}`, C = 'r.user_id AS uid, r.id, r.name AS n, r.cls AS c, r.lvl AS l, g.nome AS gn, g.icone AS ge, r.srv';
   if (tipo === 'nivel') L = await q(`SELECT ${C}, r.lvl AS v ${J} WHERE 1 = 1${W} ORDER BY r.lvl DESC, r.pw DESC LIMIT 100`);
+  if (tipo === 'torre') L = await q(`SELECT ${C}, r.f AS v ${J.replace('FROM rk r', 'FROM rk_t r')} WHERE r.f > 0${W} ORDER BY r.f DESC, r.ts LIMIT 200`);
   if (tipo === 'poder') L = await q(`SELECT ${C}, r.pw AS v ${J} WHERE r.pw > 0${W} ORDER BY r.pw DESC LIMIT 100`);
   if (tipo === 'pve') L = await q(`SELECT ${C}, r.pve AS v, r.pd, r.pf ${J} WHERE r.pve > 0${W} ORDER BY r.pve DESC, r.pf DESC LIMIT 100`);
   if (tipo === 'pvp') L = await q(`SELECT r.user_id AS uid, r.name AS n, r.pts AS v, r.w, r.l AS d, g.nome AS gn, g.icone AS ge, '${SRV}' AS srv FROM pvp r JOIN users u ON u.id = r.user_id${N}${g} WHERE r.w + r.l > 0 ORDER BY r.pts DESC, r.w DESC LIMIT 100`);

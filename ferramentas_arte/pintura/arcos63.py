@@ -1,5 +1,5 @@
 """Arcos da arqueira (v63): cada aparência tem um desenho próprio. O arco olha para a esquerda, corda à direita, mão em (0, C).
-uso: python3 arcos63.py <pasta> [prev]  →  arcos63.webp + arcos63.json"""
+uso: python3 arcos63.py <pasta> [prev]  →  arcos67.webp + arcos67.json"""
 import sys, json, math
 from concurrent.futures import ProcessPoolExecutor
 from armas57 import *
@@ -182,6 +182,11 @@ def _(sc): D_['geada'](sc); cor(None, wj='#9ad8ff'); A = Arc(sc, GUL, 2, 1, 'wm'
 def _(sc):
     cores('#f0b838', '#1f8a9a', '#3a2a5a', '#7af4e8', w='#fff4d0', j='#e0403a'); A = Arc(sc, REC, 9, 4); aneis(sc, A, np.linspace(.14, .9, 9), 10.4, 2.6, 'wm2'); [[(pena(sc, g, k, V(-4, 6 + i * 6), V(-1, .25 + i * .3), L, 5.6, z)) for g, L, z in (('wm', 52 - i * 3, 0), ('wm2', 38 - i * 3, 4), ('wj', 23 - i * 2, 7))] for k in S for i in range(6)]
     A.cada((.99,), lambda k, i, t, p, e, n: (curva(sc, 'wm', [q(*P2(k, p)), q(*P2(k, p + V(0, 19))), q(*P2(k, p + V(-19, 25)))], 6, 4, 12, 1), el(sc, 'wm2', p[0] - 9, C0 + k * (p[1] + 13), 0, (11, 13, 3), k=1), sc.sphere('g_w', q(p[0] - 20, C0 + k * (p[1] + 25), 4), 3))); punho(sc, 2, 13); el(sc, 'wm2', -8, C0, 9, (11, 15, 7), k=1); cn(sc, 'wm', -8, C0 - 14, -8, C0 + 14, 1.4, 1.4, 16); el(sc, 'wm2', -8, C0 + 17, 9, (7, 5, 5)); sc.sphere('g_w', q(-8, C0 + 27, 8), 7)
+@D('infinito')   # Torre Infinita
+def _(sc):
+    cores('#3a4590', '#f4cf6a', '#20265a', '#6af0ff', w='#ffffff', j='#a070ff'); A = Arc(sc, GUL, 9.4, 4); fio(sc, A, 'g_w', 2.2, 8); aneis(sc, A, (.3, .5, .7, .88), 10.4, 2.4)
+    for k in S: curva(sc, 'wm2', [q(-20, C0 + k * 22, 2), q(-50, C0 + k * 40, 2), q(-56, C0 + k * 78, 2), q(-24, C0 + k * 108, 2), q(20, C0 + k * 120, 2)], 4.4, 1, 26, 1); curva(sc, 'g_w', [q(-20, C0 + k * 24, 6), q(-44, C0 + k * 42, 6), q(-49, C0 + k * 76, 6), q(-22, C0 + k * 102, 6)], 1.6, .6, 24, .3); [[pc(sc, 'wn', x, C0 + k * u, x + math.cos(a) * L, C0 + k * u + math.sin(a) * L, L * .25, .1, 7) for a, L in ((0, z), (1.571, z * 1.4), (3.1416, z), (4.712, z * 1.4))] for x, u, z in ((-56, 64, 10), (-30, 102, 8), (-40, 34, 7))]
+    A.cada((.99,), lambda k, i, t, p, e, n: (ponta(sc, 'wm2', k, p, V(-.3, 1), 24, 5), shard(sc, 'g_w', k, p + V(6, 2), V(.5, 1), 15, 3.4))); punho(sc, 0, 12); [sc.torus('wm2' if j else 'g_w', q(-10 + (j * 2 - 1) * 0, C0 + (j * 2 - 1) * 9, 8 + j), 10, 2.4, M=M0 @ rot_x(R(90))) for j in (0, 1)]; sc.sphere('wj', q(-10, C0, 12), 6)
 LISTA = list(D_)
 def um63(n):
     GEO[0] = None; sc = Scene(); D_[n](sc); im = pinta(sc, AW, AH, AF, ss=3, contorno=.8, brilho=1.12); return n, (np.asarray(im), GEO[0] + [CORDA[0]])
@@ -189,4 +194,4 @@ def folha():
     with ProcessPoolExecutor(2) as ex: return dict(ex.map(um63, LISTA))
 if __name__ == '__main__':
     F = folha(); col = 10; ln = (len(LISTA) + col - 1) // col; W = Image.new('RGBA', (AW * col, AH * ln)); [W.paste(Image.fromarray(F[n][0]), (i % col * AW, i // col * AH)) for i, n in enumerate(LISTA)]
-    W.save(sys.argv[1] + '/arcos63.webp', 'WEBP', quality=90, alpha_quality=95, method=6); json.dump(dict(w=AW, h=AH, col=col, mao=AF + C0, L=LISTA, geo={n: F[n][1] for n in LISTA}), open(sys.argv[1] + '/arcos63.json', 'w')); b = Image.new('RGBA', W.size, (70, 76, 70, 255)); b.alpha_composite(W); b.convert('RGB').save('/tmp/arc/prev.png'); print(len(LISTA), W.size, os.path.getsize(sys.argv[1] + '/arcos63.webp') // 1024, 'KB')
+    W.save(sys.argv[1] + '/arcos67.webp', 'WEBP', quality=90, alpha_quality=95, method=6); json.dump(dict(w=AW, h=AH, col=col, mao=AF + C0, L=LISTA, geo={n: F[n][1] for n in LISTA}), open(sys.argv[1] + '/arcos67.json', 'w')); b = Image.new('RGBA', W.size, (70, 76, 70, 255)); b.alpha_composite(W); b.convert('RGB').save('/tmp/arc/prev.png'); print(len(LISTA), W.size, os.path.getsize(sys.argv[1] + '/arcos67.webp') // 1024, 'KB')

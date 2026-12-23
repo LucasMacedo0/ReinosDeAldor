@@ -54,7 +54,7 @@ function cloudHalt(title, text) {
   d.innerHTML = `<div class="win frame" style="max-width:440px"><h2><span>${esc(title)}</span></h2><p>${esc(text)}</p><div class="acts"><button class="gbtn" id="haltGo">Continuar nesta aba</button></div></div>`;
   document.body.appendChild(d); d.querySelector('#haltGo').onclick = () => location.reload(); CLOUD.halt = 1;
 }
-function cloudFix(f) { if (!CH || f.id !== CH.id) { const c = ACCT && ACCT.chars.find(q => q.id === f.id); if (c && f.tudo) { Object.assign(c, f.tudo); CLOUD.sent[c.id] = JSON.stringify(c) } return } if (f.tudo) { const lp = CH.loc; for (const k in CH) if (k[0] !== '_' && !(k in f.tudo)) delete CH[k]; Object.assign(CH, f.tudo); CH.loc = lp; CLOUD.sent[CH.id] = JSON.stringify(f.tudo); fixChar(CH); if (RUN && !(OL.dg && OL.dg.role === 'guest') && RUN.floor > (CH.dung[RUN.d.id] || 1) && !RUN.d.guilda && !RUN.d.mina && P) { RUN.floor = Math.max(1, CH.dung[RUN.d.id] || 1); RUN.kills = 0; loadFloor(); uiMode() } if (CH.idle && RUN) CH.idle.floor = RUN.floor; calcStats(CH); if (P) { P.hp = Math.min(P.hp, STATS.mhp); refreshLook(); uiSkills() } log('O servidor corrigiu valores que não eram possíveis neste personagem.', 'r'); return } for (const k of ['gold', 'lvl', 'xp']) if (typeof f[k] === 'number') CH[k] = f[k]; calcStats(CH); log('O servidor corrigiu valores fora do normal neste personagem.', 'r') }
+function cloudFix(f) { if (!CH || f.id !== CH.id) { const c = ACCT && ACCT.chars.find(q => q.id === f.id); if (c && f.tudo) { Object.assign(c, f.tudo); CLOUD.sent[c.id] = JSON.stringify(c) } return } if (f.tudo) { const lp = CH.loc; for (const k in CH) if (k[0] !== '_' && !(k in f.tudo)) delete CH[k]; Object.assign(CH, f.tudo); CH.loc = lp; CLOUD.sent[CH.id] = JSON.stringify(f.tudo); fixChar(CH); if (RUN && !(OL.dg && OL.dg.role === 'guest') && RUN.floor > (CH.dung[RUN.d.id] || 1) && !RUN.d.guilda && !RUN.d.mina && !RUN.d.torre && P) { RUN.floor = Math.max(1, CH.dung[RUN.d.id] || 1); RUN.kills = 0; loadFloor(); uiMode() } if (CH.idle && RUN) CH.idle.floor = RUN.floor; calcStats(CH); if (P) { P.hp = Math.min(P.hp, STATS.mhp); refreshLook(); uiSkills() } log('O servidor corrigiu valores que não eram possíveis neste personagem.', 'r'); return } for (const k of ['gold', 'lvl', 'xp']) if (typeof f[k] === 'number') CH[k] = f[k]; calcStats(CH); log('O servidor corrigiu valores fora do normal neste personagem.', 'r') }
 function cloudStatus(s) { const el = document.getElementById('cloudS'); if (!el) return; el.dataset.s = s; el.title = s === 'ok' ? 'Salvo no servidor' : s === 'off' ? 'Sem conexão — tentando de novo' : 'Não salvou' }
 /* ---------- cópia neste aparelho, para quando a internet falha ---------- */
 const safeKey = u => 'aldor-safe-' + String(u || (ACCT && ACCT.user) || '').toLowerCase();
@@ -87,7 +87,7 @@ async function openRestore(uid, who) {
     } });
 }
 /* ---------- aviso de versão nova ---------- */
-const APPV = '66';
+const APPV = '67';
 function checkVersion(v) {
   if (!v || String(v) === APPV || document.getElementById('newV')) return; const d = document.createElement('button'); d.id = 'newV'; d.className = 'gbtn'; d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:900';
   d.textContent = 'Nova versão do jogo — clique para atualizar'; d.onclick = async () => { d.disabled = true; if (typeof saveAcct === 'function') saveAcct(); await cloudFlush(); location.reload() }; document.body.appendChild(d);

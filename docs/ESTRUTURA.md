@@ -381,3 +381,8 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Músicas** `assets/audio/music/m66_*.ogg`: compostas em `ferramentas_arte/som/beepbox` (`musicas.js` = notas; `run.sh "nome"` grava e mixa). Mapa em `MUSIC` (audio.js); nomes antigos em `MUS_MIGRA`.
 - **Volume** 20% por padrão (`CFG.v66`), controle em `js/ui/nova66.js` (tela de entrada e Menu → Som e avisos). **Novidades**: lista `NOVIDADES` no mesmo arquivo.
 - **`tj6`** virou Investida Sagrada (`k: 'dash'` com `preso`).
+
+## v67 — Torre Infinita e Títulos
+- **Regras** em `js/data/torre.js` (jogo e servidor): `torreG`/`torreF` (fragmentos e fichas só dependem do recorde), `TORRE_LOJA`, `TORRE_MARCOS`, `torreSaltoMax`, `torreConfere` (usada em `src/confere.js`). Personagem: `CH.torre = { f, loja }`.
+- **Jogo** em `js/game/torre.js`: `torreDg` (faixas de 25 andares com os temas das dungeons), relógio, saltos, bênçãos, loja, ranking (`rk_t` no servidor) e **Títulos** (`TITULOS`, `ganhaTitulo`, `openTitulos`).
+- **Arte**: trajes `r3d/torre67.py`, arco `infinito` em `pintura/arcos63.py` (agora `arcos67.webp`), pet `pet_astro` em `r3d/pets59.py`.

@@ -44,6 +44,10 @@ const COSM = [
   { id: 'aura_vazio', t: 'aura', n: 'Aura do Vazio', p: 0, raide: 1, quest: 'q9', c: ['#8a5aff', '#0a0618', '#46f0e0'], dark: 1, rays: 1, stars: 1 },
   { id: 'asa_rei', t: 'asas', n: 'Asas do Primeiro Rei', p: 0, raide: 1, quest: 'q10', c: ['#ffe28a', '#ffffff'], spr: 'asa_rei', q: .5, ay: 88, sp: '#fff3b0', fire: 1 },
   { id: 'aura_rei', t: 'aura', n: 'Aura do Primeiro Rei', p: 0, raide: 1, quest: 'q10', c: ['#ffd84a', '#ffffff', '#ffb03a'], rays: 1, stars: 1, zap: 1 },
+  /* loja da Torre Infinita (v67) */
+  { id: 'asa_infinito', t: 'asas', n: 'Asas do Infinito', p: 0, raide: 1, torre: 1, c: ['#6af0ff', '#a070ff'], spr: 'asa_rei', q: .5, ay: 88, sp: '#e0fbff', zap: 1, cem: 1 },
+  { id: 'aura_infinito', t: 'aura', n: 'Aura do Infinito', p: 0, raide: 1, torre: 1, c: ['#6af0ff', '#2a3478', '#f4cf6a'], rays: 1, stars: 1, zap: 1 },
+  { id: 'r_infinito', t: 'rastro', n: 'Rastro do Infinito', p: 0, raide: 1, torre: 1, c: ['#6af0ff', '#ffffff', '#f4cf6a', '#a070ff'], sh: 'spark' },
   { id: 'r_magma', t: 'rastro', n: 'Rastro de Magma', p: 0, raide: 1, quest: 'q6', c: ['#ff5a1a', '#ffb03a', '#fff0a0', '#8a1a0a'], sh: 'glow' },
   { id: 'r_vazio', t: 'rastro', n: 'Rastro do Vazio', p: 0, raide: 1, quest: 'q9', c: ['#a070ff', '#46f0e0', '#1a0a3a'], sh: 'spark' },
   { id: 'ch_coroa', t: 'chapeu', n: 'Coroa', p: 600 }, { id: 'ch_festa', t: 'chapeu', n: 'Chapéu de Festa', p: 150 }, { id: 'ch_cartola', t: 'chapeu', n: 'Cartola', p: 250 },
@@ -69,9 +73,11 @@ const COSM_T = { asas: 'Asas', aura: 'Auras', chapeu: 'Chapéus', rastro: 'Rastr
 function cosmOf(ch) { ch.cosm = ch.cosm || { owned: [], on: {} }; return ch.cosm }
 function cosmOn(e) { return e === P ? (CH && CH.cosm ? CH.cosm.on : null) : e.cos }
 function cosItem(id) { return COSM.find(c => c.id === id) }
+/* asas da Torre: a cor muda a cada 100 andares (o número vai em cosm.on.tf, para os outros verem) */
+const ASACEM = new Map(); function asaCem(im, e) { const on = cosmOn(e) || {}, n = (on.tf | 0) % 24, k = `hsl(${(185 + n * 47) % 360},85%,62%)`; let q = ASACEM.get(k); if (!q) { q = tintSheet(im, k, .8); ASACEM.set(k, q) } return q }
 /* asas: atrás do corpo (ou na frente quando o herói está de costas) */
 function drawWings(c, e, w, x, by, sc) {
-  const C = cosItem(w); if (!C) return; if (C.spr) { const im = cosImg(C.spr); if (im) drawWingSprite(c, e, C, x, by, sc, im); return } const t = now / 1000, flap = Math.sin(t * (e.moving ? 9 : 5) + (e.ph || 0)) * (e.moving ? .42 : .3), side = e.dir === 2 || e.dir === 3;
+  const C = cosItem(w); if (!C) return; if (C.spr) { let im = cosImg(C.spr); if (im && C.cem) im = asaCem(im, e); if (im) drawWingSprite(c, e, C, x, by, sc, im); return } const t = now / 1000, flap = Math.sin(t * (e.moving ? 9 : 5) + (e.ph || 0)) * (e.moving ? .42 : .3), side = e.dir === 2 || e.dir === 3;
   const cx = x, cy = by - 34 * sc; c.save(); c.translate(cx, cy);
   if (side) c.translate((e.dir === 2 ? 3 : -3) * sc, 0);
   if (C.glow) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .35 + .15 * Math.sin(t * 3); c.drawImage(glowTex(C.c[0]), -34 * sc, -26 * sc, 68 * sc, 52 * sc); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 }
@@ -184,7 +190,7 @@ function openCosmetics() {
   const M = cosmOf(CH);
   openWin('Cosméticos', `<p class="mut">Só visual: não mudam atributos. Compre com fichas do cassino da taverna (fale com a Rosa). Você tem <b class="gold">${fmt(CH.fichas || 0)} fichas</b>.</p>
     <div class="cos-w"><canvas id="cosPv" width="168" height="168"></canvas><div><div class="tabs">${Object.entries(COSM_T).map(([k, n]) => `<button data-ct="${k}" aria-pressed="${cosTab === k}">${n}</button>`).join('')}</div>
-    <div class="cos-g">${COSM.filter(c => c.t === cosTab).map(c => { const own = M.owned.includes(c.id), on = M.on[c.t] === c.id; return `<div class="cos-i${on ? ' on' : ''}"><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">ver</button></div>` }).join('')}</div></div></div>`, { wide: 1, after: b => {
+    <div class="cos-g">${COSM.filter(c => c.t === cosTab).map(c => { const own = M.owned.includes(c.id), on = M.on[c.t] === c.id; return `<div class="cos-i${on ? ' on' : ''}"><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.torre ? 'Loja da Torre' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">ver</button></div>` }).join('')}</div></div></div>`, { wide: 1, after: b => {
       b.querySelectorAll('[data-ct]').forEach(x => x.onclick = () => { cosTab = x.dataset.ct; openCosmetics() });
       b.querySelectorAll('[data-ce]').forEach(x => x.onclick = () => { equipCos(x.dataset.ce); openCosmetics() });
       b.querySelectorAll('[data-cb]').forEach(x => x.onclick = () => { const C = cosItem(x.dataset.cb); if ((CH.fichas || 0) < C.p) return; CH.fichas -= C.p; M.owned.push(C.id); sfx('tadaa'); equipCos(C.id); openCosmetics() });

@@ -88,7 +88,19 @@ def _(sc, J):
     c = cabeca(sc, J, 'pelo', 6.2, (3.2, 2.4, 1.8), 'pele', 'nariz', None, None, None, (.46, .12, .84, .30), 'pelo2'); [sc.pcone('pelo' if i % 2 else 'pelo2', c + v((i - 2) * 1.8, 5.2, 1), c + v((i - 2) * 2.8, 8.0 - abs(i - 2), 2.4), 1.8, .2, k=.6) for i in range(5)]
     for s in (-1, 1): curva(sc, 'g_gelo', [c + v(s * 4.4, 3.4, -.6), c + v(s * 9, 5.0, -.6), c + v(s * 10.4, 10.4, 1.4)], 1.7, .2, 9); sc.pcone('garra', c + v(s * 1.7, -4.2, 5.6), c + v(s * 1.8, -1.4, 7.0), .7, .08)
     sc.sphere('pelo', J['tailb'] + v(0, 1, -1.4), 2.6)
-NOVOS = ['pet_lobo', 'pet_tartaruga', 'pet_coruja', 'pet_golem', 'pet_corvo', 'pet_espirito', 'pet_tigre', 'pet_nevasca']
+# v67: o pet da Torre Infinita — uma estrela viva com máscara, asas de vidro e dois anéis que nunca param
+@pet('pet_astro', {'noite': '#2a3478', 'noite2': '#4a5ab8', 'ouro': '#f4cf6a', 'g_luz': '#6af0ff', 'g_luz2': '#fff6c8', 'g_roxo': '#a070ff', 'iris': '#fff6c8', 'marfim': '#f6f2ff'}, kind='float', fly=12, ext=(36, 42), eq=dict(fada=1, h=v(0, 15, .4), c=v(0, 7, 0)))
+def _(sc, J):
+    P = J['P']; t = P['f'] * 1.25; c = v(0, 9, 0); atk = P['anim'] == 'atk'; f = math.sin(t * 2) * .5 + (.4 if atk else 0)
+    sc.ell('noite', c, (5.6, 7.0, 5.0)); sc.ell('noite2', c + v(0, -.8, 2.0), (4.0, 5.2, 3.4)); sc.pcone('noite', c + v(0, -4.6, 0), c + v(math.sin(t) * 1.6, -15, -2), 4.4, .2, k=1); sc.pcone('g_luz', c + v(0, -8, 1.6), c + v(math.sin(t) * 1.6, -14.4, -1), 1.2, .1); [sc.sphere('g_luz2', c + v(x, y, 4.9), .55) for x, y in ((-2, 1.6), (1.4, -.4), (-.6, -2.8), (2.2, 2.6))]
+    h = c + v(0, 9.4, .8); sc.ell('noite', h, (6.4, 5.8, 5.4), k=1.2); sc.ell('marfim', h + v(0, -.4, 3.0), (4.8, 4.4, 2.8), k=.4); olhos(sc, h + v(0, -.4, .6), 2.2, .2, 4.8, 1.9); sc.sphere('g_luz', h + v(0, 3.6, 5.0), 1.2)
+    for a, L in ((0, 7.6), (.62, 5.4), (-.62, 5.4), (1.24, 5.8), (-1.24, 5.8)): d = v(math.sin(a), math.cos(a), -.1); sc.pcone('ouro', h + d * 4.8, h + d * (5.2 + L), 1.6, .1)
+    for s in (-1, 1):
+        b = c + v(s * 4.6, 3.6, -1.4); rot = rot_z(R(s * 30 * f))
+        for i in range(5): a = R(48 - i * 27); d = rot @ nrm(v(s * math.cos(a), math.sin(a), -.25)); L = 14 - abs(i - 1) * 2.0; sc.ell('g_luz' if i % 2 else 'g_roxo', b + d * L * .55 + v(0, 0, i * .12), (2.0, L * .5, .5), M=look_axis(d), k=.2); sc.cone('ouro', b, b + d * L * .96, .7, .25)
+    for j, (r, g, w) in enumerate(((10.6, 'ouro', .75), (12.6, 'g_luz2', .5))): sc.torus(g, c + v(0, 1, 0), r, w, M=rot_x(R(72 + j * 14)) @ rot_z(R(18 - j * 40) + math.sin(t + j) * .12))
+    for i in range(3): a = t + i * 2.094; sc.sphere('g_luz2', c + v(math.cos(a) * 11.6, 1 + math.sin(a) * 2.6, math.sin(a) * 10), 1.1)
+NOVOS = ['pet_astro', 'pet_lobo', 'pet_tartaruga', 'pet_coruja', 'pet_golem', 'pet_corvo', 'pet_espirito', 'pet_tigre', 'pet_nevasca']
 # ------------------------------------------------------------------ evolução
 def mist(a, b, t): a, b = (np.array(hexc(x) if isinstance(x, str) else x, float) for x in (a, b)); return tuple((a * (1 - t) + b * t).tolist())
 def cor_de(c): return c[0] if isinstance(c, tuple) and len(c) == 2 and isinstance(c[1], (int, float)) and not isinstance(c[0], int) else c

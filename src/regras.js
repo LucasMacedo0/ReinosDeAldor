@@ -1,7 +1,7 @@
 /* GERADO por ferramentas/gera_regras.mjs — não edite. São as mesmas regras do jogo, para o servidor calcular a força de cada personagem. */
 const localStorage={getItem:()=>null,setItem(){}},ADMF={},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=L=>L[0],A={},document={createElement:()=>({getContext:()=>null})};let CH=null,P=null;const PVP_EQ_LVL=100;
 
-const COS_P={"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_colosso":5000,"aura_rosa":400,"aura_esmeralda":400,"aura_areia":0,"asa_mare":0,"asa_seda":0,"aura_trovao":0,"asa_vazio":0,"aura_vazio":0,"asa_rei":0,"aura_rei":0,"r_magma":0,"r_vazio":0,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600};
+const COS_P={"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_colosso":5000,"aura_rosa":400,"aura_esmeralda":400,"aura_areia":0,"asa_mare":0,"asa_seda":0,"aura_trovao":0,"asa_vazio":0,"aura_vazio":0,"asa_rei":0,"aura_rei":0,"asa_infinito":0,"aura_infinito":0,"r_infinito":0,"r_magma":0,"r_vazio":0,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600};
 /* data/classes.js */
 /* =====================================================================
    CLASSES, ESPECIALIZAÇÕES, HABILIDADES E RODAS DE HABILIDADE
@@ -683,6 +683,7 @@ const PETS = [
   { id: 'corvo', formas: ['Vésper, Corvo do Minuto', 'Vésper, Corvo da Hora', 'Vésper, Fim dos Tempos'], cores: ['#b48aff', '#7a5ad0', '#ffe08a'], n: 'Vésper, o Corvo do Tempo', spr: 'm3:pet_corvo', stat: 'cdr', v: 2, g: .1, max: 10, dmg: 25, price: 400000, esp: 'De vez em quando adianta uma habilidade sua.', desc: 'Já viu como esta história termina.' },
   { id: 'tigre', formas: ['Órion, Tigre da Noite', 'Órion, Tigre das Constelações', 'Órion, Caçador Celeste'], cores: ['#8ad8ff', '#6a7aff', '#fff6c8'], n: 'Órion, o Tigre Estelar', spr: 'm3:pet_tigre', stat: 'crit', v: 2, g: .1, max: 12, dmg: 45, price: 600000, esp: 'Depois de um crítico seu, ele ataca na hora.', desc: 'As estrelas do corpo dele são de verdade.' },
   { id: 'nevasca', formas: ['Nevasca, Filhote Valente', 'Nevasca, Fera das Neves', 'Nevasca, Herdeira do Inverno'], cores: ['#9aeeff', '#6ab8ff', '#ffffff'], n: 'Nevasca, a Filhote do Gelo', spr: 'm3:pet_nevasca', stat: 'aspd', v: 4, g: .3, dmg: 40, price: 0, event: 1, quest: 'q5', esp: 'O golpe dela congela o alvo por um instante.', desc: 'Só para quem venceu o Pico do Inverno Eterno, no Santuário.' },
+  { id: 'astro', formas: ['Astro, Luz da Torre', 'Astro, Olho do Infinito', 'Astro, Senhor das Estrelas'], cores: ['#6af0ff', '#a070ff', '#fff6c8'], n: 'Astro, o Vigia da Torre', spr: 'm3:pet_astro', stat: 'xp', v: 6, g: .5, dmg: 40, price: 0, event: 1, torre: 1, esp: 'Só ilumina o caminho: companheiro de quem subiu muito.', desc: 'Vem da loja da Torre Infinita.' },
 ];
 const petFeedCost = (lvl) => Math.floor(80 * Math.pow(lvl, 1.55));
 const PET_EVOLVE = [25, 50, 100];   // níveis em que o pet evolui: muda de cor, cresce, ganha aura e um nome novo
@@ -1251,6 +1252,39 @@ function questMescla(id, ed) {
   if (Array.isArray(o.gemas)) Q.premio.gemas = [Math.max(1, Math.min(6, o.gemas[0] | 0)), Math.max(0, Math.min(10, o.gemas[1] | 0))]; if (Array.isArray(o.deco)) Q.deco = o.deco.slice(0, 400); return Q;
 }
 
+/* data/torre.js */
+/* =====================================================================
+   TORRE INFINITA E TÍTULOS (v67) — números usados pelo jogo e pelo servidor
+   Fragmentos e fichas dependem só do andar mais alto já vencido, então não
+   dá para ganhar duas vezes: saldo = torreG(recorde) − preço do que comprou.
+   ===================================================================== */
+const TORRE_MAX = 1e9, torreG = f => f > 0 ? Math.floor(60 * Math.pow(f, .4)) : 0, torreF = f => f > 0 ? Math.floor(40 * Math.pow(f, .35)) : 0;
+/* loja: k = cos (cosmético), of (traje da sua classe), arma, pet · a = andar que libera · p = fragmentos */
+const TORRE_LOJA = [
+  { id: 'r_infinito', k: 'cos', n: 'Rastro do Infinito', a: 5, p: 60, d: 'Poeira de estrelas atrás de você.' },
+  { id: 'aura_infinito', k: 'cos', n: 'Aura do Infinito', a: 25, p: 180, d: 'Raios e estrelas em volta do herói.' },
+  { id: 'traje', k: 'of', n: 'Traje do Infinito', a: 50, p: 350, d: 'Um desenho para cada classe. Você recebe o da sua.' },
+  { id: 'infinito', k: 'arma', n: 'Arma do Infinito', a: 75, p: 450, d: 'Muda a aparência da arma de qualquer classe.' },
+  { id: 'asa_infinito', k: 'cos', n: 'Asas do Infinito', a: 100, p: 600, d: 'Mudam de cor a cada 100 andares vencidos.' },
+  { id: 'astro', k: 'pet', n: 'Astro, o Vigia da Torre', a: 250, p: 3000, d: 'Pet raro. Só existe aqui.' }
+];
+const TORRE_TRAJE = { guerreiro: 'tor_gue', guardiao: 'tor_gua', arqueira: 'tor_arq', mago: 'tor_mag', sacerdotisa: 'tor_sac', necromante: 'tor_nec', monge: 'tor_mon', invocador: 'tor_inv' };
+const TORRE_MARCOS = [[10, 'Desafiante', '#9fe3ff'], [25, 'Pé na Torre', '#8affc0'], [50, 'Escalador', '#7fd3ff'], [100, 'Centurião da Torre', '#ffd166'], [250, 'Quebra-Teto', '#ffb35a'], [500, 'Acima das Nuvens', '#dff6ff'], [1000, 'Mil Andares', '#ff9ad8'], [5000, 'Tocador de Estrelas', '#c8a8ff'], [1e4, 'Além do Céu', '#8ab4ff'], [1e5, 'Senhor da Torre', '#ff8a5a'], [1e6, 'Um Milhão de Degraus', '#ff6a8a'], [1e7, 'Vizinho do Infinito', '#6af0ff'], [1e8, 'Quase Eterno', '#f6ff9a'], [1e9, 'O Infinito', '#ffffff']];
+/* maior salto permitido a partir do andar f para um personagem de nível L (o servidor usa a mesma conta) */
+const torreSaltoMax = (f, L) => Math.max(3, Math.ceil(f * .02), Math.ceil((L * .5 - f) * .25));
+/* confere o que veio do jogo: devolve quantas fichas a mais são justas */
+function torreConfere(c, ant, dt, lvl) {
+  const N = v => Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : 0, A = ant && ant.torre || {}, a0 = N(A.f), T = c.torre && typeof c.torre === 'object' ? c.torre : null; let f = T ? Math.min(TORRE_MAX, N(T.f)) : 0, teto = a0;
+  if (f > a0) { for (let i = 0, n = Math.min(120, 2 + Math.floor(dt / 4)); i < n && teto < f; i++) teto += torreSaltoMax(teto + 1, lvl); f = Math.min(f, teto) } if (f < a0) f = a0;
+  const L = {}; let g = torreG(f); if (T && T.loja && typeof T.loja === 'object') for (const q of TORRE_LOJA) if (T.loja[q.id] && f >= q.a && g >= q.p) { L[q.id] = 1; g -= q.p } if (T || f) c.torre = { f, loja: L };
+  if (c.cosm) { const fora = id => TORRE_LOJA.some(q => q.k === 'cos' && q.id === id) && !L[id]; if (Array.isArray(c.cosm.owned)) c.cosm.owned = c.cosm.owned.filter(k => !fora(k)); for (const k in c.cosm.on || {}) if (fora(c.cosm.on[k])) c.cosm.on[k] = null }
+  if (c.ward) { if (Array.isArray(c.ward.o)) c.ward.o = c.ward.o.filter(k => !/^tor_/.test(k) || L.traje); if (Array.isArray(c.ward.a)) c.ward.a = c.ward.a.filter(k => k !== 'infinito' || L.infinito) }
+  if (c.look) { if (/^tor_/.test(c.look.of || '') && !L.traje) c.look.of = null; if (c.look.arm === 'infinito' && !L.infinito) c.look.arm = null }
+  if (c.pets && c.pets.owned && c.pets.owned.astro && !L.astro) { delete c.pets.owned.astro; if (c.pets.active === 'astro') c.pets.active = null }
+  const mt = n => { const m = TORRE_MARCOS.find(q => q[1] === n); return m && f < m[0] }; if (Array.isArray(c.tits)) c.tits = c.tits.filter(n => !mt(n)); if (c.look && mt(c.look.tt)) c.look.tt = '';
+  return torreF(f) - torreF(a0);
+}
+
 export function ficha(c, pvp) { CH = c; const b = c.buffs, h = c.house; c.buffs = []; c.house = null; const a = c._pvp, e = c._eqLvl; c._pvp = pvp || 0; c._eqLvl = 0; try { const S = calcStats(c); return { ...pvpFicha(S), S, pw: power(c), xp: S.B.xp, ouro: S.B.gold, mf: S.B.mf, golpe: danoRoda(S, { tag: c.spec }) } } finally { c.buffs = b; if (h) c.house = h; else delete c.house; if (a === undefined) delete c._pvp; else c._pvp = a; if (e === undefined) delete c._eqLvl; else c._eqLvl = e; CH = null } }
-export { monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, wheelPoints, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES };
+export { monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, wheelPoints, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES, torreConfere };
 export const COS_Q = {}, ARMA_Q = {}, TIT_Q = {}, PET_Q = {}; for (const id in QUESTS) { const p = QUESTS[id].premio; for (const c of [p.cos, ...(p.coss || [])]) if (c) COS_Q[c] = id; if (p.arma) ARMA_Q[p.arma] = id; if (p.tit) TIT_Q[p.tit] = id; if (p.pet) PET_Q[p.pet] = id }
