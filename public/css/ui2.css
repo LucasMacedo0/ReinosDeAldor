@@ -80,23 +80,23 @@ button:disabled{filter:grayscale(.6) brightness(.75);cursor:not-allowed}
 #npcQ{width:100%;margin:0 0 6px;font:600 12px 'Nunito Sans',sans-serif;padding:6px 8px;border-radius:6px;border:1px solid #5a4630;background:#0b0a09;color:#f1ead8}
 #npcL button{position:relative;padding-right:40px!important}#npcL .nd{position:absolute;right:4px;top:50%;transform:translateY(-50%);font:800 10px 'Nunito Sans',sans-serif;font-style:normal;color:#c9a227;background:rgba(0,0,0,.4);border-radius:8px;padding:1px 5px}
 .ov.wide .win:has(.mapw){width:min(1180px,100%)}
-.mapw{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px;align-items:start}.mapw canvas{width:100%;height:auto;border-radius:8px;cursor:pointer}
+.mapw{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:10px;align-items:start}.mapw canvas{width:100%;height:auto;border-radius:8px;cursor:var(--cur-luz)}
 .mapn{display:flex;flex-direction:column;gap:4px;max-height:70vh;overflow:auto}.mapn h4{margin:0 0 4px}.mapn input{font:600 12px 'Nunito Sans',sans-serif;padding:7px 8px;border-radius:6px;border:1px solid #5a4630;background:#0b0a09;color:#f1ead8}
-.mapn button{text-align:left;padding:6px 8px;border-radius:7px;border:1px solid #3a2e20;background:rgba(0,0,0,.3);color:#eadfc6;cursor:pointer}.mapn button:hover{border-color:#c9a227;background:rgba(201,162,39,.12)}.mapn small{display:block;color:var(--mut);font-size:11px}
+.mapn button{text-align:left;padding:6px 8px;border-radius:7px;border:1px solid #3a2e20;background:rgba(0,0,0,.3);color:#eadfc6;cursor:var(--cur-luz)}.mapn button:hover{border-color:#c9a227;background:rgba(201,162,39,.12)}.mapn small{display:block;color:var(--mut);font-size:11px}
 @media(max-width:760px){.mapw{grid-template-columns:1fr}.mapn{max-height:30vh}}
-.barnc{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid #4a3a26;border-left:3px solid var(--rc);background:rgba(0,0,0,.3)}.barnc .pi{font-size:32px}.barnc div{flex:1}.barnc b{display:block;font-size:13px}.barnc small{color:var(--mut);font-size:11.5px}.barnc .xs{background:none;border:1px solid #5a4630;color:#c9bca0;border-radius:6px;width:26px;height:26px;cursor:pointer}
+.barnc{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid #4a3a26;border-left:3px solid var(--rc);background:rgba(0,0,0,.3)}.barnc .pi{font-size:32px}.barnc div{flex:1}.barnc b{display:block;font-size:13px}.barnc small{color:var(--mut);font-size:11.5px}.barnc .xs{background:none;border:1px solid #5a4630;color:#c9bca0;border-radius:6px;width:26px;height:26px;cursor:var(--cur-luz)}
 
 /* dungeons: seletor de andar */
-.dgh{position:relative}.dged{margin-left:6px;background:rgba(0,0,0,.35);border:1px solid #5a4630;color:#c9bca0;border-radius:6px;width:28px;height:26px;cursor:pointer}
+.dgh{position:relative}.dged{margin-left:6px;background:rgba(0,0,0,.35);border:1px solid #5a4630;color:#c9bca0;border-radius:6px;width:28px;height:26px;cursor:var(--cur-luz)}
 .fpick{display:flex;align-items:center;gap:6px;margin:10px 0 4px}.fpick input{width:86px;text-align:center;font:900 20px 'Nunito Sans',sans-serif;padding:6px;border-radius:8px;border:1px solid #6a5232;background:#0b0a09;color:#ffe9a0}.fpick input::-webkit-inner-spin-button{opacity:0}
 .fpick .fm{min-width:44px;font-size:20px;padding:0}
-.fq{display:flex;gap:5px;flex-wrap:wrap}.fq button{font:800 11.5px 'Nunito Sans',sans-serif;padding:4px 9px;border-radius:14px;border:1px solid #5a4630;background:rgba(0,0,0,.3);color:#eadfc6;cursor:pointer}.fq button:hover{border-color:var(--tc,#c9a227)}
+.fq{display:flex;gap:5px;flex-wrap:wrap}.fq button{font:800 11.5px 'Nunito Sans',sans-serif;padding:4px 9px;border-radius:14px;border:1px solid #5a4630;background:rgba(0,0,0,.3);color:#eadfc6;cursor:var(--cur-luz)}.fq button:hover{border-color:var(--tc,#c9a227)}
 .finfo{font-size:12.5px;color:#c9bca0;margin:6px 0 2px;min-height:18px}.finfo .boss{color:#ff8a8a}.finfo .bad{color:#ff8f8f;font-weight:800}
 .dglock{margin-top:10px;padding:10px;border-radius:8px;background:rgba(0,0,0,.4);color:#c9bca0;font-weight:800;text-align:center}
 .dg.lk{filter:grayscale(.6) brightness(.75)}
 /* tela Habilidades */
 .skbar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:8px 0;padding:8px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid #4a3a26}
-.sks{position:relative;aspect-ratio:1;border-radius:9px;border:2px solid #6a5232;background:radial-gradient(circle at 50% 35%,#2a2218,#0e0c09);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sks{position:relative;aspect-ratio:1;border-radius:9px;border:2px solid #6a5232;background:radial-gradient(circle at 50% 35%,#2a2218,#0e0c09);cursor:var(--cur-luz);display:flex;align-items:center;justify-content:center}
 .sks .k{position:absolute;left:4px;top:2px;font:900 11px 'Nunito Sans',sans-serif;color:#f2d488}.sks .pi{font-size:32px}.sks.vaz{border-style:dashed;opacity:.7}.sks.vaz i{font:700 10px 'Nunito Sans',sans-serif;color:var(--mut);font-style:normal}
 .sks .k{z-index:3}
 .sks.over,.sks:hover{border-color:#ffd166;box-shadow:0 0 12px rgba(255,209,102,.35)}

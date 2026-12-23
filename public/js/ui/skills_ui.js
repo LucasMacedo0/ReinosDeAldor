@@ -30,9 +30,9 @@ function skillNumbers(s) {
     case 'aoe': case 'aoeT': L.push(['Dano', `~${per({ aoe: 1 })} em cada inimigo`], ['Raio', String(s.rad).replace('.', ',') + ' quadros']); break;
     case 'zone': { const n = Math.floor(s.dur / s.tick); L.push(['Dano', `~${per({ aoe: 1 })} a cada ${secs(s.tick)}`], ['Total', `~${fmt(avgHit(m, { ...o, aoe: 1 }) * n)} em ${secs(s.dur)}`], ['Raio', String(s.rad).replace('.', ',') + ' quadros']); if (s.heal) L.push(['Cura', `${s.heal}% da vida por pulso`]); break }
     case 'dot': { const n = Math.floor(s.dur / s.tick), v = avgHit(m, { ...o, dot: 1 }); L.push(['Dano', `~${fmt(v)} a cada ${secs(s.tick)}`], ['Total', `~${fmt(v * n)} em ${secs(s.dur)}`]); break }
-    case 'heal': L.push(['Cura', `~${fmt(STATS.mhp * s.pct / 100 * (1 + STATS.B.heal / 100))} (${s.pct}% da vida)`]); break;
+    case 'heal': L.push(['Cura', `~${fmt(STATS.mhp * s.pct / 100 * curaMul())} (${s.pct}% da vida)`]); break;
     case 'hot': { const n = Math.floor(s.dur / s.tick); L.push(['Cura', `~${fmt(STATS.mhp * s.pct / 100)} a cada ${secs(s.tick)}`], ['Total', `~${fmt(STATS.mhp * s.pct / 100 * n)} em ${secs(s.dur)}`]); break }
-    case 'shield': L.push(['Escudo', `~${fmt(STATS.mhp * s.pct / 100 * (1 + STATS.B.heal / 100))} por ${secs(s.dur)}`]); break;
+    case 'shield': L.push(['Escudo', `~${fmt(STATS.mhp * s.pct / 100 * curaMul())} por ${secs(s.dur)}`]); break;
     case 'buff': L.push(['Bônus', Object.entries(s.b || {}).map(([k, v]) => statLine(k, v, 1)).join(', ')], ['Duração', secs(s.dur * (s.tag === CH.spec ? 1.3 : 1))]); if (s.cost) L.push(['Custo', `${s.cost}% da vida`]); break;
     case 'summon': { const A2 = ALLIES[s.what]; L.push(['Aliados', `${s.count} por ${secs(s.dur)}`]); if (A2) L.push(['Dano de cada', `~${fmt(avgHit(A2.atkPct / 100, { summ: 1 }))}`]); break }
   }

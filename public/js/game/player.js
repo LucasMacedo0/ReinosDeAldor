@@ -4,7 +4,7 @@ const held = [];
 const stepDur = () => (P.tb.some(b => b.b.spd && b.until > now) ? 150 : 225) / ADMF.spd * (P.slowT > now ? 1.7 : 1) / (1 + (((STATS && STATS.mspd) || 0) + (MAP && MAP.kind === 'city' && !MAP.arena ? 25 : 0)) / 100);
 /* ataque básico automático: ligado, o herói vai até o alvo e bate; desligado, só as habilidades atacam (no idle ele sempre bate) */
 const atkAuto = () => CH.set.autoAtk !== false || (RUN && RUN.mode === 'idle');
-function toggleAtk() { if (!CH) return; CH.set.autoAtk = CH.set.autoAtk === false; const on = CH.set.autoAtk; log(on ? 'Ataque básico ligado: o herói vai até o alvo e bate sozinho.' : 'Ataque básico desligado: agora só as suas habilidades atacam.', on ? 'b' : 'w'); sfx('click'); if (typeof qkDots === 'function') qkDots(); saveAcct() }
+function toggleAtk() { if (!CH) return; CH.set.autoAtk = CH.set.autoAtk === false; const on = CH.set.autoAtk; log(on ? 'Ataque básico ligado: o herói bate sozinho, parado ou andando.' : 'Ataque básico desligado: agora só as suas habilidades atacam.', on ? 'b' : 'w'); sfx('click'); if (typeof qkDots === 'function') qkDots(); saveAcct() }
 /* seguir o alvo: desligado, o herói nunca anda sozinho atrás do inimigo (no idle ele sempre anda) */
 function toggleSeguir() { if (!CH) return; const on = CH.set.seguir = CH.set.seguir === false; if (!on && P && P.follow) P.path = null; log(on ? 'Seguir o alvo ligado: o herói vai atrás do inimigo.' : 'Seguir o alvo desligado: o herói fica onde você parar e só ataca quem estiver ao alcance.', on ? 'b' : 'w'); sfx('click'); if (typeof qkDots === 'function') qkDots(); saveAcct() }
 function updPlayer() {
@@ -21,7 +21,9 @@ function updPlayer() {
     else if (P.talk) { const n = P.talk; P.talk = null; if (n.portal) { if (cheb(P, n) <= 1) openTravel() } else if (n.node) { if (cheb(P, n) <= 1) useNode(n) } else if (cheb(P, n) <= (n.alc || 1)) { face(P, n); openNpc(n) } else if (n.kind === 'n' && n.cx != null && now - (WALK.t0 || 0) < 60000) { P.talk = n; P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, n) <= (n.alc || 1), 48000); if (!P.path) P.talk = null } }
     else if (P.tgt && P.follow && (idle || CH.set.seguir !== false) && (atkAuto() || MACRO.on) && !alcanca(P, P.tgt, R)) { const tg = P.tgt, p = findPath(P.x, P.y, (x, y) => Math.max(Math.abs(x - tg.x) - (tg.rx || 0), Math.abs(y - tg.y)) <= R && vendo({ x, y }, tg), 2500); if (p && p.length) move(P, p[0].x, p[0].y, stepDur()) }
   }
-  if (P.tgt && atkAuto() && !(OL.pvp && ARN && ARN.w0 && !lutaValendo()) && alcanca(P, P.tgt, R) && now - P.lastAtk >= S.aspd && !P.moving) {
+  /* ligado, o ataque básico não para enquanto o herói anda: se o alvo ficou longe (ou não há alvo), bate em quem estiver ao alcance */
+  if (atkAuto() && P.moving && (!P.tgt || !alcanca(P, P.tgt, R)) && !(P.tgt && (P.tgt.pvp || P.tgt.bt || P.tgt.rd))) { const q = nearest(P, R, 1, m => !m.dummy)[0]; if (q) { P.tgt = q; P.follow = false } }
+  if (P.tgt && atkAuto() && !(OL.pvp && ARN && ARN.w0 && !lutaValendo()) && alcanca(P, P.tgt, R) && now - P.lastAtk >= S.aspd) {
     P.lastAtk = now; P.atkT = now; const m = P.tgt; face(P, m); const f = BAS3[CH.cls] || FXP.slash; if (typeof olAct === 'function') olAct('0', [m]);
     setTimeout(() => { if (m.hp > 0 && P) f(P, m, null, () => { playerHit(m, 1); raioExtra(m) }) }, Math.min(160, S.aspd * .4));
   }
@@ -30,7 +32,7 @@ function updPlayer() {
   houseTick(); mineTick();
   if (now - lastRegen >= 1000) {
     lastRegen = now; const city = MAP.kind === 'city' && !MAP.arena;
-    if (emLuta()) { P.hp = Math.min(S.mhp, P.hp + S.mhp * (S.B.regen || 0) / 100 * pvpCuraK() * pvpMul('heal')); P.mp = Math.min(S.mmp, P.mp + S.mmp * (pvpReal() ? .05 : PVP_MP.volta) * (1 + S.B.mpr / 100)) }
+    if (emLuta()) { P.hp = Math.min(S.mhp, P.hp + S.mhp * (Math.min(PVP_REGEN, (S.B.regen || 0) - S.TB.regen) + S.TB.regen) / 100); P.mp = Math.min(S.mmp, P.mp + S.mmp * (pvpReal() ? .05 : PVP_MP.volta) * (1 + S.B.mpr / 100)) }
     else P.hp = Math.min(S.mhp, P.hp + S.mhp * (city ? .06 : .006 + (S.B.regen || 0) / 100)), P.mp = Math.min(S.mmp, P.mp + S.mmp * (city ? .12 : .05) * (1 + S.B.mpr / 100));
   }
   if (RUN && MAP.exit && P.x === MAP.exit[0] && P.y === MAP.exit[1] && !idle && now - RUN.enterT > 1500) leaveRun();

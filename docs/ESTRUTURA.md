@@ -346,3 +346,14 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Gema Mítica**: nível 6, só pela Forja de Gemas ou 5% nas quests.
 - **Pets** (`js/game/petlado.js`): evolução Sombria ou Divina no nível 1.000.
 - **Casa** (`js/game/casa60.js`): `CH.house.yard` (lugar da casa, Tio Zeca, celeiro e canteiros), `por` (porão), `vit` (vitrine), `est` (estação), `vis` (quem visita), `festaT`. `VIS` guarda o dono durante a visita; `/api/casa?u=` devolve só o que aparece. A festa usa a mensagem `hfesta`.
+
+## v61 — balanceamento, curas em %, arco, guilda e cursor
+- **Primeira habilidade** (lvl 1) volta sempre em 1 s (`cdOf`), sem redução nem PvP. As outras tiveram o `mult` ajustado por `ferramentas/pve_bal.mjs` (dano por segundo igual dentro de cada papel).
+- **Bônus das habilidades** (`P.tb`) ficam em `STATS.TB` e multiplicam o total; não somam mais com os % do equipamento.
+- **Curas e escudos**: `curaMul()`. No PvP valem exatamente a % escrita; a recarga delas lá é `cd × PVP_CD_CURA`. Não existe mais `pvpCuraK`, cansaço nem limite de cura.
+- **Poções**: `POT` em `js/game/skills.js`. Em duelo, PvP, arena e 5×5 são 10 de cada por luta (`potLuta`), sem gastar a mochila; no 5×5 o servidor confere.
+- **PvP**: `PVP_BAL.dmg` (dos dois modos) sai de `ferramentas/pvp_sim.mjs ajustar`.
+- **Arco**: um só. `arcoE` grava `e.mira` e `armaPose` gira o arco da mão até o alvo.
+- **Brasões**: `js/ui/brasoes.js` (24 símbolos em vetor) e `assets/ui/guilda_hd.webp` (`ferramentas_arte/r3d/icones_hd.py`).
+- **Guilda**: espera de 30 min (`SAIU_MS`); o ADM pode mandar `livre: 1`.
+- **Cursor**: variáveis `--cur`, `--cur-luz` e `--cur-alvo` em `css/base.css`.

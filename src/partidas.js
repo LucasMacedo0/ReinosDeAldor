@@ -65,9 +65,10 @@ export class Partidas {
       case 'xz': if (!p.dead && t - (p.zt || 0) > 5300) { p.zt = t; p.inv = t + 620 } return true;
       case 'bk': { if (I.k !== 'batalha' || p.dead || I.over || t < I.t0) return true; const q = I.P.get(+m.to); if (!q || q.dead || q.time === p.time || q.prot > t || q.inv > t || dist(p, q.x, q.y) > 15) return true;
         if (t - (p.dt || 0) > 1000) { p.dt = t; p.da = 0 } if (++p.da > 30) return true; const A = 1.5 * Math.max(1, p.atk); let h = Math.max(0, Math.min(+m.h || 0, p.cap)) * A / (A + q.def); if (q.sh > 0) { const s = Math.min(q.sh, h); q.sh -= s; h -= s } q.hp -= h; p.dmg += h; q.ult = a.uid; q.ut = t; q.suja = 1; (q.g = q.g || []).push([a.uid, Math.round(h)]); if (m.slow) q.lento = t + 1800; if (q.hp <= 0) this.morre(I, +m.to, q, t); return true }
-      case 'bl': { if (I.k !== 'batalha' || p.dead) return true; if (t - (p.rt || 0) > 1000) { p.rt = t; p.ra = 0 } const v = Math.max(0, Math.min(+m.v || 0, p.mhp * .12 - p.ra)); p.ra += v; p.heal += Math.min(v, p.mhp - p.hp); p.hp = Math.min(p.mhp, p.hp + v); p.suja = 1;
-        if (p.cls === 'sacerdotisa' && v > p.mhp * .005) for (const q of I.P.values()) if (q !== p && q.time === p.time && !q.dead && !q.off && q.hp < q.mhp && dist(q, p.x, p.y) <= 9) { const h = Math.min(q.mhp - q.hp, v / p.mhp / 3 * q.mhp); q.hp += h; p.heal += h; q.suja = 1 } return true }
-      case 'bs': { if (I.k === 'batalha' && !p.dead && t - (p.st || 0) > 6000) { p.st = t; p.sh = Math.max(0, Math.min(+m.v || 0, p.mhp * .2)) } return true }
+      case 'bl': { if (I.k !== 'batalha' || p.dead) return true; if (m.pot) { if (t - (p.pt || 0) < 3500 || (p.pn = p.pn || 0) >= 10) return true; p.pt = t; p.pn++ } const cb = Math.min(.9, (p.cb ?? .9) + (t - (p.rt || t)) / 1000 * .06); p.rt = t;   // cura: guarda até 90% da vida e junta 6% por segundo; poção é contada à parte
+        const v = m.pot ? p.mhp * .35 : Math.max(0, Math.min(+m.v || 0, p.mhp * cb)); p.cb = m.pot ? cb : cb - v / p.mhp; p.heal += Math.min(v, p.mhp - p.hp); p.hp = Math.min(p.mhp, p.hp + v); p.suja = 1;
+        if (p.cls === 'sacerdotisa' && !m.pot && v > p.mhp * .005) for (const q of I.P.values()) if (q !== p && q.time === p.time && !q.dead && !q.off && q.hp < q.mhp && dist(q, p.x, p.y) <= 9) { const h = Math.min(q.mhp - q.hp, v / p.mhp / 3 * q.mhp); q.hp += h; p.heal += h; q.suja = 1 } return true }
+      case 'bs': { if (I.k === 'batalha' && !p.dead && t - (p.st || 0) > 6000) { p.st = t; p.sh = Math.max(0, Math.min(+m.v || 0, p.mhp * .45)) } return true }
     }
     return false;
   }

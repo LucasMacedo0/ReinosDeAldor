@@ -36,7 +36,7 @@ function regraOk(s, r, t, foes) {
 }
 function macroTick() {
   if (!MACRO.on || !P || P.dead || !MAP || now - MACRO.t < 180 || (typeof CE !== 'undefined' && CE.on)) return; MACRO.t = now; const M = macOf(), S = STATS, sk = specSkills(), idle = RUN && RUN.mode === 'idle';
-  if (M.pot && P.hp < S.mhp * M.pot / 100 && !inPvp()) usePot('h', 1);
+  if (M.pot && P.hp < S.mhp * M.pot / 100) usePot('h', 1);
   let t = P.tgt && P.tgt.hp > 0 ? P.tgt : null; if (t && t.dummy && M.atk && MONS.some(m => !m.dummy && m.hp > 0 && alcanca(P, m, 9))) t = null; if (!t && M.atk && !idle) { t = nearest(P, 9, 1, m => !m.dummy)[0] || nearest(P, 9, 1, macFoe)[0] || null; if (t && !held.length && !P.path) { P.tgt = t; P.follow = true } }
   const foes = MONS.filter(m => macFoe(m) && cheb(P, m) <= 9 && vendo(P, m)); if (P.moving && S.C.range > 1 && held.length) return;
   for (const id of M.sk) { const s = sk.find(q => q.id === id); if (!s || !skOk(s) || (P.cds[s.id] || 0) > now) continue; if (regraOk(s, regraDe(s), t, foes) && castSkill(s, 1)) return }
@@ -84,7 +84,9 @@ function nearTarget() { const m = foesNear()[0]; if (m) { MACRO.seen = [m]; setT
 /* o monstro embaixo do ponteiro, com folga (escolhe o mais perto do clique) */
 function monAt(wx, wy, slack = 8) { let best = null, bd = 1e9; for (const m of MONS) { if (m.hp <= 0) continue; const [x, y] = pos(m), s = m.scale || 1, h = Math.max(34, Math.min(90, spriteTop(m))), dx = Math.max(0, Math.abs(wx - x - 16) - 15 * s), dy = wy > y + T ? wy - y - T : wy < y + T - h ? y + T - h - wy : 0, d = Math.hypot(dx, dy); if (d <= slack && d + Math.abs(wx - x - 16) * .02 < bd) { best = m; bd = d + Math.abs(wx - x - 16) * .02 } } return best }
 const HOV = { m: null };
-cv.addEventListener('pointermove', e => { if (!P || !MAP || SCREEN !== 'game' || (typeof CE !== 'undefined' && CE.on)) { HOV.m = null; return } const r = cv.getBoundingClientRect(), wx = camX + (e.clientX - r.left) / zoom, wy = camY + (e.clientY - r.top) / zoom; HOV.m = monAt(wx, wy, 6); cv.style.cursor = HOV.m ? 'crosshair' : '' });
+/* pessoas, portas e coletas: o mesmo cursor, aceso */
+function curClicavel(wx, wy) { const x = Math.floor(wx / T), y = Math.floor(wy / T), p = (e, h = 1) => Math.abs(e.x - x) < 1 && y <= e.y && y >= e.y - h; if (MAP.kind !== 'city') return false; for (const e of NPCE) if (p(e)) return true; for (const e of CITIZ) if ((e.animal || e.bicho) && p(e, 0)) return true; for (const e of OL.rp.values()) if (p(e)) return true; if (MAP.nodes) for (const n of MAP.nodes) if (p(n, 0)) return true; return !MAP.inside && !!houseObjAt(wx, wy) }
+cv.addEventListener('pointermove', e => { if (!P || !MAP || SCREEN !== 'game' || (typeof CE !== 'undefined' && CE.on)) { HOV.m = null; return } const r = cv.getBoundingClientRect(), wx = camX + (e.clientX - r.left) / zoom, wy = camY + (e.clientY - r.top) / zoom; HOV.m = monAt(wx, wy, 6); const c = HOV.m ? 'var(--cur-alvo)' : curClicavel(wx, wy) ? 'var(--cur-luz)' : ''; if (cv._cur !== c) { cv._cur = c; cv.style.cursor = c } });
 /* marca do alvo: quatro cantos que giram e uma seta */
 function drawTarget(c, m, hover) { const [x, y] = pos(m), s = m.scale || 1, cx = x + 16, cy = y + 28, r = 17 * s, k = hover ? .55 : 1, pop = m.selT ? Math.max(0, 1 - (now - m.selT) / 220) * 10 : 0; c.save(); c.globalAlpha = k; c.translate(cx, cy); c.scale(1, .45); c.rotate(hover ? 0 : now / 1400); c.lineWidth = 3; for (const [w, col] of [[5, 'rgba(0,0,0,.65)'], [2.6, hover ? '#ffe08a' : m.wb || m.boss ? '#ff6ae0' : '#ff5a4a']]) { c.strokeStyle = col; c.lineWidth = w; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(0, 0, r + pop, i * Math.PI / 2 + .3, i * Math.PI / 2 + 1.27); c.stroke() } } c.restore() }
 /* fim do alvo atual: pega sozinho quem está mais perto */

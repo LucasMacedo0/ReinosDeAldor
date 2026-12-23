@@ -36,17 +36,20 @@ def cajado(sc, t, necro=0):
     if t == 3:
         for s in (-1, 1): cv(sc, 'wm', [(0, 142), (s * 30, 148), (s * 40, 178), (s * 20, 208)], 7, .7, 24); cv(sc, 'wm2', [(0, 150), (s * 17, 160), (s * 20, 182), (s * 8, 200)], 4, .7); [pc(sc, 'wm', s * (30 + i * 3), 156 + i * 13, s * (46 - i * 3), 162 + i * 15, 4, .4) for i in range(3)]
         el(sc, 'g_w', 0, 180, 0, (13, 20, 13)); el(sc, 'wn', 0, 181, 9, (4, 10, 4)); [pc(sc, 'g_w', x, u, x, u + 11, 3.6, .3) for x, u in ((-26, 204), (26, 206), (0, 210))]
-def arco(sc, t):
-    # empunhadura no meio (u=104); corda fina
-    H = [84, 90, 96, 100][t]; c = 104; w = [30, 36, 40, 44][t]
-    for s in (-1, 1): cv(sc, 'wc' if t < 2 else 'wm2', [(0, c), (-w * .62, c + s * H * .30), (-w * .72, c + s * H * .62), (-w * .1, c + s * H * .92), (w * .28, c + s * H)], [5.6, 6.4, 7.4, 8][t], 1.8, 24)
-    cn(sc, 'wo', w * .24, c + H * .97, w * .24, c - H * .97, .9, .9); el(sc, 'wc', -2, c, 0, (6, 13, 6)); [an(sc, 'wm2', -1, c + d, 6, 1.6) for d in (-12, 12)]
-    if t >= 1: [pc(sc, 'wm', -w * .6, c + s * H * .36, -w * 1.05, c + s * H * .52, 5.4, .4) for s in (-1, 1)]; sc.sphere('wj' if t < 2 else 'g_w', q(-4, c, 6), 5 + t)
+def arco(sc, t):   # v61: recurvo liso. Empunhadura em x = -W (à frente), corda em x = W * .3
+    H = [82, 88, 94, 98][t]; c = 104; W = ARCO_W[t]; g = 'wc' if t < 2 else 'wm2'
+    P = lambda s: [(-W, c), (-W * .97, c + s * H * .16), (-W * .74, c + s * H * .42), (-W * .26, c + s * H * .68), (W * .2, c + s * H * .88), (W * .3, c + s * H * .96), (W * .16, c + s * H * 1.04)]
+    for s in (-1, 1): cv(sc, g, P(s), [6.4, 6.8, 7.2, 7.4][t], 2.2, 30, k=1.4)
+    cn(sc, 'wo', W * .3, c + H * .95, W * .3, c - H * .95, .8, .8); el(sc, 'wo' if t == 0 else 'wm', -W, c, 0, (7, 15, 7), k=1.5); [an(sc, 'wm2', -W, c + d, 7, 1.5) for d in (-17, 17)]
+    if t == 0: [an(sc, 'wo', -W * .74, c + s * H * .42, 5.6, 1.4) for s in (-1, 1)]
+    if t >= 1:
+        for s in (-1, 1): cv(sc, 'wm', [(W * .06, c + s * H * .82), (W * .24, c + s * H * .92), (W * .3, c + s * H * .97), (W * .1, c + s * H * 1.07)], 4.6, .8, 14); an(sc, 'wm2', -W * .74, c + s * H * .42, 6, 1.6)
+        sc.sphere('wj' if t < 2 else 'g_w', q(-W - 1, c, 6), 5 + t * .7)
     if t >= 2:
-        for s in (-1, 1): [pc(sc, 'wm', -w * (.68 - i * .16), c + s * H * (.56 + i * .13), -w * (1.0 - i * .22), c + s * H * (.78 + i * .13), 5, .4) for i in range(3)]; cv(sc, 'g_w', [(-w * .52, c + s * H * .24, 6), (-w * .66, c + s * H * .5, 6), (-w * .28, c + s * H * .82, 6)], 1.8, 1)
+        for s in (-1, 1): cv(sc, 'g_w', [(-W * .95, c + s * H * .2, 6), (-W * .72, c + s * H * .44, 6), (-W * .26, c + s * H * .68, 5), (W * .12, c + s * H * .85, 4)], 1.9, .8, 18); pc(sc, 'wm', -W * .8, c + s * H * .36, -W * 1.1, c + s * H * .6, 5.4, .5, k=1.4)
     if t == 3:
-        for s in (-1, 1): cv(sc, 'wm', [(-6, c + s * 12), (-w * .8, c + s * H * .2), (-w * 1.3, c + s * H * .46), (-w * 1.05, c + s * H * .8)], 6, .6); cv(sc, 'wm2', [(-w * .1, c + s * H * .92), (w * .3, c + s * H * 1.04), (w * .7, c + s * H * .92)], 4, .5); pc(sc, 'g_w', -w * .9, c + s * H * .3, -w * 1.3, c + s * H * .18, 4, .4)
-        el(sc, 'g_w', -8, c, 4, (6, 14, 6))
+        for s in (-1, 1): pc(sc, 'wm2', -W * .46, c + s * H * .6, -W * .72, c + s * H * .84, 4.6, .5, k=1.4); pc(sc, 'wm2', -W * .98, c + s * H * .2, -W * 1.24, c + s * H * .38, 4.6, .5, k=1.4)
+ARCO_W = [34, 37, 40, 42]
 def martelo(sc, t):   # guardião: martelo de guerra
     cv(sc, 'wc', [(0, -2), (0, 60), (0, 128)], 4.8, 4.8, 14); [an(sc, 'wm2', 0, u, 5, 1.6) for u in (6, 20, 34, 116)]; el(sc, 'wm2', 0, -5, 0, (7, 6, 7)); c = 146
     if t == 0: bx(sc, 'wm', 0, c, 0, (27, 16, 14), rr=3); [bx(sc, 'wm2', s * 25, c, 0, (5, 19, 17), rr=2) for s in (-1, 1)]
@@ -91,7 +94,7 @@ def escudo(sc, t):   # guardião: escudo na outra mão
     if t >= 2: [pc(sc, 'wm', s * W * .8, c + 24, s * W * 1.25, c + 52, 8, .5) for s in (-1, 1)]; pc(sc, 'wm', 0, c + 38, 0, c + 66, 9, .5)
     if t == 3: [pc(sc, 'wm2', s * W * (.95 - i * .16), c + 4 - i * 20, s * W * (1.3 - i * .16), c - 2 - i * 24, 7, .4) for s in (-1, 1) for i in range(3)]
 # ponto da mão (altura a partir da base da arma) e comprimento na tela em pixels do herói
-A_ = dict(guerreiro=(espada, 17, 62), mago=(cajado, 56, 74), arqueira=(arco, 104, 66), guardiao=(martelo, 40, 62), sacerdotisa=(cruz, 54, 72), necromante=(foice, 60, 74), monge=(garra, 34, 26), invocador=(orbe, 52, 70), escudo=(escudo, 66, 40))
+A_ = dict(guerreiro=(espada, 17, 62), mago=(cajado, 56, 74), arqueira=(arco, 104, 50), guardiao=(martelo, 40, 62), sacerdotisa=(cruz, 54, 72), necromante=(foice, 60, 74), monge=(garra, 34, 26), invocador=(orbe, 52, 70), escudo=(escudo, 66, 40))
 FO = 20
 def um(n, t): pal(t); sc = Scene(); A_[n][0](sc, t); return pinta(sc, CW, CHH, FO, ss=3, contorno=.75, brilho=1.12)
 if __name__ == '__main__':

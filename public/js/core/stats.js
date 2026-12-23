@@ -45,6 +45,10 @@ const critReal = v => v <= 50 ? v : 50 + 35 * (1 - Math.exp(-(v - 50) / 110));
 let STATS = null;
 /* os efeitos das habilidades (P.tb) usam o relógio do jogo; as poções e comidas (ch.buffs) usam a hora do computador */
 const relogio = () => typeof VT === 'number' ? VT : 0;
+/* bônus das habilidades ativas (v61): "+25% de ataque" é 25% do total, sem se perder no meio do que já vem do equipamento e da roda.
+   Ataque, área, sangramento e invocações multiplicam o dano em rollDmg; vida e escudo em curaMul; o resto entra aqui */
+function efeitos(B) { const E = emptyB(); if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > relogio()) addB(E, t.b); for (const k of ['ls', 'refl', 'regen', 'mpr', 'xp', 'gold', 'mf']) if (E[k]) B[k] = (B[k] || 0) + E[k]; return E }
+function comEfeitos(S, E) { S.TB = E; S.def *= 1 + E.def / 100; S.mhp *= 1 + E.hp / 100; S.crit = Math.min(100, S.crit + E.crit); S.critDmg += E.critDmg; S.aspd = Math.max(40, S.aspd / (1 + E.aspd / 100)); S.cdr = Math.min(65, S.cdr + E.cdr); S.mspd += E.mspd || 0; return S }
 function calcStats(ch, now = Date.now()) {
   if (ch._eqLvl || ch._pvp === 1) return eqStats(ch, now); const C = CLASSES[ch.cls], L = ch.lvl - 1, B = emptyB(), flat = { hp: 0, atk: 0, def: 0, crit: 0 };
   const spec = C.specs.find(s => s.id === ch.spec) || C.specs[0];
@@ -58,7 +62,7 @@ function calcStats(ch, now = Date.now()) {
   petBonus(ch, B); if (typeof guildaBonus === 'function') guildaBonus(B);
   for (const f of ch.buffs) if (f.until > now) addB(B, f.b);
   if (ch.house && typeof houseBonus === 'function') addB(B, houseBonus(ch));
-  if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > relogio()) addB(B, t.b);
+  const TB = efeitos(B);
   /* o que passa do limite de um atributo vira outro, para nenhum ponto ser jogado fora */
   const passa = (k, lim, d, q) => { if (B[k] > lim) { X[d] += (B[k] - lim) * q; B[k] = lim } }; passa('aspd', 200, 'all', .5); passa('cdr', 50, 'sk', 1); passa('mspd', 120, 'hp', .5); passa('ls', 40, 'hp', 1); passa('refl', 150, 'def', 1); 
   /* crítico: até 50% conta inteiro; daí para cima rende cada vez menos e nunca passa de 85%. A metade do que não coube vira dano crítico */
@@ -70,15 +74,15 @@ function calcStats(ch, now = Date.now()) {
   const def = (base.def + g.def * L + flat.def) * (1 + (B.def + X.def) / 100);
      // PvP com poder real: estes mesmos números; só a vida é × PVP_HPR
   STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: ch._pvp === 2 ? mhp * PVP_HPR * pvpVida(ch.lvl) : mhp, mmp, atk, def, crit, critT, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
-  return STATS;
+  return comEfeitos(STATS, TB);
 }
 /* PvP (v45): a armadura não conta. Valem a classe, a especialização, a roda e um pouquinho o nível.
    Todos partem dos atributos do nível 100; as contas de nível e roda ficam em js/data/pvpbal.js. */
 const EQ_KIT = { atk: 493, def: 320, hp: 2320 };
 function eqStats(ch, now) {
   const C = CLASSES[ch.cls], B = emptyB(), spec = C.specs.find(s => s.id === ch.spec) || C.specs[0], N = pvpNivel(ch.lvl); addB(B, spec.b); addB(B, pvpRoda(ch.spec, ch.wheel, ch.lvl));
-  if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > relogio()) addB(B, t.b); const b = C.base, g = C.grow, L = PVP_EQ_LVL - 1, atk = (b.atk + g.atk * L + EQ_KIT.atk) * (1 + B.atk / 100) * N.atk;
-  return STATS = { C, spec, B, X: null, atkV: atk, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100) * N.hp, mmp: 10 * (b.mp + g.mp * L) * (1 + B.mpr / 200), atk, def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} };
+  const TB = efeitos(B), b = C.base, g = C.grow, L = PVP_EQ_LVL - 1, atk = (b.atk + g.atk * L + EQ_KIT.atk) * (1 + B.atk / 100) * N.atk;
+  return STATS = comEfeitos({ C, spec, B, X: null, atkV: atk, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100) * N.hp, mmp: 10 * (b.mp + g.mp * L) * (1 + B.mpr / 200), atk, def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} }, TB);
 }
 /* quanto dano por segundo este herói faz, mais ou menos. Serve só para acertar o ritmo da luta com poder real */
 const pvpForca = S => atkRef(S) * (1 + S.B.all / 100) * (1 + S.B.sk / 200) * (1 + S.crit / 100 * S.critDmg / 100) * (.35 * S.C.aspd / S.aspd + .65 / (1 - S.cdr / 100));

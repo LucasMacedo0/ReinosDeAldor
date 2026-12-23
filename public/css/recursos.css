@@ -2,7 +2,7 @@
 #fishOv{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:300px;padding:12px;z-index:8}
 #fishOv .fhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#fishOv .fhd b{color:var(--gold2);font-size:15px}
 #fishOv .fhd .sbtn{min-height:34px;padding:0 10px}
-#fishOv .fbody{display:flex;gap:10px}#fishCv{border-radius:6px;touch-action:none;cursor:pointer;flex:none}
+#fishOv .fbody{display:flex;gap:10px}#fishCv{border-radius:6px;touch-action:none;cursor:var(--cur-luz);flex:none}
 #fishOv .finfo{display:flex;flex-direction:column;gap:8px;justify-content:flex-end;font-size:13px}#fishHold{min-height:64px;font-size:16px;touch-action:none;user-select:none}
 #dlg{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);width:min(640px,calc(100% - 20px));display:flex;gap:12px;padding:14px;z-index:9}
 #dlg canvas{width:96px;height:96px;image-rendering:pixelated;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.35);flex:none}
@@ -17,7 +17,7 @@
 .fls{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}
 .fl{min-height:46px;border-radius:6px;border:1px solid var(--line);background:rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;padding:2px}
 .fl b{font-size:14px}.fl small{font-size:9px;color:var(--mut)}.fl.boss{border-color:#a8323a}.fl.on{border-color:var(--gold2);background:rgba(242,212,136,.14);box-shadow:0 0 0 1px var(--gold2) inset}
-.fl:disabled{opacity:.35;cursor:default}
+.fl:disabled{opacity:.35;cursor:var(--cur)}
 @media(max-width:600px){.fls{grid-template-columns:repeat(5,1fr)}}
 .dg.tc.here{border-color:var(--gold2)}.steps{margin:6px 0 0 18px;font-size:13px}.steps li{margin:2px 0;color:var(--mut)}.steps li.done{text-decoration:line-through}.steps li.now{color:var(--gold2);font-weight:800}
 .pbar{position:relative;height:20px;border-radius:10px;background:#0b0a09;border:1px solid var(--line);overflow:hidden;margin:8px 0}.pbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3f7a3a,#7bd06a)}.pbar span{position:absolute;inset:0;text-align:center;font-size:12px;font-weight:800;line-height:18px}

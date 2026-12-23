@@ -1,8 +1,8 @@
 /* ---------------- combate ---------------- */
 function rollDmg(mult, o = {}) {
-  const S = STATS, B = S.B; let v = S.atk * mult * (1 + B.all / 100) * (.9 + Math.random() * .2) * ADMF.dmg;
+  const S = STATS, B = S.B, E = S.TB; let v = S.atk * mult * (1 + E.atk / 100) * (1 + B.all / 100) * (.9 + Math.random() * .2) * ADMF.dmg;
   if (o.tag && o.tag === CH.spec) v *= 1.5 * (1 + B.sk / 100);
-  if (o.aoe) v *= 1 + B.aoe / 100; if (o.dot) v *= 1 + B.dot / 100; if (o.summ) v *= 1 + B.summ / 100;
+  if (o.aoe) v *= (1 + B.aoe / 100) * (1 + E.aoe / 100); if (o.dot) v *= (1 + B.dot / 100) * (1 + E.dot / 100); if (o.summ) v *= (1 + B.summ / 100) * (1 + E.summ / 100);
   const crit = !o.dot && Math.random() * 100 < S.crit; if (crit) v *= 1 + S.critDmg / 100; v *= danoRoda(S, o, crit);
   return { v, crit };
 }
@@ -10,7 +10,7 @@ function dmgMon(m, amount, o = {}) {
   if (m.hp <= 0) return 0; const v = m.ah && m.bs && o.bot ? amount : m.ah && m.bs && !pvpReal() ? amount * (PVP_BAL.dmg[CH.spec] || 1) * pvpRed(pvpAtk(), m.def) * pvpFuria(pvpT()) : Math.max(amount * .05, amount - m.def * (o.dot ? .3 : 1)) * (m.ah && m.bs ? pvpFreio(CH.lvl) : 1);
   m.hp -= v; m.hurtT = now; const [x, y] = ecen(m);
   TX.push({ x: x + rnd(-8, 8), y: y - 20 * m.scale, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small });
-  if (o.ls !== false && STATS.B.ls > 0 && P) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100 * (m.bs && !pvpReal() ? .6 * pvpDamp() : 1));
+  if (o.ls !== false && STATS.B.ls > 0 && P) P.hp = Math.min(STATS.mhp, P.hp + v * (m.ah && m.bs ? lsPvp(STATS) : STATS.B.ls) / 100);
   if (!m.boss) m.lastStep = Math.min(m.lastStep, now - m.M.spd * .5);
   if (m.dummy) { dummyHit(m, v, o.crit); return v }
   if (m.hp <= 0) killMon(m); return v;

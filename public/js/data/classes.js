@@ -35,7 +35,7 @@ const CLASSES = {
       { id: 'gladiador', n: 'Gladiador', i: 'sword-spin', c: '#ffd166', desc: 'Giros e terremotos que limpam salas inteiras.', b: { aoe: 20, ls: 4 } },
     ],
     skills: sk([
-      { id: 'g1', n: 'Golpe Pesado', i: 'broadsword', k: 'hit', mult: 2.2, mp: 8, cd: 3000, fx: 'slash', tag: 'furia', desc: 'Um golpe esmagador no alvo.' },
+      { id: 'g1', n: 'Golpe Pesado', i: 'broadsword', k: 'hit', mult: 1.5, mp: 4, cd: 1000, fx: 'slash', tag: 'furia', desc: 'Um golpe esmagador no alvo.' },
       { id: 'g2', n: 'Investida', i: 'charging-bull', k: 'dash', mult: 1.7, mp: 10, cd: 8000, range: 6, fx: 'dash', tag: 'gladiador', desc: 'Avança até o inimigo e o atropela.' },
       { id: 'g3', n: 'Corte Sangrento', i: 'bloody-sword', k: 'dot', mult: .45, dur: 6000, tick: 1000, mp: 10, cd: 6000, fx: 'bleed', tag: 'armas', desc: 'Abre uma ferida que sangra por 6 s.' },
       { id: 'g4', n: 'Redemoinho de Aço', i: 'sword-spin', k: 'aoe', mult: 1.7, rad: 1.6, mp: 14, cd: 6000, fx: 'whirl', tag: 'gladiador', desc: 'Gira a lâmina atingindo todos em volta.' },
@@ -58,7 +58,7 @@ const CLASSES = {
       { id: 'arcano', n: 'Arcano', i: 'orb-wand', c: '#c58cff', desc: 'Energia pura, críticos e mana infinita.', b: { crit: 10, mpr: 50 } },
     ],
     skills: sk([
-      { id: 'm1', n: 'Bola de Fogo', i: 'fireball', k: 'hit', mult: 2.4, range: 6, mp: 12, cd: 2500, fx: 'fireball', tag: 'fogo', desc: 'Explode no alvo em chamas.' },
+      { id: 'm1', n: 'Bola de Fogo', i: 'fireball', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'fireball', tag: 'fogo', desc: 'Explode no alvo em chamas.' },
       { id: 'm2', n: 'Lança de Gelo', i: 'ice-bolt', k: 'hit', mult: 2.0, slow: 1, range: 6, mp: 12, cd: 3000, fx: 'frostbolt', tag: 'gelo', desc: 'Perfura e desacelera.' },
       { id: 'm3', n: 'Mísseis Arcanos', i: 'magic-swirl', k: 'multi', mult: 1.0, cnt: 4, range: 6, mp: 16, cd: 4000, fx: 'arcane', tag: 'arcano', desc: 'Quatro mísseis teleguiados.' },
       { id: 'm4', n: 'Nova Congelante', i: 'frozen-orb', k: 'aoe', mult: 1.9, rad: 2.2, slow: 1, mp: 20, cd: 9000, fx: 'frostnova', tag: 'gelo', desc: 'Explosão de gelo em volta do mago.' },
@@ -81,7 +81,7 @@ const CLASSES = {
       { id: 'selvagem', n: 'Selvagem', i: 'wolf-howl', c: '#9be37c', desc: 'Venenos e feras espirituais.', b: { summ: 50, dot: 25 } },
     ],
     skills: sk([
-      { id: 'a1', n: 'Tiro Certeiro', i: 'arrow-scope', k: 'hit', mult: 2.3, range: 6, mp: 8, cd: 3000, fx: 'arrowPower', tag: 'precisao', desc: 'Uma flecha carregada de força.' },
+      { id: 'a1', n: 'Tiro Certeiro', i: 'arrow-scope', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'arrowPower', tag: 'precisao', desc: 'Uma flecha carregada de força.' },
       { id: 'a2', n: 'Flecha Venenosa', i: 'poison-bottle', k: 'dot', mult: .55, dur: 6000, tick: 1000, range: 6, mp: 10, cd: 5000, fx: 'arrowPoison', tag: 'selvagem', desc: 'Envenena o alvo por 6 s.' },
       { id: 'a3', n: 'Disparo Múltiplo', i: 'striking-arrows', k: 'multi', mult: 1.15, cnt: 5, range: 6, mp: 14, cd: 6000, fx: 'multishot', tag: 'tempestade', desc: 'Cinco flechas em alvos diferentes.' },
       { id: 'a4', n: 'Passo Ágil', i: 'sprint', k: 'buff', b: { aspd: 25, spd: 1 }, dur: 6000, mp: 10, cd: 15000, fx: 'agility', tag: '', desc: 'Mais velocidade de movimento e ataque.' },
@@ -104,7 +104,7 @@ const CLASSES = {
       { id: 'juramento', n: 'Juramento Sagrado', i: 'sun-radiations', c: '#ffe08a', desc: 'Paladino da luz: cura e consagra.', b: { heal: 30, hp: 10 } },
     ],
     skills: sk([
-      { id: 't1', n: 'Golpe de Escudo', i: 'shield-bash', k: 'hit', mult: 1.9, slow: 1, mp: 8, cd: 4000, fx: 'shieldbash', tag: 'bastiao', desc: 'Atordoa e desacelera.' },
+      { id: 't1', n: 'Golpe de Escudo', i: 'shield-bash', k: 'hit', mult: 1.5, slow: 1, mp: 4, cd: 1000, fx: 'shieldbash', tag: 'bastiao', desc: 'Atordoa e desacelera.' },
       { id: 't2', n: 'Martelo Justo', i: 'thor-hammer', k: 'hit', mult: 2.3, mp: 10, cd: 4000, fx: 'hammer', tag: 'juramento', desc: 'Um martelo de luz desce no alvo.' },
       { id: 't3', n: 'Muralha de Ferro', i: 'checked-shield', k: 'buff', b: { def: 60 }, dur: 8000, mp: 12, cd: 20000, fx: 'ironwall', tag: 'bastiao', desc: '+60% de defesa por 8 s.' },
       { id: 't4', n: 'Provocação', i: 'shouting', k: 'aoe', mult: 1.3, rad: 2.4, pull: 1, mp: 12, cd: 8000, fx: 'taunt', tag: 'vinganca', desc: 'Puxa e fere todos por perto.' },
@@ -127,7 +127,7 @@ const CLASSES = {
       { id: 'lua', n: 'Lua', i: 'moon', c: '#c8d0ff', desc: 'Magia lunar ofensiva e críticos.', b: { crit: 10, atk: 15 } },
     ],
     skills: sk([
-      { id: 's1', n: 'Castigo Sagrado', i: 'sun-radiations', k: 'hit', mult: 2.1, range: 6, mp: 10, cd: 2500, fx: 'smite', tag: 'luz', desc: 'Raio de luz no inimigo.' },
+      { id: 's1', n: 'Castigo Sagrado', i: 'sun-radiations', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'smite', tag: 'luz', desc: 'Raio de luz no inimigo.' },
       { id: 's2', n: 'Cura', i: 'healing', k: 'heal', pct: 30, mp: 14, cd: 6000, fx: 'heal', tag: 'luz', desc: 'Cura 30% da vida.' },
       { id: 's3', n: 'Espinhos da Floresta', i: 'thorn-helix', k: 'dot', mult: .6, dur: 8000, tick: 1000, range: 6, mp: 12, cd: 5000, fx: 'thornsDot', tag: 'natureza', desc: 'Vinhas espinhosas prendem o alvo.' },
       { id: 's4', n: 'Raio Lunar', i: 'moon-orbit', k: 'hit', mult: 2.5, range: 6, mp: 14, cd: 4000, fx: 'moonbeam', tag: 'lua', desc: 'Um feixe de luar desce do céu.' },
@@ -150,7 +150,7 @@ const CLASSES = {
       { id: 'sangue', n: 'Sangue', i: 'heart-drop', c: '#e5484d', desc: 'Drena vida e fica mais forte ferido.', b: { ls: 6, hp: 10 } },
     ],
     skills: sk([
-      { id: 'n1', n: 'Lança de Osso', i: 'bone-knife', k: 'hit', mult: 2.2, range: 6, mp: 10, cd: 2500, fx: 'bonespear', tag: 'ossos', desc: 'Um osso afiado atravessa o alvo.' },
+      { id: 'n1', n: 'Lança de Osso', i: 'bone-knife', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'bonespear', tag: 'ossos', desc: 'Um osso afiado atravessa o alvo.' },
       { id: 'n2', n: 'Erguer Esqueleto', i: 'raise-skeleton', k: 'summon', what: 'esq_aliado', count: 1, max: 3, dur: 30000, mp: 16, cd: 6000, fx: 'raise', tag: 'ossos', desc: 'Ergue um esqueleto guerreiro.' },
       { id: 'n3', n: 'Praga', i: 'biohazard', k: 'dot', mult: .7, dur: 8000, tick: 1000, range: 6, mp: 12, cd: 4000, fx: 'plague', tag: 'praga', desc: 'Doença que consome o alvo.' },
       { id: 'n4', n: 'Drenar Vida', i: 'heart-drop', k: 'leech', mult: 1.7, heal: 50, range: 6, mp: 14, cd: 5000, fx: 'drain', tag: 'sangue', desc: 'Rouba vida do inimigo.' },
@@ -167,7 +167,7 @@ const CLASSES = {
 /* Aliados invocados (esqueletos do necromante, lobo da arqueira) */
 const ALLIES = {
   esq_aliado: { n: 'Esqueleto Servo', spr: 'm3:esqueleto', scale: .85, atkPct: 35, hpPct: 40, tint: '#9fd0ff' },
-  lobo_esp: { n: 'Lobo Espiritual', spr: 'm3:lobo_cinza', scale: 1, atkPct: 70, hpPct: 60, tint: '#9be37c' },
+  lobo_esp: { n: 'Lobo Espiritual', spr: 'm3:lobo_cinza', scale: 1, atkPct: 60, hpPct: 60, tint: '#9be37c' },
 };
 
 /* ---------------- RODAS DE HABILIDADE ----------------

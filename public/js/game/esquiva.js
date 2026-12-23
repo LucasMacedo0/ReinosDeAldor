@@ -22,8 +22,3 @@ const esqTxt = () => { const [x, y] = ecen(P); TX.push({ x, y: y - 34, t: 'Esqui
 { const r0 = pvpRemote; pvpRemote = function (d) { if (d && d.esq && OL.pvp && OL.pvp.opp) { const e = OL.pvp.opp, [x, y] = efeet(e); setTimeout(() => { if (OL.pvp && OL.pvp.opp === e) esqFx(e, x, y) }, 90) } return r0(d) } }
 /* botão junto das poções (js/ui/hud.js) */
 setInterval(() => { const b = $('esqB'); if (!b || !P || SCREEN !== 'game') return; const f = Math.max(0, (P.esqCd || 0) - now), t = keyLabel(keyOf('esq')), k = b.querySelector('.k'), tk = t.length > 3 ? t.slice(0, 3) : t; b.querySelector('.cd').style.height = Math.min(100, 100 * f / ESQ.cd) + '%'; poe(b.querySelector('.cs'), f > 0 ? String(Math.ceil(f / 1000)) : ''); if (k.textContent !== tk) k.textContent = tk; b.title = `Esquiva (${t}): passo rápido que evita o golpe`; if (f > 0) b._cd = 1; else if (b._cd) { b._cd = 0; b.classList.remove('pronta'); void b.offsetWidth; b.classList.add('pronta') } }, 120);
-/* PvP com poder real: juntando tudo (habilidade, roubo de vida, regeneração) a cura enche no máximo 0,55% da vida por segundo, com
-   uma reserva de 6%. Sem isso, heróis de nível muito alto se curavam mais do que apanhavam e a luta não acabava */
-{ const u0 = updPlayer; updPlayer = function () {
-    u0(); if (!P || P.dead || !STATS || !pvpReal() || !(OL.pvp || (ARN && !ARN.over))) { if (P) P.cuA = null; return } const t = now; if (P.cuA == null || P.cuM !== STATS.mhp) { P.cuA = P.hp; P.cuM = STATS.mhp; P.cuB = STATS.mhp * .06; P.cuT = t; return }
-    P.cuB = Math.min(STATS.mhp * .06, P.cuB + STATS.mhp * .0055 * (t - P.cuT) / 1000); P.cuT = t; if (P.hp > P.cuA) { const g = Math.min(P.hp - P.cuA, P.cuB); P.cuB -= g; P.hp = P.cuA + g } P.cuA = P.hp } }

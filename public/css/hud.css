@@ -64,7 +64,7 @@
 
 #dpsM{position:absolute;right:12px;top:200px;width:212px;padding:8px 10px;z-index:4;font-size:12px}
 #dpsM .dh{display:flex;justify-content:space-between;align-items:center;font:700 12px Cinzel,serif;color:var(--gold,#f2d488)}
-#dpsM .dh button{padding:1px 8px;font:700 10px 'Nunito Sans',sans-serif;background:rgba(255,255,255,.08);color:#e6dcc2;border:1px solid rgba(242,212,136,.35);border-radius:6px;cursor:pointer}
+#dpsM .dh button{padding:1px 8px;font:700 10px 'Nunito Sans',sans-serif;background:rgba(255,255,255,.08);color:#e6dcc2;border:1px solid rgba(242,212,136,.35);border-radius:6px;cursor:var(--cur-luz)}
 #dpsM .dv{text-align:center;margin:4px 0}#dpsM .dv b{display:block;font:900 26px "Nunito Sans",sans-serif;color:#ffe066;text-shadow:0 0 10px rgba(255,200,60,.4)}
 #dpsM .dv small{opacity:.7}#dpsD{display:grid;gap:2px}#dpsD span{display:flex;justify-content:space-between;opacity:.9}#dpsD b{color:#fff}
 @media(max-width:760px){#dpsM{top:auto;bottom:250px;right:8px;width:170px}}
@@ -80,12 +80,12 @@
 #arenaH .arb{display:flex;align-items:center;gap:6px;font:800 11px 'Nunito Sans',sans-serif}#arenaH .arb span{width:64px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #arenaH .arb i{flex:1;height:7px;background:rgba(0,0,0,.6);border-radius:4px;overflow:hidden}#arenaH .arb b{display:block;height:100%}
 #arenaH .arc{font:900 40px Cinzel,serif;color:#ffd166;text-shadow:0 0 18px rgba(255,200,80,.6)}
-#arenaH button{margin-top:6px;font:800 11px 'Nunito Sans',sans-serif;padding:3px 10px;border-radius:6px;border:1px solid rgba(229,72,77,.5);background:rgba(229,72,77,.15);color:#ffd0d0;cursor:pointer}
+#arenaH button{margin-top:6px;font:800 11px 'Nunito Sans',sans-serif;padding:3px 10px;border-radius:6px;border:1px solid rgba(229,72,77,.5);background:rgba(229,72,77,.15);color:#ffd0d0;cursor:var(--cur-luz)}
 @media(max-width:760px){#arenaH{min-width:0;width:94vw;top:58px}}
 
 #houseBar{position:absolute;right:10px;top:228px;z-index:6;width:300px;background:linear-gradient(#1c1610f2,#0f0c09f2);border:1px solid #6a5232;border-radius:12px;padding:8px 10px;box-shadow:0 8px 30px #000a}
 #houseBar .hbh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#houseBar .hbh b{font:700 15px Cinzel,serif;color:#f2d488}#houseBar .hbh span{font-size:12px;color:#c9bca0;flex:1;min-width:160px}
-#houseBar .hbl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;max-height:110px;overflow:auto}#houseBar .hbl button{font:700 12px 'Nunito Sans',sans-serif;padding:6px 10px;border-radius:8px;border:1px solid #5a4630;background:#241c14;color:#eadfc6;cursor:pointer}
+#houseBar .hbl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;max-height:110px;overflow:auto}#houseBar .hbl button{font:700 12px 'Nunito Sans',sans-serif;padding:6px 10px;border-radius:8px;border:1px solid #5a4630;background:#241c14;color:#eadfc6;cursor:var(--cur-luz)}
 #houseBar .hbl button[aria-pressed=true]{background:#c9a227;color:#1a1206;border-color:#f2d488}
 @media (max-width:700px){#houseBar{top:auto;bottom:150px;left:50%;right:auto;transform:translateX(-50%);width:min(94vw,420px)}}
 #houseBar .hbl{max-height:260px}
@@ -93,7 +93,7 @@
 /* ---------- chat novo ---------- */
 #chat{pointer-events:auto;width:340px;padding:0;background:linear-gradient(180deg,rgba(10,8,6,.15),rgba(10,8,6,.72));border:1px solid rgba(201,162,39,.22);border-radius:10px;overflow:hidden}
 #chat .chtabs{display:flex;gap:2px;padding:4px 4px 0;background:rgba(0,0,0,.35)}
-#chat .chtabs button{position:relative;flex:1;font:800 11px 'Nunito Sans',sans-serif;color:#c9bca0;background:transparent;border:0;border-bottom:2px solid transparent;padding:5px 2px;cursor:pointer}
+#chat .chtabs button{position:relative;flex:1;font:800 11px 'Nunito Sans',sans-serif;color:#c9bca0;background:transparent;border:0;border-bottom:2px solid transparent;padding:5px 2px;cursor:var(--cur-luz)}
 #chat .chtabs button[aria-pressed=true]{color:#f2d488;border-bottom-color:#c9a227}
 #chat .chtabs button i{position:absolute;top:0;right:2px;font:900 9px sans-serif;color:#1a1206;background:#ffd166;border-radius:8px;padding:0 4px;font-style:normal}#chat .chtabs button i:empty{display:none}
 #chat .chmin{flex:0 0 26px!important}
@@ -103,7 +103,7 @@
 #chF select{font:800 12px 'Nunito Sans',sans-serif;background:#1a140e;color:#f2d488;border:1px solid #5a4630;border-radius:6px;padding:0 4px}
 #chF input{flex:1;min-width:0;font:600 13px 'Nunito Sans',sans-serif;background:#0b0a09;color:#f1ead8;border:1px solid #5a4630;border-radius:6px;padding:6px 8px}
 #chF input:focus{outline:none;border-color:#c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.25)}
-#chF button{background:#c9a227;border:0;border-radius:6px;color:#1a1206;font-weight:900;width:32px;cursor:pointer}
+#chF button{background:#c9a227;border:0;border-radius:6px;color:#1a1206;font-weight:900;width:32px;cursor:var(--cur-luz)}
 #chat.min #log,#chat.min #chF{display:none}
 #admCmd{display:none!important}
 #admToast{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:20;display:flex;flex-direction:column;gap:4px;align-items:center;pointer-events:none}

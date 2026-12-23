@@ -108,7 +108,7 @@ function startArena(n, cfg) {
   area = ''; uiMapChanged(); audioScene(); banner(`Arena ${n}×${n}`, 'A luta começa em 3 segundos!'); sfx('boss', .5);
 }
 /* aplica dano de um herói controlado pelo computador (AR_FORCA: ele não usa as 10 habilidades, então o golpe vale mais) */
-const AR_FORCA = 2.4, pvpDampB = () => (pvpReal() ? 1 : pvpDamp()) * pvpCuraK();
+const AR_FORCA = 2.4, pvpDampB = () => .6;   // robôs: cura e escudo um pouco menores que os do jogador
 function arHit(src, tgt, pct, col) {
   if (!tgt || tgt.hp <= 0 && tgt !== P) return;
   if (src.bs) { const C = AR_CLS[src.cls], k = pct / C.hit, ref = CH._pvp === 2 ? atkRef(src.bs) : src.bs.atk, atk = ref * (pvpReal() ? 1 : pvpFuria(pvpT())) * k * src.dif.dmg * (Math.random() * 100 < src.bs.crit ? 1 + src.bs.critDmg / 100 : 1);

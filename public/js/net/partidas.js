@@ -69,7 +69,6 @@ async function ptStart(m) {
 }
 function ptSai(quieto) { if (!PT) return; const bat = inBat(); PT = null; olSend({ t: 'xout' }); if (bat) { CH._pvp = 0; CH._eqLvl = 0; OL.pvp = null } calcStats(CH); MONS = []; OL.rp.clear(); ptPanel(); $('bossbar').hidden = true; if (P) { P.dead = false; P.deadT = 0; P.shield = 0; P.tb = [] } if (!quieto) enterCity().then(() => { calcStats(CH); P.hp = STATS.mhp; P.mp = STATS.mmp }) }
 { const e0 = enterCity; enterCity = function (...a) { if (PT) ptSai(true); return e0(...a) }; const o0 = olMap; olMap = function () { return PT ? PT.id : o0() }; const s0 = startRun; startRun = async function (...a) { if (PT) return log('Saia da partida primeiro.', 'w'); return s0(...a) } }
-{ const p0 = usePot; usePot = function (k, auto) { if (inBat()) { if (!auto) log('Poções não valem na batalha.', 'w'); return } return p0(k, auto) } }
 
 /* reconectou e a partida não existe mais (servidor reiniciou): volta para a cidade */
 let PTV = 0; { const r0 = olRecv; olRecv = function (m) { if (m.t === 'welcome' && PT && !PT.over) { const id = PT.id; PTV = id; setTimeout(() => { if (PT && PTV === id && PT.id === id && !PT.over) { ptSai(); log('A partida terminou porque a conexão caiu. Você voltou para a cidade.', 'w') } PTV = 0 }, 4000) } return r0(m) } }
@@ -79,8 +78,8 @@ let PTV = 0; { const r0 = olRecv; olRecv = function (m) { if (m.t === 'welcome' 
     if (!m || (!m.rd && !m.bt)) return d0(m, amount, o); if (!PT || now < PT.t0 || m.hp <= 0 || !P || P.dead) return 0; let v = amount;
     if (m.rd === 2) PT.accS[m.sid] = (PT.accS[m.sid] || 0) + amount / atkRef(); else if (m.rd) PT.acc += amount / atkRef(); else { amount *= pvpMul('dmg'); v = amount * (1.5 * STATS.atk) / (1.5 * STATS.atk + m.def); olSend({ t: 'bk', to: m.bt, h: Math.round(amount), slow: m.slow > now && !o.dot ? 1 : 0 }); m.hp = Math.max(1, m.hp - v) }
     m.hurtT = now; const [x, y] = ecen(m); TX.push({ x: x + rnd(-1, 1) * (m.rd === 1 ? 70 : 8), y: y - (m.rd === 1 ? rnd(0, 90) : 20), t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small });
-    if (o.ls !== false && !o.small && STATS.B.ls > 0) { const c = m.rd ? roubo(v * STATS.B.ls / 100) : v * STATS.B.ls / 100 * .6 * PVP_BAL.heal; P.hp = Math.min(STATS.mhp, P.hp + c); if (m.bt) olSend({ t: 'bl', v: c }) } return m.rd ? Math.min(v, STATS.mhp * .08) : v } }
-{ const h0 = healP; healP = function (pct, flat = 0) { if (!PT || !P) return h0(pct, flat); const a = P.hp; h0(pct, flat); const v = STATS.mhp * pct / 100 * pvpCuraK() + flat; if (inBat()) olSend({ t: 'bl', v: Math.round(v * (1 + STATS.B.heal / 100) * PVP_BAL.heal) }); else if (CH.cls === 'sacerdotisa' && v / STATS.mhp > .01) olSend({ t: 'xr', v: Math.min(.5, v / STATS.mhp * (1 + STATS.B.heal / 100) * CURA_ALI) }); return a } }
+    if (o.ls !== false && !o.small && STATS.B.ls > 0) { const c = m.rd ? roubo(v * STATS.B.ls / 100) : v * lsPvp(STATS) / 100; P.hp = Math.min(STATS.mhp, P.hp + c); if (m.bt) olSend({ t: 'bl', v: c }) } return m.rd ? Math.min(v, STATS.mhp * .08) : v } }
+{ const h0 = healP; healP = function (pct, flat = 0) { if (!PT || !P) return h0(pct, flat); const a = P.hp; h0(pct, flat); const v = (STATS.mhp * pct / 100 + flat) * curaMul(); if (inBat()) olSend({ t: 'bl', v: Math.round(v) }); else if (CH.cls === 'sacerdotisa' && v / STATS.mhp > .01) olSend({ t: 'xr', v: Math.min(.5, v / STATS.mhp * CURA_ALI) }); return a } }
 /* roubo de vida contra chefes: no máximo 3% da vida por segundo */
 function roubo(v) { const t = now; if (t - (PT.rbT || 0) > 1000) { PT.rbT = t; PT.rb = 0 } const c = Math.max(0, Math.min(v, STATS.mhp * .03 - PT.rb)); PT.rb += c; return c }
 function ptFere(v, tipo) {

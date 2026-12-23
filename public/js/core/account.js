@@ -2,7 +2,7 @@
 const SAVE_KEY = 'aldor-v3';
 let ACCT = null, CH = null;
 /* Flags do modo ADM (usadas pelo motor) */
-const ADMF = { god: 0, nocd: 0, infmp: 0, ts: 1, dmg: 1, drop: 1, xp: 1, spd: 1, invis: 0, freeze: 0, hit: 0, fps: 0, zoom: 1, vatq: 0, vhab: 0 };
+const ADMF = { god: 0, nocd: 0, infmp: 0, guildacd: 0, ts: 1, dmg: 1, drop: 1, xp: 1, spd: 1, invis: 0, freeze: 0, hit: 0, fps: 0, zoom: 1, vatq: 0, vhab: 0 };
 ADMF.allLv = 0;   // o ADM também obedece ao nível das dungeons; o comando /niveis libera
 const ADMF0 = { ...ADMF };
 const livreNv = () => !!(ACCT && ACCT.adm && ADMF.allLv);

@@ -37,7 +37,7 @@ function uiTick() {
   larg($('mpb'), (100 * P.mp / S.mmp)); poe($('mpt'), `${C.res} ${fmt(P.mp)} / ${fmt(S.mmp)}`);
   const need = xpFor(CH.lvl); larg($('xpb'), (100 * CH.xp / need)); poe($('xpt'), `${(100 * CH.xp / need).toFixed(1).replace('.', ',')}%`);
   poe($('gold'), fmt(CH.gold)); poe($('gems'), fmt(Object.values(CH.gems).reduce((a, b) => a + b, 0)));
-  const ph = $('ph'), pm = $('pm'); if (ph) { poe(ph, fmt(CH.ph)); poe(pm, fmt(CH.pm)) }
+  const ph = $('ph'), pm = $('pm'); if (ph) { const L = potLuta(); poe(ph, fmt(L ? L.h : CH.ph)); poe(pm, fmt(L ? L.m : CH.pm)) }
   skillList().forEach((s, i) => { const b = document.querySelector(`#slots [data-s="${i}"]`); if (!b || !s) return; const left = (P.cds[s.id] || 0) - now, cd = cdOf(s); const hc = left > 0 ? Math.round(100 * left / cd) : 0; if (b._hc !== hc) { b._hc = hc; b.querySelector('.cd').style.height = hc + '%' } const sc = left > 0 ? Math.ceil(left / 1000) : ''; if (b._sc !== sc) { b._sc = sc; b.querySelector('.cs').textContent = sc } if (left > 0) b._cd = 1; else if (b._cd) { b._cd = 0; b.classList.remove('pronta'); void b.offsetWidth; b.classList.add('pronta') } b.classList.toggle('off', P.mp < s.mp * (1 + CH.lvl * .02)) });
   if (CH.lvl >= 2 && document.querySelector('#slots .lock') && skillList().some(s => s && skOk(s) && document.querySelector(`#slots [data-s="${skillList().indexOf(s)}"].lock`))) uiSkills();
   const t = P.tgt, tf = $('tf'); if (t && !t.boss && t.rd !== 1) { tf.hidden = false; poe($('tfn'), t.dummy ? t.M.n : `${t.M.n} · nível ${fmt(t.lvl)}`); $('tfn').style.color = nameCol(t); larg($('tfb'), (100 * t.hp / t.mhp)); poe($('tfh'), t.dummy ? '∞' : t.rd ? Math.ceil(t.hp) + '%' : fmt(t.hp)) } else tf.hidden = true;

@@ -8,7 +8,7 @@
    Os outros jogadores veem: a raridade e o refino vão no "hello".
    ===================================================================== */
 const ARM = { im: null, m: null, C: new Map() };
-(async () => { try { const [i, m] = await Promise.all([img('assets/armas/armas57.webp?v=57'), json('assets/armas/armas57.json?v=57')]); ARM.im = i; ARM.m = m } catch (e) { console.warn('armas', e) } })();
+(async () => { try { const [i, m] = await Promise.all([img('assets/armas/armas57.webp?v=61'), json('assets/armas/armas57.json?v=61')]); ARM.im = i; ARM.m = m } catch (e) { console.warn('armas', e) } })();
 const armaTier = r => r >= 5 ? 3 : r >= 4 ? 2 : r >= 2 ? 1 : 0, REF_COR = ['#c8b090', '#7ae08a', '#6ab0ff', '#c88aff', '#ffc23a', '#ff4a66'];
 /* aparência comprada de arma: usa a forma de uma arma melhor com as cores dela */
 const armaSkin = id => { const a = id && ARMAS_V.find(q => q.id === id); return a ? { t: a.raide || a.tipo ? 3 : 2, cor: a.br } : null };
@@ -29,11 +29,15 @@ const PECAS_A = ['elmo', 'peito', 'calcas', 'botas', 'luvas'], armaduraRef = E =
 const armaInfo = () => { const E = CH.eq || {}, w = E.arma; return gearOn() ? [w ? w.r : 0, w ? w.ref | 0 : 0, armaduraRef(E), armaduraR(E)] : [w ? w.r : 0, 0, 0, 0] };
 /* ---------- onde está a mão em cada quadro (quadro de 64×64) ---------- */
 const MAO_SL = { 1: [[41, 42], [42, 34], [40, 32], [30, 36], [23, 40], [24, 44]], 2: [[27, 44], [33, 36], [33, 37], [19, 42], [23, 47], [27, 47]], 0: [[24, 47], [22, 33], [22, 35], [27, 45], [34, 48], [40, 46]] }; MAO_SL[3] = MAO_SL[2].map(([x, y]) => [64 - x, y]);
+const ARCO_W = [34, 37, 40, 42];   // distância da empunhadura ao centro do desenho
 const MAO_ID = { 0: [24, 47], 1: [41, 42], 2: [24, 44], 3: [40, 44] }, GIRO = { 0: [-40, -235], 1: [70, -95], 2: [50, -135], 3: [-50, 135] }, SUAVE = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 /* posição e ângulo da arma agora: x, y (no quadro), a (graus), atras (atrás do corpo), f (espelha) */
 function armaPose(e, cls, dir) {
   const an = (CLASSES[cls] || {}).anim || 'slash', d = e === P && STATS && STATS.aspd < AN[an].d ? STATS.aspd : AN[an].d, at = now - (e.atkT || -9e9), bate = at < d && !e.pv, p = clamp(at / d, 0, 1), anda = e.moving && now - e.mt < e.dur, t = now / 1000 + (e.ph || 0), bob = anda ? Math.sin(now / 70 * Math.PI / 4) * 1.2 : Math.sin(now / 420 + (e.ph || 0)) * .5, sw = anda ? Math.sin(now / 140) * 5 : Math.sin(t * 1.3) * 1.6, L = dir === 2 ? -1 : 1, lado = dir > 1;
-  if (cls === 'arqueira') { if (bate || (e.tenso || 0) > now) { const q = { 0: [30, 46, -90], 1: [33, 28, 90], 2: [19, 41, 0], 3: [45, 41, 0] }[dir], puxa = p < .6 ? p / .6 : 0; return { x: q[0], y: q[1], a: q[2] + (1 - p) * 0, f: dir === 3, atras: dir === 1, puxa, bate: 1, p } } return { x: lado ? 32 - L * 5 : 32, y: 41 + bob, a: lado ? L * -14 : dir === 0 ? 32 : -32, f: dir === 3 || dir === 1, atras: dir !== 1, costas: 1 } }
+  if (cls === 'arqueira') {   // v61: um arco só, na mão. Atirando, ele gira para onde está o alvo (e.mira vem de arcoE)
+    const M = !e.pv && e.mira && now < e.mira.ate ? e.mira : null;
+    if (M || bate) { const A = M ? M.a : [Math.PI / 2, -Math.PI / 2, Math.PI, 0][dir], co = Math.cos(A), si = Math.sin(A), f = co >= 0, tm = M ? now - M.t0 : at, T0 = M ? M.T0 : d * .4; return { x: 32 + co * 13, y: 41 + si * 10, a: (f ? A : A - Math.PI) * 180 / Math.PI, f, atras: si < -.5, puxa: tm < T0 ? 1 - (1 - tm / T0) ** 2 : Math.max(0, 1 - (tm - T0) / 60) * .5, solta: tm >= T0, bate: 1, p } }
+    const m = MAO_ID[dir], f = dir === 1 || dir === 3; return { x: m[0] + (f ? 2 : -2) + (anda && lado ? Math.sin(now / 140) * 1.5 : 0), y: m[1] - 3 + bob, a: (f ? 1 : -1) * (lado ? 14 : 8) + sw * .6, atras: dir === 1, f } }
   if (bate && an === 'slash') { const f = MAO_SL[dir], i = Math.min(5, p * 6), j = i | 0, A1 = f[j], B = f[Math.min(5, j + 1)], k = i - j, [g0, g1] = GIRO[dir], q = SUAVE(clamp((p - .1) / .72, 0, 1)); return { x: A1[0] + (B[0] - A1[0]) * k, y: A1[1] + (B[1] - A1[1]) * k, a: g0 + (g1 - g0) * q, atras: dir === 1, bate: 1, p, ra: q > .02 && q < 1 ? (g1 > g0 ? -1 : 1) * Math.min(95, 200 * Math.sin(q * Math.PI)) : 0 } }
   if (bate) { const k = Math.sin(p * Math.PI), H = { 0: [24, 46 - 9 * k], 1: [41, 42 - 9 * k], 2: [23 - 3 * k, 44 - 5 * k], 3: [41 + 3 * k, 44 - 5 * k] }[dir]; return { x: H[0], y: H[1], a: (lado ? L * 38 : dir ? 14 : -14) * k, atras: dir === 1, bate: 1, p, carga: k } }
   const m = MAO_ID[dir], b0 = { guerreiro: 24, guardiao: 20, necromante: 9 }[cls] ?? 7; return { x: m[0] + (anda && lado ? Math.sin(now / 140) * 1.5 : 0), y: m[1] + bob, a: (lado ? -L * b0 * .7 : dir ? b0 : -b0) + sw, atras: dir === 1, f: cls === 'necromante' && (dir === 0 || dir === 2) };
@@ -42,10 +46,11 @@ function armaPose(e, cls, dir) {
 function armaDesenha(c, e, w, cx, by, sc, dir, frente, alpha) {
   if (!ARM.im || !ARM.m) return; const p = armaPose(e, w.cls, dir); const sk = armaSkin(w.s), t = sk ? Math.max(sk.t, armaTier(w.r)) : armaTier(w.r), g = w.ref >= 15 ? 4 : w.ref >= 12 ? 3 : w.ref >= 9 ? 2 : w.ref >= 5 ? 1 : 0, cor = sk ? sk.cor : REF_COR[w.r] || REF_COR[0], alto = gq().glow;
   const peca = (nome, x, y, a, f, k = 1) => {
-    const q = armaFolha(nome, t, sk && sk.cor, g || sk ? cor : ''); if (!q) return; const s = q.px * sc * k; c.save(); c.translate(cx + (x - 32) * sc, by + (y - 62) * sc); c.rotate(a * Math.PI / 180); c.scale(f ? -s : s, s); c.imageSmoothingEnabled = true; const X = -q.W / 2, Y = -q.mao, pul = .5 + .5 * Math.sin(now / 260 + (e.ph || 0));
+    const q = armaFolha(nome, t, sk && sk.cor, g || sk ? cor : ''); if (!q) return; const s = q.px * sc * k; c.save(); c.translate(cx + (x - 32) * sc, by + (y - 62) * sc); c.rotate(a * Math.PI / 180); c.scale(f ? -s : s, s); c.imageSmoothingEnabled = true; const arc = nome === 'arqueira', aw = arc ? ARCO_W[t] : 0, X = -q.W / 2 + aw, Y = -q.mao, pul = .5 + .5 * Math.sin(now / 260 + (e.ph || 0));
     if ((g >= 2 || (sk && g < 2)) && q.halo) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = alpha * (g >= 4 ? .56 + .2 * pul : g === 3 ? .5 + .2 * pul : g === 2 ? .26 + .14 * pul : .26); const n = g >= 4 && alto ? 2 : 1; for (let i = 0; i < n; i++) c.drawImage(q.halo, X - q.M - i * 3, Y - q.M - i * 3, q.halo.width * 2 + i * 6, q.halo.height * 2 + i * 6); c.globalCompositeOperation = 'source-over' }
     c.globalAlpha = alpha; c.drawImage(q.im, X, Y);
-    if (nome === 'arqueira' && p.puxa > .05) { c.strokeStyle = g >= 2 ? cor : '#fff4d8'; c.lineWidth = 3; c.beginPath(); c.moveTo(X + 95, Y + 34); c.lineTo(X + 95 + 44 * p.puxa, 0); c.lineTo(X + 95, Y + 236); c.stroke(); c.lineWidth = 5; c.beginPath(); c.moveTo(X + 95 + 44 * p.puxa, 0); c.lineTo(-70, 0); c.stroke(); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-86, 0); c.lineTo(-62, -9); c.lineTo(-62, 9); c.fill() }
+    if (arc && p.puxa > .04) { const cx = X + q.W / 2 + aw * .3, h = [82, 88, 94, 98][t] * .95, k = 46 * p.puxa; c.strokeStyle = g >= 2 ? cor : '#fff4d8'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(cx, -h); c.lineTo(cx + k, 0); c.lineTo(cx, h); c.stroke();
+      if (!p.solta) { c.strokeStyle = '#2a1a0e'; c.lineWidth = 6; c.beginPath(); c.moveTo(cx + k, 0); c.lineTo(-26, 0); c.stroke(); c.strokeStyle = g >= 2 ? '#ffffff' : '#e8d8b0'; c.lineWidth = 3; c.stroke(); c.fillStyle = g >= 2 ? cor : '#dfe6f0'; c.beginPath(); c.moveTo(-46, 0); c.lineTo(-24, -9); c.lineTo(-24, 9); c.fill() } }
     if (g >= 1 && q.sil && alto) { c.globalCompositeOperation = 'lighter'; const u = (now / (g >= 3 ? 900 : 2100) + (e.ph || 0)) % 1.7; if (u < 1) { const h = 44, sy = q.H * (1 - u); c.globalAlpha = alpha * (g >= 4 ? .75 : .5); c.drawImage(q.im, 0, sy, q.W, h, X, Y + sy, q.W, h) } if (g >= 4) { c.globalAlpha = alpha * (.22 + .2 * pul); c.drawImage(q.sil, X - q.M, Y - q.M) } c.globalCompositeOperation = 'source-over' }
     c.restore();
     /* pontos ao longo da arma para faíscas e energia */
@@ -61,7 +66,7 @@ function armaDesenha(c, e, w, cx, by, sc, dir, frente, alpha) {
     const q = armaFolha(w.cls, t, sk && sk.cor, g || sk ? cor : ''); if (q) { const R = (q.mao - 26) * q.px * sc, X = cx + (p.x - 32) * sc, Y = by + (p.y - 62) * sc, a1 = (p.a - 90) * Math.PI / 180, a0 = a1 + p.ra * Math.PI / 180; c.save(); c.globalCompositeOperation = 'lighter'; const N = 14; for (let i = 0; i < N; i++) { const u0 = a0 + (a1 - a0) * i / N, u1 = a0 + (a1 - a0) * (i + 1) / N; c.globalAlpha = alpha * (i + 1) / N * [.16, .26, .5, .68, .9][g]; c.fillStyle = i > N - 2 && g >= 3 ? '#ffffff' : g ? cor : '#fff4dc'; c.beginPath(); c.arc(X, Y, R, Math.min(u0, u1), Math.max(u0, u1)); c.arc(X, Y, R * (.38 + .3 * (1 - i / N)), Math.max(u0, u1), Math.min(u0, u1), true); c.fill() } c.restore() }
   }
   if (p.carga > .3 && g >= 2 && alto) { const q = armaFolha(w.cls, t, sk && sk.cor, cor), A0 = (p.a - 90) * Math.PI / 180, r = (q.mao - 40) * q.px * sc, X = cx + (p.x - 32) * sc + Math.cos(A0) * r, Y = by + (p.y - 62) * sc + Math.sin(A0) * r, z = (10 + 7 * g) * p.carga * sc; c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = alpha * .8 * p.carga; c.drawImage(glowTex(cor), X - z, Y - z, z * 2, z * 2); c.restore() }
-  peca(w.cls, p.x, p.y, p.a, p.f);
+  peca(w.cls, p.x, p.y, p.a, p.f, w.cls === 'arqueira' ? .86 : 1);
 }
 /* halo da armadura: o próprio herói desenhado em luz, um pouco maior, atrás dele */
 function armaduraBrilho(c, e, w, cx, by, sc, S, quadro) {

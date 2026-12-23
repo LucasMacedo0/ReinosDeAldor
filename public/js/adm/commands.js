@@ -14,6 +14,7 @@ const CMDS = [
   { id: 'curar', c: 'Personagem', n: 'Curar tudo', run: () => { P.hp = STATS.mhp; P.mp = STATS.mmp; P.cds = {}; FXP.heal(P) } },
   { id: 'deus', c: 'Personagem', n: 'Modo deus', d: 'Não recebe dano.', flag: 'god', a: [{ k: 'v', ph: '1/0' }], run: a => tog('god', a.v) },
   { id: 'manainf', c: 'Personagem', n: 'Recurso infinito', flag: 'infmp', a: [{ k: 'v', ph: '1/0' }], run: a => tog('infmp', a.v) },
+  { id: 'guildalivre', c: 'Personagem', n: 'Guilda sem espera', d: 'Você sai, entra, cria guilda e refaz a expedição sem nenhum tempo de espera (só vale para o ADM).', flag: 'guildacd', a: [{ k: 'v', ph: '1/0' }], run: a => tog('guildacd', a.v) },
   { id: 'semcd', c: 'Personagem', n: 'Sem recarga', d: 'Habilidades sem tempo de espera.', flag: 'nocd', a: [{ k: 'v', ph: '1/0' }], run: a => tog('nocd', a.v) },
   { id: 'atravessar', c: 'Personagem', n: 'Atravessar paredes', flag: 'noclip', a: [{ k: 'v', ph: '1/0' }], run: a => tog('noclip', a.v) },
   { id: 'velocidade', c: 'Personagem', n: 'Velocidade de andar', a: [{ k: 'x', def: 2 }], run: a => { ADMF.spd = clamp(+a.x || 1, .25, 8) } },
@@ -69,7 +70,7 @@ const CMDS = [
   { id: 'colisao', c: 'Testes', n: 'Mostrar colisão', flag: 'hit', a: [{ k: 'v', ph: '1/0' }], run: a => tog('hit', a.v) },
   { id: 'fps', c: 'Testes', n: 'Mostrar FPS e números', flag: 'fps', a: [{ k: 'v', ph: '1/0' }], run: a => tog('fps', a.v) },
   { id: 'missoes', c: 'Testes', n: 'Completar missões', run: () => { for (const g of [CH.daily, CH.weekly]) if (g) g.list.forEach(m => { m.prog = m.goal; m.claimed = false }); if (CH.login) CH.login.claimed = false } },
-  { id: 'resetflags', c: 'Testes', n: 'Desligar todos os truques', run: () => { Object.assign(ADMF, { god: 0, nocd: 0, infmp: 0, ts: 1, dmg: 1, drop: 1, xp: 1, spd: 1, invis: 0, freeze: 0, hit: 0, fps: 0, zoom: 1, vatq: 0, vhab: 0, noclip: 0, xmas: null, allEv: 0 }); resize() } },
+  { id: 'resetflags', c: 'Testes', n: 'Desligar todos os truques', run: () => { Object.assign(ADMF, { god: 0, nocd: 0, guildacd: 0, infmp: 0, ts: 1, dmg: 1, drop: 1, xp: 1, spd: 1, invis: 0, freeze: 0, hit: 0, fps: 0, zoom: 1, vatq: 0, vhab: 0, noclip: 0, xmas: null, allEv: 0 }); resize() } },
   { id: 'salvar', c: 'Testes', n: 'Salvar agora', run: () => saveAcct() },
   // Editores
   { id: 'editordungeon', c: 'Editores', n: 'Editor de dungeons', d: 'Desenhe mapas, teste e gere o código.', run: () => openDunEd() },

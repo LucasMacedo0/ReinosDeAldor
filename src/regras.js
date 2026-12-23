@@ -40,7 +40,7 @@ const CLASSES = {
       { id: 'gladiador', n: 'Gladiador', i: 'sword-spin', c: '#ffd166', desc: 'Giros e terremotos que limpam salas inteiras.', b: { aoe: 20, ls: 4 } },
     ],
     skills: sk([
-      { id: 'g1', n: 'Golpe Pesado', i: 'broadsword', k: 'hit', mult: 2.2, mp: 8, cd: 3000, fx: 'slash', tag: 'furia', desc: 'Um golpe esmagador no alvo.' },
+      { id: 'g1', n: 'Golpe Pesado', i: 'broadsword', k: 'hit', mult: 1.5, mp: 4, cd: 1000, fx: 'slash', tag: 'furia', desc: 'Um golpe esmagador no alvo.' },
       { id: 'g2', n: 'Investida', i: 'charging-bull', k: 'dash', mult: 1.7, mp: 10, cd: 8000, range: 6, fx: 'dash', tag: 'gladiador', desc: 'Avança até o inimigo e o atropela.' },
       { id: 'g3', n: 'Corte Sangrento', i: 'bloody-sword', k: 'dot', mult: .45, dur: 6000, tick: 1000, mp: 10, cd: 6000, fx: 'bleed', tag: 'armas', desc: 'Abre uma ferida que sangra por 6 s.' },
       { id: 'g4', n: 'Redemoinho de Aço', i: 'sword-spin', k: 'aoe', mult: 1.7, rad: 1.6, mp: 14, cd: 6000, fx: 'whirl', tag: 'gladiador', desc: 'Gira a lâmina atingindo todos em volta.' },
@@ -63,7 +63,7 @@ const CLASSES = {
       { id: 'arcano', n: 'Arcano', i: 'orb-wand', c: '#c58cff', desc: 'Energia pura, críticos e mana infinita.', b: { crit: 10, mpr: 50 } },
     ],
     skills: sk([
-      { id: 'm1', n: 'Bola de Fogo', i: 'fireball', k: 'hit', mult: 2.4, range: 6, mp: 12, cd: 2500, fx: 'fireball', tag: 'fogo', desc: 'Explode no alvo em chamas.' },
+      { id: 'm1', n: 'Bola de Fogo', i: 'fireball', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'fireball', tag: 'fogo', desc: 'Explode no alvo em chamas.' },
       { id: 'm2', n: 'Lança de Gelo', i: 'ice-bolt', k: 'hit', mult: 2.0, slow: 1, range: 6, mp: 12, cd: 3000, fx: 'frostbolt', tag: 'gelo', desc: 'Perfura e desacelera.' },
       { id: 'm3', n: 'Mísseis Arcanos', i: 'magic-swirl', k: 'multi', mult: 1.0, cnt: 4, range: 6, mp: 16, cd: 4000, fx: 'arcane', tag: 'arcano', desc: 'Quatro mísseis teleguiados.' },
       { id: 'm4', n: 'Nova Congelante', i: 'frozen-orb', k: 'aoe', mult: 1.9, rad: 2.2, slow: 1, mp: 20, cd: 9000, fx: 'frostnova', tag: 'gelo', desc: 'Explosão de gelo em volta do mago.' },
@@ -86,7 +86,7 @@ const CLASSES = {
       { id: 'selvagem', n: 'Selvagem', i: 'wolf-howl', c: '#9be37c', desc: 'Venenos e feras espirituais.', b: { summ: 50, dot: 25 } },
     ],
     skills: sk([
-      { id: 'a1', n: 'Tiro Certeiro', i: 'arrow-scope', k: 'hit', mult: 2.3, range: 6, mp: 8, cd: 3000, fx: 'arrowPower', tag: 'precisao', desc: 'Uma flecha carregada de força.' },
+      { id: 'a1', n: 'Tiro Certeiro', i: 'arrow-scope', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'arrowPower', tag: 'precisao', desc: 'Uma flecha carregada de força.' },
       { id: 'a2', n: 'Flecha Venenosa', i: 'poison-bottle', k: 'dot', mult: .55, dur: 6000, tick: 1000, range: 6, mp: 10, cd: 5000, fx: 'arrowPoison', tag: 'selvagem', desc: 'Envenena o alvo por 6 s.' },
       { id: 'a3', n: 'Disparo Múltiplo', i: 'striking-arrows', k: 'multi', mult: 1.15, cnt: 5, range: 6, mp: 14, cd: 6000, fx: 'multishot', tag: 'tempestade', desc: 'Cinco flechas em alvos diferentes.' },
       { id: 'a4', n: 'Passo Ágil', i: 'sprint', k: 'buff', b: { aspd: 25, spd: 1 }, dur: 6000, mp: 10, cd: 15000, fx: 'agility', tag: '', desc: 'Mais velocidade de movimento e ataque.' },
@@ -109,7 +109,7 @@ const CLASSES = {
       { id: 'juramento', n: 'Juramento Sagrado', i: 'sun-radiations', c: '#ffe08a', desc: 'Paladino da luz: cura e consagra.', b: { heal: 30, hp: 10 } },
     ],
     skills: sk([
-      { id: 't1', n: 'Golpe de Escudo', i: 'shield-bash', k: 'hit', mult: 1.9, slow: 1, mp: 8, cd: 4000, fx: 'shieldbash', tag: 'bastiao', desc: 'Atordoa e desacelera.' },
+      { id: 't1', n: 'Golpe de Escudo', i: 'shield-bash', k: 'hit', mult: 1.5, slow: 1, mp: 4, cd: 1000, fx: 'shieldbash', tag: 'bastiao', desc: 'Atordoa e desacelera.' },
       { id: 't2', n: 'Martelo Justo', i: 'thor-hammer', k: 'hit', mult: 2.3, mp: 10, cd: 4000, fx: 'hammer', tag: 'juramento', desc: 'Um martelo de luz desce no alvo.' },
       { id: 't3', n: 'Muralha de Ferro', i: 'checked-shield', k: 'buff', b: { def: 60 }, dur: 8000, mp: 12, cd: 20000, fx: 'ironwall', tag: 'bastiao', desc: '+60% de defesa por 8 s.' },
       { id: 't4', n: 'Provocação', i: 'shouting', k: 'aoe', mult: 1.3, rad: 2.4, pull: 1, mp: 12, cd: 8000, fx: 'taunt', tag: 'vinganca', desc: 'Puxa e fere todos por perto.' },
@@ -132,7 +132,7 @@ const CLASSES = {
       { id: 'lua', n: 'Lua', i: 'moon', c: '#c8d0ff', desc: 'Magia lunar ofensiva e críticos.', b: { crit: 10, atk: 15 } },
     ],
     skills: sk([
-      { id: 's1', n: 'Castigo Sagrado', i: 'sun-radiations', k: 'hit', mult: 2.1, range: 6, mp: 10, cd: 2500, fx: 'smite', tag: 'luz', desc: 'Raio de luz no inimigo.' },
+      { id: 's1', n: 'Castigo Sagrado', i: 'sun-radiations', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'smite', tag: 'luz', desc: 'Raio de luz no inimigo.' },
       { id: 's2', n: 'Cura', i: 'healing', k: 'heal', pct: 30, mp: 14, cd: 6000, fx: 'heal', tag: 'luz', desc: 'Cura 30% da vida.' },
       { id: 's3', n: 'Espinhos da Floresta', i: 'thorn-helix', k: 'dot', mult: .6, dur: 8000, tick: 1000, range: 6, mp: 12, cd: 5000, fx: 'thornsDot', tag: 'natureza', desc: 'Vinhas espinhosas prendem o alvo.' },
       { id: 's4', n: 'Raio Lunar', i: 'moon-orbit', k: 'hit', mult: 2.5, range: 6, mp: 14, cd: 4000, fx: 'moonbeam', tag: 'lua', desc: 'Um feixe de luar desce do céu.' },
@@ -155,7 +155,7 @@ const CLASSES = {
       { id: 'sangue', n: 'Sangue', i: 'heart-drop', c: '#e5484d', desc: 'Drena vida e fica mais forte ferido.', b: { ls: 6, hp: 10 } },
     ],
     skills: sk([
-      { id: 'n1', n: 'Lança de Osso', i: 'bone-knife', k: 'hit', mult: 2.2, range: 6, mp: 10, cd: 2500, fx: 'bonespear', tag: 'ossos', desc: 'Um osso afiado atravessa o alvo.' },
+      { id: 'n1', n: 'Lança de Osso', i: 'bone-knife', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'bonespear', tag: 'ossos', desc: 'Um osso afiado atravessa o alvo.' },
       { id: 'n2', n: 'Erguer Esqueleto', i: 'raise-skeleton', k: 'summon', what: 'esq_aliado', count: 1, max: 3, dur: 30000, mp: 16, cd: 6000, fx: 'raise', tag: 'ossos', desc: 'Ergue um esqueleto guerreiro.' },
       { id: 'n3', n: 'Praga', i: 'biohazard', k: 'dot', mult: .7, dur: 8000, tick: 1000, range: 6, mp: 12, cd: 4000, fx: 'plague', tag: 'praga', desc: 'Doença que consome o alvo.' },
       { id: 'n4', n: 'Drenar Vida', i: 'heart-drop', k: 'leech', mult: 1.7, heal: 50, range: 6, mp: 14, cd: 5000, fx: 'drain', tag: 'sangue', desc: 'Rouba vida do inimigo.' },
@@ -172,7 +172,7 @@ const CLASSES = {
 /* Aliados invocados (esqueletos do necromante, lobo da arqueira) */
 const ALLIES = {
   esq_aliado: { n: 'Esqueleto Servo', spr: 'm3:esqueleto', scale: .85, atkPct: 35, hpPct: 40, tint: '#9fd0ff' },
-  lobo_esp: { n: 'Lobo Espiritual', spr: 'm3:lobo_cinza', scale: 1, atkPct: 70, hpPct: 60, tint: '#9be37c' },
+  lobo_esp: { n: 'Lobo Espiritual', spr: 'm3:lobo_cinza', scale: 1, atkPct: 60, hpPct: 60, tint: '#9be37c' },
 };
 
 /* ---------------- RODAS DE HABILIDADE ----------------
@@ -252,188 +252,188 @@ const STAT_NAMES = { hp: 'Vida', atk: 'Ataque', def: 'Defesa', crit: 'Crítico',
 const SPEC_SKILLS = {
   /* ---------------- MAGO ---------------- */
   fogo: [
-    { id: 'mf1', n: 'Bola de Fogo', i: 'fireball', k: 'hit', mult: 2.4, range: 6, mp: 12, cd: 2500, fx: 'fireball', desc: 'Explode no alvo em chamas.' },
-    { id: 'mf2', n: 'Chama Viva', i: 'flame', k: 'dot', mult: .6, dur: 6000, tick: 1000, range: 6, mp: 10, cd: 5000, fx: 'ignite', desc: 'Incendeia o alvo por 6 s.' },
+    { id: 'mf1', n: 'Bola de Fogo', i: 'fireball', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'fireball', desc: 'Explode no alvo em chamas.' },
+    { id: 'mf2', n: 'Chama Viva', i: 'flame', k: 'dot', mult: 0.6, dur: 6000, tick: 1000, range: 6, mp: 10, cd: 5000, fx: 'ignite', desc: 'Incendeia o alvo por 6 s.' },
     { id: 'mf3', n: 'Labareda', i: 'fire-wave', k: 'line', mult: 2.4, range: 6, mp: 14, cd: 6000, fx: 'flameLine', desc: 'Uma onda de fogo atravessa tudo em linha.' },
-    { id: 'mf4', n: 'Anel de Fogo', i: 'fire', k: 'aoe', at: 1, range: 7, mult: 2.0, rad: 2.2, mp: 18, cd: 8000, fx: 'fireRing', desc: 'Um anel de chamas explode em volta do alvo.' },
+    { id: 'mf4', n: 'Anel de Fogo', i: 'fire', k: 'aoe', at: 1, range: 7, mult: 2, rad: 2.2, mp: 18, cd: 8000, fx: 'fireRing', desc: 'Um anel de chamas explode em volta do alvo.' },
     { id: 'mf5', n: 'Chuva de Meteoros', i: 'meteor-impact', k: 'zone', mult: 1.3, rad: 2, dur: 2000, tick: 500, range: 6, mp: 26, cd: 14000, fx: 'meteor', desc: 'Meteoros caem sobre a área.' },
     { id: 'mf6', n: 'Pilar de Fogo', i: 'lava', k: 'aoeT', mult: 2.8, rad: 1.6, range: 6, mp: 22, cd: 10000, fx: 'firePillar', desc: 'Uma coluna de fogo sobe do chão.' },
     { id: 'mf7', n: 'Escudo de Brasas', i: 'checked-shield', k: 'shield', pct: 30, dur: 10000, mp: 18, cd: 25000, fx: 'emberShield', desc: 'Brasas giram à sua volta e absorvem 30% da vida em dano.' },
     { id: 'mf8', n: 'Combustão', i: 'enrage', k: 'buff', b: { atk: 30, crit: 15 }, dur: 10000, mp: 18, cd: 30000, fx: 'combust', desc: '+30% de dano e +15% de crítico.' },
-    { id: 'mf9', n: 'Inferno', i: 'cauldron', k: 'zone', mult: 1.0, rad: 2.2, dur: 5000, tick: 500, range: 6, mp: 34, cd: 22000, fx: 'inferno', desc: 'O chão vira um mar de fogo.' },
+    { id: 'mf9', n: 'Inferno', i: 'cauldron', k: 'zone', mult: 1, rad: 2.2, dur: 5000, tick: 500, range: 6, mp: 34, cd: 22000, fx: 'inferno', desc: 'O chão vira um mar de fogo.' },
     { id: 'mf10', n: 'Supernova', i: 'sun', k: 'aoe', at: 1, range: 7, mult: 6.5, rad: 3.6, mp: 50, cd: 50000, fx: 'supernova', desc: 'Uma estrela nasce em cima do alvo e explode.' },
   ],
   gelo: [
-    { id: 'mg1', n: 'Lança de Gelo', i: 'ice-bolt', k: 'hit', mult: 2.2, slow: 1, range: 6, mp: 12, cd: 2500, fx: 'frostbolt', desc: 'Perfura e desacelera.' },
-    { id: 'mg2', n: 'Estilhaços', i: 'snowflake-1', k: 'multi', mult: 1.0, cnt: 4, range: 6, mp: 14, cd: 4500, fx: 'iceShards', desc: 'Quatro lascas de gelo em alvos diferentes.' },
-    { id: 'mg3', n: 'Nova Congelante', i: 'frozen-orb', k: 'aoe', at: 1, range: 7, mult: 1.9, rad: 2.2, slow: 1, mp: 20, cd: 9000, fx: 'frostnova', desc: 'Uma explosão de gelo nasce no alvo e deixa todos lentos.' },
+    { id: 'mg1', n: 'Lança de Gelo', i: 'ice-bolt', k: 'hit', mult: 1.45, slow: 1, range: 6, mp: 4, cd: 1000, fx: 'frostbolt', desc: 'Perfura e desacelera.' },
+    { id: 'mg2', n: 'Estilhaços', i: 'snowflake-1', k: 'multi', mult: 1.75, cnt: 4, range: 6, mp: 14, cd: 4500, fx: 'iceShards', desc: 'Quatro lascas de gelo em alvos diferentes.' },
+    { id: 'mg3', n: 'Nova Congelante', i: 'frozen-orb', k: 'aoe', at: 1, range: 7, mult: 3.3, rad: 2.2, slow: 1, mp: 20, cd: 9000, fx: 'frostnova', desc: 'Uma explosão de gelo nasce no alvo e deixa todos lentos.' },
     { id: 'mg4', n: 'Armadura de Gelo', i: 'frozen-block', k: 'shield', pct: 35, dur: 10000, mp: 16, cd: 22000, fx: 'iceArmor', desc: 'Absorve 35% da vida em dano.' },
-    { id: 'mg5', n: 'Cone de Frio', i: 'snowflake-2', k: 'line', mult: 2.2, slow: 1, range: 5, mp: 18, cd: 8000, fx: 'coneCold', desc: 'Um sopro gelado congela tudo à frente.' },
-    { id: 'mg6', n: 'Orbe Glacial', i: 'crystal-ball', k: 'zone', mult: .9, rad: 1.8, dur: 3000, tick: 500, slow: 1, range: 6, mp: 22, cd: 12000, fx: 'frozenOrb', desc: 'Um orbe gira e solta lascas de gelo.' },
-    { id: 'mg7', n: 'Nevasca', i: 'snowflake', k: 'zone', mult: .8, rad: 2.6, dur: 4000, tick: 500, slow: 1, range: 6, mp: 30, cd: 18000, fx: 'blizzard', desc: 'Tempestade de gelo contínua.' },
-    { id: 'mg8', n: 'Prisão de Gelo', i: 'crystal-growth', k: 'hit', mult: 3.2, slow: 1, range: 6, mp: 24, cd: 14000, fx: 'iceTomb', desc: 'Prende o alvo num bloco de gelo e estilhaça.' },
-    { id: 'mg9', n: 'Lança Glacial', i: 'gem-necklace', k: 'aoeT', mult: 3.0, rad: 1.8, slow: 1, range: 6, mp: 30, cd: 16000, fx: 'glacialSpike', desc: 'Um espinho gigante de gelo cai do céu.' },
-    { id: 'mg10', n: 'Zero Absoluto', i: 'cut-diamond', k: 'aoe', at: 1, range: 7, mult: 5.6, rad: 3.6, slow: 1, mp: 50, cd: 50000, fx: 'absoluteZero', desc: 'Congela o alvo e tudo em volta dele.' },
+    { id: 'mg5', n: 'Cone de Frio', i: 'snowflake-2', k: 'line', mult: 3.85, slow: 1, range: 5, mp: 18, cd: 8000, fx: 'coneCold', desc: 'Um sopro gelado congela tudo à frente.' },
+    { id: 'mg6', n: 'Orbe Glacial', i: 'crystal-ball', k: 'zone', mult: 1.55, rad: 1.8, dur: 3000, tick: 500, slow: 1, range: 6, mp: 22, cd: 12000, fx: 'frozenOrb', desc: 'Um orbe gira e solta lascas de gelo.' },
+    { id: 'mg7', n: 'Nevasca', i: 'snowflake', k: 'zone', mult: 1.4, rad: 2.6, dur: 4000, tick: 500, slow: 1, range: 6, mp: 30, cd: 18000, fx: 'blizzard', desc: 'Tempestade de gelo contínua.' },
+    { id: 'mg8', n: 'Prisão de Gelo', i: 'crystal-growth', k: 'hit', mult: 5.55, slow: 1, range: 6, mp: 24, cd: 14000, fx: 'iceTomb', desc: 'Prende o alvo num bloco de gelo e estilhaça.' },
+    { id: 'mg9', n: 'Lança Glacial', i: 'gem-necklace', k: 'aoeT', mult: 5.2, rad: 1.8, slow: 1, range: 6, mp: 30, cd: 16000, fx: 'glacialSpike', desc: 'Um espinho gigante de gelo cai do céu.' },
+    { id: 'mg10', n: 'Zero Absoluto', i: 'cut-diamond', k: 'aoe', at: 1, range: 7, mult: 9.75, rad: 3.6, slow: 1, mp: 50, cd: 50000, fx: 'absoluteZero', desc: 'Congela o alvo e tudo em volta dele.' },
   ],
   arcano: [
-    { id: 'ma1', n: 'Mísseis Arcanos', i: 'magic-swirl', k: 'multi', mult: 1.0, cnt: 4, range: 6, mp: 14, cd: 3000, fx: 'arcane', desc: 'Quatro mísseis teleguiados.' },
-    { id: 'ma2', n: 'Raio Arcano', i: 'laser-burst', k: 'hit', mult: 2.6, range: 6, mp: 14, cd: 4000, fx: 'arcaneBeam', desc: 'Um feixe roxo concentrado.' },
-    { id: 'ma3', n: 'Raio Encadeado', i: 'lightning-arc', k: 'chain', mult: 1.7, cnt: 5, range: 6, mp: 20, cd: 8000, fx: 'lightning', desc: 'Salta entre até 5 inimigos.' },
-    { id: 'ma4', n: 'Bomba Arcana', i: 'crystal-ball', k: 'aoeT', mult: 2.4, rad: 1.8, range: 6, mp: 20, cd: 9000, fx: 'arcaneBomb', desc: 'Uma esfera instável explode no alvo.' },
+    { id: 'ma1', n: 'Mísseis Arcanos', i: 'magic-swirl', k: 'multi', mult: .75, cnt: 4, range: 6, mp: 4, cd: 1000, fx: 'arcane', desc: 'Quatro mísseis teleguiados.' },
+    { id: 'ma2', n: 'Raio Arcano', i: 'laser-burst', k: 'hit', mult: 2.5, range: 6, mp: 14, cd: 4000, fx: 'arcaneBeam', desc: 'Um feixe roxo concentrado.' },
+    { id: 'ma3', n: 'Raio Encadeado', i: 'lightning-arc', k: 'chain', mult: 1.65, cnt: 5, range: 6, mp: 20, cd: 8000, fx: 'lightning', desc: 'Salta entre até 5 inimigos.' },
+    { id: 'ma4', n: 'Bomba Arcana', i: 'crystal-ball', k: 'aoeT', mult: 2.3, rad: 1.8, range: 6, mp: 20, cd: 9000, fx: 'arcaneBomb', desc: 'Uma esfera instável explode no alvo.' },
     { id: 'ma5', n: 'Escudo de Mana', i: 'magic-portal', k: 'shield', pct: 35, dur: 10000, mp: 20, cd: 22000, fx: 'manaShield', desc: 'Absorve 35% da vida em dano.' },
-    { id: 'ma6', n: 'Explosão Arcana', i: 'explosion-rays', k: 'aoe', at: 1, range: 6, mult: 2.9, rad: 3, mp: 32, cd: 16000, fx: 'arcaneburst', desc: 'Liberação violenta de energia.' },
+    { id: 'ma6', n: 'Explosão Arcana', i: 'explosion-rays', k: 'aoe', at: 1, range: 6, mult: 2.85, rad: 3, mp: 32, cd: 16000, fx: 'arcaneburst', desc: 'Liberação violenta de energia.' },
     { id: 'ma7', n: 'Distorção Temporal', i: 'hourglass', k: 'buff', b: { aspd: 40, cdr: 20 }, dur: 10000, mp: 20, cd: 30000, fx: 'timeWarp', desc: 'Acelera o tempo para você.' },
-    { id: 'ma8', n: 'Feixe do Vazio', i: 'overmind', k: 'line', mult: 3.4, range: 8, mp: 28, cd: 14000, fx: 'voidRay', desc: 'Um raio do vazio corta a tela.' },
-    { id: 'ma9', n: 'Singularidade', i: 'eclipse', k: 'zone', mult: 1.1, rad: 2.4, dur: 3500, tick: 500, range: 6, mp: 34, cd: 22000, fx: 'singularity', desc: 'Um buraco negro tritura os inimigos.' },
-    { id: 'ma10', n: 'Cometa Primordial', i: 'comet-spark', k: 'aoeT', mult: 7.0, rad: 3, range: 7, mp: 50, cd: 50000, fx: 'comet', desc: 'Um cometa colossal desce dos céus.' },
+    { id: 'ma8', n: 'Feixe do Vazio', i: 'overmind', k: 'line', mult: 3.3, range: 8, mp: 28, cd: 14000, fx: 'voidRay', desc: 'Um raio do vazio corta a tela.' },
+    { id: 'ma9', n: 'Singularidade', i: 'eclipse', k: 'zone', mult: 1.05, rad: 2.4, dur: 3500, tick: 500, range: 6, mp: 34, cd: 22000, fx: 'singularity', desc: 'Um buraco negro tritura os inimigos.' },
+    { id: 'ma10', n: 'Cometa Primordial', i: 'comet-spark', k: 'aoeT', mult: 6.75, rad: 3, range: 7, mp: 50, cd: 50000, fx: 'comet', desc: 'Um cometa colossal desce dos céus.' },
   ],
   /* ---------------- ARQUEIRA ---------------- */
   precisao: [
-    { id: 'ap1', n: 'Tiro Certeiro', i: 'arrow-scope', k: 'hit', mult: 2.3, range: 6, mp: 8, cd: 2800, fx: 'arrowPower', desc: 'Uma flecha carregada de força.' },
-    { id: 'ap2', n: 'Tiro na Cabeça', i: 'crosshair', k: 'hit', mult: 2.8, exec: 2, range: 7, mp: 12, cd: 6000, fx: 'headshot', desc: 'Dano dobrado em alvos com menos de 30% de vida.' },
-    { id: 'ap3', n: 'Tiro Perfurante', i: 'broadhead-arrow', k: 'line', mult: 2.7, range: 8, mp: 16, cd: 8000, fx: 'pierce', desc: 'Atravessa todos em linha reta.' },
-    { id: 'ap4', n: 'Alvo Marcado', i: 'crosshair', k: 'marca', mult: 1.2, fim: 4.4, rad: 1.4, dur: 12000, range: 8, mp: 12, cd: 14000, fx: 'huntMark', desc: 'Marca o alvo. Cada acerto seu carrega a marca e, no quinto, ela explode.' },
-    { id: 'ap5', n: 'Flecha do Destino', i: 'heavy-arrow', k: 'hit', mult: 2.3, longe: .16, range: 9, mp: 18, cd: 10000, fx: 'chargedShot', desc: 'Quanto mais longe o alvo, mais forte: até o dobro do dano na distância máxima.' },
+    { id: 'ap1', n: 'Tiro Certeiro', i: 'arrow-scope', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'arrowPower', desc: 'Uma flecha carregada de força.' },
+    { id: 'ap2', n: 'Tiro na Cabeça', i: 'crosshair', k: 'hit', mult: 1.9, exec: 2, range: 7, mp: 12, cd: 6000, fx: 'headshot', desc: 'Dano dobrado em alvos com menos de 30% de vida.' },
+    { id: 'ap3', n: 'Tiro Perfurante', i: 'broadhead-arrow', k: 'line', mult: 1.8, range: 8, mp: 16, cd: 8000, fx: 'pierce', desc: 'Atravessa todos em linha reta.' },
+    { id: 'ap4', n: 'Alvo Marcado', i: 'crosshair', k: 'marca', mult: 0.8, fim: 2.95, rad: 1.4, dur: 12000, range: 8, mp: 12, cd: 14000, fx: 'huntMark', desc: 'Marca o alvo. Cada acerto seu carrega a marca e, no quinto, ela explode.' },
+    { id: 'ap5', n: 'Flecha do Destino', i: 'heavy-arrow', k: 'hit', mult: 1.5, longe: .16, range: 9, mp: 18, cd: 10000, fx: 'chargedShot', desc: 'Quanto mais longe o alvo, mais forte: até o dobro do dano na distância máxima.' },
     { id: 'ap6', n: 'Olho de Águia', i: 'eagle-emblem', k: 'buff', b: { crit: 25, critDmg: 40 }, dur: 10000, mp: 16, cd: 30000, fx: 'eagle', desc: '+25% de crítico por 10 s.' },
-    { id: 'ap7', n: 'Salto do Falcão', i: 'winged-sword', k: 'salto', mult: 2.5, pulo: 4, slow: 1, range: 6, mp: 14, cd: 9000, fx: 'doubleShot', desc: 'Atira e salta para trás, abrindo distância. O alvo fica lento.' },
-    { id: 'ap8', n: 'Flecha Sangrenta', i: 'bloody-sword', k: 'dot', mult: .7, dur: 6000, tick: 1000, range: 6, mp: 14, cd: 8000, fx: 'bleedArrow', desc: 'Abre uma ferida que sangra.' },
-    { id: 'ap9', n: 'Tiro do Falcão', i: 'winged-sword', k: 'line', mult: 4.4, range: 9, mp: 30, cd: 20000, fx: 'falconShot', desc: 'Uma flecha que vira um falcão de luz.' },
-    { id: 'ap10', n: 'Julgamento do Falcão', i: 'falling-star', k: 'julg', mult: 6.8, larg: 46, range: 9, mp: 45, cd: 50000, fx: 'celestialArrow', desc: 'Tudo escurece, a mira trava no alvo e uma flecha gigante sai do seu arco, atravessando quem estiver no caminho.' },
+    { id: 'ap7', n: 'Salto do Falcão', i: 'winged-sword', k: 'salto', mult: 1.65, pulo: 4, slow: 1, range: 6, mp: 14, cd: 9000, fx: 'doubleShot', desc: 'Atira e salta para trás, abrindo distância. O alvo fica lento.' },
+    { id: 'ap8', n: 'Flecha Sangrenta', i: 'bloody-sword', k: 'dot', mult: 0.47, dur: 6000, tick: 1000, range: 6, mp: 14, cd: 8000, fx: 'bleedArrow', desc: 'Abre uma ferida que sangra.' },
+    { id: 'ap9', n: 'Tiro do Falcão', i: 'winged-sword', k: 'line', mult: 2.95, range: 9, mp: 30, cd: 20000, fx: 'falconShot', desc: 'Uma flecha que vira um falcão de luz.' },
+    { id: 'ap10', n: 'Julgamento do Falcão', i: 'falling-star', k: 'julg', mult: 4.5, larg: 46, range: 9, mp: 45, cd: 50000, fx: 'celestialArrow', desc: 'Tudo escurece, a mira trava no alvo e uma flecha gigante sai do seu arco, atravessando quem estiver no caminho.' },
   ],
   tempestade: [
-    { id: 'at1', n: 'Disparo Múltiplo', i: 'striking-arrows', k: 'multi', mult: 1.15, cnt: 5, range: 6, mp: 14, cd: 4500, fx: 'multishot', desc: 'Cinco flechas em alvos diferentes.' },
-    { id: 'at2', n: 'Flecha Trovão', i: 'lightning-arc', k: 'chain', mult: 1.5, cnt: 4, range: 6, mp: 14, cd: 5000, fx: 'thunderArrow', desc: 'O raio pula entre 4 inimigos.' },
-    { id: 'at3', n: 'Chuva de Flechas', i: 'arrow-cluster', k: 'zone', mult: .9, rad: 2, dur: 3000, tick: 500, range: 6, mp: 20, cd: 10000, fx: 'arrowRain', desc: 'Uma nuvem de flechas despenca.' },
-    { id: 'at4', n: 'Passo do Trovão', i: 'sprint', k: 'passo', range: 7, b: { aspd: 25, spd: 1 }, dur: 4000, mult: .7, rad: 1.6, pulo: 4, chao: 3000, tick: 500, mp: 12, cd: 13000, fx: 'agility', desc: 'Vira um raio e reaparece adiante. O chão do alvo fica eletrificado, e você ataca mais rápido por 4 s.' },
-    { id: 'at5', n: 'Flecha Explosiva', i: 'flaming-arrow', k: 'aoeT', mult: 2.5, rad: 1.6, range: 6, mp: 20, cd: 9000, fx: 'arrowBomb', desc: 'Explode ao atingir.' },
-    { id: 'at6', n: 'Vendaval', i: 'tornado', k: 'aoe', at: 1, range: 7, mult: 2.1, rad: 2.4, mp: 20, cd: 10000, fx: 'gale', desc: 'Uma rajada de vento corta o alvo e quem estiver perto dele.' },
-    { id: 'at7', n: 'Tornado Caçador', i: 'magic-swirl', k: 'zone', caca: 95, puxa: 1, slow: 1, mult: .95, rad: 2, dur: 4500, tick: 500, range: 7, mp: 26, cd: 16000, fx: 'tornado', desc: 'Um tornado que persegue o inimigo e puxa quem estiver perto.' },
+    { id: 'at1', n: 'Disparo Múltiplo', i: 'striking-arrows', k: 'multi', mult: .65, cnt: 5, range: 6, mp: 4, cd: 1000, fx: 'multishot', desc: 'Cinco flechas em alvos diferentes.' },
+    { id: 'at2', n: 'Flecha Trovão', i: 'lightning-arc', k: 'chain', mult: 1, cnt: 4, range: 6, mp: 14, cd: 5000, fx: 'thunderArrow', desc: 'O raio pula entre 4 inimigos.' },
+    { id: 'at3', n: 'Chuva de Flechas', i: 'arrow-cluster', k: 'zone', mult: 0.61, rad: 2, dur: 3000, tick: 500, range: 6, mp: 20, cd: 10000, fx: 'arrowRain', desc: 'Uma nuvem de flechas despenca.' },
+    { id: 'at4', n: 'Passo do Trovão', i: 'sprint', k: 'passo', range: 7, b: { aspd: 25, spd: 1 }, dur: 4000, mult: 0.47, rad: 1.6, pulo: 4, chao: 3000, tick: 500, mp: 12, cd: 13000, fx: 'agility', desc: 'Vira um raio e reaparece adiante. O chão do alvo fica eletrificado, e você ataca mais rápido por 4 s.' },
+    { id: 'at5', n: 'Flecha Explosiva', i: 'flaming-arrow', k: 'aoeT', mult: 1.7, rad: 1.6, range: 6, mp: 20, cd: 9000, fx: 'arrowBomb', desc: 'Explode ao atingir.' },
+    { id: 'at6', n: 'Vendaval', i: 'tornado', k: 'aoe', at: 1, range: 7, mult: 1.4, rad: 2.4, mp: 20, cd: 10000, fx: 'gale', desc: 'Uma rajada de vento corta o alvo e quem estiver perto dele.' },
+    { id: 'at7', n: 'Tornado Caçador', i: 'magic-swirl', k: 'zone', caca: 95, puxa: 1, slow: 1, mult: 0.64, rad: 2, dur: 4500, tick: 500, range: 7, mp: 26, cd: 16000, fx: 'tornado', desc: 'Um tornado que persegue o inimigo e puxa quem estiver perto.' },
     { id: 'at8', n: 'Arco Sobrecarregado', i: 'lightning-storm', k: 'buff', b: { aspd: 20 }, raios: .75, dur: 6000, mp: 24, cd: 18000, fx: 'boltVolley', desc: 'Por alguns segundos, cada ataque básico solta um raio que pula para outros inimigos.' },
     { id: 'at9', n: 'Olho da Tempestade', i: 'overmind', k: 'buff', b: { aspd: 45, aoe: 30 }, dur: 10000, mp: 18, cd: 30000, fx: 'stormEye', desc: '+45% de velocidade de ataque.' },
-    { id: 'at10', n: 'Olho do Furacão', i: 'falling-star', k: 'zone', mult: 1.25, fim: 4.2, rad: 3.2, dur: 4500, tick: 500, range: 7, mp: 45, cd: 50000, fx: 'starstorm', desc: 'A tempestade engole a área e termina com um raio gigante.' },
+    { id: 'at10', n: 'Olho do Furacão', i: 'falling-star', k: 'zone', mult: 0.83, fim: 2.8, rad: 3.2, dur: 4500, tick: 500, range: 7, mp: 45, cd: 50000, fx: 'starstorm', desc: 'A tempestade engole a área e termina com um raio gigante.' },
   ],
   selvagem: [
-    { id: 'as1', n: 'Flecha Venenosa', i: 'poison-bottle', k: 'dot', mult: .6, dur: 6000, tick: 1000, range: 6, mp: 10, cd: 3500, fx: 'arrowPoison', desc: 'Envenena o alvo por 6 s.' },
+    { id: 'as1', n: 'Flecha Venenosa', i: 'poison-bottle', k: 'dot', mult: .6, ini: 1, dur: 6000, tick: 1000, range: 6, mp: 4, cd: 1000, fx: 'arrowPoison', desc: 'Envenena o alvo por 6 s.' },
     { id: 'as2', n: 'Chamado da Fera', i: 'wolf-howl', k: 'summon', what: 'lobo_esp', count: 1, max: 2, dur: 20000, mp: 18, cd: 15000, fx: 'summonBeast', desc: 'Invoca um lobo espiritual.' },
-    { id: 'as3', n: 'Mordida da Serpente', i: 'fox-head', k: 'hit', mult: 2.4, range: 6, mp: 12, cd: 4000, fx: 'snakeBite', desc: 'Uma serpente de energia morde o alvo.' },
-    { id: 'as4', n: 'Armadilha de Espinhos', i: 'thorn-helix', k: 'zone', mult: .9, rad: 1.8, dur: 4000, tick: 500, slow: 1, range: 6, mp: 18, cd: 11000, fx: 'thornTrap', desc: 'Espinhos brotam e prendem os inimigos.' },
+    { id: 'as3', n: 'Mordida da Serpente', i: 'fox-head', k: 'hit', mult: 1.85, range: 6, mp: 12, cd: 4000, fx: 'snakeBite', desc: 'Uma serpente de energia morde o alvo.' },
+    { id: 'as4', n: 'Armadilha de Espinhos', i: 'thorn-helix', k: 'zone', mult: 0.71, rad: 1.8, dur: 4000, tick: 500, slow: 1, range: 6, mp: 18, cd: 11000, fx: 'thornTrap', desc: 'Espinhos brotam e prendem os inimigos.' },
     { id: 'as5', n: 'Rugido Selvagem', i: 'beast-eye', k: 'buff', b: { atk: 25, summ: 40 }, dur: 10000, mp: 14, cd: 25000, fx: 'wildRoar', desc: 'Você e suas feras ficam mais fortes.' },
     { id: 'as6', n: 'Matilha', i: 'wolf-head', k: 'summon', what: 'lobo_esp', count: 2, max: 4, dur: 15000, mp: 26, cd: 30000, fx: 'packCall', desc: 'Dois lobos de uma vez.' },
-    { id: 'as7', n: 'Colheita Venenosa', i: 'poison-gas', k: 'colhe', mult: 1.9, junta: 1.35, rad: 2.2, range: 7, mp: 20, cd: 10000, fx: 'sporeCloud', desc: 'Explode de uma vez todo o veneno que está no alvo e espalha para quem estiver perto.' },
-    { id: 'as8', n: 'Bote da Pantera', i: 'flaming-claw', k: 'aoeT', mult: 2.4, venSe: 1.6, rad: 1.6, range: 7, mp: 22, cd: 10000, fx: 'beastClaws', desc: 'Uma pantera espiritual salta no alvo. Dá 60% a mais em quem está envenenado.' },
-    { id: 'as9', n: 'Rede de Cipó', i: 'vine-leaf', k: 'hit', mult: 1.6, preso: 2000, range: 7, mp: 18, cd: 12000, fx: 'vineArrows', desc: 'Prende o alvo no chão por 2 segundos. Chefes ficam só lentos.' },
-    { id: 'as10', n: 'Caçada Selvagem', i: 'paw', k: 'line', larg: 62, espera: 380, mult: 5.6, range: 9, mp: 45, cd: 50000, fx: 'primalFury', desc: 'Lobos, águia e feras atravessam o campo e atropelam tudo até o alvo.' },
+    { id: 'as7', n: 'Colheita Venenosa', i: 'poison-gas', k: 'colhe', mult: 1.5, junta: 1.35, rad: 2.2, range: 7, mp: 20, cd: 10000, fx: 'sporeCloud', desc: 'Explode de uma vez todo o veneno que está no alvo e espalha para quem estiver perto.' },
+    { id: 'as8', n: 'Bote da Pantera', i: 'flaming-claw', k: 'aoeT', mult: 1.85, venSe: 1.6, rad: 1.6, range: 7, mp: 22, cd: 10000, fx: 'beastClaws', desc: 'Uma pantera espiritual salta no alvo. Dá 60% a mais em quem está envenenado.' },
+    { id: 'as9', n: 'Rede de Cipó', i: 'vine-leaf', k: 'hit', mult: 1.25, preso: 2000, range: 7, mp: 18, cd: 12000, fx: 'vineArrows', desc: 'Prende o alvo no chão por 2 segundos. Chefes ficam só lentos.' },
+    { id: 'as10', n: 'Caçada Selvagem', i: 'paw', k: 'line', larg: 62, espera: 380, mult: 4.35, range: 9, mp: 45, cd: 50000, fx: 'primalFury', desc: 'Lobos, águia e feras atravessam o campo e atropelam tudo até o alvo.' },
   ],
   /* ---------------- GUARDIÃO ---------------- */
   bastiao: [
-    { id: 'tb1', n: 'Golpe de Escudo', i: 'shield-bash', k: 'hit', mult: 1.9, slow: 1, mp: 8, cd: 3500, fx: 'shieldbash', desc: 'Atordoa e desacelera.' },
+    { id: 'tb1', n: 'Golpe de Escudo', i: 'shield-bash', k: 'hit', mult: 1.45, slow: 1, mp: 4, cd: 1000, fx: 'shieldbash', desc: 'Atordoa e desacelera.' },
     { id: 'tb2', n: 'Muralha de Ferro', i: 'checked-shield', k: 'buff', b: { def: 60 }, dur: 8000, mp: 12, cd: 18000, fx: 'ironwall', desc: '+60% de defesa por 8 s.' },
-    { id: 'tb3', n: 'Investida de Escudo', i: 'charging-bull', k: 'dash', mult: 1.8, range: 6, mp: 10, cd: 8000, fx: 'shieldCharge', desc: 'Avança com o escudo à frente.' },
-    { id: 'tb4', n: 'Provocação', i: 'shouting', k: 'aoe', mult: 1.3, rad: 2.4, pull: 1, mp: 12, cd: 8000, fx: 'taunt', desc: 'Puxa e fere todos por perto.' },
+    { id: 'tb3', n: 'Investida de Escudo', i: 'charging-bull', k: 'dash', mult: 2.7, range: 6, mp: 10, cd: 8000, fx: 'shieldCharge', desc: 'Avança com o escudo à frente.' },
+    { id: 'tb4', n: 'Provocação', i: 'shouting', k: 'aoe', mult: 1.95, rad: 2.4, pull: 1, mp: 12, cd: 8000, fx: 'taunt', desc: 'Puxa e fere todos por perto.' },
     { id: 'tb5', n: 'Pele de Pedra', i: 'round-shield', k: 'shield', pct: 40, dur: 10000, mp: 18, cd: 25000, fx: 'stoneSkin', desc: 'Absorve 40% da vida em dano.' },
-    { id: 'tb6', n: 'Pancada Sísmica', i: 'earth-crack', k: 'aoe', mult: 2.2, rad: 2.4, slow: 1, mp: 20, cd: 11000, fx: 'shieldSlam', desc: 'Bate o escudo no chão e racha tudo.' },
+    { id: 'tb6', n: 'Pancada Sísmica', i: 'earth-crack', k: 'aoe', mult: 3.25, rad: 2.4, slow: 1, mp: 20, cd: 11000, fx: 'shieldSlam', desc: 'Bate o escudo no chão e racha tudo.' },
     { id: 'tb7', n: 'Fortaleza Inabalável', i: 'castle', k: 'buff', b: { def: 100, regen: 2 }, dur: 8000, mp: 22, cd: 40000, fx: 'fortress', desc: 'Defesa dobrada e regeneração.' },
-    { id: 'tb8', n: 'Arremesso de Escudo', i: 'winged-shield', k: 'multi', mult: 1.5, cnt: 3, range: 5, mp: 18, cd: 9000, fx: 'shieldThrow', desc: 'O escudo ricocheteia em três inimigos.' },
-    { id: 'tb9', n: 'Círculo de Pedra', i: 'skull-shield', k: 'zone', self: 1, mult: .6, heal: 3, rad: 2, dur: 6000, tick: 1000, mp: 22, cd: 20000, fx: 'stoneCircle', desc: 'Pedras te protegem, ferem e curam.' },
-    { id: 'tb10', n: 'Muralha Eterna', i: 'dungeon-gate', k: 'aoe', mult: 4.6, rad: 3.4, mp: 40, cd: 45000, fx: 'eternalWall', desc: 'Muralhas de pedra explodem do chão.' },
+    { id: 'tb8', n: 'Arremesso de Escudo', i: 'winged-shield', k: 'multi', mult: 2.25, cnt: 3, range: 5, mp: 18, cd: 9000, fx: 'shieldThrow', desc: 'O escudo ricocheteia em três inimigos.' },
+    { id: 'tb9', n: 'Círculo de Pedra', i: 'skull-shield', k: 'zone', self: 1, mult: 0.9, heal: 3, rad: 2, dur: 6000, tick: 1000, mp: 22, cd: 20000, fx: 'stoneCircle', desc: 'Pedras te protegem, ferem e curam.' },
+    { id: 'tb10', n: 'Muralha Eterna', i: 'dungeon-gate', k: 'aoe', mult: 6.9, rad: 3.4, mp: 40, cd: 45000, fx: 'eternalWall', desc: 'Muralhas de pedra explodem do chão.' },
   ],
   vinganca: [
-    { id: 'tv1', n: 'Represália', i: 'mailed-fist', k: 'hit', mult: 2.0, missing: 4, mp: 10, cd: 3500, fx: 'retaliate', desc: 'Mais forte quanto mais ferido você está.' },
+    { id: 'tv1', n: 'Represália', i: 'mailed-fist', k: 'hit', mult: 1.35, missing: 2, mp: 4, cd: 1000, fx: 'retaliate', desc: 'Mais forte quanto mais ferido você está.' },
     { id: 'tv2', n: 'Espinhos Retaliadores', i: 'thorn-helix', k: 'buff', b: { refl: 35 }, dur: 10000, mp: 14, cd: 22000, fx: 'thorns', desc: 'Reflete 35% do dano recebido.' },
-    { id: 'tv3', n: 'Golpe Rubro', i: 'blood', k: 'leech', mult: 2.0, heal: 40, mp: 12, cd: 5000, fx: 'crimsonStrike', desc: 'Um golpe que rouba vida.' },
-    { id: 'tv4', n: 'Correntes da Punição', i: 'cracked-shield', k: 'aoe', mult: 1.5, rad: 2.6, pull: 1, mp: 16, cd: 10000, fx: 'chains', desc: 'Correntes puxam os inimigos para você.' },
-    { id: 'tv5', n: 'Vingança Ardente', i: 'fire', k: 'aoe', mult: 2.2, rad: 2.2, mp: 18, cd: 9000, fx: 'vengeFire', desc: 'Fogo vermelho sai de você.' },
+    { id: 'tv3', n: 'Golpe Rubro', i: 'blood', k: 'leech', mult: 1.55, heal: 40, mp: 12, cd: 5000, fx: 'crimsonStrike', desc: 'Um golpe que rouba vida.' },
+    { id: 'tv4', n: 'Correntes da Punição', i: 'cracked-shield', k: 'aoe', mult: 1.2, rad: 2.6, pull: 1, mp: 16, cd: 10000, fx: 'chains', desc: 'Correntes puxam os inimigos para você.' },
+    { id: 'tv5', n: 'Vingança Ardente', i: 'fire', k: 'aoe', mult: 1.75, rad: 2.2, mp: 18, cd: 9000, fx: 'vengeFire', desc: 'Fogo vermelho sai de você.' },
     { id: 'tv6', n: 'Juramento de Sangue', i: 'bleeding-heart', k: 'buff', b: { atk: 40, ls: 8 }, cost: 10, dur: 10000, mp: 10, cd: 25000, fx: 'bloodOath', desc: 'Troca 10% da vida por +40% de dano.' },
-    { id: 'tv7', n: 'Martelo do Castigo', i: 'thor-hammer', k: 'aoeT', mult: 2.8, rad: 1.8, mp: 22, cd: 12000, range: 4, fx: 'doomHammer', desc: 'Um martelo vermelho gigante esmaga a área.' },
+    { id: 'tv7', n: 'Martelo do Castigo', i: 'thor-hammer', k: 'aoeT', mult: 2.25, rad: 1.8, mp: 22, cd: 12000, range: 4, fx: 'doomHammer', desc: 'Um martelo vermelho gigante esmaga a área.' },
     { id: 'tv8', n: 'Escudo de Espinhos', i: 'shield-reflect', k: 'shield', pct: 30, dur: 10000, mp: 18, cd: 25000, fx: 'thornShield', desc: 'Escudo que absorve 30% da vida.' },
-    { id: 'tv9', n: 'Fúria do Justiceiro', i: 'swords-emblem', k: 'multi', mult: 1.4, cnt: 3, same: 1, mp: 20, cd: 10000, fx: 'judgeFury', desc: 'Três golpes rápidos no mesmo alvo.' },
-    { id: 'tv10', n: 'Ira Vermelha', i: 'enrage', k: 'aoe', mult: 5.0, rad: 3.4, mp: 40, cd: 45000, fx: 'redWrath', desc: 'Toda a dor recebida explode de uma vez.' },
+    { id: 'tv9', n: 'Fúria do Justiceiro', i: 'swords-emblem', k: 'multi', mult: 1.1, cnt: 3, same: 1, mp: 20, cd: 10000, fx: 'judgeFury', desc: 'Três golpes rápidos no mesmo alvo.' },
+    { id: 'tv10', n: 'Ira Vermelha', i: 'enrage', k: 'aoe', mult: 4, rad: 3.4, mp: 40, cd: 45000, fx: 'redWrath', desc: 'Toda a dor recebida explode de uma vez.' },
   ],
   juramento: [
-    { id: 'tj1', n: 'Martelo Justo', i: 'thor-hammer', k: 'hit', mult: 2.3, mp: 10, cd: 3500, fx: 'hammer', desc: 'Um martelo de luz desce no alvo.' },
-    { id: 'tj2', n: 'Consagração', i: 'holy-symbol', k: 'zone', self: 1, mult: .7, heal: 2.5, rad: 2.2, dur: 6000, tick: 1000, mp: 20, cd: 15000, fx: 'consecrate', desc: 'Chão sagrado que fere e cura.' },
+    { id: 'tj1', n: 'Martelo Justo', i: 'thor-hammer', k: 'hit', mult: 1.5, mp: 4, cd: 1000, fx: 'hammer', desc: 'Um martelo de luz desce no alvo.' },
+    { id: 'tj2', n: 'Consagração', i: 'holy-symbol', k: 'zone', self: 1, mult: 0.81, heal: 2.5, rad: 2.2, dur: 6000, tick: 1000, mp: 20, cd: 15000, fx: 'consecrate', desc: 'Chão sagrado que fere e cura.' },
     { id: 'tj3', n: 'Escudo Sagrado', i: 'winged-shield', k: 'shield', pct: 35, dur: 10000, mp: 18, cd: 22000, fx: 'holyshield', desc: 'Absorve 35% da vida em dano.' },
     { id: 'tj4', n: 'Luz Curadora', i: 'healing', k: 'heal', pct: 25, mp: 14, cd: 8000, fx: 'holyHeal', desc: 'Cura 25% da vida.' },
-    { id: 'tj5', n: 'Lança de Luz', i: 'sunbeams', k: 'line', mult: 2.6, range: 6, mp: 16, cd: 8000, fx: 'lightSpear', desc: 'Uma lança de luz atravessa a linha.' },
+    { id: 'tj5', n: 'Lança de Luz', i: 'sunbeams', k: 'line', mult: 3.05, range: 6, mp: 16, cd: 8000, fx: 'lightSpear', desc: 'Uma lança de luz atravessa a linha.' },
     { id: 'tj6', n: 'Aura de Devoção', i: 'sun', k: 'hot', pct: 3, dur: 10000, tick: 1000, mp: 16, cd: 20000, fx: 'devotion', desc: 'Cura 3% por segundo por 10 s.' },
     { id: 'tj7', n: 'Bênção do Martelo', i: 'holy-grail', k: 'buff', b: { atk: 25, heal: 30 }, dur: 12000, mp: 16, cd: 28000, fx: 'blessing', desc: '+25% de dano e +30% de cura.' },
-    { id: 'tj8', n: 'Veredito', i: 'sun-radiations', k: 'aoeT', mult: 3.0, rad: 2, range: 5, mp: 24, cd: 13000, fx: 'verdict', desc: 'Uma espada de luz cai sobre o alvo.' },
+    { id: 'tj8', n: 'Veredito', i: 'sun-radiations', k: 'aoeT', mult: 3.5, rad: 2, range: 5, mp: 24, cd: 13000, fx: 'verdict', desc: 'Uma espada de luz cai sobre o alvo.' },
     { id: 'tj9', n: 'Asas da Fé', i: 'angel-wings', k: 'buff', b: { def: 50, heal: 40, regen: 2 }, dur: 10000, mp: 22, cd: 35000, fx: 'faithWings', desc: 'Asas de luz te protegem.' },
-    { id: 'tj10', n: 'Julgamento Celestial', i: 'sunrise', k: 'aoe', at: 1, range: 6, mult: 4.6, rad: 3.4, mp: 35, cd: 45000, fx: 'judgement', desc: 'Pilares de luz caem ao redor.' },
+    { id: 'tj10', n: 'Julgamento Celestial', i: 'sunrise', k: 'aoe', at: 1, range: 6, mult: 5.35, rad: 3.4, mp: 35, cd: 45000, fx: 'judgement', desc: 'Pilares de luz caem ao redor.' },
   ],
   /* ---------------- SACERDOTISA ---------------- */
   luz: [
-    { id: 'sl1', n: 'Castigo Sagrado', i: 'sun-radiations', k: 'hit', mult: 2.1, range: 6, mp: 10, cd: 2500, fx: 'smite', desc: 'Raio de luz no inimigo.' },
+    { id: 'sl1', n: 'Castigo Sagrado', i: 'sun-radiations', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'smite', desc: 'Raio de luz no inimigo.' },
     { id: 'sl2', n: 'Cura', i: 'healing', k: 'heal', pct: 30, mp: 14, cd: 6000, fx: 'heal', desc: 'Cura 30% da vida.' },
     { id: 'sl3', n: 'Égide Divina', i: 'angel-outfit', k: 'shield', pct: 40, dur: 10000, mp: 20, cd: 22000, fx: 'aegis', desc: 'Escudo de luz de 40% da vida.' },
-    { id: 'sl4', n: 'Raio Divino', i: 'sunbeams', k: 'line', mult: 2.5, range: 7, mp: 16, cd: 7000, fx: 'divineRay', desc: 'Um raio de luz atravessa a linha.' },
+    { id: 'sl4', n: 'Raio Divino', i: 'sunbeams', k: 'line', mult: 3.7, range: 7, mp: 16, cd: 7000, fx: 'divineRay', desc: 'Um raio de luz atravessa a linha.' },
     { id: 'sl5', n: 'Renovação', i: 'heart-plus', k: 'hot', pct: 4, dur: 8000, tick: 1000, mp: 16, cd: 15000, fx: 'renew', desc: 'Cura 4% por segundo por 8 s.' },
-    { id: 'sl6', n: 'Chama Sagrada', i: 'holy-symbol', k: 'dot', mult: .7, dur: 6000, tick: 1000, range: 6, mp: 14, cd: 7000, fx: 'holyFire', desc: 'Fogo branco queima o alvo.' },
-    { id: 'sl7', n: 'Explosão Sagrada', i: 'sun', k: 'aoe', at: 1, range: 7, mult: 2.4, rad: 2.6, mp: 24, cd: 12000, fx: 'holyNova', desc: 'Uma onda de luz explode no alvo.' },
-    { id: 'sl8', n: 'Círculo de Luz', i: 'ankh', k: 'zone', range: 7, mult: .5, heal: 4, rad: 2.2, dur: 6000, tick: 1000, mp: 24, cd: 22000, fx: 'lightCircle', desc: 'Um círculo sagrado queima os inimigos no alvo e cura você.' },
+    { id: 'sl6', n: 'Chama Sagrada', i: 'holy-symbol', k: 'dot', mult: 1.05, dur: 6000, tick: 1000, range: 6, mp: 14, cd: 7000, fx: 'holyFire', desc: 'Fogo branco queima o alvo.' },
+    { id: 'sl7', n: 'Explosão Sagrada', i: 'sun', k: 'aoe', at: 1, range: 7, mult: 3.55, rad: 2.6, mp: 24, cd: 12000, fx: 'holyNova', desc: 'Uma onda de luz explode no alvo.' },
+    { id: 'sl8', n: 'Círculo de Luz', i: 'ankh', k: 'zone', range: 7, mult: 0.74, heal: 4, rad: 2.2, dur: 6000, tick: 1000, mp: 24, cd: 22000, fx: 'lightCircle', desc: 'Um círculo sagrado queima os inimigos no alvo e cura você.' },
     { id: 'sl9', n: 'Graça Divina', i: 'holy-grail', k: 'buff', b: { heal: 60, def: 25 }, dur: 12000, mp: 20, cd: 30000, fx: 'grace', desc: '+60% de cura e +25% de defesa.' },
-    { id: 'sl10', n: 'Ascensão', i: 'angel-wings', k: 'aoe', at: 1, range: 7, mult: 4.0, rad: 3.4, healPct: 100, mp: 50, cd: 60000, fx: 'ascension', desc: 'Um pilar de luz cai no alvo e cura toda a sua vida.' },
+    { id: 'sl10', n: 'Ascensão', i: 'angel-wings', k: 'aoe', at: 1, range: 7, mult: 5.95, rad: 3.4, healPct: 100, mp: 50, cd: 60000, fx: 'ascension', desc: 'Um pilar de luz cai no alvo e cura toda a sua vida.' },
   ],
   natureza: [
-    { id: 'sn1', n: 'Chicote de Vinhas', i: 'vine-leaf', k: 'hit', mult: 2.1, range: 5, mp: 10, cd: 2500, fx: 'vineWhip', desc: 'Uma vinha chicoteia o alvo.' },
-    { id: 'sn2', n: 'Espinhos da Floresta', i: 'thorn-helix', k: 'dot', mult: .6, dur: 8000, tick: 1000, range: 6, mp: 12, cd: 5000, fx: 'thornsDot', desc: 'Vinhas espinhosas prendem o alvo.' },
+    { id: 'sn1', n: 'Chicote de Vinhas', i: 'vine-leaf', k: 'hit', mult: 1.5, range: 5, mp: 4, cd: 1000, fx: 'vineWhip', desc: 'Uma vinha chicoteia o alvo.' },
+    { id: 'sn2', n: 'Espinhos da Floresta', i: 'thorn-helix', k: 'dot', mult: 0.72, dur: 8000, tick: 1000, range: 6, mp: 12, cd: 5000, fx: 'thornsDot', desc: 'Vinhas espinhosas prendem o alvo.' },
     { id: 'sn3', n: 'Rejuvenescer', i: 'leaf-swirl', k: 'hot', pct: 4, dur: 8000, tick: 1000, mp: 16, cd: 14000, fx: 'rejuv', desc: 'Cura 4% por segundo por 8 s.' },
     { id: 'sn4', n: 'Casca de Árvore', i: 'oak', k: 'shield', pct: 35, dur: 10000, mp: 16, cd: 22000, fx: 'barkskin', desc: 'Casca grossa absorve 35% da vida.' },
     { id: 'sn5', n: 'Florescer', i: 'flower-twirl', k: 'heal', pct: 28, mp: 16, cd: 8000, fx: 'bloom', desc: 'Flores brotam e curam 28% da vida.' },
-    { id: 'sn6', n: 'Enxame', i: 'plants-and-animals', k: 'zone', mult: .8, rad: 2, dur: 4000, tick: 500, range: 6, mp: 20, cd: 12000, fx: 'swarm', desc: 'Um enxame de vaga-lumes ferroa a área.' },
-    { id: 'sn7', n: 'Fúria da Natureza', i: 'oak-leaf', k: 'aoeT', mult: 2.5, rad: 2.2, slow: 1, range: 6, mp: 26, cd: 13000, fx: 'natureWrath', desc: 'Raízes explodem do chão.' },
-    { id: 'sn8', n: 'Raízes', i: 'herbs-bundle', k: 'aoe', at: 1, range: 6, mult: 1.8, rad: 2.6, slow: 1, mp: 22, cd: 12000, fx: 'roots', desc: 'Raízes prendem todos em volta.' },
-    { id: 'sn9', n: 'Esporos Curativos', i: 'rose', k: 'zone', range: 7, mult: .4, heal: 4, rad: 2, dur: 6000, tick: 1000, mp: 22, cd: 22000, fx: 'healSpores', desc: 'Esporos brilhantes ferem os inimigos no alvo e curam você.' },
-    { id: 'sn10', n: 'Ira da Floresta Ancestral', i: 'wheat', k: 'aoe', at: 1, range: 6, mult: 5.0, rad: 3.6, slow: 1, mp: 45, cd: 50000, fx: 'forestWrath', desc: 'Árvores ancestrais esmagam tudo.' },
+    { id: 'sn6', n: 'Enxame', i: 'plants-and-animals', k: 'zone', mult: 0.96, rad: 2, dur: 4000, tick: 500, range: 6, mp: 20, cd: 12000, fx: 'swarm', desc: 'Um enxame de vaga-lumes ferroa a área.' },
+    { id: 'sn7', n: 'Fúria da Natureza', i: 'oak-leaf', k: 'aoeT', mult: 3, rad: 2.2, slow: 1, range: 6, mp: 26, cd: 13000, fx: 'natureWrath', desc: 'Raízes explodem do chão.' },
+    { id: 'sn8', n: 'Raízes', i: 'herbs-bundle', k: 'aoe', at: 1, range: 6, mult: 2.2, rad: 2.6, slow: 1, mp: 22, cd: 12000, fx: 'roots', desc: 'Raízes prendem todos em volta.' },
+    { id: 'sn9', n: 'Esporos Curativos', i: 'rose', k: 'zone', range: 7, mult: 0.49, heal: 4, rad: 2, dur: 6000, tick: 1000, mp: 22, cd: 22000, fx: 'healSpores', desc: 'Esporos brilhantes ferem os inimigos no alvo e curam você.' },
+    { id: 'sn10', n: 'Ira da Floresta Ancestral', i: 'wheat', k: 'aoe', at: 1, range: 6, mult: 6, rad: 3.6, slow: 1, mp: 45, cd: 50000, fx: 'forestWrath', desc: 'Árvores ancestrais esmagam tudo.' },
   ],
   lua: [
-    { id: 'su1', n: 'Raio Lunar', i: 'moon-orbit', k: 'hit', mult: 2.4, range: 6, mp: 12, cd: 3000, fx: 'moonbeam', desc: 'Um feixe de luar desce do céu.' },
-    { id: 'su2', n: 'Lâminas Crescentes', i: 'moon', k: 'multi', mult: 1.1, cnt: 3, range: 6, mp: 14, cd: 4500, fx: 'crescent', desc: 'Três luas crescentes cortam os inimigos.' },
-    { id: 'su3', n: 'Chuva de Estrelas', i: 'star-swirl', k: 'zone', mult: 1.0, rad: 2.2, dur: 3000, tick: 500, range: 6, mp: 24, cd: 11000, fx: 'starfall', desc: 'Estrelas caem sobre a área.' },
+    { id: 'su1', n: 'Raio Lunar', i: 'moon-orbit', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'moonbeam', desc: 'Um feixe de luar desce do céu.' },
+    { id: 'su2', n: 'Lâminas Crescentes', i: 'moon', k: 'multi', mult: 1.05, cnt: 3, range: 6, mp: 14, cd: 4500, fx: 'crescent', desc: 'Três luas crescentes cortam os inimigos.' },
+    { id: 'su3', n: 'Chuva de Estrelas', i: 'star-swirl', k: 'zone', mult: 0.96, rad: 2.2, dur: 3000, tick: 500, range: 6, mp: 24, cd: 11000, fx: 'starfall', desc: 'Estrelas caem sobre a área.' },
     { id: 'su4', n: 'Véu Lunar', i: 'angel-outfit', k: 'shield', pct: 35, dur: 10000, mp: 18, cd: 22000, fx: 'moonVeil', desc: 'Um véu prateado absorve 35% da vida.' },
-    { id: 'su5', n: 'Estrela Cadente', i: 'falling-star', k: 'aoeT', mult: 2.7, rad: 1.8, range: 6, mp: 22, cd: 10000, fx: 'shootingStar', desc: 'Uma estrela despenca no alvo.' },
-    { id: 'su6', n: 'Fogo Estelar', i: 'sparkles', k: 'dot', mult: .7, dur: 6000, tick: 1000, range: 6, mp: 14, cd: 7000, fx: 'starfire', desc: 'Queima o alvo com luz das estrelas.' },
-    { id: 'su7', n: 'Maré Lunar', i: 'water-drop', k: 'aoe', at: 1, range: 6, mult: 2.3, rad: 2.6, mp: 22, cd: 12000, fx: 'lunarTide', desc: 'Uma onda prateada em volta.' },
+    { id: 'su5', n: 'Estrela Cadente', i: 'falling-star', k: 'aoeT', mult: 2.6, rad: 1.8, range: 6, mp: 22, cd: 10000, fx: 'shootingStar', desc: 'Uma estrela despenca no alvo.' },
+    { id: 'su6', n: 'Fogo Estelar', i: 'sparkles', k: 'dot', mult: 0.67, dur: 6000, tick: 1000, range: 6, mp: 14, cd: 7000, fx: 'starfire', desc: 'Queima o alvo com luz das estrelas.' },
+    { id: 'su7', n: 'Maré Lunar', i: 'water-drop', k: 'aoe', at: 1, range: 6, mult: 2.25, rad: 2.6, mp: 22, cd: 12000, fx: 'lunarTide', desc: 'Uma onda prateada em volta.' },
     { id: 'su8', n: 'Eclipse', i: 'eclipse', k: 'buff', b: { atk: 35, crit: 10 }, dur: 10000, mp: 20, cd: 30000, fx: 'eclipse', desc: '+35% de dano por 10 s.' },
-    { id: 'su9', n: 'Constelação', i: 'star-medal', k: 'chain', mult: 1.8, cnt: 6, range: 6, mp: 26, cd: 14000, fx: 'constellation', desc: 'Liga 6 inimigos com fios de estrela.' },
-    { id: 'su10', n: 'Lua Cheia', i: 'sunrise', k: 'aoe', at: 1, range: 6, mult: 5.4, rad: 3.6, mp: 50, cd: 50000, fx: 'fullMoon', desc: 'A lua cheia desce sobre os inimigos.' },
+    { id: 'su9', n: 'Constelação', i: 'star-medal', k: 'chain', mult: 1.7, cnt: 6, range: 6, mp: 26, cd: 14000, fx: 'constellation', desc: 'Liga 6 inimigos com fios de estrela.' },
+    { id: 'su10', n: 'Lua Cheia', i: 'sunrise', k: 'aoe', at: 1, range: 6, mult: 5.15, rad: 3.6, mp: 50, cd: 50000, fx: 'fullMoon', desc: 'A lua cheia desce sobre os inimigos.' },
   ],
   /* ---------------- NECROMANTE ---------------- */
   ossos: [
-    { id: 'no1', n: 'Lança de Osso', i: 'bone-knife', k: 'hit', mult: 2.2, range: 6, mp: 10, cd: 2500, fx: 'bonespear', desc: 'Um osso afiado atravessa o alvo.' },
+    { id: 'no1', n: 'Lança de Osso', i: 'bone-knife', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'bonespear', desc: 'Um osso afiado atravessa o alvo.' },
     { id: 'no2', n: 'Erguer Esqueleto', i: 'raise-skeleton', k: 'summon', what: 'esq_aliado', count: 1, max: 3, dur: 30000, mp: 16, cd: 6000, fx: 'raise', desc: 'Ergue um esqueleto guerreiro.' },
-    { id: 'no3', n: 'Explosão de Cadáver', i: 'explosion-rays', k: 'aoeT', mult: 2.7, rad: 2.2, range: 6, mp: 22, cd: 9000, fx: 'corpseBoom', desc: 'Detona restos mortais.' },
+    { id: 'no3', n: 'Explosão de Cadáver', i: 'explosion-rays', k: 'aoeT', mult: 4.05, rad: 2.2, range: 6, mp: 22, cd: 9000, fx: 'corpseBoom', desc: 'Detona restos mortais.' },
     { id: 'no4', n: 'Armadura de Ossos', i: 'skull-shield', k: 'shield', pct: 35, dur: 10000, mp: 18, cd: 22000, fx: 'boneArmor', desc: 'Ossos giram e absorvem 35% da vida.' },
-    { id: 'no5', n: 'Prisão de Ossos', i: 'skull-crack', k: 'aoeT', mult: 2.0, rad: 1.8, slow: 1, range: 6, mp: 18, cd: 10000, fx: 'boneCage', desc: 'Costelas brotam e prendem os inimigos.' },
-    { id: 'no6', n: 'Tempestade de Ossos', i: 'skull-crossed-bones', k: 'aoe', at: 1, range: 6, mult: 2.4, rad: 2.4, mp: 22, cd: 12000, fx: 'boneStorm', desc: 'Ossos giram como lâminas à sua volta.' },
+    { id: 'no5', n: 'Prisão de Ossos', i: 'skull-crack', k: 'aoeT', mult: 3, rad: 1.8, slow: 1, range: 6, mp: 18, cd: 10000, fx: 'boneCage', desc: 'Costelas brotam e prendem os inimigos.' },
+    { id: 'no6', n: 'Tempestade de Ossos', i: 'skull-crossed-bones', k: 'aoe', at: 1, range: 6, mult: 3.6, rad: 2.4, mp: 22, cd: 12000, fx: 'boneStorm', desc: 'Ossos giram como lâminas à sua volta.' },
     { id: 'no7', n: 'Cavaleiro de Ossos', i: 'skeleton', k: 'summon', what: 'cav_ossos', count: 1, max: 1, dur: 30000, mp: 26, cd: 30000, fx: 'boneKnight', desc: 'Ergue um cavaleiro de ossos forte.' },
-    { id: 'no8', n: 'Lanças Gêmeas', i: 'fishbone', k: 'multi', mult: 1.1, cnt: 4, range: 6, mp: 20, cd: 8000, fx: 'boneVolley', desc: 'Quatro lanças de osso em alvos diferentes.' },
+    { id: 'no8', n: 'Lanças Gêmeas', i: 'fishbone', k: 'multi', mult: 1.65, cnt: 4, range: 6, mp: 20, cd: 8000, fx: 'boneVolley', desc: 'Quatro lanças de osso em alvos diferentes.' },
     { id: 'no9', n: 'Exército dos Mortos', i: 'crossed-swords', k: 'summon', what: 'esq_aliado', count: 4, max: 7, dur: 20000, mp: 36, cd: 45000, fx: 'army', desc: 'Quatro esqueletos de uma vez.' },
-    { id: 'no10', n: 'Colosso de Ossos', i: 'death-skull', k: 'aoe', at: 1, range: 6, mult: 5.2, rad: 3.4, mp: 48, cd: 50000, fx: 'boneColossus', desc: 'Uma mão gigante de ossos esmaga o chão.' },
+    { id: 'no10', n: 'Colosso de Ossos', i: 'death-skull', k: 'aoe', at: 1, range: 6, mult: 7.8, rad: 3.4, mp: 48, cd: 50000, fx: 'boneColossus', desc: 'Uma mão gigante de ossos esmaga o chão.' },
   ],
   praga: [
-    { id: 'np1', n: 'Seta Pestilenta', i: 'poison-bottle', k: 'hit', mult: 2.1, range: 6, mp: 10, cd: 2500, fx: 'plagueBolt', desc: 'Uma seta verde de doença.' },
-    { id: 'np2', n: 'Praga', i: 'biohazard', k: 'dot', mult: .7, dur: 8000, tick: 1000, range: 6, mp: 12, cd: 4000, fx: 'plague', desc: 'Doença que consome o alvo.' },
-    { id: 'np3', n: 'Nuvem Pútrida', i: 'poison-gas', k: 'zone', mult: .75, rad: 2.2, dur: 4000, tick: 500, range: 6, mp: 22, cd: 11000, fx: 'poisonCloud', desc: 'Gás tóxico na área.' },
-    { id: 'np4', n: 'Contágio', i: 'plants-and-animals', k: 'chain', mult: 1.4, cnt: 5, range: 6, mp: 18, cd: 8000, fx: 'contagion', desc: 'A doença pula entre 5 inimigos.' },
-    { id: 'np5', n: 'Pântano Tóxico', i: 'drop', k: 'zone', mult: .7, rad: 2.4, dur: 5000, tick: 500, slow: 1, range: 6, mp: 24, cd: 14000, fx: 'toxicSwamp', desc: 'O chão vira lodo venenoso.' },
-    { id: 'np6', n: 'Enxame de Moscas', i: 'skull-crack', k: 'dot', mult: .9, dur: 6000, tick: 1000, range: 6, mp: 16, cd: 8000, fx: 'flySwarm', desc: 'Moscas pestilentas atacam o alvo.' },
-    { id: 'np7', n: 'Explosão Pútrida', i: 'explosion-rays', k: 'aoeT', mult: 2.8, rad: 2, range: 6, mp: 24, cd: 11000, fx: 'rotBurst', desc: 'Uma bolha de podridão explode.' },
+    { id: 'np1', n: 'Seta Pestilenta', i: 'poison-bottle', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'plagueBolt', desc: 'Uma seta verde de doença.' },
+    { id: 'np2', n: 'Praga', i: 'biohazard', k: 'dot', mult: 0.68, dur: 8000, tick: 1000, range: 6, mp: 12, cd: 4000, fx: 'plague', desc: 'Doença que consome o alvo.' },
+    { id: 'np3', n: 'Nuvem Pútrida', i: 'poison-gas', k: 'zone', mult: 0.73, rad: 2.2, dur: 4000, tick: 500, range: 6, mp: 22, cd: 11000, fx: 'poisonCloud', desc: 'Gás tóxico na área.' },
+    { id: 'np4', n: 'Contágio', i: 'plants-and-animals', k: 'chain', mult: 1.35, cnt: 5, range: 6, mp: 18, cd: 8000, fx: 'contagion', desc: 'A doença pula entre 5 inimigos.' },
+    { id: 'np5', n: 'Pântano Tóxico', i: 'drop', k: 'zone', mult: 0.68, rad: 2.4, dur: 5000, tick: 500, slow: 1, range: 6, mp: 24, cd: 14000, fx: 'toxicSwamp', desc: 'O chão vira lodo venenoso.' },
+    { id: 'np6', n: 'Enxame de Moscas', i: 'skull-crack', k: 'dot', mult: 0.88, dur: 6000, tick: 1000, range: 6, mp: 16, cd: 8000, fx: 'flySwarm', desc: 'Moscas pestilentas atacam o alvo.' },
+    { id: 'np7', n: 'Explosão Pútrida', i: 'explosion-rays', k: 'aoeT', mult: 2.75, rad: 2, range: 6, mp: 24, cd: 11000, fx: 'rotBurst', desc: 'Uma bolha de podridão explode.' },
     { id: 'np8', n: 'Miasma', i: 'cauldron', k: 'buff', b: { dot: 60, aoe: 20 }, dur: 12000, mp: 18, cd: 28000, fx: 'miasma', desc: '+60% de dano contínuo.' },
-    { id: 'np9', n: 'Peste Negra', i: 'death-skull', k: 'aoe', at: 1, range: 6, mult: 2.6, rad: 2.8, mp: 30, cd: 16000, fx: 'blackPlague', desc: 'Uma onda de peste explode no alvo.' },
-    { id: 'np10', n: 'Apocalipse Sombrio', i: 'overmind', k: 'zone', mult: 1.8, rad: 3.2, dur: 5000, tick: 500, range: 7, mp: 50, cd: 55000, fx: 'apocalypse', desc: 'Caveiras chovem dos céus.' },
+    { id: 'np9', n: 'Peste Negra', i: 'death-skull', k: 'aoe', at: 1, range: 6, mult: 2.5, rad: 2.8, mp: 30, cd: 16000, fx: 'blackPlague', desc: 'Uma onda de peste explode no alvo.' },
+    { id: 'np10', n: 'Apocalipse Sombrio', i: 'overmind', k: 'zone', mult: 1.75, rad: 3.2, dur: 5000, tick: 500, range: 7, mp: 50, cd: 55000, fx: 'apocalypse', desc: 'Caveiras chovem dos céus.' },
   ],
   sangue: [
-    { id: 'ns1', n: 'Seta de Sangue', i: 'heart-drop', k: 'hit', mult: 2.1, range: 6, mp: 10, cd: 2500, fx: 'bloodBolt', desc: 'Uma gota de sangue afiada.' },
-    { id: 'ns2', n: 'Drenar Vida', i: 'vampire-dracula', k: 'leech', mult: 1.7, heal: 50, range: 6, mp: 14, cd: 5000, fx: 'drain', desc: 'Rouba vida do inimigo.' },
-    { id: 'ns3', n: 'Hemorragia', i: 'blood', k: 'dot', mult: .8, dur: 6000, tick: 1000, range: 6, mp: 14, cd: 6000, fx: 'hemorrhage', desc: 'O alvo sangra por 6 s.' },
+    { id: 'ns1', n: 'Seta de Sangue', i: 'heart-drop', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'bloodBolt', desc: 'Uma gota de sangue afiada.' },
+    { id: 'ns2', n: 'Drenar Vida', i: 'vampire-dracula', k: 'leech', mult: 1.95, heal: 50, range: 6, mp: 14, cd: 5000, fx: 'drain', desc: 'Rouba vida do inimigo.' },
+    { id: 'ns3', n: 'Hemorragia', i: 'blood', k: 'dot', mult: 0.92, dur: 6000, tick: 1000, range: 6, mp: 14, cd: 6000, fx: 'hemorrhage', desc: 'O alvo sangra por 6 s.' },
     { id: 'ns4', n: 'Pacto de Sangue', i: 'holy-grail', k: 'buff', b: { atk: 40, ls: 8 }, cost: 10, dur: 10000, mp: 10, cd: 25000, fx: 'bloodpact', desc: 'Troca 10% da vida por +40% de dano.' },
-    { id: 'ns5', n: 'Ceifar', i: 'scythe', k: 'aoe', at: 1, range: 6, mult: 2.3, rad: 1.8, leech: 20, mp: 18, cd: 8000, fx: 'reap', desc: 'Uma foice de sangue corta o alvo de longe e drena vida.' },
+    { id: 'ns5', n: 'Ceifar', i: 'scythe', k: 'aoe', at: 1, range: 6, mult: 2.65, rad: 1.8, leech: 20, mp: 18, cd: 8000, fx: 'reap', desc: 'Uma foice de sangue corta o alvo de longe e drena vida.' },
     { id: 'ns6', n: 'Escudo de Sangue', i: 'bleeding-heart', k: 'shield', pct: 35, dur: 10000, mp: 18, cd: 22000, fx: 'bloodShield', desc: 'Sangue endurece e absorve 35% da vida.' },
-    { id: 'ns7', n: 'Lâminas Rubras', i: 'sword-wound', k: 'multi', mult: 1.2, cnt: 4, range: 6, mp: 20, cd: 8000, fx: 'bloodBlades', desc: 'Quatro lâminas de sangue.' },
-    { id: 'ns8', n: 'Poça de Sangue', i: 'drop', k: 'zone', mult: .7, heal: 2, rad: 2.2, dur: 5000, tick: 500, range: 6, mp: 24, cd: 15000, fx: 'bloodPool', desc: 'Uma poça que fere inimigos e te cura.' },
+    { id: 'ns7', n: 'Lâminas Rubras', i: 'sword-wound', k: 'multi', mult: 1.35, cnt: 4, range: 6, mp: 20, cd: 8000, fx: 'bloodBlades', desc: 'Quatro lâminas de sangue.' },
+    { id: 'ns8', n: 'Poça de Sangue', i: 'drop', k: 'zone', mult: 0.8, heal: 2, rad: 2.2, dur: 5000, tick: 500, range: 6, mp: 24, cd: 15000, fx: 'bloodPool', desc: 'Uma poça que fere inimigos e te cura.' },
     { id: 'ns9', n: 'Transfusão', i: 'healing', k: 'heal', pct: 30, mp: 18, cd: 12000, fx: 'transfusion', desc: 'Recupera 30% da vida.' },
-    { id: 'ns10', n: 'Lua de Sangue', i: 'moon', k: 'aoe', at: 1, range: 6, mult: 5.0, rad: 3.4, leech: 30, mp: 48, cd: 50000, fx: 'bloodMoon', desc: 'A lua fica vermelha e drena todos.' },
+    { id: 'ns10', n: 'Lua de Sangue', i: 'moon', k: 'aoe', at: 1, range: 6, mult: 5.7, rad: 3.4, leech: 30, mp: 48, cd: 50000, fx: 'bloodMoon', desc: 'A lua fica vermelha e drena todos.' },
   ],
 };
 for (const k in SPEC_SKILLS) SPEC_SKILLS[k] = sk(SPEC_SKILLS[k].map(s => ({ tag: k, ...s })));
@@ -471,118 +471,118 @@ Object.assign(ALLIES, {
   elem_fogo: { n: 'Elemental de Fogo', spr: 'm3:elemental_fogo', scale: .85, atkPct: 60, hpPct: 50, tint: '#ff7a2f', rng: 4, orb: 'fogo' },
   elem_gelo: { n: 'Elemental de Gelo', spr: 'm3:elemental_gelo', scale: .85, atkPct: 50, hpPct: 60, tint: '#7fd3ff', rng: 4, orb: 'gelo' },
   golem_inv: { n: 'Golem de Pedra', spr: 'm3:golem', scale: 1.05, atkPct: 110, hpPct: 140, tint: '#b8935c' },
-  filhote: { n: 'Draco Jovem', spr: 'm3:draconiano', scale: .85, atkPct: 65, hpPct: 60, tint: '#ff8a4a' },
-  dragao_inv: { n: 'Dragão Ancestral', spr: 'm3:dragao', scale: 1.1, atkPct: 150, hpPct: 150, tint: '#ff7a4a', rng: 4, orb: 'draconico' },
+  filhote: { n: 'Draco Jovem', spr: 'm3:draconiano', scale: .85, atkPct: 50, hpPct: 60, tint: '#ff8a4a' },
+  dragao_inv: { n: 'Dragão Ancestral', spr: 'm3:dragao', scale: 1.1, atkPct: 110, hpPct: 150, tint: '#ff7a4a', rng: 4, orb: 'draconico' },
   espirito: { n: 'Espírito Errante', spr: 'm3:observador', scale: .75, atkPct: 45, hpPct: 40, tint: '#9ff5e8', rng: 4, orb: 'espectral' },
 });
 const SPEC2 = {
   furia: [
-    { id: 'gf1', n: 'Golpe Brutal', i: 'broadsword', k: 'hit', mult: 2.5, mp: 8, cd: 2800, desc: 'Um golpe pesado que parte escudos.' },
-    { id: 'gf2', n: 'Salto Furioso', i: 'charging-bull', k: 'dash', mult: 1.9, mp: 10, cd: 8000, range: 6, desc: 'Salta sobre o alvo e o derruba.' },
+    { id: 'gf1', n: 'Golpe Brutal', i: 'broadsword', k: 'hit', mult: 1.6, mp: 4, cd: 1000, desc: 'Um golpe pesado que parte escudos.' },
+    { id: 'gf2', n: 'Salto Furioso', i: 'charging-bull', k: 'dash', mult: 1.85, mp: 10, cd: 8000, range: 6, desc: 'Salta sobre o alvo e o derruba.' },
     { id: 'gf3', n: 'Grito de Guerra', i: 'shouting', k: 'buff', b: { atk: 25 }, dur: 10000, mp: 12, cd: 24000, desc: '+25% de ataque por 10 s.' },
-    { id: 'gf4', n: 'Frenesi', i: 'crossed-swords', k: 'multi', mult: 1.05, cnt: 3, same: 1, mp: 14, cd: 7000, desc: 'Três golpes sem parar no mesmo alvo.' },
-    { id: 'gf5', n: 'Explosão de Raiva', i: 'enrage', k: 'aoe', mult: 2.1, rad: 2.2, mp: 16, cd: 9000, desc: 'A raiva queima todos à sua volta.' },
-    { id: 'gf6', n: 'Lâmina Flamejante', i: 'energy-sword', k: 'hit', mult: 2.6, range: 5, mp: 14, cd: 8000, desc: 'Lança um corte de fogo à distância.' },
+    { id: 'gf4', n: 'Frenesi', i: 'crossed-swords', k: 'multi', mult: 1, cnt: 3, same: 1, mp: 14, cd: 7000, desc: 'Três golpes sem parar no mesmo alvo.' },
+    { id: 'gf5', n: 'Explosão de Raiva', i: 'enrage', k: 'aoe', mult: 2.05, rad: 2.2, mp: 16, cd: 9000, desc: 'A raiva queima todos à sua volta.' },
+    { id: 'gf6', n: 'Lâmina Flamejante', i: 'energy-sword', k: 'hit', mult: 2.55, range: 5, mp: 14, cd: 8000, desc: 'Lança um corte de fogo à distância.' },
     { id: 'gf7', n: 'Sede de Sangue', i: 'bleeding-heart', k: 'buff', b: { aspd: 40, ls: 10 }, dur: 8000, mp: 18, cd: 30000, desc: '+40% de velocidade de ataque e roubo de vida.' },
-    { id: 'gf8', n: 'Punho do Berserker', i: 'fist', k: 'aoeT', mult: 2.8, rad: 1.5, range: 3, mp: 20, cd: 11000, desc: 'Um punho em chamas esmaga a área.' },
-    { id: 'gf9', n: 'Terra Queimada', i: 'lava', k: 'zone', mult: .85, rad: 1.9, dur: 4000, tick: 500, range: 4, mp: 24, cd: 16000, desc: 'O chão arde e corta quem ficar nele.' },
-    { id: 'gf10', n: 'Fúria do Titã', i: 'muscle-up', k: 'aoe', mult: 5.4, rad: 3.4, mp: 35, cd: 45000, desc: 'Toda a sua força explode de uma vez.' },
+    { id: 'gf8', n: 'Punho do Berserker', i: 'fist', k: 'aoeT', mult: 2.75, rad: 1.5, range: 3, mp: 20, cd: 11000, desc: 'Um punho em chamas esmaga a área.' },
+    { id: 'gf9', n: 'Terra Queimada', i: 'lava', k: 'zone', mult: 0.83, rad: 1.9, dur: 4000, tick: 500, range: 4, mp: 24, cd: 16000, desc: 'O chão arde e corta quem ficar nele.' },
+    { id: 'gf10', n: 'Fúria do Titã', i: 'muscle-up', k: 'aoe', mult: 5.3, rad: 3.4, mp: 35, cd: 45000, desc: 'Toda a sua força explode de uma vez.' },
   ],
   armas: [
-    { id: 'gm1', n: 'Corte Sangrento', i: 'bloody-sword', k: 'dot', mult: .55, dur: 6000, tick: 1000, mp: 10, cd: 4500, desc: 'Abre uma ferida que sangra por 6 s.' },
-    { id: 'gm2', n: 'Lâmina Arremessada', i: 'winged-sword', k: 'hit', mult: 2.0, range: 6, mp: 10, cd: 5000, desc: 'A espada gira pelo ar até o alvo.' },
-    { id: 'gm3', n: 'Lâminas Gêmeas', i: 'crossed-sabres', k: 'multi', mult: 1.3, cnt: 2, same: 1, mp: 12, cd: 5500, desc: 'Dois cortes cruzados.' },
+    { id: 'gm1', n: 'Corte Sangrento', i: 'bloody-sword', k: 'dot', mult: .75, ini: 1, dur: 6000, tick: 1000, mp: 4, cd: 1000, desc: 'Abre uma ferida que sangra por 6 s.' },
+    { id: 'gm2', n: 'Lâmina Arremessada', i: 'winged-sword', k: 'hit', mult: 2.45, range: 6, mp: 10, cd: 5000, desc: 'A espada gira pelo ar até o alvo.' },
+    { id: 'gm3', n: 'Lâminas Gêmeas', i: 'crossed-sabres', k: 'multi', mult: 1.6, cnt: 2, same: 1, mp: 12, cd: 5500, desc: 'Dois cortes cruzados.' },
     { id: 'gm4', n: 'Guarda de Espadas', i: 'swords-emblem', k: 'shield', pct: 28, dur: 8000, mp: 16, cd: 22000, desc: 'Lâminas giram e absorvem 28% da vida.' },
-    { id: 'gm5', n: 'Estocada Longa', i: 'sword-wound', k: 'line', mult: 2.5, range: 4, mp: 14, cd: 8000, desc: 'Atravessa todos à frente.' },
-    { id: 'gm6', n: 'Execução', i: 'decapitation', k: 'hit', mult: 3.2, exec: 2, mp: 18, cd: 10000, desc: 'Dano dobrado em alvos com menos de 30% de vida.' },
+    { id: 'gm5', n: 'Estocada Longa', i: 'sword-wound', k: 'line', mult: 3.05, range: 4, mp: 14, cd: 8000, desc: 'Atravessa todos à frente.' },
+    { id: 'gm6', n: 'Execução', i: 'decapitation', k: 'hit', mult: 3.9, exec: 2, mp: 18, cd: 10000, desc: 'Dano dobrado em alvos com menos de 30% de vida.' },
     { id: 'gm7', n: 'Postura do Mestre', i: 'strong', k: 'buff', b: { crit: 20, dot: 40 }, dur: 10000, mp: 14, cd: 28000, desc: '+20% de crítico e +40% de sangramento.' },
-    { id: 'gm8', n: 'Dança das Lâminas', i: 'sword-spin', k: 'multi', mult: .85, cnt: 5, same: 1, mp: 22, cd: 12000, desc: 'Cinco cortes em um piscar de olhos.' },
-    { id: 'gm9', n: 'Chuva de Adagas', i: 'broadhead-arrow', k: 'multi', mult: 1.2, cnt: 5, range: 5, mp: 22, cd: 11000, desc: 'Cinco adagas em alvos diferentes.' },
-    { id: 'gm10', n: 'Mil Espadas', i: 'holy-symbol', k: 'aoe', at: 1, range: 5, mult: 5.2, rad: 3.2, mp: 35, cd: 45000, desc: 'Espadas caem do céu sobre os inimigos.' },
+    { id: 'gm8', n: 'Dança das Lâminas', i: 'sword-spin', k: 'multi', mult: 1, cnt: 5, same: 1, mp: 22, cd: 12000, desc: 'Cinco cortes em um piscar de olhos.' },
+    { id: 'gm9', n: 'Chuva de Adagas', i: 'broadhead-arrow', k: 'multi', mult: 1.5, cnt: 5, range: 5, mp: 22, cd: 11000, desc: 'Cinco adagas em alvos diferentes.' },
+    { id: 'gm10', n: 'Mil Espadas', i: 'holy-symbol', k: 'aoe', at: 1, range: 5, mult: 6.35, rad: 3.2, mp: 35, cd: 45000, desc: 'Espadas caem do céu sobre os inimigos.' },
   ],
   gladiador: [
-    { id: 'gg1', n: 'Redemoinho de Aço', i: 'sword-spin', k: 'aoe', mult: 1.8, rad: 1.7, mp: 12, cd: 4500, desc: 'Gira a lâmina atingindo todos em volta.' },
-    { id: 'gg2', n: 'Investida da Arena', i: 'charging-bull', k: 'dash', mult: 1.8, mp: 10, cd: 8000, range: 6, desc: 'Atropela o alvo com o escudo.' },
-    { id: 'gg3', n: 'Lança do Campeão', i: 'heavy-arrow', k: 'hit', mult: 2.3, range: 6, mp: 12, cd: 6000, desc: 'Arremessa uma lança pesada.' },
-    { id: 'gg4', n: 'Areia nos Olhos', i: 'tornado', k: 'hit', mult: 1.7, slow: 1, range: 2, mp: 10, cd: 8000, desc: 'Cega e desacelera o alvo.' },
-    { id: 'gg5', n: 'Terremoto', i: 'earth-crack', k: 'aoe', mult: 2.3, rad: 2.6, slow: 1, mp: 22, cd: 13000, desc: 'Racha o chão e desacelera os inimigos.' },
+    { id: 'gg1', n: 'Redemoinho de Aço', i: 'sword-spin', k: 'aoe', mult: 1.3, rad: 1.7, mp: 4, cd: 1000, desc: 'Gira a lâmina atingindo todos em volta.' },
+    { id: 'gg2', n: 'Investida da Arena', i: 'charging-bull', k: 'dash', mult: 1.3, mp: 10, cd: 8000, range: 6, desc: 'Atropela o alvo com o escudo.' },
+    { id: 'gg3', n: 'Lança do Campeão', i: 'heavy-arrow', k: 'hit', mult: 1.7, range: 6, mp: 12, cd: 6000, desc: 'Arremessa uma lança pesada.' },
+    { id: 'gg4', n: 'Areia nos Olhos', i: 'tornado', k: 'hit', mult: 1.2, slow: 1, range: 2, mp: 10, cd: 8000, desc: 'Cega e desacelera o alvo.' },
+    { id: 'gg5', n: 'Terremoto', i: 'earth-crack', k: 'aoe', mult: 1.7, rad: 2.6, slow: 1, mp: 22, cd: 13000, desc: 'Racha o chão e desacelera os inimigos.' },
     { id: 'gg6', n: 'Aplauso da Multidão', i: 'trophy-cup', k: 'buff', b: { atk: 20, aoe: 25, ls: 5 }, dur: 10000, mp: 16, cd: 28000, desc: '+20% de dano, +25% em área e roubo de vida.' },
-    { id: 'gg7', n: 'Ciclone de Lâminas', i: 'crossed-swords', k: 'zone', self: 1, mult: .7, rad: 1.9, dur: 4000, tick: 500, mp: 24, cd: 16000, desc: 'Lâminas giram e andam com você.' },
+    { id: 'gg7', n: 'Ciclone de Lâminas', i: 'crossed-swords', k: 'zone', self: 1, mult: 0.51, rad: 1.9, dur: 4000, tick: 500, mp: 24, cd: 16000, desc: 'Lâminas giram e andam com você.' },
     { id: 'gg8', n: 'Escudo da Glória', i: 'round-shield', k: 'shield', pct: 32, dur: 10000, mp: 16, cd: 24000, desc: 'Absorve 32% da vida em dano.' },
-    { id: 'gg9', n: 'Martelo da Arena', i: 'anvil-impact', k: 'aoeT', mult: 2.9, rad: 1.8, range: 4, mp: 24, cd: 12000, desc: 'Um martelo dourado despenca no alvo.' },
-    { id: 'gg10', n: 'Coliseu', i: 'crown', k: 'aoe', mult: 5.2, rad: 3.6, mp: 36, cd: 45000, desc: 'Colunas da arena esmagam tudo em volta.' },
+    { id: 'gg9', n: 'Martelo da Arena', i: 'anvil-impact', k: 'aoeT', mult: 2.15, rad: 1.8, range: 4, mp: 24, cd: 12000, desc: 'Um martelo dourado despenca no alvo.' },
+    { id: 'gg10', n: 'Coliseu', i: 'crown', k: 'aoe', mult: 3.8, rad: 3.6, mp: 36, cd: 45000, desc: 'Colunas da arena esmagam tudo em volta.' },
   ],
   punho: [
-    { id: 'hp1', n: 'Um-Dois', i: 'fist', k: 'multi', mult: 1.1, cnt: 2, same: 1, mp: 8, cd: 2600, desc: 'Dois socos secos no alvo.' },
-    { id: 'hp2', n: 'Passo do Trovão', i: 'charging-bull', k: 'dash', mult: 1.8, mp: 10, cd: 7000, range: 6, desc: 'Chega ao alvo com um soco.' },
-    { id: 'hp3', n: 'Gancho Ascendente', i: 'mailed-fist', k: 'hit', mult: 2.6, slow: 1, mp: 12, cd: 6000, desc: 'Levanta o alvo do chão e o desacelera.' },
-    { id: 'hp4', n: 'Punho de Chi', i: 'energy-sword', k: 'hit', mult: 2.3, range: 6, mp: 12, cd: 5500, desc: 'Lança a força do soco à distância.' },
-    { id: 'hp5', n: 'Pisada Sísmica', i: 'earth-crack', k: 'aoe', mult: 2.1, rad: 2.2, slow: 1, mp: 18, cd: 10000, desc: 'Um pisão que abre o chão.' },
+    { id: 'hp1', n: 'Um-Dois', i: 'fist', k: 'multi', mult: .8, cnt: 2, same: 1, mp: 4, cd: 1000, desc: 'Dois socos secos no alvo.' },
+    { id: 'hp2', n: 'Passo do Trovão', i: 'charging-bull', k: 'dash', mult: 1.75, mp: 10, cd: 7000, range: 6, desc: 'Chega ao alvo com um soco.' },
+    { id: 'hp3', n: 'Gancho Ascendente', i: 'mailed-fist', k: 'hit', mult: 2.55, slow: 1, mp: 12, cd: 6000, desc: 'Levanta o alvo do chão e o desacelera.' },
+    { id: 'hp4', n: 'Punho de Chi', i: 'energy-sword', k: 'hit', mult: 2.25, range: 6, mp: 12, cd: 5500, desc: 'Lança a força do soco à distância.' },
+    { id: 'hp5', n: 'Pisada Sísmica', i: 'earth-crack', k: 'aoe', mult: 2.05, rad: 2.2, slow: 1, mp: 18, cd: 10000, desc: 'Um pisão que abre o chão.' },
     { id: 'hp6', n: 'Corpo em Brasa', i: 'flame', k: 'buff', b: { atk: 25, critDmg: 40 }, dur: 10000, mp: 16, cd: 26000, desc: '+25% de ataque e +40% de dano crítico.' },
-    { id: 'hp7', n: 'Cem Punhos', i: 'strong', k: 'multi', mult: .62, cnt: 7, same: 1, mp: 24, cd: 11000, desc: 'Uma rajada de sete socos.' },
-    { id: 'hp8', n: 'Onda de Pedra', i: 'ore', k: 'line', mult: 2.6, range: 6, mp: 18, cd: 9000, desc: 'O impacto corre pelo chão.' },
+    { id: 'hp7', n: 'Cem Punhos', i: 'strong', k: 'multi', mult: 0.6, cnt: 7, same: 1, mp: 24, cd: 11000, desc: 'Uma rajada de sete socos.' },
+    { id: 'hp8', n: 'Onda de Pedra', i: 'ore', k: 'line', mult: 2.55, range: 6, mp: 18, cd: 9000, desc: 'O impacto corre pelo chão.' },
     { id: 'hp9', n: 'Pele de Bronze', i: 'shield', k: 'shield', pct: 30, dur: 9000, mp: 16, cd: 24000, desc: 'Absorve 30% da vida em dano.' },
-    { id: 'hp10', n: 'Punho do Buda', i: 'sunrise', k: 'aoeT', mult: 6.2, rad: 3, range: 5, mp: 40, cd: 48000, desc: 'Um punho gigante de ouro desce do céu.' },
+    { id: 'hp10', n: 'Punho do Buda', i: 'sunrise', k: 'aoeT', mult: 6.05, rad: 3, range: 5, mp: 40, cd: 48000, desc: 'Um punho gigante de ouro desce do céu.' },
   ],
   vento: [
-    { id: 'hv1', n: 'Chute Giratório', i: 'sprint', k: 'hit', mult: 2.1, mp: 8, cd: 2200, desc: 'Um chute rápido e certeiro.' },
-    { id: 'hv2', n: 'Voo da Garça', i: 'eagle-emblem', k: 'dash', mult: 1.7, mp: 8, cd: 6000, range: 7, desc: 'Plana até o alvo.' },
-    { id: 'hv3', n: 'Lâmina de Ar', i: 'moon', k: 'hit', mult: 2.1, range: 6, mp: 10, cd: 4500, desc: 'Um corte de vento à distância.' },
-    { id: 'hv4', n: 'Roda de Vento', i: 'tornado', k: 'aoe', mult: 1.9, rad: 2.2, mp: 16, cd: 8000, desc: 'Gira e lança todos para longe.' },
+    { id: 'hv1', n: 'Chute Giratório', i: 'sprint', k: 'hit', mult: 1.6, mp: 4, cd: 1000, desc: 'Um chute rápido e certeiro.' },
+    { id: 'hv2', n: 'Voo da Garça', i: 'eagle-emblem', k: 'dash', mult: 2.3, mp: 8, cd: 6000, range: 7, desc: 'Plana até o alvo.' },
+    { id: 'hv3', n: 'Lâmina de Ar', i: 'moon', k: 'hit', mult: 2.85, range: 6, mp: 10, cd: 4500, desc: 'Um corte de vento à distância.' },
+    { id: 'hv4', n: 'Roda de Vento', i: 'tornado', k: 'aoe', mult: 2.6, rad: 2.2, mp: 16, cd: 8000, desc: 'Gira e lança todos para longe.' },
     { id: 'hv5', n: 'Pés Leves', i: 'boots', k: 'buff', b: { aspd: 40, spd: 1 }, dur: 8000, mp: 12, cd: 20000, desc: 'Você corre e ataca muito mais rápido.' },
-    { id: 'hv6', n: 'Quatro Ventos', i: 'magic-swirl', k: 'multi', mult: .85, cnt: 4, same: 1, mp: 16, cd: 7500, desc: 'Quatro chutes no mesmo alvo.' },
-    { id: 'hv7', n: 'Olho do Furacão', i: 'lightning-storm', k: 'zone', mult: .8, rad: 2, dur: 3500, tick: 500, range: 5, mp: 24, cd: 15000, desc: 'Um furacão corta a área.' },
+    { id: 'hv6', n: 'Quatro Ventos', i: 'magic-swirl', k: 'multi', mult: 1.15, cnt: 4, same: 1, mp: 16, cd: 7500, desc: 'Quatro chutes no mesmo alvo.' },
+    { id: 'hv7', n: 'Olho do Furacão', i: 'lightning-storm', k: 'zone', mult: 1.05, rad: 2, dur: 3500, tick: 500, range: 5, mp: 24, cd: 15000, desc: 'Um furacão corta a área.' },
     { id: 'hv8', n: 'Manto de Brisa', i: 'leaf-swirl', k: 'shield', pct: 26, dur: 8000, mp: 14, cd: 20000, desc: 'O vento desvia 26% da vida em dano.' },
-    { id: 'hv9', n: 'Sopro do Tufão', i: 'snowflake', k: 'line', mult: 2.5, range: 7, slow: 1, mp: 18, cd: 9500, desc: 'Uma rajada em linha que desacelera.' },
-    { id: 'hv10', n: 'Dragão do Vento', i: 'star-swirl', k: 'aoe', at: 1, range: 6, mult: 5.2, rad: 3.4, mp: 40, cd: 46000, desc: 'Um dragão de vento envolve os inimigos.' },
+    { id: 'hv9', n: 'Sopro do Tufão', i: 'snowflake', k: 'line', mult: 3.4, range: 7, slow: 1, mp: 18, cd: 9500, desc: 'Uma rajada em linha que desacelera.' },
+    { id: 'hv10', n: 'Dragão do Vento', i: 'star-swirl', k: 'aoe', at: 1, range: 6, mult: 7.05, rad: 3.4, mp: 40, cd: 46000, desc: 'Um dragão de vento envolve os inimigos.' },
   ],
   harmonia: [
-    { id: 'hh1', n: 'Palma Serena', i: 'sparkles', k: 'hit', mult: 2.1, range: 5, mp: 8, cd: 2600, desc: 'Uma esfera de chi rosa.' },
+    { id: 'hh1', n: 'Palma Serena', i: 'sparkles', k: 'hit', mult: 1.5, range: 5, mp: 4, cd: 1000, desc: 'Uma esfera de chi rosa.' },
     { id: 'hh2', n: 'Respiração Profunda', i: 'healing', k: 'heal', pct: 26, mp: 14, cd: 7500, desc: 'Cura 26% da vida.' },
-    { id: 'hh3', n: 'Pétalas Cortantes', i: 'rose', k: 'multi', mult: 1.1, cnt: 4, range: 6, mp: 14, cd: 5500, desc: 'Quatro pétalas em alvos diferentes.' },
+    { id: 'hh3', n: 'Pétalas Cortantes', i: 'rose', k: 'multi', mult: 1.25, cnt: 4, range: 6, mp: 14, cd: 5500, desc: 'Quatro pétalas em alvos diferentes.' },
     { id: 'hh4', n: 'Fluxo Vital', i: 'heart-plus', k: 'hot', pct: 3.5, dur: 9000, tick: 1000, mp: 14, cd: 16000, desc: 'Cura 3,5% por segundo por 9 s.' },
     { id: 'hh5', n: 'Bolha de Paz', i: 'water-drop', k: 'shield', pct: 34, dur: 10000, mp: 18, cd: 22000, desc: 'Absorve 34% da vida em dano.' },
-    { id: 'hh6', n: 'Maré Interior', i: 'moon-orbit', k: 'aoe', mult: 2.2, rad: 2.5, leech: 15, mp: 20, cd: 10000, desc: 'Uma onda que fere e devolve vida.' },
-    { id: 'hh7', n: 'Jardim Zen', i: 'plants-and-animals', k: 'zone', self: 1, mult: .5, heal: 3, rad: 2.1, dur: 6000, tick: 1000, mp: 22, cd: 20000, desc: 'O chão floresce, cura você e fere os outros.' },
+    { id: 'hh6', n: 'Maré Interior', i: 'moon-orbit', k: 'aoe', mult: 2.5, rad: 2.5, leech: 15, mp: 20, cd: 10000, desc: 'Uma onda que fere e devolve vida.' },
+    { id: 'hh7', n: 'Jardim Zen', i: 'plants-and-animals', k: 'zone', self: 1, mult: 0.56, heal: 3, rad: 2.1, dur: 6000, tick: 1000, mp: 22, cd: 20000, desc: 'O chão floresce, cura você e fere os outros.' },
     { id: 'hh8', n: 'Mente Vazia', i: 'triple-yin', k: 'buff', b: { atk: 20, heal: 40, def: 20 }, dur: 12000, mp: 16, cd: 28000, desc: '+20% de dano, +40% de cura e +20% de defesa.' },
-    { id: 'hh9', n: 'Raio da Aurora', i: 'sunbeams', k: 'line', mult: 2.9, range: 7, mp: 22, cd: 11000, desc: 'Um feixe de chi atravessa a linha.' },
-    { id: 'hh10', n: 'Lótus Infinito', i: 'flower-twirl', k: 'aoe', mult: 4.2, rad: 3.4, healPct: 60, mp: 44, cd: 55000, desc: 'Um lótus gigante floresce, cura 60% e explode.' },
+    { id: 'hh9', n: 'Raio da Aurora', i: 'sunbeams', k: 'line', mult: 3.25, range: 7, mp: 22, cd: 11000, desc: 'Um feixe de chi atravessa a linha.' },
+    { id: 'hh10', n: 'Lótus Infinito', i: 'flower-twirl', k: 'aoe', mult: 4.75, rad: 3.4, healPct: 60, mp: 44, cd: 55000, desc: 'Um lótus gigante floresce, cura 60% e explode.' },
   ],
   elemental: [
-    { id: 'ie1', n: 'Orbe de Água', i: 'drop', k: 'hit', mult: 2.1, slow: 1, range: 6, mp: 10, cd: 2600, desc: 'Uma esfera de água que desacelera.' },
+    { id: 'ie1', n: 'Orbe de Água', i: 'drop', k: 'hit', mult: 1.45, slow: 1, range: 6, mp: 4, cd: 1000, desc: 'Uma esfera de água que desacelera.' },
     { id: 'ie2', n: 'Chamar Fogo', i: 'fire', k: 'summon', what: 'elem_fogo', count: 1, max: 2, dur: 25000, mp: 18, cd: 11000, desc: 'Um elemental de fogo luta com você.' },
-    { id: 'ie3', n: 'Presas da Terra', i: 'crystal-growth', k: 'aoeT', mult: 2.4, rad: 1.8, range: 6, mp: 18, cd: 8000, desc: 'Rochas afiadas saem do chão.' },
+    { id: 'ie3', n: 'Presas da Terra', i: 'crystal-growth', k: 'aoeT', mult: 1.3, rad: 1.8, range: 6, mp: 18, cd: 8000, desc: 'Rochas afiadas saem do chão.' },
     { id: 'ie4', n: 'Chamar Gelo', i: 'frozen-orb', k: 'summon', what: 'elem_gelo', count: 1, max: 2, dur: 25000, mp: 18, cd: 11000, desc: 'Um elemental de gelo luta com você.' },
-    { id: 'ie5', n: 'Arco Voltaico', i: 'lightning-arc', k: 'chain', mult: 1.6, cnt: 5, range: 6, mp: 18, cd: 8500, desc: 'O raio pula entre 5 inimigos.' },
+    { id: 'ie5', n: 'Arco Voltaico', i: 'lightning-arc', k: 'chain', mult: 0.87, cnt: 5, range: 6, mp: 18, cd: 8500, desc: 'O raio pula entre 5 inimigos.' },
     { id: 'ie6', n: 'Pacto dos Quatro', i: 'mineral-heart', k: 'buff', b: { atk: 20, summ: 40, aoe: 15 }, dur: 12000, mp: 16, cd: 28000, desc: 'Você e os elementais ficam mais fortes.' },
-    { id: 'ie7', n: 'Tormenta', i: 'lightning-storm', k: 'zone', mult: .95, rad: 2.2, dur: 4000, tick: 500, range: 6, mp: 26, cd: 15000, desc: 'Vento e raios castigam a área.' },
+    { id: 'ie7', n: 'Tormenta', i: 'lightning-storm', k: 'zone', mult: 0.52, rad: 2.2, dur: 4000, tick: 500, range: 6, mp: 26, cd: 15000, desc: 'Vento e raios castigam a área.' },
     { id: 'ie8', n: 'Couraça de Rocha', i: 'skull-shield', k: 'shield', pct: 34, dur: 10000, mp: 18, cd: 22000, desc: 'Pedras absorvem 34% da vida em dano.' },
     { id: 'ie9', n: 'Despertar o Golem', i: 'troll', k: 'summon', what: 'golem_inv', count: 1, max: 1, dur: 30000, mp: 30, cd: 32000, desc: 'Um golem enorme defende você.' },
-    { id: 'ie10', n: 'Convergência', i: 'star-medal', k: 'aoeT', mult: 6.4, rad: 3.4, range: 7, mp: 48, cd: 50000, desc: 'Os quatro elementos explodem juntos.' },
+    { id: 'ie10', n: 'Convergência', i: 'star-medal', k: 'aoeT', mult: 3.45, rad: 3.4, range: 7, mp: 48, cd: 50000, desc: 'Os quatro elementos explodem juntos.' },
   ],
   draconico: [
-    { id: 'id1', n: 'Cuspe de Dragão', i: 'fireball', k: 'hit', mult: 2.3, range: 6, mp: 10, cd: 2600, desc: 'Uma cabeça de dragão em chamas.' },
+    { id: 'id1', n: 'Cuspe de Dragão', i: 'fireball', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, desc: 'Uma cabeça de dragão em chamas.' },
     { id: 'id2', n: 'Ovo Ancestral', i: 'cut-diamond', k: 'summon', what: 'filhote', count: 1, max: 2, dur: 25000, mp: 18, cd: 12000, desc: 'Um draco jovem luta com você.' },
-    { id: 'id3', n: 'Sopro Rubro', i: 'fire-wave', k: 'line', mult: 2.6, range: 6, mp: 16, cd: 7500, desc: 'Fogo de dragão em linha.' },
+    { id: 'id3', n: 'Sopro Rubro', i: 'fire-wave', k: 'line', mult: 1.1, range: 6, mp: 16, cd: 7500, desc: 'Fogo de dragão em linha.' },
     { id: 'id4', n: 'Olhar do Predador', i: 'beast-eye', k: 'buff', b: { crit: 18, atk: 15 }, dur: 10000, mp: 14, cd: 24000, desc: '+18% de crítico e +15% de dano.' },
-    { id: 'id5', n: 'Garra Dracônica', i: 'flaming-claw', k: 'aoeT', mult: 2.7, rad: 1.6, range: 5, mp: 18, cd: 9000, desc: 'Três garras rasgam a área.' },
+    { id: 'id5', n: 'Garra Dracônica', i: 'flaming-claw', k: 'aoeT', mult: 1.15, rad: 1.6, range: 5, mp: 18, cd: 9000, desc: 'Três garras rasgam a área.' },
     { id: 'id6', n: 'Escamas Vivas', i: 'winged-shield', k: 'shield', pct: 32, dur: 10000, mp: 18, cd: 22000, desc: 'Escamas absorvem 32% da vida.' },
-    { id: 'id7', n: 'Lava Viva', i: 'lava', k: 'zone', mult: .9, rad: 2.2, dur: 5000, tick: 500, range: 6, mp: 26, cd: 16000, desc: 'O chão vira lava.' },
+    { id: 'id7', n: 'Lava Viva', i: 'lava', k: 'zone', mult: 0.39, rad: 2.2, dur: 5000, tick: 500, range: 6, mp: 26, cd: 16000, desc: 'O chão vira lava.' },
     { id: 'id8', n: 'Forma de Dragão', i: 'wolf-head', k: 'buff', b: { atk: 35, def: 25, aspd: 15 }, dur: 10000, mp: 24, cd: 40000, desc: 'O espírito do dragão toma o seu corpo.' },
     { id: 'id9', n: 'Dragão Ancestral', i: 'meteor-impact', k: 'summon', what: 'dragao_inv', count: 1, max: 1, dur: 25000, mp: 36, cd: 40000, desc: 'Um dragão adulto vem lutar por você.' },
-    { id: 'id10', n: 'Revoada de Dragões', i: 'comet-spark', k: 'zone', mult: 1.7, rad: 3.2, dur: 5000, tick: 500, range: 7, mp: 48, cd: 52000, desc: 'Dragões mergulham sobre a área.' },
+    { id: 'id10', n: 'Revoada de Dragões', i: 'comet-spark', k: 'zone', mult: 0.72, rad: 3.2, dur: 5000, tick: 500, range: 7, mp: 48, cd: 52000, desc: 'Dragões mergulham sobre a área.' },
   ],
   espectral: [
-    { id: 'is1', n: 'Assombrar', i: 'ghost', k: 'hit', mult: 2.1, range: 6, mp: 10, cd: 2500, desc: 'Um fantasma atravessa o alvo.' },
+    { id: 'is1', n: 'Assombrar', i: 'ghost', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, desc: 'Um fantasma atravessa o alvo.' },
     { id: 'is2', n: 'Espírito Errante', i: 'overmind', k: 'summon', what: 'espirito', count: 1, max: 3, dur: 28000, mp: 16, cd: 8000, desc: 'Um espírito flutua e ataca.' },
-    { id: 'is3', n: 'Procissão de Almas', i: 'skull-crossed-bones', k: 'line', mult: 2.4, slow: 1, range: 7, mp: 16, cd: 8500, desc: 'Almas marcham em linha e desaceleram.' },
-    { id: 'is4', n: 'Beijo do Além', i: 'heart-drop', k: 'leech', mult: 1.8, heal: 45, range: 6, mp: 14, cd: 6000, desc: 'Rouba a vida do alvo.' },
+    { id: 'is3', n: 'Procissão de Almas', i: 'skull-crossed-bones', k: 'line', mult: 3.45, slow: 1, range: 7, mp: 16, cd: 8500, desc: 'Almas marcham em linha e desaceleram.' },
+    { id: 'is4', n: 'Beijo do Além', i: 'heart-drop', k: 'leech', mult: 2.6, heal: 45, range: 6, mp: 14, cd: 6000, desc: 'Rouba a vida do alvo.' },
     { id: 'is5', n: 'Véu dos Mortos', i: 'moon', k: 'shield', pct: 33, dur: 10000, mp: 18, cd: 22000, desc: 'Fantasmas absorvem 33% da vida.' },
-    { id: 'is6', n: 'Corrente Espectral', i: 'eclipse', k: 'chain', mult: 1.6, cnt: 5, range: 6, mp: 18, cd: 9000, desc: 'O espírito passa por 5 inimigos.' },
-    { id: 'is7', n: 'Cemitério', i: 'skull-crack', k: 'zone', mult: .85, rad: 2.3, dur: 4500, tick: 500, range: 6, mp: 26, cd: 15000, desc: 'Almas sobem do chão e ferem.' },
+    { id: 'is6', n: 'Corrente Espectral', i: 'eclipse', k: 'chain', mult: 2.3, cnt: 5, range: 6, mp: 18, cd: 9000, desc: 'O espírito passa por 5 inimigos.' },
+    { id: 'is7', n: 'Cemitério', i: 'skull-crack', k: 'zone', mult: 1.2, rad: 2.3, dur: 4500, tick: 500, range: 6, mp: 26, cd: 15000, desc: 'Almas sobem do chão e ferem.' },
     { id: 'is8', n: 'Terceiro Olho', i: 'crystal-ball', k: 'buff', b: { summ: 50, cdr: 15, ls: 5 }, dur: 12000, mp: 16, cd: 28000, desc: '+50% de dano dos espíritos e recarga menor.' },
     { id: 'is9', n: 'Coro dos Espíritos', i: 'magic-portal', k: 'summon', what: 'espirito', count: 3, max: 6, dur: 18000, mp: 34, cd: 38000, desc: 'Três espíritos de uma vez.' },
-    { id: 'is10', n: 'Mundo Invertido', i: 'death-skull', k: 'aoe', at: 1, range: 6, mult: 5.0, rad: 3.4, leech: 20, mp: 48, cd: 50000, desc: 'O outro lado engole os inimigos.' },
+    { id: 'is10', n: 'Mundo Invertido', i: 'death-skull', k: 'aoe', at: 1, range: 6, mult: 7.15, rad: 3.4, leech: 20, mp: 48, cd: 50000, desc: 'O outro lado engole os inimigos.' },
   ],
 };
 for (const k in SPEC2) SPEC_SKILLS[k] = sk(SPEC2[k].map(s => ({ tag: k, ...s })));
@@ -853,13 +853,19 @@ const STORY = [
 
 /* data/pvpbal.js */
 /* Balanceamento só do PvP, medido por simulação (ferramentas/pvp_sim.mjs):
-   all = dano geral entre jogadores, heal = força de curas e escudos,
+   all = dano geral entre jogadores,
    dmg = ajuste de cada especialização para todas ficarem perto de 50% de vitórias. */
-const PVP_BAL = { all: 1, heal: .24, dmg: {furia: 0.71, armas: 0.849, gladiador: 0.914, fogo: 1.064, gelo: 1.322, arcano: 1.33, precisao: 0.942, tempestade: 1.09, selvagem: 0.908, bastiao: 0.742, vinganca: 0.506, juramento: 0.73, luz: 1.223, natureza: 1.391, lua: 0.919, ossos: 1.305, praga: 1.197, sangue: 0.987, punho: 0.702, vento: 0.898, harmonia: 0.693, elemental: 1.024, draconico: 0.806, espectral: 1.296} };
-const PVP_HP = 100, PVP_HPR = 210;   // vida × 100 no balanceado e × 210 no poder real: dois heróis iguais lutam de 1 a 1 minuto e meio (v56)
-/* ritmo da luta: a mana volta rápido e cada habilidade gasta pouco; cura perde força com o tempo;
+const PVP_BAL = { all: 1, dmg: {furia: 0.728, armas: 0.634, gladiador: 0.927, fogo: 1.275, gelo: 1.041, arcano: 1.389, precisao: 1.458, tempestade: 1.422, selvagem: 1.118, bastiao: 0.63, vinganca: 0.563, juramento: 0.546, luz: 0.918, natureza: 1.058, lua: 1.049, ossos: 1.207, praga: 1.216, sangue: 0.89, punho: 0.726, vento: 0.765, harmonia: 0.506, elemental: 1.167, draconico: 1.268, espectral: 1.091} };
+/* no poder real a roda e o equipamento favorecem algumas especializações: este ajuste devolve o equilíbrio entre elas (medido do nível 300 ao 1 milhão, v61).
+   O nível, os itens e a build de cada jogador continuam contando inteiros */
+const PVP_REAL = {furia: 0.72, armas: 1.04, gladiador: 0.95, fogo: 1.11, gelo: 1.1, arcano: 0.96, precisao: 0.67, tempestade: 1.28, selvagem: 1.19, bastiao: 1.04, vinganca: 0.84, juramento: 1.14, luz: 1.12, natureza: 1.29, lua: 0.96, ossos: 1.1, praga: 1.41, sangue: 0.67, punho: 0.66, vento: 1.12, harmonia: 0.89, elemental: 1.21, draconico: 0.79, espectral: 1.29};
+const PVP_HP = 36, PVP_HPR = 76;   // vida × 36 no balanceado e × 76 no poder real (v61: menos que antes, porque agora cada um tem 10 poções e as curas são inteiras)
+/* ritmo da luta: a mana volta rápido e cada habilidade gasta pouco;
    depois de 60 s o dano dos dois lados sobe 5% por segundo, então nenhuma luta fica infinita */
-const PVP_MP = { custo: .5, volta: .07 }, pvpCansaco = t => Math.max(0, Math.min(1, 1 - (t - 12000) / 45000)), pvpFuria = t => 1 + Math.max(0, t - 60000) / 1000 * .05;
+const PVP_MP = { custo: .5, volta: .07 }, pvpFuria = t => 1 + Math.max(0, t - 60000) / 1000 * .05;
+/* v61: no PvP a cura, o escudo e a poção devolvem a % INTEIRA da vida. Para a luta acabar, as curas voltam mais devagar
+   (recarga × PVP_CD_CURA, sem redução) e a regeneração parada do equipamento e da roda para em PVP_REGEN % por segundo */
+const PVP_CD_CURA = 4, PVP_REGEN = .5, PVP_LS = 8, lsPvp = S => Math.min(PVP_LS, S.B.ls - S.TB.ls) + S.TB.ls;   // roubo de vida parado: até 8%; o das habilidades vale inteiro
 /* PvP com poder real: o dano cresce no mesmo passo da vida. Do nível 30 ao 5.000 a vida cresce 350 vezes e o dano 355 (v56), e a proporção
    continua a mesma até o nível 1 bilhão. O freio depende só do NÍVEL de quem bate (nunca da build) e não existe fora do PvP.
    A mesma tabela está em src/worker.js */
@@ -870,8 +876,6 @@ const pvpVida = L => L <= 30 ? 1 : L >= 5000 ? .916 : 1 - .084 * Math.log(L / 30
 /* nenhum golpe tira mais de 7% da vida, e em 1 segundo não passa de 13%: o mais forte vence mais rápido, mas nunca num golpe só */
 const PVP_TETO_G = .07, PVP_TETO_S = .13;
 function pvpTeto(o, v, mhp, t) { if (t - (o.tgT || 0) > 1000) { o.tgT = t; o.tgS = 0 } const c = Math.max(0, Math.min(v, mhp * PVP_TETO_G, mhp * PVP_TETO_S - o.tgS)); o.tgS += c; return c }
-/* as curas e escudos em % continuam devolvendo a MESMA quantidade de antes da v51 (senão seriam 50 vezes maiores também) */
-const pvpCuraK = () => !CH || !CH._pvp ? 1 : CH._pvp === 2 ? 1 / PVP_HPR : 20 / PVP_HP;
 /* balanceado = mesmo nível para os dois: o nível do personagem não muda nada (v50) */
 const pvpNivel = () => ({ atk: 1, hp: 1 });
 /* a roda vale pelo JEITO de distribuir, não pela quantidade: cada atributo tem um teto e recebe a raiz da parte dos pontos que está nele.
@@ -1037,6 +1041,10 @@ const critReal = v => v <= 50 ? v : 50 + 35 * (1 - Math.exp(-(v - 50) / 110));
 let STATS = null;
 /* os efeitos das habilidades (P.tb) usam o relógio do jogo; as poções e comidas (ch.buffs) usam a hora do computador */
 const relogio = () => typeof VT === 'number' ? VT : 0;
+/* bônus das habilidades ativas (v61): "+25% de ataque" é 25% do total, sem se perder no meio do que já vem do equipamento e da roda.
+   Ataque, área, sangramento e invocações multiplicam o dano em rollDmg; vida e escudo em curaMul; o resto entra aqui */
+function efeitos(B) { const E = emptyB(); if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > relogio()) addB(E, t.b); for (const k of ['ls', 'refl', 'regen', 'mpr', 'xp', 'gold', 'mf']) if (E[k]) B[k] = (B[k] || 0) + E[k]; return E }
+function comEfeitos(S, E) { S.TB = E; S.def *= 1 + E.def / 100; S.mhp *= 1 + E.hp / 100; S.crit = Math.min(100, S.crit + E.crit); S.critDmg += E.critDmg; S.aspd = Math.max(40, S.aspd / (1 + E.aspd / 100)); S.cdr = Math.min(65, S.cdr + E.cdr); S.mspd += E.mspd || 0; return S }
 function calcStats(ch, now = Date.now()) {
   if (ch._eqLvl || ch._pvp === 1) return eqStats(ch, now); const C = CLASSES[ch.cls], L = ch.lvl - 1, B = emptyB(), flat = { hp: 0, atk: 0, def: 0, crit: 0 };
   const spec = C.specs.find(s => s.id === ch.spec) || C.specs[0];
@@ -1050,7 +1058,7 @@ function calcStats(ch, now = Date.now()) {
   petBonus(ch, B); if (typeof guildaBonus === 'function') guildaBonus(B);
   for (const f of ch.buffs) if (f.until > now) addB(B, f.b);
   if (ch.house && typeof houseBonus === 'function') addB(B, houseBonus(ch));
-  if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > relogio()) addB(B, t.b);
+  const TB = efeitos(B);
   /* o que passa do limite de um atributo vira outro, para nenhum ponto ser jogado fora */
   const passa = (k, lim, d, q) => { if (B[k] > lim) { X[d] += (B[k] - lim) * q; B[k] = lim } }; passa('aspd', 200, 'all', .5); passa('cdr', 50, 'sk', 1); passa('mspd', 120, 'hp', .5); passa('ls', 40, 'hp', 1); passa('refl', 150, 'def', 1); 
   /* crítico: até 50% conta inteiro; daí para cima rende cada vez menos e nunca passa de 85%. A metade do que não coube vira dano crítico */
@@ -1062,15 +1070,15 @@ function calcStats(ch, now = Date.now()) {
   const def = (base.def + g.def * L + flat.def) * (1 + (B.def + X.def) / 100);
      // PvP com poder real: estes mesmos números; só a vida é × PVP_HPR
   STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: ch._pvp === 2 ? mhp * PVP_HPR * pvpVida(ch.lvl) : mhp, mmp, atk, def, crit, critT, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
-  return STATS;
+  return comEfeitos(STATS, TB);
 }
 /* PvP (v45): a armadura não conta. Valem a classe, a especialização, a roda e um pouquinho o nível.
    Todos partem dos atributos do nível 100; as contas de nível e roda ficam em js/data/pvpbal.js. */
 const EQ_KIT = { atk: 493, def: 320, hp: 2320 };
 function eqStats(ch, now) {
   const C = CLASSES[ch.cls], B = emptyB(), spec = C.specs.find(s => s.id === ch.spec) || C.specs[0], N = pvpNivel(ch.lvl); addB(B, spec.b); addB(B, pvpRoda(ch.spec, ch.wheel, ch.lvl));
-  if (typeof P !== 'undefined' && P && P.tb) for (const t of P.tb) if (t.until > relogio()) addB(B, t.b); const b = C.base, g = C.grow, L = PVP_EQ_LVL - 1, atk = (b.atk + g.atk * L + EQ_KIT.atk) * (1 + B.atk / 100) * N.atk;
-  return STATS = { C, spec, B, X: null, atkV: atk, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100) * N.hp, mmp: 10 * (b.mp + g.mp * L) * (1 + B.mpr / 200), atk, def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} };
+  const TB = efeitos(B), b = C.base, g = C.grow, L = PVP_EQ_LVL - 1, atk = (b.atk + g.atk * L + EQ_KIT.atk) * (1 + B.atk / 100) * N.atk;
+  return STATS = comEfeitos({ C, spec, B, X: null, atkV: atk, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100) * N.hp, mmp: 10 * (b.mp + g.mp * L) * (1 + B.mpr / 200), atk, def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} }, TB);
 }
 /* quanto dano por segundo este herói faz, mais ou menos. Serve só para acertar o ritmo da luta com poder real */
 const pvpForca = S => atkRef(S) * (1 + S.B.all / 100) * (1 + S.B.sk / 200) * (1 + S.crit / 100 * S.critDmg / 100) * (.35 * S.C.aspd / S.aspd + .65 / (1 - S.cdr / 100));

@@ -22,10 +22,12 @@ const cabF = (L = 30, o = {}) => (g, x, y, a, t, p, tr) => {
 };
 /* arco de energia nas mãos de quem atira: abre, puxa a corda e solta */
 function arcoE(s, t, pal, o = {}) {
-  const p = PAL3[pal], T0 = o.t || 150, R = o.r || 21; f3(T0 + 190, (g, k, tm) => {
+  const p = PAL3[pal], T0 = o.t || 150, R = o.r || 21, w = typeof armaDe === 'function' && ARM.im && armaDe(s), tem = w && w.cls === 'arqueira'; let mi = null;   // quem já tem um arco na mão mira com ele: nenhum outro arco aparece por cima
+  if (tem) { const [x0, y0] = ecen(s), [tx, ty] = t ? ecen(t) : [x0 + [0, 0, -9, 9][s.dir | 0], y0 + [9, -9, 0, 0][s.dir | 0]]; mi = s.mira = { a: Math.atan2(ty - y0, tx - x0), t0: now, T0, ate: now + T0 + 420 } }
+  f3(T0 + 190, (g, k, tm) => {
     const [x0, y0] = ecen(s), [tx, ty] = t ? ecen(t) : [x0 + (s.dir === 2 ? -9 : 9), y0], a = Math.atan2(ty - y0, tx - x0), pux = tm < T0 ? eo(tm / T0) : Math.max(0, 1 - (tm - T0) / 40), al = tm > T0 ? 1 - (tm - T0) / 190 : Math.min(1, tm / 50), x = x0 + Math.cos(a) * 10, y = y0 + Math.sin(a) * 10 - 2;
-    g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(a); for (const [w, c] of [[6, p[0]], [4, p[1]], [1.6, p[3]]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-5 - pux * 4, -R); g.quadraticCurveTo(12, -R * .55, 7, 0); g.quadraticCurveTo(12, R * .55, -5 - pux * 4, R); g.stroke() } const cx = -5 - pux * 13; g.strokeStyle = p[3]; g.lineWidth = 1; g.beginPath(); g.moveTo(-5 - pux * 4, -R); g.lineTo(cx, 0); g.lineTo(-5 - pux * 4, R); g.stroke(); g.restore();
-    if (tm < T0) { flechaG(g, x + Math.cos(a) * 12, y + Math.sin(a) * 12, a, p, 26, { w: o.w || .9 }); if (o.carga) for (let i = 0; i < 8; i++) { const q = 1 - ((tm / T0 * 1.6 + i / 8) % 1), an = i * 2.4 + tm / 200; disc(g, x + Math.cos(an) * 40 * q, y + Math.sin(an) * 30 * q, 2.4 * (1 - q) + 1, p[2 + i % 2]) } } glow3(x, y, 34 + (o.carga ? 26 * pux : 0), p[1], .55 * al);
+    if (tem) { if (tm < T0) mi.a = a } else { g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(a); for (const [w, c] of [[6, p[0]], [4, p[1]], [1.6, p[3]]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-5 - pux * 4, -R); g.quadraticCurveTo(12, -R * .55, 7, 0); g.quadraticCurveTo(12, R * .55, -5 - pux * 4, R); g.stroke() } const cx = -5 - pux * 13; g.strokeStyle = p[3]; g.lineWidth = 1; g.beginPath(); g.moveTo(-5 - pux * 4, -R); g.lineTo(cx, 0); g.lineTo(-5 - pux * 4, R); g.stroke(); g.restore() }
+    if (tm < T0) { if (!tem) flechaG(g, x + Math.cos(a) * 12, y + Math.sin(a) * 12, a, p, 26, { w: o.w || .9 }); if (o.carga) for (let i = 0; i < 8; i++) { const q = 1 - ((tm / T0 * 1.6 + i / 8) % 1), an = i * 2.4 + tm / 200; disc(g, x + Math.cos(an) * 40 * q, y + Math.sin(an) * 30 * q, 2.4 * (1 - q) + 1, p[2 + i % 2]) } } glow3(x, y, 34 + (o.carga ? 26 * pux : 0), p[1], .55 * al);
   });
   setTimeout(() => { const [x, y] = ecen(s), [tx, ty] = t ? ecen(t) : [x + 9, y], a = Math.atan2(ty - y, tx - x); anelF(x + Math.cos(a) * 24, y + Math.sin(a) * 24, a, pal, (o.w || 1) * 15) }, T0); return T0;
 }

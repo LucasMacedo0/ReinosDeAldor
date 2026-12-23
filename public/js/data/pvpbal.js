@@ -1,11 +1,17 @@
 /* Balanceamento só do PvP, medido por simulação (ferramentas/pvp_sim.mjs):
-   all = dano geral entre jogadores, heal = força de curas e escudos,
+   all = dano geral entre jogadores,
    dmg = ajuste de cada especialização para todas ficarem perto de 50% de vitórias. */
-const PVP_BAL = { all: 1, heal: .24, dmg: {furia: 0.71, armas: 0.849, gladiador: 0.914, fogo: 1.064, gelo: 1.322, arcano: 1.33, precisao: 0.942, tempestade: 1.09, selvagem: 0.908, bastiao: 0.742, vinganca: 0.506, juramento: 0.73, luz: 1.223, natureza: 1.391, lua: 0.919, ossos: 1.305, praga: 1.197, sangue: 0.987, punho: 0.702, vento: 0.898, harmonia: 0.693, elemental: 1.024, draconico: 0.806, espectral: 1.296} };
-const PVP_HP = 100, PVP_HPR = 210;   // vida × 100 no balanceado e × 210 no poder real: dois heróis iguais lutam de 1 a 1 minuto e meio (v56)
-/* ritmo da luta: a mana volta rápido e cada habilidade gasta pouco; cura perde força com o tempo;
+const PVP_BAL = { all: 1, dmg: {furia: 0.728, armas: 0.634, gladiador: 0.927, fogo: 1.275, gelo: 1.041, arcano: 1.389, precisao: 1.458, tempestade: 1.422, selvagem: 1.118, bastiao: 0.63, vinganca: 0.563, juramento: 0.546, luz: 0.918, natureza: 1.058, lua: 1.049, ossos: 1.207, praga: 1.216, sangue: 0.89, punho: 0.726, vento: 0.765, harmonia: 0.506, elemental: 1.167, draconico: 1.268, espectral: 1.091} };
+/* no poder real a roda e o equipamento favorecem algumas especializações: este ajuste devolve o equilíbrio entre elas (medido do nível 300 ao 1 milhão, v61).
+   O nível, os itens e a build de cada jogador continuam contando inteiros */
+const PVP_REAL = {furia: 0.72, armas: 1.04, gladiador: 0.95, fogo: 1.11, gelo: 1.1, arcano: 0.96, precisao: 0.67, tempestade: 1.28, selvagem: 1.19, bastiao: 1.04, vinganca: 0.84, juramento: 1.14, luz: 1.12, natureza: 1.29, lua: 0.96, ossos: 1.1, praga: 1.41, sangue: 0.67, punho: 0.66, vento: 1.12, harmonia: 0.89, elemental: 1.21, draconico: 0.79, espectral: 1.29};
+const PVP_HP = 36, PVP_HPR = 76;   // vida × 36 no balanceado e × 76 no poder real (v61: menos que antes, porque agora cada um tem 10 poções e as curas são inteiras)
+/* ritmo da luta: a mana volta rápido e cada habilidade gasta pouco;
    depois de 60 s o dano dos dois lados sobe 5% por segundo, então nenhuma luta fica infinita */
-const PVP_MP = { custo: .5, volta: .07 }, pvpCansaco = t => Math.max(0, Math.min(1, 1 - (t - 12000) / 45000)), pvpFuria = t => 1 + Math.max(0, t - 60000) / 1000 * .05;
+const PVP_MP = { custo: .5, volta: .07 }, pvpFuria = t => 1 + Math.max(0, t - 60000) / 1000 * .05;
+/* v61: no PvP a cura, o escudo e a poção devolvem a % INTEIRA da vida. Para a luta acabar, as curas voltam mais devagar
+   (recarga × PVP_CD_CURA, sem redução) e a regeneração parada do equipamento e da roda para em PVP_REGEN % por segundo */
+const PVP_CD_CURA = 4, PVP_REGEN = .5, PVP_LS = 8, lsPvp = S => Math.min(PVP_LS, S.B.ls - S.TB.ls) + S.TB.ls;   // roubo de vida parado: até 8%; o das habilidades vale inteiro
 /* PvP com poder real: o dano cresce no mesmo passo da vida. Do nível 30 ao 5.000 a vida cresce 350 vezes e o dano 355 (v56), e a proporção
    continua a mesma até o nível 1 bilhão. O freio depende só do NÍVEL de quem bate (nunca da build) e não existe fora do PvP.
    A mesma tabela está em src/worker.js */
@@ -16,8 +22,6 @@ const pvpVida = L => L <= 30 ? 1 : L >= 5000 ? .916 : 1 - .084 * Math.log(L / 30
 /* nenhum golpe tira mais de 7% da vida, e em 1 segundo não passa de 13%: o mais forte vence mais rápido, mas nunca num golpe só */
 const PVP_TETO_G = .07, PVP_TETO_S = .13;
 function pvpTeto(o, v, mhp, t) { if (t - (o.tgT || 0) > 1000) { o.tgT = t; o.tgS = 0 } const c = Math.max(0, Math.min(v, mhp * PVP_TETO_G, mhp * PVP_TETO_S - o.tgS)); o.tgS += c; return c }
-/* as curas e escudos em % continuam devolvendo a MESMA quantidade de antes da v51 (senão seriam 50 vezes maiores também) */
-const pvpCuraK = () => !CH || !CH._pvp ? 1 : CH._pvp === 2 ? 1 / PVP_HPR : 20 / PVP_HP;
 /* balanceado = mesmo nível para os dois: o nível do personagem não muda nada (v50) */
 const pvpNivel = () => ({ atk: 1, hp: 1 });
 /* a roda vale pelo JEITO de distribuir, não pela quantidade: cada atributo tem um teto e recebe a raiz da parte dos pontos que está nele.
