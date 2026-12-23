@@ -12,7 +12,7 @@ const T = 32;
 const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 function fmt(n) {
   if (!isFinite(n)) return '∞';
-  n = Math.floor(n); if (Math.abs(n) < 10000) return n.toLocaleString('pt-BR');
+  n = Math.floor(n); if (Math.abs(n) < 10000) return Math.abs(n) < 1000 ? '' + n : (n / 1000 | 0) + '.' + String(Math.abs(n) % 1000).padStart(3, '0');   // antes usava toLocaleString, 20 vezes mais lento
   let i = 0; while (Math.abs(n) >= 1000 && i < SUF.length - 1) { n /= 1000; i++ }
   return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)).replace('.', ',') + SUF[i];
 }

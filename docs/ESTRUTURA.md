@@ -290,3 +290,11 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - `js/engine/skfx49.js`: efeitos das 12 e o ataque básico novo. Pantera e urso: `assets/fx/bichos49.webp` (`ferramentas_arte/r3d/bichos49.py`).
 - `CH.set.seguir` (padrão ligado): desligado, o herói não anda sozinho até o alvo. Opção na janela Macro, botão "Seguir" e tecla U.
 - `preso`: monstros param 2 s; em PvP 1,5 s com 8 s de imunidade; chefes só ficam lentos.
+
+## v50 — Otimização, pets, poder real e jogadores em tempo real
+- `js/engine/oficina.js`: dois workers montam os heróis e pintam os efeitos fora da tela principal (`montaOfi`, `preparaFx`). Sem worker, volta ao jeito antigo.
+- `js/engine/ground.js`: o chão é feito em pedaços (`blocoPassos` é um gerador; `blocoAosPoucos` usa 3–4 ms por quadro). Bloco velho continua na tela até o novo ficar pronto.
+- `js/ui/chars.js`: `CFOL` guarda a folha de cada herói; escolher outro só troca a marcação.
+- Pets: `PET_NV = 1000`, regras em `js/game/petgear.js`; movimento e ataque em `updPet` (`js/game/allies.js`).
+- `pvpReal()`: poder real usa a mesma conta dos monstros (`danoReal`), sem ajuste. Balanceado: `pvpNivel` não muda mais nada.
+- Tempo real: `olMuda` (online.js), mensagens `lv`, `inspr`, `inspf`, `inspx`.

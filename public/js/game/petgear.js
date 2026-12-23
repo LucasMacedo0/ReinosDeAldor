@@ -13,17 +13,20 @@ const PET_SL = {
 const PET_V = [3, 5, 8, 12, 18, 26], PET_MAX = 60, PET_REF = 10;
 const petItN = i => PET_SL[i.s].nomes[i.r], petItI = i => PET_SL[i.s].i[i.r], petItV = i => PET_V[i.r] * (1 + .12 * (i.ref || 0));
 /* o que a peça dá: [texto, atributo do herói, valor] */
-function petItB(i) { const v = petItV(i); return i.s === 'arma' ? [['Dano do pet', '_pd', v * 4], ['Ataque', 'atk', v * .5]] : i.s === 'armadura' ? [['Vida', 'hp', v * .6], ['Defesa', 'def', v * .6]] : [['Bônus do pet', '_pp', v * 3], ['Dano crítico', 'critDmg', v * .8]] }
+function petItB(i) { const v = petItV(i); return i.s === 'arma' ? [['Dano do pet', '_pd', v * .5], ['Ataque', 'atk', v * .5]] : i.s === 'armadura' ? [['Vida', 'hp', v * .6], ['Defesa', 'def', v * .6]] : [['Bônus do pet', '_pp', v * .5], ['Dano crítico', 'critDmg', v * .8]] }
 const petItens = () => CH.pets.itens || (CH.pets.itens = []);
 const petCusto = i => ({ ouro: Math.round(1500 * Math.pow(i.r + 1, 2.2) * Math.pow((i.ref || 0) + 1, 1.7)), fragmento: 2 * (i.r + 1) * ((i.ref || 0) + 1) });
 const petBau = () => 5000 + CH.lvl * 180, petVenda = i => Math.round(400 * Math.pow(i.r + 1, 2.4) * (1 + (i.ref || 0) * .4));
+/* v50: o pet vai até o nível 1.000. No máximo ele dá +25% de ataque ao herói e fica 25% mais forte.
+   O golpe dele é sempre 25% do ataque do mestre (com o aumento do nível e da arma por cima). O bônus próprio de cada pet também para em 25%. */
+const PET_NV = 1000, petNv = o => Math.min(PET_NV, Math.max(1, +o.lvl || 1)) / PET_NV, petAtkPct = o => 25 * petNv(o);
 /* bônus passivo do pet ativo, com o equipamento */
 function petBonus(ch, B) {
   const id = ch.pets && ch.pets.active; if (!id) return; const p = PETS.find(x => x.id === id), o = ch.pets.owned[id]; if (!p || !o) return; let pp = 1;
   for (const k in o.eq || {}) if (o.eq[k]) for (const [, st, v] of petItB(o.eq[k])) if (st === '_pp') pp += v / 100; else if (st[0] !== '_') B[st] = (B[st] || 0) + v;
-  B[p.stat] = (B[p.stat] || 0) + (p.v + p.g * (o.lvl - 1)) * pp;
+  B.atk = (B.atk || 0) + petAtkPct(o); B[p.stat] = (B[p.stat] || 0) + (p.v + (25 - p.v) * petNv(o)) * pp;
 }
-function petDano(p, o) { let k = 1; const w = o.eq && o.eq.arma; if (w) k += petItB(w)[0][2] / 100; return (p.dmg + o.lvl) * k }
+function petDano(p, o) { let k = 1; const w = o.eq && o.eq.arma; if (w) k += petItB(w)[0][2] / 100; return 25 * (1 + petAtkPct(o) / 100) * k }
 /* peça nova. pMin = raridade mínima */
 function petPeca(min = 0) { const W = [52, 27, 14, 5.4, 1.4, .2], t = W.slice(min).reduce((a, b) => a + b, 0); let q = Math.random() * t, r = min; for (; r < 5; r++) { q -= W[r]; if (q <= 0) break } return { u: Date.now().toString(36) + (Math.random() * 1e6 | 0).toString(36), s: pick(['arma', 'armadura', 'amuleto']), r, ref: 0 } }
 function petDrop(min, quieto) {

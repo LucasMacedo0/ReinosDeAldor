@@ -3,7 +3,7 @@ function specSkills() { return (typeof SPEC_SKILLS !== 'undefined' && SPEC_SKILL
 /* barra de 10 espaços: a ordem que o jogador montou na tela Habilidades (null = espaço vazio) */
 function skillList() { const L = specSkills(), S = CH.slotsBy && CH.slotsBy[CH.spec]; if (!S || !S.some(id => L.some(s => s.id === id))) return L; return S.map(id => id ? L.find(s => s.id === id) || null : null) }
 /* custo: sobe com o nível, mas nunca passa de uma fatia da barra (s.mp / 320). Assim a mana dura em qualquer nível e em qualquer classe */
-function custoOf(s) { if (emLuta()) return STATS.mmp * s.mp / 320 * PVP_MP.custo; return Math.min(s.mp * (1 + CH.lvl * .02), STATS.mmp * s.mp / 320) }
+function custoOf(s) { if (emLuta() && !pvpReal()) return STATS.mmp * s.mp / 320 * PVP_MP.custo; return Math.min(s.mp * (1 + CH.lvl * .02), STATS.mmp * s.mp / 320) }
 function cdOf(s) { return s.cd * .8 * (1 - STATS.cdr / 100) / (1 + (ADMF.vhab || 0) / 100) }
 function nearest(from, maxD, n = 1, filter) { return MONS.filter(m => m.hp > 0 && alcanca(from, m, maxD) && (!filter || filter(m))).sort((a, b) => cheb(from, a) - cheb(from, b)).slice(0, n) }
 function within(cx, cy, rad) { const R = rad * T, o = { x: Math.floor(cx / T), y: Math.floor((cy - 4) / T) }; return MONS.filter(m => { if (!vendo(o, m)) return false; const [x, y] = efeet(m); const dx = Math.max(0, Math.abs(x - cx) - (m.rx || 0) * T), dy = (y - cy) / .7; return dx * dx + dy * dy <= R * R }) }
@@ -32,12 +32,12 @@ function castSkill(i, auto) {
     case 'julg': { seen.push(t); fx(P, t, { x: 0, y: 0 }, null, s); setTimeout(() => { if (!P || P.dead || !MONS.includes(t)) return; const c = lineOf(P, t, R), H = naLinha(c, R * T, s.larg); if (!H.includes(t)) H.push(t); H.forEach(m => playerHit(m, mult, o)) }, JULG_T); break }
     case 'salto': { seen.push(t); const de = ecen(P); if (!SKDEMO) fuga(Math.sign(P.x - t.x), Math.sign(P.y - t.y), s.pulo); fx(P, t, { de }, () => playerHit(t, mult, o), s); break }
     case 'marca': seen.push(t); fx(P, t, { x: 0, y: 0 }, () => { playerHit(t, mult, { ...o, mk: 1 }); t.marca = { s, n: 0, ate: now + s.dur, o } }, s); break;
-    case 'passo': { const [ox, oy] = efeet(P), de = { x: P.x, y: P.y }; seen.push(de); const hd = held.length ? KD[held[held.length - 1]] : null, ini = nearest(P, 3)[0], d = hd || (ini ? [Math.sign(P.x - ini.x), Math.sign(P.y - ini.y)] : [[0, 1], [0, -1], [-1, 0], [1, 0]][P.dir]); if (!SKDEMO) fuga(d[0], d[1], s.pulo); const [nx, ny] = efeet(P);
-      fx(P, null, { x: nx, y: ny, de: [ox, oy] }, null, s); P.tb = P.tb.filter(q => q.id !== s.id); P.tb.push({ id: s.id, b: s.b, until: now + s.dur * 1.3 }); calcStats(CH); ZONES.push({ s: { id: 'at4z', rad: s.rad, tick: s.tick, tag: s.tag }, x: ox, y: oy, end: now + s.chao, next: now + 200, o, mult }); break }
+    case 'passo': { const [ox, oy] = efeet(P), de = { x: P.x, y: P.y }; seen.push(de); const hd = held.length ? KD[held[held.length - 1]] : null, ini = nearest(P, 3)[0], d = hd || (ini ? [Math.sign(P.x - ini.x), Math.sign(P.y - ini.y)] : [[0, 1], [0, -1], [-1, 0], [1, 0]][P.dir]); if (!SKDEMO) fuga(d[0], d[1], s.pulo); const [nx, ny] = efeet(P), al = P.tgt && P.tgt.hp > 0 && alcanca(de, P.tgt, R) ? P.tgt : nearest(de, R)[0], [cx, cy] = al ? efeet(al) : [ox, oy];
+      if (al) seen.push(al); fx(P, null, { x: nx, y: ny, de: [ox, oy], chao: [cx, cy] }, null, s); P.tb = P.tb.filter(q => q.id !== s.id); P.tb.push({ id: s.id, b: s.b, until: now + s.dur * 1.3 }); calcStats(CH); ZONES.push({ s: { id: 'at4z', rad: s.rad, tick: s.tick, tag: s.tag }, x: cx, y: cy, end: now + s.chao, next: now + 200, o, mult }); break }
     case 'colhe': { seen.push(t); fx(P, t, { x: 0, y: 0 }, () => { const V = t.dots || [], rest = V.reduce((a, d) => a + d.dmg * Math.max(0, Math.ceil((d.end - now) / d.tick)), 0); t.dots = []; playerHit(t, mult, o); if (rest && t.hp > 0) dmgMon(t, rest * s.junta, { col: o.col, dot: 1, crit: 1 });
       const [cx, cy] = efeet(t); for (const m of within(cx, cy, s.rad)) if (m !== t && m.hp > 0) { playerHit(m, mult * .5, { ...o, aoe: 1 }); m.dots = m.dots.filter(d => d.id !== 'as1'); m.dots.push({ id: 'as1', dmg: rollDmg(.5, { ...o, dot: 1 }).v, tick: 1000, next: now + 1000, end: now + 5050, col: o.col }) } }, s); break }
     case 'aoe': { const tg = s.at && t, [ax, ay] = tg ? efeet(t) : [px, py]; if (tg) seen.push(t);   // magias de área com alvo caem no alvo
-      fx(P, t, { x: ax, y: ay }, () => { const hits = within(ax, ay, s.rad); hits.forEach(m => { const v = playerHit(m, mult, { ...o, aoe: 1 }); if (s.leech && v && P) P.hp = Math.min(STATS.mhp, P.hp + v * s.leech / 100 * (inPvp() ? .6 * pvpDamp() : 1)) }); if (s.healPct) healP(s.healPct) }, s); break }
+      fx(P, t, { x: ax, y: ay }, () => { const hits = within(ax, ay, s.rad); hits.forEach(m => { const v = playerHit(m, mult, { ...o, aoe: 1 }); if (s.leech && v && P) P.hp = Math.min(STATS.mhp, P.hp + v * s.leech / 100 * (inPvp() && !pvpReal() ? .6 * pvpDamp() : 1)) }); if (s.healPct) healP(s.healPct) }, s); break }
     case 'aoeT': { seen.push(t); const [cx, cy] = efeet(t); fx(P, t, { x: cx, y: cy }, () => within(cx, cy, s.rad).forEach(m => playerHit(m, mult * (s.venSe && m.dots && m.dots.length ? s.venSe : 1), { ...o, aoe: 1 })), s); break }
     case 'zone': { if (t && !s.self) seen.push(t); const c = s.self ? null : efeet(t), z = { s, x: c ? c[0] : px, y: c ? c[1] : py, self: s.self, end: now + s.dur, next: now + 150, o, mult }; if (s.caca) z.alvo = t; ZONES.push(z); fx(P, t, s.caca ? Object.assign(z, { start: 1 }) : { x: z.x, y: z.y, start: 1 }, null, s); break }
     case 'dot': { seen.push(t); const r = rollDmg(mult, { ...o, dot: 1 }); fx(P, t, null, () => { if (t.hp > 0) { t.dots = t.dots.filter(d => d.id !== s.id); t.dots.push({ id: s.id, dmg: r.v, tick: s.tick, next: now + s.tick, end: now + s.dur + 50, col: o.col }) } }, s); break }
@@ -80,7 +80,7 @@ function castVisual(e, s, ts) {
   if (s.k === 'line') return t && fx(e, t, lineOf(e, t, s.range || 1), null, s);
   if (s.k === 'aoe') return fx(e, t, s.at && t ? at(t) : here(), null, s);
   if (s.k === 'aoeT' || ['salto', 'marca', 'julg', 'colhe'].includes(s.k)) return t && fx(e, t, s.k === 'salto' ? { de: ecen(e) } : at(t), null, s);
-  if (s.k === 'passo') { const de = t ? at(t) : here(); return fx(e, null, { ...here(), de: [de.x, de.y] }, null, s) }
+  if (s.k === 'passo') { const de = t ? at(t) : here(), al = ts[1] ? at(ts[1]) : de; return fx(e, null, { ...here(), de: [de.x, de.y], chao: [al.x, al.y] }, null, s) }
   if (s.k === 'zone') { const c = s.self || !t ? here() : at(t); const z = { s, e: s.self ? e : null, x: c.x, y: c.y, next: now + 150, end: now + s.dur, alvo: s.caca ? t : null, start: 1 }; fx(e, t, s.caca ? z : { ...c, start: 1 }, null, s); RZON.push(z); return }
   if (s.k === 'summon') { fx(e, null, here(), null, s); return typeof olSummon === 'function' && olSummon(e, s) }
   fx(e, null, null, null, s);
@@ -93,7 +93,8 @@ const pvpT = () => ARN ? Math.max(0, now - ARN.start) : 0, pvpDamp = () => pvpCa
 /* força usada contra a defesa do outro: no poder real inclui tudo o que a roda dá */
 const pvpAtk = () => CH._pvp === 2 ? atkRef() : STATS.atk;
 const inPvp = () => !!(typeof OL !== 'undefined' && OL.pvp), emLuta = () => inPvp() || !!(typeof ARN !== 'undefined' && ARN && ARN.bot && MAP && MAP.arena);
-const pvpMul = k => (k === 'heal' ? emLuta() : inPvp()) ? k === 'heal' ? PVP_BAL.heal * pvpDamp() : (PVP_BAL.dmg[CH.spec] || 1) * PVP_BAL.all : 1;
+const pvpReal = () => CH && CH._pvp === 2;   // poder real: nenhuma conta de balanceamento
+const pvpMul = k => pvpReal() ? 1 : (k === 'heal' ? emLuta() : inPvp()) ? k === 'heal' ? PVP_BAL.heal * pvpDamp() : (PVP_BAL.dmg[CH.spec] || 1) * PVP_BAL.all : 1;
 function healP(pct, flat = 0) { if (!P) return; const v = (STATS.mhp * pct / 100 + flat) * (1 + STATS.B.heal / 100) * pvpMul('heal'); if (v <= 0) return; P.hp = Math.min(STATS.mhp, P.hp + v); const [x, y] = ecen(P); TX.push({ x, y: y - 34, t: '+' + fmt(v), c: '#86efac', t0: now }); curaGrupo(pct * (1 + STATS.B.heal / 100)) }
 /* a Sacerdotisa cura também quem é do grupo e está perto: cada aliado recebe um terço da porcentagem, sobre a vida dele */
 const CURA_ALI = 1 / 3, CURA_RAIO = 8;

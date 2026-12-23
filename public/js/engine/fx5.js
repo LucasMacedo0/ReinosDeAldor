@@ -15,7 +15,8 @@ function lut5(pal) {
   for (let i = 0, k = 0; i < 256; i++) { const u = i / 255; while (u > X[k + 1]) k++; const f = (u - X[k]) / (X[k + 1] - X[k]), c = j => Math.max(0, Math.min(255, S[k][j] + (S[k + 1][j] - S[k][j]) * f)) | 0; L[i] = c(0) | c(1) << 8 | c(2) << 16 } return L;
 }
 function folha5(n, pal) {
-  const key = n + '|' + pal; let c = T5.get(key); if (c) { c._u = ++T5N; return c } if (!A.fx5) return null; const [x, y, w, h, q, por] = FXB[n], lin = Math.ceil(q / por), W = por * (w + 1), H = lin * (h + 1);
+  const key = n + '|' + pal; let c = T5.get(key); if (c) { c._u = ++T5N; return c } if (!A.fx5) return null; if (oficina()) { preparaFx(n, pal, 1); return null }   // chega em poucos centésimos: a magia não trava o jogo
+  const [x, y, w, h, q, por] = FXB[n], lin = Math.ceil(q / por), W = por * (w + 1), H = lin * (h + 1);
   c = document.createElement('canvas'); c.width = Math.min(W, q * (w + 1)); c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(A.fx5, x, y, c.width, H, 0, 0, c.width, H); const d = g.getImageData(0, 0, c.width, H), u = new Uint32Array(d.data.buffer), L = lut5(pal);
   for (let i = 0; i < u.length; i++) { const v = u[i]; if (v >>> 24) u[i] = v & 0xff000000 | L[v & 255] } const o = document.createElement('canvas'); o.width = c.width; o.height = H; o.getContext('2d').putImageData(d, 0, 0);
   o._u = ++T5N; o._b = c.width * H * 4; T5B += o._b; T5.set(key, o); if (T5B > T5LIM()) for (const [k, v] of [...T5].sort((a, b) => a[1]._u - b[1]._u)) { if (T5B <= T5LIM() * .8 || v === o) break; T5.delete(k); T5B -= v._b } return o;
@@ -68,7 +69,17 @@ Object.assign(NOVO4, {
   const st = stamp; stamp = function (g, n, pal, x, y, sc = 1, rot = 0, a = 1) { return st(g, n, pal, x, y, sc * 1.2, rot, a) } }
 /* deixa prontas, aos poucos, as folhas da especialização: a primeira magia não engasga */
 let AQ5 = '';
-function aquece5() {
-  if (!A.fx5 || !CH || SCREEN !== 'game' || AQ5 === CH.spec) return; const pal = AQ5 = CH.spec; if (!PAL3[pal]) return; const L = Object.keys(FXB).filter(n => !['meteoro', 'vortice', 'gosma', 'agua', 'sangue', 'pedra', 'gelo', 'cupula'].includes(n)); (function vai() { const n = L.shift(); if (!n || AQ5 !== pal) return; folha5(n, pal); setTimeout(vai, 140) })();
+/* pinta a folha na oficina (fora do jogo). Se a magia precisar dela antes, folha5 pinta na hora, como sempre */
+const PED5 = new Set(); let FX5B = null;
+function preparaFx(n, pal, ja = 0) {
+  const key = n + '|' + pal; if (T5.has(key) || PED5.has(key) || !oficina()) return Promise.resolve(); PED5.add(key); const [x, y, w, h, q, por] = FXB[n], W = Math.min(por * (w + 1), q * (w + 1)), H = Math.ceil(q / por) * (h + 1);
+  FX5B = FX5B || fetch('assets/fx/efeitos45.webp?v=45').then(r => r.blob()); return FX5B.then(b => ofiPede({ fx: 1, ja, b, x, y, w: W, h: H, lut: lut5(pal) })).then(([o]) => { if (T5.has(key)) { o.close(); return } o._u = ++T5N; o._b = W * H * 4; T5B += o._b; T5.set(key, o) }).catch(() => { FX5B = null; OFI.falha = (OFI.falha || 0) + 1; if (OFI.falha > 3) oficinaFora() }).finally(() => PED5.delete(key));
 }
+let AQ5B = 0;
+async function aquece5() {
+  if (!A.fx5 || !CH || SCREEN !== 'game' || AQ5B) return; const raro = ['meteoro', 'vortice', 'gosma', 'agua', 'sangue', 'pedra', 'gelo', 'cupula'], todos = Object.keys(FXB).filter(n => !raro.includes(n)); let pal = null;
+  if (AQ5 !== CH.spec) pal = AQ5 = CH.spec; else if (typeof OL !== 'undefined' && T5B < T5LIM() * .55) for (const e of OL.rp.values()) if (PAL3[e.spec] && !AQ5V.has(e.spec)) { pal = e.spec; break }   // quem está por perto também vai soltar magia
+  if (!pal || !PAL3[pal]) return; AQ5V.add(pal); AQ5B = 1; try { for (const n of todos) if (oficina()) await preparaFx(n, pal); else { folha5(n, pal); await new Promise(r => setTimeout(r, 140)) } } finally { AQ5B = 0 }
+}
+const AQ5V = new Set();
 setInterval(aquece5, 1500);

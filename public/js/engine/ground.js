@@ -49,7 +49,15 @@ function voidAt(M, x, y) { return x < 0 || y < 0 || x >= M.W || y >= M.H || (!M.
 const FLOOR_LIST = Object.values(FLOORS).sort((a, b) => a.i - b.i);
 function texXY(f, px, py) { return [(f.i % 8) * 256 + (((px % 256) + 256) % 256), Math.floor(f.i / 8) * 256 + (((py % 256) + 256) % 256)] }
 
-function buildChunk(M, cx, cy) {
+/* o bloco de chão é feito em pedacinhos (v50): cada "yield" é um ponto em que o jogo pode desenhar o quadro e continuar depois */
+function buildChunk(M, cx, cy) { terminaBloco(); const g = blocoPassos(M, cx, cy); let r; while (!(r = g.next()).done); return r.value }
+let BLOCO = null;   // bloco sendo feito aos poucos: { M, k, g }
+function terminaBloco() { const b = BLOCO; if (!b) return; let r; while (!(r = b.g.next()).done); BLOCO = null; if (b.M.chunks) b.M.chunks.set(b.k, r.value) }
+function blocoAosPoucos(M, cx, cy, ms) {
+  const k = cx + ',' + cy; if (BLOCO && BLOCO.M !== M) BLOCO = null; if (!BLOCO) BLOCO = { M, k, g: blocoPassos(M, cx, cy) }; const t = performance.now();
+  do { const r = BLOCO.g.next(); if (r.done) { M.chunks.set(BLOCO.k, r.value); BLOCO = null; return } } while (performance.now() - t < ms);
+}
+function* blocoPassos(M, cx, cy) {
   const [c, g] = telaChao(CPX, CPX), masks = edgeMasks(), d = M.def;
   g.fillStyle = '#050608'; g.fillRect(0, 0, CPX, CPX);
   const x0 = cx * CHUNK, y0 = cy * CHUNK;
@@ -62,7 +70,7 @@ function buildChunk(M, cx, cy) {
       else { (c._falta = c._falta || []).push(X + '_' + Y); g.drawImage(im, ax * kb, ay * kb, (bx - ax) * kb, (by - ay) * kb, ax - sx, ay - sy, bx - ax, by - ay) }
     }
   }
-  for (let ty = y0; ty < y0 + CHUNK; ty++) for (let tx = x0; tx < x0 + CHUNK; tx++) {
+  for (let ty = y0; ty < y0 + CHUNK; ty++) { yield; for (let tx = x0; tx < x0 + CHUNK; tx++) {
     if (tx >= M.W || ty >= M.H) continue;
     const f = floorAt(M, tx, ty), px = tx * T, py = ty * T, lx = px - x0 * T, ly = py - y0 * T;
     if (f) { const [u, v] = texXY(f, px, py); tex(g, A.floors, u, v, T, T, lx, ly) }
@@ -90,15 +98,15 @@ function buildChunk(M, cx, cy) {
       if (!voidAt(M, tx + dx, ty + dy)) continue; const gr = dy ? g.createLinearGradient(0, ly + gy + (dy > 0 ? 0 : gh), 0, ly + gy + (dy > 0 ? gh : 0)) : g.createLinearGradient(lx + gx + (dx > 0 ? 0 : gw), 0, lx + gx + (dx > 0 ? gw : 0), 0);
       gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.75)'); g.fillStyle = gr; g.fillRect(lx + gx, ly + gy, gw, gh);
     }
-  }
-  tomChao(g, M, x0, y0); tufosChao(g, M, x0, y0); estradaBloco(g, M, x0, y0, CHUNK, c._k);
+  } }
+  yield; yield* tomChao(g, M, x0, y0); yield; tufosChao(g, M, x0, y0); yield; yield* estradaPassos(g, M, x0, y0, CHUNK, c._k);
   return c;
 }
 /* manchas grandes de luz e cor, para o piso repetido não parecer um azulejo */
 const vruido = (x, y) => { const h = (a, b) => { let n = (a * 374761393 + b * 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967295 }, i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return (h(i, j) * (1 - f) + h(i + 1, j) * f) * (1 - g) + (h(i, j + 1) * (1 - f) + h(i + 1, j + 1) * f) * g };
-function tomChao(g, M, x0, y0) {
+function* tomChao(g, M, x0, y0) {
   if (!M.fl.some(v => v)) return; const n = 66, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), im = x.createImageData(n, n);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const wx = x0 * T + (i - 1) * 8, wy = y0 * T + (j - 1) * 8, k = vruido(wx / 230, wy / 230) * .55 + vruido(wx / 90 + 40, wy / 90) * .3 + vruido(wx / 34, wy / 34 + 9) * .15, q = clamp((k - .28) / .4, 0, 1), o = (j * n + i) * 4, tem = floorAt(M, Math.floor(wx / T), Math.floor(wy / T)); im.data[o] = tem ? 188 + 67 * q : 255; im.data[o + 1] = tem ? 200 + 55 * q : 255; im.data[o + 2] = tem ? 206 + 30 * q : 255; im.data[o + 3] = 255 }
+  for (let j = 0; j < n; j++) { if (j % 14 === 13) yield; for (let i = 0; i < n; i++) { const wx = x0 * T + (i - 1) * 8, wy = y0 * T + (j - 1) * 8, k = vruido(wx / 230, wy / 230) * .55 + vruido(wx / 90 + 40, wy / 90) * .3 + vruido(wx / 34, wy / 34 + 9) * .15, q = clamp((k - .28) / .4, 0, 1), o = (j * n + i) * 4, tem = floorAt(M, Math.floor(wx / T), Math.floor(wy / T)); im.data[o] = tem ? 188 + 67 * q : 255; im.data[o + 1] = tem ? 200 + 55 * q : 255; im.data[o + 2] = tem ? 206 + 30 * q : 255; im.data[o + 3] = 255 } }
   x.putImageData(im, 0, 0); g.save(); g.globalCompositeOperation = 'multiply'; g.imageSmoothingEnabled = true; g.drawImage(c, -8, -8, n * 8, n * 8); g.restore();
 }
 /* capim nas beiradas dos caminhos e espalhado pela grama */
@@ -113,27 +121,27 @@ function tufosChao(g, M, x0, y0) {
   }
   const k = A.tufos.width / 672; L.sort((a, b) => a[1] - b[1]); for (const [x, y, i] of L) g.drawImage(A.tufos, i * 28 * k, 0, 28 * k, 24 * k, Math.round(x) - 14, Math.round(y) - 21, 28, 24);
 }
-function chunkOf(M, cx, cy) { const k = cx + ',' + cy; let c = M.chunks.get(k); if (!c) { c = buildChunk(M, cx, cy); M.chunks.set(k, c) } return c }
-function dirtyTiles(M, tiles) { for (const [x, y] of tiles) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) M.chunks.delete(Math.floor((x + dx) / CHUNK) + ',' + Math.floor((y + dy) / CHUNK)) }
+function chunkOf(M, cx, cy) { const k = cx + ',' + cy; let c = M.chunks.get(k); if (!c && BLOCO && BLOCO.M === M && BLOCO.k === k) { terminaBloco(); c = M.chunks.get(k) } if (!c) { c = buildChunk(M, cx, cy); M.chunks.set(k, c) } return c }
+function dirtyTiles(M, tiles) { if (BLOCO && BLOCO.M === M) BLOCO = null; for (const [x, y] of tiles) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) M.chunks.delete(Math.floor((x + dx) / CHUNK) + ',' + Math.floor((y + dy) / CHUNK)) }
 function drawGround(c, M) {
   if (M.ground) { const W = M.W * T, H = M.H * T, sx = Math.max(0, Math.floor(camX)), sy = Math.max(0, Math.floor(camY)), sw = Math.min(W - sx, Math.ceil(vw) + 2), sh = Math.min(H - sy, Math.ceil(vh) + 2); if (sw > 0 && sh > 0) { const k = M.ground._k || 1; c.imageSmoothingEnabled = true; c.drawImage(M.ground, sx * k, sy * k, sw * k, sh * k, sx, sy, sw, sh); c.imageSmoothingEnabled = false } return }
   const cx0 = Math.max(0, Math.floor(camX / CPX)), cy0 = Math.max(0, Math.floor(camY / CPX)), cx1 = Math.min(Math.ceil(M.W / CHUNK) - 1, Math.floor((camX + vw) / CPX)), cy1 = Math.min(Math.ceil(M.H / CHUNK) - 1, Math.floor((camY + vh) / CPX));
-  let built = 0; const lim = M.chunks.size ? 1 : 4, kk = chaoK(), q = zoom * dpr, ox = Math.round(camX * q), oy = Math.round(camY * q), L = [];
+  let built = 0, velho = null; const lim = M.chunks.size ? 1 : 2, kk = chaoK(), q = zoom * dpr, ox = Math.round(camX * q), oy = Math.round(camY * q), L = [];
   for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
-    const k = cx + ',' + cy, v = M.chunks.get(k); if (v && !built && (v._k !== kk || v._velho)) { M.chunks.delete(k); built++ } else if (!v && built++ >= Math.max(lim, 1) + 1) continue;   // poucos blocos novos por quadro
+    const k = cx + ',' + cy, v = M.chunks.get(k); if (v && (v._k !== kk || v._velho)) { velho = velho || [cx, cy] } else if (!v && built++ >= lim) continue;   // poucos blocos novos por quadro
     L.push([chunkOf(M, cx, cy), cx, cy]);
   }
   M._cheio = L.length === (cx1 - cx0 + 1) * (cy1 - cy0 + 1);   // tudo coberto: não precisa limpar a tela antes
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'low';
   for (const [im, cx, cy] of L) { const x = Math.round(cx * CPX * q) - ox, y = Math.round(cy * CPX * q) - oy; c.drawImage(im, x, y, Math.round((cx + 1) * CPX * q) - ox - x, Math.round((cy + 1) * CPX * q) - oy - y) }
   c.restore(); c.imageSmoothingEnabled = false;
-  adianta(M, cx0 - 1, cy0 - 1, cx1 + 1, cy1 + 1, built);
+  if (!built && (velho || BLOCO)) blocoAosPoucos(M, ...(velho || [0, 0]), 4); else adianta(M, cx0 - 1, cy0 - 1, cx1 + 1, cy1 + 1, built);
 }
 /* prepara os blocos vizinhos aos poucos, antes de aparecerem na tela (nada de travadinha ao andar) e solta os distantes */
 let adiN = 0;
 function adianta(M, x0, y0, x1, y1, built) {
-  if (built || ++adiN % 6) return; const mx = Math.ceil(M.W / CHUNK) - 1, my = Math.ceil(M.H / CHUNK) - 1;
-  for (let cy = Math.max(0, y0); cy <= Math.min(my, y1); cy++) for (let cx = Math.max(0, x0); cx <= Math.min(mx, x1); cx++) if (!M.chunks.has(cx + ',' + cy)) { chunkOf(M, cx, cy); return }
+  if (built) return; ++adiN; const mx = Math.ceil(M.W / CHUNK) - 1, my = Math.ceil(M.H / CHUNK) - 1;
+  for (let cy = Math.max(0, y0); cy <= Math.min(my, y1); cy++) for (let cx = Math.max(0, x0); cx <= Math.min(mx, x1); cx++) if (!M.chunks.has(cx + ',' + cy)) { blocoAosPoucos(M, cx, cy, 3); return }
   const cheio = chaoK() > 1 ? 30 : 48; if (M.chunks.size > cheio) for (const k of M.chunks.keys()) { const [cx, cy] = k.split(',').map(Number); if (cx < x0 - 1 || cx > x1 + 1 || cy < y0 - 1 || cy > y1 + 1) { M.chunks.delete(k); if (M.chunks.size <= cheio - 8) break } }
 }
 /* minimapa: 4 px por quadro */

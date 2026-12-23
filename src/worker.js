@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '49';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '50';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -129,7 +129,7 @@ function checkChar(c, r, now, grant) {   // r = linha anterior (com gold0 e cas0
   if ('lvl' in fix) { c.lvl = lvl; c.xp = 0 } if ('gold' in fix) c.gold = gold;
   /* roda, pets, poções e materiais: nada pode passar do que o nível permite */
   const pts = lvl <= 300 ? lvl - 1 : 299 + Math.floor((lvl - 300) / 10), rodas = [c.wheel, ...Object.values(c.wheelBy && typeof c.wheelBy === 'object' ? c.wheelBy : {})]; for (const w of rodas) if (w && typeof w === 'object') { let t = 0; for (const k in w) { const v = Math.floor(num0(w[k])); w[k] = v > 0 ? v : 0; t += w[k] } if (t > pts + 5) { for (const k in w) w[k] = Math.floor(w[k] * pts / t); F.push(['roda', `roda com ${t} pontos, mas o nível só dá ${pts}`]); hard = true } }
-  for (const k in (c.pets && c.pets.owned) || {}) { const o = c.pets.owned[k]; if (!o || typeof o !== 'object') { delete c.pets.owned[k]; continue } if (!(num0(o.lvl) >= 1)) o.lvl = 1; if (o.lvl > 5000) { o.lvl = 5000; F.push(['pet', 'pet com nível impossível']); hard = true } }
+  for (const k in (c.pets && c.pets.owned) || {}) { const o = c.pets.owned[k]; if (!o || typeof o !== 'object') { delete c.pets.owned[k]; continue } if (!(num0(o.lvl) >= 1)) o.lvl = 1; if (o.lvl > 5000) { o.lvl = 5000; F.push(['pet', 'pet com nível impossível']); hard = true } if (o.lvl > 1000) o.lvl = 1000; }
   for (const L of [c.pets && c.pets.itens, ...Object.values((c.pets && c.pets.owned) || {}).map(o => Object.values((o && o.eq) || {}))]) if (Array.isArray(L)) { if (L.length > 200) L.length = 200; for (const i of L) if (i && typeof i === 'object') { i.r = Math.max(0, Math.min(5, num0(i.r) | 0)); i.ref = Math.max(0, Math.min(10, num0(i.ref) | 0)) } }
   for (const k of ['ph', 'pm', 'fichas']) if (c[k] != null) c[k] = Math.max(0, Math.min(1e9, num0(c[k]))); for (const g of ['mats', 'gems']) if (c[g] && typeof c[g] === 'object') for (const k in c[g]) c[g][k] = Math.max(0, Math.min(1e7, num0(c[g][k])));
   if (ofensa(c.name)) c.name = 'Herói';
@@ -379,12 +379,10 @@ const clip = (s, n) => String(s ?? '').slice(0, n);
 const small = (o, n) => { if (!o || typeof o !== 'object') return null; const t = JSON.stringify(o); return t.length <= n ? JSON.parse(t) : null };
 /* maior golpe possível no PvP, pelos atributos que o jogador podia ter (o resto é cortado) */
 const PVP_MAX = { atk: 1100, mhp: 265e3, def: 900 };   // o maior que dá para ter com qualquer classe, nível e roda (medido no jogo)
-const capOf = (s, eq) => eq ? Math.round(Math.min(+(s || {}).atk || 1, PVP_MAX.atk) * 16) : (+(s || {}).ref || 1) * 120;
+const capOf = (s, eq) => eq ? Math.round(Math.min(+(s || {}).atk || 1, PVP_MAX.atk) * 16) : (+(s || {}).ref || 1) * 400;
 /* poder real: o maior que cada nível consegue ter, com o melhor equipamento e a roda inteira num atributo só (medido no jogo, com folga) */
 const realMax = L => ({ ref: 3 * (600 + 600 * L + .3 * L * L), mhp: 3 * (5000 + 1500 * L + .15 * L * L), def: 3 * (500 + 200 * L + .02 * L * L) });
-/* vida × K dos dois lados: mantém a diferença de força e faz uma luta entre iguais durar uns 25 s (mesma conta de js/core/stats.js) */
-const RITMO = 140;   // igual a PVP_RITMO em js/data/pvpbal.js
-const pvpK = (a, b) => { const seg = (x, y) => y.mhp / Math.max(1, x.dps) * (1.5 * x.ref + y.def) / (1.5 * x.ref); return RITMO / Math.sqrt(Math.max(1e-9, seg(a, b) * seg(b, a))) };
+const eqm = a => a.me !== 0;   // luta no modo balanceado
 export class World extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.env = env; this.info = new Map(); this.boss = null; this.said = new Map(); this.mudo = new Map(); this.px = new Partidas(this);
@@ -461,8 +459,9 @@ export class World extends DurableObject {
     const t = Date.now(); a.n = (a.nt && t - a.nt < 1000) ? (a.n || 0) + 1 : 1; a.nt = a.n === 1 ? t : a.nt; if (a.n > 50) return save();   // limite de mensagens por segundo
     if (await this.px.msg(ws, a, m, t, save)) return;
     switch (m.t) {
-      case 'hello': { const first = !a.name; a.name = nomeOk(m.name, a.uid); a.cls = clip(m.cls, 16); a.lvl = +m.lvl || 1; save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0 };
-        const o0 = this.info.get(a.uid) || {}, { snap: sn0, ...rest0 } = o0; if (JSON.stringify(inf) !== JSON.stringify(rest0)) { this.info.set(a.uid, { ...inf, snap: sn0 }); await this.ctx.storage.put('i' + a.uid, inf); this.near(ws, a, { t: 'pos', p: this.pub(a) }) }
+      case 'hello': { const first = !a.name, lv0 = a.lvl; a.name = nomeOk(m.name, a.uid); a.cls = clip(m.cls, 16); a.lvl = Math.max(1, Math.min(1e9, Math.floor(+m.lvl) || 1)); save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0 };
+        const o0 = this.info.get(a.uid) || {}, { snap: sn0, ...rest0 } = o0; if (JSON.stringify(inf) !== JSON.stringify(rest0)) { this.info.set(a.uid, { ...inf, snap: sn0 }); await this.ctx.storage.put('i' + a.uid, inf); this.near(ws, a, { t: 'pos', p: this.pub(a) }) } else if (!first && lv0 !== a.lvl) this.near(ws, a, { t: 'lv', id: a.uid, lvl: a.lvl });   // subiu de nível: mensagem curtinha
+        if (!first && lv0 !== a.lvl && a.party) for (const [w, b] of this.all()) if (w !== ws && b.party === a.party && b.map !== a.map) this.send(w, { t: 'lv', id: a.uid, lvl: a.lvl });
         /* quem recarregou para atualizar volta para o mesmo grupo */
         if (first && !a.party) { const g = await this.ctx.storage.get('g' + a.uid); if (g) { if (t - g.t < (g.s ? 150e3 : 6 * 36e5) && (g.s || m.volta)) { a.party = g.p; save(); await this.ctx.storage.put('g' + a.uid, { p: g.p, t }); this.party(g.p) } else await this.ctx.storage.delete('g' + a.uid) } }
         if (first) { this.send(ws, { t: 'welcome', v: APPV, ...this.hora(), id: a.uid, online: this.all().length, mudo: this.mudoAte(a.uid) }); this.px.volta(a, ws); this.visita(a); this.send(ws, this.invProx()); if (this.inv) this.send(ws, { t: 'iv', k: 'ini' }); if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() });
@@ -480,7 +479,8 @@ export class World extends DurableObject {
         for (const [w, b] of this.all()) if (b.uid !== a.uid && b.party === a.party && b.map === a.map && a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= 9) this.send(w, { t: 'cura', v, de: a.uid }); break }
       /* inspecionar: pede e devolve o resumo do equipamento */
       case 'insp': { const to = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map); if (to) { a.insp = to[1].uid; save(); this.send(to[0], { t: 'insp', id: a.uid }) } break }
-      case 'inspr': { const to = this.all().find(([, b]) => b.uid === +m.to && b.insp === a.uid), d = small(m.d, 5000); if (to && d) { to[1].insp = 0; to[0].serializeAttachment(to[1]); this.send(to[0], { t: 'inspr', id: a.uid, d }) } break }
+      case 'inspr': { const to = this.all().find(([, b]) => b.uid === +m.to && b.insp === a.uid), d = small(m.d, 5000); if (to && d) this.send(to[0], { t: 'inspr', id: a.uid, lvl: a.lvl, d }); else if (!to) this.send(ws, { t: 'inspf', id: +m.to }); break }   // enquanto a janela estiver aberta, cada troca de set chega na hora
+      case 'inspx': { a.insp = 0; save(); break }
       case 'emote': { const e = clip(m.e, 12); if (/^[a-z]+$/.test(e)) this.near(ws, a, { t: 'emote', id: a.uid, e }); break }
       case 'chat': { const txt = clip(m.text, 160).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').trim(); if (!txt || !(await this.podeFalar(ws, a, txt, t))) break; const ch = ['local', 'global', 'grupo'].includes(m.ch) ? m.ch : 'local'; const o = { t: 'chat', ch, from: a.name, text: txt, x: a.x, y: a.y, id: a.uid, adm: a.adm };
         for (const [w, b] of this.all()) { if (w === ws) continue; if (ch === 'global' || (ch === 'local' && b.map === a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= LOCAL_R) || (ch === 'grupo' && a.party && b.party === a.party)) this.send(w, o) } await this.remember(a, ch, txt); break }
@@ -503,8 +503,8 @@ export class World extends DurableObject {
       case 'pa': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); if (!o) break; const d = small(m.d, 1500) || {};
         if ('hit' in d) {   // dano máximo por golpe e por segundo; e quem apanha muito mais do que a própria vida e não cai está trapaceando
           const D = (this.duo = this.duo || new Map()), k = a.match + ':' + a.uid, q = D.get(k) || { t, s: 0, tot: 0 }; if (t - q.t > 1000) { q.s = Math.max(0, q.s - (a.cap || 1) * .7 * (t - q.t) / 1000); q.t = t } d.hit = Math.max(0, Math.min(+d.hit || 0, a.cap || 1, (a.cap || 1) * 4 - q.s)); q.s += d.hit;
-          const so = (this.info.get(o[1].uid) || {}).snap || {}, A = 1.5 * (a.ra || 1); q.tot += d.hit * A / (A + (+so.def || 0)); D.set(k, q); if (D.size > 200) D.delete(D.keys().next().value);
-          const vida = (+so.mhp || 1e9) * (a.k || 1); if (q.tot > vida * 5 && !q.t5) q.t5 = t; if (q.t5 && t - q.t5 > 4000) { D.delete(k); this.suspeito(o[1], 'não cai no PvP mesmo depois de tomar 5 vezes a própria vida'); this.send(o[0], { t: 'note', text: 'A luta foi encerrada pelo servidor.' }); await this.finish([ws, a], o); break }
+          const so = (this.info.get(o[1].uid) || {}).snap || {}, A = 1.5 * (a.ra || 1); q.tot += eqm(a) ? d.hit * A / (A + (+so.def || 0)) : Math.max(d.hit * .05, d.hit - (+so.def || 0)); D.set(k, q); if (D.size > 200) D.delete(D.keys().next().value);
+          const vida = (+so.mhp || 1e9) * (a.k || 1); if (q.tot > vida * (eqm(a) ? 5 : 60) && !q.t5) q.t5 = t; if (q.t5 && t - q.t5 > 4000) { D.delete(k); this.suspeito(o[1], 'não cai no PvP mesmo depois de tomar 5 vezes a própria vida'); this.send(o[0], { t: 'note', text: 'A luta foi encerrada pelo servidor.' }); await this.finish([ws, a], o); break }
         } this.send(o[0], { t: 'pa', d }); break }
       case 'pdead': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); await this.finish(o, [ws, a]); break }
       case 'pclaim': { if (!a.match) break; const o = this.all().find(([w, b]) => w !== ws && b.uid === a.opp && b.match === a.match); if (o) break;   // o oponente sumiu: vitória
@@ -539,7 +539,7 @@ export class World extends DurableObject {
   snap(a, s, eq = true) { const i = this.info.get(a.uid) || {}, q = small(s, 4500) || {}; const M = eq ? PVP_MAX : realMax(Math.max(1, +a.lvl || 1)); for (const k in M) q[k] = Math.max(k === 'mhp' ? eq ? 3e4 : 50 : 1, Math.min(M[k], +q[k] || 1)); if (!eq) { q.atk = Math.max(1, Math.min(+q.atk || 1, q.ref)); q.dps = Math.max(q.ref, Math.min(+q.dps || 0, q.ref * 60)) } q.name = a.name; q.cls = a.cls; q.lvl = a.lvl; i.snap = q; this.info.set(a.uid, i) }
   start(A1, B1, kind, eq) {
     const [aw, a] = A1, [bw, b] = B1, id = kind + Date.now() + '_' + a.uid, sa = (this.info.get(a.uid) || {}).snap || {}, sb = (this.info.get(b.uid) || {}).snap || {};
-    a.match = b.match = id; a.q = b.q = 0; a.opp = b.uid; b.opp = a.uid; const k = eq ? 1 : pvpK(sa, sb); a.cap = capOf(sa, eq); b.cap = capOf(sb, eq); a.ra = eq ? sa.atk : sa.ref; b.ra = eq ? sb.atk : sb.ref; a.k = b.k = k; a.dv = b.dv = null; aw.serializeAttachment(a); bw.serializeAttachment(b); const du = kind === 'd';
+    a.match = b.match = id; a.q = b.q = 0; a.opp = b.uid; b.opp = a.uid; const k = 1; a.cap = capOf(sa, eq); b.cap = capOf(sb, eq); a.ra = eq ? sa.atk : sa.ref; b.ra = eq ? sb.atk : sb.ref; a.k = b.k = k; a.me = b.me = eq ? 1 : 0; a.dv = b.dv = null; aw.serializeAttachment(a); bw.serializeAttachment(b); const du = kind === 'd';
     this.send(aw, { t: 'pm', id, side: 0, eq, k, duel: du, opp: { ...sb, mhp: sb.mhp * k, id: b.uid }, at: [b.x, b.y] }); this.send(bw, { t: 'pm', id, side: 1, eq, k, duel: du, opp: { ...sa, mhp: sa.mhp * k, id: a.uid }, at: [a.x, a.y] });
   }
   party(pid) { const mem = this.all().filter(([, b]) => b.party === pid), names = mem.map(([, b]) => ({ id: b.uid, name: b.name, cls: b.cls, lvl: b.lvl })); for (const [w] of mem) this.send(w, { t: 'party', members: names }) }

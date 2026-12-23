@@ -1,6 +1,16 @@
+/* o pet anda colado no mestre: nunca sai de perto para perseguir. Inimigo encostado leva mordida; mais longe, leva um disparo de energia */
+function updPet(a) {
+  if (a.moving && now - a.mt >= a.dur) a.moving = false; const d = cheb(a, P), passo = Math.min(230, typeof stepDur === 'function' ? stepDur() * .92 : 230);
+  if (d > 5) { const f = findFree(P.x, P.y + 1) || [P.x, P.y]; a.x = a.fx = f[0]; a.y = a.fy = f[1]; a.moving = false }
+  else if (!a.moving && d > 1) { const x0 = a.x, y0 = a.y; stepToward(a, P.x, P.y, d > 2 ? passo * .7 : passo); if (a.x === x0 && a.y === y0) { a.trv = (a.trv || 0) + 1; if (a.trv > 25) { a.x = a.fx = P.x; a.y = a.fy = P.y; a.trv = 0 } } else a.trv = 0 }
+  const t = P.tgt && P.tgt.hp > 0 && alcanca(P, P.tgt, 9) && !P.tgt.dead ? P.tgt : nearest(P, 5, 1, m => !m.dummy)[0]; if (!t || now - a.lastAtk <= 1100) return; a.lastAtk = now; a.atkT = now; face(a, t);
+  const bate = () => { if (t.hp > 0 && P) dmgMon(t, rollDmg(a.pct / 100, {}).v, { col: a.aura || '#cfe8ff', small: 1, ls: false }) }; if (alcanca(a, t, 1)) { setTimeout(() => { bate(); const [x, y] = ecen(t); burst(x, y, { n: 6, col: a.aura || '#fff', spd: 100, life: 300, size: 5 }) }, 150); return }
+  const pal = PET_PAL[CH.pets.active] || 'arcano'; shot(a, t, { pal, head: HEAD.orbe(5), spd: .5 }, (x, y) => { boom(x, y, pal, 'estrela', '', .45); bate() });
+}
+const PET_PAL = { gato: 'lua', raposa: 'fogo', urso: 'terra', fada: 'luz', pegaso: 'tempestade', dragao: 'draconico', rena: 'gelo' };
 function updAllies() {
   for (const a of ALLY) {
-    if (a.ah || a.pm) continue;
+    if (a.ah || a.pm) continue; if (a.pet) { updPet(a); continue }
     if (a.moving && now - a.mt >= a.dur) a.moving = false;
     const t = (P.tgt && P.tgt.hp > 0 ? P.tgt : null) || nearest(a, 7, 1, m => !m.dummy)[0];
     if (!a.moving && now - a.lastStep > (a.spd || 300)) {

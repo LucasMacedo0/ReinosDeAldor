@@ -18,10 +18,11 @@ const prazo = (p, ms) => Promise.race([p, new Promise((_, n) => setTimeout(() =>
 function faixa(arq, i) {
   const k = arq + '#' + i; let b = BMPS.get(k); if (b) { BMPS.delete(k); BMPS.set(k, b); return b }
   if (typeof PACOTE !== 'undefined' && PACOTE[arq]) { b = pedaco(arq).then(bl => createImageBitmap(bl, 0, i * FOLH, FOLW, FOLH)); b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(fechaDepois).catch(() => { }) } return b }
-  b = img('assets/' + arq + '.webp?v=36').then(im => typeof createImageBitmap === 'function' ? createImageBitmap(im, 0, i * FOLH, FOLW, FOLH).catch(() => ({ im, y: i * FOLH })) : { im, y: i * FOLH });
+  b = (typeof createImageBitmap === 'function' ? blobDe(arq).then(bl => createImageBitmap(bl, 0, i * FOLH, FOLW, FOLH)) : Promise.reject()).catch(() => img('assets/' + arq + '.webp?v=36').then(im => typeof createImageBitmap === 'function' ? createImageBitmap(im, 0, i * FOLH, FOLW, FOLH).catch(() => ({ im, y: i * FOLH })) : { im, y: i * FOLH }));
   b.catch(() => BMPS.delete(k)); BMPS.set(k, b); if (BMPS.size > 14) { const [k0, v] = BMPS.entries().next().value; BMPS.delete(k0); v.then(fechaDepois).catch(() => { }) } return b;
 }
-function camada(f) { const p = A.pack[f]; if (p) return faixa('chars/' + p[0], p[1]); const m = /^(monge|invocador)_(male|female)_(\w+)$/.exec(f); return faixa(`chars/${m[1]}_${m[2]}`, ['legs', 'feet', 'chest', 'det', 'acc', 'hatfix', 'arma'].indexOf(m[3])) }
+function camadaRef(f) { const p = A.pack[f]; if (p) return ['chars/' + p[0], p[1]]; const m = /^(monge|invocador)_(male|female)_(\w+)$/.exec(f); return [`chars/${m[1]}_${m[2]}`, ['legs', 'feet', 'chest', 'det', 'acc', 'hatfix', 'arma'].indexOf(m[3])] }
+function camada(f) { return faixa(...camadaRef(f)) }
 function poeFaixa(g, b) { if (b.im) g.drawImage(b.im, 0, b.y, FOLW, FOLH, 0, 0, FOLW, FOLH); else g.drawImage(b, 0, 0) }
 /* pinta as cinzas da camada com a cor escolhida, mantendo luz e sombra */
 function tinge(g, hex, w = FOLW, h = FOLH, y0 = 0) {
@@ -76,7 +77,7 @@ function buildLook(cls, look, urgente) {
     if (falta < L.length) c._ok = 1; if (falta) throw new Error(falta + ' camada(s) não carregaram'); if (typeof ImageData !== 'undefined' && TINGIDA.has(c)) TINGIDA.delete(c);
   };
   /* se algo falhar (internet caiu, peça sumiu), monta de novo mais tarde em vez de deixar o herói invisível para sempre */
-  c._mini = [cls, look]; let vez = 0; const tenta = () => monta().catch(e => { console.warn('aparência', e && e.message); if (++vez < 6) setTimeout(tenta, 1500 * vez) }), feito = antes.then(tenta);
+  c._mini = [cls, look]; let vez = 0; const tenta = () => (oficina() ? montaOfi(c, L, tj, sx, lend, urgente).catch(e => { if (!/camada/.test(e.message)) return monta(); throw e }) : monta()).catch(e => { console.warn('aparência', e && e.message); if (++vez < 6) setTimeout(tenta, 1500 * vez) }), feito = antes.then(tenta);
   c.pronto = feito; if (!urgente) LKF = feito; return c;
 }
 /* últimas folhas inteiras do herói: provar, vestir e voltar atrás não monta de novo */

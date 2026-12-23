@@ -105,17 +105,15 @@ function startArena(n, cfg) {
   const pickB = (L, i) => { const q = L && L[i]; if (q && q.cls && q.cls !== 'rand') return q; const c = pick(clsList); return { cls: c, spec: pick(CLASSES[c].specs).id } };
   if (!cfg.pvp) { for (let i = 0; i < n; i++) { const f = findFree(AR_W - 6, rows[i]); if (f) { const q = pickB(cfg.foes, i); MONS.push(makeHero('e', q.cls, f[0], f[1], base, q.spec, cfg)) } }
     for (let i = 1; i < n; i++) { const f = findFree(5, rows[i]); if (f) { const q = pickB(cfg.allies, i - 1); ALLY.push(makeHero('a', q.cls, f[0], f[1], base, q.spec, cfg)) } } }
-  if (!cfg.pvp && !igual && MONS.length) {   // poder real: acerta a vida dos dois lados para a luta não ser nem instantânea nem infinita
-    const eu = pvpFicha(STATS), K = MONS.reduce((t, m) => t * pvpK(eu, pvpFicha(m.bs)), 1) ** (1 / MONS.length); pvpLiga(false, K); P.hp = STATS.mhp; for (const m of [...MONS, ...ALLY]) if (m.bs) m.hp = m.mhp = Math.round(m.bs.mhp * K) }
   area = ''; uiMapChanged(); audioScene(); banner(`Arena ${n}×${n}`, 'A luta começa em 3 segundos!'); sfx('boss', .5);
 }
 /* aplica dano de um herói controlado pelo computador (AR_FORCA: ele não usa as 10 habilidades, então o golpe vale mais) */
-const AR_FORCA = 2.4;
+const AR_FORCA = 2.4, pvpDampB = () => pvpReal() ? 1 : pvpDamp();
 function arHit(src, tgt, pct, col) {
   if (!tgt || tgt.hp <= 0 && tgt !== P) return;
-  if (src.bs) { const C = AR_CLS[src.cls], k = pct / C.hit, ref = CH._pvp === 2 ? atkRef(src.bs) : src.bs.atk, atk = ref * pvpFuria(pvpT()) * k * src.dif.dmg * (Math.random() * 100 < src.bs.crit ? 1 + src.bs.critDmg / 100 : 1);
-    if (tgt === P) { if (!P.dead) hurtPlayer(src, atk * AR_FORCA * pvpRed(ref, STATS.def) + STATS.def * .85); return }
-    let v = atk * AR_FORCA * (.85 + Math.random() * .3) * pvpRed(ref, tgt.def || 0); if (tgt.kind === 'm') { dmgMon(tgt, v, { col: col || '#ffffff', ls: false, bot: 1 }); return }
+  if (src.bs) { const C = AR_CLS[src.cls], k = pct / C.hit, ref = CH._pvp === 2 ? atkRef(src.bs) : src.bs.atk, atk = ref * (pvpReal() ? 1 : pvpFuria(pvpT())) * k * src.dif.dmg * (Math.random() * 100 < src.bs.crit ? 1 + src.bs.critDmg / 100 : 1);
+    if (tgt === P) { if (!P.dead) hurtPlayer(src, (pvpReal() ? danoReal(atk * AR_FORCA, STATS.def) : atk * AR_FORCA * pvpRed(ref, STATS.def)) + STATS.def * .85); return }
+    let v = atk * AR_FORCA * (.85 + Math.random() * .3); if (!pvpReal()) v *= pvpRed(ref, tgt.def || 0); else if (tgt.kind !== 'm') v = danoReal(v, tgt.def || 0); if (tgt.kind === 'm') { dmgMon(tgt, v, { col: col || '#ffffff', ls: false, bot: 1 }); return }
     if (tgt.shield > 0) { const a = Math.min(tgt.shield, v); tgt.shield -= a; v -= a } tgt.hp -= v; tgt.hurtT = now; const [x, y] = ecen(tgt); TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ffb0b0', t0: now, small: 1 }); if (tgt.hp <= 0) arDown(tgt); return }
   if (tgt === P) { if (P.dead) return; hurtPlayer(src, STATS.mhp * pct + STATS.def * .85); return }
   let v = tgt.mhp * pct * (.85 + Math.random() * .3); if (Math.random() < .12) v *= 1.6;
@@ -157,9 +155,9 @@ function arSpecial(b, t, foes) {
   if (C.sp === 'whirl') { ring(bx, by + 14, { r: 60, col: C.col, life: 400, w: 6 }); burst(bx, by, { n: 20, col: [C.col, '#fff'], spd: 160, life: 400, size: 6 }); for (const f of foes) if (cheb(b, f) <= 1) arHit(b, f, .09, C.col) }
   else if (C.sp === 'fireball') proj(bx, by, t, { style: 'fireball', col: '#ff7a2f', spd: 300, size: 12, onHit: () => { const [x, y] = ecen(t); burst(x, y, { n: 26, col: ['#ff7a2f', '#ffd166', '#fff1a8'], spd: 170, life: 600, size: 8 }); decal(x, y + 8, { r: 30 }); shake(3); emberFloor(x, y + 10, 6, 30); arHit(b, t, .13, '#ff7a2f') } });
   else if (C.sp === 'volley') for (let i = 0; i < 3; i++) setTimeout(() => { if (b.hp > 0 && (t === P ? !P.dead : t.hp > 0)) { const [x, y] = ecen(b); proj(x, y, t, { style: 'arrow', col: '#ffe08a', spd: 460, size: 6, onHit: () => arHit(b, t, .05, '#ffe08a') }) } }, i * 140);
-  else if (C.sp === 'shield') { b.shield = b.mhp * .12 * pvpDamp(); ring(bx, by + 10, { r: 30, col: '#ffd166', life: 600, w: 5 }); TX.push({ x: bx, y: by - 40, t: 'Escudo!', c: '#ffd166', t0: now, small: 1 }) }
-  else if (C.sp === 'heal') { const fr = arFriends(b).filter(f => f !== P).sort((p, q) => p.hp / p.mhp - q.hp / q.mhp)[0] || b; fr.hp = Math.min(fr.mhp, fr.hp + fr.mhp * .12 * pvpDamp()); const [x, y] = ecen(fr); burst(x, y, { n: 18, col: ['#9dffb0', '#ffffff'], spd: 60, life: 800, size: 6, up: 60 }); TX.push({ x, y: y - 36, t: '+' + fmt(fr.mhp * .12 * pvpDamp()), c: '#7dff9a', t0: now, small: 1 }) }
-  else if (C.sp === 'drain') proj(bx, by, t, { style: 'shadow', col: '#b05cff', spd: 300, size: 10, onHit: () => { arHit(b, t, .1, '#b05cff'); b.hp = Math.min(b.mhp, b.hp + b.mhp * .06 * pvpDamp()) } });
+  else if (C.sp === 'shield') { b.shield = b.mhp * .12 * pvpDampB(); ring(bx, by + 10, { r: 30, col: '#ffd166', life: 600, w: 5 }); TX.push({ x: bx, y: by - 40, t: 'Escudo!', c: '#ffd166', t0: now, small: 1 }) }
+  else if (C.sp === 'heal') { const fr = arFriends(b).filter(f => f !== P).sort((p, q) => p.hp / p.mhp - q.hp / q.mhp)[0] || b; fr.hp = Math.min(fr.mhp, fr.hp + fr.mhp * .12 * pvpDampB()); const [x, y] = ecen(fr); burst(x, y, { n: 18, col: ['#9dffb0', '#ffffff'], spd: 60, life: 800, size: 6, up: 60 }); TX.push({ x, y: y - 36, t: '+' + fmt(fr.mhp * .12 * pvpDampB()), c: '#7dff9a', t0: now, small: 1 }) }
+  else if (C.sp === 'drain') proj(bx, by, t, { style: 'shadow', col: '#b05cff', spd: 300, size: 10, onHit: () => { arHit(b, t, .1, '#b05cff'); b.hp = Math.min(b.mhp, b.hp + b.mhp * .06 * pvpDampB()) } });
   if (b.team === 'e' && Math.random() < .3) TX.push({ x: bx, y: by - 52, t: nm + '!', c: '#ffb0b0', t0: now, small: 1 });
 }
 function arenaEnd(win) {

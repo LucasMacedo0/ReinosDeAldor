@@ -1,6 +1,6 @@
 /* ---------------- carregamento ---------------- */
 const IMGC = {};
-function img(src) { if (IMGC[src]) return IMGC[src]; return IMGC[src] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Falha ao carregar ' + src)); i.src = src }) }
+function img(src) { if (IMGC[src]) return IMGC[src]; return IMGC[src] = new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i); i.onerror = () => no(new Error('Falha ao carregar ' + src)); i.src = src }) }
 async function json(src) { const r = await fetch(src); if (!r.ok) throw new Error('Falha ao carregar ' + src); return r.json() }
 async function loadBase(progress) {
   const NPCS_L = ['mirela', 'tobias', 'bruno', 'brasa', 'lira', 'safira', 'marta', 'hiro', 'tome', 'durga', 'kaia', 'valeria', 'elandra', 'noel', 'cid1', 'cid2', 'cid3', 'cid4'];

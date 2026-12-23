@@ -51,6 +51,11 @@ const BORDA = 8;
 function layBorda(el, e) { const r = el.getBoundingClientRect(), b = LAY.on && e.pointerType === 'touch' ? 18 : BORDA, x = e.clientX, y = e.clientY; let d = ''; if (y <= r.top + b) d += 'n'; else if (y >= r.bottom - b) d += 's'; if (x <= r.left + b) d += 'w'; else if (x >= r.right - b) d += 'e'; if (el.id === 'bar') d = d.length === 2 && d[0] === 'n' ? d : ''; return d }
 const layCursor = d => d ? ({ n: 'ns', s: 'ns', e: 'ew', w: 'ew', ne: 'nesw', sw: 'nesw', nw: 'nwse', se: 'nwse' })[d] + '-resize' : '';
 const layMexe = e => LAY.on || (!layTrava() && e.pointerType !== 'touch' && LAYV() === 'pc');
+/* a borda amarela só existe enquanto o cursor está encostado nela: um painel por vez (v50) */
+let layBel = null;
+function layMarca(el, d) { if (layBel && layBel !== el) { layBel.classList.remove('lay-b'); layBel.style.cursor = ''; layBel._cur = '' } layBel = d ? el : null; if (!el) return; const c = layCursor(d); if (el._cur !== c) { el._cur = c; el.style.cursor = c } el.classList.toggle('lay-b', !!d) }
+const layLimpa = () => { if (!LAY.drag) layMarca(null, '') };
+document.documentElement.addEventListener('pointerleave', layLimpa); addEventListener('blur', layLimpa);
 const layAlvo = e => e.target.closest && e.target.closest('[data-lay]');
 function layIni(id, d, e) { const el = layEl(id), r = el.getBoundingClientRect(); LAY.drag = { id, el, d, x: e.clientX, y: e.clientY, r: { x: r.left, y: r.top, w: r.width, h: r.height }, s: layGet(id).s || 1, go: 0, pid: e.pointerId } }
 addEventListener('pointerdown', e => {
@@ -60,7 +65,7 @@ addEventListener('pointerdown', e => {
   if (LAY.on || !e.target.closest('button,input,select,textarea,a,label,li,#log,#npcL,#houseBar .hbl')) layIni(id, 'm', e); if (LAY.on) { e.preventDefault(); e.stopPropagation() }
 }, true);
 addEventListener('pointermove', e => {
-  const D = LAY.drag; if (!D) { if (SCREEN !== 'game' || e.buttons || !layMexe(e)) return; const el = layAlvo(e); if (el) { const d = layBorda(el, e), c = layCursor(d); if (el._cur !== c) { el._cur = c; el.style.cursor = c; el.classList.toggle('lay-b', !!d) } layGrip(el.dataset.lay) } else if (!(e.target.closest && e.target.closest('#layG'))) layGripSai(); return }
+  const D = LAY.drag; if (!D) { if (SCREEN !== 'game' || e.buttons || !layMexe(e)) { layMarca(null, ''); return } const el = layAlvo(e); layMarca(el, el ? layBorda(el, e) : ''); if (el) { layGrip(el.dataset.lay) } else if (!(e.target.closest && e.target.closest('#layG'))) layGripSai(); return }
   const dx = e.clientX - D.x, dy = e.clientY - D.y; if (!D.go) { if (Math.hypot(dx, dy) < 6) return; D.go = 1 } e.preventDefault(); D.el.classList.add('lay-m'); const P0 = LAY.P[D.id], r = D.r, k = clamp;
   if (D.d === 'm') { layPos(D.id, k(r.x + dx, 2, Math.max(2, innerWidth - r.w - 2)), k(r.y + dy, 2, Math.max(2, innerHeight - r.h - 2)), r.w, r.h); layGrip(D.id, 1); return }
   if (P0.m === 'barra') { const f = (D.d.includes('w') ? -dx : dx) * 2 / r.w, g = -dy / r.h, q = Math.abs(f) > Math.abs(g) ? f : g; laySet('bar', { s: +k(D.s * (1 + q), .55, 1.7).toFixed(3) }); layApply('bar'); layDentro(); return }
@@ -68,7 +73,7 @@ addEventListener('pointermove', e => {
   let x = r.x, y = r.y, w = r.w, h = r.h; if (D.d.includes('e')) w = r.w + dx; if (D.d.includes('w')) w = r.w - dx; if (D.d.includes('s')) h = r.h + dy; if (D.d.includes('n')) h = r.h - dy; w = k(w, P0.w[0], Math.min(P0.w[1], innerWidth - 4)); h = k(h, P0.h[0], Math.min(P0.h[1], innerHeight - 4)); if (D.d.includes('w')) x = r.x + r.w - w; if (D.d.includes('n')) y = r.y + r.h - h;
   const o = {}; if (/[ew]/.test(D.d) || P0.mapa) o.w = Math.round(w); if (/[ns]/.test(D.d) || P0.mapa) o.h = Math.round(h); if (P0.alt === 0) delete o.h; laySet(D.id, o); layPos(D.id, x, y, w, P0.alt === 0 ? r.h : h);
 }, true);
-function layFim() { const D = LAY.drag; if (!D) return; LAY.drag = null; D.el.classList.remove('lay-m'); if (D.go) { layDentro(); LAY.clk = performance.now(); if (typeof chatRender === 'function') chatRender() } }
+function layFim() { const D = LAY.drag; if (!D) return; LAY.drag = null; D.el.classList.remove('lay-m'); layMarca(null, ''); if (D.go) { layDentro(); LAY.clk = performance.now(); if (typeof chatRender === 'function') chatRender() } }
 addEventListener('pointerup', layFim, true); addEventListener('pointercancel', layFim, true); addEventListener('click', e => { if (LAY.clk && performance.now() - LAY.clk < 60 || (LAY.on && layAlvo(e))) { e.preventDefault(); e.stopPropagation() } }, true);
 /* alça com o nome do painel: aparece quando o mouse está em cima */
 let layGt = 0;
