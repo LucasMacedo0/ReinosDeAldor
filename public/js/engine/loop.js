@@ -19,7 +19,7 @@ function parado(ms) { if (ms > 60000 && typeof progParado === 'function') progPa
 function frame(t) {
   if (CLOUD.halt) return;   // conta aberta em outro lugar: o jogo para aqui
   if (t - last > 20000 && SCREEN === 'game') parado(t - last);
-  gfxTick(t); if (ZOOM.z !== ZOOM.al) { ZOOM.z += (ZOOM.al - ZOOM.z) * .22; if (Math.abs(ZOOM.z - ZOOM.al) < .004) ZOOM.z = ZOOM.al; zoomTela() }
+  gfxTick(t); if (ZOOM.z !== ZOOM.al) { ZOOM.z += (ZOOM.al - ZOOM.z) * .22; if (Math.abs(ZOOM.z - ZOOM.al) < .004) ZOOM.z = ZOOM.al; zoomTela() } if (typeof zoomChefe79 === 'function') zoomChefe79();
   passo(t);
   drawTitle(); if (SCREEN === 'login' || SCREEN === 'chars') { if (SCREEN === 'chars') uiTick(); setTimeout(() => requestAnimationFrame(frame), 90); return }   // imagem parada: quase nada para fazer
   updFX(dt); updWeather(); if (SCREEN === 'game' || t - titT >= 48) { titT = t; if (MAP) render() } drawFishUI();

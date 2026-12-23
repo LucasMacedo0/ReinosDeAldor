@@ -25,7 +25,7 @@ function resize() {
 /* zoom do jogo (roda do mouse, pinça no celular): só muda a câmera, a interface fica do mesmo tamanho */
 const ZOOM = { z: 1, al: 1, min: .55, max: 1.6 }; try { ZOOM.z = ZOOM.al = Math.min(ZOOM.max, Math.max(ZOOM.min, +localStorage.getItem('aldor-zoom') || 1)) } catch (e) { }
 function zoomTela() {
-  zoom = cw < 700 ? clamp(cw / (11 * T), 1.15, 1.5) : clamp(cw / (24 * T), 1.35, 2); zoom *= ADMF.zoom * ZOOM.z; vw = cw / zoom; vh = ch_ / zoom;
+  zoom = cw < 700 ? clamp(cw / (11 * T), 1.15, 1.5) : clamp(cw / (24 * T), 1.35, 2); zoom *= ADMF.zoom * ZOOM.z * (ZOOM.chefe || 1); vw = cw / zoom; vh = ch_ / zoom;
 }
 const ro = new ResizeObserver(resize); ro.observe(cv);
 function flames(kind) {
@@ -53,12 +53,14 @@ function render() {
   if (!MAP) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#07090b'; ctx.fillRect(0, 0, cv.width, cv.height); return }
   let [fx, fy] = P ? pos(P) : [MAP.start[0] * T + Math.sin(now / 16000) * 520, MAP.start[1] * T - 200 + Math.cos(now / 21000) * 260];
   const W = MAP.W * T, H = MAP.H * T;
-  camX = vw >= W ? (W - vw) / 2 : clamp(fx + T / 2 - vw / 2, 0, W - vw); camY = vh >= H ? (H - vh) / 2 : clamp(fy + T / 2 - vh / 2, 0, H - vh);
+  /* v79: o herói fica no centro do espaço livre entre os painéis, e perto da borda a câmera continua andando para ele não entrar embaixo de nada */
+  const L9 = P && typeof livre79 === 'function' ? livre79() : { t: 0, b: 0, l: 0, r: 0 }, lt = L9.t / zoom, lb = L9.b / zoom, ll = L9.l / zoom, lr = L9.r / zoom, hv = vh - lt - lb;
+  camX = vw >= W + ll + lr ? (W - vw) / 2 : clamp(fx + T / 2 - vw / 2, -ll, W - vw + lr); camY = hv >= H ? (H - hv) / 2 - lt : clamp(fy + T / 2 - lt - hv / 2, -lt, H - vh + lb);
   if (MAP.inside && MAP.inside.own && vh < H + T * 3.4) camY = clamp(fy + T / 2 - vh / 2, -T * 1.7, Math.max(-T * 1.7, H - vh));   // sobra em cima para a placa com o nome do dono
-  if (MAP.raide) camY = clamp(camY - vh * .16, 0, H - vh);   // na raide a câmera olha para cima, para o Colosso aparecer inteiro
+  if (MAP.raide) camY = clamp(camY - vh * .16, -lt, H - vh + lb);   // na raide a câmera olha para cima, para o Colosso aparecer inteiro
   if (FX.shake) { camX += rnd(-FX.shake, FX.shake) / zoom; camY += rnd(-FX.shake, FX.shake) / zoom }
   const q = zoom * dpr; camX = Math.round(camX * q) / q; camY = Math.round(camY * q) / q;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); if (vw > W || vh > H || !MAP.ground && !MAP._cheio) { ctx.fillStyle = '#050608'; ctx.fillRect(0, 0, cv.width, cv.height) }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); if (camX < 0 || camY < 0 || camX + vw > W || camY + vh > H || !MAP.ground && !MAP._cheio) { ctx.fillStyle = '#050608'; ctx.fillRect(0, 0, cv.width, cv.height) }
   ctx.setTransform(q, 0, 0, q, -camX * q, -camY * q); ctx.imageSmoothingEnabled = false;
   const sx = Math.max(0, Math.floor(camX)), sy = Math.max(0, Math.floor(camY)), sw = Math.min(W - sx, Math.ceil(vw) + 2), sh = Math.min(H - sy, Math.ceil(vh) + 2);
   drawGround(ctx, MAP);

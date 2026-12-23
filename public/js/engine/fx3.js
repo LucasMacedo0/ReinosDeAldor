@@ -38,13 +38,20 @@ const GLYC = new Map();
 function glyph(n, pal) { const k = n + '|' + pal; let c = GLYC.get(k); if (c) return c; c = document.createElement('canvas'); const R = (GLY[n] || GLY.estrela).split(' ').filter(Boolean), p = PAL3[pal] || PAL3.arcano; c.width = c.height = 9; const g = c.getContext('2d'); R.slice(0, 9).forEach((r, y) => [...r].forEach((q, x) => { if (q > '0') { g.fillStyle = p[+q - 1]; g.fillRect(x, y, 1, 1) } })); GLYC.set(k, c); return c }
 /* ---------- lista de efeitos ---------- */
 const F3 = { L: [], gl: [] };
+/* magias dos outros jogadores (v79): tudo que nasce enquanto OUTRO79 = 1 é desenhado transparente. O setTimeout leva a marca junto */
+var OUTRO79 = 0; const deOutro79 = fn => { const a = OUTRO79; OUTRO79 = 1; try { return fn() } finally { OUTRO79 = a } };
+{ const st = window.setTimeout.bind(window); window.setTimeout = (fn, ms, ...a) => OUTRO79 && typeof fn === 'function' ? st(() => deOutro79(() => fn(...a)), ms) : st(fn, ms, ...a) }
+const TOU79 = { c: null, g: null };
 FX.s3 = F3.L;
-function f3(life, draw, o = {}) { FX.s3.push({ t: -(o.delay || 0), life, draw, gr: o.ground, at: o.at }); if (FX.s3.length > 260) FX.s3.splice(0, FX.s3.length - 260) }
+function f3(life, draw, o = {}) { FX.s3.push({ t: -(o.delay || 0), life, draw, gr: o.ground, at: o.at, ou: OUTRO79 }); if (FX.s3.length > 260) FX.s3.splice(0, FX.s3.length - 260) }
 function updF3(dt) { for (const e of FX.s3) e.t += dt; FX.s3 = FX.s3.filter(e => e.t < e.life) }
 /* v45: pinta direto na tela do jogo. Antes passava por outra tela do mesmo tamanho (limpar + desenhar + colar, duas vezes por quadro). */
 function drawF3(c, ground) {
-  let n = 0; const S = c.imageSmoothingEnabled; F3.gl.length = 0;
-  for (const e of FX.s3) { if (!!e.gr !== !!ground || e.t < 0) continue; if (!n++) { c.imageSmoothingEnabled = GFX.lvl === 'alta'; c.imageSmoothingQuality = 'low' } c.save(); c.globalAlpha = 1; c.lineJoin = 'round'; c.lineCap = 'butt'; try { e.draw(c, Math.min(1, e.t / e.life), e.t, e) } catch (er) { e.life = 0; window.__fxe = String(er && er.stack).slice(0, 300) } c.restore() }
+  let n = 0, ou = 0; const S = c.imageSmoothingEnabled, vis = typeof OUTROS79 === 'number' ? OUTROS79 : 1; F3.gl.length = 0; const um = (g, e) => { g.save(); g.globalAlpha = 1; g.lineJoin = 'round'; g.lineCap = 'butt'; try { e.draw(g, Math.min(1, e.t / e.life), e.t, e) } catch (er) { e.life = 0; window.__fxe = String(er && er.stack).slice(0, 300) } g.restore() };
+  /* os outros jogadores vão para uma tela menor, colada por baixo com transparência */
+  if (vis < 1) for (const e of FX.s3) { if (!e.ou || !!e.gr !== !!ground || e.t < 0) continue; if (vis <= 0) break; if (!ou++) { if (!TOU79.c) { TOU79.c = document.createElement('canvas'); TOU79.g = TOU79.c.getContext('2d') } const w = Math.ceil(cv.width / 2), h = Math.ceil(cv.height / 2), g = TOU79.g; if (TOU79.c.width !== w || TOU79.c.height !== h) { TOU79.c.width = w; TOU79.c.height = h } else { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h) } const m = c.getTransform(); g.setTransform(m.a / 2, 0, 0, m.d / 2, m.e / 2, m.f / 2); g.imageSmoothingEnabled = true } um(TOU79.g, e) }
+  if (ou) { F3.gl.length = 0; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = vis; c.imageSmoothingEnabled = true; c.drawImage(TOU79.c, 0, 0, TOU79.c.width * 2, TOU79.c.height * 2); c.restore() }
+  for (const e of FX.s3) { if (!!e.gr !== !!ground || e.t < 0 || (e.ou && vis < 1)) continue; if (!n++) { c.imageSmoothingEnabled = GFX.lvl === 'alta'; c.imageSmoothingQuality = 'low' } um(c, e) }
   if (!n) return; if (gq().glow && F3.gl.length) { c.globalCompositeOperation = 'lighter'; for (const [x, y, r, col, a] of F3.gl) { c.globalAlpha = a; c.drawImage(softTex(col), x - r, y - r * .8, r * 2, r * 1.6) } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 }
   c.imageSmoothingEnabled = S;
 }

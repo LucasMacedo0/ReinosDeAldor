@@ -1,0 +1,35 @@
+/* v79 — contador de acertos e Golpe Final */
+#cmb{position:absolute;inset:0;pointer-events:none;z-index:6;--c1:#c81c14;--c2:#ff7a2e;--c3:#fff1c4;overflow:hidden}
+#cmbC{position:absolute;right:258px;top:152px;display:grid;justify-items:end;gap:2px;opacity:0;transform:translateX(24px);transition:opacity .28s,transform .28s;text-align:right}
+#cmbC.on{opacity:1;transform:none}
+#cmbC b{font:900 50px/1 Cinzel,Georgia,serif;font-variant-numeric:tabular-nums;transform-origin:100% 60%;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.75),0 0 10px rgba(0,0,0,.8)}
+#cmbC span{font:800 12px/1 'Nunito Sans',sans-serif;color:#f1ead8;text-shadow:0 1px 3px #000}
+#cmbC i{display:flex;gap:4px;margin-top:7px;transform:skewX(-14deg)}
+#cmbC u{width:11px;height:6px;background:rgba(8,6,5,.72);box-shadow:0 0 0 1px rgba(255,236,190,.3);transition:background .12s}
+#cmbC u.on{background:linear-gradient(#fff6d6,#f0b63c);box-shadow:0 0 0 1px #6a4210,0 0 7px rgba(255,190,70,.75)}
+#cmbC[data-f="1"] b{color:#ffe487}#cmbC[data-f="2"] b{color:#ffb347;text-shadow:0 2px 0 #4a1c04,0 0 14px rgba(255,140,40,.7)}
+#cmbC[data-f="3"] b{color:#ff7d4a;text-shadow:0 2px 0 #4a0c04,0 0 18px rgba(255,80,30,.85)}
+#cmbC[data-f="4"] b{color:#fff;text-shadow:0 2px 0 #5a0a14,0 0 8px #ff5a3a,0 0 26px #ff2a1a}
+#cmbB{position:absolute;width:88px;height:88px;margin:0;padding:0;border:0;border-radius:50%;transform:translate(-50%,-50%);opacity:0;visibility:hidden;pointer-events:none;background:radial-gradient(circle,rgba(12,8,10,.9) 0 52%,rgba(12,8,10,.5) 62%,transparent 71%);cursor:inherit;touch-action:manipulation}
+#cmbB.on{opacity:1;visibility:visible;pointer-events:auto}
+#cmbB .cm{position:absolute;inset:7px;border-radius:50%;border:3px solid #f2d488;box-shadow:0 0 0 2px #2a1a08,inset 0 0 0 2px #2a1a08,0 0 16px var(--c2);transition:border-color .06s,box-shadow .06s}
+#cmbB .cm:before{content:"";position:absolute;inset:-7px;border-radius:50%;background:repeating-conic-gradient(from -2deg,#f2d488 0 4deg,transparent 4deg 45deg);-webkit-mask:radial-gradient(circle,transparent 0 41px,#000 42px);mask:radial-gradient(circle,transparent 0 41px,#000 42px)}
+#cmbB .ca{position:absolute;inset:7px;border-radius:50%;border:4px solid var(--c3);box-shadow:0 0 14px var(--c2),inset 0 0 14px var(--c1);will-change:transform}
+#cmbB .ci{position:absolute;inset:17px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:56px}
+#cmbB kbd{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);min-width:26px;padding:3px 8px;border-radius:6px;border:1px solid #f2d488;background:#1c130a;color:#fff1cf;font:900 14px/1.1 'Nunito Sans',sans-serif;box-shadow:0 2px 0 #000}
+#cmbB em{position:absolute;left:50%;top:calc(100% + 16px);transform:translateX(-50%);white-space:nowrap;font:800 13px 'Nunito Sans',sans-serif;color:#fff1cf;text-shadow:0 1px 3px #000,0 0 6px #000}
+#cmbB.ja .cm{border-color:#fff;box-shadow:0 0 0 2px #2a1a08,0 0 26px #fff,0 0 40px var(--c2)}
+#cmbT{position:absolute;opacity:0;white-space:nowrap;font:900 20px Cinzel,Georgia,serif;color:#f1ead8;text-shadow:0 2px 0 #000,0 0 8px #000}
+#cmbT.perf{font-size:34px;color:#fff;text-shadow:0 2px 0 #3a1604,0 0 12px var(--c2),0 0 30px var(--c1)}
+#hud.lay-ed #cmb,#hud.ed-on #cmb{display:none}
+@media(max-width:760px){#cmbC{right:12px;top:30%}#cmbC b{font-size:36px}#cmbC u{width:8px;height:5px}}
+/* v79 — tela livre: ninguém muda de lugar, só fica transparente */
+#hud :is(#top,#loc,#side,#chat,#res,#mm,#dpsM,#pty,#evB,#qk,#bar){transition:opacity .22s}
+#hud.luta79 :is(#top,#loc,#side,#res,#evB,#qk):not(.vivo79){opacity:.13;pointer-events:none!important}
+#hud.luta79 :is(#top,#loc,#side,#res,#evB,#qk):not(.vivo79) *{pointer-events:none!important}
+#hud.luta79 #chat:not(.vivo79):not(.focus){opacity:.34;pointer-events:none!important}
+#hud.luta79 #chat:not(.vivo79):not(.focus) *{pointer-events:none!important}
+#hud.luta79 #mm:not(.vivo79),#hud.luta79 #dpsM:not(.vivo79){opacity:.62}
+#hud :is(#mm,#dpsM,#pty,#side,#chat,#loc,#res,#top).passa79:not(.vivo79){opacity:.16!important}
+#hud #bar.passa79:not(.vivo79){opacity:.55}
+@media(pointer:coarse){#hud.luta79 #top:not(.vivo79){opacity:.42;pointer-events:auto!important}#hud.luta79 #top:not(.vivo79) *{pointer-events:auto!important}#hud.luta79 #chat:not(.vivo79):not(.focus),#hud.luta79 #chat:not(.vivo79):not(.focus) *{pointer-events:auto!important}}
