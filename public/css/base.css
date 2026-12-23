@@ -6,7 +6,7 @@ button{font:inherit;color:inherit;cursor:var(--cur-luz)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 svg{width:1em;height:1em;display:block;fill:currentColor}
 svg.inl{display:inline-block;vertical-align:-3px}
-.pi{display:block;width:1em;height:1em;flex:none;background:url(../assets/ui/icones.png) no-repeat;background-size:16em auto;image-rendering:pixelated}
+.pi{display:block;width:1em;height:1em;flex:none;background:url(../assets/ui/icones.png?v=87) no-repeat;background-size:16em auto;image-rendering:pixelated}
 .pi.inl{display:inline-block;vertical-align:-.3em;font-size:1.3em;image-rendering:auto}
 .it .pi{font-size:40px;filter:drop-shadow(0 1px 1px #000)}.sl .pi{font-size:40px;filter:drop-shadow(0 2px 2px #000)}.sl.off .pi,.sl.lock .pi{opacity:.3}
 #locI .pi{font-size:40px}#crSpec .pi{font-size:40px;grid-row:span 2}.tb .pi{font-size:24px}#res .pi{font-size:20px}

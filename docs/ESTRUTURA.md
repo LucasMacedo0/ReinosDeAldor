@@ -445,3 +445,6 @@ v84: `js/engine/skfx80_inv.js` (elemental, dracônico, espectral). Formas novas:
 v85: `js/engine/skfx80_mago.js` e `skfx80_sac.js`. mf3, mf4, mf6 e mf9 continuam nas chamas pintadas antigas. Formas novas: `fenix80`, `ave80`, `floco80`, `sino80`, `cresc80`, `arv80`, `cog80`, `port80`, `lua80`.
 
 v86: `js/engine/skfx80_somb.js` (Arqueira Sombria, id interno `selvagem`). `forma80` aceita `esc` para miolo preto: `flec80`, `corv80`, `vult80`, `foice80`, `boca80`.
+
+### v87 — armas
+`js/engine/armas.js` lê `assets/armas/arm_<classe>.webp` (só quando a classe aparece). Desenho por raridade `t0`…`t5` e por aparência; os escudos são `e:<id>` na folha do guardião. A metade de baixo da folha guarda o brilho (runas e joias), que pulsa em `armaDesenha`. Arte: `ferramentas_arte/pintura/armas87.py`; ícones da mochila: `icones87.py`. Os arcos continuam em `arcos67`.
