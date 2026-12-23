@@ -31,7 +31,7 @@ const CLASSES = {
     cores: { chest: '#8f96a3', legs: '#5d6270', feet: '#4b505c', acc: '#8b2323', hair: '#c49a62' }, proj: null,
     specs: [
       { id: 'furia', n: 'Ruína', i: 'enrage', c: '#ff5a2e', desc: 'Espada amaldiçoada e críticos devastadores.', b: { atk: 10, critDmg: 30 } },
-      { id: 'armas', n: 'Mestre de Armas', i: 'crossed-sabres', c: '#e8e2d0', desc: 'Sangramentos, execuções e precisão letal.', b: { crit: 8, dot: 30 } },
+      { id: 'armas', n: 'Mestre de Armas', i: 'crossed-sabres', c: '#9cc8ff', desc: 'Sangramentos, execuções e precisão letal.', b: { crit: 8, dot: 30 } },
       { id: 'gladiador', n: 'Gladiador', i: 'sword-spin', c: '#ffd166', desc: 'Giros e terremotos que limpam salas inteiras.', b: { aoe: 20, ls: 4 } },
     ],
     skills: sk([

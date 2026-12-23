@@ -22,48 +22,50 @@ def _(s, f, p): f.ln([(1, 16), (0, -16)], p[1], 9, 9); f.ln([(1, 16), (0, -16)],
 def _(s, f, p): [f.ln([(x - 5, y - 6), (x + 5, y + 6)], p[1 + i % 2], 3.6, .6) for i, (x, y) in enumerate(((-7, 6), (4, 9), (8, -1)))]; [f.ln([(x + 4, y - 6), (x - 4, y + 6)], p[3], 2, .4) for x, y in ((-4, 2), (7, 5))]; [f.ln([(0, -10), (C(a) * 14, -10 + S(a) * 5)], p[2], 2.6, .4) for a in np.linspace(0, 2 * pi, 7)[:-1]]
 @I('gf10', 'raios')
 def _(s, f, p): f.ln([(-16, -7), (16, 7)], p[1], 9, 9); f.ln([(-16, -7), (16, 7)], p[3], 2.4, 2.4); esp7(s, (4, 13, 3), (-6, -13, 3), 3.4); f.star4((-1, 0), 14, p[3])
-# ---------------- MESTRE DE ARMAS
+# ---------------- MESTRE DE ARMAS (v80)
+def lam8(s, a, b, w=2.4, g='g_white'): sword(s, v(*a), v(*b), g, w=w)
+def raios8(f, c, n, r0, r1, col, w=1.6, a0=0): [f.ln([(c[0] + C(a) * r0, c[1] + S(a) * r0), (c[0] + C(a) * r1, c[1] + S(a) * r1)], col, w, .2) for a in np.linspace(a0, a0 + 2 * pi, n + 1)[:-1]]
 @I('gm1')
-def _(s, f, p): f.arc((-1, 0), 14, 2.5, -.7, (240, 50, 60), 6); sword(s, v(-7, -7, 0), v(12, 12, 0)); [s.sphere('red', v(3 + i * 2.6, 1 + i * 2.8, 1.4), 1.6 - i * .2) for i in range(4)]; drop(s, 'red', v(8, -7, 2), .6); drop(s, 'red', v(2, -11, 2), .4)
+def _(s, f, p): f.ln([(-15, -11), (15, 11)], p[1], 5, 1); f.ln([(-15, -11), (15, 11)], W_, 1.3, .8); [drop(s, 'red', v(x, y, 2), z) for x, y, z in ((3, -4, .5), (8, 0, .36), (-2, -9, .34))]; f.star4((8, 6), 5, W_)
 @I('gm2', 'giro')
-def _(s, f, p): [f.arc((0, 0), 13, a, a + 1.6, p[2], 3.4, front=0) for a in (0, 2.1, 4.2)]; dagger(s, (-4, -4, 0), (12, 12, 0), s=1.5)
+def _(s, f, p): lam8(s, (-7, -7, 0), (12, 12, 0)); [f.arc((0, 0), 13.5, a, a + 1.7, p[2], 3.4, front=0) for a in (.6, 3.7)]; f.star4((12, 12), 6, W_)
 @I('gm3', 'raios')
-def _(s, f, p): sword(s, v(-7, -8, 0), v(4, 13, 0), 'silver', w=2.2); sword(s, v(1, -9, 3), v(12, 12, 3), 'silver', w=2.2); f.arc((-3, 2), 12, 3.6, 1.2, p[1], 3)
+def _(s, f, p): f.arc((-9, 0), 17, -1, 1, p[2], 5); f.arc((9, 0), 17, pi - 1, pi + 1, p[2], 5); f.star4((0, 0), 9, W_)
 @I('gm4', 'giro')
-def _(s, f, p): [sword(s, v(C(a) * 4, S(a) * 4, 0), v(C(a) * 15, S(a) * 15, 0), 'silver', w=1.5) for a in np.linspace(.5, 2 * pi + .5, 7)[:-1]]; s.sphere('g3', v(0, 0, 2), 3); f.ring((0, 0), 10, p[2], 1.2)
+def _(s, f, p): [f.ring((0, 0), 13, p[1 + i % 2], 2.2, q) for i, q in enumerate((1, .45, .2))]; f.arc((0, 0), 13, 1.9, 2.9, W_, 3); lam8(s, (0, -9, 0), (0, 10, 0), 2)
 @I('gm5')
-def _(s, f, p): f.ln([(-15, 0), (14, 0)], p[2], 2.5, 7); sword(s, v(-8, 0, 0), v(14, 0, 0), 'silver', w=2.6); f.star4((12, 0), 6, W_); [f.ln([(-14, y), (0, y)], p[2], .3, 1.2) for y in (7, -7)]
-@I('gm6', 'raios')
-def _(s, f, p): skull(s, v(0, -4, -2), .95); sword(s, v(0, 13, 6), v(0, -13, 6), 'silver', w=2.2); f.ln([(0, 10), (0, -13)], (255, 70, 70), .6, 2)
-@I('gm7', 'giro')
-def _(s, f, p): s.box('dark', v(0, -12, -1), (10, 1.6, 4), rr=.8); sword(s, v(0, 7, 1), v(0, -12, 1), 'silver', w=2.3); [f.arc((0, 0), 12, a, a + 2, p[2], 3, front=0) for a in (.4, 3.5)]; f.star4((0, 8), 7, W_)
-@I('gm8', 'giro')
-def _(s, f, p): [f.arc((0, 0), 14.5, a, a + 1.8, p[2], 5, front=0) for a in (0, 2.1, 4.2)]; [sword(s, v(C(a) * 2, S(a) * 2, i), v(C(a) * 14, S(a) * 14, i), 'silver', w=2) for i, a in enumerate((.5, 2.6, 4.7))]
+def _(s, f, p): f.ln([(-15, 0), (15, 0)], p[1], 11, 2); f.ln([(-15, 0), (15, 0)], W_, 3.4, 1.4); [f.ln([(x - 3, 9), (x + 3, -9)], p[2], 1.8, .3) for x in (-6, 1, 8)]; f.star4((11, 0), 8, W_)
+@I('gm6', 'noite')
+def _(s, f, p): f.ln([(-16, 1), (16, 1)], W_, 1.8, 1.8); f.ln([(-9, 1), (10, 1)], (230, 40, 70), 7, 2); raios8(f, (0, 1), 9, 4, 12, (240, 70, 100), 1.6, .3); f.star4((0, 1), 6, W_)
+@I('gm7', 'raios')
+def _(s, f, p): lam8(s, (0, -12, 0), (0, 13, 0), 2.8); [f.ln([(x, -13), (x, -2 + abs(x) * .7)], p[2], 1.8, .2) for x in (-11, -6, 6, 11)]; f.ring((0, -12), 11, p[2], 1.8, .3)
+@I('gm8')
+def _(s, f, p): Q = [(C(pi / 2 + i * 4 * pi / 5) * 14, S(pi / 2 + i * 4 * pi / 5) * 14) for i in range(6)]; f.ln(Q, p[1], 4.4, 4.4); f.ln(Q, W_, 1.3, 1.3); f.star4((0, 0), 8, W_)
 @I('gm9', 'chuva')
-def _(s, f, p): [dagger(s, (x + 1.6, y + 6, i), (x - 1, y - 6, i), 'silver', s=.95) for i, (x, y) in enumerate(((-9, 4), (-2, -5), (3, 7), (9, -3)))]; [f.ln([(x + 3, 15), (x + 1.8, y)], p[2], .2, .9, front=0) for x, y in ((-9, 9), (-2, 1), (3, 13), (9, 3))]
+def _(s, f, p): [(f.ln([(x - 10, y + 9), (x, y)], p[2], .3, 3.4, front=0), dagger(s, (x - 3, y + 3, i), (x + 4, y - 4, i), 'g_white', s=.9)) for i, (x, y) in enumerate(((-6, 4), (4, 8), (0, -6), (9, -2)))]
 @I('gm10', 'raios')
-def _(s, f, p): [sword(s, v(C(a) * -3, -9, -i * .4), v(C(a) * 15, -9 + S(a) * 21, -i * .4), 'silver', w=1.6) for i, a in enumerate(np.linspace(.35, pi - .35, 7))]; s.sphere('g3', v(0, -9, 3), 3.4); f.star4((0, -9), 9, p[3])
-# ---------------- GLADIADOR
+def _(s, f, p): [f.ln([(C(a) * -15, S(a) * -15 + o), (C(a) * 15, S(a) * 15 + o)], p[1 + i % 2], .5, 3) for i, (a, o) in enumerate(((.2, 4), (.9, -3), (1.6, 0), (2.3, 3), (2.9, -5), (.5, 0)))]; f.star4((0, 0), 15, W_)
+# ---------------- GLADIADOR (v80)
 @I('gg1', 'giro')
-def _(s, f, p): [f.arc((0, -2 + i * 4), 14 - abs(i - 1) * 2, .4 + i, 4.6 + i, p[2], 4, flat=.42, front=i > 1) for i in range(3)]; sword(s, v(-8, -3, 0), v(13, 5, 0), 'silver', w=2.4)
-@I('gg2', 'chao')
-def _(s, f, p): kite(s, v(3, 1, 0), 1.0, 'p1', 'gold', 'g3'); [f.ln([(-15, 8 - i * 5), (-3, 7 - i * 4)], p[3], .4, 2) for i in range(4)]; [s.sphere('soil', v(-10 + i * 3, -11 + i % 2, 0), 2.2) for i in range(4)]
+def _(s, f, p): f.arc((0, 0), 14, .2, 3, p[2], 5, flat=.5); f.arc((0, 0), 14, 3.4, 6.1, p[1], 5, flat=.5); lam8(s, (-6, -2, 0), (11, 5, 0), 2.2, 'gold')
+@I('gg2')
+def _(s, f, p): [f.ln([(-15, 10 - i * 5), (4, 5 - i * 2.5)], p[1 + i % 2], .4, 4) for i in range(5)]; s.sphere('g_yellow', v(6, 0, 1), 5.6); f.star4((7, 0), 12, W_)
 @I('gg3', 'raios')
-def _(s, f, p): spear(s, (-14, -14, 0), (13, 13, 0), 'silver', s=1.4); [leaf(s, 'leaf2', v(x * 3, -9, -1), v(x, .8 + i * .35, 0), 9, 2.2) for x in (-1, 1) for i in range(3)]; f.star4((11, 11), 7, W_)
+def _(s, f, p): f.ln([(-15, -15), (9, 9)], p[1], 1, 5, front=0); spear(s, (-13, -13, 0), (13, 13, 0), 'g_yellow', s=1.4); f.star4((11, 11), 10, W_)
 @I('gg4', 'nuvem')
-def _(s, f, p): palm(s, (-6, -5, 0), .8, 'leather'); [s.sphere('gold' if i % 3 else 'g3', v(1 + (i % 5) * 2.7 + (i * 7 % 3), 0 + (i * 5 % 13) - 3, 1), .7 + (i % 3) * .35) for i in range(20)]; [f.ln([(-2, 2), (13, 11 - i * 6)], p[2], .6, 3.6, a=.55) for i in range(4)]
+def _(s, f, p): [f.arc((-14, -2), 10 + i * 4.6, -.6, .6, p[1 + i % 2], 3.4 - i * .3) for i in range(4)]; f.dots(26, p[3], 7, (2, 15), (.6, 1.9))
 @I('gg5', 'chao')
-def _(s, f, p): U.D['earth-crack'][0](s); f.ring((0, -7), 14, p[2], 1.4, .35)
+def _(s, f, p): [f.ring((0, -8), r, p[2 if i else 3], 2.4, .34) for i, r in enumerate((5, 10, 15))]; [f.ln([(x, -8 - abs(x) * .1), (x * 1.1, 7 - abs(x) * .7)], p[2], 3, .2) for x in (-10, -5, 0, 5, 10)]
 @I('gg6', 'raios')
-def _(s, f, p): palm(s, (-4.4, -2, 0), .78); palm(s, (5, -3, 3), .78, 'skin'); [f.ln([(C(a) * 11, S(a) * 11 + 1), (C(a) * 15.5, S(a) * 15.5 + 1)], p[3], 1.6, .6) for a in np.linspace(.4, 2.7, 6)]
+def _(s, f, p): [f.ln([(x, 16), (x * .5, -11)], p[1 + i % 2], 1.4, 7, a=.7, front=0) for i, x in enumerate((-10, 0, 10))]; star(s, 'gold', v(0, -1, 0), 9, 4); f.star4((0, 0), 8, W_)
 @I('gg7', 'giro')
-def _(s, f, p): [f.arc((0, -10 + i * 5.4), 4 + i * 2.8, .2 + i * .8, 4.4 + i * .8, p[2], 3, flat=.4, front=1) for i in range(5)]; [dagger(s, (C(a) * 5, y, S(a) * 4), (C(a) * 13, y + 2, S(a) * 4), 'silver') for a, y in ((.2, -6), (2.8, 0), (.4, 6), (3.3, 9))]
+def _(s, f, p): [f.arc((0, -9 + i * 6), 14 - i * 2.4, .4 + i * 2, 4.6 + i * 2, p[2 if i % 2 else 3], 3.6, flat=.36) for i in range(4)]
 @I('gg8', 'raios')
-def _(s, f, p): shard_ring(s, 14, 10, 'g2', 5, 1.6); s.cyl('gold', v(0, 0, 0), 11, 1.6, rr=.8, M=rot_x(R(90))); s.cyl('p0', v(0, 0, .6), 8.6, 1.6, rr=.6, M=rot_x(R(90))); star(s, 'g3', v(0, 0, 3), 7, 2.8)
+def _(s, f, p): raios8(f, (0, 0), 14, 11, 16, p[2], 2.6); kite(s, v(0, 0, 0), .95, 'gold', 'g_yellow', 'g_white'); f.ring((0, 0), 11.5, p[3], 1.6)
 @I('gg9', 'raios')
-def _(s, f, p): hammer(s, (3, 4, 0), 1.0, 'p1', 'gold', -35); f.arc((-3, -6), 17, 2.4, .5, p[2], 4, front=0)
+def _(s, f, p): f.ln([(-13, 15), (1, 0)], p[1], 1, 9, front=0); s.sphere('g_yellow', v(2, -2, 0), 7); raios8(f, (2, -2), 12, 8, 14, p[3], 2.2, .2)
 @I('gg10', 'raios')
-def _(s, f, p): [[s.box('stone' if (i + j) % 2 else 'cream', v(-11 + i * 4.4, -9 + j * 6.4, -abs(i - 2.5) * -1.2), (1.1, 2.6, 2), rr=.4) for i in range(6)] for j in range(3)]; [s.box('gold', v(0, -12 + j * 6.4, 1), (13.6, .9, 3), rr=.4) for j in range(4)]; [s.box('dark', v(0, -9 + j * 6.4, -2.4), (12.6, 2.6, .6), rr=.2) for j in range(3)]; sword(s, v(-6, -6, 7), v(9, 9, 7), 'silver', w=1.6); sword(s, v(6, -6, 9), v(-9, 9, 9), 'silver', w=1.6)
+def _(s, f, p): f.ring((0, -7), 14, p[3], 2, .36); [f.ln([(C(a) * 14, -7 + S(a) * 5), (C(a) * 14, 11 + S(a) * 5)], p[1 + i % 2], 4, .4) for i, a in enumerate(np.linspace(.2, 2 * pi + .2, 10)[:-1])]; f.star4((0, -6), 11, W_)
 # ---------------- FOGO
 @I('mf1')
 def _(s, f, p): U.D['fireball'][0](s); f.dots(9, AM, 3)
