@@ -113,7 +113,7 @@ function pvpBind(b) {
 }
 function pvpQueued(n, outra) { const el = document.getElementById('pvW'); if (el) el.textContent = `Na fila… (${n} procurando neste modo). A partida começa assim que outro jogador entrar.${outra ? ` Tem ${outra} no outro modo.` : ''}` }
 /* escolha do tipo de luta: usada no ranking, no duelo e no treino com bots */
-const pvpModo = eq => `<div class="pvmodo">${[[0, 'crossed-swords', 'Poder real', 'Você como é: nível, armadura, roda e pet, sem nenhum ajuste. O mais forte pode vencer num golpe.'], [1, 'triple-yin', 'Balanceado', 'Mesmo nível e sem armadura para os dois. Decidem a sua roda, a sua build e a sua mão.']].map(([k, i, n, d]) => `<button data-eq="${k}" aria-pressed="${!!eq === !!k}">${ic(i)}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
+const pvpModo = eq => `<div class="pvmodo">${[[0, 'crossed-swords', 'Poder real', 'Você como é: nível, armadura, roda e pet. Só a vida é maior, e o dano cresce no mesmo ritmo que ela.'], [1, 'triple-yin', 'Balanceado', 'Mesmo nível e sem armadura para os dois. Decidem a sua roda, a sua build e a sua mão.']].map(([k, i, n, d]) => `<button data-eq="${k}" aria-pressed="${!!eq === !!k}">${ic(i)}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
 function pvpStart(m) {
   OL.q = false; uiCloseAll(); OL.pvp = { id: m.id, eq: m.eq, oppSnap: m.opp };
   pvpLiga(m.eq, m.k); OL.pvp.duel = !!m.duel;
@@ -132,9 +132,9 @@ const pvpRed = (atk, def) => { const A = 1.5 * Math.max(1, atk); return A / (A +
 /* poder real: a mesma conta que o jogo usa contra os monstros, sem nenhum ajuste */
 const danoReal = (v, def) => Math.max(v * .05, v - def);
 function hurtPvp(e, hit) {
-  if (ADMF.god) return; const S = STATS; const os = OL.pvp.oppSnap; let v = OL.pvp.eq ? hit * pvpRed(os.atk, S.def) * pvpFuria(pvpT()) : danoReal(hit, S.def); if (P.shield > 0) { const a = Math.min(P.shield, v); P.shield -= a; v -= a }
+  if (ADMF.god) return; const S = STATS; const os = OL.pvp.oppSnap; let v = OL.pvp.eq ? hit * pvpRed(os.atk, S.def) * pvpFuria(pvpT()) : danoReal(hit, S.def) * pvpFreio(e.lvl); if (P.shield > 0) { const a = Math.min(P.shield, v); P.shield -= a; v -= a }
   const [x, y] = ecen(P); if (v <= 0) { TX.push({ x, y: y - 30, t: 'absorvido', c: '#ffe08a', t0: now, small: 1 }); return }
-  P.hp -= v; P.hurtT = now; TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now }); if (!P.tgt) P.tgt = e; if (S.B.refl > 0) olSend({ t: 'pa', d: { hit: Math.round(v * S.B.refl / 200) } }); if (P.hp <= 0) playerDie(e);
+  P.hp -= v; P.hurtT = now; TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now }); if (!P.tgt) P.tgt = e; if (S.B.refl > 0) olSend({ t: 'pa', d: { hit: Math.round(v * S.B.refl / 200 / (OL.pvp.eq ? 1 : pvpFreio(CH.lvl))) } }); if (P.hp <= 0) playerDie(e);
 }
 function pvpRemote(d) {
   const p = OL.pvp; if (!p || !p.opp) return; const e = p.opp; p.rx = now;
@@ -149,7 +149,7 @@ function pvpRemote(d) {
 const dmgMon0 = dmgMon;
 dmgMon = function (m, amount, o = {}) {
   if (!m || !m.pvp) return dmgMon0(m, amount, o); if (!lutaValendo() || m.hp <= 0) return 0;
-  amount *= pvpMul('dmg'); const v = pvpReal() ? danoReal(amount, m.def) : amount * pvpRed(pvpAtk(), m.def) * pvpFuria(pvpT()); const nI = OL.pvp.nI = (OL.pvp.nI || 0) + 1; (OL.pvp.pend = OL.pvp.pend || []).push({ i: nI, v, t: performance.now() }); m.hp = Math.max(1, m.hp - v); if (STATS.B.ls && o.ls !== false && !o.small) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100 * (pvpReal() ? 1 : .6 * pvpDamp())); if (o.preso) olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI, preso: 1 } }); else if (m.slow > now && !o.dot) olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI, slow: 1 } }); else olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI } }); m.hurtT = now; const [x, y] = ecen(m);
+  amount *= pvpMul('dmg'); const v = pvpReal() ? danoReal(amount, m.def) * pvpFreio(CH.lvl) : amount * pvpRed(pvpAtk(), m.def) * pvpFuria(pvpT()); const nI = OL.pvp.nI = (OL.pvp.nI || 0) + 1; (OL.pvp.pend = OL.pvp.pend || []).push({ i: nI, v, t: performance.now() }); m.hp = Math.max(1, m.hp - v); if (STATS.B.ls && o.ls !== false && !o.small) P.hp = Math.min(STATS.mhp, P.hp + v * STATS.B.ls / 100 * (pvpReal() ? 1 : .6 * pvpDamp())); if (o.preso) olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI, preso: 1 } }); else if (m.slow > now && !o.dot) olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI, slow: 1 } }); else olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI } }); m.hurtT = now; const [x, y] = ecen(m);
   TX.push({ x: x + rnd(-8, 8), y: y - 20, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small }); return v;
 };
 const playerDie0 = playerDie;

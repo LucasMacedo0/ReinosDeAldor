@@ -303,3 +303,6 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - `PVP_HP = 50` (js/data/pvpbal.js) vale no duelo, arena e 5×5, nos dois modos. `pvpCuraK` mantém a quantidade das curas em %.
 - `lutaValendo` e `pvpEstado` (js/net/online.js) usam o relógio do computador. Cada golpe leva um número (`i`) e o alvo confirma com `r`.
 - `limpaT5` (fx5.js) solta as folhas de efeito menos usadas.
+
+## v52 — Dano do PvP cresce junto com a vida
+- `pvpFreio(nível)` (js/data/pvpbal.js e src/worker.js, mesma tabela): só no poder real do duelo e da arena. O balanceado e o 5×5 já lutam todos como nível 100.

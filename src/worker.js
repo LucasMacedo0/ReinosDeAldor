@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '51';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '52';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -382,6 +382,9 @@ const PVP_MAX = { atk: 1100, mhp: 663e3, def: 900 };   // o maior que dá para t
 const capOf = (s, eq) => eq ? Math.round(Math.min(+(s || {}).atk || 1, PVP_MAX.atk) * 16) : (+(s || {}).ref || 1) * 400;
 /* poder real: o maior que cada nível consegue ter, com o melhor equipamento e a roda inteira num atributo só (medido no jogo, com folga) */
 const realMax = L => ({ ref: 3 * (600 + 600 * L + .3 * L * L), mhp: 50 * 3 * (5000 + 1500 * L + .15 * L * L), def: 3 * (500 + 200 * L + .02 * L * L) });
+/* freio do dano no poder real: a mesma tabela de js/data/pvpbal.js */
+const FREIO_PVP = [[30, 1], [60, .97], [100, .84], [300, .45], [1000, .34], [2500, .24], [5000, .097], [20000, .031], [100000, .0204], [1000000, .0163]];
+const pvpFreio = L => { L = Math.max(1, +L || 1); const F = FREIO_PVP, n = F.length - 1; if (L <= F[0][0]) return 1; if (L >= F[n][0]) return F[n][1]; let i = 0; while (L > F[i + 1][0]) i++; const [a, x] = F[i], [b, y] = F[i + 1], k = Math.log(L / a) / Math.log(b / a); return x * Math.pow(y / x, k) };
 const eqm = a => a.me !== 0;   // luta no modo balanceado
 export class World extends DurableObject {
   constructor(ctx, env) {
@@ -503,7 +506,7 @@ export class World extends DurableObject {
       case 'pa': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); if (!o) break; const d = small(m.d, 1500) || {};
         if ('hit' in d) {   // dano máximo por golpe e por segundo; e quem apanha muito mais do que a própria vida e não cai está trapaceando
           const D = (this.duo = this.duo || new Map()), k = a.match + ':' + a.uid, q = D.get(k) || { t, s: 0, tot: 0 }; if (t - q.t > 1000) { q.s = Math.max(0, q.s - (a.cap || 1) * .7 * (t - q.t) / 1000); q.t = t } d.hit = Math.max(0, Math.min(+d.hit || 0, a.cap || 1, (a.cap || 1) * 4 - q.s)); q.s += d.hit;
-          const so = (this.info.get(o[1].uid) || {}).snap || {}, A = 1.5 * (a.ra || 1); q.tot += eqm(a) ? d.hit * A / (A + (+so.def || 0)) : Math.max(d.hit * .05, d.hit - (+so.def || 0)); D.set(k, q); if (D.size > 200) D.delete(D.keys().next().value);
+          const so = (this.info.get(o[1].uid) || {}).snap || {}, A = 1.5 * (a.ra || 1); q.tot += eqm(a) ? d.hit * A / (A + (+so.def || 0)) : Math.max(d.hit * .05, d.hit - (+so.def || 0)) * pvpFreio(a.lvl); D.set(k, q); if (D.size > 200) D.delete(D.keys().next().value);
           const vida = (+so.mhp || 1e9) * (a.k || 1); if (q.tot > vida * (eqm(a) ? 5 : 60) && !q.t5) q.t5 = t; if (q.t5 && t - q.t5 > 4000) { D.delete(k); this.suspeito(o[1], 'não cai no PvP mesmo depois de tomar 5 vezes a própria vida'); this.send(o[0], { t: 'note', text: 'A luta foi encerrada pelo servidor.' }); await this.finish([ws, a], o); break }
         } this.send(o[0], { t: 'pa', d }); break }
       case 'pdead': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); await this.finish(o, [ws, a]); break }
