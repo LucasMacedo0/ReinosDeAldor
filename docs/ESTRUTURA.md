@@ -357,3 +357,9 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Brasões**: `js/ui/brasoes.js` (24 símbolos em vetor) e `assets/ui/guilda_hd.webp` (`ferramentas_arte/r3d/icones_hd.py`).
 - **Guilda**: espera de 30 min (`SAIU_MS`); o ADM pode mandar `livre: 1`.
 - **Cursor**: variáveis `--cur`, `--cur-luz` e `--cur-alvo` em `css/base.css`.
+
+## v62 — escudos, arqueira, vagas do grupo e escala 330
+- **Escudo** (`escudoSegura` em combat.js): segura 70% de cada golpe fora do PvP e 50% no PvP (o 5×5 faz a mesma conta em `src/partidas.js`).
+- **PvP poder real**: do nível 30 ao 5.000 a vida e o dano crescem 330 vezes (`FREIO_PVP` aqui e em `src/worker.js`, `pvpVida`). `PVP_REAL` sai de `REAL=arquivo.json node ferramentas/pvp_sim.mjs ajustar`, com atributos lidos do jogo.
+- **Arqueira**: `js/engine/skfx62.js` (runas, flecha-cometa e finais de cada caminho). `ap7` agora é a Constelação da Caçadora.
+- **Vagas do grupo**: `vagas`/`vagaEntra` em `src/worker.js`; mensagens `pvag` (líder escolhe), `plist` (grupos procurando) e `pent` (entrar). '' = só por convite, 'q' = qualquer classe.

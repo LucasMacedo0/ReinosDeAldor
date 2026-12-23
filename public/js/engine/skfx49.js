@@ -1,6 +1,6 @@
 /* =====================================================================
    ARQUEIRA v49 — as 12 habilidades trocadas e o ataque básico novo.
-   Precisão: Salto do Falcão, Alvo Marcado, Flecha do Destino, Julgamento
+   Precisão: Alvo Marcado, Flecha do Destino, Julgamento
    Tempestade: Passo do Trovão, Tornado Caçador, Arco Sobrecarregado, Olho do Furacão
    Selvagem: Colheita Venenosa, Bote da Pantera, Rede de Cipó, Caçada Selvagem
    ===================================================================== */
@@ -31,13 +31,6 @@ Object.assign(SKFX, {
   ap5: (s, t, c, hit, sk) => { const pal = 'precisao', p = PAL3[pal], T0 = arcoE(s, t, pal, { t: 330, carga: 1, r: 28, w: 1.5 }); miraF(t, pal, 420, 30); puxaLuz(s, t, pal, 330, 9);
     f3(330, (g, k) => { const [x, y] = ecen(s), [X, Y] = ecen(t); g.globalAlpha = k * .6; g.strokeStyle = p[2]; g.lineWidth = 1.6; g.setLineDash([7, 6]); g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); g.setLineDash([]) });
     setTimeout(() => { const de = ecen(s), D = Math.hypot(ecen(t)[0] - de[0], ecen(t)[1] - de[1]), F = Math.min(1.6, .9 + D / 420); shot(s, t, { head: (g, x, y, a, tm, q, tr) => { const u = 1 + Math.min(.55, Math.hypot(x - de[0], y - de[1]) / 420); cabF(38 * u, { w: 1.2 * u, fita: 22 * u, helice: 1, luz: 40 * u })(g, x, y, a, tm, q, tr) }, pal, spd: .95, tail: 18, sz: 10 }, (x, y) => { const a = Math.atan2(y - de[1], x - de[0]); impF(x, y, a, pal, 1.2 * F); boom(x, y, pal, 'estrela', 'luz', 1.15 * F); eCrack(x, y + 16, 36 * F, pal); shake(4 * F); hit && hit() }) }, T0) },
-  ap7: (s, t, c, hit) => {   // atira e pula: penas, rastro e poeira na chegada
-    const pal = 'precisao', p = PAL3[pal], [x0, y0] = c.de || ecen(s), a0 = Math.atan2(ecen(t)[1] - y0, ecen(t)[0] - x0); ePuffs(x0, y0 + 16, 8, 16, '#8a7a5a', '#d8c9a4'); eShock(x0, y0 + 16, 34, pal, { w: 5 }); eFly(x0, y0, 7, 'pena', pal, { v: 60, life: 900, g: 30 });
-    f3(460, (g, k) => { const [x, y] = ecen(s), D = Math.hypot(x - x0, y - y0); if (D < 8) return; g.globalAlpha = (1 - k) * .85; const m = [(x + x0) / 2, (y + y0) / 2 - 46]; for (const [w, q] of [[13, p[1]], [6, p[2]], [2, p[3]]]) { g.strokeStyle = q; g.lineWidth = w * (1 - k); g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(m[0], m[1], x, y); g.stroke() } });
-    f3(420, (g, k) => { const [x, y] = ecen(s), v = eo(Math.min(1, k * 3)), a = k > .5 ? (1 - k) * 2 : 1; for (const d of [-1, 1]) for (let i = 0; i < 5; i++) { const z = -.35 - i * .3, l = (34 - i * 3) * v, X = x + d * 5, Y = y - 6; g.globalAlpha = a * .9; for (const [w, q] of [[7, p[0]], [4.6, p[2]], [1.6, p[3]]]) { g.strokeStyle = q; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + d * Math.cos(z) * l, Y + Math.sin(z) * l + 8); g.stroke() } } glow3(x, y, 46, p[1], .5 * a) });
-    setTimeout(() => { const [x, y] = efeet(s); eShock(x, y, 26, pal, { w: 4 }); ePuffs(x, y, 5, 12, '#8a7a5a', '#d8c9a4') }, 130);
-    for (const [i, arc] of [[0, 26], [1, -26]]) shot(pontoE(x0, y0), t, { head: cabF(29, { fita: 12, helice: 1 }), pal, spd: .85, arc, tail: 12, sz: 10 }, (x, y) => { impF(x, y, a0, pal, i ? 1.1 : .9); if (!i && hit) hit() });
-  },
   ap10: (s, t, c, hit, sk) => {   // a flecha gigante sai do arco do herói e vai até o alvo
     const pal = 'precisao', p = PAL3[pal], eu = s === P || t === P, V = 250, M = JULG_T - V; if (eu) escuro(JULG_T + 520); arcoE(s, t, pal, { t: M, carga: 1, r: 46, w: 2.2 }); puxaLuz(s, t, pal, M, 14);
     f3(M + 120, (g, k, tm) => { const [x, y] = ecen(t), u = Math.min(1, tm / (M * .55)), R = 150 - 96 * eo(u), a = tm > M ? 1 - (tm - M) / 120 : Math.min(1, u * 3), tr = tm > M * .55 && Math.floor(tm / 70) % 2; g.globalAlpha = a; for (const [w, q] of [[8, p[0]], [4, tr ? '#fff' : p[1]], [1.6, p[3]]]) { g.strokeStyle = q; g.lineWidth = w; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke(); for (let i = 0; i < 3; i++) { const z = -tm / 260 + i * TAU / 3; g.beginPath(); g.arc(x, y, R * .72, z, z + 1.4); g.stroke() } for (let i = 0; i < 4; i++) { const z = i * TAU / 4 + (1 - eo(u)) * 1.6; g.beginPath(); g.moveTo(x + Math.cos(z) * R * .82, y + Math.sin(z) * R * .82); g.lineTo(x + Math.cos(z) * R * 1.3, y + Math.sin(z) * R * 1.3); g.stroke() } } disc(g, x, y, 4, p[3]); glow3(x, y, R * 1.6, p[1], .5 * a) });
@@ -109,6 +102,6 @@ const RASTRO49 = {
   selvagem: (g, tr, p, t) => { for (let i = 1; i < tr.length; i += 2) { const u = i / tr.length, a = i * 1.9 + t / 60; if (i % 4 === 1) stamp(g, 'folha', 'selvagem', tr[i][0] + Math.sin(a) * 7, tr[i][1] + Math.cos(a) * 7, .8, a, u); else { disc(g, tr[i][0] + Math.cos(a) * 5, tr[i][1] + Math.sin(a) * 5 + (1 - u) * 6, 2.4 * u + .8, '#23400f'); disc(g, tr[i][0] + Math.cos(a) * 5, tr[i][1] + Math.sin(a) * 5 + (1 - u) * 6, 1.5 * u + .5, '#c3e84a') } } },
 };
 BAS3.arqueira = (s, t, c, hit) => {
-  const e = s === P && CH ? CH.spec : s.spec || s.sp || 'precisao', pal = RASTRO49[e] ? e : 'precisao', T0 = arcoE(s, t, pal, { t: 70, r: 19, w: .9 }), de = ecen(s), cab = cabF(24, { fita: 9, w: .85, luz: 18 }), ra = RASTRO49[pal]; puxaLuz(s, t, pal, T0, 4);
+  const e = s === P && CH ? CH.spec : s.spec || s.sp || 'precisao', pal = RASTRO49[e] ? e : 'precisao', T0 = arcoE(s, t, pal, { t: 70, r: 19, w: .9, leve: 1 }), de = ecen(s), cab = cabF(26, { fita: 13, w: .95, luz: 26, leve: 1 }), ra = RASTRO49[pal]; puxaLuz(s, t, pal, T0, 4);
   setTimeout(() => shot(s, t, { head: (g, x, y, a, tm, p, tr) => { ra(g, tr, p, tm); cab(g, x, y, a, tm, p, tr) }, pal, spd: .85, tail: 11, sz: 7 }, (x, y) => { const a = Math.atan2(y - de[1], x - de[0]); eSpr('impacto', x, y, pal, { s: .36, ms: 28, rot: a, luz: 26 }); anelF(x, y, a, pal, 12); if (t.hp > 0) crava49(t, a, pal); hit && hit() }), T0);
 };

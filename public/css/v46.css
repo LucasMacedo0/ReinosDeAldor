@@ -19,10 +19,10 @@
 #top .tb{flex-direction:column;justify-content:center;gap:1px;height:52px;min-width:56px;padding:3px 6px 4px!important;border-radius:9px;font:800 10.5px/1.1 'Nunito Sans',sans-serif!important;background:linear-gradient(180deg,#30261af2,#15100bf2)}
 #top .tb .lb{display:block}#top .tb [data-i] .pi{font-size:27px!important}#top #menuB{background:linear-gradient(180deg,#f0cd72,#a8792a)}#top #menuB svg{font-size:24px}
 #top .tb:hover{border-color:#f2d488;background:linear-gradient(180deg,#46361f,#20170d)}#top .tb.on{border-color:#7ee0a8;box-shadow:0 0 10px rgba(126,224,168,.35),inset 0 0 12px rgba(126,224,168,.12)}#top .tb.on .lb{color:#a8f0c4}
-#top .tb.desl .pi{opacity:.35;filter:grayscale(1)}#top .tb.desl .lb{color:#d08a78;text-decoration:line-through}#res{height:52px!important;border-radius:9px;position:static!important}
+#top .tb.desl .pi{opacity:.35;filter:grayscale(1)}#top .tb.desl .lb{color:#d08a78;text-decoration:line-through}#res{height:52px!important;border-radius:9px;}
 @media(min-width:761px){#qk{display:none!important}#loc{top:var(--topb)}#side{top:calc(var(--topb) + 82px)}#mm{top:var(--topb)}#tf,#bossbar{top:var(--topb)}#arenaH{top:calc(var(--topb) + 4px)}}
 @media(min-width:761px) and (max-width:1639px){#side{max-height:calc(100vh - var(--topb) - 82px - var(--barh,150px) - 224px)}}
-@media(min-width:761px) and (max-width:1420px){#top{gap:3px}#top .tb{min-width:50px;font-size:9.5px!important;padding:3px 4px 4px!important;height:48px}#top .tb [data-i] .pi{font-size:24px!important}#res{height:48px!important;padding:0 10px;font-size:14px}}
+@media(min-width:761px) and (max-width:1420px){#top{gap:3px}#top .tb{min-width:50px;font-size:9.5px!important;padding:3px 4px 4px!important;height:48px}#top .tb [data-i] .pi{font-size:24px!important}}
 @media(max-width:760px){#top .tb{height:44px;min-width:46px;font-size:9px!important}#top .tb [data-i] .pi{font-size:23px!important}#top :is([data-m=raide],[data-m=friends],[data-m=emote],[data-m=visual],[data-m=gift],[data-m=macro],[data-m=atk],[data-m=seguir],[data-m=skills]){display:none}#top [data-m=more]{display:flex!important}#res{height:44px!important;margin-left:auto}#qk [data-qk=gift],#qk [data-qk=emote],#qk [data-qk=friends],#qk [data-qk=raide]{display:none!important}#loc,#mm,#qk{top:calc(var(--topb) + 2px)}}
 /* ---------- peças comuns ---------- */
 .nb{position:relative;height:18px;border-radius:9px;background:#0a0705;border:1px solid #3a2c1c;overflow:hidden;box-shadow:inset 0 2px 4px #000}.nb i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:linear-gradient(180deg,color-mix(in srgb,var(--c,#b07cf7) 78%,#fff),var(--c,#8a55d0) 45%,color-mix(in srgb,var(--c,#6b3fa0) 60%,#000));box-shadow:0 0 10px color-mix(in srgb,var(--c,#b07cf7) 50%,transparent);transition:width .35s}.nb span{position:relative;display:block;text-align:center;font:900 11px/16px 'Nunito Sans',sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
@@ -113,3 +113,8 @@
 body.noPorao #side{display:none!important}#body button.row,.win button.row,button.row{background:rgba(255,255,255,.05);border:1px solid #6d5733;border-radius:8px;color:inherit;margin:0 0 6px;padding:10px 12px;cursor:var(--cur-luz)}button.row:hover{border-color:#ffd166}
 @media(max-width:760px){#yardBar{top:120px}#porB{top:150px;width:200px;font-size:12px}}
 body.noPorao #layG{display:none!important}
+
+/* v62: ouro e gemas em cima do minimapa */
+@media(min-width:761px){#res{position:absolute;right:8px;top:calc(var(--topb) - 46px);height:40px!important;width:228px;justify-content:space-around;padding:0 10px;font-size:15px;z-index:5}#pty{top:calc(var(--topb) + 170px)}}
+.ngm.vazio{cursor:var(--cur-luz);font:inherit}.ngm.vazio:hover{border-color:#ffd166;opacity:1}.ngm.vaga{border-style:solid;border-color:var(--c);opacity:1}.ngm.vaga b{color:var(--c)}.gpl .row{align-items:center}.gpl .pi{display:inline-block;font-size:22px;vertical-align:-5px}
+.mgrid2.bagm{grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}.ngm.vaga .pi{filter:none;opacity:1}@media(max-width:760px){.mgrid2.bagm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}

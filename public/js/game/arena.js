@@ -114,11 +114,11 @@ function arHit(src, tgt, pct, col) {
   if (src.bs) { const C = AR_CLS[src.cls], k = pct / C.hit, ref = CH._pvp === 2 ? atkRef(src.bs) : src.bs.atk, atk = ref * (pvpReal() ? 1 : pvpFuria(pvpT())) * k * src.dif.dmg * (Math.random() * 100 < src.bs.crit ? 1 + src.bs.critDmg / 100 : 1);
     if (tgt === P) { if (!P.dead) hurtPlayer(src, (pvpReal() ? danoReal(atk * AR_FORCA, STATS.def) * pvpFreio(src.lvl) : atk * AR_FORCA * pvpRed(ref, STATS.def)) + STATS.def * .85); return }
     let v = atk * AR_FORCA * (.85 + Math.random() * .3); if (!pvpReal()) v *= pvpRed(ref, tgt.def || 0); else v = danoReal(v, tgt.def || 0) * pvpFreio(src.lvl); if (tgt.kind === 'm') { dmgMon(tgt, v, { col: col || '#ffffff', ls: false, bot: 1 }); return }
-    if (tgt.shield > 0) { const a = Math.min(tgt.shield, v); tgt.shield -= a; v -= a } tgt.hp -= v; tgt.hurtT = now; const [x, y] = ecen(tgt); TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ffb0b0', t0: now, small: 1 }); if (tgt.hp <= 0) arDown(tgt); return }
+    v -= escudoSegura(tgt, v, 1); tgt.hp -= v; tgt.hurtT = now; const [x, y] = ecen(tgt); TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ffb0b0', t0: now, small: 1 }); if (tgt.hp <= 0) arDown(tgt); return }
   if (tgt === P) { if (P.dead) return; hurtPlayer(src, STATS.mhp * pct + STATS.def * .85); return }
   let v = tgt.mhp * pct * (.85 + Math.random() * .3); if (Math.random() < .12) v *= 1.6;
   if (tgt.kind === 'm') { dmgMon(tgt, v, { col: col || '#ffffff', ls: false }); return }
-  if (tgt.shield > 0) { const a = Math.min(tgt.shield, v); tgt.shield -= a; v -= a }
+  v -= escudoSegura(tgt, v, 1);
   tgt.hp -= v; tgt.hurtT = now; const [x, y] = ecen(tgt); TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ffb0b0', t0: now, small: 1 });
   if (tgt.hp <= 0) arDown(tgt);
 }

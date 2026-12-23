@@ -5,7 +5,7 @@ import fs from 'fs'; import vm from 'vm'; import path from 'path';
 const adj = process.argv[2] === 'ajustar', R = process.argv[3] || path.join(path.dirname(new URL(import.meta.url).pathname), '../public/js'), rd = f => fs.readFileSync(path.join(R, f), 'utf8');
 const ctx = { console, Math, Date, document: { getElementById: () => null }, window: {}, localStorage: { getItem: () => null }, performance, P: null }; vm.createContext(ctx);
 vm.runInContext(['core/util.js', 'data/classes.js', 'data/specskills.js', 'data/classes2.js'].map(rd).join('\n') + ';globalThis.G={CLASSES,ALLIES,SPEC_SKILLS}', ctx); const { CLASSES, ALLIES, SPEC_SKILLS } = ctx.G;
-const PAPEL = { guerreiro: 1.05, mago: 1.05, arqueira: 1, necromante: 1, invocador: 1, monge: 1.05, guardiao: .86, sacerdotisa: 1, juramento: .82, luz: .82, natureza: .88, lua: 1.03, harmonia: .88, sangue: .97, vinganca: .92 };
+const PAPEL = { guerreiro: 1.05, mago: 1.05, arqueira: 1.1, necromante: 1, invocador: 1, monge: 1.05, guardiao: .84, sacerdotisa: 1, juramento: .78, luz: .76, natureza: .78, lua: 1.03, harmonia: .84, sangue: .97, vinganca: .92 };
 const DANO = ['hit', 'multi', 'chain', 'line', 'aoe', 'aoeT', 'zone', 'dot', 'leech', 'dash', 'salto', 'marca', 'passo', 'colhe', 'julg'], F = {};
 function sim(c, sp, n) {
   const C = CLASSES[c], S = C.specs.find(s => s.id === sp), L = SPEC_SKILLS[sp], cd = {}, tb = [], dots = {}, zs = [], sum = []; let t = 0, mp = 1, la = 0, lc = 0, D = 0, mk = 0;

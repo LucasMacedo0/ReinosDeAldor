@@ -48,7 +48,7 @@ def arco(sc, t):   # v61: recurvo liso. Empunhadura em x = -W (à frente), corda
     if t >= 2:
         for s in (-1, 1): cv(sc, 'g_w', [(-W * .95, c + s * H * .2, 6), (-W * .72, c + s * H * .44, 6), (-W * .26, c + s * H * .68, 5), (W * .12, c + s * H * .85, 4)], 1.9, .8, 18); pc(sc, 'wm', -W * .8, c + s * H * .36, -W * 1.1, c + s * H * .6, 5.4, .5, k=1.4)
     if t == 3:
-        for s in (-1, 1): pc(sc, 'wm2', -W * .46, c + s * H * .6, -W * .72, c + s * H * .84, 4.6, .5, k=1.4); pc(sc, 'wm2', -W * .98, c + s * H * .2, -W * 1.24, c + s * H * .38, 4.6, .5, k=1.4)
+        for s in (-1, 1): cv(sc, 'wm2', [(-W * .98, c + s * H * .12), (-W * 1.2, c + s * H * .3), (-W * 1.02, c + s * H * .54)], 3.4, .5, 14, k=1.4)
 ARCO_W = [34, 37, 40, 42]
 def martelo(sc, t):   # guardião: martelo de guerra
     cv(sc, 'wc', [(0, -2), (0, 60), (0, 128)], 4.8, 4.8, 14); [an(sc, 'wm2', 0, u, 5, 1.6) for u in (6, 20, 34, 116)]; el(sc, 'wm2', 0, -5, 0, (7, 6, 7)); c = 146

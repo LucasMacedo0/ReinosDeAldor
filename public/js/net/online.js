@@ -82,7 +82,8 @@ function olRecv(m) {
     case 'mudo': chatMudo(m); break;
     case 'reload': CLOUD.stop = false; safeClear(); cloudHalt('Personagem restaurado', m.text || 'Seu personagem foi atualizado pelo ADM.'); break;
     case 'pinv': openWin('Convite de grupo', `<p><b>${esc(m.from)}</b> chamou você para o grupo.</p><div class="acts"><button class="gbtn" id="piY">Aceitar</button><button class="sbtn" data-x>Recusar</button></div>`, { after: b => b.querySelector('#piY').onclick = () => { olSend({ t: 'pacc', id: m.id }); uiCloseAll() } }); sfx('bell'); break;
-    case 'party': { OL.party = m.members || []; if (OL.party.length) log(`Grupo: ${OL.party.map(x => x.name).join(', ')}`, 'b'); else log('Você saiu do grupo online.', 'w'); break }
+    case 'plist': OL.gl = m.L || []; if (document.querySelector('#gpL')) openParty(); break;
+    case 'party': { OL.party = m.members || []; OL.pv = m.v || []; OL.pl = m.l || 0; if (document.querySelector('.ngp') && !document.querySelector('.ngp :focus, #pInvN:focus')) openParty(); if (OL.party.length === 1) break; if (OL.party.length) log(`Grupo: ${OL.party.map(x => x.name).join(', ')}`, 'b'); else log('Você saiu do grupo online.', 'w'); break }
     case 'pqok': if (typeof pvpQueued === 'function') pvpQueued(m.waiting, m.outra); break;
     case 'pm': pvpStart(m); break;
     case 'pa': pvpRemote(m.d || {}); break;
@@ -133,7 +134,7 @@ const pvpRed = (atk, def) => { const A = 1.5 * Math.max(1, atk); return A / (A +
 /* poder real: a mesma conta que o jogo usa contra os monstros, sem nenhum ajuste */
 const danoReal = (v, def) => Math.max(v * .05, v - def);
 function hurtPvp(e, hit) {
-  if (ADMF.god) return; const S = STATS; const os = OL.pvp.oppSnap; let v = OL.pvp.eq ? hit * pvpRed(os.atk, S.def) * pvpFuria(pvpT()) : danoReal(hit, S.def) * pvpFreio(e.lvl) * pvpFuria(pvpT()); v = pvpTeto(P, v, S.mhp, now); if (P.shield > 0) { const a = Math.min(P.shield, v); P.shield -= a; v -= a }
+  if (ADMF.god) return; const S = STATS; const os = OL.pvp.oppSnap; let v = OL.pvp.eq ? hit * pvpRed(os.atk, S.def) * pvpFuria(pvpT()) : danoReal(hit, S.def) * pvpFreio(e.lvl) * pvpFuria(pvpT()); v = pvpTeto(P, v, S.mhp, now); v -= escudoSegura(P, v, 1);
   const [x, y] = ecen(P); if (v <= 0) { TX.push({ x, y: y - 30, t: 'absorvido', c: '#ffe08a', t0: now, small: 1 }); return }
   P.hp -= v; P.hurtT = now; TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now }); if (!P.tgt) P.tgt = e; if (S.B.refl > 0) olSend({ t: 'pa', d: { hit: Math.round(v * S.B.refl / 200 / (OL.pvp.eq ? 1 : pvpFreio(CH.lvl))) } }); if (P.hp <= 0) playerDie(e);
 }
@@ -159,7 +160,7 @@ playerDie = function (m) { if (OL.pvp && ARN && ARN.pvp) { if (!P.dead) { P.hp =
 function pvpCaiu() { const du = OL.pvp.duel; OL.q = false; log('A conexão caiu e a luta terminou.', 'w'); if (du) { OL.pvp = null; CH._eqLvl = 0; CH._pvp = 0; MONS = MONS.filter(q => !q.pvp); ARN = null; if (P) { P.dead = false; P.deadT = 0; P.tgt = null } calcStats(CH) } else { OL.pvp = null; if (MAP && MAP.arena) leaveArena() } }
 function pvpEnd(m) {
   const p = OL.pvp; OL.pvp = null; CH._eqLvl = 0; CH._pvp = 0; calcStats(CH); if (m.left) log('O oponente saiu da partida. Vitória sua!', 'y');
-  if (m.duel || (p && p.duel)) { MONS = MONS.filter(q => !q.pvp); ARN = null; P.dead = false; P.deadT = 0; P.tgt = null; P.tb = []; P.shield = 0; calcStats(CH); P.hp = STATS.mhp; P.mp = STATS.mmp; uiDead(false); banner(m.win ? 'Você venceu o duelo!' : 'Você perdeu o duelo', p && p.oppSnap ? 'contra ' + p.oppSnap.name : ''); sfx(m.win ? 'tadaa' : 'evil', .6); CH.duels = CH.duels || { w: 0, l: 0 }; CH.duels[m.win ? 'w' : 'l']++; return } if (!ARN || !MAP || !MAP.arena) return; ARN.over = 1; if (p && p.opp) { p.opp.hp = m.win ? 0 : p.opp.hp } const R = arenaRec(); if (m.win) { R.w++; sfx('tadaa') } else { R.l++; sfx('evil', .6) } R.pts = Math.max(0, (R.pts || 0) + m.pts); saveAcct();
+  if (m.duel || (p && p.duel)) { MONS = MONS.filter(q => !q.pvp); ARN = null; P.dead = false; P.deadT = 0; P.tgt = null; P.tb = []; P.shield = 0; P.cds = {}; calcStats(CH); P.hp = STATS.mhp; P.mp = STATS.mmp; uiDead(false); banner(m.win ? 'Você venceu o duelo!' : 'Você perdeu o duelo', p && p.oppSnap ? 'contra ' + p.oppSnap.name : ''); sfx(m.win ? 'tadaa' : 'evil', .6); CH.duels = CH.duels || { w: 0, l: 0 }; CH.duels[m.win ? 'w' : 'l']++; return } if (!ARN || !MAP || !MAP.arena) return; ARN.over = 1; if (p && p.opp) { p.opp.hp = m.win ? 0 : p.opp.hp } const R = arenaRec(); if (m.win) { R.w++; sfx('tadaa') } else { R.l++; sfx('evil', .6) } R.pts = Math.max(0, (R.pts || 0) + m.pts); saveAcct();
   setTimeout(() => openWin(m.win ? 'Vitória no PvP!' : 'Derrota no PvP', `<p class="say">${m.win ? '“Você venceu um jogador de verdade!”' : '“Faz parte. Treine e volte!”'}</p><div class="ar-res"><span>Oponente <b>${esc(p && p.oppSnap ? p.oppSnap.name : '?')}</b></span><span>Pontos <b class="${m.win ? 'up' : 'down'}">${m.pts > 0 ? '+' : ''}${m.pts}</b></span></div>
     <div class="acts"><button class="gbtn" id="pvAgain">Procurar outra</button><button class="sbtn" id="pvOut">Voltar para a cidade</button></div>`, { after: b => { b.querySelector('#pvAgain').onclick = () => { leaveArena(); setTimeout(() => { arTab = 'pvp'; openArena() }, 600) }; b.querySelector('#pvOut').onclick = () => leaveArena() } }), 1200);
 }

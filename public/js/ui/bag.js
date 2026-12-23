@@ -103,7 +103,7 @@ function openBag() {
       <div class="capbar"><i style="width:${cap * 100}%;background:${cap > .9 ? '#e5484d' : cap > .7 ? '#ffb347' : '#5bd06a'}"></i><span>${CH.inv.length}/${INV_MAX} itens${filtered ? ` · mostrando ${inv.length}` : ''}</span></div>
       <div class="igrid i2grid">${inv.map(i => itemCell(i, bagSel === i.uid)).join('')}${'<div class="it slot0"></div>'.repeat(empties)}${!inv.length && filtered ? '<p class="mut" style="grid-column:1/-1">Nada aqui com esses filtros.</p>' : ''}</div>
       <div class="acts i2foot"><button class="gbtn" id="bBest" title="Coloca o item mais forte da mochila em cada espaço">▲ Equipar os melhores</button><button class="sbtn" id="bQuick">⚡ Venda rápida</button><button class="sbtn" id="bLoot">Auto venda</button></div></section>
-    <section class="i2det">${det}</section></div>` : `<div class="mgrid2">${bagTab === 'gems' ? gems : mats}</div>`}`, { cls: 'enorme', after: b => {
+    <section class="i2det">${det}</section></div>` : `<div class="mgrid2 bagm">${bagTab === 'gems' ? gems : mats}</div>`}`, { cls: 'enorme', after: b => {
     const fig = b.querySelector('#bagFig'); if (fig && P && P.spr && P.spr.img) { const loop = () => { if (!fig.isConnected) return; drawPreview(fig, P.spr.img, 0, performance.now(), false, armaDe(P)); requestAnimationFrame(loop) }; loop() }
     b.querySelectorAll('.pslot .empty').forEach(x => x.onclick = () => { BAGF.slot = x.closest('.pslot').dataset.ps; openBag() });
 

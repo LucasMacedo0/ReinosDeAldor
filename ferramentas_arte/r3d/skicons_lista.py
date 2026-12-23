@@ -141,8 +141,11 @@ def _(s, f, p): s.torus('gold', v(0, 0, 0), 10, 1.5, M=rot_x(R(90))); s.torus('g
 def _(s, f, p): [f.ring((x, x), r, p[2], w, 1.5, 1) for x, r, w in ((-11, 3.4, 1), (-4, 6, 1.5), (4, 9, 2.1))]; f.ln([(-15, -15), (4, 4)], p[1], .4, 7); arrow(s, v(-13, -13, 2), v(11, 11, 6), 'g3', 'gold', 'gold', 1.9); f.star4((11, 11), 10, p[3])
 @I('ap6', 'raios')
 def _(s, f, p): s.ell('brown', v(-2, 1, 0), (9, 8.6, 6), k=1); s.ell('white', v(-4, 5, 1), (8, 5.4, 6)); s.cone('gold', v(5, 0, 3), v(11, -2.6, 3), 3.2, 1.6); s.cone('gold', v(11, -2.6, 3), v(10.4, -7.4, 3), 1.7, .3); s.sphere('g_yellow', v(2.4, 3, 5.4), 2.2); s.sphere('black', v(2.8, 3, 7.2), 1); s.cone('brown', v(-2, 6.4, 5), v(5.4, 4.6, 6), 1.4, .9)
-@I('ap7', 'giro')
-def _(s, f, p): boot(s, (-4, -1, 2), .95, 'leather', 'gold'); wing(s, 'white', v(-6, 5, 0), -1, .85, 'cream'); [arrow(s, v(1, y - 1, 1), v(14, y + 2, 1), 'silver', 'yellow', 'wood', .9) for y in (8, 0)]; f.arc((-2, -10), 12, .4, 2.8, p[2], 3, flat=.5); f.arc((-2, -12), 9, .4, 2.8, p[3], 1.6, flat=.4)
+@I('ap7', 'raios')   # v62: Constelação da Caçadora
+def _(s, f, p):
+    E = [(-11, 4), (-6, 11), (2, 8), (10, 11), (12, 1), (5, -8), (-8, -7)]; f.ln(E + [E[0]], p[3], .9, 1.8)
+    for i, (x, y) in enumerate(E): star(s, 'g_yellow' if i % 2 else 'gold', v(x, y, 3), 4.4, 1.5, 4, .4 * i, 1.5)
+    s.cone('wood', v(-3, -3, 1), v(4, 4, 1), 1, 1); s.pcone('steel', v(4, 4, 1), v(8, 8, 1), 2.4, .2); s.pcone('p2', v(-5, -5, 1), v(-1, -1, 1), 2.4, .4)
 @I('ap8')
 def _(s, f, p): arrow(s, v(-12, -12, 0), v(11, 11, 0), 'red', 'red', 'wood', 1.3); [drop(s, 'red', v(x, y, 3), q) for x, y, q in ((8, -1, .55), (3, -7, .4), (12, -8, .35))]; f.arc((8, 8), 8, 2.4, 4.6, (240, 50, 60), 3)
 @I('ap9')

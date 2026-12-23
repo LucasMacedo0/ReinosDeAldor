@@ -21,7 +21,7 @@ function castSkill(i, auto) {
   if (s.k === 'aoe' && auto && !within(...(s.at && t ? efeet(t) : efeet(P)), s.rad).length) return false;
   if (s.k === 'summon' && ALLY.filter(a => a.what === s.what).length >= s.max + (['ossos', 'espectral'].includes(CH.spec) ? 1 : 0)) return false;
   if (auto && (s.k === 'salto' ? cheb(P, t) > 3 : s.k === 'passo' && !nearest(P, 3).length)) return false;   // sozinho, o macro só foge quando o inimigo está perto
-  P.mp -= ADMF.infmp ? 0 : cost; if (!SKDEMO) P.cds[s.id] = ADMF.nocd ? now + 150 : now + cdOf(s); P.atkT = now; TUTS.cast = 1; sfx(clsSfx(), .8); if (t) { face(P, t); if (!P.tgt) P.tgt = t }
+  P.mp -= ADMF.infmp ? 0 : cost; if (!SKDEMO) { P.cds[s.id] = ADMF.nocd ? now + 150 : now + cdOf(s); (P.cdt = P.cdt || {})[s.id] = P.cds[s.id] - now } P.atkT = now; TUTS.cast = 1; sfx(clsSfx(), .8); if (t) { face(P, t); if (!P.tgt) P.tgt = t }
   const o = { tag: s.tag, exec: s.exec, missing: s.missing, slow: s.slow, longe: s.longe, preso: s.preso, col: CLASSES[CH.cls].specs.find(x => x.id === s.tag)?.c }, mult = s.mult || 1, fx = fxOf(s);
   const [px, py] = efeet(P), seen = [];   // "seen" = pontos que os outros jogadores precisam para ver a mesma magia
   switch (s.k) {

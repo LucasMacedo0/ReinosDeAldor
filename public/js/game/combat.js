@@ -20,10 +20,13 @@ function playerHit(m, mult, sk = {}) { if (!m || m.hp <= 0) return 0; sfx(clsSfx
   const d = dmgMon(m, v, { crit: r.crit, col: sk.col, preso: sk.preso }); if (m.marca && !sk.mk) marcaConta(m); return d }
 /* a defesa nunca segura tudo: pelo menos esta parte do golpe sempre passa */
 const MON_MIN = .2;
+/* escudo (v62): nunca segura o golpe inteiro. No PvP pega metade de cada golpe e fora dele 70%, até a força dele acabar */
+const ESC_PVP = .5, ESC_PVE = .7;
+function escudoSegura(e, v, pvp) { if (!(e.shield > 0) || !(v > 0)) return 0; const a = Math.min(e.shield, v * (pvp ? ESC_PVP : ESC_PVE)); e.shield -= a; return a }
 function hurtPlayer(m, atk, pierce) {
   if (!P || P.dead || ADMF.god) return; const S = STATS;
   let v = Math.max(atk * MON_MIN, atk * (.85 + Math.random() * .3) - S.def * (pierce ? .4 : .85));
-  if (P.shield > 0) { const a = Math.min(P.shield, v); P.shield -= a; v -= a; if (a > 0) TX.push({ x: ecen(P)[0], y: ecen(P)[1] - 30, t: 'absorvido', c: '#ffe08a', t0: now, small: 1 }) }
+  { const a = escudoSegura(P, v, emLuta()); v -= a; if (a > 0) TX.push({ x: ecen(P)[0], y: ecen(P)[1] - 30, t: 'absorvido', c: '#ffe08a', t0: now, small: 1 }) }
   if (v <= 0) return; P.hp -= v; P.hurtT = now; const [x, y] = ecen(P); TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now });
   if (m && S.B.refl > 0) dmgMon(m, v * S.B.refl / 100, { col: '#ff9a7a', small: 1, ls: false });
   if (m && !P.tgt) { P.tgt = m; P.follow = RUN && RUN.mode === 'idle' }

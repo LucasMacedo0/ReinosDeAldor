@@ -16,6 +16,7 @@ function flechaG(g, x, y, a, p, L = 30, o = {}) {
 }
 /* cabeça de projétil para shot(): flecha + fita + faíscas; gl = símbolo que se solta do rastro */
 const cabF = (L = 30, o = {}) => (g, x, y, a, t, p, tr) => {
+  if (typeof cometa62 === 'function' && !o.leve) cometa62(g, x, y, a, t, p, tr, L);
   fitaF(g, tr, p, o.fita || 12, o.onda || 0, t); if (o.gl) tr.forEach((q, i) => { if (i % 3 === 1) stamp(g, o.gl, o3pal(p), q[0] + Math.sin(i * 2 + t / 60) * 6, q[1] + Math.cos(i * 1.7 + t / 70) * 6, .9, t / 120 + i, i / tr.length) });
   if (o.helice) for (const s of [0, Math.PI]) { g.strokeStyle = p[3]; g.lineWidth = 1.5; g.globalAlpha = .8; g.beginPath(); for (let i = 0; i < 12; i++) { const d = i * 4, q = Math.sin(i * .8 - t / 28 + s) * 6 * (i / 11); g[i ? 'lineTo' : 'moveTo'](x - Math.cos(a) * d - Math.sin(a) * q, y - Math.sin(a) * d + Math.cos(a) * q) } g.stroke(); g.globalAlpha = 1 }
   flechaG(g, x, y, a, p, L, o); glow3(x, y, o.luz || 26, p[1], .6); glow3(x + Math.cos(a) * 8, y + Math.sin(a) * 8, 12, p[3], .55);
@@ -29,12 +30,14 @@ function arcoE(s, t, pal, o = {}) {
     if (tem) { if (tm < T0) mi.a = a } else { g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(a); for (const [w, c] of [[6, p[0]], [4, p[1]], [1.6, p[3]]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(-5 - pux * 4, -R); g.quadraticCurveTo(12, -R * .55, 7, 0); g.quadraticCurveTo(12, R * .55, -5 - pux * 4, R); g.stroke() } const cx = -5 - pux * 13; g.strokeStyle = p[3]; g.lineWidth = 1; g.beginPath(); g.moveTo(-5 - pux * 4, -R); g.lineTo(cx, 0); g.lineTo(-5 - pux * 4, R); g.stroke(); g.restore() }
     if (tm < T0) { if (!tem) flechaG(g, x + Math.cos(a) * 12, y + Math.sin(a) * 12, a, p, 26, { w: o.w || .9 }); if (o.carga) for (let i = 0; i < 8; i++) { const q = 1 - ((tm / T0 * 1.6 + i / 8) % 1), an = i * 2.4 + tm / 200; disc(g, x + Math.cos(an) * 40 * q, y + Math.sin(an) * 30 * q, 2.4 * (1 - q) + 1, p[2 + i % 2]) } } glow3(x, y, 34 + (o.carga ? 26 * pux : 0), p[1], .55 * al);
   });
+  if (typeof runa62 === 'function' && !o.leve) runa62(s, t, pal, T0, o);
   setTimeout(() => { const [x, y] = ecen(s), [tx, ty] = t ? ecen(t) : [x + 9, y], a = Math.atan2(ty - y, tx - x); anelF(x + Math.cos(a) * 24, y + Math.sin(a) * 24, a, pal, (o.w || 1) * 15) }, T0); return T0;
 }
 /* anel de ar rompido, em perspectiva com a direção do tiro */
 function anelF(x, y, a, pal, r = 16, d = 0) { const p = PAL3[pal]; f3(230, (g, k) => { g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = 1 - k; const q = r * (.35 + .9 * eo(k)); oval(g, 0, 0, q * .34, q, p[1], 4 * (1 - k) + 1); oval(g, 0, 0, q * .34, q, p[3], 1.4); g.restore() }, { delay: d }) }
 /* impacto: clarão, lascas para trás e a flecha cravada no chão ou no alvo */
 function impF(x, y, a, pal, b = 1, o = {}) {
+  if (typeof fim62 === 'function' && !o.leve) fim62(x, y, a, pal, b);
   const p = PAL3[pal]; eSpr('impacto', x, y, pal, { s: .62 * b, ms: 36, rot: a, luz: 62 * b }); eShock(x, y + 16, 30 * b, pal, { w: 5 });
   const L = Array.from({ length: nq(9 * b) }, () => [a + Math.PI + rnd(-1.1, 1.1), rnd(26, 62) * b, rnd(5, 13)]); f3(340, (g, k) => { for (const [q, v, n] of L) { const d = v * eo(k), X = x + Math.cos(q) * d, Y = y + Math.sin(q) * d * .8, z = n * (1 - k); g.strokeStyle = p[k > .5 ? 1 : 3]; g.lineWidth = 2 * (1 - k) + .6; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.cos(q) * z, Y + Math.sin(q) * z * .8); g.stroke() } });
   for (let i = 0; i < 2; i++) anelF(x, y, a, pal, 18 * b, i * 60); if (o.crava !== 0) f3(900, (g, k, t) => { const v = Math.sin(t / 22) * .1 * Math.max(0, 1 - k * 4); g.globalAlpha = k > .6 ? (1 - k) * 2.5 : 1; flechaG(g, x, y, a + v, p, 20, { w: .7 }) });

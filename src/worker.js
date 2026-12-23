@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '61';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '62';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -452,12 +452,13 @@ const LOCAL_R = 14;
 const clip = (s, n) => String(s ?? '').slice(0, n);
 const small = (o, n) => { if (!o || typeof o !== 'object') return null; const t = JSON.stringify(o); return t.length <= n ? JSON.parse(t) : null };
 /* maior golpe possível no PvP, pelos atributos que o jogador podia ter (o resto é cortado) */
+const CLS_N = { guerreiro: 'Guerreiro', mago: 'Mago', arqueira: 'Arqueira', guardiao: 'Guardião', sacerdotisa: 'Sacerdotisa', necromante: 'Necromante', monge: 'Monge', invocador: 'Invocador' }, CLS = Object.keys(CLS_N);
 const PVP_MAX = { atk: 1100, mhp: 1326e3, def: 900 };   // o maior que dá para ter com qualquer classe, nível e roda (medido no jogo)
 const capOf = (s, eq) => eq ? Math.round(Math.min(+(s || {}).atk || 1, PVP_MAX.atk) * 16) : (+(s || {}).ref || 1) * 400;
 /* poder real: o maior que cada nível consegue ter, com o melhor equipamento e a roda inteira num atributo só (medido no jogo, com folga) */
 const realMax = L => ({ ref: 3 * (600 + 600 * L + .3 * L * L), mhp: 210 * 3 * (5000 + 1500 * L + .15 * L * L), def: 3 * (500 + 200 * L + .02 * L * L) });
 /* freio do dano no poder real: a mesma tabela de js/data/pvpbal.js */
-const FREIO_PVP = [[30, 1], [60, .902], [100, .551], [300, .315], [1000, .242], [2500, .183], [5000, .085], [1e4, .0373], [2e4, .0241], [1e5, .0151], [1e6, .0127], [1e7, .0112], [1e8, .0102], [1e9, .00938]];
+const FREIO_PVP = [[30, 1], [60, .893], [100, .542], [300, .305], [1000, .23], [2500, .172], [5000, .079], [10000, .0347], [20000, .0224], [100000, .014], [1e6, .0118], [1e7, .0104], [1e8, .00948], [1e9, .00872]];
 const pvpFreio = L => { L = Math.max(1, +L || 1); const F = FREIO_PVP, n = F.length - 1; if (L <= F[0][0]) return 1; if (L >= F[n][0]) return F[n][1]; let i = 0; while (L > F[i + 1][0]) i++; const [a, x] = F[i], [b, y] = F[i + 1], k = Math.log(L / a) / Math.log(b / a); return x * Math.pow(y / x, k) };
 const eqm = a => a.me !== 0;   // luta no modo balanceado
 export class World extends DurableObject {
@@ -572,8 +573,12 @@ export class World extends DurableObject {
         const k = 'hf' + a.uid, ult = await this.ctx.storage.get(k) || 0; if (t - ult < 4 * 36e5 - 6e4) break; await this.ctx.storage.put(k, t); let am = new Set(); try { am = new Set((await this.env.DB.prepare('SELECT friend_id AS f FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()).results.map(x => x.f)) } catch (e) { }
         for (const [w2, b] of this.all()) if (b.uid !== a.uid && b.name && !b.match && !b.inst && (am.has(b.uid) || (a.party && b.party === a.party))) this.send(w2, { t: 'hfesta', from: a.name, id: a.uid, ate: t + 6e5 }); break }
       case 'pinv': { const to = this.all().find(([, b]) => m.id ? b.uid === +m.id : b.name.toLowerCase() === clip(m.to, 24).toLowerCase()); if (!to) { this.send(ws, { t: 'note', text: 'Jogador não encontrado ou fora do jogo.' }); break } this.send(to[0], { t: 'pinv', from: a.name, id: a.uid }); this.send(ws, { t: 'note', text: `Convite enviado para ${to[1].name}.` }); break }
-      case 'pacc': { const inv = this.all().find(([, b]) => b.uid === +m.id); if (!inv) break; const pid = inv[1].party || 'p' + inv[1].uid + '_' + t; const mem = this.all().filter(([, b]) => b.party === pid).length; if (mem >= 5) { this.send(ws, { t: 'note', text: 'O grupo está cheio.' }); break }
-        inv[1].party = pid; inv[0].serializeAttachment(inv[1]); a.party = pid; save(); this.party(pid); for (const u of [inv[1].uid, a.uid]) await this.ctx.storage.put('g' + u, { p: pid, t: Date.now() }); break }
+      case 'pacc': { const inv = this.all().find(([, b]) => b.uid === +m.id); if (!inv) break; const pid = inv[1].party || 'p' + inv[1].uid + '_' + t; const nao = await this.vagaEntra(pid, inv[1].uid, a, 1); if (nao) { this.send(ws, { t: 'note', text: nao }); this.send(inv[0], { t: 'note', text: `${a.name} não pôde entrar: ${nao}` }); break }
+        const pv = a.party; inv[1].party = pid; inv[0].serializeAttachment(inv[1]); a.party = pid; save(); if (pv && pv !== pid) this.party(pv); this.party(pid); for (const u of [inv[1].uid, a.uid]) await this.ctx.storage.put('g' + u, { p: pid, t: Date.now() }); break }
+      /* vagas do grupo: o líder diz qual classe procura em cada uma ('' = só por convite, 'q' = qualquer classe) */
+      case 'pvag': { if (!Array.isArray(m.v)) break; if (!a.party) { a.party = 'p' + a.uid + '_' + t; save(); await this.ctx.storage.put('g' + a.uid, { p: a.party, t }) } const G = await this.vagas(a.party, a.uid); if (G.l !== a.uid) { this.send(ws, { t: 'note', text: 'Só o líder do grupo escolhe as vagas.' }); break } G.v = m.v.slice(0, 4).map(c => c === 'q' || CLS.includes(c) ? c : ''); await this.ctx.storage.put('gv' + a.party, G); this.party(a.party); break }
+      case 'plist': { const M = new Map(); for (const [, b] of this.all()) if (b.party && b.name) { const q = M.get(b.party) || []; q.push(b); M.set(b.party, q) } const L = []; for (const [pid, q] of M) { if (pid === a.party || q.length >= 5 || L.length >= 30) continue; const G = await this.vagas(pid); const v = G.v.slice(0, 5 - q.length).filter(Boolean), l = q.find(b => b.uid === G.l); if (v.length && l) L.push({ id: l.uid, n: l.name, m: q.map(b => ({ c: b.cls, l: b.lvl })), v }) } this.send(ws, { t: 'plist', L }); break }
+      case 'pent': { const o = this.all().find(([, b]) => b.uid === +m.id && b.party); if (!o || o[1].party === a.party) break; const pid = o[1].party, nao = await this.vagaEntra(pid, o[1].uid, a, 0); if (nao) { this.send(ws, { t: 'note', text: nao }); break } const pv = a.party; a.party = pid; save(); if (pv) this.party(pv); this.party(pid); await this.ctx.storage.put('g' + a.uid, { p: pid, t }); this.send(ws, { t: 'note', text: `Você entrou no grupo de ${o[1].name}.` }); break }
       case 'pg': {   // dungeon em grupo: repassa para os outros membros do grupo (ou só para um, com "to")
         if (!a.party || !m.d || typeof m.d !== 'object') break; const d = JSON.stringify(m.d); if (d.length > 5000) break;
         for (const [w, b] of this.all()) if (b.party === a.party && b.uid !== a.uid && (!m.to || b.uid === +m.to)) this.send(w, { t: 'pg', from: a.uid, name: a.name, d: m.d }); break }
@@ -644,7 +649,14 @@ export class World extends DurableObject {
     a.match = b.match = id; a.q = b.q = 0; a.opp = b.uid; b.opp = a.uid; const k = 1; a.cap = capOf(sa, eq); b.cap = capOf(sb, eq); a.ra = eq ? sa.atk : sa.ref; b.ra = eq ? sb.atk : sb.ref; a.k = b.k = k; a.me = b.me = eq ? 1 : 0; a.dv = b.dv = null; aw.serializeAttachment(a); bw.serializeAttachment(b); const du = kind === 'd';
     this.send(aw, { t: 'pm', id, side: 0, eq, k, duel: du, opp: { ...sb, mhp: sb.mhp * k, id: b.uid }, at: [b.x, b.y] }); this.send(bw, { t: 'pm', id, side: 1, eq, k, duel: du, opp: { ...sa, mhp: sa.mhp * k, id: a.uid }, at: [a.x, a.y] });
   }
-  party(pid) { const mem = this.all().filter(([, b]) => b.party === pid), names = mem.map(([, b]) => ({ id: b.uid, name: b.name, cls: b.cls, lvl: b.lvl })); for (const [w] of mem) this.send(w, { t: 'party', members: names }) }
+  /* { l: líder, v: [classe procurada em cada vaga livre] } */
+  async vagas(pid, eu) { const M = this.gvs = this.gvs || new Map(), ids = this.all().filter(([, b]) => b.party === pid).map(([, b]) => b.uid); let G = M.get(pid); if (!G) { G = await this.ctx.storage.get('gv' + pid) || { l: +(/^p(\d+)_/.exec(pid) || [])[1] || eu || 0, v: [] }; M.set(pid, G); if (M.size > 400) M.delete(M.keys().next().value) } if (!ids.includes(G.l) && ids.length) G.l = eu && ids.includes(eu) ? eu : ids[0]; return G }
+  /* este herói cabe? ocupa a vaga e devolve '' ou o motivo de não caber */
+  async vagaEntra(pid, lider, a, convite) {
+    const n = this.all().filter(([, b]) => b.party === pid && b.uid !== a.uid).length || 1; if (n >= 5) return 'O grupo está cheio.'; const G = await this.vagas(pid, lider), v = Array.from({ length: 5 - n }, (_, i) => G.v[i] || ''); let i = v.indexOf(a.cls); if (i < 0) i = v.indexOf('q'); if (i < 0 && convite) i = v.indexOf('');
+    if (i < 0) { const q = [...new Set(v.filter(c => c && c !== 'q'))].map(c => CLS_N[c]); return q.length ? `Este grupo só está procurando: ${q.join(', ')}.` : 'Este grupo só aceita quem for convidado.' } v.splice(i, 1); G.v = v; await this.ctx.storage.put('gv' + pid, G); return ''
+  }
+  async party(pid) { const mem = this.all().filter(([, b]) => b.party === pid); if (!mem.length) { (this.gvs || new Map()).delete(pid); await this.ctx.storage.delete('gv' + pid); return } const G = await this.vagas(pid), names = mem.map(([, b]) => ({ id: b.uid, name: b.name, cls: b.cls, lvl: b.lvl })); for (const [w] of mem) this.send(w, { t: 'party', members: names, v: G.v.slice(0, 5 - mem.length), l: G.l }) }
   /* números para o painel do ADM: uma visita por conta e por dia, e o pico de gente online */
   visita(a) { const d = diaBR(); this.vis = this.vis && this.vis.d === d ? this.vis : { d, s: new Set(), p: 0 }; const L = [], n = this.all().length; if (!this.vis.s.has(a.uid)) { this.vis.s.add(a.uid); L.push(this.env.DB.prepare('INSERT OR IGNORE INTO visitas (user_id, dia) VALUES (?, ?)').bind(a.uid, d)) } if (n > this.vis.p) { this.vis.p = n; L.push(this.env.DB.prepare('INSERT INTO picos (dia, n) VALUES (?, ?) ON CONFLICT(dia) DO UPDATE SET n = MAX(n, excluded.n)').bind(d, n)) } if (L.length) this.env.DB.batch(L).catch(() => { }) }
   rankG(tipo, mem, o) { const S = rankGrupo(this.env, tipo, mem, o); if (S.length) this.env.DB.batch(S).catch(e => console.log('rank', e && e.message)) }

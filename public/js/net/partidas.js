@@ -83,7 +83,7 @@ let PTV = 0; { const r0 = olRecv; olRecv = function (m) { if (m.t === 'welcome' 
 /* roubo de vida contra chefes: no máximo 3% da vida por segundo */
 function roubo(v) { const t = now; if (t - (PT.rbT || 0) > 1000) { PT.rbT = t; PT.rb = 0 } const c = Math.max(0, Math.min(v, STATS.mhp * .03 - PT.rb)); PT.rb += c; return c }
 function ptFere(v, tipo) {
-  if (!P || P.dead || ADMF.god) return; v *= STATS.mhp * (RD_MIT[CH.cls] || 1); const [x, y] = ecen(P); if (P.shield > 0) { const a = Math.min(P.shield, v); P.shield -= a; v -= a } if (v <= 0) return TX.push({ x, y: y - 30, t: 'absorvido', c: '#ffe08a', t0: now, small: 1 });
+  if (!P || P.dead || ADMF.god) return; v *= STATS.mhp * (RD_MIT[CH.cls] || 1); const [x, y] = ecen(P); v -= escudoSegura(P, v); if (v <= 0) return TX.push({ x, y: y - 30, t: 'absorvido', c: '#ffe08a', t0: now, small: 1 });
   P.hp -= v; P.hurtT = now; TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now, big: v > STATS.mhp * .4 }); if (tipo !== 'aura') shake(5); if (P.hp <= 0) { P.hp = 0; ptMorre(); olSend({ t: 'xh', hp: 0, dead: 1 }) }
 }
 function ptMorre(em) { P.dead = true; P.deadT = now; P.tgt = null; P.path = null; P.tb = []; held.length = 0; PT.volta = em ? now + em * 1000 : 0; sfx('die') }
