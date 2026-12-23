@@ -372,3 +372,7 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 ## v64 — posição do arco e Flecha do Amanhecer
 - **Arco parado** (`armaPose`): a linha da flecha vai para onde o herói olha. De frente fica centralizado na frente do corpo, abaixo do rosto, encurtado pela perspectiva (`ex`); de costas, o mesmo atrás do corpo; de lado, à frente.
 - **`ap9`** virou Flecha do Amanhecer (skfx3.js; mesmo dano e recarga de antes), com ícone novo em `habilidades.webp?v=64`.
+
+## v65 — balanceamento do PvP com dois ajustes e grupo na dungeon
+- **PvP**: cada especialização tem dano (`PVP_BAL.dmg`, `PVP_REAL`) e firmeza (`PVP_FIRME_B`/`_R`: defesa, vida pela raiz e reflexo). Cura, escudo e poção não mudam. O simulador (`ferramentas/pvp_sim.mjs ajustar`) mantém o dano por segundo na faixa da função (`FAIXA`) e a duração média (`DUR`: 118 s e 140 s). `real.json` é tirado com PVP_HPR 76 e firmeza 1.
+- **Dungeon em grupo**: `gAndar` leva o convidado ao andar do líder (5 vezes por segundo); a correção do servidor não muda o andar do convidado; `loadFloor` limpa quem ficou no andar antigo.

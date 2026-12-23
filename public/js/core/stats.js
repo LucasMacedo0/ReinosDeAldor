@@ -73,7 +73,7 @@ function calcStats(ch, now = Date.now()) {
   const atk = (base.atk + g.atk * L + flat.atk) * (1 + B.atk / 100);
   const def = (base.def + g.def * L + flat.def) * (1 + (B.def + X.def) / 100);
      // PvP com poder real: estes mesmos números; só a vida é × PVP_HPR
-  STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: ch._pvp === 2 ? mhp * PVP_HPR * pvpVida(ch.lvl) : mhp, mmp, atk, def, crit, critT, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
+  STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: ch._pvp === 2 ? mhp * PVP_HPR * pvpVida(ch.lvl) * pvpCorpo(ch.spec, 1) : mhp, mmp, atk, def: ch._pvp === 2 ? def * pvpFirme(ch.spec, 1) : def, crit, critT, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
   return comEfeitos(STATS, TB);
 }
 /* PvP (v45): a armadura não conta. Valem a classe, a especialização, a roda e um pouquinho o nível.
@@ -82,7 +82,7 @@ const EQ_KIT = { atk: 493, def: 320, hp: 2320 };
 function eqStats(ch, now) {
   const C = CLASSES[ch.cls], B = emptyB(), spec = C.specs.find(s => s.id === ch.spec) || C.specs[0], N = pvpNivel(ch.lvl); addB(B, spec.b); addB(B, pvpRoda(ch.spec, ch.wheel, ch.lvl));
   const TB = efeitos(B), b = C.base, g = C.grow, L = PVP_EQ_LVL - 1, atk = (b.atk + g.atk * L + EQ_KIT.atk) * (1 + B.atk / 100) * N.atk;
-  return STATS = comEfeitos({ C, spec, B, X: null, atkV: atk, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100) * N.hp, mmp: 10 * (b.mp + g.mp * L) * (1 + B.mpr / 200), atk, def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} }, TB);
+  return STATS = comEfeitos({ C, spec, B, X: null, atkV: atk, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100) * N.hp * pvpCorpo(ch.spec), mmp: 10 * (b.mp + g.mp * L) * (1 + B.mpr / 200), atk, def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100) * pvpFirme(ch.spec), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} }, TB);
 }
 /* quanto dano por segundo este herói faz, mais ou menos. Serve só para acertar o ritmo da luta com poder real */
 const pvpForca = S => atkRef(S) * (1 + S.B.all / 100) * (1 + S.B.sk / 200) * (1 + S.crit / 100 * S.critDmg / 100) * (.35 * S.C.aspd / S.aspd + .65 / (1 - S.cdr / 100));

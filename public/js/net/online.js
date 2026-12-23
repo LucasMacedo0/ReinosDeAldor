@@ -136,7 +136,7 @@ const danoReal = (v, def) => Math.max(v * .05, v - def);
 function hurtPvp(e, hit) {
   if (ADMF.god) return; const S = STATS; const os = OL.pvp.oppSnap; let v = OL.pvp.eq ? hit * pvpRed(os.atk, S.def) * pvpFuria(pvpT()) : danoReal(hit, S.def) * pvpFreio(e.lvl) * pvpFuria(pvpT()); v = pvpTeto(P, v, S.mhp, now); v -= escudoSegura(P, v, 1);
   const [x, y] = ecen(P); if (v <= 0) { TX.push({ x, y: y - 30, t: 'absorvido', c: '#ffe08a', t0: now, small: 1 }); return }
-  P.hp -= v; P.hurtT = now; TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now }); if (!P.tgt) P.tgt = e; if (S.B.refl > 0) olSend({ t: 'pa', d: { hit: Math.round(v * S.B.refl / 200 / (OL.pvp.eq ? 1 : pvpFreio(CH.lvl))) } }); if (P.hp <= 0) playerDie(e);
+  P.hp -= v; P.hurtT = now; TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now }); if (!P.tgt) P.tgt = e; if (S.B.refl > 0) olSend({ t: 'pa', d: { hit: Math.round(v * S.B.refl * pvpRefl(CH.spec, !OL.pvp.eq) / 200 / (OL.pvp.eq ? 1 : pvpFreio(CH.lvl))) } }); if (P.hp <= 0) playerDie(e);
 }
 function pvpRemote(d) {
   const p = OL.pvp; if (!p || !p.opp) return; const e = p.opp; p.rx = now;

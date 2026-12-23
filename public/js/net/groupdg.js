@@ -52,7 +52,8 @@ const spawnMon0 = spawnMon, spawnBoss0 = spawnBoss, nextFloor0 = nextFloor, load
 spawnMon = function () { if (gGuest()) return; return spawnMon0() };
 spawnBoss = function () { if (gGuest()) return; return spawnBoss0() };
 nextFloor = function () { if (gGuest()) { RUN.kills = 0; return } return nextFloor0() };
-loadFloor = function () { loadFloor0(); if (gGuest()) { MONS = []; RUN.bossAlive = false; RUN.boss = null } else if (gHost()) gSend({ k: 'floor', f: RUN.floor }) };
+loadFloor = function () { loadFloor0(); if (OL.dg) { OL.rp.clear(); OL.last = ''; olTick() }   // some com a imagem de quem ainda está no andar antigo
+  if (gGuest()) { MONS = []; RUN.bossAlive = false; RUN.boss = null } else if (gHost()) gSend({ k: 'floor', f: RUN.floor }) };
 killMon = function (m) {
   if (gGuest() && !GDG.allowKill) { if (m.hp <= 0) m.hp = 1; return }
   if (gHost() && m.nid) gSend({ k: 'kill', n: m.nid });
@@ -123,12 +124,17 @@ function gRecv(m) {
     case 'join': if (gHost()) { OL.dg.guests.add(m.from); gSend({ k: 'floor', f: RUN.floor }, m.from); log(`${m.name} entrou na sua dungeon.`, 'b') } break;
     case 'bye': if (gHost()) { OL.dg.guests.delete(m.from); OL.rp.delete(m.from); log(`${m.name} saiu da dungeon.`, 'w') } break;
     case 'close': if (OL.dg && OL.dg.role === 'guest' && m.from === OL.dg.host) { OL.dg = null; log(`${m.name} saiu e a dungeon do grupo terminou. Voltando para a cidade.`, 'w'); leaveRun0() } GDG.lastOpen = null; break;
-    case 'floor': if (gGuest() && m.from === OL.dg.host && d.f !== RUN.floor) { RUN.floor = d.f; RUN.kills = 0; const best = CH.dung[RUN.d.id] || 0; if (d.f > best) CH.dung[RUN.d.id] = d.f; flash('#000000', .6); loadFloor(); sfx('door'); banner(`${RUN.fi.nome}`, `Monstros nível ${fmt(monLevel())}${RUN.floor % FLOORS_PER === 0 ? ' · CHEFE!' : ''}`) } break;
-    case 'ms': if (OL.dg && m.from === OL.dg.host) gSync(d); break;
+    case 'floor': if (OL.dg && m.from === OL.dg.host) gAndar(d.f); break;
+    case 'ms': if (OL.dg && m.from === OL.dg.host) { gAndar(d.f); gSync(d) } break;   // v65: se ficou em outro andar por qualquer motivo, alcança o líder na hora
     case 'kill': if (gGuest() && m.from === OL.dg.host) { const t = MONS.find(q => q.nid === d.n); if (t) { GDG.allowKill = true; t.hp = 0; try { killMon0(t) } finally { GDG.allowKill = false } } } break;
     case 'hit': if (gHost() && Array.isArray(d.h)) for (const [n, a, dot, crit, pr] of d.h.slice(0, 60)) { const t = MONS.find(q => q.nid === n); if (t && pr && !fixo(t)) t.preso = now + 2000; if (t && t.hp > 0) dmgMon0(t, Math.min(+a || 0, atkRef() * 60 + 1e6), { dot: !!dot, crit: !!crit, small: 1, col: '#9fd3ff', ls: false }) } break;
     case 'dmg': if (gGuest() && m.from === OL.dg.host && P && !P.dead) { const t = MONS.find(q => q.nid === d.n); if (t) { t.atkT = now; face(t, P) } hurtPlayer(t || null, +d.a || 0) } break;
   }
+}
+/* o convidado vai para o andar do líder. O líder manda o andar 5 vezes por segundo, então ninguém fica para trás */
+function gAndar(f) {
+  if (!gGuest() || !(f >= 1) || f === RUN.floor) return; RUN.floor = f; RUN.kills = 0; const best = CH.dung[RUN.d.id] || 0; if (f > best) CH.dung[RUN.d.id] = f;
+  if (P && P.dead) { P.dead = false; P.deadT = 0; uiDead(false) } flash('#000000', .6); loadFloor(); sfx('door'); banner(`${RUN.fi.nome}`, `Monstros nível ${fmt(monLevel())}${RUN.floor % FLOORS_PER === 0 ? ' · CHEFE!' : ''}`);
 }
 function gInvite() {
   const o = GDG.lastOpen, d = o && DUNGEONS.find(q => q.id === o.d); if (!d) { log('Nenhuma dungeon do grupo aberta agora.', 'w'); return }
