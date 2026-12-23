@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '68';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '69';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -255,6 +255,12 @@ async function api(req, env, url) {
   const u = await userOf(req, env); if (!u) return err('Entre na sua conta.', 401);
   if (p === '/api/guilda' || (p === '/api/guildas' && m === 'GET')) return guildaApi(req, env, url, u, { json, err, body, ofensa, mundo, clip, adm: () => isAdmin(env, u) });
   if (p === '/api/me' && m === 'GET') return json({ login: u.login, adm: await isAdmin(env, u), ...await loadAccount(env, u.id) });
+  /* comparar atributos: os dois são calculados aqui, com o que está salvo e sem efeitos temporários */
+  if (p === '/api/comparar' && m === 'GET') {
+    const id = +url.searchParams.get('id') || 0, eu = String(url.searchParams.get('eu') || ''), k = CMP_T.get(u.id) || 0; if (Date.now() - k < 1500) return err('Espere um instante e tente de novo.', 429); CMP_T.set(u.id, Date.now()); if (CMP_T.size > 1000) CMP_T.clear();
+    const on = id ? ((await mundo(env, { act: 'online', ids: [id] })).on || {})[id] : null, [a, b] = await env.DB.batch([env.DB.prepare('SELECT data FROM chars WHERE user_id = ? AND id = ? AND deleted = 0').bind(u.id, eu), env.DB.prepare('SELECT data FROM chars WHERE user_id = ? AND deleted = 0 ORDER BY name = ? DESC, updated DESC LIMIT 1').bind(id, on ? on.name : '')]); if (!a.results[0]) return err('Espere o seu personagem ser salvo e tente de novo.'); if (!b.results[0]) return err('Este jogador ainda não tem personagem.');
+    const F = r => { const c = JSON.parse(r.data), f = ficha(c), S = f.S; return { n: c.name, c: c.cls, s: c.spec, l: c.lvl, pw: f.pw, hp: S.mhp, atk: S.atkV, def: S.def, cr: S.crit, cd: S.critDmg, as: 1000 / S.aspd, cdr: S.cdr, ls: S.B.ls, ms: S.mspd, xp: S.B.xp, ou: S.B.gold, mf: S.B.mf } }; return json({ eu: F(a.results[0]), ele: F(b.results[0]) });
+  }
   if (p === '/api/save' && m === 'PUT') {
     { const k = SALVA.get(u.id) || { t: 0, n: 0 }, n0 = Date.now(); if (n0 - k.t > 60e3) { k.t = n0; k.n = 0 } if (++k.n > 40) return err('Salvando rápido demais. Espere um pouco.', 429); SALVA.set(u.id, k); if (SALVA.size > 2000) SALVA.delete(SALVA.keys().next().value) }
     const t = await req.text(); if (t.length > MAX_SAVE) return err('Save grande demais.', 413);
@@ -431,7 +437,7 @@ const SEC = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-orig
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname.startsWith('/api/')) { try { const r = await api(req, env, url); if (r.status === 101) return r; const h = new Headers(r.headers); for (const k in SEC) h.set(k, SEC[k]); return new Response(r.body, { status: r.status, headers: h }) } catch (e) { return err('Erro no servidor.', 500) } }
+    if (url.pathname.startsWith('/api/')) { try { const r = await api(req, env, url); if (r.status === 101) return r; const h = new Headers(r.headers); for (const k in SEC) h.set(k, SEC[k]); return new Response(r.body, { status: r.status, headers: h }) } catch (e) { console.log('erro', url.pathname, e && e.stack); return err('Erro no servidor.', 500) } }
     const r = await env.ASSETS.fetch(req); const h = new Headers(r.headers); for (const k in SEC) h.set(k, SEC[k]); return new Response(r.body, { status: r.status, headers: h });
   },
 };
@@ -453,6 +459,7 @@ const nomeOk = (n, uid) => { n = clip(n, 24).replace(/[\u0000-\u001f\u007f-\u009
 const quanto = ms => { const m = Math.max(1, Math.ceil(ms / 60e3)); return m >= 60 ? '1 hora' : `${m} minuto${m > 1 ? 's' : ''}` };
 const LOCAL_R = 14;
 const clip = (s, n) => String(s ?? '').slice(0, n);
+const CMP_T = new Map();
 const small = (o, n) => { if (!o || typeof o !== 'object') return null; const t = JSON.stringify(o); return t.length <= n ? JSON.parse(t) : null };
 /* maior golpe possível no PvP, pelos atributos que o jogador podia ter (o resto é cortado) */
 const CLS_N = { guerreiro: 'Guerreiro', mago: 'Mago', arqueira: 'Arqueira', guardiao: 'Guardião', sacerdotisa: 'Sacerdotisa', necromante: 'Necromante', monge: 'Monge', invocador: 'Invocador' }, CLS = Object.keys(CLS_N);

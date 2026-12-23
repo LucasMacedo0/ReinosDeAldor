@@ -65,7 +65,7 @@ export class Partidas {
       case 'xz': if (!p.dead && t - (p.zt || 0) > 5300) { p.zt = t; p.inv = t + 620 } return true;
       case 'bk': { if (I.k !== 'batalha' || p.dead || I.over || t < I.t0) return true; const q = I.P.get(+m.to); if (!q || q.dead || q.time === p.time || q.prot > t || q.inv > t || dist(p, q.x, q.y) > 15) return true;
         if (t - (p.dt || 0) > 1000) { p.dt = t; p.da = 0 } if (++p.da > 30) return true; const A = 1.5 * Math.max(1, p.atk); let h = Math.max(0, Math.min(+m.h || 0, p.cap)) * A / (A + q.def); if (q.sh > 0) { const s = Math.min(q.sh, h * .5);   // o escudo segura metade do golpe
-           q.sh -= s; h -= s } q.hp -= h; p.dmg += h; q.ult = a.uid; q.ut = t; q.suja = 1; (q.g = q.g || []).push([a.uid, Math.round(h)]); if (m.slow) q.lento = t + 1800; if (q.hp <= 0) this.morre(I, +m.to, q, t); return true }
+           q.sh -= s; h -= s } q.hp -= h; p.dmg += h; q.tank += h; q.ult = a.uid; q.ut = t; q.suja = 1; (q.g = q.g || []).push([a.uid, Math.round(h)]); if (m.slow) q.lento = t + 1800; if (q.hp <= 0) this.morre(I, +m.to, q, t); return true }
       case 'bl': { if (I.k !== 'batalha' || p.dead) return true; if (m.pot) { if (t - (p.pt || 0) < 3500 || (p.pn = p.pn || 0) >= 10) return true; p.pt = t; p.pn++ } const cb = Math.min(.9, (p.cb ?? .9) + (t - (p.rt || t)) / 1000 * .06); p.rt = t;   // cura: guarda até 90% da vida e junta 6% por segundo; poção é contada à parte
         const v = m.pot ? p.mhp * .35 : Math.max(0, Math.min(+m.v || 0, p.mhp * cb)); p.cb = m.pot ? cb : cb - v / p.mhp; p.heal += Math.min(v, p.mhp - p.hp); p.hp = Math.min(p.mhp, p.hp + v); p.suja = 1;
         if (p.cls === 'sacerdotisa' && !m.pot && v > p.mhp * .005) for (const q of I.P.values()) if (q !== p && q.time === p.time && !q.dead && !q.off && q.hp < q.mhp && dist(q, p.x, p.y) <= 9) { const h = Math.min(q.mhp - q.hp, v / p.mhp / 3 * q.mhp); q.hp += h; p.heal += h; q.suja = 1 } return true }
@@ -92,7 +92,9 @@ export class Partidas {
     for (const u of r.mem) { const s = this.sock(u); if (!s) continue; const [ws, a] = s, sn = (this.w.info.get(u) || {}).snap || {}; a.inst = I.id; a.q = 0; a.xl = 0; ws.serializeAttachment(a); I.P.set(u, { uid: u, name: a.name, cls: a.cls, lvl: a.lvl, hp: 1, dmg: 0, heal: 0, tank: 0, mortes: 0, ab: 0, x: 0, y: 0, dead: 0, sn }) }
     this.inst.set(I.id, I); this.start_(); return I;
   }
-  tick(t) { for (const I of [...this.inst.values()]) { for (const [u, p] of I.P) if (p.off && t - p.off > 90e3) { I.P.delete(u); I.saiu.push({ ...p, fora: 1 }); this.allIn(I, { t: 'xo', k: 'saiu', id: u, name: p.name }) } if (!this.gente(I)) { this.fecha(I); continue } if (I.over) { if (t > I.over) this.fecha(I); continue } I.k === 'raide' ? this.raideTick(I, t) : I.k === 'quest' ? this.questTick(I, t) : this.batTick(I, t) } if (!this.inst.size && this.tk) { clearInterval(this.tk); this.tk = null } }
+  /* medidor do grupo: uma vez por segundo, só quando muda */
+  medidor(I, t) { if (t - (I.mdT || 0) < 1000 || t < I.t0) return; I.mdT = t; const r = I.k !== 'batalha', L = [...I.P.values()].map(p => [p.uid, Math.round(p.dmg), Math.round(p.heal * (r ? 100 : 1)), Math.round(p.tank)]), k = L.join(); if (k === I.mdK) return; I.mdK = k; this.allIn(I, { t: 'xm', L }) }
+  tick(t) { for (const I of [...this.inst.values()]) { if (!I.over) this.medidor(I, t); for (const [u, p] of I.P) if (p.off && t - p.off > 90e3) { I.P.delete(u); I.saiu.push({ ...p, fora: 1 }); this.allIn(I, { t: 'xo', k: 'saiu', id: u, name: p.name }) } if (!this.gente(I)) { this.fecha(I); continue } if (I.over) { if (t > I.over) this.fecha(I); continue } I.k === 'raide' ? this.raideTick(I, t) : I.k === 'quest' ? this.questTick(I, t) : this.batTick(I, t) } if (!this.inst.size && this.tk) { clearInterval(this.tk); this.tk = null } }
 
   /* ================================ TESTE DO ADM ================================
      Sala que só ADM abre e entra. Começa com qualquer número, não dá prêmio e não avisa ninguém.

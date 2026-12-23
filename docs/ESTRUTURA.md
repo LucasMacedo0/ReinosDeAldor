@@ -392,3 +392,6 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Jogo** em `js/game/eventos.js`: tudo sai do relógio do servidor e do id do evento (`sorteio`), então todos veem o mesmo. O jogo manda `evp` (pontos) e `evf` (acabou).
 - **Servidor** (`World` em `src/worker.js`): os pontos ficam no `attachment` da conexão (`a.ev`), `evFim` paga uma vez só e grava em `chars.srv.fe`. O chefe das 19h sai de `chefeHora`. O objeto pode dormir a qualquer hora: o que precisa durar vai no storage (`evx`, `boss`).
 - **Arte**: trajes `r3d/festa68.py`. Botões "Começar agora" na agenda só aparecem para o ADM.
+
+## v69 — Hoje, metas, comparar, medidor e queda
+- Tudo em `js/ui/hoje.js`: `hojeCartoes` (um cartão por assunto), metas (`CH.metas`, `metaInfo`), `comparar` (servidor: `/api/comparar`), medidor (`xm`, mandado por `medidor()` em `src/partidas.js`) e `QUEDA` (últimos golpes).

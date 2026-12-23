@@ -108,7 +108,7 @@ function ptRecv(m) {
     case 'xe': if (PT) ptEvento(m.e); return true;
     case 'xt': if (PT) ptEstado(m); return true;
     case 'xo': if (PT) ptAviso(m); return true;
-    case 'xf': if (PT) ptFim(m); return true;
+    case 'xf': if (PT) ptFim(m); return true; case 'xm': medRecv(m); return true;
   } return false;
 }
 { const s0 = socRecv; socRecv = function (m) { if (!ptRecv(m)) s0(m) } }
