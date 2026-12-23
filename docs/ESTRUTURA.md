@@ -363,3 +363,8 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **PvP poder real**: do nível 30 ao 5.000 a vida e o dano crescem 330 vezes (`FREIO_PVP` aqui e em `src/worker.js`, `pvpVida`). `PVP_REAL` sai de `REAL=arquivo.json node ferramentas/pvp_sim.mjs ajustar`, com atributos lidos do jogo.
 - **Arqueira**: `js/engine/skfx62.js` (runas, flecha-cometa e finais de cada caminho). `ap7` agora é a Constelação da Caçadora.
 - **Vagas do grupo**: `vagas`/`vagaEntra` em `src/worker.js`; mensagens `pvag` (líder escolhe), `plist` (grupos procurando) e `pent` (entrar). '' = só por convite, 'q' = qualquer classe.
+
+## v63 — arcos e trajes da arqueira
+- **Arcos**: `assets/armas/arcos63.webp` + `.json` (quadro 176×292, mão em `mao`, `geo` = onde a corda prende e a cor). Um desenho por raridade (`t0`–`t3`), por aparência comprada e por traje (`l_*`). Arte: `ferramentas_arte/pintura/arcos63.py <pasta>`. No jogo: `arcoSkin`, `armaFolha(..., id)`, `arcoCorda` (a corda é desenhada pelo jogo) e `ARCO_PO` (o que cada arco solta) em `armas.js`. Parado, o arco fica atrás do corpo com o enfeite para fora.
+- **Trajes**: saíram arconte, astral, abismo e monarca (as fichas voltam por `trocaTraje`; o servidor aceita uma vez em `trajeDevolve`, `src/confere.js`). Entraram cerejeira, draconico, alfa, feerico, tempestade, estelar, inverno e faraonico (`r3d/arqueiros41.py`). Mudou o conteúdo de um pacote de trajes? Troque o nome do arquivo (`p63_`), por causa do cache.
+- **Tiro Certeiro** (`ap1`, skfx3.js): três flechas, um dano só (igual ao de antes).

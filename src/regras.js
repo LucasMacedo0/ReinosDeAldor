@@ -289,7 +289,7 @@ const SPEC_SKILLS = {
   ],
   /* ---------------- ARQUEIRA ---------------- */
   precisao: [
-    { id: 'ap1', n: 'Tiro Certeiro', i: 'arrow-scope', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'arrowPower', desc: 'Uma flecha carregada de força.' },
+    { id: 'ap1', n: 'Tiro Certeiro', i: 'arrow-scope', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'arrowPower', desc: 'Três flechas saem juntas e se fecham no alvo.' },
     { id: 'ap2', n: 'Tiro na Cabeça', i: 'crosshair', k: 'hit', mult: 2, exec: 2, range: 7, mp: 12, cd: 6000, fx: 'headshot', desc: 'Dano dobrado em alvos com menos de 30% de vida.' },
     { id: 'ap3', n: 'Tiro Perfurante', i: 'broadhead-arrow', k: 'line', mult: 1.9, range: 8, mp: 16, cd: 8000, fx: 'pierce', desc: 'Atravessa todos em linha reta.' },
     { id: 'ap4', n: 'Alvo Marcado', i: 'crosshair', k: 'marca', mult: 0.85, fim: 3.1, rad: 1.4, dur: 12000, range: 8, mp: 12, cd: 14000, fx: 'huntMark', desc: 'Marca o alvo. Cada acerto seu carrega a marca e, no quinto, ela explode.' },

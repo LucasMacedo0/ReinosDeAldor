@@ -5,8 +5,8 @@ import sys, json, os, importlib
 J = sys.argv[1]; T = J + '/assets/trajes'; F = '/tmp/of'; IDX = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lendarios.json'); G = json.load(open(IDX)) if os.path.exists(IDX) else {}
 PR = {'div': 15000, 'som': 15000, 'san': 12000}
 CL = {   # classe: (arquivo de arte, prefixo, nome no plural, ordem, trajes antigos com o preço, trocas dos prêmios)
- 'arqueira': ('arqueiros41', 'arq_', 'arqueiro', ['celestial', 'arconte', 'astral', 'fenixsagrada', 'senhor', 'ceifador', 'pesadelo', 'abismo', 'monarca', 'carrasco', 'cacador', 'carmim'],
-  dict(batedora=0, noite=900, neve=1200, pirata=1500, falcoeira=2000, fenix=6000, elfa=1000, dragoa=1200, floresta=1200, raposa=1400, rosas=1500, real=1600, falcao=1800, amazona=2000, norte=2200, outono=2500, divina=0, sombria=0), {'divina': 'celestial', 'sombria': 'senhor'}),
+ 'arqueira': ('arqueiros41', 'arq_', 'arqueiro', ['celestial', 'fenixsagrada', 'tempestade', 'estelar', 'inverno', 'faraonico', 'feerico', 'alfa', 'senhor', 'ceifador', 'pesadelo', 'cerejeira', 'draconico', 'carrasco', 'cacador', 'carmim'],
+  dict(batedora=0, noite=900, neve=1200, pirata=1500, falcoeira=2000, fenix=6000, elfa=1000, dragoa=1200, floresta=1200, raposa=1400, rosas=1500, real=1600, falcao=1800, amazona=2000, norte=2200, outono=2500, arconte=15000, astral=15000, abismo=15000, monarca=12000, divina=0, sombria=0), {'divina': 'celestial', 'sombria': 'senhor'}),
  'mago': ('magos42', 'mag_', 'mago', ['solar', 'cosmico', 'julgamento', 'trovao', 'vazio', 'abissal', 'pesadelo', 'peste', 'alquimista', 'carmesim', 'ceifador', 'vampiro'],
   dict(aprendiz=0, real=900, piromante=1200, sombras=1500, gelo=2000, astronomo=6000, corte=1000, tempestade=1200, ilusao=1200, alquimia=1400, runas=1500, esmeralda=1600, livros=1800, areia=2000, cristal=5000, tempo=5000, divino=0, sombrio=0), {'divino': 'solar', 'sombrio': 'vazio'}),
  'sacerdotisa': ('sacerdotisas43', 'sac_', 'sacerdotisa', ['luz', 'vida', 'alvorada', 'aguas', 'penumbra', 'ceifavida', 'eclipse', 'ceifalma', 'sangue', 'alqsangue', 'santificada', 'vital'],
@@ -16,8 +16,8 @@ CL = {   # classe: (arquivo de arte, prefixo, nome no plural, ordem, trajes anti
 }
 for c in sys.argv[2:]:
     m, pf, _, ORD, _, _ = CL[c]; Q = importlib.import_module(m); PK = {}; L = []
-    for i in range(0, 12, 4):
-        b = b''; n0 = f'p41_{c}_{i // 4 + 1}'
+    for i in range(0, len(ORD), 4):
+        b = b''; n0 = f'{dict(arqueira="p63").get(c, "p41")}_{c}_{i // 4 + 1}'   # nome novo quando o conteúdo muda (cache)
         for k in ORD[i:i + 4]:
             for n in (pf + k, f'a_{c}_{k}'): d = open(f'{F}/{n}.webp', 'rb').read(); PK['trajes/' + n.replace(f'a_{c}_', f'a_{c}_l_')] = [n0, len(b), len(d)]; b += d
         open(f'{T}/{n0}.webp', 'wb').write(b); print(n0, len(b) // 1024, 'KB')
