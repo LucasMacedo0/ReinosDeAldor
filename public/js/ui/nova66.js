@@ -19,6 +19,7 @@ setInterval(() => { if (typeof SCREEN !== 'undefined' && SCREEN === 'game') audi
 
 /* ---------- novidades ---------- */
 const NOVIDADES = [
+  [68, 'Eventos de hora em hora', ['Botão Eventos: toda hora começa um evento rápido em Nevália. Chuva de Meteoros, Caça ao Ladrão, Quiz do Bardo, Corrida pela Cidade e Pesca Maluca.', 'Às 12h e às 21h há invasão, e às 19h aparece um chefe para o servidor inteiro.', 'Os eventos dão fichas e Selos do Festival, que valem traje para cada classe, asas arco-íris, aura e rastro. Também há 8 títulos novos.']],
   [67, 'Torre Infinita', ['Botão Torre, ao lado de Dungeons: suba sozinho, andar por andar, até o 1 bilhão. Você sempre continua de onde parou.', 'Cada andar dá Fragmentos do Infinito e fichas. A loja da Torre tem traje para cada classe, asas, aura, rastro, arma e um pet.', 'Ranking da Torre com filtro por classe.', 'Botão Títulos: use e retire seus títulos quando quiser.']],
   [66, 'Músicas novas', ['16 músicas compostas para o jogo: cada cidade, tipo de dungeon, arena, chefes e taverna tem a sua.', 'O som começa baixo, em 20%. Ajuste na tela de entrada ou em Menu, Som e avisos.', 'Juramento Sagrado: a Investida Sagrada entrou no lugar da Aura de Devoção. Ela voa até o alvo e prende por 1,5 s. Ele também tem mais vida no PvP.']],
   [65, 'PvP equilibrado', ['As 24 especializações foram medidas de novo. Quem quase não dava dano agora bate de verdade.', 'Dungeon em grupo: ninguém mais fica para trás quando o líder sobe de andar.']],

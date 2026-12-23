@@ -73,7 +73,7 @@ function olRecv(m) {
     case 'insp': case 'inspr': case 'inspf': inspRecv(m); break;
     case 'lv': { const e = OL.rp.get(m.id), q = (OL.party || []).find(x => x.id === m.id), v = PTY.v.get(m.id); if (q) q.lvl = m.lvl; if (v) v.l = m.lvl; if (e) { if (m.lvl > e.lvl && now - (e.lvT || 0) > 3000) { e.lvT = now; FXP.levelUp(e) } e.lvl = m.lvl } break }
     case 'leave': OL.rp.delete(m.id); break;
-    case 'iv': ivRecv(m); break;
+    case 'iv': ivRecv(m); break; case 'evt': case 'evx': case 'evfim': case 'evg': evRecv(m); break;
     case 'cura': if (P && !P.dead && !emLuta() && m.v > 0) { const v = Math.min(STATS.mhp - P.hp, STATS.mhp * Math.min(.35, m.v)); if (v > 0) { P.hp += v; curaVista(P, v) } } break;
     case 'mv': { const e = OL.rp.get(m.id); if (e) olMove(e, m.x, m.y, m.d); else olSend({ t: 'who', id: m.id }); break }
     case 'act': { const e = OL.rp.get(m.id); if (e) { if (cheb(e, m) > 1) olMove(e, m.x, m.y, m.d); olShow(e, m.s, m.ts) } else olSend({ t: 'who', id: m.id }); break }

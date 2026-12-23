@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '67';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '68';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -154,6 +154,7 @@ function checkChar(c, r, now, x) {
   for (const L of [c.pets && c.pets.itens, ...Object.values((c.pets && c.pets.owned) || {}).map(o => Object.values((o && o.eq) || {}))]) if (Array.isArray(L)) { if (L.length > 200) L.length = 200; for (const i of L) if (i && typeof i === 'object') { i.r = Math.max(0, Math.min(5, num0(i.r) | 0)); i.ref = Math.max(0, Math.min(10, num0(i.ref) | 0)) } }
   /* prêmios exclusivos das quests: só fica com quem venceu de verdade (chars.srv.qs) */
   { const qs = srv.qs || {}, tira = (L, Q) => Array.isArray(L) ? L.filter(k => !Q[k] || qs[Q[k]]) : L; if (c.cosm) { c.cosm.owned = tira(c.cosm.owned, COS_Q); for (const k in c.cosm.on || {}) if (COS_Q[c.cosm.on[k]] && !qs[COS_Q[c.cosm.on[k]]]) c.cosm.on[k] = null } if (c.ward) c.ward.a = tira(c.ward.a, ARMA_Q); if (c.look && ARMA_Q[c.look.arm] && !qs[ARMA_Q[c.look.arm]]) c.look.arm = null; c.tits = tira(c.tits, TIT_Q); if (c.look && TIT_Q[c.look.tt] && !qs[TIT_Q[c.look.tt]]) c.look.tt = ''; const pw = (c.pets && c.pets.owned) || {}; for (const k in PET_Q) if (pw[k] && !qs[PET_Q[k]]) { delete pw[k]; if (c.pets.active === k) c.pets.active = null } for (const k in pw) if (pw[k] && pw[k].lado && (!PET_LADO[pw[k].lado] || pw[k].lvl < 1000)) delete pw[k].lado }
+  eventosConfere(c, srv.fe);   // selos, loja e títulos dos eventos: só o que o servidor entregou
   if (ofensa(c.name)) c.name = 'Herói'; return { F, hard, b, loc: q.loc, k: q.k, ajuda: x.ajuda };
 }
 async function saveAccount(env, uid, b, now = Date.now(), adm = false) {
@@ -411,6 +412,7 @@ async function api(req, env, url) {
     if (q === 'flags' && m === 'POST') { if (b.uid) await env.DB.prepare("UPDATE chars SET srv = json_set(srv, '$.b.s', 0) WHERE user_id = ? AND json_extract(srv, '$.b.s') > 0").bind(+b.uid).run(); await env.DB.prepare(b.uid ? 'UPDATE flags SET done = 1 WHERE user_id = ?' : 'UPDATE flags SET done = 1 WHERE id = ?').bind(+(b.uid || b.id) || 0).run(); return json({ ok: true }) }
     if (q === 'numeros' && m === 'GET') return json(await numeros(env));
     if (q === 'invasao' && m === 'GET') return json(await mundo(env, { act: 'invget' }));
+    if (q === 'evento' && m === 'POST' && b.act === 'ja') { const r = await mundo(env, { act: 'evja', k: clip(b.k, 12) }); if (r.error) return err(r.error); await admLog(env, u, 'começou o evento ' + clip(b.k, 12)); return json(r) }
     if (q === 'invasao' && m === 'POST') { const r = await mundo(env, b.act === 'ja' ? { act: 'invja' } : { act: 'invcfg', horas: horasOk(b.horas) }); if (r.error) return err(r.error); await admLog(env, u, b.act === 'ja' ? 'começou uma invasão' : 'mudou os horários da invasão: ' + (r.horas.join(', ') || 'desligada')); return json(r) }
     if (q === 'log' && m === 'GET') return json((await env.DB.prepare('SELECT login, what, ts FROM admlog ORDER BY id DESC LIMIT 80').all()).results);
     if (q === 'stats' && m === 'GET') { const [a, c, d, r, f] = await env.DB.batch([env.DB.prepare('SELECT COUNT(*) AS n FROM users'), env.DB.prepare('SELECT COUNT(*) AS n, MAX(lvl) AS top FROM chars WHERE deleted = 0'), env.DB.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM chars WHERE updated > ?').bind(Date.now() - 864e5), env.DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE done = 0'), env.DB.prepare('SELECT COUNT(*) AS n FROM flags WHERE done = 0')]); const l = await mundo(env, { act: 'list' }); return json({ users: a.results[0].n, chars: c.results[0].n, top: c.results[0].top, day: d.results[0].n, reports: r.results[0].n, flags: f.results[0].n, online: Array.isArray(l) ? l : [], boss: (await mundo(env, { act: 'bossget' })).boss || null }) }
@@ -440,7 +442,8 @@ export default {
    --------------------------------------------------------------------- */
 import { Invasao, INV, proxInvasao, horasOk } from '../public/js/net/invasao_motor.js';
 import { DurableObject } from 'cloudflare:workers';
-import { COS_Q, ARMA_Q, TIT_Q, PET_Q, PET_LADO } from './regras.js';
+import { COS_Q, ARMA_Q, TIT_Q, PET_Q, PET_LADO, MONSTERS, eventosConfere, evHora, evPremio, EV_TIPOS, EV_GRANDE_P, EV_CIDADE } from './regras.js';
+const CHEFES_HORA = ['dragao', 'balrog', 'lamia', 'gigante_gelo', 'serafim', 'minotauro_rei', 'rei'];
 import { Partidas } from './partidas.js';
 import { confere, limpa, ficha, xpTotal } from './confere.js';
 import { G_TABELAS, somaGuilda, rankChar, rankTorre, rankGrupo, ranks, guildaApi, guildaCurta, guildaDe } from './guilda.js';
@@ -464,7 +467,7 @@ const eqm = a => a.me !== 0;   // luta no modo balanceado
 export class World extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.env = env; this.info = new Map(); this.boss = null; this.said = new Map(); this.mudo = new Map(); this.px = new Partidas(this);
-    this.tempo = {}; ctx.blockConcurrencyWhile(async () => { this.tempo = (await ctx.storage.get('tempo')) || {}; for (const [k, v] of await ctx.storage.list({ prefix: 'i' })) this.info.set(+k.slice(1), v); this.boss = (await ctx.storage.get('boss')) || null; for (const [k, v] of await ctx.storage.list({ prefix: 'c' })) this.said.set(+k.slice(1), v); for (const [k, v] of await ctx.storage.list({ prefix: 'm' })) v > Date.now() ? this.mudo.set(+k.slice(1), v) : ctx.storage.delete(k); this.invH = (await ctx.storage.get('invh')) || ['12:00', '18:00', '21:00']; if (!(await ctx.storage.getAlarm())) await this.agenda() });
+    this.tempo = {}; ctx.blockConcurrencyWhile(async () => { this.tempo = (await ctx.storage.get('tempo')) || {}; for (const [k, v] of await ctx.storage.list({ prefix: 'i' })) this.info.set(+k.slice(1), v); this.boss = (await ctx.storage.get('boss')) || null; this.evx = (await ctx.storage.get('evx')) || null; for (const [k, v] of await ctx.storage.list({ prefix: 'c' })) this.said.set(+k.slice(1), v); for (const [k, v] of await ctx.storage.list({ prefix: 'm' })) v > Date.now() ? this.mudo.set(+k.slice(1), v) : ctx.storage.delete(k); this.invH = (await ctx.storage.get('invh')) || ['12:00', '21:00']; if (this.invH.join() === '12:00,18:00,21:00') { this.invH = ['12:00', '21:00']; await ctx.storage.put('invh', this.invH) } if (!(await ctx.storage.getAlarm())) await this.agenda() });
   }
   async fetch(req) {
     if (new URL(req.url).pathname === '/mod') return await this.mod(await req.json());
@@ -502,6 +505,7 @@ export class World extends DurableObject {
     if (o.act === 'invget') return r({ horas: this.invH, prox: this.invH.length ? proxInvasao(this.invH) : 0, on: !!this.inv });
     if (o.act === 'invcfg') { this.invH = o.horas; await this.ctx.storage.put('invh', o.horas); await this.agenda(); all(this.invProx()); return r({ horas: o.horas, prox: o.horas.length ? proxInvasao(o.horas) : 0 }) }
     if (o.act === 'invja') { if (this.inv) return r({ error: 'Já existe uma invasão acontecendo.' }); this.invIni(); return r({ ok: true }) }
+    if (o.act === 'evja') { const i = Date.now() + 3000, T0 = EV_TIPOS[o.k]; if (!T0) return r({ error: 'Evento desconhecido.' }); this.evx = { id: 'x' + i, k: o.k, g: 0, ini: i, fim: i + T0.dur * 1000 }; await this.ctx.storage.put('evx', this.evx); all({ t: 'evx', e: this.evx }); return r({ ok: true }) }
     if (o.act === 'bossget') return r({ boss: this.boss && { ...this.boss, dmg: undefined } });
     if (o.act === 'bossdel') { if (this.boss) await this.bossEnd(false); return r({ ok: 1 }) }
     if (o.act === 'boss') { if (this.boss) return r({ error: 'Já existe um chefe na cidade. Tire o atual antes.' }); this.boss = { id: 'b' + Date.now(), key: o.key, name: o.name, spr: o.spr, city: o.city, x: o.x, y: o.y, hp: o.hp, mhp: o.hp, end: Date.now() + o.min * 60e3, dmg: {} }; await this.ctx.storage.put('boss', this.boss); await this.agenda(); all({ t: 'wb', b: this.bpub(), novo: 1 }); return r({ ok: true }) }
@@ -511,26 +515,45 @@ export class World extends DurableObject {
   }
   /* ---------- chefe da cidade: a vida é uma só, para todos ---------- */
   bpub() { const b = this.boss; return b && { id: b.id, key: b.key, name: b.name, spr: b.spr, city: b.city, x: b.x, y: b.y, hp: Math.max(0, Math.round(b.hp)), mhp: b.mhp, end: b.end } }
+  /* ---------- eventos (v68): o jogo manda os pontos, o servidor confere, junta a colocação e entrega ---------- */
+  evDe(id, t) { if (this.evx && this.evx.id === id) return this.evx; for (const q of [t, t - 60e3]) { const e = evHora(q); if (e.id === id && !e.g) return e } return null }
+  evLista(id) { return this.all().filter(([, b]) => b.ev && b.ev[0] === id).sort((x, y) => y[1].ev[1] - x[1].ev[1]) }
+  async evFim(id, t) {
+    const e = this.evDe(id, t); if (!e || t < e.fim + 1800) return; const L = this.evLista(id).filter(([, b]) => !b.ev[2]); if (!L.length) return; for (const [w, b] of L) { b.ev[2] = 1; w.serializeAttachment(b) } const top = L.slice(0, 10).map(([, b]) => [b.name, b.ev[1]]);
+    await Promise.all(L.map(async ([w, b], i) => { const r = evPremio(e.k, b.ev[1], i + 1, L.length), fe = await this.festaDa(b, r.s, e.k, i === 0 && L.length > 1); if (!fe) return; if (r.f) await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)').bind(b.uid, r.f * 10, Date.now()).run(); this.send(w, { t: 'evfim', id, k: e.k, p: b.ev[1], pos: i + 1, n: L.length, s: r.s, f: r.f, L: top, fe }) }));
+  }
+  /* soma os selos no banco (chars.srv.fe). k = tipo do evento; vazio nos eventos grandes */
+  async festaDa(b, s, k, venceu) {
+    if (!b.cid) return null; try { const r = await this.env.DB.prepare("SELECT json_extract(srv, '$.fe') AS fe FROM chars WHERE user_id = ? AND id = ? AND deleted = 0").bind(b.uid, b.cid).first(); if (!r) return null; let fe = { s: 0, n: 0, w: {} }; try { fe = { ...fe, ...JSON.parse(r.fe || '{}') } } catch (e) { } fe.s += s; fe.n++; if (k && venceu) fe.w[k] = (fe.w[k] || 0) + 1;
+      await this.env.DB.prepare("UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.fe', json(?)) WHERE user_id = ? AND id = ?").bind(JSON.stringify(fe), b.uid, b.cid).run(); return fe } catch (e) { console.log('festa', e && e.message); return null }
+  }
+  async festaGrande(ids) { for (const [w, b] of this.all()) if (ids.includes(b.uid)) { const fe = await this.festaDa(b, EV_GRANDE_P.s); if (fe) this.send(w, { t: 'evg', s: EV_GRANDE_P.s, fe }) } }
+  /* chefe das 19h, em Nevália: a vida cresce com a quantidade de gente online */
+  async chefeHora(t) {
+    const n = this.all().filter(([, a]) => a.name).length; if (this.boss || !n) return; const L = CHEFES_HORA, key = L[Math.floor(t / 864e5) % L.length], hp = Math.round(1800 * Math.pow(n, .85)); this.boss = { id: 'b' + t, ev: 1, key, name: MONSTERS[key].n, city: EV_CIDADE, x: 121, y: 118, hp, mhp: hp, end: t + 15 * 60e3, dmg: {} }; await this.ctx.storage.put('boss', this.boss);
+    for (const [w, a] of this.all()) if (a.name) this.send(w, { t: 'wb', b: this.bpub(), novo: 1 });
+  }
   async alarm() {
-    const t = Date.now(); if (this.boss && t >= this.boss.end - 500) await this.bossEnd(false);
+    const t = Date.now(); if (this.boss && t >= this.boss.end - 500) await this.bossEnd(false); { const c = (await this.ctx.storage.get('cht')) || 0; if (c && t >= c - 1500) { if (t < c + 10 * 60e3) await this.chefeHora(t); await this.ctx.storage.delete('cht') } }
     const g = (await this.ctx.storage.get('invt')) || 0; if (g && t >= g - 1500) { if (t < g + 10 * 60e3 && !this.inv && this.all().some(([, a]) => a.name)) this.invIni(); await this.ctx.storage.delete('invt') }   // servidor vazio na hora: não gasta nada
     else if (g && g - t < 5.5 * 60e3 && g - t > 4e3) for (const [w, a] of this.all()) if (a.name) this.send(w, { t: 'iv', k: 'aviso', min: Math.max(1, Math.round((g - t) / 60e3)) });
     await this.agenda();
   }
   /* despertador único: fim do chefe, aviso de 5 minutos ou começo da próxima invasão, o que vier antes */
   async agenda() {
-    const t = Date.now(), L = []; if (this.boss) L.push(this.boss.end); if (this.invH && this.invH.length) { const g = proxInvasao(this.invH, t + 1000); await this.ctx.storage.put('invt', g); L.push(g - t > 5 * 60e3 + 5000 ? g - 5 * 60e3 : g) } else await this.ctx.storage.delete('invt'); if (L.length) await this.ctx.storage.setAlarm(Math.max(t + 1000, Math.min(...L))); else await this.ctx.storage.deleteAlarm();
+    const t = Date.now(), L = []; if (this.boss) L.push(this.boss.end); { const c = proxInvasao(['19:00'], t + 1000); await this.ctx.storage.put('cht', c); L.push(c) } if (this.invH && this.invH.length) { const g = proxInvasao(this.invH, t + 1000); await this.ctx.storage.put('invt', g); L.push(g - t > 5 * 60e3 + 5000 ? g - 5 * 60e3 : g) } else await this.ctx.storage.delete('invt'); if (L.length) await this.ctx.storage.setAlarm(Math.max(t + 1000, Math.min(...L))); else await this.ctx.storage.deleteAlarm();
   }
   invProx() { return { t: 'iv', k: 'prox', t0: this.invH && this.invH.length ? proxInvasao(this.invH) : 0, horas: this.invH || [] } }
   /* ---------- invasão da cidade: os monstros são os mesmos para todos ---------- */
   invIni() {
     const mapa = 'c:' + INV.cidade, na = () => this.all().filter(([, a]) => a.map === mapa); for (const [w, a] of this.all()) if (a.name) this.send(w, { t: 'iv', k: 'ini' });
-    this.inv = new Invasao(o => { const s = JSON.stringify(o); for (const [w] of na()) try { w.send(s) } catch (e) { } }, () => na().map(([, a]) => ({ id: a.uid, name: a.name, x: a.x, y: a.y })), r => { clearInterval(this.invT); this.inv = null; const s = JSON.stringify({ t: 'iv', k: 'fim', ...r }); for (const [w, a] of this.all()) if (a.name) try { w.send(s) } catch (e) { } });
+    this.inv = new Invasao(o => { const s = JSON.stringify(o); for (const [w] of na()) try { w.send(s) } catch (e) { } }, () => na().map(([, a]) => ({ id: a.uid, name: a.name, x: a.x, y: a.y })), r => { clearInterval(this.invT); this.inv = null; this.festaGrande(r.L.filter(q => q.d >= 1).map(q => q.id)).catch(() => { }); const s = JSON.stringify({ t: 'iv', k: 'fim', ...r }); for (const [w, a] of this.all()) if (a.name) try { w.send(s) } catch (e) { } });
     clearInterval(this.invT); this.invT = setInterval(() => { try { this.inv && this.inv.passo() } catch (e) { console.log('invasao', e && e.stack) } }, 500);
   }
   async bossEnd(win) {
     const b = this.boss; this.boss = null; await this.ctx.storage.delete('boss'); if (!b) return; const rank = Object.entries(b.dmg).map(([id, d]) => ({ id: +id, n: d.n, d: d.d })).sort((x, y) => y.d - x.d), tot = rank.reduce((a, x) => a + x.d, 0) || 1;
-    for (const [ws, a] of this.all()) { const i = rank.findIndex(x => x.id === a.uid); this.send(ws, { t: 'wbend', id: b.id, name: b.name, win, top: rank.slice(0, 5).map(x => ({ n: x.n, p: Math.round(x.d / tot * 100) })), pos: i + 1, pct: i >= 0 ? rank[i].d / tot : 0 }) }
+    for (const [ws, a] of this.all()) { const i = rank.findIndex(x => x.id === a.uid); this.send(ws, { t: 'wbend', ev: b.ev, id: b.id, name: b.name, win, top: rank.slice(0, 5).map(x => ({ n: x.n, p: Math.round(x.d / tot * 100) })), pos: i + 1, pct: i >= 0 ? rank[i].d / tot : 0 }) }
+    if (b.ev) { if (win) { for (const x of rank.slice(0, 60)) this.doa(x.id, 2000); await this.festaGrande(rank.map(x => x.id)) } return }
     if (win) { const st = rank.slice(0, 60).map(x => this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)').bind(x.id, 5e6, Date.now())); if (st.length) try { await this.env.DB.batch(st) } catch (e) { } }
   }
   all() { return this.ctx.getWebSockets().map(ws => [ws, ws.deserializeAttachment()]).filter(([, a]) => a) }
@@ -548,7 +571,7 @@ export class World extends DurableObject {
         if (!first && lv0 !== a.lvl && a.party) for (const [w, b] of this.all()) if (w !== ws && b.party === a.party && b.map !== a.map) this.send(w, { t: 'lv', id: a.uid, lvl: a.lvl });
         /* quem recarregou para atualizar volta para o mesmo grupo */
         if (first && !a.party) { const g = await this.ctx.storage.get('g' + a.uid); if (g) { if (t - g.t < (g.s ? 150e3 : 6 * 36e5) && (g.s || m.volta)) { a.party = g.p; save(); await this.ctx.storage.put('g' + a.uid, { p: g.p, t }); this.party(g.p) } else await this.ctx.storage.delete('g' + a.uid) } }
-        if (first) { this.send(ws, { t: 'welcome', v: APPV, ...this.hora(), id: a.uid, online: this.all().length, mudo: this.mudoAte(a.uid) }); this.px.volta(a, ws); this.visita(a); this.send(ws, this.invProx()); if (this.inv) this.send(ws, { t: 'iv', k: 'ini' }); if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() });
+        if (first) { this.send(ws, { t: 'welcome', v: APPV, ...this.hora(), id: a.uid, online: this.all().length, mudo: this.mudoAte(a.uid) }); this.px.volta(a, ws); this.visita(a); this.send(ws, this.invProx()); if (this.inv) this.send(ws, { t: 'iv', k: 'ini' }); if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() }); if (this.evx && t < this.evx.fim) this.send(ws, { t: 'evx', e: this.evx });
           const ev = await this.env.DB.prepare("SELECT v FROM world WHERE k = '_evento'").first(); if (ev && ev.v !== '{}') this.send(ws, { t: 'ev', ev: JSON.parse(ev.v), quiet: 1 });
           const fr = (await this.env.DB.prepare('SELECT friend_id FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()).results.map(x => x.friend_id); if (fr.length) for (const [w, b] of this.all()) if (fr.includes(b.uid)) this.send(w, { t: 'fon', id: a.uid, name: a.name }) } break }
       case 'pos': { const old = a.map; a.map = clip(m.map, 60); a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir | 0; save(); this.px.pos(a); const P = { t: 'pos', p: this.pub(a) }, S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
@@ -606,6 +629,9 @@ export class World extends DurableObject {
       case 'wbh': { const b = this.boss; if (!b || a.map !== 'c:' + b.city || b.hp <= 0) break; a.wb = (a.wbt && t - a.wbt < 1000) ? a.wb || 0 : 0; if (!a.wb) a.wbt = t; const d = Math.max(0, Math.min(+m.d || 0, 25, 60 - a.wb)); a.wb += d; save(); if (!d) break;
         const e = b.dmg[a.uid] || (b.dmg[a.uid] = { n: a.name, d: 0 }); e.d += d; b.hp -= d; if (b.hp <= 0) { await this.bossEnd(true); break }
         if (t - (this.bt || 0) > 350) { this.bt = t; for (const [w, q] of this.all()) if (q.map === 'c:' + b.city) this.send(w, { t: 'wbhp', id: b.id, hp: Math.round(b.hp) }) } if (t - (this.bs || 0) > 5000) { this.bs = t; await this.ctx.storage.put('boss', b) } break }
+      case 'evp': { const id = clip(m.id, 24), e = this.evDe(id, t); if (!e || t < e.ini || t > e.fim + 1500 || !a.name || a.ev && a.ev[0] === id && a.ev[2]) break; const Q = EV_TIPOS[e.k], v = Math.floor(Math.max(0, Math.min(Q.max, 25 + (t - e.ini) / 1000 * Q.ritmo, +m.p || 0))); if (v > 0) a.ev = [id, v, 0]; else if (a.ev) a.ev[1] = 0; save();
+        if (t - (this.evt || 0) > 1200) { this.evt = t; const L = this.evLista(id), top = L.slice(0, 5).map(([, b]) => [b.name, b.ev[1]]); L.forEach(([w], i) => this.send(w, { t: 'evt', id, L: top, pos: i + 1, n: L.length })) } break }
+      case 'evf': await this.evFim(clip(m.id, 24), t); break;
       case 'ping': this.send(ws, { t: 'pong' }); break;
     }
   }

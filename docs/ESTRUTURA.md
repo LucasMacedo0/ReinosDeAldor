@@ -386,3 +386,9 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - **Regras** em `js/data/torre.js` (jogo e servidor): `torreG`/`torreF` (fragmentos e fichas só dependem do recorde), `TORRE_LOJA`, `TORRE_MARCOS`, `torreSaltoMax`, `torreConfere` (usada em `src/confere.js`). Personagem: `CH.torre = { f, loja }`.
 - **Jogo** em `js/game/torre.js`: `torreDg` (faixas de 25 andares com os temas das dungeons), relógio, saltos, bênçãos, loja, ranking (`rk_t` no servidor) e **Títulos** (`TITULOS`, `ganhaTitulo`, `openTitulos`).
 - **Arte**: trajes `r3d/torre67.py`, arco `infinito` em `pintura/arcos63.py` (agora `arcos67.webp`), pet `pet_astro` em `r3d/pets59.py`.
+
+## v68 — Eventos
+- **Regras** em `js/data/eventos.js` (jogo e servidor): horários (`evHora`), prêmios (`evPremio`), loja (`EV_LOJA`), títulos e `eventosConfere`. Perguntas em `js/data/quiz.js`.
+- **Jogo** em `js/game/eventos.js`: tudo sai do relógio do servidor e do id do evento (`sorteio`), então todos veem o mesmo. O jogo manda `evp` (pontos) e `evf` (acabou).
+- **Servidor** (`World` em `src/worker.js`): os pontos ficam no `attachment` da conexão (`a.ev`), `evFim` paga uma vez só e grava em `chars.srv.fe`. O chefe das 19h sai de `chefeHora`. O objeto pode dormir a qualquer hora: o que precisa durar vai no storage (`evx`, `boss`).
+- **Arte**: trajes `r3d/festa68.py`. Botões "Começar agora" na agenda só aparecem para o ADM.

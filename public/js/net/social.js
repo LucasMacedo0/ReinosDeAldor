@@ -84,7 +84,7 @@ function wbSpawn(b, novo) {
 function wbEnd(r) {
   const m = MONS.find(q => q.wb === r.id); if (m) { MONS = MONS.filter(q => q !== m); if (r.win) { CORPSES.push({ ...m, deadT: now, moving: false }); const [x, y] = efeet(m); PECA.colunas(x, y, 90, 'juramento'); shake(14); sfx('evil') } if (P && P.tgt === m) P.tgt = null } SOC.boss = null; $('bossbar').hidden = true; if (!CH) return;
   if (!r.win) { log(`${r.name} foi embora.`, 'w'); return } const top = r.top.map((t, i) => `<div class="row"><div><b>${i + 1}. ${esc(t.n)}</b></div><span>${t.p}% do dano</span></div>`).join('');
-  if (!r.pos) { log(`${r.name} foi derrotado!`, 'p'); return } const rw = { gold: Math.round((400 + CH.lvl * 90) * (1 + r.pct * 4)), fichas: r.pos === 1 ? 200 : r.pos <= 3 ? 120 : 60, item: r.pos <= 3 ? 4 : 3, gemas: r.pos === 1 ? 3 : 1 }, L = giveReward(rw);
+  if (!r.pos) { log(`${r.name} foi derrotado!`, 'p'); return } const rw = r.ev ? { fichas: r.pos === 1 ? 200 : r.pos <= 3 ? 120 : 60 } : { gold: Math.round((400 + CH.lvl * 90) * (1 + r.pct * 4)), fichas: r.pos === 1 ? 200 : r.pos <= 3 ? 120 : 60, item: r.pos <= 3 ? 4 : 3, gemas: r.pos === 1 ? 3 : 1 }, L = giveReward(rw);
   openWin(`${esc(r.name)} foi derrotado!`, `<p>Você ficou em <b>${r.pos}º</b> lugar, com ${Math.round(r.pct * 100)}% do dano.</p>${top}<h4>Seu prêmio</h4>${L.map(t => `<div class="row"><b>${esc(t)}</b></div>`).join('')}<div class="acts"><button class="gbtn" data-x>Continuar</button></div>`);
 }
 setInterval(() => { if (SOC.wbAcc > 0) { olSend({ t: 'wbh', d: Math.min(25, SOC.wbAcc) }); SOC.wbAcc = 0 } }, 400);
