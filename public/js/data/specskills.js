@@ -110,7 +110,7 @@ const SPEC_SKILLS = {
     { id: 'tj3', n: 'Escudo Sagrado', i: 'winged-shield', k: 'shield', pct: 35, dur: 10000, mp: 18, cd: 22000, fx: 'holyshield', desc: 'Absorve 35% da vida em dano.' },
     { id: 'tj4', n: 'Luz Curadora', i: 'healing', k: 'heal', pct: 25, mp: 14, cd: 8000, fx: 'holyHeal', desc: 'Cura 25% da vida.' },
     { id: 'tj5', n: 'Lança de Luz', i: 'sunbeams', k: 'line', mult: 2.8, range: 6, mp: 16, cd: 8000, fx: 'lightSpear', desc: 'Uma lança de luz atravessa a linha.' },
-    { id: 'tj6', n: 'Aura de Devoção', i: 'sun', k: 'hot', pct: 3, dur: 10000, tick: 1000, mp: 16, cd: 20000, fx: 'devotion', desc: 'Cura 3% por segundo por 10 s.' },
+    { id: 'tj6', n: 'Investida Sagrada', i: 'charging-bull', k: 'dash', mult: 1.6, preso: 1500, range: 6, mp: 14, cd: 10000, fx: 'shieldCharge', desc: 'Voa até o alvo com asas de luz, bate com o martelo e prende por 1,5 s.' },
     { id: 'tj7', n: 'Bênção do Martelo', i: 'holy-grail', k: 'buff', b: { atk: 25, heal: 30 }, dur: 12000, mp: 16, cd: 28000, fx: 'blessing', desc: '+25% de dano e +30% de cura.' },
     { id: 'tj8', n: 'Veredito', i: 'sun-radiations', k: 'aoeT', mult: 3.2, rad: 2, range: 5, mp: 24, cd: 13000, fx: 'verdict', desc: 'Uma espada de luz cai sobre o alvo.' },
     { id: 'tj9', n: 'Asas da Fé', i: 'angel-wings', k: 'buff', b: { def: 50, heal: 40, regen: 2 }, dur: 10000, mp: 22, cd: 35000, fx: 'faithWings', desc: 'Asas de luz te protegem.' },

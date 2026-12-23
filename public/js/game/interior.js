@@ -76,7 +76,7 @@ function buildInterior(door, tavern) {
   }
   const G = interiorGround(seed, tavern);
   const def = { id: 'interior', nome: tavern ? 'Taverna do Hiro' : 'Casa de ' + pick(['Aldo', 'Bia', 'Cora', 'Davi', 'Edu', 'Flora', 'Gui', 'Helena', 'Ivo', 'Júlia', 'Lia', 'Nico', 'Otto']), sub: (MAP.def.nome || '') + (tavern ? ' · salão de jogos' : ' · interior'), icone: tavern ? 'coins' : 'house',
-    W: INW, H: INH, piso: [], bloqueio: bl, objs, luzes: lights, chamas: flames, coleta: nodes, inicio: [INW >> 1, INH - 2], passeio: [[2, 4, INW - 3, INH - 3]], cidadaos: 0, clima: 'limpo', musica: 'lar_doce_lar', amb: [40, 22, 10] };
+    W: INW, H: INH, piso: [], bloqueio: bl, objs, luzes: lights, chamas: flames, coleta: nodes, inicio: [INW >> 1, INH - 2], passeio: [[2, 4, INW - 3, INH - 3]], cidadaos: 0, clima: 'limpo', musica: 'm66_taverna', amb: [40, 22, 10] };
   const M = buildCityMap(def); M.auto.fill(0); M.ground = G.c; miniInterior(M); M.inside = { city: CH.city, door: [door.x, door.y], tavern, wins: G.wins }; M.exitDoor = [INW >> 1, INH - 1];
   return M;
 }

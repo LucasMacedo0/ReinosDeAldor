@@ -5,7 +5,8 @@
    Volume e atalhos ficam em CFG (salvo neste aparelho).
    ===================================================================== */
 const CFG_KEY = 'aldor-cfg';
-const CFG = Object.assign({ music: .45, sfx: .7, mute: false, keys: {} }, (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {} } catch (e) { return {} } })());
+const CFG = Object.assign({ music: .2, sfx: .2, mute: false, keys: {} }, (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {} } catch (e) { return {} } })());
+if (!CFG.v66) { CFG.v66 = 1; CFG.music = .2; CFG.sfx = .2; saveCfg() }   // v66: todo mundo começa com 20% de volume
 function saveCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG)) } catch (e) { } }
 const SFX = {   // arquivos em assets/audio/sfx (sons sintetizados por código: arte/som/sfx.py)
   melee: ['golpe1', 'golpe2', 'golpe3'], fire: ['fogo1', 'fogo2'], arrow: ['flecha'], magic: ['magia'],
@@ -14,7 +15,7 @@ const SFX = {   // arquivos em assets/audio/sfx (sons sintetizados por código: 
   levelup: ['nivel'], tadaa: ['tada'], quest: ['missao'], window: ['janela'], login: ['entrar'], loot: ['sino'], dig: ['cavar'], harvest: ['colher'],
   water: ['agua'], eat: ['comer'], mine: ['minerar1', 'minerar2'], die: ['ossos'], undead: ['morto1', 'morto2'], orc: ['orc1', 'orc2'], rat: ['rato'], wolf: ['lobo'], evil: ['risada'],
 };
-const MUSIC = { login: 'tema_aldor', aurora: 'vila_aurora', boss: 'batalha_chefe', natal: 'noite_de_natal', esgoto: 'esgotos', floresta: 'mata_sombria', pantano: 'mata_sombria', cripta: 'cripta', mina: 'minas', caverna: 'minas', gelo: 'gelo_eterno', lava: 'masmorra', abismo: 'masmorra', cristal: 'cripta', dungeon: 'masmorra' };
+const MUSIC = { login: 'm66_login', aurora: 'm66_aurora', boss: 'm66_chefe', arena: 'm66_arena', eventos: 'm66_eventos', torre: 'm66_torre', guilda: 'm66_guilda', natal: 'noite_de_natal', esgoto: 'm66_cripta', floresta: 'm66_floresta', pantano: 'm66_floresta', cripta: 'm66_cripta', mina: 'm66_minas', caverna: 'm66_minas', gelo: 'm66_gelo', lava: 'm66_forja', abismo: 'm66_abismo', cristal: 'm66_abismo', dungeon: 'm66_cripta' };   // v66: compostas no motor do BeepBox (ferramentas_arte/som/beepbox)
 let ACX = null; const ABUF = {}, ALAST = {};
 function audioUnlock() { if (ACX) return; try { ACX = new (window.AudioContext || window.webkitAudioContext)() } catch (e) { return } audioScene() }
 addEventListener('pointerdown', audioUnlock, { once: false, passive: true }); addEventListener('keydown', audioUnlock, { passive: true });
@@ -27,22 +28,23 @@ function sfx(kind, vol = 1) {
   abuf(pick(L)).then(b => { if (!b) return; const s = ACX.createBufferSource(), g = ACX.createGain(); s.buffer = b; s.playbackRate.value = .94 + Math.random() * .12; g.gain.value = CFG.sfx * vol * .8; s.connect(g).connect(ACX.destination); s.start() });
 }
 const MUS = { el: null, cur: '', fade: null };
-const MUS_MIGRA = { 'town-01': 'vila_aurora', adventurers_wish: 'tema_aldor', warriors_fight: 'batalha_chefe', christmastree: 'noite_de_natal', sewers: 'esgotos', spooky_forest: 'mata_sombria', eerie_curious: 'cripta', the_forsaken_mine: 'minas', ice_cave: 'gelo_eterno', dark_quest: 'masmorra', jump_and_run_tropics: 'porto_coral', come_to_rest: 'lar_doce_lar' };
-const MUSIC_LIST = ['vila_aurora', 'porto_coral', 'gelo_eterno', 'lar_doce_lar', 'tema_aldor', 'noite_de_natal', 'mata_sombria', 'cripta', 'esgotos', 'minas', 'masmorra', 'batalha_chefe'];
+/* nomes antigos (cidades salvas pelo ADM) viram as músicas novas */
+const MUS_MIGRA = { 'town-01': 'm66_aurora', vila_aurora: 'm66_aurora', adventurers_wish: 'm66_login', tema_aldor: 'm66_login', warriors_fight: 'm66_chefe', batalha_chefe: 'm66_chefe', christmastree: 'noite_de_natal', sewers: 'm66_cripta', esgotos: 'm66_cripta', spooky_forest: 'm66_floresta', mata_sombria: 'm66_floresta', eerie_curious: 'm66_cripta', cripta: 'm66_cripta', the_forsaken_mine: 'm66_minas', minas: 'm66_minas', ice_cave: 'm66_nevalia', gelo_eterno: 'm66_nevalia', dark_quest: 'm66_forja', masmorra: 'm66_forja', jump_and_run_tropics: 'm66_porto', porto_coral: 'm66_porto', come_to_rest: 'm66_guilda', lar_doce_lar: 'm66_guilda' };
+const MUSIC_LIST = ['m66_aurora', 'm66_porto', 'm66_nevalia', 'm66_taverna', 'm66_guilda', 'm66_login', 'noite_de_natal', 'm66_floresta', 'm66_cripta', 'm66_minas', 'm66_gelo', 'm66_forja', 'm66_abismo', 'm66_eventos', 'm66_arena', 'm66_chefe', 'm66_torre'];
 function playMusic(track) {
   track = MUS_MIGRA[track] || track;
   if (MUS.cur === track) return; MUS.cur = track; const old = MUS.el;
   if (old) { const o = old; let v = o.volume; const f = setInterval(() => { v -= .05; if (v <= 0) { clearInterval(f); o.pause() } else o.volume = v }, 60) }
   if (!track || !ACX) { MUS.el = null; return }
-  const a = new Audio('assets/audio/music/' + track + '.ogg'); a.loop = true; a.volume = 0; MUS.el = a; a.play().catch(() => { });
-  let v = 0; const tgt = () => CFG.mute ? 0 : CFG.music; const f = setInterval(() => { v = Math.min(tgt(), v + .03); a.volume = v; if (v >= tgt()) clearInterval(f) }, 80);
+  const a = new Audio('assets/audio/music/' + track + '.ogg'); a.loop = true; a.volume = 0; a.preload = 'auto'; MUS.el = a; a.play().catch(() => { });
+  let v = 0; const tgt = () => CFG.mute ? 0 : CFG.music; const f = setInterval(() => { if (MUS.el !== a) return clearInterval(f); v = Math.min(tgt(), v + .01); a.volume = v; if (v >= tgt()) clearInterval(f) }, 80);
 }
 function musicVolume() { if (MUS.el) MUS.el.volume = CFG.mute ? 0 : CFG.music }
 /* escolhe a música do lugar atual */
 function audioScene() {
   if (!ACX) return;
   if (typeof SCREEN !== 'undefined' && SCREEN !== 'game') return playMusic(MUSIC.login);
-  if (!MAP) return;
+  if (!MAP) return; if (typeof OL !== 'undefined' && OL.pvp) return playMusic(MUSIC.arena);
   if (MAP.kind === 'dungeon') { if (RUN && RUN.bossAlive) return playMusic(MUSIC.boss); return playMusic(MUSIC[MAP.theme] || (RUN && RUN.d.id === 'natal' ? MUSIC.natal : MUSIC.dungeon)) }
   playMusic(MAP.def.musica || MUSIC.aurora);
 }

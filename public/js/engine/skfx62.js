@@ -52,3 +52,11 @@ SKFX.ap7 = (s, t, c, hit, sk) => {
   mais('at1', s => { const [x, y] = efeet(s); eShock(x, y, 40, 'tempestade', { w: 6 }); eFlare(x, y - 16, 46, 'tempestade', { life: 260 }) }); mais('at6', (s, t, c) => eColumn(c.x, c.y, 48, 220, 'tempestade', { life: 600 }));
   mais('at3', (s, t, c, sk) => { if (c.start) return; const R = sk.rad * T, p = PAL3.tempestade; if (Math.random() < .6) { const a = Math.random() * TAU, r = R * .6 * Math.random(); eSpr('raio', c.x + Math.cos(a) * r, c.y + Math.sin(a) * r * .5, 'tempestade', { ay: .93, s: .8, ms: 38, luz: 60 }) } });
   mais('as8', (s, t, c) => { estrela62(c.x, c.y, 52, 'selvagem', 760, 5) }); mais('as9', (s, t) => { const [x, y] = efeet(t); estrela62(x, y, 44, 'selvagem', 900, 6) }); }
+
+/* v66: Investida Sagrada (Juramento) — rastro de asas de luz até o alvo e o martelo desce */
+SKFX.tj6 = function (s, t, c, hit, sk) {
+  const pal = 'juramento', p = PAL3[pal], [x1, y1] = ecen(t), [x0, y0] = c && c.de || ecen(s), a = Math.atan2(y1 - y0, x1 - x0), D = Math.max(20, Math.hypot(x1 - x0, y1 - y0)), n = 7;
+  f3(420, (g, k) => { const u = eo(Math.min(1, k * 2.2)), al = Math.min(1, (1 - k) * 2); for (const [w, q, z] of [[30, p[0], .35], [16, p[1], .6], [5, p[3], 1]]) { g.globalAlpha = al * z; g.strokeStyle = q; g.lineWidth = w * (1 - k * .6); g.lineCap = 'round'; g.beginPath(); g.moveTo(x0 + (x1 - x0) * Math.max(0, u - .8), y0 + (y1 - y0) * Math.max(0, u - .8)); g.lineTo(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u); g.stroke() }
+    for (let i = 0; i < n; i++) { const v = i / n; if (v > u) continue; const X = x0 + (x1 - x0) * v, Y = y0 + (y1 - y0) * v - 6; g.globalAlpha = al * (.35 + .65 * v); for (const d of [-1, 1]) for (let j = 0; j < 3; j++) { const z = a + Math.PI + d * (.5 + j * .38), l = 26 - j * 5; g.strokeStyle = p[j ? 2 : 3]; g.lineWidth = 4 - j; g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + Math.cos(z) * l * .6, Y + Math.sin(z) * l * .6 - 6, X + Math.cos(z) * l, Y + Math.sin(z) * l); g.stroke() } } glow3(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, 60, p[1], .8 * al) });
+  setTimeout(() => { eShock(x1, y1 + 16, 46, pal, { w: 8 }); estrela62(x1, y1 + 16, 40, pal, 1500, 6); if (SKFX.tj1) SKFX.tj1(s, t, c, hit, sk); else hit && hit() }, Math.min(220, D * .9));
+};

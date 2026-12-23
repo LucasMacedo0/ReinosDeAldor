@@ -1,0 +1,1 @@
+const u=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>'':k==='length'?0:u(),apply:()=>u(),construct:()=>u(),set:()=>true});globalThis.matchMedia=()=>({matches:false});globalThis.window=globalThis;globalThis.document=u();globalThis.localStorage={getItem:()=>null,setItem(){}};

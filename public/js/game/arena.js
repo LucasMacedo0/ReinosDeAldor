@@ -95,7 +95,7 @@ function startArena(n, cfg) {
   const objs = [], flames = [], lights = [];
   for (const [x, y] of [[3, 3], [AR_W - 4, 3], [3, AR_H - 3], [AR_W - 4, AR_H - 3], [AR_W / 2 - 6, 2], [AR_W / 2 + 5, 2]]) { const r = A.city.rects.brazier; objs.push({ s: 'brazier', x: x * T + 16 - r[2] / 2, y: (y + 1) * T - r[3], by: (y + 1) * T }); flames.push({ x: x * T + 16, y: (y + 1) * T - r[3] + 8, s: .8 }); lights.push({ x: x * T + 16, y: y * T, r: 200, c: [255, 160, 80], f: 1 }) }
   for (const [x, nm] of [[6, 'bannerR'], [10, 'bannerG'], [15, 'bannerP'], [19, 'bannerR']]) { const r = A.city.rects[nm]; if (r) objs.push({ s: nm, x: x * T + 16 - r[2] / 2, y: 2 * T - r[3] + 6, by: 2 * T }) }
-  const def = { id: 'arena', nome: `Arena · ${n}×${n}`, sub: 'Derrote todos os heróis do outro time', icone: 'crossed-swords', W: AR_W, H: AR_H, piso: [], bloqueio: bl, objs, luzes: lights, chamas: flames, coleta: [], inicio: [5, AR_H >> 1], passeio: [[5, 5, 20, 12]], cidadaos: 0, clima: 'limpo', musica: 'batalha_chefe', amb: [30, 26, 40] };
+  const def = { id: 'arena', nome: `Arena · ${n}×${n}`, sub: 'Derrote todos os heróis do outro time', icone: 'crossed-swords', W: AR_W, H: AR_H, piso: [], bloqueio: bl, objs, luzes: lights, chamas: flames, coleta: [], inicio: [5, AR_H >> 1], passeio: [[5, 5, 20, 12]], cidadaos: 0, clima: 'limpo', musica: 'm66_arena', amb: [30, 26, 40] };
   const M = buildCityMap(def); M.auto.fill(0); M.ground = arenaGround(); M.arena = 1; M.inside = null;
   const backCity = MAP && MAP.kind === 'city' && !MAP.inside && !MAP.arena ? CH.city : CH.city;
   MAP = M; MONS = []; ALLY = []; CORPSES = []; ZONES = []; FX.tele = []; NPCE = []; CITIZ = [];

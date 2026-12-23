@@ -247,8 +247,8 @@ def _(s, f, p): kite(s, v(0, 1, 0), 1.0, 'gold', 'white'); s.box('g3', v(0, 1.6,
 def _(s, f, p): palm(s, (0, -5, 0), .82); s.sphere('g3', v(0, 7, 4), 4.4); [f.ln([(0 + C(a) * 6, 7 + S(a) * 6), (C(a) * 11, 7 + S(a) * 11)], p[2], 1.6, .3) for a in np.linspace(0, 2 * pi, 11)[:-1]]
 @I('tj5')
 def _(s, f, p): spear(s, (-14, -14, 0), (13, 13, 0), 'g3', 'g2', 1.4); f.ln([(-15, -15), (12, 12)], p[1], 3, 7); f.star4((10, 10), 8, W_)
-@I('tj6', 'raios')
-def _(s, f, p): [f.ring((0, 0), r, p[2], 1.4) for r in (14, 10.6)]; heart(s, 'gold', v(0, 0, 0), .85); s.box('g3', v(0, 1, 5), (1.1, 3.4, .8), rr=.3); s.box('g3', v(0, 1.8, 5), (3, 1.1, .8), rr=.3)
+@I('tj6', 'raios')   # v66: Investida Sagrada
+def _(s, f, p): [f.ln([(-15, y), (-2, y * .8)], p[2], .3, 2.8) for y in (9, 3, -3, -9)]; wing(s, 'white', v(-3, 3, 1), -1, .9, 'cream'); s.box('steel', v(6, 5, 4), (6.4, 4.2, 4), rr=1.2, M=rot_z(R(-35))); s.cone('wood', v(3, 1, 3), v(-6, -11, 3), 1.5, 1.4); s.box('gold', v(6, 5, 7), (1.6, 4.4, 1.6), rr=.4, M=rot_z(R(-35))); f.star4((11, 9), 9, p[3])
 @I('tj7', 'giro')
 def _(s, f, p): hammer(s, (0, 5, 0), .9, 'gold', 'white', 0); [f.arc((0, 0), 14, a, a + 1.7, p[2], 3) for a in (.3, 2.4, 4.5)]; f.dots(9, p[3], 3, (6, 13))
 @I('tj8', 'raios')
