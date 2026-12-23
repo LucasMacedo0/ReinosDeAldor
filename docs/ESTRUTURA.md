@@ -433,3 +433,5 @@ A Ruína tomou o lugar da Fúria (código interno `furia`, ids `gf1`..`gf10`). `
 
 ### v80 em diante — todas as classes em luz
 `js/engine/skfx80.js` completa as peças: `espada80`, `pilar80`, `plasma80`, `tufos80`, `domo80`, `feixe80`, `raio80`, `tiro80`, `selo80`. Cada classe tem `skfx80_<classe>.js` e se registra com `classe80(especialização, prefixo, funções, folhas)`. Elas carregam depois de skfx71.js, então não usam os espíritos antigos.
+
+v81: `js/engine/skfx80_necro.js` (ossos, praga, sangue). Peças novas no kit: `caveira80`, `poca80`, `espiral80`.
