@@ -82,7 +82,7 @@ async function voltaEntra(me) {
   const v = voltaLe(); if (!v || !me || v.user !== me.login) return false; atuTela('Voltando ao jogo', 'Carregando o seu herói…');
   try {
     me = await safeRecover(me); acctFromCloud(me); const c = ACCT.chars.find(q => q.id === v.id); if (!c) { $('atuW').remove(); sessionStorage.removeItem(VOLTA_K); return false } selChar = ACCT.chars.indexOf(c); onlineStart();
-    await Promise.race([enterGame(c, v), new Promise(r => setTimeout(r, 15000))]); if (v.run) { if (v.run.id === 'guilda') await expEntra(); else { const d = DUNGEONS.find(q => q.id === v.run.id); if (d) await startRun(d, v.run.floor, v.run.mode) } } if (v.macro && !MACRO.on) toggleMacro();
+    await Promise.race([enterGame(c, v), new Promise(r => setTimeout(r, 15000))]); if (v.run) { if (v.run.id === 'guilda') await expEntra(); else { const d = DUNGEONS.find(q => q.id === v.run.id); if (d && DG_NV[d.id]) v.run.floor = Math.max(1, Math.min(v.run.floor, CH.dung[d.id] || 1)); if (d && (!DG_NV[d.id] || CH.lvl >= d.nivel || livreNv())) await startRun(d, v.run.floor, v.run.mode) } } if (v.macro && !MACRO.on) toggleMacro();
     if (v.v !== APPV) { sessionStorage.removeItem(VOLTA_K); log('Jogo atualizado! Você voltou para o mesmo lugar.', 'y') } else log('Você voltou para o mesmo lugar.', 'b');
   } catch (e) { console.error(e); sessionStorage.removeItem(VOLTA_K); if (SCREEN !== 'game') { const d = $('atuW'); if (d) d.remove(); return false } }
   const d = $('atuW'); if (d) { d.classList.add('sai'); setTimeout(() => d.remove(), 500) } return true;

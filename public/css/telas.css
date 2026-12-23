@@ -55,3 +55,11 @@
 .linst{margin-top:10px;text-align:center}.linst .sbtn{width:100%}.linst .mut{font-size:12.5px;margin-top:8px;text-align:left;line-height:1.45;padding:9px 11px;border-radius:9px;background:rgba(242,201,76,.08);border:1px solid rgba(242,201,76,.35);color:#efe6cf}
 
 .linst .sbtn.pulse{animation:instP 1.2s ease-in-out infinite;border-color:#f2c94c;color:#ffe9a8}@keyframes instP{50%{box-shadow:0 0 0 6px rgba(242,201,76,.25),0 0 18px rgba(242,201,76,.5)}}
+
+/* v72: foco de cada especialização */
+.foS{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.2px;color:var(--fc);border:1px solid color-mix(in srgb,var(--fc) 55%,transparent);border-radius:20px;padding:1px 8px;white-space:nowrap;display:inline-block;vertical-align:middle}
+.foco{border:1px solid color-mix(in srgb,var(--fc) 45%,transparent);border-left:3px solid var(--fc);border-radius:8px;padding:12px 14px;background:color-mix(in srgb,var(--fc) 7%,rgba(0,0,0,.35));display:grid;gap:8px;margin:6px 0}
+#crSpec .foco{grid-column:1/-1}.foco p{margin:0;line-height:1.45}.foH em{font-style:normal;font-weight:800;color:var(--fc);display:block;margin-bottom:3px}
+.foco dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px 16px}.foco dl div{display:grid;gap:3px}.foco dt{font-size:12px;color:var(--mut)}.foco dd{margin:0;display:flex;gap:3px}.foco dd i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}.foco dd i.on{background:var(--fc)}
+.foB{font-size:13px}#crSpec .foco span,#crSpec .foco b{color:inherit;font-size:inherit}
+@media(max-width:560px){#crSpec .foS{font-size:10px;padding:0 6px}}

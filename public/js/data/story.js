@@ -39,8 +39,8 @@ const STORY = [
     { t: 'cidade', id: 'nevalia', obj: 'Viaje até Nevália, nos picos de gelo' },
     { t: 'falar', npc: 'bjorn', obj: 'Fale com o Ancião Bjorn na praça da fogueira', dialogo: [
       ['Ancião Bjorn', 'Você sobe a montanha procurando os cultistas? Eles roubaram o Coração de Gelo da nossa cripta.'],
-      ['Ancião Bjorn', 'Sem ele, o frio desce para o sul e apaga a Chama de Aldor. Desça a Cripta e traga de volta o que é nosso.']] },
-    { t: 'andar', dungeon: 'cripta', qtd: 10, obj: "Chegue ao andar 10 da Cripta de Kar'thul" },
+      ['Ancião Bjorn', 'Sem ele, o frio desce para o sul e apaga a Chama de Aldor. Siga a trilha deles pela Toca dos Lupinos e traga de volta o que é nosso.']] },
+    { t: 'andar', dungeon: 'toca', qtd: 10, obj: 'Chegue ao andar 10 da Toca dos Lupinos' },
     { t: 'coletar', k: 'min', qtd: 5, obj: 'Minere 5 vezes na Pedreira de Cristal de Nevália' },
     { t: 'falar', npc: 'frida', obj: 'Leve os cristais à Domadora Frida', recompensa: { ouro: 400000, gemas: 5, item: 4 }, dialogo: [
       ['Domadora Frida', 'Estes cristais pulsam com a magia do Coração! Com eles posso despertar a forma verdadeira dos pets.'],
@@ -48,7 +48,7 @@ const STORY = [
   ] },
   { id: 'c4', n: 'Capítulo 4 · Ecos do Abismo', lvl: 1000, passos: [
     { t: 'nivel', qtd: 1000, obj: 'Alcance o nível 1.000' },
-    { t: 'andar', dungeon: 'abismo', qtd: 10, obj: 'Desça ao andar 10 do Templo Abissal', recompensa: { ouro: 50000000, gemas: 10, item: 5 }, dialogo: [
+    { t: 'andar', dungeon: 'cripta', qtd: 10, obj: "Desça ao andar 10 da Cripta de Kar'thul, a porta do Abismo", recompensa: { ouro: 50000000, gemas: 10, item: 5 }, dialogo: [
       ['Voz no escuro', 'Você chegou longe, herói… mas a Chama já é minha. Continue descendo, se tiver coragem.'],
       ['', 'Continua nos próximos capítulos…']] },
   ] },

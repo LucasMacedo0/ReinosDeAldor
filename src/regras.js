@@ -1,7 +1,7 @@
 /* GERADO por ferramentas/gera_regras.mjs — não edite. São as mesmas regras do jogo, para o servidor calcular a força de cada personagem. */
 const localStorage={getItem:()=>null,setItem(){}},ADMF={},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=L=>L[0],A={},document={createElement:()=>({getContext:()=>null})};let CH=null,P=null;const PVP_EQ_LVL=100;
 
-const COS_P={"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_colosso":5000,"aura_rosa":400,"aura_esmeralda":400,"aura_areia":0,"asa_mare":0,"asa_seda":0,"aura_trovao":0,"asa_vazio":0,"aura_vazio":0,"asa_rei":0,"aura_rei":0,"asa_infinito":0,"aura_infinito":0,"r_infinito":0,"asa_festa":0,"aura_festa":0,"r_confete":0,"r_magma":0,"r_vazio":0,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600};
+const COS_P={"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_colosso":5000,"aura_rosa":400,"aura_esmeralda":400,"aura_areia":0,"asa_mare":0,"asa_seda":0,"aura_trovao":0,"asa_vazio":0,"aura_vazio":0,"asa_rei":0,"aura_rei":0,"asa_infinito":0,"aura_infinito":0,"r_infinito":0,"asa_relogio":0,"asa_constela":0,"aura_tempo":0,"aura_galaxia":0,"r_tempo":0,"ch_relogio":0,"ch_eclipse":0,"asa_pavao":0,"asa_lanterna":0,"aura_doce":0,"aura_fogos":0,"r_lanternas":0,"r_serpentina":0,"ch_bobo":0,"ch_bolo":0,"asa_festa":0,"aura_festa":0,"r_confete":0,"r_magma":0,"r_vazio":0,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600};
 /* data/classes.js */
 /* =====================================================================
    CLASSES, ESPECIALIZAÇÕES, HABILIDADES E RODAS DE HABILIDADE
@@ -837,8 +837,8 @@ const STORY = [
     { t: 'cidade', id: 'nevalia', obj: 'Viaje até Nevália, nos picos de gelo' },
     { t: 'falar', npc: 'bjorn', obj: 'Fale com o Ancião Bjorn na praça da fogueira', dialogo: [
       ['Ancião Bjorn', 'Você sobe a montanha procurando os cultistas? Eles roubaram o Coração de Gelo da nossa cripta.'],
-      ['Ancião Bjorn', 'Sem ele, o frio desce para o sul e apaga a Chama de Aldor. Desça a Cripta e traga de volta o que é nosso.']] },
-    { t: 'andar', dungeon: 'cripta', qtd: 10, obj: "Chegue ao andar 10 da Cripta de Kar'thul" },
+      ['Ancião Bjorn', 'Sem ele, o frio desce para o sul e apaga a Chama de Aldor. Siga a trilha deles pela Toca dos Lupinos e traga de volta o que é nosso.']] },
+    { t: 'andar', dungeon: 'toca', qtd: 10, obj: 'Chegue ao andar 10 da Toca dos Lupinos' },
     { t: 'coletar', k: 'min', qtd: 5, obj: 'Minere 5 vezes na Pedreira de Cristal de Nevália' },
     { t: 'falar', npc: 'frida', obj: 'Leve os cristais à Domadora Frida', recompensa: { ouro: 400000, gemas: 5, item: 4 }, dialogo: [
       ['Domadora Frida', 'Estes cristais pulsam com a magia do Coração! Com eles posso despertar a forma verdadeira dos pets.'],
@@ -846,7 +846,7 @@ const STORY = [
   ] },
   { id: 'c4', n: 'Capítulo 4 · Ecos do Abismo', lvl: 1000, passos: [
     { t: 'nivel', qtd: 1000, obj: 'Alcance o nível 1.000' },
-    { t: 'andar', dungeon: 'abismo', qtd: 10, obj: 'Desça ao andar 10 do Templo Abissal', recompensa: { ouro: 50000000, gemas: 10, item: 5 }, dialogo: [
+    { t: 'andar', dungeon: 'cripta', qtd: 10, obj: "Desça ao andar 10 da Cripta de Kar'thul, a porta do Abismo", recompensa: { ouro: 50000000, gemas: 10, item: 5 }, dialogo: [
       ['Voz no escuro', 'Você chegou longe, herói… mas a Chama já é minha. Continue descendo, se tiver coragem.'],
       ['', 'Continua nos próximos capítulos…']] },
   ] },
@@ -968,6 +968,29 @@ const MONSTERS = {
   krampus:     { n: 'Krampus, o Ladrão do Natal', spr: 'm3:krampus', hp: 1, atk: 1, def: 1, xp: 1, gold: 1, spd: 480, aspd: 1300, scale: 1.6, tint: '#ff4d4d', boss: [{ k: 'rain', every: 5000, n: 7, rad: 1.4, mult: 2.0 }, { k: 'summon', every: 9000, n: 3 }, { k: 'circle', every: 7000, rad: 2.4, mult: 2.4 }] },
 };
 
+/* data/dgniveis.js */
+/* =====================================================================
+   NÍVEIS DAS DUNGEONS (v72) — usado pelo jogo e pelo servidor
+   Do nível 1 ao 1 bilhão, cada dungeon cobre uma faixa inteira: os andares
+   dela (uns 100) levam até a porta da próxima, então nenhuma fica para trás.
+   id: [nível para entrar, níveis a mais por andar, dificuldade, nível antigo, por andar antigo]
+   A dificuldade multiplica vida e ataque dos monstros; o xp e o ouro sobem junto.
+   ===================================================================== */
+const DG_NV = {
+  esgotos: [1, 1, 1, 1, 1], toca: [50, 2, 1.6, 10, 1], covil: [250, 8, 2, 25, 2], cripta: [1000, 40, 2.3, 50, 2], pantano: [5000, 250, 2.3, 100, 3],
+  minas: [30000, 2200, 2.3, 200, 4], gelo: [250000, 22500, 2.4, 400, 6], forja: [2500000, 225000, 2.6, 700, 8], abismo: [25000000, 2250000, 2.8, 1000, 10], ninho: [250000000, 7500000, 3, 1500, 15]
+};
+const dgDif = id => (DG_NV[id] || [])[2] || 1;
+/* dungeon guardada com os níveis antigos (inclusive as editadas pelo ADM) passa para os novos; se o ADM escolheu outro nível, fica o dele */
+function dgNova(d) { const q = d && DG_NV[d.id]; if (!q || d.dv) return d; for (const [i, a] of (d.andares || []).entries()) if (a && a.nivel === q[3] + i * q[4]) delete a.nivel; if (d.nivel === q[3]) d.nivel = q[0]; if ((d.nivelPorAndar || 1) === q[4]) d.nivelPorAndar = q[1]; d.dv = 72; return d }
+/* andares já vencidos: quem chegou a um nível de monstro continua no mesmo nível, agora na dungeon certa */
+function dgConverte(c) {
+  if (!c || typeof c !== 'object' || c.dv >= 72) return c; c.dv = 72; const D = c.dung; if (!D || typeof D !== 'object') return c; let L = 0;
+  for (const k in DG_NV) { const f = Math.floor(+D[k] || 0); if (f > 0) L = Math.max(L, DG_NV[k][3] + (f - 1) * DG_NV[k][4]); delete D[k] } if (!L) return c; L = Math.min(L, Math.max(1, +c.lvl || 1)); let ult = 'esgotos';
+  for (const k in DG_NV) if (L >= DG_NV[k][0]) { D[k] = Math.floor((L - DG_NV[k][0]) / DG_NV[k][1]) + 1; ult = k }
+  const i = c.idle; if (i && DG_NV[i.id]) { if (!D[i.id]) i.id = ult; i.floor = D[i.id] } return c;
+}
+
 /* core/items.js */
 /* ---------------- itens ---------------- */
 let UID = Date.now() % 1e7;
@@ -1019,7 +1042,8 @@ function monStats(key, L, boss, M, forca = 1) {
     xp: xpFor(L) * m.xp / killsNeeded(L) * (b ? 12 : 1)
   };
 }
-function xpPenalty(ml, pl) { const d = pl - 5 - ml; return d > 0 ? Math.max(.1, 1 - d * .04) : 1 }
+/* v72: a folga acompanha o nível (10%), porque os andares agora ficam bem mais longe um do outro */
+function xpPenalty(ml, pl) { const d = pl - Math.max(5, pl * .1) - ml; return d > 0 ? Math.max(.1, 1 - d / Math.max(1, pl / 100) * .04) : 1 }
 function wheelPoints(L) { return L <= 300 ? L - 1 : 299 + Math.floor((L - 300) / 10) }
 /* ---------------- atributos do herói ---------------- */
 function emptyB() { return { hp: 0, atk: 0, def: 0, crit: 0, critDmg: 0, aspd: 0, ls: 0, refl: 0, heal: 0, dot: 0, aoe: 0, summ: 0, mpr: 0, xp: 0, gold: 0, mf: 0, cdr: 0, sk: 0, all: 0, regen: 0, spd: 0, mspd: 0 } }
@@ -1090,7 +1114,10 @@ function eqStats(ch, now) {
 /* quanto dano por segundo este herói faz, mais ou menos. Serve só para acertar o ritmo da luta com poder real */
 const pvpForca = S => atkRef(S) * (1 + S.B.all / 100) * (1 + S.B.sk / 200) * (1 + S.crit / 100 * S.critDmg / 100) * (.35 * S.C.aspd / S.aspd + .65 / (1 - S.cdr / 100));
 const pvpFicha = S => ({ atk: S.atk, def: S.def, mhp: S.mhp, ref: atkRef(S), dps: pvpForca(S) });
-function power(ch) { const S = calcStats(ch); return S.atkV * (1 + S.crit / 100 * S.critDmg / 100) * 1000 / S.aspd + S.mhp * .3 + S.def * 2 }
+/* PODER (v72): um número só que diz quem tende a ganhar. Conta tudo que entra na luta: ataque, área, sangramento, invocação, crítico, velocidade, recarga,
+   vida e defesa, com o ajuste de cada especialização no PvP. Antes ficavam de fora recarga, dano de habilidade, área e bônus gerais, e a velocidade contava demais:
+   quem tinha 1,5× mais poder ganhava só 65% das lutas; agora são 80%. Medido com 9 mil lutas simuladas (ferramentas/poder_sim.mjs). O 1.08 mantém a escala antiga. */
+function power(ch) { const S = calcStats(ch), id = S.spec.id, k = (PVP_BAL.dmg[id] || 1) * (PVP_REAL[id] || 1), F = PVP_FIRME_R[id] || 1; return 1.08 * Math.sqrt(k * pvpForca(S) * S.mhp * Math.sqrt(F) * (1 + F * S.def / Math.max(1, 1.8 * k * atkRef(S)))) }
 
 /* game/petgear.js */
 /* =====================================================================
@@ -1258,17 +1285,34 @@ function questMescla(id, ed) {
    Fragmentos e fichas dependem só do andar mais alto já vencido, então não
    dá para ganhar duas vezes: saldo = torreG(recorde) − preço do que comprou.
    ===================================================================== */
-const TORRE_MAX = 1e9, torreG = f => f > 0 ? Math.floor(60 * Math.pow(f, .4)) : 0, torreF = f => f > 0 ? Math.floor(40 * Math.pow(f, .35)) : 0;
-/* loja: k = cos (cosmético), of (traje da sua classe), arma, pet · a = andar que libera · p = fragmentos */
+/* v72: bem menos fragmentos e fichas por andar, e preços maiores. O que já foi comprado continua de quem comprou */
+const TORRE_MAX = 1e9, torreG = f => f > 0 ? Math.floor(14 * Math.pow(f, .4)) : 0, torreF = f => f > 0 ? Math.floor(12 * Math.pow(f, .3)) : 0;
+/* loja: k = cos (cosmético), of (traje da sua classe; pre = família), arma, pet · a = andar que libera · p = fragmentos */
 const TORRE_LOJA = [
-  { id: 'r_infinito', k: 'cos', n: 'Rastro do Infinito', a: 5, p: 60, d: 'Poeira de estrelas atrás de você.' },
-  { id: 'aura_infinito', k: 'cos', n: 'Aura do Infinito', a: 25, p: 180, d: 'Raios e estrelas em volta do herói.' },
-  { id: 'traje', k: 'of', n: 'Traje do Infinito', a: 50, p: 350, d: 'Um desenho para cada classe. Você recebe o da sua.' },
-  { id: 'infinito', k: 'arma', n: 'Arma do Infinito', a: 75, p: 450, d: 'Muda a aparência da arma de qualquer classe.' },
-  { id: 'asa_infinito', k: 'cos', n: 'Asas do Infinito', a: 100, p: 600, d: 'Mudam de cor a cada 100 andares vencidos.' },
-  { id: 'astro', k: 'pet', n: 'Astro, o Vigia da Torre', a: 250, p: 3000, d: 'Pet raro. Só existe aqui.' }
+  { id: 'r_infinito', k: 'cos', n: 'Rastro do Infinito', a: 10, p: 60, d: 'Poeira de estrelas atrás de você.' },
+  { id: 'ch_relogio', k: 'cos', n: 'Cartola do Relojoeiro', a: 25, p: 120, d: 'O relógio da cartola anda de verdade.' },
+  { id: 'aura_infinito', k: 'cos', n: 'Aura do Infinito', a: 50, p: 260, d: 'Raios e estrelas em volta do herói.' },
+  { id: 'r_tempo', k: 'cos', n: 'Rastro das Horas', a: 75, p: 380, d: 'Mostradores de relógio pelo caminho.' },
+  { id: 'traje', k: 'of', pre: 'tor_', n: 'Traje do Infinito', a: 100, p: 700, d: 'Um desenho para cada classe. Você recebe o da sua.' },
+  { id: 'infinito', k: 'arma', n: 'Arma do Infinito', a: 200, p: 1000, d: 'Muda a aparência da arma de qualquer classe.' },
+  { id: 'aura_tempo', k: 'cos', n: 'Aura do Tempo Parado', a: 300, p: 1400, d: 'Bronze antigo e luz verde-água.' },
+  { id: 'asa_infinito', k: 'cos', n: 'Asas do Infinito', a: 500, p: 1900, d: 'Mudam de cor a cada 100 andares vencidos.' },
+  { id: 'traje_tem', k: 'of', pre: 'tem_', n: 'Traje do Relojoeiro', a: 1000, p: 2600, d: 'Engrenagem nas costas. Um desenho para cada classe.' },
+  { id: 'asa_relogio', k: 'cos', n: 'Asas de Relojoaria', a: 2500, p: 3500, d: 'Lâminas de bronze e engrenagens que giram.' },
+  { id: 'astro', k: 'pet', n: 'Astro, o Vigia da Torre', a: 5000, p: 4800, d: 'Pet raro. Só existe aqui.' },
+  { id: 'aura_galaxia', k: 'cos', n: 'Aura da Galáxia', a: 10000, p: 6500, d: 'Uma galáxia inteira gira em volta do herói.' },
+  { id: 'ch_eclipse', k: 'cos', n: 'Coroa do Eclipse', a: 25000, p: 8000, d: 'Um sol escuro flutua sobre a cabeça.' },
+  { id: 'traje_ecl', k: 'of', pre: 'ecl_', n: 'Traje do Eclipse', a: 100000, p: 11000, d: 'Preto, ouro e fogo. Um desenho para cada classe.' },
+  { id: 'asa_constela', k: 'cos', n: 'Asas de Constelação', a: 1000000, p: 15000, d: 'O prêmio mais raro da Torre.' }
 ];
-const TORRE_TRAJE = { guerreiro: 'tor_gue', guardiao: 'tor_gua', arqueira: 'tor_arq', mago: 'tor_mag', sacerdotisa: 'tor_sac', necromante: 'tor_nec', monge: 'tor_mon', invocador: 'tor_inv' };
+const CL3 = { guerreiro: 'gue', guardiao: 'gua', arqueira: 'arq', mago: 'mag', sacerdotisa: 'sac', necromante: 'nec', monge: 'mon', invocador: 'inv' }, trajeLoja = (q, cls) => q.pre + CL3[cls];
+/* o que este personagem tem da loja: o que já era dele fica (mesmo com preço novo); o resto precisa de saldo */
+function lojaConfere(LJ, T, ant, g, pode) { const L = {}, tem = ant && ant.loja || {}, T1 = T && T.loja || {}; for (const q of LJ) if (tem[q.id]) { L[q.id] = 1; g -= q.p } for (const q of LJ) if (!L[q.id] && T1[q.id] && pode(q) && g >= q.p) { L[q.id] = 1; g -= q.p } return L }
+/* tira do personagem o que é da loja e não foi comprado */
+function lojaTira(LJ, L, c) {
+  if (c.cosm) { const fora = id => LJ.some(q => q.k === 'cos' && q.id === id) && !L[id]; if (Array.isArray(c.cosm.owned)) c.cosm.owned = c.cosm.owned.filter(k => !fora(k)); for (const k in c.cosm.on || {}) if (fora(c.cosm.on[k])) c.cosm.on[k] = null }
+  for (const q of LJ) if (q.k === 'of' && !L[q.id]) { if (c.ward && Array.isArray(c.ward.o)) c.ward.o = c.ward.o.filter(k => !String(k).startsWith(q.pre)); if (c.look && String(c.look.of || '').startsWith(q.pre)) c.look.of = null }
+}
 const TORRE_MARCOS = [[10, 'Desafiante', '#9fe3ff'], [25, 'Pé na Torre', '#8affc0'], [50, 'Escalador', '#7fd3ff'], [100, 'Centurião da Torre', '#ffd166'], [250, 'Quebra-Teto', '#ffb35a'], [500, 'Acima das Nuvens', '#dff6ff'], [1000, 'Mil Andares', '#ff9ad8'], [5000, 'Tocador de Estrelas', '#c8a8ff'], [1e4, 'Além do Céu', '#8ab4ff'], [1e5, 'Senhor da Torre', '#ff8a5a'], [1e6, 'Um Milhão de Degraus', '#ff6a8a'], [1e7, 'Vizinho do Infinito', '#6af0ff'], [1e8, 'Quase Eterno', '#f6ff9a'], [1e9, 'O Infinito', '#ffffff']];
 /* maior salto permitido a partir do andar f para um personagem de nível L (o servidor usa a mesma conta) */
 const torreSaltoMax = (f, L) => Math.max(3, Math.ceil(f * .02), Math.ceil((L * .5 - f) * .25));
@@ -1276,10 +1320,8 @@ const torreSaltoMax = (f, L) => Math.max(3, Math.ceil(f * .02), Math.ceil((L * .
 function torreConfere(c, ant, dt, lvl) {
   const N = v => Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : 0, A = ant && ant.torre || {}, a0 = N(A.f), T = c.torre && typeof c.torre === 'object' ? c.torre : null; let f = T ? Math.min(TORRE_MAX, N(T.f)) : 0, teto = a0;
   if (f > a0) { for (let i = 0, n = Math.min(120, 2 + Math.floor(dt / 4)); i < n && teto < f; i++) teto += torreSaltoMax(teto + 1, lvl); f = Math.min(f, teto) } if (f < a0) f = a0;
-  const L = {}; let g = torreG(f); if (T && T.loja && typeof T.loja === 'object') for (const q of TORRE_LOJA) if (T.loja[q.id] && f >= q.a && g >= q.p) { L[q.id] = 1; g -= q.p } if (T || f) c.torre = { f, loja: L };
-  if (c.cosm) { const fora = id => TORRE_LOJA.some(q => q.k === 'cos' && q.id === id) && !L[id]; if (Array.isArray(c.cosm.owned)) c.cosm.owned = c.cosm.owned.filter(k => !fora(k)); for (const k in c.cosm.on || {}) if (fora(c.cosm.on[k])) c.cosm.on[k] = null }
-  if (c.ward) { if (Array.isArray(c.ward.o)) c.ward.o = c.ward.o.filter(k => !/^tor_/.test(k) || L.traje); if (Array.isArray(c.ward.a)) c.ward.a = c.ward.a.filter(k => k !== 'infinito' || L.infinito) }
-  if (c.look) { if (/^tor_/.test(c.look.of || '') && !L.traje) c.look.of = null; if (c.look.arm === 'infinito' && !L.infinito) c.look.arm = null }
+  const L = lojaConfere(TORRE_LOJA, T, A, torreG(f), q => f >= q.a); if (T || f) c.torre = { f, loja: L }; lojaTira(TORRE_LOJA, L, c);
+  if (c.ward && Array.isArray(c.ward.a)) c.ward.a = c.ward.a.filter(k => k !== 'infinito' || L.infinito); if (c.look && c.look.arm === 'infinito' && !L.infinito) c.look.arm = null;
   if (c.pets && c.pets.owned && c.pets.owned.astro && !L.astro) { delete c.pets.owned.astro; if (c.pets.active === 'astro') c.pets.active = null }
   const mt = n => { const m = TORRE_MARCOS.find(q => q[1] === n); return m && f < m[0] }; if (Array.isArray(c.tits)) c.tits = c.tits.filter(n => !mt(n)); if (c.look && mt(c.look.tt)) c.look.tt = '';
   return torreF(f) - torreF(a0);
@@ -1305,28 +1347,37 @@ const EV_GN = { invasao: ['Invasão da cidade', 'Monstros atacam a Vila Aurora e
 /* evento da hora t (ms). k = tipo; g = 1 quando é grande */
 function evHora(t) { const H = Math.floor((t - 3 * 36e5) / 36e5), h = ((H % 24) + 24) % 24, ini = H * 36e5 + 3 * 36e5; if (EV_GRANDES[h]) return { id: 'g' + H, k: EV_GRANDES[h], g: 1, h, ini, fim: ini + 9 * 60e3 }; const k = EV_ORDEM[((H % 5) + 5) % 5]; return { id: 'e' + H, k, g: 0, h, ini, fim: ini + EV_TIPOS[k].dur * 1000 } }
 /* prêmio: depende dos pontos e, com 3 pessoas ou mais, também da colocação */
-function evPremio(k, p, pos, n) { const q = Math.min(1, p / EV_TIPOS[k].meta), b = n >= 3 && pos <= 3 ? [6, 4, 2][pos - 1] : 0; return p > 0 ? { s: 3 + Math.floor(q * 9) + b, f: 40 + Math.floor(q * 110) + b * 10 } : { s: 0, f: 0 } }
-const EV_GRANDE_P = { s: 15, f: 0 };   // selos de quem ajuda na invasão ou no chefe
+function evPremio(k, p, pos, n) { const q = Math.min(1, p / EV_TIPOS[k].meta), b = n >= 3 && pos <= 3 ? [3, 2, 1][pos - 1] : 0; return p > 0 ? { s: 1 + Math.floor(q * 2) + b, f: 10 + Math.floor(q * 30) + b * 5 } : { s: 0, f: 0 } }
+const EV_GRANDE_P = { s: 4, f: 0 };   // selos de quem ajuda na invasão ou no chefe
+/* v72: um evento dá de 1 a 6 selos (antes, de 3 a 18) e a loja ficou maior e mais cara */
 const EV_LOJA = [
-  { id: 'r_confete', k: 'cos', n: 'Rastro de Confete', p: 40, d: 'Papel picado a cada passo.' },
-  { id: 'aura_festa', k: 'cos', n: 'Aura do Festival', p: 150, d: 'Luzes de todas as cores em volta do herói.' },
-  { id: 'traje', k: 'of', n: 'Traje do Festival', p: 280, d: 'Um desenho para cada classe. Você recebe o da sua.' },
-  { id: 'asa_festa', k: 'cos', n: 'Asas Arco-Íris', p: 500, d: 'Mudam de cor sem parar.' }
+  { id: 'r_confete', k: 'cos', n: 'Rastro de Confete', p: 60, d: 'Papel picado a cada passo.' },
+  { id: 'ch_bolo', k: 'cos', n: 'Bolo de Festa', p: 100, d: 'Com três velinhas acesas.' },
+  { id: 'r_lanternas', k: 'cos', n: 'Rastro de Lanternas', p: 160, d: 'Luzes quentes que sobem devagar.' },
+  { id: 'ch_bobo', k: 'cos', n: 'Chapéu do Bobo', p: 220, d: 'Três pontas e três guizos.' },
+  { id: 'aura_festa', k: 'cos', n: 'Aura do Festival', p: 350, d: 'Luzes de todas as cores em volta do herói.' },
+  { id: 'r_serpentina', k: 'cos', n: 'Rastro de Serpentina', p: 420, d: 'Fitas de Carnaval pelo caminho.' },
+  { id: 'traje', k: 'of', pre: 'fes_', n: 'Traje do Festival', p: 600, d: 'Um desenho para cada classe. Você recebe o da sua.' },
+  { id: 'aura_doce', k: 'cos', n: 'Aura de Algodão-Doce', p: 750, d: 'Nuvem rosa e azul.' },
+  { id: 'asa_festa', k: 'cos', n: 'Asas Arco-Íris', p: 950, d: 'Mudam de cor sem parar.' },
+  { id: 'traje_bai', k: 'of', pre: 'bai_', n: 'Traje do Baile de Inverno', p: 1300, d: 'Branco, azul e um floco de gelo nas costas.' },
+  { id: 'aura_fogos', k: 'cos', n: 'Aura dos Fogos', p: 1600, d: 'Fogos de artifício em volta do herói.' },
+  { id: 'asa_pavao', k: 'cos', n: 'Asas de Pavão', p: 2100, d: 'Um leque de penas com olhos azuis.' },
+  { id: 'traje_car', k: 'of', pre: 'car_', n: 'Traje de Carnaval', p: 2800, d: 'Leque de plumas. Um desenho para cada classe.' },
+  { id: 'asa_lanterna', k: 'cos', n: 'Asas de Lanternas', p: 3600, d: 'Galhos cheios de lanternas de papel. O item mais raro da festa.' }
 ];
-const EV_TRAJE = { guerreiro: 'fes_gue', guardiao: 'fes_gua', arqueira: 'fes_arq', mago: 'fes_mag', sacerdotisa: 'fes_sac', necromante: 'fes_nec', monge: 'fes_mon', invocador: 'fes_inv' };
 /* títulos: [nome, cor, campo ('n' = eventos jogados, ou o tipo = vitórias), quantos] */
 const EV_TITS = [['Festeiro', '#ffd45a', 'n', 10], ['Alma da Festa', '#ff9ad8', 'n', 50], ['Lenda das Festas', '#ffef9a', 'n', 200], ['Apanhador de Estrelas', '#ffb35a', 'chuva', 3], ['Terror dos Ladrões', '#ff8a8a', 'ladrao', 3], ['Sabe-Tudo', '#c8a8ff', 'quiz', 3], ['Pé de Vento', '#8affc0', 'corrida', 3], ['Rei da Pescaria', '#7fd3ff', 'pesca', 3]];
 const evTem = (fe, q) => (q[2] === 'n' ? fe.n : (fe.w || {})[q[2]] || 0) >= q[3];
 const TIT_EXTRA = EV_TITS.map(q => ({ n: q[0], c: q[1], g: 'Eventos', d: q[2] === 'n' ? `Participe de ${q[3]} eventos` : `Fique em 1º em ${EV_TIPOS[q[2]].n} ${q[3]} vezes` }));
 /* fe = o que o servidor já deu a este personagem: { s: selos, n: eventos, w: { tipo: vitórias } } */
-function eventosConfere(c, fe) {
-  fe = fe || { s: 0, n: 0, w: {} }; const T = c.fest && typeof c.fest === 'object' ? c.fest : null, L = {}; let g = +fe.s || 0; for (const q of EV_LOJA) if (T && T.loja && T.loja[q.id] && g >= q.p) { L[q.id] = 1; g -= q.p } if (T || fe.n) c.fest = { s: +fe.s || 0, n: +fe.n || 0, w: fe.w || {}, loja: L };
-  if (c.cosm) { const fora = id => EV_LOJA.some(q => q.k === 'cos' && q.id === id) && !L[id]; if (Array.isArray(c.cosm.owned)) c.cosm.owned = c.cosm.owned.filter(k => !fora(k)); for (const k in c.cosm.on || {}) if (fora(c.cosm.on[k])) c.cosm.on[k] = null }
-  if (c.ward && Array.isArray(c.ward.o)) c.ward.o = c.ward.o.filter(k => !/^fes_/.test(k) || L.traje); if (c.look && /^fes_/.test(c.look.of || '') && !L.traje) c.look.of = null;
+function eventosConfere(c, fe, ant) {
+  fe = fe || { s: 0, n: 0, w: {} }; const T = c.fest && typeof c.fest === 'object' ? c.fest : null, L = lojaConfere(EV_LOJA, T, ant && ant.fest, +fe.s || 0, () => 1); if (T || fe.n) c.fest = { s: +fe.s || 0, n: +fe.n || 0, w: fe.w || {}, loja: L };
+  lojaTira(EV_LOJA, L, c);
   const mt = n => { const q = EV_TITS.find(z => z[0] === n); return q && !evTem(fe, q) }; if (Array.isArray(c.tits)) c.tits = c.tits.filter(n => !mt(n)); if (c.look && mt(c.look.tt)) c.look.tt = '';
 }
 
 export function ficha(c, pvp) { CH = c; const b = c.buffs, h = c.house; c.buffs = []; c.house = null; const a = c._pvp, e = c._eqLvl; c._pvp = pvp || 0; c._eqLvl = 0; try { const S = calcStats(c); return { ...pvpFicha(S), S, pw: power(c), xp: S.B.xp, ouro: S.B.gold, mf: S.B.mf, golpe: danoRoda(S, { tag: c.spec }) } } finally { c.buffs = b; if (h) c.house = h; else delete c.house; if (a === undefined) delete c._pvp; else c._pvp = a; if (e === undefined) delete c._eqLvl; else c._eqLvl = e; CH = null } }
-export { monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, wheelPoints, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES, torreConfere, eventosConfere, evHora, evPremio, EV_TIPOS, EV_ORDEM, EV_GRANDE_P, EV_CIDADE };
+export { DG_NV, dgDif, dgNova, dgConverte, xpPenalty, monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, wheelPoints, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES, torreConfere, eventosConfere, evHora, evPremio, EV_TIPOS, EV_ORDEM, EV_GRANDE_P, EV_CIDADE };
 export const COS_Q = {}, ARMA_Q = {}, TIT_Q = {}, PET_Q = {}; for (const id in QUESTS) { const p = QUESTS[id].premio; for (const c of [p.cos, ...(p.coss || [])]) if (c) COS_Q[c] = id; if (p.arma) ARMA_Q[p.arma] = id; if (p.tit) TIT_Q[p.tit] = id; if (p.pet) PET_Q[p.pet] = id }
 export const PRES_T = {"gue_viking":[900,"guerreiro"],"gue_samurai":[1200,"guerreiro"],"gue_gladiador":[1500,"guerreiro"],"gue_negro":[2000,"guerreiro"],"gue_dragao":[6000,"guerreiro"],"nec_vampiro":[900,"necromante"],"nec_peste":[1200,"necromante"],"nec_xama":[1500,"necromante"],"nec_ceifador":[2000,"necromante"],"nec_lich":[6000,"necromante"],"mon_mestre":[900,"monge"],"mon_ninja":[1200,"monge"],"mon_deserto":[1500,"monge"],"mon_tigre":[2000,"monge"],"mon_celestial":[6000,"monge"],"inv_domador":[900,"invocador"],"inv_cristal":[1200,"invocador"],"inv_abismo":[1500,"invocador"],"inv_tecela":[2000,"invocador"],"inv_portais":[6000,"invocador"],"gue_prata":[1000,"guerreiro"],"gue_barbaro":[1200,"guerreiro"],"gue_general":[1200,"guerreiro"],"gue_leao":[1400,"guerreiro"],"gue_azul":[1500,"guerreiro"],"gue_centuriao":[1600,"guerreiro"],"gue_cruzado":[1800,"guerreiro"],"gue_deserto":[2000,"guerreiro"],"gue_trovao":[5000,"guerreiro"],"gue_rei":[5000,"guerreiro"],"gue_divino":[15000,"guerreiro"],"gue_sombrio":[15000,"guerreiro"],"nec_corvos":[1000,"necromante"],"nec_rosa":[1200,"necromante"],"nec_alquimia":[1200,"necromante"],"nec_viuva":[1400,"necromante"],"nec_esquecido":[1500,"necromante"],"nec_sussurro":[1600,"necromante"],"nec_almas":[1800,"necromante"],"nec_gala":[2000,"necromante"],"nec_ouro":[2200,"necromante"],"nec_fantasma":[5000,"necromante"],"nec_divino":[15000,"necromante"],"nec_sombrio":[15000,"necromante"],"mon_jade":[1000,"monge"],"mon_lobo":[1200,"monge"],"mon_fogo":[1200,"monge"],"mon_lotus":[1400,"monge"],"mon_nevoa":[1500,"monge"],"mon_ronin":[1600,"monge"],"mon_garca":[1800,"monge"],"mon_trovao":[5000,"monge"],"mon_mestre2":[2200,"monge"],"mon_urso":[2500,"monge"],"mon_divino":[15000,"monge"],"mon_sombrio":[15000,"monge"],"inv_serpente":[1000,"invocador"],"inv_danca":[1200,"invocador"],"inv_raposa":[1200,"invocador"],"inv_coruja":[1400,"invocador"],"inv_druida":[1500,"invocador"],"inv_golem":[1600,"invocador"],"inv_fada":[1800,"invocador"],"inv_dragoes":[5000,"invocador"],"inv_ilhas":[2200,"invocador"],"inv_runas":[2500,"invocador"],"inv_divino":[15000,"invocador"],"inv_sombrio":[15000,"invocador"],"arq_celestial":[15000,"arqueira"],"arq_fenixsagrada":[15000,"arqueira"],"arq_tempestade":[15000,"arqueira"],"arq_estelar":[15000,"arqueira"],"arq_inverno":[15000,"arqueira"],"arq_faraonico":[15000,"arqueira"],"arq_feerico":[15000,"arqueira"],"arq_alfa":[15000,"arqueira"],"arq_senhor":[15000,"arqueira"],"arq_ceifador":[15000,"arqueira"],"arq_pesadelo":[15000,"arqueira"],"arq_cerejeira":[12000,"arqueira"],"arq_draconico":[12000,"arqueira"],"arq_carrasco":[12000,"arqueira"],"arq_cacador":[12000,"arqueira"],"arq_carmim":[12000,"arqueira"],"mag_solar":[15000,"mago"],"mag_cosmico":[15000,"mago"],"mag_julgamento":[15000,"mago"],"mag_trovao":[15000,"mago"],"mag_vazio":[15000,"mago"],"mag_abissal":[15000,"mago"],"mag_pesadelo":[15000,"mago"],"mag_peste":[15000,"mago"],"mag_alquimista":[12000,"mago"],"mag_carmesim":[12000,"mago"],"mag_ceifador":[12000,"mago"],"mag_vampiro":[12000,"mago"],"sac_luz":[15000,"sacerdotisa"],"sac_vida":[15000,"sacerdotisa"],"sac_alvorada":[15000,"sacerdotisa"],"sac_aguas":[15000,"sacerdotisa"],"sac_penumbra":[15000,"sacerdotisa"],"sac_ceifavida":[15000,"sacerdotisa"],"sac_eclipse":[15000,"sacerdotisa"],"sac_ceifalma":[15000,"sacerdotisa"],"sac_sangue":[12000,"sacerdotisa"],"sac_alqsangue":[12000,"sacerdotisa"],"sac_santificada":[12000,"sacerdotisa"],"sac_vital":[12000,"sacerdotisa"],"gua_fortaleza":[15000,"guardiao"],"gua_astral":[15000,"guardiao"],"gua_sol":[15000,"guardiao"],"gua_aurora":[15000,"guardiao"],"gua_vazio":[15000,"guardiao"],"gua_baluarte":[15000,"guardiao"],"gua_pesadelo":[15000,"guardiao"],"gua_abismo":[15000,"guardiao"],"gua_santificado":[12000,"guardiao"],"gua_carmesim":[12000,"guardiao"],"gua_cavaleiro":[12000,"guardiao"],"gua_monarca":[12000,"guardiao"]}, PRES_C = {"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_rosa":400,"aura_esmeralda":400,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600};

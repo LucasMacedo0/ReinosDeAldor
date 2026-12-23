@@ -21,9 +21,9 @@ function offlineGains(r) {
   if (!id || el < 60e3) return null; const d = DUNGEONS.find(x => x.id === id.id); if (!d) return null;
   const floor = id.floor, L = monLevelFor(d, floor), S = calcStats(CH), B = S.B, avgKey = d.monstros[0], st = monStats(avgKey, L, false); let kills, xpRaw;
   if (r.kps > 0) { kills = Math.floor(r.kps * el / 1000 * OFF_PCT); xpRaw = r.xps * el / 1000 * OFF_PCT }   // o ritmo de verdade dele
-  else { const dps = S.atk * danoRoda(S, { tag: CH.spec }) * (1 + S.crit / 100 * S.critDmg / 100) * 1000 / S.aspd * 2.2, hit = Math.max(1, st.mhp / Math.max(1, dps - st.def)); kills = Math.floor(el / ((hit + 1.5) * 1000) * OFF_PCT); xpRaw = kills * st.xp * (1 + B.xp / 100) * xpPenalty(L, CH.lvl) }
+  else { const dps = S.atk * danoRoda(S, { tag: CH.spec }) * (1 + S.crit / 100 * S.critDmg / 100) * 1000 / S.aspd * 2.2, hit = Math.max(1, st.mhp / Math.max(1, dps - st.def)); kills = Math.floor(el / ((hit + 1.5) * 1000) * OFF_PCT); xpRaw = kills * dgDif(d.id) * st.xp * (1 + B.xp / 100) * xpPenalty(L, CH.lvl) }
   if (kills < 1) return null;
-  const gold = kills * st.gold * (1 + B.gold / 100), nItems = Math.min(40, Math.floor(kills * .055 * (1 + B.mf / 200))), items = [];
+  const gold = kills * dgDif(d.id) * st.gold * (1 + B.gold / 100), nItems = Math.min(40, Math.floor(kills * .055 * (1 + B.mf / 200))), items = [];
   let sold = 0, frags = 0; for (let i = 0; i < nItems; i++) { const it = genItem(L, CH.cls, { mf: B.mf }); const [a, v] = handleLoot(it, 1); if (a === 'sold') sold += v; else if (a === 'frag') frags += v; else items.push(it) }
   const lv0 = CH.lvl; CH.gold += gold + sold; CH.kills += kills; track('kill', kills);
   CH.xp += xpRaw; while (CH.xp >= xpFor(CH.lvl) && CH.lvl < MAXLVL) { CH.xp -= xpFor(CH.lvl); CH.lvl++ }

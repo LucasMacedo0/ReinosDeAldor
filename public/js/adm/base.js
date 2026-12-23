@@ -16,7 +16,7 @@ const LPC_SPR = [];   // (as folhas LPC antigas foram trocadas pela arte própri
 /* ---------- aplica edições salvas (monstros, dungeons, cidade) ---------- */
 const DUN_ORIG = JSON.parse(JSON.stringify(DUNGEONS)), MON_ORIG = JSON.parse(JSON.stringify(MONSTERS));   // originais, para voltar atrás ao vivo
 for (const [k, v] of Object.entries(lsGet(ADM_LS.m, {}))) MONSTERS[k] = v;
-for (const d of lsGet(ADM_LS.d, [])) { const i = DUNGEONS.findIndex(x => x.id === d.id); if (i >= 0) DUNGEONS[i] = d; else DUNGEONS.push(d) }
+for (const d of lsGet(ADM_LS.d, []).map(dgNova)) { const i = DUNGEONS.findIndex(x => x.id === d.id); if (i >= 0) DUNGEONS[i] = d; else DUNGEONS.push(d) }
 /* ---------- interface base ---------- */
 
 $('res').insertAdjacentHTML('beforebegin', `<button class="tb frame" id="admB" hidden aria-label="Painel ADM">${ic('crown')}<span class="lb">ADM</span></button>`);

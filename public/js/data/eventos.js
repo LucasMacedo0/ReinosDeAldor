@@ -17,23 +17,32 @@ const EV_GN = { invasao: ['Invasão da cidade', 'Monstros atacam a Vila Aurora e
 /* evento da hora t (ms). k = tipo; g = 1 quando é grande */
 function evHora(t) { const H = Math.floor((t - 3 * 36e5) / 36e5), h = ((H % 24) + 24) % 24, ini = H * 36e5 + 3 * 36e5; if (EV_GRANDES[h]) return { id: 'g' + H, k: EV_GRANDES[h], g: 1, h, ini, fim: ini + 9 * 60e3 }; const k = EV_ORDEM[((H % 5) + 5) % 5]; return { id: 'e' + H, k, g: 0, h, ini, fim: ini + EV_TIPOS[k].dur * 1000 } }
 /* prêmio: depende dos pontos e, com 3 pessoas ou mais, também da colocação */
-function evPremio(k, p, pos, n) { const q = Math.min(1, p / EV_TIPOS[k].meta), b = n >= 3 && pos <= 3 ? [6, 4, 2][pos - 1] : 0; return p > 0 ? { s: 3 + Math.floor(q * 9) + b, f: 40 + Math.floor(q * 110) + b * 10 } : { s: 0, f: 0 } }
-const EV_GRANDE_P = { s: 15, f: 0 };   // selos de quem ajuda na invasão ou no chefe
+function evPremio(k, p, pos, n) { const q = Math.min(1, p / EV_TIPOS[k].meta), b = n >= 3 && pos <= 3 ? [3, 2, 1][pos - 1] : 0; return p > 0 ? { s: 1 + Math.floor(q * 2) + b, f: 10 + Math.floor(q * 30) + b * 5 } : { s: 0, f: 0 } }
+const EV_GRANDE_P = { s: 4, f: 0 };   // selos de quem ajuda na invasão ou no chefe
+/* v72: um evento dá de 1 a 6 selos (antes, de 3 a 18) e a loja ficou maior e mais cara */
 const EV_LOJA = [
-  { id: 'r_confete', k: 'cos', n: 'Rastro de Confete', p: 40, d: 'Papel picado a cada passo.' },
-  { id: 'aura_festa', k: 'cos', n: 'Aura do Festival', p: 150, d: 'Luzes de todas as cores em volta do herói.' },
-  { id: 'traje', k: 'of', n: 'Traje do Festival', p: 280, d: 'Um desenho para cada classe. Você recebe o da sua.' },
-  { id: 'asa_festa', k: 'cos', n: 'Asas Arco-Íris', p: 500, d: 'Mudam de cor sem parar.' }
+  { id: 'r_confete', k: 'cos', n: 'Rastro de Confete', p: 60, d: 'Papel picado a cada passo.' },
+  { id: 'ch_bolo', k: 'cos', n: 'Bolo de Festa', p: 100, d: 'Com três velinhas acesas.' },
+  { id: 'r_lanternas', k: 'cos', n: 'Rastro de Lanternas', p: 160, d: 'Luzes quentes que sobem devagar.' },
+  { id: 'ch_bobo', k: 'cos', n: 'Chapéu do Bobo', p: 220, d: 'Três pontas e três guizos.' },
+  { id: 'aura_festa', k: 'cos', n: 'Aura do Festival', p: 350, d: 'Luzes de todas as cores em volta do herói.' },
+  { id: 'r_serpentina', k: 'cos', n: 'Rastro de Serpentina', p: 420, d: 'Fitas de Carnaval pelo caminho.' },
+  { id: 'traje', k: 'of', pre: 'fes_', n: 'Traje do Festival', p: 600, d: 'Um desenho para cada classe. Você recebe o da sua.' },
+  { id: 'aura_doce', k: 'cos', n: 'Aura de Algodão-Doce', p: 750, d: 'Nuvem rosa e azul.' },
+  { id: 'asa_festa', k: 'cos', n: 'Asas Arco-Íris', p: 950, d: 'Mudam de cor sem parar.' },
+  { id: 'traje_bai', k: 'of', pre: 'bai_', n: 'Traje do Baile de Inverno', p: 1300, d: 'Branco, azul e um floco de gelo nas costas.' },
+  { id: 'aura_fogos', k: 'cos', n: 'Aura dos Fogos', p: 1600, d: 'Fogos de artifício em volta do herói.' },
+  { id: 'asa_pavao', k: 'cos', n: 'Asas de Pavão', p: 2100, d: 'Um leque de penas com olhos azuis.' },
+  { id: 'traje_car', k: 'of', pre: 'car_', n: 'Traje de Carnaval', p: 2800, d: 'Leque de plumas. Um desenho para cada classe.' },
+  { id: 'asa_lanterna', k: 'cos', n: 'Asas de Lanternas', p: 3600, d: 'Galhos cheios de lanternas de papel. O item mais raro da festa.' }
 ];
-const EV_TRAJE = { guerreiro: 'fes_gue', guardiao: 'fes_gua', arqueira: 'fes_arq', mago: 'fes_mag', sacerdotisa: 'fes_sac', necromante: 'fes_nec', monge: 'fes_mon', invocador: 'fes_inv' };
 /* títulos: [nome, cor, campo ('n' = eventos jogados, ou o tipo = vitórias), quantos] */
 const EV_TITS = [['Festeiro', '#ffd45a', 'n', 10], ['Alma da Festa', '#ff9ad8', 'n', 50], ['Lenda das Festas', '#ffef9a', 'n', 200], ['Apanhador de Estrelas', '#ffb35a', 'chuva', 3], ['Terror dos Ladrões', '#ff8a8a', 'ladrao', 3], ['Sabe-Tudo', '#c8a8ff', 'quiz', 3], ['Pé de Vento', '#8affc0', 'corrida', 3], ['Rei da Pescaria', '#7fd3ff', 'pesca', 3]];
 const evTem = (fe, q) => (q[2] === 'n' ? fe.n : (fe.w || {})[q[2]] || 0) >= q[3];
 const TIT_EXTRA = EV_TITS.map(q => ({ n: q[0], c: q[1], g: 'Eventos', d: q[2] === 'n' ? `Participe de ${q[3]} eventos` : `Fique em 1º em ${EV_TIPOS[q[2]].n} ${q[3]} vezes` }));
 /* fe = o que o servidor já deu a este personagem: { s: selos, n: eventos, w: { tipo: vitórias } } */
-function eventosConfere(c, fe) {
-  fe = fe || { s: 0, n: 0, w: {} }; const T = c.fest && typeof c.fest === 'object' ? c.fest : null, L = {}; let g = +fe.s || 0; for (const q of EV_LOJA) if (T && T.loja && T.loja[q.id] && g >= q.p) { L[q.id] = 1; g -= q.p } if (T || fe.n) c.fest = { s: +fe.s || 0, n: +fe.n || 0, w: fe.w || {}, loja: L };
-  if (c.cosm) { const fora = id => EV_LOJA.some(q => q.k === 'cos' && q.id === id) && !L[id]; if (Array.isArray(c.cosm.owned)) c.cosm.owned = c.cosm.owned.filter(k => !fora(k)); for (const k in c.cosm.on || {}) if (fora(c.cosm.on[k])) c.cosm.on[k] = null }
-  if (c.ward && Array.isArray(c.ward.o)) c.ward.o = c.ward.o.filter(k => !/^fes_/.test(k) || L.traje); if (c.look && /^fes_/.test(c.look.of || '') && !L.traje) c.look.of = null;
+function eventosConfere(c, fe, ant) {
+  fe = fe || { s: 0, n: 0, w: {} }; const T = c.fest && typeof c.fest === 'object' ? c.fest : null, L = lojaConfere(EV_LOJA, T, ant && ant.fest, +fe.s || 0, () => 1); if (T || fe.n) c.fest = { s: +fe.s || 0, n: +fe.n || 0, w: fe.w || {}, loja: L };
+  lojaTira(EV_LOJA, L, c);
   const mt = n => { const q = EV_TITS.find(z => z[0] === n); return q && !evTem(fe, q) }; if (Array.isArray(c.tits)) c.tits = c.tits.filter(n => !mt(n)); if (c.look && mt(c.look.tt)) c.look.tt = '';
 }

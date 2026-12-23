@@ -31,7 +31,7 @@ function newChar(name, cls, spec, look) {
   };
 }
 function fixChar(c) {   // garante campos de saves antigos
-  const d = newChar(c.name, c.cls, c.spec, c.look);
+  dgConverte(c); const d = newChar(c.name, c.cls, c.spec, c.look);
   if (c.apr === undefined) c.apr = null;   // personagem de antes da v36: já sabe todas as habilidades
   if (c.nv46 === undefined) c.nv46 = 0;
   for (const k in d) if (c[k] === undefined) c[k] = d[k];

@@ -62,7 +62,7 @@ const DUNGEONS = [
     ],
   },
   {
-    id: 'toca', nome: "Toca dos Lupinos", nivel: 10, tema: 'floresta', nivelPorAndar: 1, killsPorAndar: 50, maxMonstros: 14,
+    id: 'toca', nome: "Toca dos Lupinos", nivel: 50, tema: 'floresta', nivelPorAndar: 2, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["lobo", "lobo_cinza", "javali"], chefe: 'lobo_alfa',
     descricao: 'Ruínas cobertas de musgo onde a matilha caça.',
     mapa: [
@@ -101,7 +101,7 @@ const DUNGEONS = [
     ],
   },
   {
-    id: 'covil', nome: "Covil Goblin", nivel: 25, tema: 'caverna', nivelPorAndar: 2, killsPorAndar: 50, maxMonstros: 14,
+    id: 'covil', nome: "Covil Goblin", nivel: 250, tema: 'caverna', nivelPorAndar: 8, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["goblin", "kobold", "orc"], chefe: 'orc_chefe',
     descricao: 'Cavernas cheias de saque roubado e orcs mal-humorados.',
     mapa: [
@@ -140,7 +140,7 @@ const DUNGEONS = [
     ],
   },
   {
-    id: 'cripta', nome: "Cripta de Kar'thul", nivel: 50, tema: 'cripta', nivelPorAndar: 2, killsPorAndar: 50, maxMonstros: 14,
+    id: 'cripta', nome: "Cripta de Kar'thul", nivel: 1000, tema: 'cripta', nivelPorAndar: 40, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["esqueleto", "zumbi", "mumia"], chefe: 'rei',
     descricao: 'Os mortos não descansam aqui.',
     mapa: [
@@ -179,7 +179,7 @@ const DUNGEONS = [
     ],
   },
   {
-    id: 'pantano', nome: "Pântano Venenoso", nivel: 100, tema: 'pantano', nivelPorAndar: 3, killsPorAndar: 50, maxMonstros: 14,
+    id: 'pantano', nome: "Pântano Venenoso", nivel: 5000, tema: 'pantano', nivelPorAndar: 250, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["lagarto", "sapo", "cogumelo"], chefe: 'lamia',
     descricao: 'Lama tóxica, névoa verde e criaturas escamosas.',
     mapa: [
@@ -218,7 +218,7 @@ const DUNGEONS = [
     ],
   },
   {
-    id: 'minas', nome: "Minas Profundas", nivel: 200, tema: 'mina', nivelPorAndar: 4, killsPorAndar: 50, maxMonstros: 14,
+    id: 'minas', nome: "Minas Profundas", nivel: 30000, tema: 'mina', nivelPorAndar: 2200, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["minotauro", "golem", "troll"], chefe: 'minotauro_rei',
     descricao: 'Galerias esquecidas onde a pedra ganhou vida.',
     mapa: [
@@ -257,7 +257,7 @@ const DUNGEONS = [
     ],
   },
   {
-    id: 'gelo', nome: "Cavernas de Gelo Eterno", nivel: 400, tema: 'gelo', nivelPorAndar: 6, killsPorAndar: 50, maxMonstros: 14,
+    id: 'gelo', nome: "Cavernas de Gelo Eterno", nivel: 250000, tema: 'gelo', nivelPorAndar: 22500, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["elemental_gelo", "golem_gelo", "esqueleto_gelo"], chefe: 'gigante_gelo',
     descricao: 'O frio aqui congela até a alma.',
     mapa: [
@@ -296,7 +296,7 @@ const DUNGEONS = [
     ],
   },
   {
-    id: 'forja', nome: "Forja Infernal", nivel: 700, tema: 'lava', nivelPorAndar: 8, killsPorAndar: 50, maxMonstros: 14,
+    id: 'forja', nome: "Forja Infernal", nivel: 2500000, tema: 'lava', nivelPorAndar: 225000, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["demonio", "elemental_fogo", "esqueleto_fogo"], chefe: 'balrog',
     descricao: 'Rios de lava e o calor das profundezas.',
     mapa: [
@@ -335,7 +335,7 @@ const DUNGEONS = [
     ],
   },
   {
-    id: 'abismo', nome: "Templo Abissal", nivel: 1000, tema: 'abismo', nivelPorAndar: 10, killsPorAndar: 50, maxMonstros: 14,
+    id: 'abismo', nome: "Templo Abissal", nivel: 25000000, tema: 'abismo', nivelPorAndar: 2250000, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["vampiro", "gargula", "observador"], chefe: 'serafim',
     descricao: 'Um templo que flutua sobre o nada.',
     mapa: [
@@ -374,7 +374,7 @@ const DUNGEONS = [
     ],
   },
   {
-    id: 'ninho', nome: "Ninho do Dragão Ancestral", nivel: 1500, tema: 'cristal', nivelPorAndar: 15, killsPorAndar: 50, maxMonstros: 14,
+    id: 'ninho', nome: "Ninho do Dragão Ancestral", nivel: 250000000, tema: 'cristal', nivelPorAndar: 7500000, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["draconiano", "gargula_negra", "cavaleiro_caos"], chefe: 'dragao',
     descricao: 'Cristais vivos guardam o último dragão.',
     mapa: [
@@ -453,3 +453,4 @@ const DUNGEONS = [
     ],
   },
 ];
+for (const d of DUNGEONS) if (DG_NV[d.id]) d.dv = 72;   // os níveis e a dificuldade ficam em js/data/dgniveis.js

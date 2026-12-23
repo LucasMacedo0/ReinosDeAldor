@@ -42,7 +42,7 @@ function zoneName() {
   if (!P || !MAP) return ['', '', 'castle'];
   if (MAP.raide) return PT && PT.k === 'quest' ? [QUESTS[PT.m.ch].n, 'Santuário das Quests', 'portal'] : [PT && PT.B ? 'Santuário de ' + PT.B.n.split(',')[0] : 'Santuário', 'Raide', 'skull-crossed-bones'];
   if (MAP.porao) return ['Porão secreto', `${houseData().por.n}º subsolo`, 'ore'];
-  if (MAP.kind === 'dungeon') return [MAP.d.nome, `Andar ${RUN ? RUN.floor : 1} · ${A.dthemes.themes[MAP.theme].n}`, 'skull-crossed-bones'];
+  if (MAP.torre) return ['Torre Infinita', RUN ? RUN.fi.nome : MAP.torre.n, 'castle']; if (MAP.kind === 'dungeon') return [MAP.d.nome, `Andar ${RUN ? RUN.floor : 1} · ${A.dthemes.themes[MAP.theme].n}`, 'skull-crossed-bones'];
   const z = cityZone(MAP, P.x, P.y), nm = MAP.id === 'casa' && !MAP.inside && VIS ? 'Casa de ' + VIS.ch.name : MAP.def.nome;
   return z ? [z.n, nm + ' · ' + z.s, z.i] : [nm, MAP.def.sub || '', MAP.def.icone || 'castle'];
 }

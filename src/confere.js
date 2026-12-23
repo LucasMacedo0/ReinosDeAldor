@@ -11,7 +11,7 @@
      o herói bate e aguenta. Fraco demais para o andar = não ganha ali.
    A folga é grande de propósito: jogador honesto não sente.
    ===================================================================== */
-import { ficha, monStats, killsNeeded, xpFor, petFeedCost, petVenda, SLOTS, SETS, GEMS, PETS, FISH, STORY, COS_P, RARITIES, CLASSES, torreConfere } from './regras.js';
+import { dgDif, dgConverte, xpPenalty, ficha, monStats, killsNeeded, xpFor, petFeedCost, petVenda, SLOTS, SETS, GEMS, PETS, FISH, STORY, COS_P, RARITIES, CLASSES, torreConfere } from './regras.js';
 const num = v => Number.isFinite(+v) ? +v : 0, clampN = (v, a, b) => Math.max(a, Math.min(b, num(v)));
 /* experiência somada desde o nível 1 */
 /* v63: quatro trajes da arqueira saíram da loja e as fichas voltam uma vez só. Vale apenas para quem já tinha o traje guardado aqui; ninguém consegue colocá-lo de novo. */
@@ -67,15 +67,15 @@ export const AND = { maxNatal: 2000 };
 /* loc = { id, f, g }: dungeon, andar e se está em grupo. tab = nível de cada dungeon */
 function ritmo(f, lvl, loc, tab, ev, ajuda) {
   const o = { x: xpMob(lvl) * 1.3 * .35, w: 0, ok: 1, k: 0 };   // na cidade: invasão, missões, pesca
-  if (!loc || !loc.id) return o; const q = tab(loc.id), fl = Math.max(1, Math.floor(num(loc.f))), L = q ? q[0] + (fl - 1) * q[1] : loc.id === 'natal' ? lvl - 2 + Math.min(fl, AND.maxNatal) : loc.id === 'guilda' ? lvl : lvl + 25, forca = q ? (1 + ((fl - 1) % 10) * .06) * (1 + .12 * Math.log(1 + Math.floor((fl - 1) / 10))) : 1;
-  const k = o.k = matador(f, L, forca, ajuda); if (!k) { o.ok = 0; return o } const d = lvl - 5 - L, pen = d > 0 ? Math.max(.1, 1 - d * .04) : 1;
-  o.x += k * xpMob(L) * 1.75 * pen * (1 + (f.xp + 115) / 100) * (ev.xp || 1) * (loc.id === 'guilda' ? 2.5 : 1) * 1.3;
-  o.w += k * (4 + L * 1.1) * 2.4 * (1 + (f.ouro + 100) / 100) * (ev.gold || 1) + k * (10 + 2.2 * L) * 6 * (1 + f.mf / 150) * (ev.drop || 1); return o;
+  if (!loc || !loc.id) return o; const q = tab(loc.id), fl = Math.max(1, Math.floor(num(loc.f))), L = q ? q[0] + (fl - 1) * q[1] : loc.id === 'natal' ? lvl - 2 + Math.min(fl, AND.maxNatal) : loc.id === 'guilda' ? lvl : lvl + 25, dif = dgDif(loc.id), forca = q ? dif * (1 + ((fl - 1) % 10) * .06) * (1 + .12 * Math.log(1 + Math.floor((fl - 1) / 10))) : 1;
+  const k = o.k = matador(f, L, forca, ajuda); if (!k) { o.ok = 0; return o } const pen = xpPenalty(L, lvl);
+  o.x += k * dif * xpMob(L) * 1.75 * pen * (1 + (f.xp + 115) / 100) * (ev.xp || 1) * (loc.id === 'guilda' ? 2.5 : 1) * 1.3;
+  o.w += k * dif * (4 + L * 1.1) * 2.4 * (1 + (f.ouro + 100) / 100) * (ev.gold || 1) + k * (10 + 2.2 * L) * 6 * (1 + f.mf / 150) * (ev.drop || 1); return o;
 }
 /* compara o personagem c com o que estava guardado (ant) e corta o impossível.
    b = caixinha guardada · dt em segundos · o = { tab, ev, loc0, off, doado, cassino, ajuda, andarMax } */
 export function confere(c, ant, b, now, o) {
-  const F = [], L0 = Math.max(1, num(ant.lvl)), dt = clampN((now - (b.t || 0)) / 1000, 0, 3600), novo = b.t == null; let duro = 0;
+  dgConverte(ant); dgConverte(c); const F = [], L0 = Math.max(1, num(ant.lvl)), dt = clampN((now - (b.t || 0)) / 1000, 0, 3600), novo = b.t == null; let duro = 0;
   const N = limpa(c, now); if (N) { F.push(['item', `${N} item(ns) com atributos impossíveis`]); duro = 1 }
   const fa = ficha(ant), loc = c.loc && typeof c.loc === 'object' ? { id: String(c.loc.id || '').slice(0, 30), f: c.loc.f } : null, ev = o.ev || {};
   /* andar declarado: precisa do nível e de já ter chegado perto dele */

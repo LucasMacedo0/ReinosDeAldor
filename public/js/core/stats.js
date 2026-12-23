@@ -16,7 +16,8 @@ function monStats(key, L, boss, M, forca = 1) {
     xp: xpFor(L) * m.xp / killsNeeded(L) * (b ? 12 : 1)
   };
 }
-function xpPenalty(ml, pl) { const d = pl - 5 - ml; return d > 0 ? Math.max(.1, 1 - d * .04) : 1 }
+/* v72: a folga acompanha o nível (10%), porque os andares agora ficam bem mais longe um do outro */
+function xpPenalty(ml, pl) { const d = pl - Math.max(5, pl * .1) - ml; return d > 0 ? Math.max(.1, 1 - d / Math.max(1, pl / 100) * .04) : 1 }
 function wheelPoints(L) { return L <= 300 ? L - 1 : 299 + Math.floor((L - 300) / 10) }
 /* ---------------- atributos do herói ---------------- */
 function emptyB() { return { hp: 0, atk: 0, def: 0, crit: 0, critDmg: 0, aspd: 0, ls: 0, refl: 0, heal: 0, dot: 0, aoe: 0, summ: 0, mpr: 0, xp: 0, gold: 0, mf: 0, cdr: 0, sk: 0, all: 0, regen: 0, spd: 0, mspd: 0 } }
@@ -87,4 +88,7 @@ function eqStats(ch, now) {
 /* quanto dano por segundo este herói faz, mais ou menos. Serve só para acertar o ritmo da luta com poder real */
 const pvpForca = S => atkRef(S) * (1 + S.B.all / 100) * (1 + S.B.sk / 200) * (1 + S.crit / 100 * S.critDmg / 100) * (.35 * S.C.aspd / S.aspd + .65 / (1 - S.cdr / 100));
 const pvpFicha = S => ({ atk: S.atk, def: S.def, mhp: S.mhp, ref: atkRef(S), dps: pvpForca(S) });
-function power(ch) { const S = calcStats(ch); return S.atkV * (1 + S.crit / 100 * S.critDmg / 100) * 1000 / S.aspd + S.mhp * .3 + S.def * 2 }
+/* PODER (v72): um número só que diz quem tende a ganhar. Conta tudo que entra na luta: ataque, área, sangramento, invocação, crítico, velocidade, recarga,
+   vida e defesa, com o ajuste de cada especialização no PvP. Antes ficavam de fora recarga, dano de habilidade, área e bônus gerais, e a velocidade contava demais:
+   quem tinha 1,5× mais poder ganhava só 65% das lutas; agora são 80%. Medido com 9 mil lutas simuladas (ferramentas/poder_sim.mjs). O 1.08 mantém a escala antiga. */
+function power(ch) { const S = calcStats(ch), id = S.spec.id, k = (PVP_BAL.dmg[id] || 1) * (PVP_REAL[id] || 1), F = PVP_FIRME_R[id] || 1; return 1.08 * Math.sqrt(k * pvpForca(S) * S.mhp * Math.sqrt(F) * (1 + F * S.def / Math.max(1, 1.8 * k * atkRef(S)))) }

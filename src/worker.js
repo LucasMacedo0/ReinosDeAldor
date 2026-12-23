@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '71';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '72';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -116,14 +116,14 @@ async function loadAccount(env, uid) {
    chars.srv = { run: { on, id, f, t, x, k, n }, ct: [{ n, c, u }] } — nunca vem do jogador.
    run: último salvamento com o Idle ligado (t) e o ritmo medido entre salvamentos (x = xp por segundo, k = monstros por segundo). */
 const OFF_PCT = .4, OFF_MAX = 12 * 3600e3, CONTRATO_MS = 2 * 3600e3, CONTRATO_CLS = ['guerreiro', 'mago', 'arqueira', 'guardiao', 'sacerdotisa', 'necromante', 'monge', 'invocador'];
-const DGN = { esgotos: [1, 1], toca: [10, 1], covil: [25, 2], cripta: [50, 2], pantano: [100, 3], minas: [200, 4], gelo: [400, 6], forja: [700, 8], abismo: [1000, 10], ninho: [1500, 15] };
+const DGN = DG_NV;   // níveis das dungeons: js/data/dgniveis.js
 const MUNDO_DG = { t: 0, ed: false };   // o ADM mudou as dungeons? Então o nível exigido vem da edição dele e não desta tabela
-async function dgEditada(env) { const n = Date.now(); if (n - MUNDO_DG.t > 300e3) { MUNDO_DG.t = n; const r = await env.DB.prepare("SELECT v FROM world WHERE k = 'aldor-adm-dungeons'").first(); MUNDO_DG.v = {}; if (r) try { const o = JSON.parse(r.v); for (const d of Array.isArray(o) ? o : Object.values(o)) if (d && d.id) MUNDO_DG.v[d.id] = [+d.nivel || 1, +d.nivelPorAndar || 1, (d.andares || []).some(a => a && a.nivel != null)] } catch (e) { } } return MUNDO_DG.v }
+async function dgEditada(env) { const n = Date.now(); if (n - MUNDO_DG.t > 300e3) { MUNDO_DG.t = n; const r = await env.DB.prepare("SELECT v FROM world WHERE k = 'aldor-adm-dungeons'").first(); MUNDO_DG.v = {}; if (r) try { const o = JSON.parse(r.v); for (const d of Array.isArray(o) ? o : Object.values(o)) if (d && d.id && dgNova(d)) MUNDO_DG.v[d.id] = [+d.nivel || 1, +d.nivelPorAndar || 1, (d.andares || []).some(a => a && a.nivel != null)] } catch (e) { } } return MUNDO_DG.v }
 const srvDe = r => { try { return JSON.parse((r && r.srv) || '{}') || {} } catch (e) { return {} } };
 /* andar que o nível do personagem permite: vale por personagem, não por conta */
 function andarMax(id, lvl, ed) { const e = (ed || {})[id], q = e || DGN[id]; if (!q || (e && e[2])) return 1e9; return lvl < q[0] ? 0 : Math.floor((lvl - q[0]) / q[1]) + 1 }
 function confereJogo(c, r, now, ed, kMax = 6) {
-  const o = srvDe(r), lvl = Math.max(1, +c.lvl || 1), F = []; if (c.dung && typeof c.dung === 'object') for (const k in c.dung) { const m = andarMax(k, lvl, ed), v = Math.max(0, Math.floor(+c.dung[k] || 0)); if (v > m) { if (m) c.dung[k] = m; else delete c.dung[k]; if (v > m + 1) F.push(['andar', `andar ${v} de ${k} sem ter o nível`]) } else c.dung[k] = v }
+  dgConverte(c); const o = srvDe(r), lvl = Math.max(1, +c.lvl || 1), F = []; if (c.dung && typeof c.dung === 'object') for (const k in c.dung) { const m = andarMax(k, lvl, ed), v = Math.max(0, Math.floor(+c.dung[k] || 0)); if (v > m) { if (m) c.dung[k] = m; else delete c.dung[k]; if (v > m + 1) F.push(['andar', `andar ${v} de ${k} sem ter o nível`]) } else c.dung[k] = v }
   const run = o.run || { on: 0 }, i = c.idle && typeof c.idle === 'object' ? c.idle : null; let id = i ? clip(i.id, 30) : '';
   if (i && id !== 'guilda' && andarMax(id, lvl, ed) < 1) { c.idle = null; id = '' } if (i && id && +i.floor > andarMax(id, lvl, ed)) i.floor = andarMax(id, lvl, ed);
   if (id && r && run.on && run.id === id) { const dt = (now - run.t) / 1000; if (dt >= 5 && dt <= 300) { const x = Math.max(0, xpTotal(lvl, c.xp) - xpTotal(Math.max(1, +r.lvl || 1), r.xp0)) / dt, k = Math.min(6, Math.max(0, (+c.kills || 0) - (+r.kills0 || 0)) / dt), n = Math.min(40, (run.n || 0) + 1), w = Math.max(.05, 1 / n); run.x = (run.x || 0) + (x - (run.x || 0)) * w; run.k = (run.k || 0) + (k - (run.k || 0)) * w; run.n = n } }
@@ -154,7 +154,7 @@ function checkChar(c, r, now, x) {
   for (const L of [c.pets && c.pets.itens, ...Object.values((c.pets && c.pets.owned) || {}).map(o => Object.values((o && o.eq) || {}))]) if (Array.isArray(L)) { if (L.length > 200) L.length = 200; for (const i of L) if (i && typeof i === 'object') { i.r = Math.max(0, Math.min(5, num0(i.r) | 0)); i.ref = Math.max(0, Math.min(10, num0(i.ref) | 0)) } }
   /* prêmios exclusivos das quests: só fica com quem venceu de verdade (chars.srv.qs) */
   { const qs = srv.qs || {}, tira = (L, Q) => Array.isArray(L) ? L.filter(k => !Q[k] || qs[Q[k]]) : L; if (c.cosm) { c.cosm.owned = tira(c.cosm.owned, COS_Q); for (const k in c.cosm.on || {}) if (COS_Q[c.cosm.on[k]] && !qs[COS_Q[c.cosm.on[k]]]) c.cosm.on[k] = null } if (c.ward) c.ward.a = tira(c.ward.a, ARMA_Q); if (c.look && ARMA_Q[c.look.arm] && !qs[ARMA_Q[c.look.arm]]) c.look.arm = null; c.tits = tira(c.tits, TIT_Q); if (c.look && TIT_Q[c.look.tt] && !qs[TIT_Q[c.look.tt]]) c.look.tt = ''; const pw = (c.pets && c.pets.owned) || {}; for (const k in PET_Q) if (pw[k] && !qs[PET_Q[k]]) { delete pw[k]; if (c.pets.active === k) c.pets.active = null } for (const k in pw) if (pw[k] && pw[k].lado && (!PET_LADO[pw[k].lado] || pw[k].lvl < 1000)) delete pw[k].lado }
-  eventosConfere(c, srv.fe);   // selos, loja e títulos dos eventos: só o que o servidor entregou
+  eventosConfere(c, srv.fe, ant);   // selos, loja e títulos dos eventos: só o que o servidor entregou
   if (ofensa(c.name)) c.name = 'Herói'; return { F, hard, b, loc: q.loc, k: q.k, ajuda: x.ajuda };
 }
 async function saveAccount(env, uid, b, now = Date.now(), adm = false) {
@@ -467,7 +467,7 @@ export default {
    --------------------------------------------------------------------- */
 import { Invasao, INV, proxInvasao, horasOk } from '../public/js/net/invasao_motor.js';
 import { DurableObject } from 'cloudflare:workers';
-import { COS_Q, ARMA_Q, TIT_Q, PET_Q, PET_LADO, MONSTERS, eventosConfere, evHora, evPremio, EV_TIPOS, EV_GRANDE_P, EV_CIDADE, PRES_T, PRES_C } from './regras.js';
+import { DG_NV, dgNova, dgConverte, COS_Q, ARMA_Q, TIT_Q, PET_Q, PET_LADO, MONSTERS, eventosConfere, evHora, evPremio, EV_TIPOS, EV_GRANDE_P, EV_CIDADE, PRES_T, PRES_C } from './regras.js';
 const CHEFES_HORA = ['dragao', 'balrog', 'lamia', 'gigante_gelo', 'serafim', 'minotauro_rei', 'rei'];
 import { Partidas } from './partidas.js';
 import { confere, limpa, ficha, xpTotal } from './confere.js';

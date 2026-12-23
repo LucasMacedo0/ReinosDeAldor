@@ -5,7 +5,7 @@ function renderCreate(edit) {
   const C = CLASSES[CR.cls];
   $('crCls').innerHTML = edit ? '' : Object.entries(CLASSES).map(([k, c]) => `<button data-cls="${k}" aria-pressed="${k === CR.cls}"><b>${c.nome}</b><span>${c.papel}</span></button>`).join('');
   $('crClsD').innerHTML = edit ? '' : `<p>${C.desc}</p>`;
-  $('crSpec').innerHTML = edit ? '' : C.specs.map(s => `<button data-spec="${s.id}" aria-pressed="${s.id === CR.spec}" style="--c:${s.c}">${ic(s.i)}<b>${s.n}</b><span>${s.desc}</span></button>`).join('');
+  $('crSpec').innerHTML = edit ? '' : C.specs.map(s => `<button data-spec="${s.id}" aria-pressed="${s.id === CR.spec}" style="--c:${s.c}">${ic(s.i)}<b>${s.n} ${focoSelo(s.id)}</b><span>${s.desc}</span></button>`).join('') + focoHtml(CR.spec);
   const bt = C.bt, L = CR.look;
   const sw = (key, list) => `<div class="sw">${list.map(c => `<button data-k="${key}" data-v="${c}" style="background:${c}" aria-pressed="${L[key] === c}" aria-label="${c}"></button>`).join('')}<label class="cpick"><input type="color" data-k="${key}" value="${L[key]}"><span>+</span></label></div>`;
   $('crLook').innerHTML = `

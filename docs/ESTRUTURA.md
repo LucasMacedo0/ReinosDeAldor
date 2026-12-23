@@ -404,3 +404,13 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 ## v71 — Magias exclusivas por especialização (menos a arqueira)
 - `js/engine/skfx71.js`: `MUNDO` (jeito de escurecer a tela), `CARGA` (força se juntando), `IMP` (marca no alvo), `ESPM` (movimento do espírito) e `final71` (suprema). Envolve as receitas antigas de `SKFX`; só visual.
 - Arte: `assets/fx/espiritos71.webp` e `selos71.webp`, feitas por `ferramentas_arte/pintura/espiritos71.py` (`prev` para ver, `build <pasta>` para gerar). As cores vêm de `PAL3`.
+
+## v72 — Dungeons até 1 bilhão, economia da Torre e dos Eventos, foco e Poder
+- `js/data/dgniveis.js`: `DG_NV` (nível, passo por andar, dificuldade e os valores antigos), `dgNova` (dungeons editadas pelo ADM) e `dgConverte` (andares guardados; marca `c.dv = 72`). Vale no jogo e no servidor.
+- `xpPenalty` agora usa folga de 10% do nível. xp e ouro × `dgDif`.
+- `js/data/torre.js` e `eventos.js`: ganhos menores e lojas novas; `lojaConfere`/`lojaTira` servem às duas (o que já foi comprado fica). Trajes por família com `pre` + `CL3`.
+- `js/data/focos.js`: texto e notas de cada especialização (`focoHtml`, `focoSelo`).
+- `power()` em `core/stats.js`: refeito; medição em `ferramentas/poder_sim.mjs`.
+- Arte: `ferramentas_arte/r3d/trajes72.py`, `ferramentas_arte/pintura/asas72.py`.
+- `js/game/torremapa.js`: cenário da Torre (`TORRE_CEU` regiões, `TORRE_PLANTA` plantas, `torrePinta`, `ceuTorre`). `MAP.torre` liga o céu.
+- `skfx71.js`: figura, tela escura e carga agora só na habilidade 10.

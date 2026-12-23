@@ -44,7 +44,7 @@ function floorInfo(d, f) {
   let mapa = a.mapa; if (!mapa) { if (i === 0) mapa = d.mapa; else { const k = d.id + ':' + i; mapa = AUTO_MAPS[k] || (AUTO_MAPS[k] = genDungeonMap(40 + i * 2, 28 + Math.floor(i / 2) * 2, k, 6 + (i >> 2))) } }
   const base = a.nivel ?? (d.nivel + i * npa);
   return { i, c, a, nome: a.nome || `Andar ${i + 1} · ${FLOOR_NAMES[i]}`, mapa, monstros: a.monstros && a.monstros.length ? a.monstros : d.monstros, chefe: a.chefe || d.chefe,
-    kills: Math.max(d.mina ? 0 : KILLS_MIN, a.kills || d.killsPorAndar || 0), forca: (a.forca ?? (1 + i * .06)) * (1 + .12 * Math.log(1 + c)), lvl: d.evento && d.evento.escala ? null : base + c * FLOORS_PER * npa, req: d.evento ? 1 : base + c * FLOORS_PER * npa };
+    kills: Math.max(d.mina ? 0 : KILLS_MIN, a.kills || d.killsPorAndar || 0), forca: dgDif(d.id) * (a.forca ?? (1 + i * .06)) * (1 + .12 * Math.log(1 + c)), lvl: d.evento && d.evento.escala ? null : base + c * FLOORS_PER * npa, req: d.evento ? 1 : base + c * FLOORS_PER * npa };
 }
 /* monstro com as mudanças desta dungeon e deste andar */
 function runMon(key) { const M = MONSTERS[key]; if (!RUN) return M; const d = RUN.d.mobs && RUN.d.mobs[key], a = RUN.fi && RUN.fi.a.mobs && RUN.fi.a.mobs[key]; return d || a ? { ...M, ...(d || {}), ...(a || {}) } : M }
