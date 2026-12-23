@@ -135,9 +135,12 @@ function final71(sp, pal, s, x, y, R, eu) {
   aparece71(sp, pal, [x, y - 74], 236, T0 + 520, { eco: GFX.lvl === 'baixa' ? 0 : 2 });
   /* a força do lugar é sugada para o alvo antes do golpe */
   f3(T0, (g, k) => { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const z = i / 26 * TAU + hsh(i), u = clamp01(k * 1.4 - hsh(i + 5) * .4), d = R * (2.6 - 2.4 * ei(u)); g.globalAlpha = u > 0 ? .9 * (1 - u * .4) : 0; g.strokeStyle = i % 3 ? p[2] : p[3]; g.lineWidth = 1.5 + 2 * hsh(i + 2); const X = x + Math.cos(z) * d, Y = y - 16 + Math.sin(z) * d * .6; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.cos(z) * 24 * (1.2 - u), Y + Math.sin(z) * 15 * (1.2 - u)); g.stroke() } });
-  setTimeout(() => { if (eu) { shake(15); flash(p[2], .38) } imp71(sp, x, y - 14, 2.05, 0, pal); for (let i = 0; i < 3; i++) eShock(x, y, R * (.8 + i * .34), pal, { delay: i * 95, w: 11, life: 620 }); eSquares(x, y - 14, 34, pal, { v: 260, life: 900 }) }, T0);
+  setTimeout(() => { if (eu) { shake(15); flash(p[2], .22) } imp71(sp, x, y - 14, 2.05, 0, pal); for (let i = 0; i < 3; i++) eShock(x, y, R * (.8 + i * .34), pal, { delay: i * 95, w: 11, life: 620 }); eSquares(x, y - 14, 34, pal, { v: 260, life: 900 }) }, T0);
 }
 
+/* v73: sombra macia só embaixo da magia, para ela aparecer bem em qualquer piso (neve, areia, grama). Não cobre a tela */
+const SOMB71 = {}; function sombT71(cor) { if (SOMB71[cor]) return SOMB71[cor]; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 4, 64, 64, 64); q.addColorStop(0, cor + 'd0'); q.addColorStop(.55, cor + '90'); q.addColorStop(1, cor + '00'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return SOMB71[cor] = c }
+function contraste71(s, eu, chao, k, sk, sp) { const im = sombT71(MUNDO[sp][0]), R = eu ? 78 : Math.max(74, (sk.rad || 1.5) * T * 1.5), life = k === 'zone' ? sk.dur : eu ? 1300 : 1000; if (k === 'line') return; f3(life, (g, q) => { const [x, y] = eu ? efeet(eu) : chao; g.globalAlpha = .72 * Math.min(1, q * 8, (1 - q) * (k === 'zone' ? 7 : 3)); g.imageSmoothingEnabled = true; g.drawImage(im, x - R * 1.25, y - 12 - R * .85, R * 2.5, R * 1.7) }, { ground: 1 }) }
 /* ================================ LIGAÇÃO ================================ */
 const APOIO71 = new Set(['buff', 'shield', 'heal', 'hot', 'summon']);
 function base71() { return CH && P ? CH.lvl : 0 }
@@ -153,7 +156,7 @@ for (const id in SKFX) {
       /* FINAL */
       if (n === 10 && k !== 'zone') { const R = Math.max(60, (sk.rad || 2.4) * T * .8), T0 = FIM71.atraso; final71(sp, pal, s, chao[0], chao[1], R, eu); setTimeout(() => cont(hit), T0 - 40); return }
       if (n === 10 && k === 'zone') { const R = sk.rad * T; final71(sp, pal, s, c.x, c.y, R, eu); return cont(hit) }
-      return cont(hit);   // v72: figura e tela escura só na suprema
+      if (n > 1) { const bf = k === 'buff' || k === 'shield' || k === 'heal' || k === 'hot' || k === 'summon'; contraste71(bf ? null : s, bf ? s : null, chao, k, sk, sp) } return cont(hit);   // v72: figura e tela escura só na suprema
     } catch (e) { console.warn('v71', id, e); return cont(hit) }
   };
 }

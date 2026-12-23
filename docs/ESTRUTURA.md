@@ -414,3 +414,6 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 - Arte: `ferramentas_arte/r3d/trajes72.py`, `ferramentas_arte/pintura/asas72.py`.
 - `js/game/torremapa.js`: cenário da Torre (`TORRE_CEU` regiões, `TORRE_PLANTA` plantas, `torrePinta`, `ceuTorre`). `MAP.torre` liga o céu.
 - `skfx71.js`: figura, tela escura e carga agora só na habilidade 10.
+
+## v73 — Magias refeitas, uma por uma
+- `js/engine/skfx73.js`: peças (fio, em, aroRuna, risco, lascas, onda, brasaChao, poliN, estrelaP). `skfx73_<classe>.js`: receitas de cada classe, carregadas ANTES de `skfx71.js`, que põe a cena da suprema e a sombra de contraste (`contraste71`).
