@@ -77,13 +77,13 @@ const CLASSES = {
   },
   arqueira: {
     nome: 'Arqueira', bt: 'female', anim: 'shoot', papel: 'Dano físico à distância', res: 'Foco', range: 5, aspd: 780,
-    desc: 'Rápida e certeira. Chove flechas e chama feras espirituais.',
+    desc: 'Rápida e certeira. Acerta de muito longe, chove flechas ou caça na escuridão.',
     base: { hp: 100, mp: 70, atk: 11, def: 3 }, grow: { hp: 14, mp: 7, atk: 2.4, def: .75 },
     cores: { chest: '#3f6b35', legs: '#5a4630', feet: '#4a3626', acc: '#2f5a2a', hair: '#b4462a' }, proj: 'arrow',
     specs: [
       { id: 'precisao', n: 'Precisão', i: 'arrow-scope', c: '#fde68a', desc: 'Tiros únicos com críticos absurdos.', b: { crit: 12, critDmg: 25 } },
       { id: 'tempestade', n: 'Tempestade', i: 'striking-arrows', c: '#7fc8ff', desc: 'Rajadas e chuvas de flechas.', b: { aspd: 15, aoe: 20 } },
-      { id: 'selvagem', n: 'Selvagem', i: 'wolf-howl', c: '#9be37c', desc: 'Venenos e feras espirituais.', b: { summ: 50, dot: 25 } },
+      { id: 'selvagem', n: 'Sombria', i: 'eclipse', c: '#a884ff', desc: 'Escuridão, roubo de vida e execução.', b: { atk: 10, ls: 2 } },
     ],
     skills: sk([
       { id: 'a1', n: 'Tiro Certeiro', i: 'arrow-scope', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'arrowPower', tag: 'precisao', desc: 'Uma flecha carregada de força.' },
@@ -208,8 +208,8 @@ const SPEC_WHEELS = {
     ['Olho de Falcão', 'sk', 4, 30, 'eagle-emblem'], ['Coração Frio', 'critDmg', 4, 30, 'heavy-arrow'], ['Lenda Viva', 'crit', .6, 30, 'star-medal'], ['Caçadora de Tesouros', 'mf', 3, 20, 'chest'], ['Firmeza', 'hp', 3, 30, 'heart-plus'], ['Rastreadora', 'xp', 2, 20, 'spell-book']],
   tempestade: [['Rajada', 'aspd', 1.2, 25, 'striking-arrows'], ['Vendaval', 'aoe', 3, 25, 'tornado'], ['Tormenta', 'sk', 3, 25, 'arrow-cluster'], ['Vento', 'def', 2, 20, 'shield'], ['Correnteza', 'mpr', 5, 20, 'water-drop'], ['Trovão', 'atk', 2, 20, 'lightning-storm'],
     ['Furacão', 'sk', 4, 30, 'tornado'], ['Céu Rubro', 'aoe', 4, 30, 'falling-star'], ['Velocidade', 'aspd', 1, 30, 'sprint'], ['Ventos da Sorte', 'gold', 3, 20, 'coins'], ['Relâmpago', 'crit', .5, 30, 'lightning-arc'], ['Andarilha', 'xp', 2, 20, 'spell-book']],
-  selvagem: [['Matilha', 'summ', 4, 25, 'wolf-howl'], ['Toxina', 'dot', 3, 25, 'poison-bottle'], ['Instinto', 'sk', 3, 25, 'beast-eye'], ['Couro', 'hp', 3, 20, 'heart-plus'], ['Vínculo', 'ls', .3, 20, 'paw'], ['Garras', 'atk', 2, 20, 'flaming-claw'],
-    ['Alfa', 'summ', 5, 30, 'wolf-head'], ['Veneno Mortal', 'dot', 4, 30, 'biohazard'], ['Predadora', 'sk', 4, 30, 'beast-eye'], ['Faro', 'mf', 3, 20, 'fox-head'], ['Selva', 'def', 3, 30, 'oak-leaf'], ['Nômade', 'xp', 2, 20, 'spell-book']],
+  selvagem: [['Penumbra', 'sk', 3, 25, 'eclipse'], ['Golpe Cego', 'critDmg', 3, 25, 'broadhead-arrow'], ['Olhos na Noite', 'crit', .6, 25, 'overmind'], ['Manto', 'hp', 3, 20, 'heart-plus'], ['Fome', 'ls', .3, 20, 'heart-drop'], ['Fúria Fria', 'atk', 2, 20, 'scythe'],
+    ['Meia-Noite', 'sk', 4, 30, 'moon'], ['Sem Piedade', 'critDmg', 4, 30, 'skull-crack'], ['Eclipse', 'aoe', 3, 30, 'moon-orbit'], ['Ladra de Túmulos', 'mf', 3, 20, 'chest'], ['Vulto', 'def', 3, 30, 'shield'], ['Segredos', 'xp', 2, 20, 'spell-book']],
   bastiao: [['Muralha', 'def', 3, 25, 'checked-shield'], ['Colosso', 'hp', 3, 25, 'heart-plus'], ['Resiliência', 'sk', 3, 25, 'shield-bash'], ['Contra-golpe', 'refl', 1, 20, 'shield-reflect'], ['Firmeza', 'cdr', .6, 20, 'sands-of-time'], ['Peso', 'atk', 2, 20, 'mailed-fist'],
     ['Inquebrável', 'def', 4, 30, 'castle'], ['Monumento', 'hp', 4, 30, 'heart-plus'], ['Baluarte', 'sk', 4, 30, 'round-shield'], ['Tesoureiro', 'gold', 3, 20, 'two-coins'], ['Eternidade', 'refl', 1, 30, 'cracked-shield'], ['Sentinela', 'xp', 2, 20, 'spell-book']],
   vinganca: [['Retaliação', 'refl', 1.5, 25, 'shield-reflect'], ['Ira', 'atk', 3, 25, 'mailed-fist'], ['Rancor', 'sk', 3, 25, 'thorn-helix'], ['Couraça', 'def', 2, 20, 'shield'], ['Sangue Frio', 'ls', .3, 20, 'heart-drop'], ['Fúria', 'crit', .5, 20, 'crosshair'],
@@ -312,17 +312,17 @@ const SPEC_SKILLS = {
     { id: 'at9', n: 'Olho da Tempestade', i: 'overmind', k: 'buff', b: { aspd: 45, aoe: 30 }, dur: 10000, mp: 18, cd: 30000, fx: 'stormEye', desc: '+45% de velocidade de ataque.' },
     { id: 'at10', n: 'Olho do Furacão', i: 'falling-star', k: 'zone', mult: 1, fim: 3.4, rad: 3.2, dur: 4500, tick: 500, range: 7, mp: 45, cd: 50000, fx: 'starstorm', desc: 'A tempestade engole a área e termina com um raio gigante.' },
   ],
-  selvagem: [
-    { id: 'as1', n: 'Flecha Venenosa', i: 'poison-bottle', k: 'dot', mult: .6, ini: 1, dur: 6000, tick: 1000, range: 6, mp: 4, cd: 1000, fx: 'arrowPoison', desc: 'Envenena o alvo por 6 s.' },
-    { id: 'as2', n: 'Chamado da Fera', i: 'wolf-howl', k: 'summon', what: 'lobo_esp', count: 1, max: 2, dur: 20000, mp: 18, cd: 15000, fx: 'summonBeast', desc: 'Invoca um lobo espiritual.' },
-    { id: 'as3', n: 'Mordida da Serpente', i: 'fox-head', k: 'hit', mult: 2.35, range: 6, mp: 12, cd: 4000, fx: 'snakeBite', desc: 'Uma serpente de energia morde o alvo.' },
-    { id: 'as4', n: 'Armadilha de Espinhos', i: 'thorn-helix', k: 'zone', mult: 0.89, rad: 1.8, dur: 4000, tick: 500, slow: 1, range: 6, mp: 18, cd: 11000, fx: 'thornTrap', desc: 'Espinhos brotam e prendem os inimigos.' },
-    { id: 'as5', n: 'Rugido Selvagem', i: 'beast-eye', k: 'buff', b: { atk: 25, summ: 40 }, dur: 10000, mp: 14, cd: 25000, fx: 'wildRoar', desc: 'Você e suas feras ficam mais fortes.' },
-    { id: 'as6', n: 'Matilha', i: 'wolf-head', k: 'summon', what: 'lobo_esp', count: 2, max: 4, dur: 15000, mp: 26, cd: 30000, fx: 'packCall', desc: 'Dois lobos de uma vez.' },
-    { id: 'as7', n: 'Colheita Venenosa', i: 'poison-gas', k: 'colhe', mult: 1.9, junta: 1.35, rad: 2.2, range: 7, mp: 20, cd: 10000, fx: 'sporeCloud', desc: 'Explode de uma vez todo o veneno que está no alvo e espalha para quem estiver perto.' },
-    { id: 'as8', n: 'Bote da Pantera', i: 'flaming-claw', k: 'aoeT', mult: 2.35, venSe: 1.6, rad: 1.6, range: 7, mp: 22, cd: 10000, fx: 'beastClaws', desc: 'Uma pantera espiritual salta no alvo. Dá 60% a mais em quem está envenenado.' },
-    { id: 'as9', n: 'Rede de Cipó', i: 'vine-leaf', k: 'hit', mult: 1.55, preso: 2000, range: 7, mp: 18, cd: 12000, fx: 'vineArrows', desc: 'Prende o alvo no chão por 2 segundos. Chefes ficam só lentos.' },
-    { id: 'as10', n: 'Caçada Selvagem', i: 'paw', k: 'line', larg: 62, espera: 380, mult: 5.5, range: 9, mp: 45, cd: 50000, fx: 'primalFury', desc: 'Lobos, águia e feras atravessam o campo e atropelam tudo até o alvo.' },
+  selvagem: [   // na tela: SOMBRIA (v77). O código interno continua "selvagem" para nenhum personagem salvo se perder
+    { id: 'as1', n: 'Flecha Negra', i: 'broadhead-arrow', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, desc: 'Uma flecha de escuridão que se desfaz dentro do alvo.' },
+    { id: 'as2', n: 'Corvos da Noite', i: 'eagle-emblem', k: 'multi', mult: 1.55, cnt: 4, range: 7, mp: 14, cd: 6000, desc: 'Quatro flechas viram corvos no ar e caçam alvos diferentes.' },
+    { id: 'as3', n: 'Fome das Sombras', i: 'heart-drop', k: 'leech', mult: 2.26, heal: 35, range: 7, mp: 14, cd: 5000, desc: 'Uma boca de sombra morde o alvo e traz a vida dele para você.' },
+    { id: 'as4', n: 'Poço Sem Fundo', i: 'eclipse', k: 'zone', puxa: 1, slow: 1, mult: 0.83, rad: 2, dur: 4000, tick: 500, range: 7, mp: 22, cd: 12000, desc: 'Um buraco negro se abre no chão, puxa e desacelera quem estiver perto.' },
+    { id: 'as5', n: 'Véu da Meia-Noite', i: 'moon', k: 'buff', b: { atk: 20, crit: 15, ls: 4 }, dur: 10000, mp: 16, cd: 28000, desc: '+20% de dano, +15% de crítico e +4% de roubo de vida.' },
+    { id: 'as6', n: 'Passo nas Trevas', i: 'sprint', k: 'passo', range: 7, b: { aspd: 20, spd: 1 }, dur: 4000, mult: 0.66, rad: 1.6, pulo: 4, chao: 3000, tick: 500, mp: 12, cd: 13000, desc: 'Some dentro da própria sombra e aparece adiante. No lugar ficam mãos de sombra que ferem os inimigos.' },
+    { id: 'as7', n: 'Lua Partida', i: 'moon-orbit', k: 'aoeT', mult: 2.97, rad: 2.1, range: 8, mp: 20, cd: 9000, desc: 'Uma lua negra racha sobre a área e os pedaços caem.' },
+    { id: 'as8', n: 'Ceifadora', i: 'scythe', k: 'hit', mult: 2.61, exec: 2, range: 7, mp: 16, cd: 8000, desc: 'O vulto da morte passa a foice. Dano dobrado em alvos com menos de 30% de vida.' },
+    { id: 'as9', n: 'Cárcere de Sombras', i: 'skull-crack', k: 'hit', mult: 1.84, preso: 2000, range: 7, mp: 18, cd: 12000, desc: 'A sombra do alvo se levanta e o prende por 2 segundos. Chefes ficam só lentos.' },
+    { id: 'as10', n: 'Noite Eterna', i: 'overmind', k: 'aoeT', mult: 6.53, rad: 3.3, range: 9, mp: 45, cd: 50000, desc: 'O céu se apaga, um olho abre na escuridão e uma chuva de lanças negras apaga tudo na área.' },
   ],
   /* ---------------- GUARDIÃO ---------------- */
   bastiao: [
@@ -859,7 +859,7 @@ const STORY = [
 const PVP_BAL = { all: 1, dmg: {furia: 0.604, armas: 0.549, gladiador: 0.83, fogo: 1.256, gelo: 1.09, arcano: 1.385, precisao: 1.294, tempestade: 1.261, selvagem: 1.051, bastiao: 0.608, vinganca: 0.612, juramento: 0.605, luz: 1.164, natureza: 1.222, lua: 1.046, ossos: 1.17, praga: 1.179, sangue: 0.907, punho: 0.679, vento: 0.707, harmonia: 0.492, elemental: 1.156, draconico: 1.273, espectral: 1.081} };
 /* no poder real a roda e o equipamento favorecem algumas especializações: este ajuste devolve o equilíbrio entre elas (medido do nível 100 ao 100 mil, v65).
    O nível, os itens e a build de cada jogador continuam contando inteiros */
-const PVP_REAL = {furia: 0.926, armas: 1.115, gladiador: 0.78, fogo: 2.101, gelo: 1.754, arcano: 1.679, precisao: 1.295, tempestade: 1.961, selvagem: 2.143, bastiao: 2.083, vinganca: 1.15, juramento: 2.072, luz: 2.291, natureza: 1.927, lua: 1.285, ossos: 1.948, praga: 1.541, sangue: 1.396, punho: 0.613, vento: 0.98, harmonia: 1.658, elemental: 1.967, draconico: 1.503, espectral: 1.786};
+const PVP_REAL = {furia: 0.926, armas: 1.115, gladiador: 0.78, fogo: 2.101, gelo: 1.754, arcano: 1.679, precisao: 1.295, tempestade: 1.961, selvagem: 1.72, bastiao: 2.083, vinganca: 1.15, juramento: 2.072, luz: 2.291, natureza: 1.927, lua: 1.285, ossos: 1.948, praga: 1.541, sangue: 1.396, punho: 0.613, vento: 0.98, harmonia: 1.658, elemental: 1.967, draconico: 1.503, espectral: 1.786};
 /* v65: firmeza de cada especialização no PvP: mexe na defesa, na vida (raiz) e no dano refletido. Quem aguenta demais perde aqui, e não no dano:
    assim ninguém fica sem bater. Cura, escudo e poção devolvem sempre a % inteira. B = poder balanceado, R = poder real */
 const PVP_FIRME_B = {furia: 0.703, armas: 0.696, gladiador: 0.677, fogo: 0.798, gelo: 0.763, arcano: 0.793, precisao: 0.795, tempestade: 0.824, selvagem: 0.76, bastiao: 0.735, vinganca: 0.592, juramento: 0.745, luz: 0.832, natureza: 0.818, lua: 0.783, ossos: 0.809, praga: 0.783, sangue: 0.843, punho: 0.668, vento: 0.663, harmonia: 0.884, elemental: 0.792, draconico: 0.784, espectral: 0.787};

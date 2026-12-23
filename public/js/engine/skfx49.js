@@ -102,6 +102,6 @@ const RASTRO49 = {
   selvagem: (g, tr, p, t) => { for (let i = 1; i < tr.length; i += 2) { const u = i / tr.length, a = i * 1.9 + t / 60; if (i % 4 === 1) stamp(g, 'folha', 'selvagem', tr[i][0] + Math.sin(a) * 7, tr[i][1] + Math.cos(a) * 7, .8, a, u); else { disc(g, tr[i][0] + Math.cos(a) * 5, tr[i][1] + Math.sin(a) * 5 + (1 - u) * 6, 2.4 * u + .8, '#23400f'); disc(g, tr[i][0] + Math.cos(a) * 5, tr[i][1] + Math.sin(a) * 5 + (1 - u) * 6, 1.5 * u + .5, '#c3e84a') } } },
 };
 BAS3.arqueira = (s, t, c, hit) => {
-  const e = s === P && CH ? CH.spec : s.spec || s.sp || 'precisao', pal = RASTRO49[e] ? e : 'precisao', T0 = arcoE(s, t, pal, { t: 70, r: 19, w: .9, leve: 1 }), de = ecen(s), cab = cabF(26, { fita: 13, w: .95, luz: 26, leve: 1 }), ra = RASTRO49[pal]; puxaLuz(s, t, pal, T0, 4);
+  let e = s === P && CH ? CH.spec : s.spec || s.sp || 'precisao'; if (e === 'selvagem') e = 'sombria'; const pal = RASTRO49[e] ? e : 'precisao', T0 = arcoE(s, t, pal, { t: 70, r: 19, w: .9, leve: 1 }), de = ecen(s), cab = cabF(26, { fita: 13, w: .95, luz: 26, leve: 1 }), ra = RASTRO49[pal]; puxaLuz(s, t, pal, T0, 4);
   setTimeout(() => shot(s, t, { head: (g, x, y, a, tm, p, tr) => { ra(g, tr, p, tm); cab(g, x, y, a, tm, p, tr) }, pal, spd: .85, tail: 11, sz: 7 }, (x, y) => { const a = Math.atan2(y - de[1], x - de[0]); eSpr('impacto', x, y, pal, { s: .36, ms: 28, rot: a, luz: 26 }); anelF(x, y, a, pal, 12); if (t.hp > 0) crava49(t, a, pal); hit && hit() }), T0);
 };

@@ -421,3 +421,6 @@ Roda de habilidades: todas as classes têm velocidade de ataque e de movimento (
 
 ### v73–v76 — magias refeitas uma por uma
 `js/engine/skfx73.js` tem as peças (fio, fita, lascas, bicho73…); cada classe tem o seu `skfx73_<classe>.js` com 30 funções `SKFX[id]`. Só visual: dano fica em `js/data/`. Figuras de luz: `assets/fx/figuras73.webp` (`ferramentas_arte/pintura/figuras73.py`).
+
+### v77 — Arqueira Sombria
+Tomou o lugar da Selvagem. O código interno continua `selvagem` (ids `as1`..`as10`) para os personagens salvos continuarem funcionando; na tela o nome é Sombria. Visual em `js/engine/skfx77_sombria.js`, ícones em `ferramentas_arte/r3d/skicons_lista.py`.

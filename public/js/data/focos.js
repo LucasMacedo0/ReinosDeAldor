@@ -13,7 +13,7 @@ const FOCO = {
   arcano: { f: 'Ataque', t: 'Energia pura. Quase nunca fica sem mana e solta uma magia atrás da outra, com muito crítico.', n: [5, 1, 1, 3], bom: 'Lutas longas sem parar de atacar.', cuidado: 'Pouca defesa.' },
   precisao: { f: 'Ataque', t: 'A atiradora de elite. Um tiro, um alvo, um crítico enorme de muito longe.', n: [5, 1, 1, 2], bom: 'Chefes e alvos isolados.', cuidado: 'Sofre quando é cercada.' },
   tempestade: { f: 'Área', t: 'Rajadas e chuvas de flechas com vento e raio. Atira muito rápido e acerta todo mundo.', n: [4, 1, 1, 5], bom: 'Muitos inimigos ao mesmo tempo.', cuidado: 'Cada flecha sozinha bate menos.' },
-  selvagem: { f: 'Invocação', t: 'Caça com feras e veneno.', n: [4, 2, 1, 3], bom: 'Caçar sozinha.', cuidado: 'Depende das feras.' },
+  selvagem: { f: 'Ataque', t: 'A caçadora das trevas. Rouba vida, prende o alvo na própria sombra e termina a luta quando ele já está fraco.', n: [4, 2, 3, 3], bom: 'Duelos e caçar sozinha, sem depender de cura.', cuidado: 'Bate menos que a Precisão em alvos com a vida cheia.' },
   bastiao: { f: 'Defesa', t: 'A muralha do grupo. Escudos, pele de pedra e muita vida: é quem segura o chefe enquanto os outros batem.', n: [2, 5, 2, 3], bom: 'Proteger o grupo e aguentar chefes.', cuidado: 'Demora para derrubar o alvo.' },
   vinganca: { f: 'Ataque', t: 'O guardião de ataque. Cada golpe que recebe volta para quem bateu, então apanhar também é atacar.', n: [4, 4, 1, 3], bom: 'Enfrentar muitos de uma vez e duelos.', cuidado: 'Rende menos contra quem quase não ataca.' },
   juramento: { f: 'Cura', t: 'O paladino. Defende bem e ainda cura a si e ao grupo com a luz.', n: [3, 4, 4, 3], bom: 'Grupos pequenos sem sacerdotisa.', cuidado: 'Não é o melhor em nada sozinho.' },

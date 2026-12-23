@@ -72,13 +72,13 @@ const CLASSES = {
   },
   arqueira: {
     nome: 'Arqueira', bt: 'female', anim: 'shoot', papel: 'Dano físico à distância', res: 'Foco', range: 5, aspd: 780,
-    desc: 'Rápida e certeira. Chove flechas e chama feras espirituais.',
+    desc: 'Rápida e certeira. Acerta de muito longe, chove flechas ou caça na escuridão.',
     base: { hp: 100, mp: 70, atk: 11, def: 3 }, grow: { hp: 14, mp: 7, atk: 2.4, def: .75 },
     cores: { chest: '#3f6b35', legs: '#5a4630', feet: '#4a3626', acc: '#2f5a2a', hair: '#b4462a' }, proj: 'arrow',
     specs: [
       { id: 'precisao', n: 'Precisão', i: 'arrow-scope', c: '#fde68a', desc: 'Tiros únicos com críticos absurdos.', b: { crit: 12, critDmg: 25 } },
       { id: 'tempestade', n: 'Tempestade', i: 'striking-arrows', c: '#7fc8ff', desc: 'Rajadas e chuvas de flechas.', b: { aspd: 15, aoe: 20 } },
-      { id: 'selvagem', n: 'Selvagem', i: 'wolf-howl', c: '#9be37c', desc: 'Venenos e feras espirituais.', b: { summ: 50, dot: 25 } },
+      { id: 'selvagem', n: 'Sombria', i: 'eclipse', c: '#a884ff', desc: 'Escuridão, roubo de vida e execução.', b: { atk: 10, ls: 2 } },
     ],
     skills: sk([
       { id: 'a1', n: 'Tiro Certeiro', i: 'arrow-scope', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'arrowPower', tag: 'precisao', desc: 'Uma flecha carregada de força.' },
@@ -203,8 +203,8 @@ const SPEC_WHEELS = {
     ['Olho de Falcão', 'sk', 4, 30, 'eagle-emblem'], ['Coração Frio', 'critDmg', 4, 30, 'heavy-arrow'], ['Lenda Viva', 'crit', .6, 30, 'star-medal'], ['Caçadora de Tesouros', 'mf', 3, 20, 'chest'], ['Firmeza', 'hp', 3, 30, 'heart-plus'], ['Rastreadora', 'xp', 2, 20, 'spell-book']],
   tempestade: [['Rajada', 'aspd', 1.2, 25, 'striking-arrows'], ['Vendaval', 'aoe', 3, 25, 'tornado'], ['Tormenta', 'sk', 3, 25, 'arrow-cluster'], ['Vento', 'def', 2, 20, 'shield'], ['Correnteza', 'mpr', 5, 20, 'water-drop'], ['Trovão', 'atk', 2, 20, 'lightning-storm'],
     ['Furacão', 'sk', 4, 30, 'tornado'], ['Céu Rubro', 'aoe', 4, 30, 'falling-star'], ['Velocidade', 'aspd', 1, 30, 'sprint'], ['Ventos da Sorte', 'gold', 3, 20, 'coins'], ['Relâmpago', 'crit', .5, 30, 'lightning-arc'], ['Andarilha', 'xp', 2, 20, 'spell-book']],
-  selvagem: [['Matilha', 'summ', 4, 25, 'wolf-howl'], ['Toxina', 'dot', 3, 25, 'poison-bottle'], ['Instinto', 'sk', 3, 25, 'beast-eye'], ['Couro', 'hp', 3, 20, 'heart-plus'], ['Vínculo', 'ls', .3, 20, 'paw'], ['Garras', 'atk', 2, 20, 'flaming-claw'],
-    ['Alfa', 'summ', 5, 30, 'wolf-head'], ['Veneno Mortal', 'dot', 4, 30, 'biohazard'], ['Predadora', 'sk', 4, 30, 'beast-eye'], ['Faro', 'mf', 3, 20, 'fox-head'], ['Selva', 'def', 3, 30, 'oak-leaf'], ['Nômade', 'xp', 2, 20, 'spell-book']],
+  selvagem: [['Penumbra', 'sk', 3, 25, 'eclipse'], ['Golpe Cego', 'critDmg', 3, 25, 'broadhead-arrow'], ['Olhos na Noite', 'crit', .6, 25, 'overmind'], ['Manto', 'hp', 3, 20, 'heart-plus'], ['Fome', 'ls', .3, 20, 'heart-drop'], ['Fúria Fria', 'atk', 2, 20, 'scythe'],
+    ['Meia-Noite', 'sk', 4, 30, 'moon'], ['Sem Piedade', 'critDmg', 4, 30, 'skull-crack'], ['Eclipse', 'aoe', 3, 30, 'moon-orbit'], ['Ladra de Túmulos', 'mf', 3, 20, 'chest'], ['Vulto', 'def', 3, 30, 'shield'], ['Segredos', 'xp', 2, 20, 'spell-book']],
   bastiao: [['Muralha', 'def', 3, 25, 'checked-shield'], ['Colosso', 'hp', 3, 25, 'heart-plus'], ['Resiliência', 'sk', 3, 25, 'shield-bash'], ['Contra-golpe', 'refl', 1, 20, 'shield-reflect'], ['Firmeza', 'cdr', .6, 20, 'sands-of-time'], ['Peso', 'atk', 2, 20, 'mailed-fist'],
     ['Inquebrável', 'def', 4, 30, 'castle'], ['Monumento', 'hp', 4, 30, 'heart-plus'], ['Baluarte', 'sk', 4, 30, 'round-shield'], ['Tesoureiro', 'gold', 3, 20, 'two-coins'], ['Eternidade', 'refl', 1, 30, 'cracked-shield'], ['Sentinela', 'xp', 2, 20, 'spell-book']],
   vinganca: [['Retaliação', 'refl', 1.5, 25, 'shield-reflect'], ['Ira', 'atk', 3, 25, 'mailed-fist'], ['Rancor', 'sk', 3, 25, 'thorn-helix'], ['Couraça', 'def', 2, 20, 'shield'], ['Sangue Frio', 'ls', .3, 20, 'heart-drop'], ['Fúria', 'crit', .5, 20, 'crosshair'],

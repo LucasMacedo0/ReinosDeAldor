@@ -67,17 +67,17 @@ const SPEC_SKILLS = {
     { id: 'at9', n: 'Olho da Tempestade', i: 'overmind', k: 'buff', b: { aspd: 45, aoe: 30 }, dur: 10000, mp: 18, cd: 30000, fx: 'stormEye', desc: '+45% de velocidade de ataque.' },
     { id: 'at10', n: 'Olho do Furacão', i: 'falling-star', k: 'zone', mult: 1, fim: 3.4, rad: 3.2, dur: 4500, tick: 500, range: 7, mp: 45, cd: 50000, fx: 'starstorm', desc: 'A tempestade engole a área e termina com um raio gigante.' },
   ],
-  selvagem: [
-    { id: 'as1', n: 'Flecha Venenosa', i: 'poison-bottle', k: 'dot', mult: .6, ini: 1, dur: 6000, tick: 1000, range: 6, mp: 4, cd: 1000, fx: 'arrowPoison', desc: 'Envenena o alvo por 6 s.' },
-    { id: 'as2', n: 'Chamado da Fera', i: 'wolf-howl', k: 'summon', what: 'lobo_esp', count: 1, max: 2, dur: 20000, mp: 18, cd: 15000, fx: 'summonBeast', desc: 'Invoca um lobo espiritual.' },
-    { id: 'as3', n: 'Mordida da Serpente', i: 'fox-head', k: 'hit', mult: 2.35, range: 6, mp: 12, cd: 4000, fx: 'snakeBite', desc: 'Uma serpente de energia morde o alvo.' },
-    { id: 'as4', n: 'Armadilha de Espinhos', i: 'thorn-helix', k: 'zone', mult: 0.89, rad: 1.8, dur: 4000, tick: 500, slow: 1, range: 6, mp: 18, cd: 11000, fx: 'thornTrap', desc: 'Espinhos brotam e prendem os inimigos.' },
-    { id: 'as5', n: 'Rugido Selvagem', i: 'beast-eye', k: 'buff', b: { atk: 25, summ: 40 }, dur: 10000, mp: 14, cd: 25000, fx: 'wildRoar', desc: 'Você e suas feras ficam mais fortes.' },
-    { id: 'as6', n: 'Matilha', i: 'wolf-head', k: 'summon', what: 'lobo_esp', count: 2, max: 4, dur: 15000, mp: 26, cd: 30000, fx: 'packCall', desc: 'Dois lobos de uma vez.' },
-    { id: 'as7', n: 'Colheita Venenosa', i: 'poison-gas', k: 'colhe', mult: 1.9, junta: 1.35, rad: 2.2, range: 7, mp: 20, cd: 10000, fx: 'sporeCloud', desc: 'Explode de uma vez todo o veneno que está no alvo e espalha para quem estiver perto.' },
-    { id: 'as8', n: 'Bote da Pantera', i: 'flaming-claw', k: 'aoeT', mult: 2.35, venSe: 1.6, rad: 1.6, range: 7, mp: 22, cd: 10000, fx: 'beastClaws', desc: 'Uma pantera espiritual salta no alvo. Dá 60% a mais em quem está envenenado.' },
-    { id: 'as9', n: 'Rede de Cipó', i: 'vine-leaf', k: 'hit', mult: 1.55, preso: 2000, range: 7, mp: 18, cd: 12000, fx: 'vineArrows', desc: 'Prende o alvo no chão por 2 segundos. Chefes ficam só lentos.' },
-    { id: 'as10', n: 'Caçada Selvagem', i: 'paw', k: 'line', larg: 62, espera: 380, mult: 5.5, range: 9, mp: 45, cd: 50000, fx: 'primalFury', desc: 'Lobos, águia e feras atravessam o campo e atropelam tudo até o alvo.' },
+  selvagem: [   // na tela: SOMBRIA (v77). O código interno continua "selvagem" para nenhum personagem salvo se perder
+    { id: 'as1', n: 'Flecha Negra', i: 'broadhead-arrow', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, desc: 'Uma flecha de escuridão que se desfaz dentro do alvo.' },
+    { id: 'as2', n: 'Corvos da Noite', i: 'eagle-emblem', k: 'multi', mult: 1.55, cnt: 4, range: 7, mp: 14, cd: 6000, desc: 'Quatro flechas viram corvos no ar e caçam alvos diferentes.' },
+    { id: 'as3', n: 'Fome das Sombras', i: 'heart-drop', k: 'leech', mult: 2.26, heal: 35, range: 7, mp: 14, cd: 5000, desc: 'Uma boca de sombra morde o alvo e traz a vida dele para você.' },
+    { id: 'as4', n: 'Poço Sem Fundo', i: 'eclipse', k: 'zone', puxa: 1, slow: 1, mult: 0.83, rad: 2, dur: 4000, tick: 500, range: 7, mp: 22, cd: 12000, desc: 'Um buraco negro se abre no chão, puxa e desacelera quem estiver perto.' },
+    { id: 'as5', n: 'Véu da Meia-Noite', i: 'moon', k: 'buff', b: { atk: 20, crit: 15, ls: 4 }, dur: 10000, mp: 16, cd: 28000, desc: '+20% de dano, +15% de crítico e +4% de roubo de vida.' },
+    { id: 'as6', n: 'Passo nas Trevas', i: 'sprint', k: 'passo', range: 7, b: { aspd: 20, spd: 1 }, dur: 4000, mult: 0.66, rad: 1.6, pulo: 4, chao: 3000, tick: 500, mp: 12, cd: 13000, desc: 'Some dentro da própria sombra e aparece adiante. No lugar ficam mãos de sombra que ferem os inimigos.' },
+    { id: 'as7', n: 'Lua Partida', i: 'moon-orbit', k: 'aoeT', mult: 2.97, rad: 2.1, range: 8, mp: 20, cd: 9000, desc: 'Uma lua negra racha sobre a área e os pedaços caem.' },
+    { id: 'as8', n: 'Ceifadora', i: 'scythe', k: 'hit', mult: 2.61, exec: 2, range: 7, mp: 16, cd: 8000, desc: 'O vulto da morte passa a foice. Dano dobrado em alvos com menos de 30% de vida.' },
+    { id: 'as9', n: 'Cárcere de Sombras', i: 'skull-crack', k: 'hit', mult: 1.84, preso: 2000, range: 7, mp: 18, cd: 12000, desc: 'A sombra do alvo se levanta e o prende por 2 segundos. Chefes ficam só lentos.' },
+    { id: 'as10', n: 'Noite Eterna', i: 'overmind', k: 'aoeT', mult: 6.53, rad: 3.3, range: 9, mp: 45, cd: 50000, desc: 'O céu se apaga, um olho abre na escuridão e uma chuva de lanças negras apaga tudo na área.' },
   ],
   /* ---------------- GUARDIÃO ---------------- */
   bastiao: [
