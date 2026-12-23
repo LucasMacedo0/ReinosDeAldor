@@ -19,6 +19,7 @@ setInterval(() => { if (typeof SCREEN !== 'undefined' && SCREEN === 'game') audi
 
 /* ---------- novidades ---------- */
 const NOVIDADES = [
+  [86, 'Arqueira Sombria em luz', ['As 10 habilidades mantêm a mesma ideia, agora sem contorno grosso: miolo preto, borda roxa acesa e brasa vermelha.', 'Corvos, boca de sombra, mãos do poço, a Ceifadora com foice vermelha e a Noite Eterna ficaram muito mais fortes de ver.', 'Com isso, todas as classes já estão no visual novo.']],
   [85, 'Mago e Sacerdotisa novos', ['Revisei as 60 habilidades: 56 foram refeitas em luz e 4 chamas do mago ficaram.', 'Mago: fênix que vira estrela na Supernova, floco gigante no Zero Absoluto e portais no Cometa Primordial.', 'Sacerdotisa: Portões do Céu, Árvore do Mundo e a Lua Cheia que racha e explode.', 'Ícones novos nas duas classes. Dano, área e recarga não mudaram.']],
   [84, 'Invocador novo', ['As 30 habilidades foram refeitas em luz.', 'Elemental: cristais, raios, tempestade, golem e a suprema Convergência.', 'Dracônico: cabeça, asas e garras de dragão, com a suprema Revoada de Dragões.', 'Espectral: fantasmas, o Terceiro Olho e a suprema Olho do Além.', 'Dano, área e recarga não mudaram.']],
   [83, 'Monge novo', ['As 30 habilidades foram refeitas em luz.', 'Punho: punhos de chi, Terremoto, Cem Punhos e a suprema Palma do Céu.', 'Vento: asas, furacão e a suprema Dragão do Vento, que voa em círculos e mergulha.', 'Harmonia: pétalas, mandala, aurora e a suprema Lótus Infinito.', 'Dano, área e recarga não mudaram.']],

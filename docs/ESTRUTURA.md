@@ -443,3 +443,5 @@ v83: `js/engine/skfx80_monge.js` (punho, vento, harmonia). Peça nova: `forma80(
 v84: `js/engine/skfx80_inv.js` (elemental, dracônico, espectral). Formas novas: `fant80`, `olho80`, `crist80`, `asaD80`.
 
 v85: `js/engine/skfx80_mago.js` e `skfx80_sac.js`. mf3, mf4, mf6 e mf9 continuam nas chamas pintadas antigas. Formas novas: `fenix80`, `ave80`, `floco80`, `sino80`, `cresc80`, `arv80`, `cog80`, `port80`, `lua80`.
+
+v86: `js/engine/skfx80_somb.js` (Arqueira Sombria, id interno `selvagem`). `forma80` aceita `esc` para miolo preto: `flec80`, `corv80`, `vult80`, `foice80`, `boca80`.
