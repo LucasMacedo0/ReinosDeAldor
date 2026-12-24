@@ -519,3 +519,6 @@ Tempo real: `save()` grava só o que a mensagem mudou, `limpaPa`, convite guarda
 
 ### v108 — aba Bloqueios no editor de cidade
 `js/adm/bloqueios108.js`: `bqSobras()` acha quadros de `MAP.blk` sem objeto por perto (amarelo); ferramentas `sobra`, `pen` e `rect` (`CE.bqt`). Salva pelo botão de sempre. Sem novidade para os jogadores.
+
+### v109 — Mítico que evolui e encantar com trava
+`core/items.js`: `miticoCusto(L)` (materiais com expoente .35 acima de 100 mil), `evoDegrau(L)` (10 mil até 1 milhão, depois 10 milhões), `evoCusto(de, para)` = 80% da diferença, `evoItem`. `ui/forge.js`: abas Evoluir e Encantar, `encHtml/encBind/encCusto` também usados no altar (house.js). Servidor (confere.js): `evol` reconhece o mesmo uid num degrau válido, não gasta cota de raro e vale só o que custou; sem pagar, o item volta ao nível antigo.

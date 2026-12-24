@@ -19,6 +19,17 @@ function genItem(ilvl, cls, o = {}) {
   if (o.set) { const s = typeof o.set === 'string' ? o.set : pick(SETS).id; it.set = s; it.name = `${base} · ${SETS.find(x => x.id === s).n}` }
   return it;
 }
+/* v109: preço de criar um Mítico no nível L. O ouro acompanha o nível; os materiais sobem mais devagar depois do 100 mil */
+function miticoCusto(L) { L = Math.max(1, +L || 1); const m = L <= 1e5 ? L : 1e5 * Math.pow(L / 1e5, .35); return { gold: Math.round(20000 + L * 900), fragmento: 120 + Math.floor(m / 4), adamantita: 15 + Math.floor(m / 25), mitril: 25 + Math.floor(m / 15), cristal: 10 + Math.floor(m / 30) } }
+/* v109: o Mítico evolui de 10 mil em 10 mil até 1 milhão, e de 10 em 10 milhões do 10 milhões em diante. Devolve o maior degrau que o nível L permite */
+const evoDegrau = L => L >= 1e7 ? Math.floor(L / 1e7) * 1e7 : Math.min(1e6, Math.floor((+L || 0) / 1e4) * 1e4);
+/* preço pela distância: subir aos poucos ou de uma vez dá o mesmo total, sempre abaixo de um Mítico novo */
+function evoCusto(de, para) { const a = miticoCusto(de), b = miticoCusto(para), o = {}; for (const k in b) o[k] = Math.max(k === 'gold' ? 1 : 0, Math.ceil((b[k] - a[k]) * .8)); return o }
+/* o mesmo item no nível novo: guarda a qualidade de cada atributo, o refino, as gemas e o conjunto */
+function evoItem(it, para) {
+  const a = Math.max(1, it.ilvl), f = { atk: L => 5 + L * 1.05, def: L => 2 + L * .5, hp: L => 6 + L * 1.3 }, e = L => 1 + Math.log10(L + 1) * .35, t = L => MATERIALS[Math.min(MATERIALS.length - 1, Math.floor(Math.log10(L + 1) * 2.2))], main = {}; for (const k in it.main) main[k] = f[k] ? it.main[k] * f[k](para) / f[k](a) : it.main[k];
+  return { ...it, ilvl: para, main, aff: it.aff.map(q => ({ ...q, v: +(q.v * e(para) / e(a)).toFixed(2) })), sock: [...it.sock], name: it.set ? it.name : String(it.name).replace(t(a), t(para)) };
+}
 /* v53: roubo de vida só existe na arma. Nas outras peças antigas ele vira Vida, na mesma força */
 function semVampiro(it) { if (!it || it.slot === 'arma' || !Array.isArray(it.aff)) return; for (const a of it.aff) if (a.stat === 'ls') { a.stat = 'hp'; a.v = +(a.v * 4 / .6).toFixed(2); a.n = 'do Urso'; if (it.name) it.name = it.name.replace('do Vampiro', 'do Urso') } }
 function itemValue(it) { return Math.floor((10 + it.ilvl * 2.2) * Math.pow(it.r + 1, 2.1) * (1 + it.ref * .2)) }

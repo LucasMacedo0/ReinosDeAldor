@@ -3,23 +3,52 @@ let forgeSel = null, forgeFrag = false;
 let forgeTab = 'refino';
 /* FORJA MÍTICA: transforma um item Lendário num Mítico do mesmo tipo (e do mesmo conjunto) */
 /* o Mítico nasce no nível do item ou no seu, o que for maior: o custo segue esse mesmo nível, igual para arma, armadura e joia (v94) */
-function mythicCost(it) { const L = Math.max(it.ilvl, CH ? CH.lvl : 1, 1); return { gold: Math.round(20000 + L * 900), frag: 120 + Math.floor(L / 4), adamantita: 15 + Math.floor(L / 25), mitril: 25 + Math.floor(L / 15), cristal: 10 + Math.floor(L / 30) } }
+const mythicCost = it => miticoCusto(Math.max(it.ilvl, CH ? CH.lvl : 1, 1));
+const FORJA_N = { gold: 'Ouro', fragmento: 'Fragmento Arcano (desmonte itens)', adamantita: 'Adamantita (Minas, camadas 9 e 10)', mitril: 'Mitril (Minas, camadas 9 e 10)', cristal: 'Cristal Arcano' };
+const forjaTem = k => k === 'gold' ? CH.gold : CH.mats[k] || 0, forjaPode = c => Object.keys(c).every(k => forjaTem(k) >= c[k]), forjaPaga = c => { for (const k in c) k === 'gold' ? CH.gold -= c[k] : CH.mats[k] = (CH.mats[k] || 0) - c[k] };
+const forjaCusto = c => Object.keys(c).filter(k => c[k] > 0).map(k => `<div class="row"><div>${FORJA_N[k]}</div><b class="${forjaTem(k) >= c[k] ? 'up' : 'down'}">${fmt(forjaTem(k))} / ${fmt(c[k])}</b></div>`).join('');
+const forjaItens = f => [...Object.values(CH.eq).filter(Boolean), ...CH.inv].filter(f).sort((a, b) => b.r - a.r || b.ilvl - a.ilvl), forjaGrade = (L, sel, det, vazio) => `<div class="bag"><div class="invw"><div class="igrid">${L.map(i => itemCell(i, sel && sel.uid === i.uid)).join('') || `<p class="mut">${vazio}</p>`}</div></div><div class="invw">${det}</div></div>`;
+/* ---------- evoluir (v109) ---------- */
+function openEvoForge() {
+  const L = forjaItens(i => i.r === 5), sel = L.find(i => i.uid === forgeSel) || L[0], alvo = evoDegrau(CH.lvl); let det = '<p class="mut">Só itens <b style="color:#ff3d6e">Míticos</b> evoluem. Crie um na aba Forja Mítica.</p>';
+  if (sel) {
+    const prox = sel.ilvl < 1e4 ? 1e4 : sel.ilvl < 1e6 ? (Math.floor(sel.ilvl / 1e4) + 1) * 1e4 : (Math.floor(sel.ilvl / 1e7) + 1) * 1e7;
+    if (alvo > sel.ilvl) { const n = evoItem(sel, alvo), c = evoCusto(sel.ilvl, alvo), a = itemStats(sel), d = itemStats(n), lin = (k, x, y, p) => `<div class="row"><div>${STAT_NAMES[k]}</div><b>${p ? x.toFixed(1).replace('.', ',') + '%' : fmt(x)} <span class="up">→ ${p ? y.toFixed(1).replace('.', ',') + '%' : fmt(y)}</span></b></div>`;
+      det = `<h4 style="color:${RARITIES[5].c}">${esc(sel.name)}${sel.ref ? ' +' + sel.ref : ''}</h4><p>Nível do item: <b>${fmt(sel.ilvl)}</b> → <b class="up">${fmt(alvo)}</b></p>${Object.keys(a.flat).filter(k => k !== 'crit').map(k => lin(k, a.flat[k], d.flat[k])).join('')}${sel.aff.map((q, i) => lin(q.stat, q.v, n.aff[i].v, 1)).join('')}<h4>Custo</h4>${forjaCusto(c)}<div class="acts"><button class="gbtn" id="fEvo" ${forjaPode(c) ? '' : 'disabled'}>Evoluir</button></div><p class="mut">O item mantém os atributos, o refino, as gemas e o conjunto. Não falha.</p>` }
+    else det = itemInfo(sel) + `<p class="mut">${prox > MAXLVL ? 'Este item já está no nível máximo.' : `A próxima evolução é no nível <b>${fmt(prox)}</b>. Você está no ${fmt(CH.lvl)}.`}</p>`;
+  }
+  return forjaGrade(L, sel, det, 'Nenhum item mítico.');
+}
+function doEvo() {
+  const L = forjaItens(i => i.r === 5), sel = L.find(i => i.uid === forgeSel) || L[0], alvo = evoDegrau(CH.lvl); if (!sel || alvo <= sel.ilvl) return; const c = evoCusto(sel.ilvl, alvo); if (!forjaPode(c)) return;
+  forjaPaga(c); Object.assign(sel, evoItem(sel, alvo)); forgeSel = sel.uid; calcStats(CH); salvaJa(); sfx('tadaa'); flash('#ff3d6e', .25); const [x, y] = efeet(P); FXP.loot(x, y, '#ff3d6e'); anim && anim('pilar', x, y, { pal: 'sangue', sc: 1.2, ay: .96, life: 1200 }); log(`${sel.name} evoluiu para o nível ${fmt(alvo)}!`, 'loot', '#ff3d6e');
+}
+/* ---------- encantar com trava (v109): na forja e no altar da casa, onde sai mais barato ---------- */
+const ENC = { uid: 0, t: new Set() }, encTrava = it => { if (ENC.uid !== it.uid) { ENC.uid = it.uid; ENC.t = new Set() } return ENC.t };
+const encCusto = (it, desc = 1.2) => { const m = 2 ** encTrava(it).size; return { gold: Math.round((300 + it.ilvl * 20) * (it.r + 1) * desc) * m, fragmento: Math.max(1, Math.round((it.r + 1) * 6 * desc)) * m } };
+function encHtml(it, desc) {
+  const t = encTrava(it), c = encCusto(it, desc), cheio = t.size >= it.aff.length - 1;
+  return `<h4>Atributos extras</h4><p class="mut">Trave os que você quer manter. Encantar sorteia só os outros. Cada trava dobra o preço.</p>${it.aff.map((a, i) => `<div class="row"><div>${t.has(i) ? '<b class="up">' : ''}${statLine(a.stat, a.v, 1)}${t.has(i) ? '</b>' : ''}</div><button data-tr="${i}" aria-pressed="${t.has(i)}" ${!t.has(i) && cheio ? 'disabled' : ''}>${t.has(i) ? '🔒 Travado' : 'Travar'}</button></div>`).join('')}<h4>Custo</h4>${forjaCusto(c)}<div class="acts"><button class="gbtn" id="encB" ${forjaPode(c) ? '' : 'disabled'}>Encantar</button></div>`;
+}
+function encBind(b, it, desc, volta) {
+  if (!it) return; b.querySelectorAll('[data-tr]').forEach(x => x.onclick = () => { const t = encTrava(it), i = +x.dataset.tr; t.has(i) ? t.delete(i) : t.add(i); volta() }); const e = b.querySelector('#encB'); if (!e) return;
+  e.onclick = () => { const c = encCusto(it, desc); if (!forjaPode(c)) return; forjaPaga(c); const t = encTrava(it), nw = genItem(it.ilvl, it.cls || CH.cls, { slot: it.slot, r: it.r }), fica = new Set([...t].map(i => it.aff[i].stat)), L = nw.aff.filter(a => !fica.has(a.stat)); it.aff = Array.from({ length: Math.max(RARITIES[it.r].aff, t.size) }, (_, i) => t.has(i) ? it.aff[i] : L.shift()).filter(Boolean);
+    if (!it.set) it.name = nw.name.replace(nw.aff[0].n, it.aff[0].n || nw.aff[0].n); calcStats(CH); salvaJa(); sfx('magic'); const [x, y] = efeet(P); FXP.loot(x, y, '#c58cff'); volta() };
+}
+function openEncForge() { const L = forjaItens(i => i.r >= 1), sel = L.find(i => i.uid === forgeSel) || L[0]; return forjaGrade(L, sel, sel ? itemInfo(sel) + encHtml(sel) + '<p class="mut">No Altar de Encantamento da sua casa sai mais barato.</p>' : '<p class="mut">Nenhum item Incomum ou melhor.</p>', 'Nenhum item para encantar.') }
 function openMythicForge() {
   const leg = [...Object.values(CH.eq).filter(Boolean), ...CH.inv].filter(i => i.r === 4).sort((a, b) => b.ilvl - a.ilvl); const sel = leg.find(i => i.uid === forgeSel) || leg[0];
   let det = '<p class="mut">Você precisa de um item <b style="color:#ff9f1a">Lendário</b>. Ele vira um <b style="color:#ff3d6e">Mítico</b> do mesmo tipo, com 5 atributos extras e 3 engastes. Itens de conjunto continuam no mesmo conjunto.</p>';
   if (sel) {
-    const c = mythicCost(sel), have = { gold: CH.gold, frag: CH.mats.fragmento || 0, adamantita: CH.mats.adamantita || 0, mitril: CH.mats.mitril || 0, cristal: CH.mats.cristal || 0 };
-    const row = (k, n, lbl) => `<div class="row"><div>${lbl}</div><b class="${have[k] >= n ? 'up' : 'down'}">${fmt(have[k])} / ${fmt(n)}</b></div>`;
-    const ok = Object.keys(c).every(k => have[k] >= c[k]);
-    det = `${itemInfo(sel)}<h4>Custo da Forja Mítica</h4>${row('gold', c.gold, 'Ouro')}${row('frag', c.frag, 'Fragmento Arcano (desmonte itens)')}${row('adamantita', c.adamantita, 'Adamantita (Minas, camadas 9 e 10)')}${row('mitril', c.mitril, 'Mitril (Minas, camadas 9 e 10)')}${row('cristal', c.cristal, 'Cristal Arcano')}
-      <div class="acts"><button class="gbtn" id="fMyth" ${ok ? '' : 'disabled'}>Forjar Mítico</button></div><p class="mut">O item novo mantém o refino e as gemas.</p>`;
+    const c = mythicCost(sel), ok = forjaPode(c);
+    det = `${itemInfo(sel)}<h4>Custo da Forja Mítica</h4>${forjaCusto(c)}
+      <div class="acts"><button class="gbtn" id="fMyth" ${ok ? '' : 'disabled'}>Forjar Mítico</button></div><p class="mut">O item novo mantém o refino e as gemas. Depois ele evolui com você na aba Evoluir.</p>`;
   }
   return `<div class="bag"><div class="invw"><div class="igrid">${leg.map(i => itemCell(i, sel && sel.uid === i.uid)).join('') || '<p class="mut">Nenhum item lendário.</p>'}</div></div><div class="invw">${det}</div></div>`;
 }
 function doMythic() {
   const all = [...Object.values(CH.eq).filter(Boolean), ...CH.inv], sel = all.filter(i => i.r === 4).find(i => i.uid === forgeSel) || all.filter(i => i.r === 4).sort((a, b) => b.ilvl - a.ilvl)[0]; if (!sel) return;
-  const c = mythicCost(sel); if (CH.gold < c.gold || (CH.mats.fragmento || 0) < c.frag || (CH.mats.adamantita || 0) < c.adamantita || (CH.mats.mitril || 0) < c.mitril || (CH.mats.cristal || 0) < c.cristal) return;
-  CH.gold -= c.gold; CH.mats.fragmento -= c.frag; CH.mats.adamantita -= c.adamantita; CH.mats.mitril -= c.mitril; CH.mats.cristal -= c.cristal;
+  const c = mythicCost(sel); if (!forjaPode(c)) return; forjaPaga(c);
   const it = genItem(Math.max(sel.ilvl, CH.lvl), sel.cls || CH.cls, { slot: sel.slot, r: 5, set: sel.set || null }); it.ref = sel.ref; sel.sock.forEach((g, i) => { if (g && i < it.sock.length) it.sock[i] = g });
   const eqSlot = Object.keys(CH.eq).find(k => CH.eq[k] === sel); if (eqSlot) CH.eq[eqSlot] = it; else CH.inv[CH.inv.indexOf(sel)] = it;
   forgeSel = it.uid; calcStats(CH); saveAcct(); sfx('tadaa'); flash('#ff3d6e', .25); const [x, y] = efeet(P); FXP.loot(x, y, '#ff3d6e'); anim && anim('pilar', x, y, { pal: 'sangue', sc: 1.2, ay: .96, life: 1200 }); log(`Forja Mítica: ${it.name}!`, 'loot', '#ff3d6e');
@@ -38,6 +67,7 @@ function doGema(id) {
 function openForge(it) {
   if (forgeTab === 'gemas') { openWin('Forja do Mestre Brasa', forgeTabs() + openGemForge(), { wide: 1, after: b => { forgeTabBind(b); b.querySelectorAll('[data-gm]').forEach(x => x.onclick = () => { doGema(x.dataset.gm); openForge() }) } }); return }
   if (forgeTab === 'mitica') { if (it) forgeSel = it.uid; openWin('Forja do Mestre Brasa', forgeTabs() + openMythicForge(), { wide: 1, after: b => { forgeTabBind(b); b.querySelectorAll('[data-uid]').forEach(x => x.onclick = () => { forgeSel = +x.dataset.uid; openForge() }); const m = b.querySelector('#fMyth'); if (m) m.onclick = () => { doMythic(); openForge() } } }); return }
+  if (forgeTab === 'evoluir' || forgeTab === 'encantar') { const ev = forgeTab === 'evoluir'; if (it) forgeSel = it.uid; openWin('Forja do Mestre Brasa', forgeTabs() + (ev ? openEvoForge() : openEncForge()), { wide: 1, after: b => { forgeTabBind(b); b.querySelectorAll('[data-uid]').forEach(x => x.onclick = () => { forgeSel = +x.dataset.uid; openForge() }); const m = b.querySelector('#fEvo'); if (m) m.onclick = () => { doEvo(); openForge() }; if (!ev) { const L = forjaItens(i => i.r >= 1); encBind(b, L.find(i => i.uid === forgeSel) || L[0], undefined, () => openForge()) } } }); return }
   if (it) forgeSel = it.uid; const all = [...Object.values(CH.eq).filter(Boolean), ...CH.inv].sort((a, b) => b.r - a.r || b.ilvl - a.ilvl);
   const sel = all.find(i => i.uid === forgeSel);
   let det = '<p class="mut">Escolha um item para refinar ou engastar gemas.</p>';
@@ -60,7 +90,7 @@ function openForge(it) {
     b.querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { const i = +x.dataset.rm, k = sel.sock[i]; CH.gems[k] = (CH.gems[k] || 0) + 1; sel.sock[i] = null; calcStats(CH); openForge() });
   }});
 }
-function forgeTabs() { return `<div class="tabs"><button data-ft="refino" aria-pressed="${forgeTab === 'refino'}">Refino e gemas</button><button data-ft="mitica" aria-pressed="${forgeTab === 'mitica'}" style="--c:#ff3d6e">Forja Mítica</button><button data-ft="gemas" aria-pressed="${forgeTab === 'gemas'}" style="--c:#ff9ad8">Forja de Gemas</button></div>` }
+function forgeTabs() { return `<div class="tabs"><button data-ft="refino" aria-pressed="${forgeTab === 'refino'}">Refino e gemas</button><button data-ft="mitica" aria-pressed="${forgeTab === 'mitica'}" style="--c:#ff3d6e">Forja Mítica</button><button data-ft="evoluir" aria-pressed="${forgeTab === 'evoluir'}" style="--c:#ffb347">Evoluir</button><button data-ft="encantar" aria-pressed="${forgeTab === 'encantar'}" style="--c:#c58cff">Encantar</button><button data-ft="gemas" aria-pressed="${forgeTab === 'gemas'}" style="--c:#ff9ad8">Forja de Gemas</button></div>` }
 function forgeTabBind(b) { b.querySelectorAll('[data-ft]').forEach(x => x.onclick = () => { forgeTab = x.dataset.ft; openForge() }) }
 function openJeweler() {
   const rows = GEMS.map(G => [1, 2, 3, 4].map(t => { const k = G.id + '_' + t, n = CH.gems[k] || 0; return n >= 3 ? `<div class="row"><div>${ic(gemIcon(G.id, t), 'inl')} 3× ${G.n} ${GEM_TIERS[t - 1]} → 1× ${GEM_TIERS[t]}</div><button data-cb="${k}">Fundir (${n})</button></div>` : '' }).join('')).join('');
