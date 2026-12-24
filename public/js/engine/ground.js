@@ -12,7 +12,7 @@ const chaoK = () => ({ alta: 2, media: 1.5, baixa: 1 })[GFX.lvl] || 2;
 /* tela do chão já na escala HD (quem desenha continua usando as medidas normais). Mapas enormes baixam a escala para caber na memória */
 function telaChao(W, H, k = chaoK()) { while (k > 1 && W * H * k * k > 9e6) k -= .25; const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const g = c.getContext('2d'); g.scale(k, k); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; c._k = k; return [c, g] }
 /* desenha um pedaço de textura usando medidas de 256 por piso, qualquer que seja o tamanho real da imagem */
-function texK(im) { return im._tk || (im._tk = im === A.floors ? im.width / 2048 : im.width / 256) }
+function texK(im) { return im._tk || (im._tk = im === A.floors || im === PISO9.im ? im.width / 2048 : im.width / 256) }
 function tex(g, im, u, v, w, h, x, y, dw = w, dh = h) { const k = texK(im); g.drawImage(im, u * k, v * k, w * k, h * k, x, y, dw, dh) }
 /* pedaços HD da Vila Aurora: chegam aos poucos; até lá aparece a versão leve */
 const CHAOHD = new Map();
@@ -47,7 +47,13 @@ function floorAt(M, x, y) { if (x < 0 || y < 0 || x >= M.W || y >= M.H) return n
 function hasBase(M, x, y) { const d = M.def; if (!d.base) return false; const bx = x - d.ox, by = y - d.oy; return bx >= 0 && by >= 0 && bx < A.city.W && by < A.city.H }
 function voidAt(M, x, y) { return x < 0 || y < 0 || x >= M.W || y >= M.H || (!M.fl[y * M.W + x] && !hasBase(M, x, y)) }
 const FLOOR_LIST = Object.values(FLOORS).sort((a, b) => a.i - b.i);
-function texXY(f, px, py) { return [(f.i % 8) * 256 + (((px % 256) + 256) % 256), Math.floor(f.i / 8) * 256 + (((py % 256) + 256) % 256)] }
+/* segunda folha de pisos (v99): enquanto não chega, o quadro fica com a cor do piso */
+const PISO9 = { im: null, ok: 0 };
+function pisoIm(f) {
+  if (f.i < 24) return A.floors; if (PISO9.ok) return PISO9.im; if (!PISO9.im) { const im = PISO9.im = new Image(); im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => 0).then(() => { PISO9.ok = 1; if (MAP && MAP.chunks) for (const c of MAP.chunks.values()) c._velho = 1; if (typeof CE !== 'undefined' && CE.on && CE.tab === 'piso') renderCityEd() }); im.onerror = () => setTimeout(() => { PISO9.im = null }, 4000); im.src = 'assets/floors/floors2.webp?v=99' } return null;
+}
+function texPiso(g, f, u, v, w, h, x, y, dw = w, dh = h) { const im = pisoIm(f); if (im) tex(g, im, u, v, w, h, x, y, dw, dh); else { g.fillStyle = f.c; g.fillRect(x, y, dw, dh) } }
+function texXY(f, px, py) { const i9 = f.i % 24 + (f.i > 47 ? 24 : 0); return [(i9 % 8) * 256 + (((px % 256) + 256) % 256), Math.floor(i9 / 8) * 256 + (((py % 256) + 256) % 256)] }
 
 /* o bloco de chão é feito em pedacinhos (v50): cada "yield" é um ponto em que o jogo pode desenhar o quadro e continuar depois */
 function buildChunk(M, cx, cy) { terminaBloco(); const g = blocoPassos(M, cx, cy); let r; while (!(r = g.next()).done); return r.value }
@@ -73,14 +79,14 @@ function* blocoPassos(M, cx, cy) {
   for (let ty = y0; ty < y0 + CHUNK; ty++) { yield; for (let tx = x0; tx < x0 + CHUNK; tx++) {
     if (tx >= M.W || ty >= M.H) continue;
     const f = floorAt(M, tx, ty), px = tx * T, py = ty * T, lx = px - x0 * T, ly = py - y0 * T;
-    if (f) { const [u, v] = texXY(f, px, py); tex(g, A.floors, u, v, T, T, lx, ly) }
+    if (f) { const [u, v] = texXY(f, px, py); texPiso(g, f, u, v, T, T, lx, ly) }
     if (voidAt(M, tx, ty)) continue;
     const mePr = f ? (f.hard ? 99 : f.pr ?? 5) : 0;
     // transições: o vizinho de prioridade maior invade a borda deste quadro
     [[0, -1, 0], [0, 1, 1], [-1, 0, 2], [1, 0, 3]].forEach(([dx, dy, dir]) => {
       const n = floorAt(M, tx + dx, ty + dy); if (!n || n === f || n.hard) return; const gasta = f && f.hard && /^(laje|calc|pedra)/.test(f.id) && !n.agua && !n.blk;   // a grama entra um pouco nas pedras: beirada gasta, sem degrau reto
       if (f && f.hard && !gasta) return; if (!gasta && (n.pr ?? 5) <= mePr) return;
-      const [u, v] = texXY(n, px, py); _tg.globalCompositeOperation = 'source-over'; _tg.clearRect(0, 0, T, T); tex(_tg, A.floors, u, v, T, T, 0, 0);
+      const [u, v] = texXY(n, px, py); _tg.globalCompositeOperation = 'source-over'; _tg.clearRect(0, 0, T, T); texPiso(_tg, n, u, v, T, T, 0, 0);
       _tg.globalCompositeOperation = 'destination-in'; _tg.drawImage(masks[dir][(tx * 7 + ty * 13) % 6], 0, 0); g.drawImage(_tc, lx, ly, T, T);
       if (f && f.agua) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .18; g.drawImage(_tc, lx, ly, T, T); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over' }
     });

@@ -7,9 +7,9 @@
    ===================================================================== */
 const CE = { on: false, tab: 'obj', tool: 'colocar', spr: 'oak', cat: 'tudo', find: '', blk: true, sel: null, drag: null, hov: null, undo: [],
   floor: 'grama', brush: 1, ftool: 'pen', fdown: null, col: false, npc: null, light: { r: 160, c: '#ffc882', n: 1 }, node: 'erva', grow: 10, fill: 'grama', est: 'antiga', etam: 2, eft: 'pen' };
-const OBJ_CATS = { tudo: 'Tudo', casas: 'Casas e prédios', muros: 'Muros, cercas e pontes', luzes: 'Luzes (já acendem)', enfeites: 'Enfeites da cidade', chao: 'Enfeites de chão', arvores: 'Árvores', plantas: 'Plantas e flores', mercado: 'Mercado e carroças', moveis: 'Móveis e objetos', pedras: 'Pedras', dungeon: 'Dungeon (cristais, ossos…)', natal: 'Natal' };
+const OBJ_CATS = { tudo: 'Tudo', novas: 'Peças novas', casas: 'Casas e prédios', castelo: 'Castelos e muralhas', muros: 'Muros, cercas e pontes', estatuas: 'Estátuas', luzes: 'Luzes (já acendem)', enfeites: 'Enfeites da cidade', chao: 'Enfeites de chão', arvores: 'Árvores', plantas: 'Plantas e flores', mercado: 'Mercado e carroças', moveis: 'Móveis e objetos', salao: 'Salão do rei', ruinas: 'Ruínas', porto: 'Porto', neve: 'Neve', campo: 'Campo', pedras: 'Pedras', dungeon: 'Dungeon (cristais, ossos…)', natal: 'Natal' };
 const OBJ_NOME = { house: 'casa', temple: 'templo', tent: 'barraca', well: 'poço', fountain: 'fonte', oak: 'carvalho', pine: 'pinheiro', tall: 'árvore alta', big: 'árvore grande', maple: 'árvore gigante', apple: 'macieira', cherry: 'cerejeira', bush: 'arbusto', flowering: 'arbusto com flor', tgrass: 'capim alto', mixed: 'planta', planted: 'canteiro', potted: 'vaso', stall: 'banca', crates: 'caixas', carts: 'carroça', barrels: 'barril', hay: 'feno', boulder: 'rocha', rcluster: 'pedras', mboulder: 'rocha com musgo', lamp: 'poste', bench: 'banco', banner: 'estandarte', column: 'coluna', brazier: 'braseiro', chest: 'baú', fence: 'cerca', rowboat: 'barco', urn: 'urna', lion: 'leão', goddess: 'deusa', sword: 'espada gigante', anvil: 'bigorna', stove: 'forno', cauldron: 'caldeirão', bones: 'ossos', web: 'teia', mush: 'cogumelo', spike: 'espinhos', fbed: 'canteiro de flores', sfbed: 'canteiro pequeno', xtree: 'árvore de natal', beds: 'horta', wreath: 'guirlanda', holly: 'azevinho', pillar: 'pilar com fogo', portal: 'portal', sconce: 'tocha de parede', sdragon: 'dragão de pedra', gcry: 'cristal verde', bcry: 'cristal azul', pcry: 'cristal roxo', rcry: 'cristal vermelho', grcry: 'cristal' };
-const objNome = n => { const k = n.replace(/^[dx]:/, ''), b = k.replace(/[0-9]*[A-Z]?$/, ''); return OBJ_NOME[b] || OBJ_NOME[k] || k.replace(/^ch_/, '').replace(/_/g, ' ') };
+const objNome = n => { if (n[0] === 'x' && A.nome9 && A.nome9[n.slice(2)]) return A.nome9[n.slice(2)]; const k = n.replace(/^[dx]:/, ''), b = k.replace(/[0-9]*[A-Z]?$/, ''); return OBJ_NOME[b] || OBJ_NOME[k] || k.replace(/^ch_/, '').replace(/_/g, ' ') };
 function objCat(n) {
   if (n.startsWith('x:') && A.grupoObj[n.slice(2)]) return A.grupoObj[n.slice(2)]; if (n.startsWith('d:')) return 'dungeon'; if (/^(lamp|pillar|brazier)/.test(n)) return 'luzes'; if (/^fence/.test(n)) return 'muros'; if (/^(house|temple|tent|well|fountain|portal)/.test(n)) return 'casas'; if (/^(oak|pine|tall|big|maple|apple|cherry)/.test(n)) return 'arvores';
   if (/^(flower|bush|tgrass|mixed|planted|potted)/.test(n)) return 'plantas'; if (/^(stall|crates|carts|barrels|hay|sack)/.test(n)) return 'mercado'; if (/^(boulder|rcluster|mboulder|rock)/.test(n)) return 'pedras';
@@ -96,7 +96,7 @@ function bindCityEd() {
   if (CE.tab === 'piso') {
     all('[data-ft]', b => b.onclick = () => { CE.ftool = b.dataset.ft; renderCityEd() }); all('[data-br]', b => b.onclick = () => { CE.brush = +b.dataset.br; renderCityEd() });
     all('[data-fl]', b => b.onclick = () => { CE.floor = b.dataset.fl; all('[data-fl]', x => x.setAttribute('aria-pressed', x === b)) });
-    all('[data-fth]', c => { const f = FLOORS[c.dataset.fth]; tex(c.getContext('2d'), A.floors, (f.i % 8) * 256, Math.floor(f.i / 8) * 256, 96, 96, 0, 0, 40, 40) });
+    all('[data-fth]', c => { const f = FLOORS[c.dataset.fth], [u, v] = texXY(f, 0, 0); texPiso(c.getContext('2d'), f, u, v, 96, 96, 0, 0, 40, 40) });
   }
   if (CE.tab === 'mapa') {
     q('#ceGrow').onchange = e => CE.grow = clamp(+e.target.value || 1, 1, 60); q('#ceFill').onchange = e => CE.fill = e.target.value; q('#ceEdge').onchange = e => CE.edge = e.target.checked; q('#ceCol').onchange = e => { CE.col = e.target.checked };
@@ -124,8 +124,9 @@ function bindCityEd() {
     if (q('#ceDelCity')) q('#ceDelCity').onclick = () => { const ov = cityOverrides(), id = MAP.id; delete ov[id]; localStorage.setItem(CITY_LS, JSON.stringify(ov)); closeCityEd(); enterCity(null, CIDADE_INICIAL); admMsg('Cidade excluída deste navegador.') };
   }
 }
+const objNaCat = (n, k) => k === 'tudo' || (k === 'novas' ? n[0] === 'x' && !!A.nome9[n.slice(2)] : objCat(n) === k), semAc = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function cePal() {
-  const f = CE.find.toLowerCase(), names = allObjNames().filter(n => (CE.cat === 'tudo' || objCat(n) === CE.cat) && (n.includes(f) || objNome(n).includes(f))).slice(0, 420);
+  const f = semAc(CE.find), names = allObjNames().filter(n => objNaCat(n, CE.cat) && (n.includes(f) || semAc(objNome(n)).includes(f)));
   const P2 = $('cePal'); if (!P2) return;
   P2.innerHTML = names.map(n => `<button data-sp="${n}" title="${esc(objNome(n))}" aria-pressed="${CE.spr === n}"><canvas width="84" height="84" data-th="${n}"></canvas><small>${esc(objNome(n))}</small></button>`).join('') || '<p class="mut">Nada encontrado.</p>';
   P2.querySelectorAll('canvas').forEach(c => { const S = objSrc(c.dataset.th); if (!S) return; const r = S.r, g = c.getContext('2d'), s = Math.min(84 / r[2], 84 / r[3], 2); g.imageSmoothingEnabled = s < 1; g.imageSmoothingQuality = 'high'; g.drawImage(S.im, r[0], r[1], r[2], r[3], (84 - r[2] * s) / 2, (84 - r[3] * s) / 2, r[2] * s, r[3] * s) });
@@ -157,7 +158,7 @@ function objTocado(o, wx, wy) { const b = objBox(o); if (!(wx >= b.x && wx <= b.
 function objAt(wx, wy) { const k = o => (o.by ?? objBox(o).foot) - (chaoObj(o.s) ? 1e6 : 0); return (DL.on ? MAP.objs.filter(o => o.dc) : [...MAP.objs]).sort((a, b) => k(b) - k(a)).find(o => objTocado(o, wx, wy)) }
 function placeObj(tx, ty) {
   const S = objSrc(CE.spr); if (!S) return; ceSnap(); const [, , rw, rh] = S.r, foot = (ty + 1) * T - 2;
-  const ch = chaoObj(CE.spr), o = ch ? { s: CE.spr, x: Math.round(tx * T + 16 - rw / 2), y: Math.round(ty * T + 16 - rh / 2), by: Math.round(ty * T + 16 + rh / 2) } : { s: CE.spr, x: tx * T + 16 - Math.round(rw / 2), y: foot - rh, by: foot }; if (DL.on) o.dc = 1; if (CE.novoSc && CE.novoSc !== 1) o.sc = CE.novoSc; if (CE.novoFl) o.fl = 1; if (rh > 90 && !ch) o.occ = 1;
+  const ch = chaoObj(CE.spr), o = ch ? { s: CE.spr, x: Math.round(tx * T + 16 - rw / 2), y: Math.round(ty * T + 16 - rh / 2), by: Math.round(ty * T + 16 + rh / 2) } : { s: CE.spr, x: tx * T + 16 - Math.round(rw / 2), y: foot - rh, by: foot }; if (DL.on) o.dc = 1; if (CE.novoSc && CE.novoSc !== 1) o.sc = CE.novoSc; if (CE.novoFl) o.fl = 1; if (CE.novoRot) o.rot = CE.novoRot; if (rh > 90 && !ch) o.occ = 1;
   if (CE.blk && objFoot(o).length) { o.bk = 1; footSet(o, 1) } MAP.objs.push(o); CE.sel = null; ceMudou();
 }
 /* ---------- piso ---------- */
@@ -271,6 +272,7 @@ cv.addEventListener('pointerup', e => {
 addEventListener('keydown', e => {
   if (!CE.on || typing(e)) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopImmediatePropagation(); ceUndo(); return }
+  if (!CE.sel && CE.tab === 'obj' && CE.tool === 'colocar' && /^r$/i.test(e.key) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopImmediatePropagation(); ceNovoGira(); return }
   const o = CE.sel; if (!o || CE.tab !== 'obj') return; const k = e.key, st = e.shiftKey ? T : 4;
   const mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[k];
   if (mv) { e.preventDefault(); e.stopImmediatePropagation(); objChanged(o, () => { o.x += mv[0]; o.y += mv[1]; o.by = (o.by ?? objBox(o).foot) + mv[1] }); return }
@@ -286,7 +288,7 @@ function drawCityEd(c) {
     if (CE.tab === 'est') { ceEstDraw(c, wx, wy) }
     else if (CE.tab === 'piso') { const r = CE.ftool === 'pen' ? CE.brush : 1, h = Math.floor((r - 1) / 2); c.strokeRect((tx - h) * T, (ty - h) * T, r * T, r * T); if (CE.ftool === 'rect' && CE.fdown) { const [x0, y0] = CE.fdown; c.strokeStyle = '#fff'; c.strokeRect(Math.min(x0, tx) * T, Math.min(y0, ty) * T, (Math.abs(tx - x0) + 1) * T, (Math.abs(ty - y0) + 1) * T) } }
     else c.strokeRect(tx * T, ty * T, T, T);
-    if (CE.tab === 'obj' && CE.tool === 'colocar') { const S = objSrc(CE.spr); if (S) { const [, , rw, rh] = S.r, foot = (ty + 1) * T - 2; const G = { s: CE.spr, x: tx * T + 16 - Math.round(rw / 2), y: chaoObj(CE.spr) ? ty * T + 16 - rh / 2 : foot - rh, sc: CE.novoSc || 1, fl: CE.novoFl ? 1 : 0 }; drawObj(c, G, .6) } }
+    if (CE.tab === 'obj' && CE.tool === 'colocar') { const S = objSrc(CE.spr); if (S) { const [, , rw, rh] = S.r, foot = (ty + 1) * T - 2; const G = { s: CE.spr, x: tx * T + 16 - Math.round(rw / 2), y: chaoObj(CE.spr) ? ty * T + 16 - rh / 2 : foot - rh, sc: CE.novoSc || 1, fl: CE.novoFl ? 1 : 0, rot: CE.novoRot || 0 }; drawObj(c, G, .6) } }
     if (CE.tab === 'obj' && CE.tool !== 'colocar' && !CE.drag) { const o = objAt(wx, wy); if (o) { const b = objBox(o); c.strokeStyle = CE.tool === 'apagar' ? '#ff4d4d' : '#9fd0ff'; c.strokeRect(b.x, b.y, b.w, b.h) } } }
   if (CE.sel) { const b = objBox(CE.sel); c.strokeStyle = '#9fd0ff'; c.lineWidth = 2; c.setLineDash([5, 4]); c.strokeRect(b.x - 1, b.y - 1, b.w + 2, b.h + 2); c.setLineDash([]) }
   if (CE.tab === 'npc') for (const n of NPCE) { const [x, y] = pos(n); c.strokeStyle = n.id === CE.npc ? '#ffd166' : 'rgba(255,209,102,.35)'; c.lineWidth = n.id === CE.npc ? 3 : 1; c.strokeRect(x, y - 32, 32, 64) }

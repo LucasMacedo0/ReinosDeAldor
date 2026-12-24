@@ -3,21 +3,23 @@
    · Objetos: paleta com nomes, tamanho antes de colocar, luz do objeto.
    · Estradas: pincel redondo, linha, borracha, trocar um estilo por outro.
    ===================================================================== */
+const VIRA9 = ['De frente', 'Virado para a direita', 'De costas', 'Virado para a esquerda'];
+function ceNovoGira() { CE.novoRot = ((CE.novoRot || 0) + 90) % 360; const b = $('ceNr'); if (b) b.textContent = '⟳ ' + VIRA9[CE.novoRot / 90] }
 const temLuz = o => o && o.s.startsWith('x:') && A.luzObj[o.s.slice(2)];
 function ceObjHtml() {
   const o = CE.sel;
   return `<div class="modes2"><button data-ct="colocar" aria-pressed="${CE.tool === 'colocar'}">Colocar</button><button data-ct="selecionar" aria-pressed="${CE.tool === 'selecionar'}">Selecionar / mover</button><button data-ct="apagar" aria-pressed="${CE.tool === 'apagar'}">Apagar</button></div>
-    ${o ? `<div class="selbox"><b>${esc(objNome(o.s))}</b><div class="tools"><button data-op="fl" title="Espelhar (F)">↔ Espelhar</button><button data-op="rot" title="Girar 90° (R)">⟳ Girar</button><label>Tamanho <input type="range" id="ceSc" min=".3" max="3" step=".05" value="${o.sc || 1}"></label><span id="ceScv">${Math.round((o.sc || 1) * 100)}%</span></div>
+    ${o ? `<div class="selbox"><b>${esc(objNome(o.s))}</b><div class="tools"><button data-op="fl" title="Espelhar (F)">↔ Espelhar</button><button data-op="rot" title="Girar 90° (R)">⟳ ${VIRA9[((o.rot || 0) / 90) % 4]}</button><label>Tamanho <input type="range" id="ceSc" min=".3" max="3" step=".05" value="${o.sc || 1}"></label><span id="ceScv">${Math.round((o.sc || 1) * 100)}%</span></div>
       <div class="tools"><label>Cor <input type="color" id="ceTint" value="${o.tint || '#ff8a3d'}"></label><select id="ceTm" aria-label="Modo da cor"><option value="color" ${(o.tm || 'color') === 'color' ? 'selected' : ''}>trocar tom</option><option value="multiply" ${o.tm === 'multiply' ? 'selected' : ''}>escurecer</option><option value="screen" ${o.tm === 'screen' ? 'selected' : ''}>clarear</option></select><input type="range" id="ceTa" min="0" max="1" step=".05" value="${o.ta ?? .6}" aria-label="Força da cor"><button data-op="notint">sem cor</button></div>
       ${temLuz(o) ? `<div class="tools"><button data-op="lz">${o.apagado ? 'Luz apagada' : 'Luz acesa ✓'}</button><label>Cor da luz <input type="color" id="ceCl" value="${o.cl || '#ffce82'}"></label><button data-op="clx">cor original</button></div>` : ''}
       <div class="tools"><button data-op="up" title="Desenhar na frente">▲ Frente</button><button data-op="down" title="Desenhar atrás">▼ Trás</button>${chaoObj(o.s) ? '' : `<button data-op="blk">${o.bk ? 'Bloqueia ✓' : 'Não bloqueia'}</button>`}<button data-op="dup">Duplicar</button><button data-op="del" class="red">Apagar</button></div></div>`
-      : `<div class="tools"><label class="sel"><input type="checkbox" id="ceBlk" ${CE.blk ? 'checked' : ''}> bloqueia a passagem</label><label class="sel"><input type="checkbox" id="ceNf" ${CE.novoFl ? 'checked' : ''}> espelhado</label><label>Tamanho <input type="range" id="ceNs" min=".4" max="2.5" step=".05" value="${CE.novoSc || 1}"></label></div>`}
-    <div class="tools"><select id="ceCat" aria-label="Categoria" style="flex:1">${Object.entries(OBJ_CATS).map(([k, v]) => `<option value="${k}" ${CE.cat === k ? 'selected' : ''}>${v} (${k === 'tudo' ? allObjNames().length : allObjNames().filter(n => objCat(n) === k).length})</option>`).join('')}</select><input id="ceFind" placeholder="Buscar…" value="${esc(CE.find)}" style="flex:1;min-width:90px"></div><div id="cePal"></div>`;
+      : `<div class="tools"><label class="sel"><input type="checkbox" id="ceBlk" ${CE.blk ? 'checked' : ''}> bloqueia a passagem</label><label class="sel"><input type="checkbox" id="ceNf" ${CE.novoFl ? 'checked' : ''}> espelhado</label><button id="ceNr" title="Girar antes de colocar (R)">⟳ ${VIRA9[(CE.novoRot || 0) / 90]}</button><label>Tamanho <input type="range" id="ceNs" min=".4" max="2.5" step=".05" value="${CE.novoSc || 1}"></label></div>`}
+    <div class="tools"><select id="ceCat" aria-label="Categoria" style="flex:1">${Object.entries(OBJ_CATS).map(([k, v]) => `<option value="${k}" ${CE.cat === k ? 'selected' : ''}>${v} (${allObjNames().filter(n => objNaCat(n, k)).length})</option>`).join('')}</select><input id="ceFind" placeholder="Buscar…" value="${esc(CE.find)}" style="flex:1;min-width:90px"></div><div id="cePal"></div>`;
 }
 function ceObjBind(R) {
   const q = s => R.querySelector(s), all = (s, f) => R.querySelectorAll(s).forEach(f);
   all('[data-ct]', b => b.onclick = () => { CE.tool = b.dataset.ct; if (CE.tool !== 'selecionar') CE.sel = null; renderCityEd() });
-  if (q('#ceBlk')) { q('#ceBlk').onchange = e => CE.blk = e.target.checked; q('#ceNf').onchange = e => CE.novoFl = e.target.checked; q('#ceNs').oninput = e => CE.novoSc = +e.target.value }
+  if (q('#ceNr')) q('#ceNr').onclick = ceNovoGira; if (q('#ceBlk')) { q('#ceBlk').onchange = e => CE.blk = e.target.checked; q('#ceNf').onchange = e => CE.novoFl = e.target.checked; q('#ceNs').oninput = e => CE.novoSc = +e.target.value }
   q('#ceCat').onchange = e => { CE.cat = e.target.value; cePal() }; q('#ceFind').oninput = e => { CE.find = e.target.value; cePal() };
   all('[data-op]', b => b.onclick = () => objOp(b.dataset.op));
   if (q('#ceTint')) { for (const [i, op] of [['#ceTint', 'tint'], ['#ceTa', 'ta'], ['#ceSc', 'sc'], ['#ceCl', 'cl']]) { const el = q(i); if (!el) continue; el.onpointerdown = () => ceSnap(); el.oninput = e => { objOp(op, op === 'ta' || op === 'sc' ? +e.target.value : e.target.value); if (op === 'sc') q('#ceScv').textContent = Math.round(e.target.value * 100) + '%' } } q('#ceTm').onchange = e => objOp('tm', e.target.value) }
@@ -78,13 +80,14 @@ function dlUp() { if (DL.modo === 'est') { ceEstUp(); renderDunLive(); return } 
 function dlDraw(c) {
   if (!DL.w) return; const [wx, wy] = DL.w, tx = Math.floor(wx / T), ty = Math.floor(wy / T); if (DL.modo === 'est') { ceEstDraw(c, wx, wy); return }
   if (DL.modo === 'luz') { for (const l of MAP.lights) if (l.dc) { c.fillStyle = `rgb(${l.c.join(',')})`; c.beginPath(); c.arc(l.x, l.y, 5, 0, 7); c.fill() } c.strokeStyle = DL.luz.c; c.beginPath(); c.arc(wx, wy, DL.luz.r * .5, 0, 7); c.stroke(); return }
-  if (CE.tool === 'colocar') { const S = objSrc(CE.spr); if (S) { const [, , rw, rh] = S.r, foot = (ty + 1) * T - 2; drawObj(c, { s: CE.spr, x: tx * T + 16 - Math.round(rw / 2), y: chaoObj(CE.spr) ? ty * T + 16 - rh / 2 : foot - rh, sc: CE.novoSc || 1, fl: CE.novoFl ? 1 : 0 }, .6) } }
+  if (CE.tool === 'colocar') { const S = objSrc(CE.spr); if (S) { const [, , rw, rh] = S.r, foot = (ty + 1) * T - 2; drawObj(c, { s: CE.spr, x: tx * T + 16 - Math.round(rw / 2), y: chaoObj(CE.spr) ? ty * T + 16 - rh / 2 : foot - rh, sc: CE.novoSc || 1, fl: CE.novoFl ? 1 : 0, rot: CE.novoRot || 0 }, .6) } }
   else if (!CE.drag) { const o = objAt(wx, wy); if (o) { const b = objBox(o); c.strokeStyle = CE.tool === 'apagar' ? '#ff4d4d' : '#9fd0ff'; c.lineWidth = 2; c.strokeRect(b.x, b.y, b.w, b.h) } }
   if (CE.sel) { const b = objBox(CE.sel); c.strokeStyle = '#9fd0ff'; c.setLineDash([5, 4]); c.strokeRect(b.x - 1, b.y - 1, b.w + 2, b.h + 2); c.setLineDash([]) }
 }
 /* teclas com um objeto selecionado, também na dungeon */
 addEventListener('keydown', e => {
   if (!DL.on || typing(e)) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopImmediatePropagation(); const b = $('dlUndo'); if (b) b.click(); return }
+  if (!CE.sel && DL.modo === 'obj' && CE.tool === 'colocar' && /^r$/i.test(e.key) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopImmediatePropagation(); ceNovoGira(); return }
   const o = CE.sel; if (!o || DL.modo !== 'obj') return; const k = e.key, st = e.shiftKey ? T : 4, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[k];
   if (mv) { e.preventDefault(); e.stopImmediatePropagation(); objChanged(o, () => { o.x += mv[0]; o.y += mv[1]; o.by = (o.by ?? objBox(o).foot) + mv[1] }); return }
   const op = { f: 'fl', F: 'fl', r: 'rot', R: 'rot', '+': 'bg', '=': 'bg', '-': 'sm', Delete: 'del', Backspace: 'del' }[k]; if (op) { e.preventDefault(); e.stopImmediatePropagation(); objOp(op) }

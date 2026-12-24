@@ -8,7 +8,7 @@ const INW = 15, INH = 11;
 /* portas: o meio da frente de cada casa, uma linha abaixo dela */
 function cityDoors(M) {
   if (M.doors) return M.doors; M.doors = [];
-  M.objs.forEach((o, i) => { if (!/^(house|x:casa_|x:sobrado|x:capela|x:cabana|x:castelo_)/.test(o.s)) return; const b = objBox(o), x = Math.floor(b.cx / T), y = Math.round((o.by ?? b.foot) / T); if (y < M.H && !isBlk(x, y)) M.doors.push({ x, y, o, i }) });
+  M.objs.forEach((o, i) => { if (!/^(house|x:casa_|x:sobrado|x:capela|x:cabana|x:castelo_)/.test(o.s)) return; const b = objBox(o), V9 = visObj(o); let x = Math.floor(b.cx / T), y = Math.round((o.by ?? b.foot) / T); if (V9 && V9.r) { const p9 = V9.v.porta; if (!p9) return; if (p9[0]) { const s9 = o.sc || 1; x = Math.floor((b.cx + p9[0] * s9 * (V9.fl ? -1 : 1)) / T); y = Math.floor((b.foot - p9[1] * s9) / T) } } if (y < M.H && !isBlk(x, y)) M.doors.push({ x, y, o, i }) });
   return M.doors;
 }
 function doorAt(x, y) { return MAP && MAP.kind === 'city' && !MAP.inside ? cityDoors(MAP).find(d => d.x === x && d.y === y) : null }

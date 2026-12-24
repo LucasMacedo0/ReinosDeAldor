@@ -6,7 +6,20 @@
    tm (modo da cor: 'color' troca o tom, 'multiply' escurece, 'screen' clareia)
    Sprites "d:nome" vêm do atlas das dungeons (cristais, ossos, estandartes…)
    ===================================================================== */
-function objSrc(s) { if (s.startsWith('x:')) { const r = A.extra && A.extra[s.slice(2)]; return r ? { im: r.at === 4 ? A.extra4Atlas : r.at === 3 ? A.extra3Atlas : r.at === 2 ? A.extra2Atlas : A.extraAtlas, r } : null } if (s.startsWith('d:')) { const r = A.dthemes.rects[s.slice(2)]; return r ? { im: A.decor, r } : null } const r = A.city.rects[s]; return r ? { im: A.cityAtlas, r } : null }
+/* peças da v99: 4 folhas de imagem que só baixam quando alguém usa (editor aberto ou cidade com essas peças) */
+const FOLHA9 = [], VAZIA9 = document.createElement('canvas'); VAZIA9.width = VAZIA9.height = 1;
+function folha9(i) {
+  let f = FOLHA9[i]; if (f) return f.ok ? f.im : VAZIA9; f = FOLHA9[i] = { im: new Image(), ok: 0 };
+  f.im.onload = () => (f.im.decode ? f.im.decode() : Promise.resolve()).catch(() => 0).then(() => { f.ok = 1; OBJC.clear(); if (MAP && MAP.objs) { if (typeof ESTC !== 'undefined' && MAP.kind === 'city') { try { ESTC.monta(MAP) } catch (e) { } } if (typeof CE !== 'undefined' && $('cePal')) cePal(1) } }); f.im.onerror = () => setTimeout(() => { delete FOLHA9[i] }, 4000); f.im.src = 'assets/peca9_' + i + '.webp?v=99'; return VAZIA9;
+}
+/* objeto girado: usa o desenho de lado (90°/270°) ou de costas (180°) feito do modelo 3D. Quem é igual de todo lado só espelha.
+   Devolve null se não está girado ou se é peça deitada no chão (essas giram de verdade) */
+const DEITA9 = /^(x:ch_|(d:)?(web|bones)$)/;
+function visObj(o) {
+  const rot = ((o.rot || 0) % 360 + 360) % 360; if (!rot || DEITA9.test(o.s)) return null;
+  const V = A.vis && A.vis[o.s.replace(/^[xd]:/, '')], v = V && (rot === 180 ? V.c : V.l); return { v, r: v && v.r, fl: (rot === 270 ? 1 : 0) ^ (o.fl ? 1 : 0) };
+}
+function objSrc(s) { if (s.startsWith('x:')) { const r = A.extra && A.extra[s.slice(2)]; return r ? r.at >= 10 ? { im: folha9(r.at - 10), r } : { im: r.at === 4 ? A.extra4Atlas : r.at === 3 ? A.extra3Atlas : r.at === 2 ? A.extra2Atlas : A.extraAtlas, r } : null } if (s.startsWith('d:')) { const r = A.dthemes.rects[s.slice(2)]; return r ? { im: A.decor, r } : null } const r = A.city.rects[s]; return r ? { im: A.cityAtlas, r } : null }
 function allObjNames() { return [...Object.keys(A.city.rects).filter(n => !/^flame/.test(n)), ...Object.keys(A.dthemes.rects).filter(n => !A.city.rects[n]).map(n => 'd:' + n), ...Object.keys(A.extra || {}).map(n => 'x:' + n)] }
 /* r = [x, y, larg, alt] é a caixa usada nas contas; os 4 números seguintes (opcionais) dizem quanto o desenho passa dela: esquerda, cima, direita, baixo */
 function rFull(r) { return r.length > 4 ? (r.f || (r.f = [r[0] - r[4], r[1] - r[5], r[2] + r[4] + r[6], r[3] + r[5] + r[7]])) : r }
@@ -14,9 +27,9 @@ function rFull(r) { return r.length > 4 ? (r.f || (r.f = [r[0] - r[4], r[1] - r[
 const chaoObj = s => s.startsWith('x:ch_');
 /* luz, chama e fumaça que já vêm com o objeto (poste, fogueira, janela…): seguem o objeto quando ele muda de lugar ou de tamanho */
 function luzesObj(M) {
-  const L = [], F = [], S = []; for (const o of M.objs) { if (!o.s.startsWith('x:')) continue; const k = o.s.slice(2), q = A.luzObj && A.luzObj[k], f = A.fumObj && A.fumObj[k]; if (!q && !f) continue; const b = objBox(o), s = o.sc || 1, e = o.fl ? -1 : 1; if (o.apagado) continue;
-    for (const [x, y, r, c, n, fl] of q || []) { const X = b.cx + x * s * e, Y = b.foot - y * s * .9; L.push({ x: X, y: Y, r: r * Math.sqrt(s), c: o.cl ? [1, 3, 5].map(j => parseInt(o.cl.slice(j, j + 2), 16)) : c, f: fl ? 1 : 0, ...(n ? { n: 1 } : {}) }); if (fl) F.push({ x: X, y: Y + 8 * fl, k: 'fire', s: fl * s * .9 }) }
-    for (const [x, y] of f || []) S.push({ x: b.cx + x * s * e, y: b.foot - y * s }) }
+  const L = [], F = [], S = []; for (const o of M.objs) { if (!o.s.startsWith('x:')) continue; const k = o.s.slice(2), q = A.luzObj && A.luzObj[k], f = A.fumObj && A.fumObj[k]; if (!q && !f) continue; const b = objBox(o), s = o.sc || 1, V9 = visObj(o), e = (V9 ? V9.fl : o.fl) ? -1 : 1; if (o.apagado) continue;
+    for (const [x, y, r, c, n, fl] of (V9 && V9.r ? V9.v.luz : q) || []) { const X = b.cx + x * s * e, Y = b.foot - y * s * .9; L.push({ x: X, y: Y, r: r * Math.sqrt(s), c: o.cl ? [1, 3, 5].map(j => parseInt(o.cl.slice(j, j + 2), 16)) : c, f: fl ? 1 : 0, ...(n ? { n: 1 } : {}) }); if (fl) F.push({ x: X, y: Y + 8 * fl, k: 'fire', s: fl * s * .9 }) }
+    for (const [x, y] of (V9 && V9.r ? V9.v.fum : f) || []) S.push({ x: b.cx + x * s * e, y: b.foot - y * s }) }
   M.lo = L; M.fo = F; M.so = S; M._ll = null;
 }
 const luzesDe = M => M.lo && M.lo.length ? (M._ll && M._llN === M.lights && M._llC === M.lights.length ? M._ll : (M._llN = M.lights, M._llC = M.lights.length, M._ll = M.lights.concat(M.lo))) : M.lights;
@@ -25,10 +38,11 @@ const OBJC = new Map();
 function objCanvas(o) {
   const S = objSrc(o.s); if (!S) return null; const key = `${o.s}|${o.fl ? 1 : 0}|${o.rot || 0}|${o.sc || 1}|${o.tint || ''}|${o.ta ?? .6}|${o.tm || ''}`;
   let c = OBJC.get(key); if (c) return c;
-  const [rx, ry, rw, rh] = rFull(S.r), sc = o.sc || 1, rot = ((o.rot || 0) % 360 + 360) % 360, sw = rot % 180 ? rh : rw, sh = rot % 180 ? rw : rh;
-  c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * sc)); c.height = Math.max(1, Math.round(sh * sc)); const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-  g.translate(c.width / 2, c.height / 2); g.rotate(rot * Math.PI / 180); if (o.fl) g.scale(-1, 1); g.scale(sc, sc);
-  g.drawImage(S.im, rx, ry, rw, rh, -rw / 2, -rh / 2, rw, rh); g.setTransform(1, 0, 0, 1, 0, 0);
+  const V9 = visObj(o), im = V9 && V9.r ? folha9(V9.r[8]) : S.im, [rx, ry, rw, rh] = rFull(V9 && V9.r || S.r), sc = o.sc || 1, rot = V9 ? 0 : ((o.rot || 0) % 360 + 360) % 360, sw = rot % 180 ? rh : rw, sh = rot % 180 ? rw : rh;
+  c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * sc)); c.height = Math.max(1, Math.round(sh * sc)); if (im === VAZIA9) return c; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.translate(c.width / 2, c.height / 2); g.rotate(rot * Math.PI / 180); if (V9 ? V9.fl : o.fl) g.scale(-1, 1); g.scale(sc, sc);
+  g.drawImage(im, rx, ry, rw, rh, -rw / 2, -rh / 2, rw, rh); g.setTransform(1, 0, 0, 1, 0, 0);
+  if (V9 && V9.r && typeof ESTC !== 'undefined' && ESTC.k && MAP && MAP.kind === 'city' && (EST_FOLHA.test(o.s) || ESTC.k === 'inverno' && (EST_TETO.test(o.s) || EST_BORDA.test(o.s)))) { const D = g.getImageData(0, 0, c.width, c.height); estSprite(o.s, ESTC.k, D.data, c.width, c.height); g.putImageData(D, 0, 0) }
   if (o.tint) {   // cor: pinta o desenho mantendo luz, sombra e contorno
     g.globalCompositeOperation = o.tm || 'color'; g.globalAlpha = o.ta ?? .6; g.fillStyle = o.tint; g.fillRect(0, 0, c.width, c.height);
     g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(objCanvas({ ...o, tint: null }), 0, 0); g.globalCompositeOperation = 'source-over';
@@ -38,7 +52,8 @@ function objCanvas(o) {
 /* caixa onde o objeto é desenhado (mantém o pé no mesmo lugar) */
 function objBox(o) {
   const S = objSrc(o.s); if (!S) return { x: o.x, y: o.y, w: 1, h: 1, foot: o.y };
-  const [, , lw, lh] = S.r, [pl, pt, pr, pb] = S.r.length > 4 ? S.r.slice(4) : [0, 0, 0, 0], sc = o.sc || 1, rot = ((o.rot || 0) % 360 + 360) % 360, foot = o.y + lh, cx = o.x + lw / 2;
+  const [, , lw, lh] = S.r, [pl, pt, pr, pb] = S.r.length > 4 ? S.r.slice(4) : [0, 0, 0, 0], sc = o.sc || 1, V9 = visObj(o), rot = V9 ? 0 : ((o.rot || 0) % 360 + 360) % 360, foot = o.y + lh, cx = o.x + lw / 2;
+  if (V9) { const [, , a, b, l, t, r, d] = V9.r || [0, 0, lw, lh, pl, pt, pr, pb]; return { x: Math.round(cx - (a / 2 + (V9.fl ? r : l)) * sc), y: Math.round(foot - (b + t) * sc), w: Math.round((a + l + r) * sc), h: Math.round((b + t + d) * sc), foot, cx, lw: Math.round(a * sc), lh: Math.round(b * sc) } }
   if (rot) { const rw = lw + pl + pr, rh = lh + pt + pb, w = (rot % 180 ? rh : rw) * sc, h = (rot % 180 ? rw : rh) * sc; return { x: Math.round(cx - w / 2), y: Math.round(foot - h), w: Math.round(w), h: Math.round(h), foot, cx, lw: Math.round((rot % 180 ? lh : lw) * sc), lh: Math.round((rot % 180 ? lw : lh) * sc) } }
   const w = (lw + pl + pr) * sc, h = (lh + pt + pb) * sc; return { x: Math.round(cx - (lw / 2 + (o.fl ? pr : pl)) * sc), y: Math.round(foot - (lh + pt) * sc), w: Math.round(w), h: Math.round(h), foot, cx, lw: Math.round(lw * sc), lh: Math.round(lh * sc) };
 }
@@ -59,6 +74,8 @@ function drawObjAnim(c, o, alpha = 1) {
 /* quadros que um objeto bloqueia quando é colocado no editor */
 function objFoot(o) {
   if (chaoObj(o.s)) return [];
+  { const V9 = visObj(o), pe = V9 && V9.r ? V9.v.pe || [] : A.pe9 && o.s[0] === 'x' && A.pe9[o.s.slice(2)];
+    if (pe) { const b = objBox(o), k = o.sc || 1, e = (V9 ? V9.fl : o.fl) ? -1 : 1, cx = Math.floor(b.cx / T), y = Math.floor((b.foot - 4) / T); if (k === 1) return pe.map(([i, j]) => [cx + i * e, y - j]); const S9 = new Set(pe.map(q => q[0] + ',' + q[1])), L = [], mi = Math.ceil(Math.max(0, ...pe.map(q => Math.abs(q[0]))) * k + 1), mj = Math.ceil(Math.max(0, ...pe.map(q => q[1])) * k + 1); for (let j = 0; j <= mj; j++) for (let i = -mi; i <= mi; i++) if (S9.has(Math.round(i / k) + ',' + Math.floor(j / k))) L.push([cx + i * e, y - j]); return L } }
   const b0 = objBox(o), b = { ...b0, w: b0.lw || b0.w, h: b0.lh || b0.h }, s = o.s.replace(/^[dx]:/, ''), tw = Math.max(1, Math.round(b.w / T)), tiles = [];
   let fw = 1, fh = 1;
   const linha = (k, h) => { const c = Math.floor(b.cx / T), y = Math.floor((b.foot - 4) / T), d = k >> 1, sh = k % 2 ? 0 : Math.round(b.cx / T) - c; for (let j = 0; j < h; j++) for (let i = 0; i < k; i++) tiles.push([c - d + sh + i, y - j]); return tiles };   // peças da v36: largura e fundo em quadros

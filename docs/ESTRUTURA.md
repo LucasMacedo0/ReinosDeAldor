@@ -490,3 +490,6 @@ Tudo em `js/data/dgniveis.js`: `DG_NV` (nível de entrada e por andar), `DG_DROP
 
 ### v98
 `ferramentas/nomes_repetidos.py` roda antes de cada envio: acusa funções globais com o mesmo nome (a última carregada apaga a outra).
+
+### v99 — peças novas do editor e vistas de lado
+228 peças em `assets/peca9_0..3.webp` + `extra5.json` (rects, nome, grupo, luz, `pe` = quadros que a base ocupa, `vis` = vistas `l` lado e `c` costas de todas as peças). As folhas só baixam quando alguém usa (`folha9`). `visObj(o)` em `js/engine/objects.js` escolhe a vista pelo `o.rot`: 90 lado, 180 costas, 270 lado espelhado; peças `x:ch_` giram de verdade. 32 pisos novos em `floors2.webp` (`pisoIm`). Arte: `ferramentas_arte/pintura/novos99.py`, `novos99b.py`, `pisos99.py`, `vistas99.py`.
