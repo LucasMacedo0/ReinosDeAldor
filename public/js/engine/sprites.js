@@ -23,7 +23,7 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
     const resp = m.hd && !e.deadT && col === 0 && row < 4 && !m.fly ? 1 + .014 * Math.sin(now / 380 + (e.ph || 0) * 3) : 1;   // respira parado
     if (m.fly && !e.deadT) oy = Math.sin(now / 220 + (e.ph || 0)) * 2.5;
     const k = sc / m.ns, w = fw * k, dx = cx - w / 2, dy = by - (fw - m.foot) * k * resp + oy;
-    if (m.hd) { c.imageSmoothingEnabled = true; pinta(col * fw, row * fw, fw, fw, dx, dy, w, w * resp); c.imageSmoothingEnabled = false; monPo(e, S.n, cx, by - lf, m.h * k) } else pinta(col * fw, row * fw, fw, fw, dx, dy, w, w);
+    if (m.hd || m.ns >= 2) { c.imageSmoothingEnabled = true; pinta(col * fw, row * fw, fw, fw, dx, dy, w, w * resp); c.imageSmoothingEnabled = false; monPo(e, S.n, cx, by - lf, m.h * k) } else pinta(col * fw, row * fw, fw, fw, dx, dy, w, w);
   } else if (S.type === 'lpc') {
     const dr = LROW[e.dir] ?? 2, A1 = AN[e.anim || 'slash'], A2 = e === P && STATS && STATS.aspd < A1.d ? { ...A1, d: STATS.aspd } : A1, at = now - e.atkT; let row = dr, col = 0, breathe = 0;
     if (e.deadT) { row = 16; col = Math.min(5, Math.floor((now - e.deadT) / 100)) }
@@ -35,10 +35,12 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
     const w = 64 * sc; let dx = cx - w / 2, dy = by - 62 * sc; const em = e.emo && !e.deadT && at >= A2.d && emotePose(e);
     let w88 = null; const h57 = typeof armaAntes === 'function' && (e === P || e.eu || e.cls); if (h57) { armaAntes(c, e, cx, by, sc, S, em ? em.col : col, em ? em.row : row, alpha); c.globalAlpha = alpha; if (w88 = !e.deadT && armaDe(e)) traje88(c, e, w88, cx, by, sc, em ? em.row : row, em ? em.col : col, 0, alpha, em ? em.dx || 0 : 0, em ? (em.dy || 0) * sc : breathe * .5 * sc); c.globalAlpha = alpha }
     if (em) { row = em.row; col = em.col; breathe = 0; dy += (em.dy || 0) * sc; dx += em.dx || 0 }
-    if (em && em.cut) { pinta(col * 64, row * 64, 64, 64 - em.cut, dx, dy, w, (64 - em.cut) * sc); pinta(col * 64 + 16, row * 64 + 62 - 6, 32, 6, dx + 16 * sc, by - 6 * sc, 32 * sc, 6 * sc) } else
-    if (h57 && !hurt && !e.deadT && at >= A2.d && !em && gq().glow) { if (breathe) dy += .5 * sc; corpoVento(c, SI, col * 64, row * 64, dx, dy, sc, e, e.cls || CH.cls) }
-    else if (breathe) { pinta(col * 64, row * 64, 64, 38, dx, dy + sc, w, 38 * sc); pinta(col * 64, row * 64 + 38, 64, 26, dx, dy + 38 * sc, w, 26 * sc) }
-    else pinta(col * 64, row * 64, 64, 64, dx, dy, w, w);
+    const q93 = SI === S.img && !(S.img.pronto && !S.img._ok) ? sv93(SI, row, col) : null, ptf = (sx, sy, sw, sh, X, Y, W2, H2) => { if (!q93) return pinta(col * 64 + sx, row * 64 + sy, sw, sh, X, Y, W2, H2); c.drawImage(q93, sx * 3, sy * 3, sw * 3, sh * 3, X, Y, W2, H2); if (hurt) { c.globalCompositeOperation = 'lighter'; c.drawImage(q93, sx * 3, sy * 3, sw * 3, sh * 3, X, Y, W2, H2); c.globalCompositeOperation = 'source-over' } }; if (q93) c.imageSmoothingEnabled = true;
+    if (em && em.cut) { ptf(0, 0, 64, 64 - em.cut, dx, dy, w, (64 - em.cut) * sc); ptf(16, 56, 32, 6, dx + 16 * sc, by - 6 * sc, 32 * sc, 6 * sc) } else
+    if (h57 && !hurt && !e.deadT && at >= A2.d && !em && gq().glow) { if (breathe) dy += .5 * sc; q93 ? corpoVento(c, q93, 0, 0, dx, dy, sc, e, e.cls || CH.cls, 3) : corpoVento(c, SI, col * 64, row * 64, dx, dy, sc, e, e.cls || CH.cls) }
+    else if (breathe) { ptf(0, 0, 64, 38, dx, dy + sc, w, 38 * sc); ptf(0, 38, 64, 26, dx, dy + 38 * sc, w, 26 * sc) }
+    else ptf(0, 0, 64, 64, dx, dy, w, w);
+    c.imageSmoothingEnabled = false;
     const hd88 = w88 && hdInfo(e, w88); if (S.img._bri && !(em && em.cut) && !hd88) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = alpha * (.35 + .35 * Math.sin(now / 330 + (e.ph || 0))); c.drawImage(S.img._bri, col * 64, row * 64, 64, 64, dx, dy, w, w); c.globalAlpha = alpha; c.globalCompositeOperation = 'source-over'; lendaFx(e, cx, by, sc) }
     if (hd88) { traje88(c, e, w88, cx, by, sc, row, col, 1, alpha, em ? em.dx || 0 : 0, em ? (em.dy || 0) * sc : breathe * .5 * sc); c.globalAlpha = alpha }
     if (h57) { armaDepois(c, e, cx, by, sc, alpha); c.globalAlpha = alpha }

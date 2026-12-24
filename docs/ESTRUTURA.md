@@ -463,3 +463,6 @@ Folhas `assets/mon/<nome>.webp` com 9 colunas (parado + 8 passos; ataque 7; mort
 
 ### v92 — asas, auras e rastros
 `assets/cos/<id>.webp`: uma asa (direita) em 9 posições da batida, 64×92 unidades por quadro, raiz em (8, 58) (`ASA92`, `drawWings` em cosmetics.js). Arte: `ferramentas_arte/r3d/asas92.py` (usa `mon89.c`). Auras: `AURA92` diz os enfeites; `auraFaz` desenha cada camada uma vez e `drawAura` só gira. Rastro: um sinal por passada (`cosTrail`).
+
+### v93 — personagens em alta
+`js/engine/suave93.js`: `sv93(folha, linha, coluna)` amplia o quadro 64×64 para 192×192 com contorno liso e guarda (até 300 quadros; 2 novos por tela). Usado em `drawSprite`, `drawPreview` e no guarda-roupa. Desligado no gráfico Baixa.

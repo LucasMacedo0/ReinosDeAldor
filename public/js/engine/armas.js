@@ -106,8 +106,8 @@ function armaAntes(c, e, cx, by, sc, S, col, row, alpha) { const w = !e.deadT &&
 function armaDepois(c, e, cx, by, sc, alpha) { const w = !e.deadT && !e.semArma && armaDe(e); if (!w || (e.emo && e.emo.k !== 'acenar')) return; armaDesenha(c, e, w, cx, by, sc, e.dir | 0, 1, alpha) }
 /* roupa e capa balançando: o corpo é desenhado em fatias, e as de baixo vão e voltam */
 const PANO = { mago: 1, sacerdotisa: 1, necromante: 1, invocador: 1, monge: .7, arqueira: .6, guardiao: .4, guerreiro: .4 };
-function corpoVento(c, im, sx, sy, dx, dy, sc, e, cls) {
-  const anda = e.moving && now - e.mt < e.dur, k = (PANO[cls] || .5) * sc * (anda ? 1.1 : .8), t = now / (anda ? 150 : 520) + (e.ph || 0) * 2; c.drawImage(im, sx, sy, 64, 44, dx, dy, 64 * sc, 44 * sc); for (let i = 0; i < 5; i++) { const o = Math.sin(t - i * .7) * k * (i + 1) / 5, y = 44 + i * 4; c.drawImage(im, sx, sy + y, 64, 4, dx + o, dy + y * sc, 64 * sc, 4 * sc + .4) }
+function corpoVento(c, im, sx, sy, dx, dy, sc, e, cls, q = 1) {
+  const anda = e.moving && now - e.mt < e.dur, k = (PANO[cls] || .5) * sc * (anda ? 1.1 : .8), t = now / (anda ? 150 : 520) + (e.ph || 0) * 2; c.drawImage(im, sx, sy, 64 * q, 44 * q, dx, dy, 64 * sc, 44 * sc); for (let i = 0; i < 5; i++) { const o = Math.sin(t - i * .7) * k * (i + 1) / 5, y = 44 + i * 4; c.drawImage(im, sx, sy + y * q, 64 * q, 4 * q, dx + o, dy + y * sc, 64 * sc, 4 * sc + .4) }
 }
 /* desenha a arma num quadro de prévia (seleção, criação, guarda-roupa) */
 function armaPrevia(g, w, s, dir, frente, anda, col) { if (frente) traje88Previa(g, w, s, dir, 1, anda, col); try { armaPrevia57(g, w, s, dir, frente, anda) } finally { if (!frente) traje88Previa(g, w, s, dir, 0, anda, col) } }
