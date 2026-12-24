@@ -104,3 +104,7 @@ body.cel.deitado .scr:not(#load):not([hidden]){align-items:flex-start!important;
 body.cel.deitado #login .card{margin:auto 0;padding:12px 18px}body.cel.deitado #login .logo{font-size:26px!important;margin:0 0 4px}body.cel.deitado #login .logo small{display:none}body.cel.deitado #login .card :is(label,.beta){margin-top:4px;margin-bottom:2px}body.cel.deitado #login .card input{min-height:40px;padding-top:6px;padding-bottom:6px}body.cel.deitado #login .gbtn.big{margin-top:8px;min-height:42px}
 body.cel.deitado #volT{left:8px;right:auto;transform:scale(.85);transform-origin:left bottom}
 @media(max-width:860px){body.cel.deitado #volT .volL :is(input,b,span){display:none}body.cel.deitado #volT{padding:4px 8px}}
+/* opções: as cinco abas cabem na tela */
+body.cel .ov .nlado>nav:has([data-mt]){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible}body.cel .nlado>nav [data-mt]{flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:58px;padding:5px 2px;font-size:11px;text-align:center}body.cel .nlado>nav [data-mt] span{white-space:normal;line-height:1.1}
+body.cel.deitado .celG{grid-template-columns:repeat(8,minmax(0,1fr))}
+body.cel .nlado:has(>nav [data-mt]){grid-template-columns:minmax(0,1fr)!important}
