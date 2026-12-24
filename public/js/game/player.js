@@ -1,7 +1,7 @@
 /* ---------------- jogador ---------------- */
 const KD = { ArrowUp: [0, -1], w: [0, -1], W: [0, -1], ArrowDown: [0, 1], s: [0, 1], S: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0], ArrowRight: [1, 0], d: [1, 0], D: [1, 0], pu: [0, -1], pd: [0, 1], pl: [-1, 0], pr: [1, 0] };
 const held = [];
-const stepDur = () => (P.tb.some(b => b.b.spd && b.until > now) ? 143 : 214) / ADMF.spd * (P.slowT > now ? 1.7 : 1) / (1 + (((STATS && STATS.mspd) || 0) + (MAP && MAP.kind === 'city' && !MAP.arena ? 25 : 0)) / 100);
+const stepDur = () => (P.tb.some(b => b.b.spd && b.until > now) ? 143 : 214) / ADMF.spd * (P.slowT > now ? 1.7 : 1) / (1 + (((STATS && STATS.mspd) || 0) + (MAP && MAP.kind === 'city' && !MAP.arena ? 25 : 0) + (RUN && !emLuta() && PERTO.dano[CH.cls] ? PERTO.mv : 0)) / 100);
 /* ataque básico automático: ligado, o herói vai até o alvo e bate; desligado, só as habilidades atacam (no idle ele sempre bate) */
 const atkAuto = () => CH.set.autoAtk !== false || (RUN && RUN.mode === 'idle');
 function toggleAtk() { if (!CH) return; CH.set.autoAtk = CH.set.autoAtk === false; const on = CH.set.autoAtk; log(on ? 'Ataque básico ligado: o herói bate sozinho, parado ou andando.' : 'Ataque básico desligado: agora só as suas habilidades atacam.', on ? 'b' : 'w'); sfx('click'); if (typeof qkDots === 'function') qkDots(); saveAcct() }

@@ -1,6 +1,8 @@
 /* Balanceamento das habilidades fora do PvP (v61): mede o dano por segundo de cada especialização numa luta longa,
    contra 1 inimigo e contra 3 juntos, e ajusta o "mult" das habilidades (menos a inicial) até cada uma ficar no alvo do seu papel.
    uso: node ferramentas/pve_bal.mjs [ajustar pasta-js] */
+/* RITMO=0 mede com o ritmo antigo (antes da v91) */
+const RT = process.env.RITMO === '0' ? { vel: 1, cd: .8, sup: 0, mana: 1 } : { vel: 1.2, cd: .64, sup: 20000, mana: .85 };
 import fs from 'fs'; import vm from 'vm'; import path from 'path';
 const adj = process.argv[2] === 'ajustar', R = process.argv[3] || path.join(path.dirname(new URL(import.meta.url).pathname), '../public/js'), rd = f => fs.readFileSync(path.join(R, f), 'utf8');
 const ctx = { console, Math, Date, document: { getElementById: () => null }, window: {}, localStorage: { getItem: () => null }, performance, P: null }; vm.createContext(ctx);
@@ -12,12 +14,12 @@ function sim(c, sp, n) {
   const base = { ...S.b }, B = k => (base[k] || 0) + ({ aspd: 40, cdr: 15, crit: 25, critDmg: 60, sk: 30 }[k] || 0), TB = k => tb.reduce((a, q) => a + (q.e > t ? q.b[k] || 0 : 0), 0);
   const hit = (m, o) => { let v = m * (1 + (base.atk || 0) / 400) * (1 + TB('atk') / 100); if (o.sk) v *= 1.5 * 1.3; for (const k of ['aoe', 'dot', 'summ']) if (o[k]) v *= (1 + B(k) / 100) * (1 + TB(k) / 100); if (!o.dot) v *= 1 + Math.min(95, B('crit') + TB('crit')) / 100 * (50 + B('critDmg') + TB('critDmg')) / 100; D += v; return v };
   for (; t < 120e3; t += 60) {
-    mp = Math.min(1, mp + .05 * .06 * (1 + (base.mpr || 0) / 100)); if (t - la >= C.aspd / (1 + B('aspd') / 100) / (1 + TB('aspd') / 100)) { la = t; hit(1, {}); const r = tb.find(q => q.r && q.e > t); if (r) hit(r.r * (n > 1 ? 2 : .6), { sk: 1 }) }
+    mp = Math.min(1, mp + .05 * .06 * (1 + (base.mpr || 0) / 100)); if (t - la >= C.aspd / RT.vel / (1 + B('aspd') / 100) / (1 + TB('aspd') / 100)) { la = t; hit(1, {}); const r = tb.find(q => q.r && q.e > t); if (r) hit(r.r * (n > 1 ? 2 : .6), { sk: 1 }) }
     for (const z of zs) if (t >= z.n && t < z.e) { z.n += z.s.tick; for (let i = 0; i < n; i++) if (i ? 1 : 1) hit(z.s.mult * .85, { sk: 1, aoe: 1 }); if (z.s.fim && z.n >= z.e) for (let i = 0; i < n; i++) hit(z.s.fim, { sk: 1, aoe: 1 }) }
     for (const k in dots) { const q = dots[k]; if (t >= q.n && t < q.e) { q.n += 1000; hit(q.m, { sk: 1, dot: 1 }) } } for (const a of sum) if (t < a.e && t >= a.n) { a.n += 1100; hit(a.p / 100, { summ: 1 }) }
     if (t - lc < 180) continue;
-    for (const s of [...L].reverse()) { if ((cd[s.id] || 0) > t || mp < s.mp / 320) continue; if (['heal', 'hot', 'shield'].includes(s.k)) continue; if (s.k === 'summon' && sum.filter(a => a.w === s.what && a.e > t).length >= s.max) continue; if (s.k === 'colhe' && !dots.as1) continue;
-      mp -= s.mp / 320; lc = t; cd[s.id] = t + (s.lvl === 1 && !process.env.ANTES ? 1000 : s.cd * .8 * (1 - Math.min(65, B('cdr') + TB('cdr')) / 100)); const o = { sk: 1 }, m = s.mult;
+    for (const s of [...L].reverse()) { if ((cd[s.id] || 0) > t || mp < s.mp * RT.mana / 320) continue; if (['heal', 'hot', 'shield'].includes(s.k)) continue; if (s.k === 'summon' && sum.filter(a => a.w === s.what && a.e > t).length >= s.max) continue; if (s.k === 'colhe' && !dots.as1) continue;
+      mp -= s.mp * RT.mana / 320; lc = t; cd[s.id] = t + (s.lvl === 1 && !process.env.ANTES ? 1000 : (s.lvl === 30 && RT.sup || s.cd * RT.cd) * (1 - Math.min(65, B('cdr') + TB('cdr')) / 100)); const o = { sk: 1 }, m = s.mult;
       switch (s.k) { case 'hit': case 'dash': case 'leech': case 'salto': hit(m * (s.exec ? 1.3 : 1) * (s.missing ? 1 + s.missing * .25 : 1) * (s.longe ? 1 + s.longe * 3 : 1), o); break; case 'marca': hit(m, o); hit(s.fim, { sk: 1, aoe: 1 }); break; case 'julg': case 'line': for (let i = 0; i < Math.min(n, 2); i++) hit(m, o); break;
         case 'multi': if (s.same) for (let i = 0; i < s.cnt; i++) hit(m, o); else if (n === 1) { hit(m, o); for (let i = 1; i < Math.min(s.cnt, 3); i++) hit(m * .5, o) } else for (let i = 0; i < Math.min(n, s.cnt); i++) hit(m, o); break; case 'chain': { let q = m; for (let i = 0; i < Math.min(n, s.cnt); i++) { hit(q, o); q *= .85 } break }
         case 'aoe': case 'aoeT': for (let i = 0; i < n; i++) hit(m * (s.venSe && dots.as1 ? s.venSe : 1), { sk: 1, aoe: 1 }); break; case 'zone': zs.push({ s, n: t + 150, e: t + s.dur }); break; case 'passo': tb.push({ b: s.b, e: t + s.dur * 1.3 }); zs.push({ s, n: t + 200, e: t + s.chao }); break;

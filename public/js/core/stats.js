@@ -8,10 +8,16 @@ const refAtk = (L) => 12 + 2.3 * (L - 1), refHP = (L) => 110 + 16 * (L - 1), ref
 const MON_VIDA = [[10, 1], [30, 1.6], [100, 2.4], [1000, 2.8], [5000, 3.3], [10000, 4.6], [20000, 6.4], [100000, 8]];
 const monVida = L => { const F = MON_VIDA, n = F.length - 1; if (L <= F[0][0]) return 1; if (L >= F[n][0]) return F[n][1]; let i = 0; while (L > F[i + 1][0]) i++; const [a, x] = F[i], [b, y] = F[i + 1]; return x + (y - x) * Math.log(L / a) / Math.log(b / a) };
 const monRoda = (L, k) => 1 + k * wheelPoints(L);
+/* ritmo de combate (v91): ataque básico 20% mais rápido, recarga 20% menor, suprema em 20 s, mana 15% mais barata.
+   Para as lutas não ficarem mais curtas, os monstros têm mais vida e o dano entre jogadores caiu na mesma conta (PVP_BAL.all). Também vale no servidor. */
+const RITMO = { vel: 1.2, cd: .64, sup: 20000, mana: .85, vida: .25 };
+/* classes que lutam de perto (v91): andam 5% mais rápido só dentro das dungeons, e batem mais forte nos monstros para pagar o tempo de chegar até eles.
+   Nada disso existe entre jogadores */
+const PERTO = { mv: 5, dano: { guerreiro: 1.3, guardiao: 1.4, monge: 1.05 } };
 function monStats(key, L, boss, M, forca = 1) {
   const m = M || MONSTERS[key], b = boss ? 1 : 0, u = Math.min(1, L / 120);   // u: do nível 1 ao 120 a dificuldade nova entra aos poucos
   return {
-    mhp: 3.4 * refAtk(L) * m.hp * (b ? 24 * (1 + .8 * Math.max(0, Math.log10(L / 1000))) : 1) * (1 + .7 * u) * forca * monVida(L) * (monRoda(L, .010) + .03 * Math.max(0, wheelPoints(L) - 400)), atk: (refDef(L) * .85 + .06 * refHP(L)) * m.atk * (b ? 1.5 : 1) * (1.15 + .65 * u) * forca * monRoda(L, .0012),
+    mhp: 3.4 * refAtk(L) * m.hp * (b ? 24 * (1 + .8 * Math.max(0, Math.log10(L / 1000))) : 1) * (1 + .7 * u) * (1 + RITMO.vida * (.6 + .4 * u)) * forca * monVida(L) * (monRoda(L, .010) + .03 * Math.max(0, wheelPoints(L) - 400)), atk: (refDef(L) * .85 + .06 * refHP(L)) * m.atk * (b ? 1.5 : 1) * (1.15 + .65 * u) * forca * monRoda(L, .0012),
     def: (.14 + .1 * u) * refAtk(L) * m.def * monRoda(L, .0012), gold: (4 + L * 1.1) * m.gold * (b ? 30 : 1), lvl: L,
     xp: xpFor(L) * m.xp / killsNeeded(L) * (b ? 12 : 1)
   };
@@ -74,7 +80,7 @@ function calcStats(ch, now = Date.now()) {
   const atk = (base.atk + g.atk * L + flat.atk) * (1 + B.atk / 100);
   const def = (base.def + g.def * L + flat.def) * (1 + (B.def + X.def) / 100);
      // PvP com poder real: estes mesmos números; só a vida é × PVP_HPR
-  STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: ch._pvp === 2 ? mhp * PVP_HPR * pvpVida(ch.lvl) * pvpCorpo(ch.spec, 1) : mhp, mmp, atk, def: ch._pvp === 2 ? def * pvpFirme(ch.spec, 1) : def, crit, critT, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
+  STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: ch._pvp === 2 ? mhp * PVP_HPR * pvpVida(ch.lvl) * pvpCorpo(ch.spec, 1) : mhp, mmp, atk, def: ch._pvp === 2 ? def * pvpFirme(ch.spec, 1) : def, crit, critT, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / RITMO.vel / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
   return comEfeitos(STATS, TB);
 }
 /* PvP (v45): a armadura não conta. Valem a classe, a especialização, a roda e um pouquinho o nível.
@@ -83,10 +89,10 @@ const EQ_KIT = { atk: 493, def: 320, hp: 2320 };
 function eqStats(ch, now) {
   const C = CLASSES[ch.cls], B = emptyB(), spec = C.specs.find(s => s.id === ch.spec) || C.specs[0], N = pvpNivel(ch.lvl); addB(B, spec.b); addB(B, pvpRoda(ch.spec, ch.wheel, ch.lvl));
   const TB = efeitos(B), b = C.base, g = C.grow, L = PVP_EQ_LVL - 1, atk = (b.atk + g.atk * L + EQ_KIT.atk) * (1 + B.atk / 100) * N.atk;
-  return STATS = comEfeitos({ C, spec, B, X: null, atkV: atk, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100) * N.hp * pvpCorpo(ch.spec), mmp: 10 * (b.mp + g.mp * L) * (1 + B.mpr / 200), atk, def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100) * pvpFirme(ch.spec), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} }, TB);
+  return STATS = comEfeitos({ C, spec, B, X: null, atkV: atk, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100) * N.hp * pvpCorpo(ch.spec), mmp: 10 * (b.mp + g.mp * L) * (1 + B.mpr / 200), atk, def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100) * pvpFirme(ch.spec), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / RITMO.vel / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} }, TB);
 }
 /* quanto dano por segundo este herói faz, mais ou menos. Serve só para acertar o ritmo da luta com poder real */
-const pvpForca = S => atkRef(S) * (1 + S.B.all / 100) * (1 + S.B.sk / 200) * (1 + S.crit / 100 * S.critDmg / 100) * (.35 * S.C.aspd / S.aspd + .65 / (1 - S.cdr / 100));
+const pvpForca = S => atkRef(S) * (1 + S.B.all / 100) * (1 + S.B.sk / 200) * (1 + S.crit / 100 * S.critDmg / 100) * (.35 * S.C.aspd / RITMO.vel / S.aspd + .65 / (1 - S.cdr / 100));
 const pvpFicha = S => ({ atk: S.atk, def: S.def, mhp: S.mhp, ref: atkRef(S), dps: pvpForca(S) });
 /* PODER (v72): um número só que diz quem tende a ganhar. Conta tudo que entra na luta: ataque, área, sangramento, invocação, crítico, velocidade, recarga,
    vida e defesa, com o ajuste de cada especialização no PvP. Antes ficavam de fora recarga, dano de habilidade, área e bônus gerais, e a velocidade contava demais:

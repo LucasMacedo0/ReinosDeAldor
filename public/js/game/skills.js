@@ -3,10 +3,10 @@ function specSkills() { return (typeof SPEC_SKILLS !== 'undefined' && SPEC_SKILL
 /* barra de 10 espaços: a ordem que o jogador montou na tela Habilidades (null = espaço vazio) */
 function skillList() { const L = specSkills(), S = CH.slotsBy && CH.slotsBy[CH.spec]; if (!S || !S.some(id => L.some(s => s.id === id))) return L; return S.map(id => id ? L.find(s => s.id === id) || null : null) }
 /* custo: sobe com o nível, mas nunca passa de uma fatia da barra (s.mp / 320). Assim a mana dura em qualquer nível e em qualquer classe */
-function custoOf(s) { if (emLuta() && !pvpReal()) return STATS.mmp * s.mp / 320 * PVP_MP.custo; return Math.min(s.mp * (1 + CH.lvl * .02), STATS.mmp * s.mp / 320) }
+function custoOf(s) { if (emLuta() && !pvpReal()) return STATS.mmp * s.mp / 320 * PVP_MP.custo * RITMO.mana; return Math.min(s.mp * (1 + CH.lvl * .02), STATS.mmp * s.mp / 320) * RITMO.mana }
 /* a primeira habilidade de todo personagem volta sempre em 1 segundo. No PvP as curas e escudos valem a % inteira, mas demoram mais para voltar */
 const ehCura = s => s.k === 'heal' || s.k === 'hot' || s.k === 'shield' || !!s.heal && s.k !== 'leech' || !!s.healPct || !!(s.b && s.b.regen);
-function cdOf(s) { const v = 1 + (ADMF.vhab || 0) / 100; if (s.lvl === 1) return s.cd / v; return s.cd * (emLuta() && ehCura(s) ? PVP_CD_CURA : .8 * (1 - STATS.cdr / 100)) / v }
+function cdOf(s) { const v = 1 + (ADMF.vhab || 0) / 100; if (s.lvl === 1) return s.cd / v; return (emLuta() && ehCura(s) ? s.cd * PVP_CD_CURA : (s.lvl === 30 ? RITMO.sup : s.cd * RITMO.cd) * (1 - STATS.cdr / 100)) / v }
 function nearest(from, maxD, n = 1, filter) { return MONS.filter(m => m.hp > 0 && alcanca(from, m, maxD) && (!filter || filter(m))).sort((a, b) => cheb(from, a) - cheb(from, b)).slice(0, n) }
 function within(cx, cy, rad) { const R = rad * T, o = { x: Math.floor(cx / T), y: Math.floor((cy - 4) / T) }; return MONS.filter(m => { if (!vendo(o, m)) return false; const [x, y] = efeet(m); const dx = Math.max(0, Math.abs(x - cx) - (m.rx || 0) * T), dy = (y - cy) / .7; return dx * dx + dy * dy <= R * R }) }
 function castSkill(i, auto) {

@@ -59,7 +59,7 @@ export function limpa(c, now) {
 const xpMob = L => xpFor(L) / killsNeeded(L);
 /* o herói mata e aguenta os monstros deste lugar? devolve monstros por segundo (0 = não aguenta) */
 function matador(f, L, forca, ajuda) {
-  const m = monStats('lobo', Math.max(1, L), false, null, forca), S = f.S, hit = Math.max(m.atk * .2, m.atk - S.def * .85) / Math.max(1, S.mhp), dps = f.golpe * S.atk * (1 + S.crit / 100 * S.critDmg / 100) * 1000 / S.aspd * 7, ttk = m.mhp / Math.max(dps * .1, dps - m.def);
+  const m = monStats('lobo', Math.max(1, L), false, null, forca), S = f.S, hit = Math.max(m.atk * .2, m.atk - S.def * .85) / Math.max(1, S.mhp), dps = f.golpe * S.atk * (1 + S.crit / 100 * S.critDmg / 100) * 1000 / S.aspd * 9, ttk = m.mhp / Math.max(dps * .1, dps - m.def);
   if (!ajuda && hit > .6 && ttk > 2) return 0; return Math.min(3.2, 1.3 + (ajuda ? 2.7 : 18 / Math.max(.05, ttk)));
 }
 const MINA = id => /^mina/.test(id) && id !== 'minas';   // a mina da cidade: desce por escada, sem precisar vencer monstros

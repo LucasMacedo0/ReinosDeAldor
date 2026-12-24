@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '90';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '91';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -557,7 +557,7 @@ export class World extends DurableObject {
   async festaGrande(ids) { for (const [w, b] of this.all()) if (ids.includes(b.uid)) { const fe = await this.festaDa(b, EV_GRANDE_P.s); if (fe) this.send(w, { t: 'evg', s: EV_GRANDE_P.s, fe }) } }
   /* chefe das 19h, em Nevália: a vida cresce com a quantidade de gente online */
   async chefeHora(t) {
-    const n = this.all().filter(([, a]) => a.name).length; if (this.boss || !n) return; const L = CHEFES_HORA, key = L[Math.floor(t / 864e5) % L.length], hp = Math.round(1800 * Math.pow(n, .85)); this.boss = { id: 'b' + t, ev: 1, key, name: MONSTERS[key].n, city: EV_CIDADE, x: 121, y: 118, hp, mhp: hp, end: t + 15 * 60e3, dmg: {} }; await this.ctx.storage.put('boss', this.boss);
+    const n = this.all().filter(([, a]) => a.name).length; if (this.boss || !n) return; const L = CHEFES_HORA, key = L[Math.floor(t / 864e5) % L.length], hp = Math.round(2250 * Math.pow(n, .85)); this.boss = { id: 'b' + t, ev: 1, key, name: MONSTERS[key].n, city: EV_CIDADE, x: 121, y: 118, hp, mhp: hp, end: t + 15 * 60e3, dmg: {} }; await this.ctx.storage.put('boss', this.boss);
     for (const [w, a] of this.all()) if (a.name) this.send(w, { t: 'wb', b: this.bpub(), novo: 1 });
   }
   async alarm() {

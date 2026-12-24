@@ -1,6 +1,6 @@
 /* ---------------- combate ---------------- */
 function rollDmg(mult, o = {}) {
-  const S = STATS, B = S.B, E = S.TB; let v = S.atk * mult * (1 + E.atk / 100) * (1 + B.all / 100) * (.9 + Math.random() * .2) * ADMF.dmg;
+  const S = STATS, B = S.B, E = S.TB; let v = S.atk * mult * (1 + E.atk / 100) * (1 + B.all / 100) * (.9 + Math.random() * .2) * ADMF.dmg * (emLuta() ? 1 : PERTO.dano[CH.cls] || 1);
   if (o.tag && o.tag === CH.spec) v *= 1.5 * (1 + B.sk / 100);
   if (o.aoe) v *= (1 + B.aoe / 100) * (1 + E.aoe / 100); if (o.dot) v *= (1 + B.dot / 100) * (1 + E.dot / 100); if (o.summ) v *= (1 + B.summ / 100) * (1 + E.summ / 100);
   const crit = !o.dot && Math.random() * 100 < S.crit; if (crit) v *= 1 + S.critDmg / 100; v *= danoRoda(S, o, crit);

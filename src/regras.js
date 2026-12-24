@@ -856,17 +856,17 @@ const STORY = [
 /* Balanceamento só do PvP, medido por simulação (ferramentas/pvp_sim.mjs):
    all = dano geral entre jogadores,
    dmg = ajuste de cada especialização para todas ficarem perto de 50% de vitórias. */
-const PVP_BAL = { all: 1, dmg: {furia: 0.604, armas: 0.549, gladiador: 0.83, fogo: 1.256, gelo: 1.09, arcano: 1.385, precisao: 1.294, tempestade: 1.261, selvagem: 1.051, bastiao: 0.608, vinganca: 0.612, juramento: 0.605, luz: 1.164, natureza: 1.222, lua: 1.046, ossos: 1.17, praga: 1.179, sangue: 0.907, punho: 0.679, vento: 0.707, harmonia: 0.492, elemental: 1.156, draconico: 1.273, espectral: 1.081} };
+const PVP_BAL = { all: .82, dmg: {furia: 0.594, armas: 0.554, gladiador: 0.796, fogo: 1.29, gelo: 1.088, arcano: 1.398, precisao: 1.306, tempestade: 1.277, selvagem: 1.044, bastiao: 0.59, vinganca: 0.562, juramento: 0.582, luz: 1.177, natureza: 1.259, lua: 1.067, ossos: 1.184, praga: 1.22, sangue: 0.915, punho: 0.663, vento: 0.675, harmonia: 0.494, elemental: 1.165, draconico: 1.276, espectral: 1.078} };
 /* no poder real a roda e o equipamento favorecem algumas especializações: este ajuste devolve o equilíbrio entre elas (medido do nível 100 ao 100 mil, v65).
    O nível, os itens e a build de cada jogador continuam contando inteiros */
-const PVP_REAL = {furia: 0.926, armas: 1.115, gladiador: 0.78, fogo: 2.101, gelo: 1.754, arcano: 1.679, precisao: 1.295, tempestade: 1.961, selvagem: 1.72, bastiao: 2.083, vinganca: 1.15, juramento: 2.072, luz: 2.291, natureza: 1.927, lua: 1.285, ossos: 1.948, praga: 1.541, sangue: 1.396, punho: 0.613, vento: 0.98, harmonia: 1.658, elemental: 1.967, draconico: 1.503, espectral: 1.786};
+const PVP_REAL = {furia: 0.992, armas: 1.124, gladiador: 0.84, fogo: 2.001, gelo: 1.613, arcano: 1.606, precisao: 1.248, tempestade: 1.854, selvagem: 1.549, bastiao: 2.237, vinganca: 1.326, juramento: 2.11, luz: 2.161, natureza: 1.755, lua: 1.159, ossos: 1.885, praga: 1.44, sangue: 1.289, punho: 0.637, vento: 1.118, harmonia: 1.905, elemental: 1.835, draconico: 1.421, espectral: 1.712};
 /* v65: firmeza de cada especialização no PvP: mexe na defesa, na vida (raiz) e no dano refletido. Quem aguenta demais perde aqui, e não no dano:
    assim ninguém fica sem bater. Cura, escudo e poção devolvem sempre a % inteira. B = poder balanceado, R = poder real */
-const PVP_FIRME_B = {furia: 0.703, armas: 0.696, gladiador: 0.677, fogo: 0.798, gelo: 0.763, arcano: 0.793, precisao: 0.795, tempestade: 0.824, selvagem: 0.76, bastiao: 0.735, vinganca: 0.592, juramento: 0.745, luz: 0.832, natureza: 0.818, lua: 0.783, ossos: 0.809, praga: 0.783, sangue: 0.843, punho: 0.668, vento: 0.663, harmonia: 0.884, elemental: 0.792, draconico: 0.784, espectral: 0.787};
-const PVP_FIRME_R = {furia: 0.337, armas: 0.795, gladiador: 0.337, fogo: 0.878, gelo: 0.93, arcano: 1.142, precisao: 0.887, tempestade: 0.884, selvagem: 0.87, bastiao: 0.256, vinganca: 0.262, juramento: 0.41, luz: 1.016, natureza: 0.995, lua: 1.196, ossos: 0.911, praga: 0.902, sangue: 0.966, punho: 0.509, vento: 0.497, harmonia: 0.294, elemental: 0.905, draconico: 0.905, espectral: 1.003};
+const PVP_FIRME_B = {furia: 0.593, armas: 0.558, gladiador: 0.581, fogo: 0.776, gelo: 0.734, arcano: 0.793, precisao: 0.756, tempestade: 0.719, selvagem: 0.678, bastiao: 0.657, vinganca: 0.594, juramento: 0.648, luz: 0.825, natureza: 0.825, lua: 0.776, ossos: 0.792, praga: 0.777, sangue: 0.84, punho: 0.6, vento: 0.565, harmonia: 0.731, elemental: 0.787, draconico: 0.764, espectral: 0.776};
+const PVP_FIRME_R = {furia: 0.535, armas: 0.538, gladiador: 0.48, fogo: 0.627, gelo: 0.7, arcano: 0.977, precisao: 0.769, tempestade: 0.731, selvagem: 0.601, bastiao: 0.521, vinganca: 0.505, juramento: 0.427, luz: 0.776, natureza: 0.722, lua: 0.708, ossos: 0.817, praga: 0.72, sangue: 0.72, punho: 0.572, vento: 0.675, harmonia: 0.53, elemental: 0.711, draconico: 0.744, espectral: 0.868};
 const pvpCorpo = (spec, real) => Math.sqrt(pvpFirme(spec, real)), pvpRefl = (spec, real) => Math.min(1, pvpFirme(spec, real));
 const pvpFirme = (spec, real) => (real ? PVP_FIRME_R : PVP_FIRME_B)[spec] || 1;
-const PVP_HP = 42, PVP_HPR = 123;   // vida × 36 no balanceado e × PVP_HPR no poder real (v65: segura a duração média em 118 s e 140 s)
+const PVP_HP = 41, PVP_HPR = 110;   // vida × 36 no balanceado e × PVP_HPR no poder real (v65: segura a duração média em 118 s e 140 s)
 /* ritmo da luta: a mana volta rápido e cada habilidade gasta pouco;
    depois de 60 s o dano dos dois lados sobe 5% por segundo, então nenhuma luta fica infinita */
 const PVP_MP = { custo: .5, volta: .07 }, pvpFuria = t => 1 + Math.max(0, t - 60000) / 1000 * .05;
@@ -1034,10 +1034,16 @@ const refAtk = (L) => 12 + 2.3 * (L - 1), refHP = (L) => 110 + 16 * (L - 1), ref
 const MON_VIDA = [[10, 1], [30, 1.6], [100, 2.4], [1000, 2.8], [5000, 3.3], [10000, 4.6], [20000, 6.4], [100000, 8]];
 const monVida = L => { const F = MON_VIDA, n = F.length - 1; if (L <= F[0][0]) return 1; if (L >= F[n][0]) return F[n][1]; let i = 0; while (L > F[i + 1][0]) i++; const [a, x] = F[i], [b, y] = F[i + 1]; return x + (y - x) * Math.log(L / a) / Math.log(b / a) };
 const monRoda = (L, k) => 1 + k * wheelPoints(L);
+/* ritmo de combate (v91): ataque básico 20% mais rápido, recarga 20% menor, suprema em 20 s, mana 15% mais barata.
+   Para as lutas não ficarem mais curtas, os monstros têm mais vida e o dano entre jogadores caiu na mesma conta (PVP_BAL.all). Também vale no servidor. */
+const RITMO = { vel: 1.2, cd: .64, sup: 20000, mana: .85, vida: .25 };
+/* classes que lutam de perto (v91): andam 5% mais rápido só dentro das dungeons, e batem mais forte nos monstros para pagar o tempo de chegar até eles.
+   Nada disso existe entre jogadores */
+const PERTO = { mv: 5, dano: { guerreiro: 1.3, guardiao: 1.4, monge: 1.05 } };
 function monStats(key, L, boss, M, forca = 1) {
   const m = M || MONSTERS[key], b = boss ? 1 : 0, u = Math.min(1, L / 120);   // u: do nível 1 ao 120 a dificuldade nova entra aos poucos
   return {
-    mhp: 3.4 * refAtk(L) * m.hp * (b ? 24 * (1 + .8 * Math.max(0, Math.log10(L / 1000))) : 1) * (1 + .7 * u) * forca * monVida(L) * (monRoda(L, .010) + .03 * Math.max(0, wheelPoints(L) - 400)), atk: (refDef(L) * .85 + .06 * refHP(L)) * m.atk * (b ? 1.5 : 1) * (1.15 + .65 * u) * forca * monRoda(L, .0012),
+    mhp: 3.4 * refAtk(L) * m.hp * (b ? 24 * (1 + .8 * Math.max(0, Math.log10(L / 1000))) : 1) * (1 + .7 * u) * (1 + RITMO.vida * (.6 + .4 * u)) * forca * monVida(L) * (monRoda(L, .010) + .03 * Math.max(0, wheelPoints(L) - 400)), atk: (refDef(L) * .85 + .06 * refHP(L)) * m.atk * (b ? 1.5 : 1) * (1.15 + .65 * u) * forca * monRoda(L, .0012),
     def: (.14 + .1 * u) * refAtk(L) * m.def * monRoda(L, .0012), gold: (4 + L * 1.1) * m.gold * (b ? 30 : 1), lvl: L,
     xp: xpFor(L) * m.xp / killsNeeded(L) * (b ? 12 : 1)
   };
@@ -1100,7 +1106,7 @@ function calcStats(ch, now = Date.now()) {
   const atk = (base.atk + g.atk * L + flat.atk) * (1 + B.atk / 100);
   const def = (base.def + g.def * L + flat.def) * (1 + (B.def + X.def) / 100);
      // PvP com poder real: estes mesmos números; só a vida é × PVP_HPR
-  STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: ch._pvp === 2 ? mhp * PVP_HPR * pvpVida(ch.lvl) * pvpCorpo(ch.spec, 1) : mhp, mmp, atk, def: ch._pvp === 2 ? def * pvpFirme(ch.spec, 1) : def, crit, critT, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
+  STATS = { C, spec, B, X, atkV: atk * (1 + (X.all + X.atk) / 100), mhp: ch._pvp === 2 ? mhp * PVP_HPR * pvpVida(ch.lvl) * pvpCorpo(ch.spec, 1) : mhp, mmp, atk, def: ch._pvp === 2 ? def * pvpFirme(ch.spec, 1) : def, crit, critT, critDmg: 50 + B.critDmg, aspd: Math.max(40, C.aspd / RITMO.vel / Math.max(.1, 1 + (Math.min(B.aspd, 200) + (ADMF.vatq || 0)) / 100)), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 120), sets };
   return comEfeitos(STATS, TB);
 }
 /* PvP (v45): a armadura não conta. Valem a classe, a especialização, a roda e um pouquinho o nível.
@@ -1109,10 +1115,10 @@ const EQ_KIT = { atk: 493, def: 320, hp: 2320 };
 function eqStats(ch, now) {
   const C = CLASSES[ch.cls], B = emptyB(), spec = C.specs.find(s => s.id === ch.spec) || C.specs[0], N = pvpNivel(ch.lvl); addB(B, spec.b); addB(B, pvpRoda(ch.spec, ch.wheel, ch.lvl));
   const TB = efeitos(B), b = C.base, g = C.grow, L = PVP_EQ_LVL - 1, atk = (b.atk + g.atk * L + EQ_KIT.atk) * (1 + B.atk / 100) * N.atk;
-  return STATS = comEfeitos({ C, spec, B, X: null, atkV: atk, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100) * N.hp * pvpCorpo(ch.spec), mmp: 10 * (b.mp + g.mp * L) * (1 + B.mpr / 200), atk, def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100) * pvpFirme(ch.spec), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} }, TB);
+  return STATS = comEfeitos({ C, spec, B, X: null, atkV: atk, mhp: PVP_HP * (b.hp + g.hp * L + EQ_KIT.hp) * (1 + (B.hp + B.all) / 100) * N.hp * pvpCorpo(ch.spec), mmp: 10 * (b.mp + g.mp * L) * (1 + B.mpr / 200), atk, def: (b.def + g.def * L + EQ_KIT.def) * (1 + B.def / 100) * pvpFirme(ch.spec), crit: clamp(10 + B.crit, 0, 60), critDmg: 50 + B.critDmg, aspd: C.aspd / RITMO.vel / (1 + Math.min(B.aspd, 200) / 100), cdr: clamp(B.cdr, 0, 50), mspd: Math.min(B.mspd || 0, 60), sets: {} }, TB);
 }
 /* quanto dano por segundo este herói faz, mais ou menos. Serve só para acertar o ritmo da luta com poder real */
-const pvpForca = S => atkRef(S) * (1 + S.B.all / 100) * (1 + S.B.sk / 200) * (1 + S.crit / 100 * S.critDmg / 100) * (.35 * S.C.aspd / S.aspd + .65 / (1 - S.cdr / 100));
+const pvpForca = S => atkRef(S) * (1 + S.B.all / 100) * (1 + S.B.sk / 200) * (1 + S.crit / 100 * S.critDmg / 100) * (.35 * S.C.aspd / RITMO.vel / S.aspd + .65 / (1 - S.cdr / 100));
 const pvpFicha = S => ({ atk: S.atk, def: S.def, mhp: S.mhp, ref: atkRef(S), dps: pvpForca(S) });
 /* PODER (v72): um número só que diz quem tende a ganhar. Conta tudo que entra na luta: ataque, área, sangramento, invocação, crítico, velocidade, recarga,
    vida e defesa, com o ajuste de cada especialização no PvP. Antes ficavam de fora recarga, dano de habilidade, área e bônus gerais, e a velocidade contava demais:
@@ -1185,7 +1191,7 @@ const petKeys = (p, o) => [p.spr, ...(o && o.lado && +o.lvl >= PET_NV ? [p.spr +
            É a régua que transforma a sua força de verdade em dano no chefe
    ===================================================================== */
 const REF_NV = [[30, 416.9, 2381, 218.3, 9], [60, 856.4, 4733, 437, 12], [100, 1481, 8321, 756.1, 15.5], [300, 5546, 3e4, 2835, 23], [1000, 20070, 107800, 10350, 36], [2500, 59780, 305200, 29530, 44], [5000, 249800, 800900, 68520, 54], [1e4, 1541e3, 2524e3, 188700, 63], [2e4, 7268e3, 8736e3, 564700, 72], [5e4, 506e5, 5e7, 2854e3, 82], [1e5, 2143e5, 1934e5, 1047e4, 90], [1e6, 2304e7, 1872e7, 9711e5, 110], [1e7, 2375e9, 1867e9, 9602e7, 118], [1e8, 2459e11, 1860e11, 9591e9, 125], [1e9, 2474e13, 1861e13, 9619e11, 130]];
-function refNv(L) { L = Math.max(1, +L || 1); const F = REF_NV, n = F.length - 1; let i = 0; if (L <= F[0][0]) return { ref: F[0][1] * L / 30, mhp: F[0][2] * L / 30, def: F[0][3] * L / 30, u: 8 }; while (i < n - 1 && L > F[i + 1][0]) i++; const a = F[i], b = F[i + 1], k = Math.log(L / a[0]) / Math.log(b[0] / a[0]), m = j => a[j] * Math.pow(b[j] / a[j], k); return { ref: m(1), mhp: m(2), def: m(3), u: m(4) } }
+function refNv(L) { L = Math.max(1, +L || 1); const F = REF_NV, n = F.length - 1; let i = 0; if (L <= F[0][0]) return { ref: F[0][1] * L / 30, mhp: F[0][2] * L / 30, def: F[0][3] * L / 30, u: 10 }; while (i < n - 1 && L > F[i + 1][0]) i++; const a = F[i], b = F[i + 1], k = Math.log(L / a[0]) / Math.log(b[0] / a[0]), m = j => a[j] * Math.pow(b[j] / a[j], k); return { ref: m(1), mhp: m(2), def: m(3), u: m(4) * 1.25 } }   // × 1,25: ritmo novo de combate (v91), vale para a vida do chefe e para o limite de dano
 /* quanto um golpe do chefe pesa para este herói, comparado com o herói de referência do nível do chefe */
 const pesoGolpe = (R, f) => Math.max(.02, Math.min(30, R.mhp / Math.max(1, f.mhp) * 2 * R.def / (R.def + Math.max(0, f.def || 0))));
 const NIVEIS_RAIDE = [50, 100, 300, 1000, 5000, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9];

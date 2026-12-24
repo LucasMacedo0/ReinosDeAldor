@@ -457,3 +457,6 @@ A arqueira agora usa as mesmas peças em alta (`hd_arqueira.webp`; `python3 traj
 
 ### v90 — monstros
 Folhas `assets/mon/<nome>.webp` com 9 colunas (parado + 8 passos; ataque 7; morte 6) e `hd: 1` no `meta.json`; `ns` e `fw` já vêm na escala maior, então `scale` do monstro continua valendo igual. Arte: `ferramentas_arte/r3d/monstros89.py` (modelos), `base89.py` (peças e movimentos) e `mon89.c` (luz e textura; `gcc -O3 -march=native -ffast-math -fopenmp mon89.c -o mon89 -lm`, caminho em `MON89`). `cao.png` é o cachorro da cidade. Partículas por monstro: `MONPO` em `sprites.js`.
+
+### v91 — ritmo de combate
+`RITMO` (js/core/stats.js): velocidade do básico, recarga, suprema (habilidade de nível 30) em 20 s, mana e vida extra dos monstros (`monStats`). Raide e quest usam `refNv().u × 1,25`. `PERTO`: classes de perto andam +5% nas dungeons e têm dano extra só contra monstros (nunca em `emLuta()`). PvP: `PVP_BAL.all = .82` e tabelas refeitas por `pvp_sim.mjs` (`RITMO=0` mede o ritmo antigo).
