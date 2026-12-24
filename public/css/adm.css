@@ -62,3 +62,6 @@
 
 .epal{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.epal button{padding:2px;border-radius:7px;border:2px solid transparent;background:#14110d;min-width:0}.epal button[aria-pressed=true]{border-color:#f2d488;background:#33291a}.epal canvas{display:block;width:100%;border-radius:5px}.epal small{display:block;font-size:10.5px;line-height:13px;font-weight:800;padding:2px 1px;color:#e6dcc2}
 #dunLive .cebody{max-height:46vh}#dunLive .ctabs{margin-bottom:6px}
+
+/* NPCs no editor (v100) */
+.npgal{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.npgal button{padding:2px;border-radius:7px;border:2px solid transparent;background:#14110d;min-width:0}.npgal button[aria-pressed=true]{border-color:#ffd166;background:#2e2515}.npgal canvas{width:100%;aspect-ratio:1;display:block}.npgal small{display:block;font-size:10px;line-height:12px;font-weight:700;color:#cdbf9c;overflow:hidden;text-overflow:ellipsis}.npv{grid-template-columns:repeat(2,1fr)}

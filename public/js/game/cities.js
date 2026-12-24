@@ -110,6 +110,6 @@ function cityFromMap(M) {
   for (let y = 0; y < H; y++) { let r = '', b = ''; for (let x = 0; x < W; x++) { const v = M.fl[y * W + x]; r += v ? FLOOR_LIST[v - 1].ch : ' '; b += M.blk[y * W + x] ? '1' : '0' } piso.push(r.replace(/\s+$/, '')); bl.push(b) }
   const clean = o => { const r = { s: o.s, x: Math.round(o.x), y: Math.round(o.y), by: Math.round(o.by ?? objBox(o).foot) }; for (const k of ['fl', 'rot', 'sc', 'tint', 'ta', 'tm', 'occ', 'bk', 'cl', 'apagado']) if (o[k]) r[k] = o[k]; return r };
   return { ...d, W, H, piso, bloqueio: bl, estrada: estEnc(M.es, W, H), objs: M.objs.map(clean), luzes: M.lights, chamas: M.flames, fumacas: M.smokes, coleta: M.nodes,
-    npcs: (d.npcs || []).map(n => { const e = NPCE.find(q => q.id === n.id); return e ? { ...n, x: e.x, y: e.y, dir: e.dir } : n }),
+    npcs: (d.npcs || []).map(({ _k, ...n }) => { const e = NPCE.find(q => q.id === n.id); return e ? { ...n, x: e.x, y: e.y, dir: e.dir } : n }),
     portais: M.portals.map(p => ({ x: p.x, y: p.y, n: p.n })), dportal: M.portal ? { tx: M.portal.tx, ty: M.portal.ty } : null, inicio: M.start, passeio: M.roam, zonas: M.zonas };
 }

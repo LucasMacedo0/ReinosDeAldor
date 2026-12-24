@@ -53,15 +53,15 @@ function renderCityEd() {
     <label class="sel"><input type="checkbox" id="ceCol" ${CE.col ? 'checked' : ''}> Pintar colisão (vermelho = não dá para andar)</label><p class="mut">Com a colisão ligada, clique e arraste no mapa para marcar ou desmarcar.</p>`;
   } else if (CE.tab === 'npc') {
     const list = MAP.def.npcs || [], n = CE.npc ? list.find(q => q.id === CE.npc) : null, lk = n && (n.look || {});
-    body = `<input id="ceNq" placeholder="Buscar NPC…" value="${esc(CE.nq || '')}"><p class="mut">Arraste o NPC no mapa, ou escolha aqui e clique no lugar novo. Vale para todos.</p><div class="nlist">${list.map(q => `<button data-np="${q.id}" aria-pressed="${CE.npc === q.id}">${esc(q.n)}<small>${esc(q.r || '')}</small></button>`).join('')}</div><div class="acts" style="margin:4px 0"><button class="gbtn" id="ceNpcNew">+ Novo NPC aqui</button></div>
-    ${n ? `<p class="mut">Clique no mapa para mudar ${esc(n.n)} de lugar.</p><div class="af1"><label>Nome<input data-nf="n" value="${esc(n.n)}"></label><label>Título<input data-nf="r" value="${esc(n.r || '')}"></label>
+    const pt = n && npcPartes(n); body = CE.nadd ? npcGaleria() : `<input id="ceNq" placeholder="Buscar NPC…" value="${esc(CE.nq || '')}"><p class="mut">Arraste o NPC no mapa, ou escolha aqui e clique no lugar novo. Vale para todos.</p><div class="nlist">${list.map(q => `<button data-np="${q.id}" aria-pressed="${CE.npc === q.id}">${esc(q.n)}<small>${esc(q.r || '')}</small></button>`).join('')}</div><div class="acts" style="margin:4px 0"><button class="gbtn" id="ceNpcNew">+ Adicionar NPC</button></div>
+    ${n ? `<p class="mut">Clique no mapa para mudar ${esc(n.n)} de lugar. Tecla R vira.</p><div class="af1">${pt.vira}<label>Nome<input data-nf="n" value="${esc(n.n)}"></label><label>Título<input data-nf="r" value="${esc(n.r || '')}"></label>
       <label>Função<select data-nf="fn">${Object.entries(NPC_FN).map(([k, v]) => `<option value="${k}" ${(n.fn || '') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}<option value="" ${!n.fn ? 'selected' : ''}>a original</option></select></label>
       ${n.fn === 'loja' ? `<label>Loja<select data-nf="shop">${shopIds().map(id => `<option value="${id}" ${(n.shop || 'suprimentos') === id ? 'selected' : ''}>${esc(getShop(id).n)}</option>`).join('')}</select></label><div class="acts"><button class="gbtn" id="ceShopEd">Editar produtos e preços</button><button class="sbtn" id="ceShopNew">+ Loja nova para este NPC</button></div>` : ''}
       <label>Falas (uma por linha)<textarea data-nf="fala">${esc((n.fala || []).join('\n'))}</textarea></label>
       <label>Visual<select data-lk="cls">${n.look ? '' : '<option value="">o original</option>'}${Object.entries(CLASSES).map(([k, c]) => `<option value="${k}" ${lk.cls === k ? 'selected' : ''}>${c.nome}</option>`).join('')}</select></label>
-      ${n.look ? `<label>Pele<select data-lk="tone">${A.meta.tones.map(t => `<option ${lk.tone === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>Cabelo<select data-lk="hair">${A.meta.hair[CLASSES[lk.cls].bt].map(h => `<option ${lk.hair === h ? 'selected' : ''}>${h}</option>`).join('')}</select></label>
+      ${pt.traje}${n.look ? `<label>Pele<select data-lk="tone">${A.meta.tones.map(t => `<option ${lk.tone === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>Cabelo<select data-lk="hair">${A.meta.hair[CLASSES[lk.cls].bt].map(h => `<option ${lk.hair === h ? 'selected' : ''}>${h}</option>`).join('')}</select></label>
       <div class="tools">${[['hairC', 'Cabelo'], ['chestC', 'Roupa'], ['legsC', 'Calça'], ['feetC', 'Sapato'], ['accC', 'Detalhe']].map(([k, l]) => `<label>${l}<input type="color" data-lk="${k}" value="${lk[k] || '#888888'}"></label>`).join('')}</div>` : ''}
-      <div class="acts"><button class="gbtn red" id="ceNpcDel">Remover NPC</button></div></div>` : '<p class="mut">Escolha um NPC da lista.</p>'}`;
+      ${pt.resto}<div class="acts"><button class="sbtn" id="nrD">Duplicar</button><button class="gbtn red" id="ceNpcDel">Remover NPC</button></div></div>` : '<p class="mut">Escolha um NPC da lista.</p>'}`;
   } else if (CE.tab === 'luz') {
     body = `<p class="mut">Clique para criar uma luz. Shift + clique apaga a luz mais perto.</p><div class="tools"><label>Cor <input type="color" id="ceLc" value="${CE.light.c}"></label><label>Tamanho <input type="range" id="ceLr" min="60" max="400" value="${CE.light.r}"></label></div><label class="sel"><input type="checkbox" id="ceLn" ${CE.light.n ? 'checked' : ''}> acende só de noite</label><label class="sel"><input type="checkbox" id="ceLf"> chama tremendo</label>`;
   } else if (CE.tab === 'portal') {
@@ -102,13 +102,14 @@ function bindCityEd() {
     q('#ceGrow').onchange = e => CE.grow = clamp(+e.target.value || 1, 1, 60); q('#ceFill').onchange = e => CE.fill = e.target.value; q('#ceEdge').onchange = e => CE.edge = e.target.checked; q('#ceCol').onchange = e => { CE.col = e.target.checked };
     all('[data-gr]', b => b.onclick = () => { const [side, sg] = b.dataset.gr.split(':'); resizeCity(side, CE.grow * +sg, CE.fill); renderCityEd() });
   }
-  if (CE.tab === 'npc') {
+  if (CE.tab === 'npc' && CE.nadd) npcGalBind(R);
+  else if (CE.tab === 'npc') {
     { const f = () => all('[data-np]', b => b.hidden = !b.textContent.toLowerCase().includes((CE.nq || '').toLowerCase())), i = q('#ceNq'); i.oninput = () => { CE.nq = i.value; f() }; f(); const s = q('.nlist [aria-pressed=true]'); if (s) s.scrollIntoView({ block: 'nearest' }) }
     all('[data-np]', b => b.onclick = () => { CE.npc = b.dataset.np; renderCityEd() });
-    q('#ceNpcNew').onclick = () => { ceSnap(); const d = cityFromMap(MAP), id = 'npc_' + Date.now().toString(36); d.npcs.push({ id, n: 'Novo NPC', r: 'Morador', x: P.x + 1, y: P.y, dir: 0, fn: 'fala', fala: ['Olá, aventureiro!'], look: { cls: 'sacerdotisa', tone: 'light', hair: 'long', hairC: '#6b4a2b', chestC: '#3a7bd5', legsC: '#2a2a2e', feetC: '#2a2a2e', accC: '#c9a227', hat: false } }); ceReload(d); CE.npc = id; renderCityEd() };
-    const npcEdit = fn => { ceSnap(); const d = cityFromMap(MAP), n = d.npcs.find(q => q.id === CE.npc); fn(n, d); if (n && n.look) delete A.lpc['look:' + n.id]; ceReload(d); renderCityEd() };
+    q('#ceNpcNew').onclick = () => { CE.nadd = 1; CE.nmod = 0; CE.ndir = 0; renderCityEd() };
+    const npcEdit = fn => { ceSnap(); const d = cityFromMap(MAP), n = d.npcs.find(q => q.id === CE.npc); fn(n, d); if (n && n.look) delete A.lpc['look:' + n.id]; ceReload(d); renderCityEd() }; npcPartesBind(R, npcEdit);
     all('[data-nf]', i => i.onchange = () => npcEdit(n => { const k = i.dataset.nf; if (k === 'fala') n.fala = i.value.split('\n').map(s => s.trim()).filter(Boolean); else if (k === 'fn' && !i.value) delete n.fn; else n[k] = i.value }));
-    all('[data-lk]', i => i.onchange = () => npcEdit(n => { const k = i.dataset.lk; if (k === 'cls' && !i.value) { delete n.look; return } n.look = n.look || { ...defaultLook(i.value), cls: i.value, hat: false }; if (k === 'cls') { n.look = { ...defaultLook(i.value), ...n.look, cls: i.value, hair: A.meta.hair[CLASSES[i.value].bt][0] } } else n.look[k] = i.value }));
+    all('[data-lk]', i => i.onchange = () => npcEdit(n => { const k = i.dataset.lk; if (k === 'cls' && !i.value) { delete n.look; return } n.look = n.look || { ...defaultLook(i.value), cls: i.value, hat: false }; if (k === 'of') { if (i.value) n.look.of = i.value; else delete n.look.of } else if (k === 'cls') { delete n.look.of; n.look = { ...defaultLook(i.value), ...n.look, cls: i.value, hair: A.meta.hair[CLASSES[i.value].bt][0] } } else n.look[k] = i.value }));
     if (q('#ceShopEd')) q('#ceShopEd').onclick = () => { const n = (MAP.def.npcs || []).find(x => x.id === CE.npc); openShopEditor(n.shop || 'suprimentos') };
     if (q('#ceShopNew')) q('#ceShopNew').onclick = () => { const id = 'loja_' + CE.npc; const o = shopOverrides(); if (!o[id]) { o[id] = { n: 'Loja de ' + ((MAP.def.npcs || []).find(x => x.id === CE.npc) || {}).n, fala: 'Dê uma olhada!', itens: [] }; localStorage.setItem(SHOP_LS, JSON.stringify(o)) } npcEdit(n => n.shop = id); openShopEditor(id) };
     if (q('#ceNpcDel')) q('#ceNpcDel').onclick = () => npcEdit((n, d) => { d.npcs = d.npcs.filter(x => x.id !== CE.npc); CE.npc = null });
@@ -228,6 +229,7 @@ function worldPt(e) { const r = cv.getBoundingClientRect(), wx = camX + (e.clien
 cv.addEventListener('pointerdown', e => {
   if (!CE.on || !MAP || MAP.kind !== 'city') return; e.stopImmediatePropagation(); e.preventDefault(); cv.setPointerCapture(e.pointerId);
   const [wx, wy, tx, ty] = worldPt(e); if (tx < 0 || ty < 0 || tx >= MAP.W || ty >= MAP.H) return;
+  if (CE.tab === 'npc' && CE.nadd) { if (CE.nmod == null || tx < 0 || ty < 0 || tx >= MAP.W || ty >= MAP.H) return; ceSnap(); const d = cityFromMap(MAP), n = npcNovo(CE.nmod, tx, ty, CE.ndir); d.npcs = [...(d.npcs || []), n]; ceReload(d); CE.npc = n.id; CE.nadd = 0; renderCityEd(); admMsg(`${n.n} colocado. Clique em Salvar para valer para todos.`); return }
   { const n = CE.tab === 'npc' || CE.tab === 'obj' && CE.tool === 'selecionar' ? npcEm(wx, wy) : null; if (n) { ceSnap(); CE.npc = n.id; CE.ndrag = { n, x: tx, y: ty }; if (CE.tab === 'npc') renderCityEd(); return } }
   if (CE.tab === 'mapa' && CE.col) { ceSnap(); const i = ty * MAP.W + tx; CE.paintV = MAP.blk[i] ? 0 : 1; MAP.blk[i] = CE.paintV; return }
   if (CE.tab === 'obj') {
@@ -272,6 +274,7 @@ cv.addEventListener('pointerup', e => {
 addEventListener('keydown', e => {
   if (!CE.on || typing(e)) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopImmediatePropagation(); ceUndo(); return }
+  if (/^r$/i.test(e.key) && !e.ctrlKey && !e.metaKey && (CE.tab === 'npc' && (CE.npc || CE.nadd) || CE.tab === 'obj' && CE.tool === 'selecionar' && !CE.sel && CE.npc)) { e.preventDefault(); e.stopImmediatePropagation(); npcGira(); return }
   if (!CE.sel && CE.tab === 'obj' && CE.tool === 'colocar' && /^r$/i.test(e.key) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopImmediatePropagation(); ceNovoGira(); return }
   const o = CE.sel; if (!o || CE.tab !== 'obj') return; const k = e.key, st = e.shiftKey ? T : 4;
   const mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[k];
@@ -291,6 +294,7 @@ function drawCityEd(c) {
     if (CE.tab === 'obj' && CE.tool === 'colocar') { const S = objSrc(CE.spr); if (S) { const [, , rw, rh] = S.r, foot = (ty + 1) * T - 2; const G = { s: CE.spr, x: tx * T + 16 - Math.round(rw / 2), y: chaoObj(CE.spr) ? ty * T + 16 - rh / 2 : foot - rh, sc: CE.novoSc || 1, fl: CE.novoFl ? 1 : 0, rot: CE.novoRot || 0 }; drawObj(c, G, .6) } }
     if (CE.tab === 'obj' && CE.tool !== 'colocar' && !CE.drag) { const o = objAt(wx, wy); if (o) { const b = objBox(o); c.strokeStyle = CE.tool === 'apagar' ? '#ff4d4d' : '#9fd0ff'; c.strokeRect(b.x, b.y, b.w, b.h) } } }
   if (CE.sel) { const b = objBox(CE.sel); c.strokeStyle = '#9fd0ff'; c.lineWidth = 2; c.setLineDash([5, 4]); c.strokeRect(b.x - 1, b.y - 1, b.w + 2, b.h + 2); c.setLineDash([]) }
+  if (CE.tab === 'npc' && CE.nadd && CE.nmod != null && CE.hov) drawSprite(c, npcFig(NPC_MOD[CE.nmod], CE.ndir), CE.hov[0] * T, CE.hov[1] * T, .7);
   if (CE.tab === 'npc') for (const n of NPCE) { const [x, y] = pos(n); c.strokeStyle = n.id === CE.npc ? '#ffd166' : 'rgba(255,209,102,.35)'; c.lineWidth = n.id === CE.npc ? 3 : 1; c.strokeRect(x, y - 32, 32, 64) }
   if (CE.tab === 'luz') for (const l of MAP.lights) { c.fillStyle = `rgb(${l.c.join(',')})`; c.beginPath(); c.arc(l.x, l.y, 5, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(l.x, l.y, l.r * .5, 0, 7); c.stroke() }
   if (CE.tab === 'fant') for (const m of MONS) if (m.dummy) { const sel = CE.fsel && CE.fsel[0] === m.x && CE.fsel[1] === m.y; c.strokeStyle = sel ? '#ffd166' : 'rgba(159,208,255,.7)'; c.lineWidth = sel ? 3 : 2; c.strokeRect(m.x * T, m.y * T - 32, T, 64) }

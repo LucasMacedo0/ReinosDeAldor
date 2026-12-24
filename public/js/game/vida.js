@@ -27,7 +27,20 @@ function rotinaOnde(n, h) {
 function rotinaVolta() { for (const n of NPCE) if (n.cx != null) { n.x = n.fx = n.cx; n.y = n.fy = n.cy; n.dir = n.cd; n.moving = false; n.cam = null; n.dentro = false; n.role = n.papel } VIDA.noite = false }   // para o editor do ADM salvar os lugares de verdade
 const npcRotina = n => ROTINA.includes(n.id);
 function rotinaEntra() { VIDA.noite = null; VIDA.tav = null; updRotina(1) }
+/* ---------- ronda (v100): anda N quadros para um lado e volta, pelo relógio do servidor ---------- */
+const RONDA_MS = 480, RONDA_ESP = 4500;
+function rondaOnde(n, t) {
+  if (!n.rd) { const [dx, dy] = [[0, 1], [0, -1], [-1, 0], [1, 0]][n.ronda.v] || [1, 0], m = clamp(n.ronda.q | 0, 1, 20); let k = 0; while (k < m && !isBlk(n.cx + dx * (k + 1), n.cy + dy * (k + 1))) k++; n.rd = { dx, dy, k } }
+  const { dx, dy, k } = n.rd, anda = k * RONDA_MS, u = (t + sorteio('ronda', n.id) * 60000) % (2 * (anda + RONDA_ESP)), p = u < RONDA_ESP ? 0 : u < RONDA_ESP + anda ? Math.floor((u - RONDA_ESP) / RONDA_MS) + 1 : u < 2 * RONDA_ESP + anda ? k : k - 1 - Math.floor((u - 2 * RONDA_ESP - anda) / RONDA_MS); return [n.cx + dx * p, n.cy + dy * p, p];
+}
+function updRonda() {
+  if (!MAP || MAP.kind !== 'city' || MAP.arena || MAP.inside || PT) return; const ed = typeof CE !== 'undefined' && CE.on;
+  for (const n of NPCE) { if (!n.ronda || npcRotina(n)) continue; if (n.moving && now - n.mt >= n.dur) n.moving = false;
+    if (ed) { if (n.cx != null) { n.x = n.fx = n.cx; n.y = n.fy = n.cy; n.dir = n.cd; n.moving = false; n.cx = null; n.rd = null } continue }   // no editor fica no lugar de verdade
+    npcCasa(n); if (n.moving) continue; const [x, y, p] = rondaOnde(n, RELOGIO.agora()), d = Math.max(Math.abs(x - n.x), Math.abs(y - n.y)); if (!d) { if (!p) n.dir = n.cd; continue } if (d <= 2) move(n, x, y, RONDA_MS * d); else { n.x = n.fx = x; n.y = n.fy = y } }
+}
 function updRotina(ja) {
+  updRonda();
   if (!MAP || MAP.kind !== 'city' || MAP.arena || PT || !P) return; if (typeof CE !== 'undefined' && CE.on) { if (VIDA.noite !== false) rotinaVolta(); return }
   if (MAP.inside) { if (MAP.inside.tavern) tavernaGente(); return }
   if (!ja && now - VIDA.t < 100) return; VIDA.t = now; const h = gameHour(), nt = h >= NOITE_I || h < NOITE_F, d = portaTaverna();

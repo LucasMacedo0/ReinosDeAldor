@@ -1,6 +1,6 @@
 /* Service worker: deixa o jogo instalável e abre mais rápido.
    Imagens e sons ficam guardados; código e páginas sempre buscam a versão nova primeiro. */
-const CACHE = 'aldor-v99';
+const CACHE = 'aldor-v100';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
