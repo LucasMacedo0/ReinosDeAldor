@@ -3,6 +3,9 @@
    cada quadro (luzes, brilhos, nomes, sombras, bichos congelados).
    É daqui que vem a maior parte do ganho de FPS.
    ===================================================================== */
+/* que aparelho é este (v105) */
+const APPLE = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Android|Edg/.test(navigator.userAgent));
+const CELULAR = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && matchMedia('(pointer:coarse)').matches);
 const CARIMBO = {};
 /* luz redonda usada para abrir a escuridão */
 function luzTex() {

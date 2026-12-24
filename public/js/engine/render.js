@@ -6,8 +6,10 @@ const FLC = {};
 let area = '';
 /* ---------- qualidade gráfica: Automático baixa sozinho quando o FPS cai ---------- */
 const GFX_LV = { alta: { mp: 3.2e6, dpr: 2, ld: 4, fog: 4, glow: 1, pskip: 0, wx: 1 }, media: { mp: 1.9e6, dpr: 1.25, ld: 4, fog: 2, glow: 1, pskip: .4, wx: .6 }, baixa: { mp: 1e6, dpr: 1, ld: 6, fog: 0, glow: 0, pskip: .7, wx: .3 } };
+/* celular em HD (v105): nitidez de tela de celular em todos os níveis */
+if (CELULAR) { Object.assign(GFX_LV.alta, { mp: 2.6e6, dpr: 3, pskip: .25 }); Object.assign(GFX_LV.media, { mp: 1.7e6, dpr: 2, pskip: .5 }); Object.assign(GFX_LV.baixa, { mp: 1.1e6, dpr: 1.5, ld: 4 }) }
 const GFX = { mode: (() => { try { return localStorage.getItem('aldor-gfx') || 'auto' } catch (e) { return 'auto' } })(), lvl: 'alta', fps: 60, n: 0, t0: 0, low: 0, showFps: (() => { try { return localStorage.getItem('aldor-fps') === '1' } catch (e) { return false } })() };
-GFX.lvl = GFX.mode !== 'auto' ? GFX.mode : (/Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4 ? 'media' : 'alta');
+GFX.lvl = GFX.mode !== 'auto' ? GFX.mode : (!APPLE && (CELULAR || (navigator.hardwareConcurrency || 8) <= 4) ? 'media' : 'alta');
 const gq = () => GFX_LV[GFX.lvl] || GFX_LV.alta;
 function setGfx(mode) { GFX.mode = mode; try { localStorage.setItem('aldor-gfx', mode) } catch (e) { } GFX.lvl = mode === 'auto' ? 'alta' : mode; GFX.low = 0; resize() }
 function gfxTick(t) {   // mede o FPS a cada 3 s; no Automático desce um degrau se ficar abaixo de 40
@@ -16,11 +18,12 @@ function gfxTick(t) {   // mede o FPS a cada 3 s; no Automático desce um degrau
   if (GFX.fps < 40) { if (++GFX.low >= 2 && GFX.lvl !== 'baixa') { GFX.lvl = GFX.lvl === 'alta' ? 'media' : 'baixa'; GFX.low = 0; resize(); log(`Gráficos ajustados para ${GFX.lvl === 'media' ? 'Média' : 'Baixa'} para o jogo rodar mais liso (Menu → Gráficos).`, 'b') } } else GFX.low = 0;
 }
 let VIG = null;
+const LUZ9 = { m: APPLE || CELULAR ? 40 : 0, n: 9, x: 0, y: 0, vw: 0, M: null, lit: false };
 function resize() {
   const r = cv.getBoundingClientRect(); cw = r.width; ch_ = r.height; dpr = Math.min(gq().dpr, window.devicePixelRatio || 1); { const mp = cw * ch_ * dpr * dpr, lim = gq().mp; if (mp > lim) dpr *= Math.sqrt(lim / mp) } VIG = null;
   cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(ch_ * dpr));
   zoomTela();
-  lc.width = Math.ceil(cw / gq().ld); lc.height = Math.ceil(ch_ / gq().ld);
+  { let ld = gq().ld; if (APPLE) ld = Math.min(ld, Math.sqrt(cw * ch_ / 70000)); lc.width = Math.ceil(cw / ld) || 1; lc.height = Math.ceil(ch_ / ld) || 1 }   // no Safari o mapa de luz precisa de tamanho mínimo para usar a placa de vídeo
 }
 /* zoom do jogo (roda do mouse, pinça no celular): só muda a câmera, a interface fica do mesmo tamanho */
 const ZOOM = { z: 1, al: 1, min: .55, max: 1.6 }; try { ZOOM.z = ZOOM.al = Math.min(ZOOM.max, Math.max(ZOOM.min, +localStorage.getItem('aldor-zoom') || 1)) } catch (e) { }
@@ -105,10 +108,13 @@ function render() {
   else if (MAP.inside) target = MAP.inside.castelo ? [22, 14, 16, MAP.inside.castelo > 1 ? .68 : .42] : [34, 18, 8, .5];
   else { const h = gameHour(), d = dayDark(h) + (WX.type === 'rain' ? .12 : WX.type === 'snow' ? .05 : 0) + (MAP.def.escuro || 0); const dusk = h >= 16 && h < 20 ? 1 - Math.abs(h - 18) / 2 : 0, ab = MAP.amb || [14, 16, 40]; target = [ab[0] + dusk * 50, ab[1] + dusk * 10, ab[2] - dusk * 10, Math.min(.75, d)]; const zs = P && MAP.zonas && typeof zonaSombria === 'function' && zonaSombria(P.x, P.y); if (zs) target = [34, 12, 62, Math.max(target[3], zs.esc)] }
   for (let i = 0; i < 4; i++) amb[i] += (target[i] - amb[i]) * .05;
+  /* v105: no celular e no Safari o mapa de luz é um pouco maior que a tela, fica preso ao chão e só é refeito a cada 3 quadros */
+  const LM = LUZ9.m, novaLuz = !LM || LUZ9.M !== MAP || FX.lit || LUZ9.lit || ++LUZ9.n >= 3 || LUZ9.vw !== vw || Math.abs(camX - LM - LUZ9.x) > LM - 2 || Math.abs(camY - LM - LUZ9.y) > LM - 2;
+  if (novaLuz) { LUZ9.n = 0; LUZ9.M = MAP; LUZ9.vw = vw; LUZ9.lit = !!FX.lit; LUZ9.x = camX - LM; LUZ9.y = camY - LM; const LX = LUZ9.x, LY = LUZ9.y;
   lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, lc.width, lc.height);
   lx.fillStyle = `rgba(${amb[0] | 0},${amb[1] | 0},${amb[2] | 0},${amb[3]})`; lx.fillRect(0, 0, lc.width, lc.height); lx.globalCompositeOperation = 'destination-out';
-  const LT = luzTex(), L2 = zoom / gq().ld, glows = [], night = amb[3];
-  const hole = (x, y, r, s) => { const X = (x - camX) * L2, Y = (y - camY) * L2, RR = r * L2; if (X < -RR || Y < -RR || X > lc.width + RR || Y > lc.height + RR) return false; lx.globalAlpha = Math.min(1, s); lx.drawImage(LT, X - RR, Y - RR, RR * 2, RR * 2); lx.globalAlpha = 1; return true };
+  const LT = luzTex(), L2 = lc.width / (vw + LM * 2), glows = [], night = amb[3];
+  const hole = (x, y, r, s) => { const X = (x - LX) * L2, Y = (y - LY) * L2, RR = r * L2; if (X < -RR || Y < -RR || X > lc.width + RR || Y > lc.height + RR) return false; lx.globalAlpha = Math.min(1, s); lx.drawImage(LT, X - RR, Y - RR, RR * 2, RR * 2); lx.globalAlpha = 1; return true };
   for (const l of luzesDe(MAP)) { if (l.n && night < .2) continue; const fl = l.f ? (.88 + Math.sin(now / 95 + l.x) * .06 + Math.sin(now / 37 + l.y) * .04 + (Math.random() < .03 ? -.08 : 0)) : l.p !== undefined ? .8 + .25 * Math.sin(now / 520 + l.p) : 1; if (hole(l.x, l.y, l.r * fl, .95) && !l.lq) glows.push([l, fl]) }
   for (const p of FX.projs) hole(p.x, p.y, 70, .7); if (typeof animLights === 'function') animLights(hole);
   if (MAP.portals) for (const p of MAP.portals) { if (hole(p.px, p.py - 50, 190, .9)) glows.push([{ x: p.px, y: p.py - 50, r: 190, c: [70, 210, 255], f: 1 }, 1]) }
@@ -117,12 +123,12 @@ function render() {
   if (FX.lit) { lx.globalAlpha = .85 * (1 - FX.lit.t / FX.lit.life); lx.fillStyle = '#000'; lx.fillRect(0, 0, lc.width, lc.height); lx.globalAlpha = 1 }
   // brilhos coloridos e vinheta entram no mesmo mapa de luz: uma única passada na tela inteira (era a parte mais pesada do quadro)
   if (gq().glow) { lx.globalCompositeOperation = 'lighter';
-    for (const [l, fl] of glows) { const r = l.r * .75 * fl * L2, X = (l.x - camX) * L2, Y = (l.y - camY) * L2; let c = l.c; if (l.x2) c = [[255, 80, 80], [80, 255, 120], [255, 220, 80], [120, 160, 255]][Math.floor(now / 500) % 4]; lx.globalAlpha = Math.min(1, (l.f ? .2 : .12) * (.4 + night * .8) * (MAP.kind === 'dungeon' ? .8 : 1)); lx.drawImage(brilhoTex(c[0], c[1], c[2]), X - r, Y - r, r * 2, r * 2) } }
+    for (const [l, fl] of glows) { const r = l.r * .75 * fl * L2, X = (l.x - LX) * L2, Y = (l.y - LY) * L2; let c = l.c; if (l.x2) c = [[255, 80, 80], [80, 255, 120], [255, 220, 80], [120, 160, 255]][Math.floor(now / 500) % 4]; lx.globalAlpha = Math.min(1, (l.f ? .2 : .12) * (.4 + night * .8) * (MAP.kind === 'dungeon' ? .8 : 1)); lx.drawImage(brilhoTex(c[0], c[1], c[2]), X - r, Y - r, r * 2, r * 2) } }
   if (MAP.kind === 'dungeon') { lx.globalCompositeOperation = 'lighter'; lx.globalAlpha = .08; const f = MAP.fog; for (let i = 0; i < gq().fog; i++) { const x = lc.width * (.5 + .55 * Math.sin(now / 9000 + i * 2.1)), y = lc.height * (.5 + .45 * Math.cos(now / 11000 + i * 1.7)), r = 320 * L2; lx.drawImage(brilhoTex(f[0], f[1], f[2]), x - r, y - r, r * 2, r * 2) } }   // neblina
   lx.globalCompositeOperation = 'source-over'; lx.globalAlpha = 1;
   if (!VIG) { VIG = document.createElement('canvas'); const w = lc.width, h = lc.height; VIG.width = w; VIG.height = h; const g = VIG.getContext('2d'), vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .4, w / 2, h / 2, Math.max(w, h) * .78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.42)'); g.fillStyle = vg; g.fillRect(0, 0, w, h) }
-  lx.drawImage(VIG, 0, 0);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(lc, 0, 0, cw, ch_);
+  lx.drawImage(VIG, 0, 0); }
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'low'; ctx.drawImage(lc, LUZ9.x, LUZ9.y, vw + LM * 2, vh + LM * 2);
   ctx.setTransform(q, 0, 0, q, -camX * q, -camY * q);
   if (MAP.portals) for (const p of MAP.portals) { if (Math.abs(p.px - camX - vw / 2) > vw || Math.abs(p.py - camY - vh / 2) > vh) continue; for (let i = 0; i < 2; i++) part({ x: p.px + rnd(-26, 26), y: p.py + rnd(-70, 10), vx: rnd(-10, 10), vy: rnd(-40, -10), life: 900, s0: rnd(4, 8), col: pick(['#46d9ff', '#9ff3ff', '#ffffff']) }) }
   if (MAP.portal) { const p = MAP.portal; for (let i = 0; i < 2; i++) part({ x: p.x + rnd(-26, 26), y: p.y + rnd(-10, 60), vx: rnd(-10, 10), vy: rnd(-40, -10), life: 900, s0: rnd(4, 8), col: pick(['#c58cff', '#8f6bff', '#ffffff']) }) }

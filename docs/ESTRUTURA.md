@@ -505,3 +505,6 @@ Tudo em `js/data/dgniveis.js`: `DG_NV` (nível de entrada e por andar), `DG_DROP
 
 ### v103 — Celular
 `css/cel103.css` + `js/ui/cel103.js`: arranjo próprio quando `ehCel()` (layout.js) — tela estreita, deitada baixa ou toque até 1100 px. `body.cel`, `body.deitado`, `body.coarse`. `--ct` = altura livre em cima, `--cb` = em cima da barra, `--kb` = teclado aberto. `openCel()` = menu com todos os botões de `#top`. `#joy` = direcional. Painéis guardados por chave: `pc`, `celP`, `celD`. O computador não muda.
+
+### v105 — FPS no Safari e HD no celular
+`js/engine/apple105.js` (só `APPLE`): figuras pequenas ou de leitura frequente viram recortes de folhas grandes, porque o Safari só acelera telas acima de 257×256 (`acha`, `_mv` = versão da tela, `_cpu`). Chão: `CPU9`/`prontoChao` em ground.js montam o bloco na memória comum e só sobem pronto (sem idas e voltas com a placa de vídeo). `LUZ9` em render.js: mapa de luz preso ao mundo, refeito a cada 3 quadros no celular. `GFX_LV` muda se `CELULAR` (dpr 3/2/1,5). Medir no motor do Safari: /tmp/wk.py (webkit2gtk-driver).

@@ -10,7 +10,10 @@ const CHUNK = 16, CPX = CHUNK * T;
 /* pontos por unidade do chão */
 const chaoK = () => ({ alta: 2, media: 1.5, baixa: 1 })[GFX.lvl] || 2;
 /* tela do chão já na escala HD (quem desenha continua usando as medidas normais). Mapas enormes baixam a escala para caber na memória */
-function telaChao(W, H, k = chaoK()) { while (k > 1 && W * H * k * k > 9e6) k -= .25; const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const g = c.getContext('2d'); g.scale(k, k); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; c._k = k; return [c, g] }
+/* no Safari cada ida e volta entre a memória comum e a placa de vídeo trava o quadro: o bloco é montado inteiro na memória comum e só vai para a placa quando fica pronto (v105) */
+const CPU9 = { willReadFrequently: true };
+function prontoChao(c) { if (!c || !c._cpu9) return c; const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.getContext('2d').drawImage(c, 0, 0); n._k = c._k; if (c._falta) n._falta = c._falta; if (c._velho) n._velho = 1; c.width = c.height = 0; return n }
+function telaChao(W, H, k = chaoK(), cpu) { while (k > 1 && W * H * k * k > 9e6) k -= .25; const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const g = c.getContext('2d', cpu ? CPU9 : undefined); if (cpu) c._cpu9 = 1; g.scale(k, k); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; c._k = k; return [c, g] }
 /* desenha um pedaço de textura usando medidas de 256 por piso, qualquer que seja o tamanho real da imagem */
 function texK(im) { return im._tk || (im._tk = im === A.floors || im === PISO9.im ? im.width / 2048 : im.width / 256) }
 function tex(g, im, u, v, w, h, x, y, dw = w, dh = h) { const k = texK(im); g.drawImage(im, u * k, v * k, w * k, h * k, x, y, dw, dh) }
@@ -40,7 +43,7 @@ function edgeMasks() {
   }
   return EDGE_MASKS;
 }
-const _tc = document.createElement('canvas'); _tc.width = _tc.height = T * 2; const _tg = _tc.getContext('2d'); _tg.scale(2, 2); _tg.imageSmoothingEnabled = true;
+const _tc = document.createElement('canvas'); _tc.width = _tc.height = T * 2; const _tg = _tc.getContext('2d', CPU9); _tg.scale(2, 2); _tg.imageSmoothingEnabled = true;
 
 /* piso de um quadro (null = sem piso) */
 function floorAt(M, x, y) { if (x < 0 || y < 0 || x >= M.W || y >= M.H) return null; return M.fl[y * M.W + x] ? FLOOR_LIST[M.fl[y * M.W + x] - 1] : null }
@@ -56,15 +59,15 @@ function texPiso(g, f, u, v, w, h, x, y, dw = w, dh = h) { const im = pisoIm(f);
 function texXY(f, px, py) { const i9 = f.i % 24 + (f.i > 47 ? 24 : 0); return [(i9 % 8) * 256 + (((px % 256) + 256) % 256), Math.floor(i9 / 8) * 256 + (((py % 256) + 256) % 256)] }
 
 /* o bloco de chão é feito em pedacinhos (v50): cada "yield" é um ponto em que o jogo pode desenhar o quadro e continuar depois */
-function buildChunk(M, cx, cy) { terminaBloco(); const g = blocoPassos(M, cx, cy); let r; while (!(r = g.next()).done); return r.value }
+function buildChunk(M, cx, cy) { terminaBloco(); const g = blocoPassos(M, cx, cy); let r; while (!(r = g.next()).done); return prontoChao(r.value) }
 let BLOCO = null;   // bloco sendo feito aos poucos: { M, k, g }
-function terminaBloco() { const b = BLOCO; if (!b) return; let r; while (!(r = b.g.next()).done); BLOCO = null; if (b.M.chunks) b.M.chunks.set(b.k, r.value) }
+function terminaBloco() { const b = BLOCO; if (!b) return; let r; while (!(r = b.g.next()).done); BLOCO = null; if (b.M.chunks) b.M.chunks.set(b.k, prontoChao(r.value)) }
 function blocoAosPoucos(M, cx, cy, ms) {
   const k = cx + ',' + cy; if (BLOCO && BLOCO.M !== M) BLOCO = null; if (!BLOCO) BLOCO = { M, k, g: blocoPassos(M, cx, cy) }; const t = performance.now();
-  do { const r = BLOCO.g.next(); if (r.done) { M.chunks.set(BLOCO.k, r.value); BLOCO = null; return } } while (performance.now() - t < ms);
+  do { const r = BLOCO.g.next(); if (r.done) { M.chunks.set(BLOCO.k, prontoChao(r.value)); BLOCO = null; return } } while (performance.now() - t < ms);
 }
 function* blocoPassos(M, cx, cy) {
-  const [c, g] = telaChao(CPX, CPX), masks = edgeMasks(), d = M.def;
+  const [c, g] = telaChao(CPX, CPX, chaoK(), 1), masks = edgeMasks(), d = M.def;
   g.fillStyle = '#050608'; g.fillRect(0, 0, CPX, CPX);
   const x0 = cx * CHUNK, y0 = cy * CHUNK;
   if (d.base) {   // imagem pronta (Vila Aurora)
@@ -111,7 +114,7 @@ function* blocoPassos(M, cx, cy) {
 /* manchas grandes de luz e cor, para o piso repetido não parecer um azulejo */
 const vruido = (x, y) => { const h = (a, b) => { let n = (a * 374761393 + b * 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967295 }, i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return (h(i, j) * (1 - f) + h(i + 1, j) * f) * (1 - g) + (h(i, j + 1) * (1 - f) + h(i + 1, j + 1) * f) * g };
 function* tomChao(g, M, x0, y0) {
-  if (!M.fl.some(v => v)) return; const n = 66, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), im = x.createImageData(n, n);
+  if (!M.fl.some(v => v)) return; const n = 66, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d', CPU9), im = x.createImageData(n, n);
   for (let j = 0; j < n; j++) { if (j % 14 === 13) yield; for (let i = 0; i < n; i++) { const wx = x0 * T + (i - 1) * 8, wy = y0 * T + (j - 1) * 8, k = vruido(wx / 230, wy / 230) * .55 + vruido(wx / 90 + 40, wy / 90) * .3 + vruido(wx / 34, wy / 34 + 9) * .15, q = clamp((k - .28) / .4, 0, 1), o = (j * n + i) * 4, tem = floorAt(M, Math.floor(wx / T), Math.floor(wy / T)); im.data[o] = tem ? 188 + 67 * q : 255; im.data[o + 1] = tem ? 200 + 55 * q : 255; im.data[o + 2] = tem ? 206 + 30 * q : 255; im.data[o + 3] = 255 } }
   x.putImageData(im, 0, 0); g.save(); g.globalCompositeOperation = 'multiply'; g.imageSmoothingEnabled = true; g.drawImage(c, -8, -8, n * 8, n * 8); g.restore();
 }
@@ -146,9 +149,9 @@ function drawGround(c, M) {
 /* prepara os blocos vizinhos aos poucos, antes de aparecerem na tela (nada de travadinha ao andar) e solta os distantes */
 let adiN = 0;
 function adianta(M, x0, y0, x1, y1, built) {
-  if (built) return; ++adiN; const mx = Math.ceil(M.W / CHUNK) - 1, my = Math.ceil(M.H / CHUNK) - 1;
+  if (built || ++adiN & 1 && CELULAR) return; const mx = Math.ceil(M.W / CHUNK) - 1, my = Math.ceil(M.H / CHUNK) - 1;
   for (let cy = Math.max(0, y0); cy <= Math.min(my, y1); cy++) for (let cx = Math.max(0, x0); cx <= Math.min(mx, x1); cx++) if (!M.chunks.has(cx + ',' + cy)) { blocoAosPoucos(M, cx, cy, 3); return }
-  const cheio = chaoK() > 1 ? 30 : 48; if (M.chunks.size > cheio) for (const k of M.chunks.keys()) { const [cx, cy] = k.split(',').map(Number); if (cx < x0 - 1 || cx > x1 + 1 || cy < y0 - 1 || cy > y1 + 1) { M.chunks.delete(k); if (M.chunks.size <= cheio - 8) break } }
+  const cheio = CELULAR ? 22 : chaoK() > 1 ? 30 : 48; if (M.chunks.size > cheio) for (const k of M.chunks.keys()) { const [cx, cy] = k.split(',').map(Number); if (cx < x0 - 1 || cx > x1 + 1 || cy < y0 - 1 || cy > y1 + 1) { M.chunks.delete(k); if (M.chunks.size <= cheio - 8) break } }
 }
 /* minimapa: 4 px por quadro */
 function buildCityMini(M) {
