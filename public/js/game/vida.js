@@ -90,7 +90,7 @@ updCitizens = function () {
 const BICHOS = [   // [nome, tipo, cor, clareia]
   ['Biscoito', 'cao', '#b0763c', .1], ['Mingau', 'gato', '#e8e0d0', .8], ['Farofa', 'cao', '#8a5a34', 0], ['Pipoca', 'gato', '#e08a34', .55], ['Bento', 'cao', '#4a4038', -.4], ['Azeitona', 'gato', null, 0], ['Paçoca', 'cao', '#d8a860', .2], ['Fubá', 'gato', '#c9a86a', .5],
 ];
-function bichoSpr(t, cor, cl) { const S = spr(t === 'gato' ? 'm3:pet_gato' : 'm3:lobo_cinza'); if (S.img && cor) { let im = S.img; if (cl > 0) im = tintSheet(im, '#a0a0a0', cl, 'screen'); if (cl < 0) im = tintSheet(im, '#303030', -cl, 'multiply'); S.img = tintSheet(im, cor, .85) } return S }
+function bichoSpr(t, cor, cl) { const S = spr(t === 'gato' ? 'm3:pet_gato' : 'm3:cao'); if (S.img && cor) { let im = S.img; if (cl > 0) im = tintSheet(im, '#a0a0a0', cl, 'screen'); if (cl < 0) im = tintSheet(im, '#303030', -cl, 'multiply'); S.img = tintSheet(im, cor, .85) } return S }
 async function bichosEntra() {
   if (!MAP || MAP.inside || MAP.arena || !CH) return; const M = MAP, n = M.def.bichos || ({ aurora: 6, porto: 4, nevalia: 3, casa: 2 }[M.id] ?? 2), o = { aurora: 0, porto: 3, nevalia: 4, casa: 0 }[M.id] ?? 2; await ensureSprites(['m3:pet_gato', 'm3:lobo_cinza']); if (MAP !== M) return; CITIZ = CITIZ.filter(c => !c.bicho || c.petC);
   for (let i = 0; i < n; i++) { const [nome, t, cor, cl] = BICHOS[(o + i) % BICHOS.length], R = M.roam[i % M.roam.length]; let x, y, k = 0; do { x = ri(R[0], R[2]); y = ri(R[1], R[3]); k++ } while (isBlk(x, y) && k < 60); if (isBlk(x, y)) continue; CITIZ.push(ent({ kind: 'c', bicho: { nome, t }, x, y, spr: bichoSpr(t, cor, cl), scale: t === 'gato' ? .95 : .74, roam: R, lastStep: now + rnd(0, 2000), dir: pick([0, 2, 3]) })) }

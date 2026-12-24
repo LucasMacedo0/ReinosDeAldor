@@ -16,13 +16,14 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
   } else if (S.type === 'm3') {
     /* arte original: andar 0-3, ataque 4-7, morte 8 (quadros fw×fw, desenhada em escala ns) */
     const m = S.m, fw = m.fw, dr = LROW[e.dir] ?? 2, at = now - e.atkT; let row = dr, col = 0, oy = 0;
-    if (e.deadT) { row = 8; col = Math.min(m.die - 1, Math.floor((now - e.deadT) / 90)) }
+    if (e.deadT) { row = 8; col = Math.min(m.die - 1, Math.floor((now - e.deadT) / (450 / m.die))) }
     else if (at < 420) { row = 4 + dr; col = Math.min(m.atk - 1, Math.floor(at / 420 * m.atk)) }
-    else if (e.moving && now - e.mt < e.dur) col = 1 + Math.floor(now / 85) % m.walk;
-    else if (!m.fly) oy = Math.sin(now / 420 + (e.ph || 0)) > .3 ? 1 : 0;
+    else if (e.moving && now - e.mt < e.dur) col = 1 + Math.floor(now / (510 / m.walk) + (e.ph || 0) * 2) % m.walk;
+    else if (!m.fly && !m.hd) oy = Math.sin(now / 420 + (e.ph || 0)) > .3 ? 1 : 0;
+    const resp = m.hd && !e.deadT && col === 0 && row < 4 && !m.fly ? 1 + .014 * Math.sin(now / 380 + (e.ph || 0) * 3) : 1;   // respira parado
     if (m.fly && !e.deadT) oy = Math.sin(now / 220 + (e.ph || 0)) * 2.5;
-    const k = sc / m.ns, w = fw * k, dx = cx - w / 2, dy = by - (fw - m.foot) * k + oy;
-    pinta(col * fw, row * fw, fw, fw, dx, dy, w, w);
+    const k = sc / m.ns, w = fw * k, dx = cx - w / 2, dy = by - (fw - m.foot) * k * resp + oy;
+    if (m.hd) { c.imageSmoothingEnabled = true; pinta(col * fw, row * fw, fw, fw, dx, dy, w, w * resp); c.imageSmoothingEnabled = false; monPo(e, S.n, cx, by - lf, m.h * k) } else pinta(col * fw, row * fw, fw, fw, dx, dy, w, w);
   } else if (S.type === 'lpc') {
     const dr = LROW[e.dir] ?? 2, A1 = AN[e.anim || 'slash'], A2 = e === P && STATS && STATS.aspd < A1.d ? { ...A1, d: STATS.aspd } : A1, at = now - e.atkT; let row = dr, col = 0, breathe = 0;
     if (e.deadT) { row = 16; col = Math.min(5, Math.floor((now - e.deadT) / 100)) }
@@ -53,6 +54,9 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
   if (alpha < 1) c.globalAlpha = 1;
   if (lf) c.restore();
 }
+/* brasa, neve ou fumaça que solta dos monstros de elemento e dos chefes (v90) */
+const MONPO = { elemental_fogo: ['spark', -26, '#ffb040', .1], esqueleto_fogo: ['spark', -24, '#ff8a2a', .05], balrog: ['spark', -34, '#ff9a3a', .22], dragao: ['spark', -30, '#ff7a2a', .14], demonio: ['spark', -20, '#ff6a2a', .025], elemental_gelo: ['glow', 10, '#c8f4ff', .06], golem_gelo: ['glow', 10, '#c8f4ff', .03], gigante_gelo: ['glow', 12, '#dff8ff', .12], esqueleto_gelo: ['glow', 9, '#bfeeff', .03], floco: ['glow', 9, '#ffffff', .05], rei: ['glow', -16, '#b45aff', .1], serafim: ['glow', -14, '#c58cff', .1], arquirato: ['glow', -14, '#b45aff', .06], cavaleiro_caos: ['glow', -14, '#ff3a3a', .03], cogumelo: ['glow', -10, '#a8ff6a', .03], lamia: ['glow', -12, '#8aff6a', .06], minotauro_rei: ['spark', -20, '#ffa040', .06] };
+function monPo(e, n, x, y, h) { const p = MONPO[n]; if (!p || e.pv || e.deadT || !gq().glow || Math.random() > p[3]) return; const w = h * .3; part({ x: x + rnd(-w, w), y: y - rnd(h * .15, h * .85), vx: rnd(-7, 7), vy: p[1] + rnd(-7, 7), life: rnd(600, 1200), s0: p[0] === 'glow' ? rnd(2.4, 4.6) : rnd(1.6, 2.8), s1: 0, col: p[2], shape: p[0], blend: 'lighter' }) }
 /* silhueta de quem ainda está carregando */
 function vulto(c, x, y, s) { c.save(); c.globalAlpha *= .55 + .12 * Math.sin(now / 260); c.fillStyle = '#5d6f9c'; c.beginPath(); c.arc(x, y - 39 * s, 8 * s, 0, 7); c.fill(); c.beginPath(); c.roundRect(x - 9 * s, y - 31 * s, 18 * s, 20 * s, 6 * s); c.fill(); c.beginPath(); c.roundRect(x - 7 * s, y - 13 * s, 6 * s, 13 * s, 2 * s); c.roundRect(x + 1 * s, y - 13 * s, 6 * s, 13 * s, 2 * s); c.fill(); c.restore() }
 function spriteTop(e) { const sc = e.scale || 1, S = e.spr; if (S && S.type === 'obj') return S.r[3] + 2; if (S && S.type === 'm3') return S.m.h * sc / S.m.ns + 4; return S && S.type === 'st' ? (S.fh * sc - 6 * sc) : 60 * sc }

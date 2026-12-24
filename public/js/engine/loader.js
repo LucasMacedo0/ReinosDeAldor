@@ -5,7 +5,7 @@ async function json(src) { const r = await fetch(src); if (!r.ok) throw new Erro
 async function loadBase(progress) {
   const NPCS_L = ['mirela', 'tobias', 'bruno', 'brasa', 'lira', 'safira', 'marta', 'hiro', 'tome', 'durga', 'kaia', 'valeria', 'elandra', 'noel', 'cid1', 'cid2', 'cid3', 'cid4'];
   const jobs = [['city', () => json('assets/city.json?v=31')], ['cityImg', () => img('assets/city.webp?v=35')], ['cityAtlas', () => img('assets/city_atlas.webp?v=31')], ['cityMini', () => img('assets/city_mini.jpg?v=35')],
-    ['dthemes', () => json('assets/dungeon/themes.json?v=31')], ['decor', () => img('assets/dungeon/decor.webp?v=31')], ['pack', () => json('assets/chars/pacote.json?v=31')], ['meta', () => json('assets/chars/meta.json')], ['monMeta', () => json('assets/mon/meta.json?v=67')], ['floors', () => img('assets/floors/floors.webp?v=34')], ['extra', () => json('assets/extra.json?v=35')], ['extraAtlas', () => img('assets/extra.webp?v=35')], ['extra2', () => json('assets/extra2.json?v=35')], ['extra2Atlas', () => img('assets/extra2.webp?v=35')], ['extra3', () => json('assets/extra3.json?v=36')], ['extra3Atlas', () => img('assets/extra3.webp?v=36')], ['extra4', () => json('assets/extra4.json?v=46')], ['extra4Atlas', () => img('assets/extra4.webp?v=46')], ['tufos', () => img('assets/tufos.webp?v=34')], ['faces', () => json('assets/chars/faces_meta.json').catch(() => null)], ['fx5', () => img('assets/fx/efeitos45.webp?v=45')], ['fx4', () => img('assets/fx/efeitos.webp?v=31')], ['fx49', () => img('assets/fx/bichos49.webp?v=49').catch(() => null)], ['fxj', () => json('assets/fx/fx.json')], ['fxl', () => img('assets/fx/fx_l.png')], ['fxc', () => img('assets/fx/fx_c.png')], ['altm', () => json('assets/chars/alt_meta.json').catch(() => null)]];
+    ['dthemes', () => json('assets/dungeon/themes.json?v=31')], ['decor', () => img('assets/dungeon/decor.webp?v=31')], ['pack', () => json('assets/chars/pacote.json?v=31')], ['meta', () => json('assets/chars/meta.json')], ['monMeta', () => json('assets/mon/meta.json?v=90')], ['floors', () => img('assets/floors/floors.webp?v=34')], ['extra', () => json('assets/extra.json?v=35')], ['extraAtlas', () => img('assets/extra.webp?v=35')], ['extra2', () => json('assets/extra2.json?v=35')], ['extra2Atlas', () => img('assets/extra2.webp?v=35')], ['extra3', () => json('assets/extra3.json?v=36')], ['extra3Atlas', () => img('assets/extra3.webp?v=36')], ['extra4', () => json('assets/extra4.json?v=46')], ['extra4Atlas', () => img('assets/extra4.webp?v=46')], ['tufos', () => img('assets/tufos.webp?v=34')], ['faces', () => json('assets/chars/faces_meta.json').catch(() => null)], ['fx5', () => img('assets/fx/efeitos45.webp?v=45')], ['fx4', () => img('assets/fx/efeitos.webp?v=31')], ['fx49', () => img('assets/fx/bichos49.webp?v=49').catch(() => null)], ['fxj', () => json('assets/fx/fx.json')], ['fxl', () => img('assets/fx/fx_l.png')], ['fxc', () => img('assets/fx/fx_c.png')], ['altm', () => json('assets/chars/alt_meta.json').catch(() => null)]];
   let done = 0, total = jobs.length + NPCS_L.length;
   const tick = () => progress(++done / total);
   await Promise.all(jobs.map(async ([k, f]) => { A[k] = await f(); tick() }));
@@ -25,7 +25,7 @@ async function ensureSprites(keys) {
   await Promise.all(keys.map(async k => {
     const [t, n] = sprKey(k).split(':');
     if (t === 'm3' && !A.mon[n] && pet59(n)) { const [b, q] = pet59(n), evo = q === 'som' || q === 'div', F = evo ? b + '_evo' : b, im = await (PACP[F] = PACP[F] || img(`assets/mon/${F}.webp?v=59`)), m = A.monMeta[n] || A.monMeta[b], w = m.fw * 7, h = m.fw * 9, i = evo ? q === 'div' ? 1 : 0 : { ar: 1, wp: 2 }[q] || 0, c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, Math.round(i * im.height / (evo ? 2 : 3)), w, h, 0, 0, w, h); A.mon[n] = c }
-    if (t === 'm3' && !A.mon[n]) A.mon[n] = await img('assets/mon/' + n + '.png' + (n.startsWith('pet_') ? '?v=46' : ''));
+    if (t === 'm3' && !A.mon[n]) A.mon[n] = await img('assets/mon/' + n + ((A.monMeta[n] || {}).hd ? '.webp?v=90' : '.png' + (n.startsWith('pet_') ? '?v=46' : '')));
     if (t === 'lpc' && !A.lpc[n]) A.lpc[n] = await img('assets/chars/' + n + '.png');
     if (t === 'st' && !A.st[n]) A.st[n] = await img('assets/st/' + n + '.png');
     if (t === 'cu' && !A.cu[n]) { const c = customSprites()[n]; if (c) A.cu[n] = await img(c.data || c.file) }
@@ -38,7 +38,7 @@ const SPR_MIGRA = {"lpc:rato":"m3:rato","st:bat":"m3:morcego","st:giantrat":"m3:
 const sprKey = k => SPR_MIGRA[k] || k;
 function spr(key) {
   const [t, n] = sprKey(key).split(':');
-  if (t === 'm3') return { type: 'm3', img: A.mon[n], m: (A.monMeta || {})[n] || { fw: 64, ns: 1, foot: 4, h: 40, walk: 6, atk: 5, die: 5 } };
+  if (t === 'm3') return { type: 'm3', n, img: A.mon[n], m: (A.monMeta || {})[n] || { fw: 64, ns: 1, foot: 4, h: 40, walk: 6, atk: 5, die: 5 } };
   if (t === 'lpc') return { type: 'lpc', img: A.lpc[n] };
   if (t === 'cu') { const c = customSprites()[n] || { fw: 48, fh: 64 }; return c.lpc ? { type: 'lpc', img: A.cu[n] } : { type: 'st', img: A.cu[n], fw: c.fw, fh: c.fh } }
   return { type: 'st', img: A.st[n], fw: ((A.stSizes || {})[n] || [48, 64])[0], fh: ((A.stSizes || {})[n] || [48, 64])[1] };

@@ -21,7 +21,7 @@ def hpose(anim, f, style):
             P['armR'] = (ip([10, 26, 30, 4, 12], x), ip([30, 150, 178, 62, 20], x), ip([40, 70, 40, 2, 20], x)); P['armL'] = (16, ip([10, -16, -26, 34, 18], x), 34); P['twist'] = ip([0, -26, -34, 30, 6], x); P['lean'] += ip([0, -7, -8, 12, 2], x); P['legL'] = (ip([6, 14, 16, 26, 10], x), 10); P['legR'] = (ip([-4, -12, -14, -22, -8], x), 10)
         elif style == 'claw': k = ip([0, .6, 1, .35, .1], x); P['armR'] = (24, 24 + 120 * k, 50 - 36 * k); P['armL'] = (24, 24 + 110 * k, 50 - 36 * k); P['lean'] += ip([0, -8, -8, 18, 6], x); P['legL'] = (18, 12); P['legR'] = (-16, 12)
         elif style == 'cast': k = ip([0, .6, 1, 1, .3], x); P['armR'] = (16 + 16 * k, 20 + 110 * k, 30 * (1 - k) + 10); P['armL'] = (16 + 18 * k, 20 + 118 * k, 30 * (1 - k) + 10); P['lean'] -= 6 * k; P['bob'] = 1.4 * k
-        else: k = ip([40, 140, 178, 54, 30], x); P['armR'] = (8, k, 22); P['armL'] = (8, k, 22); P['lean'] += ip([0, -9, -14, 18, 8], x); P['legL'] = (18, 14); P['legR'] = (-14, 12)
+        else: k = ip([40, 140, 178, 54, 30], x); o = ip([4, -34, -42, -42, -10], x); P['armR'] = (o, k, 22); P['armL'] = (o, k, 22); P['lean'] += ip([0, -9, -14, 18, 8], x); P['legL'] = (18, 14); P['legR'] = (-14, 12)
     if anim == 'die': P['t'] = f / (DIE - 1); P['armR'] = (30, 40 * P['t'], 30); P['armL'] = (36, 60 * P['t'], 30); P['lean'] = -8 * P['t']
     return P
 def qpose(anim, f):
@@ -40,9 +40,10 @@ MAT = dict(aco=mt('metal', '#aeb8c8', '#6c7484', 1), ferro=mt('metal', '#666c7a'
   lingua=mt('liso', '#d84a5a', '#a02a3a'), g_o=mt('luz', '#ffb020'), g_f=mt('luz', '#ff7a1a'), g_a=mt('luz', '#ffd050'), g_v=mt('luz', '#ff2a22'), g_g=mt('luz', '#5ad8ff'), g_r=mt('luz', '#b45aff'), g_e=mt('luz', '#7aff4a'), corda=mt('pau', '#a88a58', '#6a5434'))
 BIN = os.environ.get('MON89', '/home/claude/m89/mon89')
 class Mon:
-    def __init__(s, name, kind, build, mats, ns=1., ext=(32, 58), style='slash', dims=None, quad=None, fly=0, glow=1.):
-        s.name, s.kind, s.build, s.ns, s.ext, s.style, s.dims, s.quad, s.fly, s.glow = name, kind, build, ns, ext, style, dims or dict(HUM), quad, fly, glow; s.mats = {**MAT, **mats}
-    def fw(s): E, H = s.ext; return int(math.ceil(max(2 * E, H + 6) * s.ns / 2) * 2)
+    def __init__(s, name, kind, build, mats, ns=1., ext=(32, 58), style='slash', dims=None, quad=None, fly=0, glow=1., pe=4):
+        s.name, s.kind, s.build, s.ns, s.ext, s.style, s.dims, s.quad, s.fly, s.glow, s.pe = name, kind, build, ns, ext, style, dims or dict(HUM), quad, fly, glow, pe; s.mats = {**MAT, **mats}; s.Z = {'dragao': 1.3, 'balrog': 1.4}.get(name, 1.6 if ns >= 1.45 else Z)
+    def fw(s): E, H = s.ext[0], s.ext[1] + s.pe - 4; return int(math.ceil(max(2 * E, H + 6) * s.ns / 2) * 2)
+    def lado_px(s): return int(round(s.fw() * s.Z / 2) * 2)
     def cena(s, anim, f, d):
         if s.kind == 'hum': J = hskel(hpose(anim, f, s.style), s.dims)
         elif s.kind == 'quad': J = qskel(qpose(anim, f), s.quad)
@@ -61,8 +62,8 @@ class Mon:
         for (tp, g, sb, a, b, r, rr, m) in sc.prims: L.append(f'{tp} {g} {sb} ' + ' '.join(f'{x:.4f}' for x in (*a, *b, *r, rr, *m)))
         return '\n'.join(L) + '\n'
     def quadros(s, lista):
-        fw = s.fw(); W = fw * Z; S = 2 * Z * s.ns; p = subprocess.Popen([BIN], stdin=subprocess.PIPE, stdout=subprocess.PIPE); out = []
-        for a, f, d in lista: p.stdin.write(s.texto(s.cena(a, f, d), W, S, fw / (2 * s.ns), (fw - 4 * s.ns) / s.ns).encode()); p.stdin.flush(); out.append(np.frombuffer(p.stdout.read(W * W * 4), np.uint8).reshape(W, W, 4))
+        W = s.lado_px(); u = s.Z * s.ns; S = 2 * u; p = subprocess.Popen([BIN], stdin=subprocess.PIPE, stdout=subprocess.PIPE); out = []
+        for a, f, d in lista: p.stdin.write(s.texto(s.cena(a, f, d), W, S, W / (2 * u), (W - s.pe * u) / u).encode()); p.stdin.flush(); out.append(np.frombuffer(p.stdout.read(W * W * 4), np.uint8).reshape(W, W, 4))
         p.stdin.close(); p.wait(); return out
 MONS = {}
 def mon(name, kind, mats, **kw):

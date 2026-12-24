@@ -128,7 +128,7 @@ int main(void) {
       float bd = 1e9f; int bp = id[0]; for (int k = 0; k < n; k++) { const Prim *q = &PR[id[k]]; if (q->g != g || q->s) continue; float d = prim(q, p); if (d < bd) { bd = d; bp = id[k]; } }
       v3 F[3]; base(&PR[bp], F); v3 l = sub(p, PR[bp].a); l = V(dot(l, F[0]) + bp * 7.3f, dot(l, F[1]), dot(l, F[2])); if (m->tx == 5) { F[0] = V(1, 0, 0); F[1] = V(0, 1, 0); F[2] = V(0, 0, 1); l = p; } float mx, m2;
       int q = j * W + i; dep[q] = t; gr[q] = g; float *c = col + (size_t)q * 4; float nv = clampf(dot(N, VW), 0, 1); c[3] = 1;
-      if (m->tx == 9) { float w = ss(.45f, 1.f, nv), f = .8f + .5f * w; for (int k = 0; k < 3; k++) { float x = m->c[k] * f + (1 - m->c[k]) * w * .62f; c[k] = x; glo[q * 3 + k] = m->c[k] * (.6f + .4f * w); } continue; }
+      if (m->tx == 9) { float w = ss(.45f, 1.f, nv), z = ns(p.x * .42f, p.y * .16f, p.z * .42f) * .65f + ns(p.x * 1.1f, p.y * .5f, p.z * 1.1f) * .35f; z = ss(.3f, .72f, z); float f = .62f + .3f * w + .3f * z; for (int k = 0; k < 3; k++) { float x = m->c[k] * f + (1 - m->c[k]) * w * (.12f + .5f * z); c[k] = x; glo[q * 3 + k] = m->c[k] * (.6f + .4f * w); } continue; }
       float hh = tex(m, l, &mx);
       if (m->bp > 0) { float E = .22f; float gx = (tex(m, V(l.x + E, l.y, l.z), &m2) - hh) / E, gy = (tex(m, V(l.x, l.y + E, l.z), &m2) - hh) / E, gz = (tex(m, V(l.x, l.y, l.z + E), &m2) - hh) / E;
         v3 G = add(add(mul(F[0], gx), mul(F[1], gy)), mul(F[2], gz)); if (m->tx == 8) G = V((hh - .5f) * .9f, (fmodf(hh * 7, 1) - .5f) * .9f, (fmodf(hh * 13, 1) - .5f) * .9f); G = sub(G, mul(N, dot(G, N))); N = nrm3(sub(N, mul(G, m->bp))); }
