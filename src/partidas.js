@@ -19,6 +19,7 @@ function trecho(v) {
 function rota(a, b) {   // menor número de estradas, com sorteio na ordem para variar
   const F = [[a]], V = new Set([a]); while (F.length) { const c = F.shift(), q = c[c.length - 1]; if (q === b) { const L = []; for (let i = 1; i < c.length; i++) { const d = VIAS.includes(c[i - 1] + c[i]); const s = trecho(d ? c[i - 1] + c[i] : c[i] + c[i - 1]); L.push(...(d ? s : s.reverse())) } return L } for (const v of VIAS.slice().sort(() => Math.random() - .5)) { const o = v[0] === q ? v[1] : v[1] === q ? v[0] : ''; if (o && !V.has(o)) { V.add(o); F.push([...c, o]) } } } return [];
 }
+const REP = new Map(), freio = (k, n, ms) => { const t = Date.now(), L = (REP.get(k) || []).filter(x => t - x < ms); if (L.length >= n) return true; L.push(t); REP.set(k, L); if (REP.size > 1000) REP.delete(REP.keys().next().value); return false };
 const semana = t => Math.floor((t / 864e5 - 4) / 7);
 const rnd = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)], dist = (a, x, y) => Math.hypot(a.x - x, a.y - y);
 
@@ -45,16 +46,17 @@ export class Partidas {
       case 'xc': {
         if (m.k === 'quest') { const q = String(m.q), nao = this.questNao(a, q, 1); if (nao) { note(nao); return true } this.leaveRoom(a.uid); const id = 's' + t + a.uid; this.rooms.set(id, { id, k: 'quest', q, n: 5, nv: QUESTS[q].nv, mem: [a.uid], t }); a.xl = 1; save(); this.push(); for (const [w2, b] of this.w.all()) if (b.uid !== a.uid && b.name && a.party && b.party === a.party) this.w.send(w2, { t: 'xn', from: a.name, k: 'quest', q, id }); return true }
         if (a.inst || a.match) return true; const k = m.k === 'batalha' ? 'batalha' : 'raide', n = k === 'batalha' ? 10 : m.n === 10 ? 10 : 5; const tst = !!m.tst && !!a.adm; if (m.tst && !a.adm) { note('Só o ADM abre sala de teste.'); return true } if (k === 'raide' && a.lvl < 50 && !tst) { note('A raide exige nível 50.'); return true }
-        const nv = k === 'raide' ? this.nivelRaide(m.nv, tst ? 1e9 : a.lvl) : 0; this.leaveRoom(a.uid); await this.w.snapV(a, m.snap); this.rooms.set('s' + t + a.uid, { id: 's' + t + a.uid, k, n, nv, tst, am: (!!m.am || tst) && k === 'batalha', mem: [a.uid], t }); this.push();
+        const nv = k === 'raide' ? this.nivelRaide(m.nv, tst ? 1e9 : a.lvl) : 0; if (freio('x' + a.uid, 1, 8000)) { note('Espere alguns segundos para abrir outra sala.'); return true } this.leaveRoom(a.uid); if (!(await this.w.snapV(a, m.snap)) && !a.adm) { note('Espere o seu personagem ser salvo e tente de novo.'); return true } this.leaveRoom(a.uid); this.rooms.set('s' + t + a.uid, { id: 's' + t + a.uid, k, n, nv, tst, am: (!!m.am || tst) && k === 'batalha', mem: [a.uid], t }); this.push();
         for (const [w2, b] of this.w.all()) if (b.uid !== a.uid && b.name && (!tst || b.adm)) this.w.send(w2, { t: 'xn', from: a.name, k, n, nv, tst: tst ? 1 : 0, id: 's' + t + a.uid, gr: tst && a.party && b.party === a.party && !b.inst && !b.match && !this.roomOf(b.uid) ? 1 : 0 }); return true }
       case 'xj': {
         const r = this.rooms.get(String(m.id)); if (!r || a.inst || a.match) { note('Essa sala não existe mais.'); return true } if (r.tst && !a.adm) return true; if (r.mem.length >= r.n) { note('A sala está cheia.'); return true } if (r.k === 'raide' && a.lvl < 50 && !r.tst) { note('A raide exige nível 50.'); return true } if (r.k === 'quest') { const nao = this.questNao(a, r.q, 0); if (nao) { note(nao); return true } }
-        this.leaveRoom(a.uid); await this.w.snapV(a, m.snap); r.mem.push(a.uid); this.push(); if (r.mem.length === r.n) for (const u of r.mem) this.to(u, { t: 'note', text: 'A sala está completa! O líder já pode começar.' }); return true }
+        this.leaveRoom(a.uid); if (!(await this.w.snapV(a, m.snap)) && !a.adm) { note('Espere o seu personagem ser salvo e tente de novo.'); return true }
+        this.leaveRoom(a.uid); if (this.rooms.get(r.id) !== r || r.mem.includes(a.uid) || r.mem.length >= r.n || (this.sock(a.uid) || [0, {}])[1].inst) { note('Não deu para entrar nessa sala.'); this.push(); return true } r.mem.push(a.uid); this.push(); if (r.mem.length === r.n) for (const u of r.mem) this.to(u, { t: 'note', text: 'A sala está completa! O líder já pode começar.' }); return true }
       case 'xq': this.leaveRoom(a.uid); this.push(); return true;
       case 'xv': { const r = this.roomOf(a.uid); if (r && r.k === 'raide' && r.mem[0] === a.uid) { r.nv = this.nivelRaide(m.nv, r.tst ? 1e9 : a.lvl); this.push() } return true }   // o líder troca o nível do chefe
-      case 'xk': { const r = this.roomOf(a.uid); if (r && r.mem[0] === a.uid && +m.id !== a.uid) { this.leaveRoom(+m.id); this.to(+m.id, { t: 'note', text: 'O líder tirou você da sala.' }); this.push() } return true }
+      case 'xk': { const r = this.roomOf(a.uid); if (r && r.mem[0] === a.uid && +m.id !== a.uid && r.mem.includes(+m.id)) { this.leaveRoom(+m.id); this.to(+m.id, { t: 'note', text: 'O líder tirou você da sala.' }); this.push() } return true }
       case 'xg': {
-        const r = this.roomOf(a.uid); if (!r || r.mem[0] !== a.uid) return true; const need = r.k === 'quest' ? 1 : r.am ? 2 : r.n, n = r.mem.length;
+        const r = this.roomOf(a.uid); if (!r || r.mem[0] !== a.uid) return true; r.mem = [...new Set(r.mem)].filter(u => { const s = this.sock(u); return s && !s[1].inst && !s[1].match }); if (r.mem[0] !== a.uid) return true; const need = r.k === 'quest' ? 1 : r.am ? 2 : r.n, n = r.mem.length;
         if (!this.teste && !r.tst && (n < need || (r.am && n % 2))) { note(r.am ? 'A amistosa precisa de times iguais (2, 4, 6, 8 ou 10 jogadores).' : `Precisa de ${r.n} jogadores de verdade para começar. Faltam ${r.n - n}.`); return true }
         this.rooms.delete(r.id); if (r.k === 'quest') await this.questStart(r, t); else if (r.k === 'raide') await this.raideStart(r, t); else this.batStart(r, t); this.push(); return true }
       case 'xout': this.leave(a, ws); return true;
@@ -74,7 +76,9 @@ export class Partidas {
     return false;
   }
   /* posição (chega pela mensagem comum "pos") */
-  pos(a) { const I = a.inst && this.inst.get(a.inst), p = I && I.P.get(a.uid); if (p) { p.x = a.x; p.y = a.y } }
+  pos(a) { const I = a.inst && this.inst.get(a.inst), p = I && I.P.get(a.uid); if (!p) return;
+    /* v107: anda no máximo 14 quadros por segundo (com folga para as habilidades de salto) e nunca sai do mapa */
+    const t = Date.now(), W = I.k === 'batalha' ? BT.W : 80, H = I.k === "batalha" ? BT.H : 110; if (a.x < 0 || a.y < 0 || a.x >= W || a.y >= H) return; p.pb = Math.min(16, (p.pb ?? 16) + (t - (p.pt0 || t)) / 1000 * 14); p.pt0 = t; const d = Math.max(Math.abs(a.x - p.x), Math.abs(a.y - p.y)); if (d > p.pb && t > I.t0) return; p.pb -= d; p.x = a.x; p.y = a.y }
   gente(I) { let n = 0; for (const u of I.P.keys()) if (u > 0) n++; return n }   // robôs do teste têm número negativo
   nivelRaide(v, max) { const L = NIVEIS_RAIDE.filter(n => n <= Math.max(50, max)); return L.includes(+v) ? +v : L[L.length - 1] }
   leaveRoom(uid) { const r = this.roomOf(uid); if (!r) return; r.mem = r.mem.filter(u => u !== uid); if (!r.mem.length) this.rooms.delete(r.id) }

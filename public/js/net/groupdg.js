@@ -95,7 +95,7 @@ function gSync(d) {
   if (!gGuest() || d.f !== RUN.floor) return; const seen = new Set(); if (typeof d.kk === 'number') RUN.kills = d.kk;
   for (const [n, key, x, y, hp, mhp, boss, atk] of d.m) {
     seen.add(n); let m = MONS.find(q => q.nid === n);
-    if (!m) { if (!MONSTERS[key]) continue; try { m = makeMon(key, x, y, !!boss) } catch (e) { continue } m.nid = n; MONS.push(m); if (boss) { RUN.bossAlive = true; RUN.boss = m } }
+    if (!m) { if (!MONSTERS[key]) continue; try { m = makeMon(key, x, y, !!boss) } catch (e) { continue } m.nid = n; m.nasc = now; MONS.push(m); if (boss) { RUN.bossAlive = true; RUN.boss = m } }
     m.mhp = mhp; m.hp = Math.min(m.hp, hp) > 0 && now - m.hurtT < 400 ? Math.min(m.hp, hp) : hp;
     const dd = Math.max(Math.abs(x - m.x), Math.abs(y - m.y)); if (dd > 2) { m.x = m.fx = x; m.y = m.fy = y; m.moving = false } else if (dd > 0 && !m.moving) { face(m, { x, y }); move(m, x, y, 200) }
     if (atk && now - m.atkT > 300) { m.atkT = now; if (P) face(m, P) }
@@ -118,7 +118,7 @@ function gRecv(m) {
   const d = m.d || {};
   switch (d.k) {
     case 'v': PTY.v.set(m.from, { h: clamp(+d.h || 0, 0, 100), s: clamp(+d.s || 0, 0, 100), l: +d.l || 1, m: String(d.m || ''), n: String(d.n || '').slice(0, 40), x: d.x | 0, y: d.y | 0, hp: +d.hp || 0, t: now }); break;   // vida e lugar de quem está no grupo
-    case 'open': {
+    case 'open': { d.f = Math.floor(+d.f); if (!(d.f >= 1 && d.f <= 1e9) || typeof d.d !== 'string' || typeof d.key !== 'string') break;
       if (OL.dg || (MAP && MAP.arena)) { log(`${m.name} entrou numa dungeon com o grupo. Saia de onde está e use /grupo para entrar junto.`, 'b'); GDG.lastOpen = { ...d, host: m.from, hostName: m.name }; break }
       GDG.lastOpen = { ...d, host: m.from, hostName: m.name }; gInvite(); break }
     case 'join': if (gHost()) { OL.dg.guests.add(m.from); gSend({ k: 'floor', f: RUN.floor }, m.from); if (!d.q && m.name) log(`${m.name} entrou na sua dungeon.`, 'b') } break;
@@ -126,7 +126,7 @@ function gRecv(m) {
     case 'close': if (OL.dg && OL.dg.role === 'guest' && m.from === OL.dg.host) { const av = ADMF.vg === m.from; OL.dg = null; log(av ? 'O jogador saiu da dungeon. Voltando para a cidade.' : `${m.name} saiu e a dungeon do grupo terminou. Voltando para a cidade.`, 'w'); if (av) admSolta(); leaveRun0() } GDG.lastOpen = null; break;
     case 'floor': if (OL.dg && m.from === OL.dg.host) gAndar(d.f); break;
     case 'ms': if (OL.dg && m.from === OL.dg.host) { gAndar(d.f); gSync(d) } break;   // v65: se ficou em outro andar por qualquer motivo, alcança o líder na hora
-    case 'kill': if (gGuest() && m.from === OL.dg.host) { const t = MONS.find(q => q.nid === d.n); if (t) { GDG.allowKill = true; t.hp = 0; try { killMon0(t) } finally { GDG.allowKill = false } } } break;
+    case 'kill': if (gGuest() && m.from === OL.dg.host) { const t = MONS.find(q => q.nid === d.n), K = GDG.kr = GDG.kr && now - GDG.kr.t < 1000 ? GDG.kr : { t: now, n: 0 }; if (t && now - (t.nasc || 0) > 120 && ++K.n <= 8) { GDG.allowKill = true; t.hp = 0; try { killMon0(t) } finally { GDG.allowKill = false } } } break;
     case 'hit': if (gHost() && Array.isArray(d.h)) for (const [n, a, dot, crit, pr] of d.h.slice(0, 60)) { const t = MONS.find(q => q.nid === n); if (t && pr && !fixo(t)) t.preso = now + 2000; if (t && t.hp > 0) dmgMon0(t, Math.min(+a || 0, atkRef() * 60 + 1e6), { dot: !!dot, crit: !!crit, small: 1, col: '#9fd3ff', ls: false }) } break;
     case 'dmg': if (gGuest() && m.from === OL.dg.host && P && !P.dead) { const t = MONS.find(q => q.nid === d.n); if (t) { t.atkT = now; face(t, P) } hurtPlayer(t || null, +d.a || 0) } break;
   }

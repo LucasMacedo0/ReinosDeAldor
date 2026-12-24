@@ -13,7 +13,7 @@ function olConnect() {
   if (!OL.on) return; const u = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/api/ws';
   let ws; try { ws = new WebSocket(u) } catch (e) { return setTimeout(olConnect, 5000) } OL.ws = ws;
   ws.onopen = () => { OL.tries = 0; OL.last = ''; olHello(); olStatus(true) };
-  ws.onmessage = e => { let m; try { m = JSON.parse(e.data) } catch (er) { return } olRecv(m) };
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data) } catch (er) { return } try { olRecv(m) } catch (er) { console.error(er) } };
   ws.onclose = e => { if (OL.ws !== ws) return; OL.ws = null; OL.rp.clear(); olStatus(false); if (OL.pvp) pvpCaiu(); if (e.code === 4003) { OL.on = false; if (typeof cloudFlush === 'function') CLOUD.dirty = false; alert('Sua conta foi bloqueada.'); location.reload(); return } if (e.code === 4004) { OL.on = false; alert('Você foi desconectado do servidor.'); location.reload(); return } if (e.code === 4000) { OL.on = false; safeClear(); cloudHalt('Sua conta foi aberta em outro lugar', 'Só dá para jogar em uma aba ou aparelho por vez. Seu progresso está no servidor e continua lá.'); return } if (OL.on) setTimeout(olConnect, Math.min(15000, 1500 * ++OL.tries)) };
 }
 function olSend(o) { if (OL.ws && OL.ws.readyState === 1) { try { OL.ws.send(JSON.stringify(o)) } catch (e) { } return true } return false }
@@ -50,13 +50,14 @@ setInterval(olTick, 120);
 const LOOKC = new Map();
 function lookImg(cls, look) { const k = chLook(cls, look || {}); if (!LOOKC.has(k)) { try { LOOKC.set(k, buildLook(cls, { ...defaultLook(cls), ...(look || {}) })) } catch (e) { LOOKC.set(k, null) } if (LOOKC.size > 26) LOOKC.delete(LOOKC.keys().next().value) } return LOOKC.get(k) }
 function olRemote(p) {
+  if (p) { p.dir = p.dir & 3; p.r = Math.max(0, Math.min(5, p.r | 0)); p.x |= 0; p.y |= 0 }
   if (!p || !CH || p.map !== olMap() || !p.map) { OL.rp.delete(p && p.id); return }
   let e = OL.rp.get(p.id); const img = CLASSES[p.cls] ? lookImg(p.cls, p.look) : null;
   if (!e) { e = ent({ kind: 'r', rid: p.id, x: p.x, y: p.y, dir: p.dir || 0, spr: { type: 'lpc', img }, ph: Math.random() * 6, anim: (CLASSES[p.cls] || {}).anim || 'slash', hp: 1 }); OL.rp.set(p.id, e) } else olMove(e, p.x, p.y, p.dir);
   e.name = p.name; e.look = p.look; e.lvl = p.lvl; e.cls = p.cls; e.spec = p.spec; e.cos = p.cos || {}; e.gr = p.r || 0; e.wi = p.w || null; e.party = p.party; e.g = p.g || null; e.anim = (CLASSES[p.cls] || {}).anim || 'slash'; if (img) e.spr = { type: 'lpc', img };
   const pk = p.pet ? [p.pet.id, p.pet.l, p.pet.f, p.pet.a, p.pet.w, p.pet.d].join(':') : ''; if (e.petK !== pk) { e.petK = pk; e.petE = null; const d = p.pet && PETS.find(q => q.id === p.pet.id); if (d) { const o = { lvl: +p.pet.l || 1, forma: p.pet.f, a: p.pet.a | 0, w: p.pet.w | 0, lado: ['som', 'div'].includes(p.pet.d) ? p.pet.d : '' }, ev = petForm(d, o); ensureSprites(petKeys(d, o)).then(() => { if (e.petK === pk) e.petE = ent({ kind: 'q', x: e.x, y: Math.min(e.y + 1, MAP.H - 1), spr: petSprite(d, o), scale: o.lado ? 1.5 : 1.22 + ev * .13, lado: o.lado, aura: o.lado ? PET_LADO[o.lado].c : ev ? (d.cores ? d.cores[ev - 1] : '#ffd166') : null }) }) } }
 }
-function olMove(e, x, y, dir) { const d = Math.max(Math.abs(x - e.x), Math.abs(y - e.y)); if (d > 3) { e.x = e.fx = x; e.y = e.fy = y; e.moving = false; if (e.petE) { e.petE.x = e.petE.fx = x; e.petE.y = e.petE.fy = y } } else if (d > 0) move(e, x, y, 150); if (dir != null) e.dir = dir }
+function olMove(e, x, y, dir) { const d = Math.max(Math.abs(x - e.x), Math.abs(y - e.y)); if (d > 3) { e.x = e.fx = x; e.y = e.fy = y; e.moving = false; if (e.petE) { e.petE.x = e.petE.fx = x; e.petE.y = e.petE.fy = y } } else if (d > 0) move(e, x, y, 150); if (dir != null) e.dir = dir & 3 }
 /* pet e criaturas dos outros jogadores andam atrás do dono */
 function olFollow(q, e, gap) { if (q.moving && now - q.mt >= q.dur) q.moving = false; const d = cheb(q, e); if (d > 5) { q.x = q.fx = e.x; q.y = q.fy = e.y; q.moving = false } else if (!q.moving && d > gap) { const dx = Math.sign(e.x - q.x), dy = Math.sign(e.y - q.y), h = Math.abs(e.x - q.x) >= Math.abs(e.y - q.y); move(q, q.x + (h ? dx : 0), q.y + (h ? 0 : dy), d > 2 ? 105 : 145) } }
 function olSummon(e, s) { const A2 = ALLIES[s.what]; e.sum = (e.sum || []).filter(q => q.end > now).slice(-5); ensureSprites([A2.spr]).then(() => { for (let k = 0; k < s.count; k++) e.sum.push(ent({ kind: 'q', x: e.x + (k % 2 ? 1 : -1), y: e.y, spr: spr(A2.spr), scale: A2.scale, aura: A2.tint, end: now + s.dur })) }) }
@@ -140,7 +141,7 @@ function hurtPvp(e, hit) {
 }
 function pvpRemote(d) {
   const p = OL.pvp; if (!p || !p.opp) return; const e = p.opp; p.rx = now;
-  if ('x' in d) { const dd = Math.max(Math.abs(d.x - e.x), Math.abs(d.y - e.y)); if (dd > 3) { e.x = e.fx = d.x; e.y = e.fy = d.y; e.moving = false } else if (dd > 0) move(e, d.x, d.y, 130); e.dir = d.dir | 0 }
+  if ('x' in d) { const dd = Math.max(Math.abs(d.x - e.x), Math.abs(d.y - e.y)); if (dd > 3) { e.x = e.fx = d.x; e.y = e.fy = d.y; e.moving = false } else if (dd > 0) move(e, d.x, d.y, 130); e.dir = d.dir & 3 }
   if ('hp' in d) { /* o que eu já bati e ele ainda não contou continua descontado: a vida desce na hora e não volta */ const T0 = performance.now(); p.pend = (p.pend || []).filter(q => q.i > (+d.r || 0) && T0 - q.t < 1500); const vida = Math.max(0, +d.hp || 0), q = p.pend.reduce((a, b) => a + b.v, 0); e.hp = vida > 0 ? Math.max(1, vida - q) : 0; if (d.mhp) e.mhp = +d.mhp } if (d.at && d.at !== p.lastAt) { p.lastAt = d.at; e.atkT = now }
   if ('act' in d) olShow(e, String(d.act), d.ts);
   if (d.slow) P.slowT = now + 1800;

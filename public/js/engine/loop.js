@@ -16,7 +16,10 @@ function fundoPasso(t) {
 }
 /* o aparelho parou o jogo de verdade (celular bloqueado, PC dormindo) */
 function parado(ms) { if (ms > 60000 && typeof progParado === 'function') progParado(ms) }
-function frame(t) {
+/* v107: um erro num quadro nunca para o jogo: o próximo quadro sempre vem */
+let FALHA = 0;
+function frame(t) { try { quadro(t) } catch (e) { if (FALHA++ < 5) console.error(e); setTimeout(() => requestAnimationFrame(frame), FALHA > 50 ? 200 : 16) } }
+function quadro(t) {
   if (CLOUD.halt) return;   // conta aberta em outro lugar: o jogo para aqui
   if (t - last > 20000 && SCREEN === 'game') parado(t - last);
   gfxTick(t); if (ZOOM.z !== ZOOM.al) { ZOOM.z += (ZOOM.al - ZOOM.z) * .22; if (Math.abs(ZOOM.z - ZOOM.al) < .004) ZOOM.z = ZOOM.al; zoomTela() } if (typeof zoomChefe79 === 'function') zoomChefe79();

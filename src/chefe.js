@@ -42,12 +42,12 @@ export const Chefe = {
     switch (m.t) {
       case 'xz': if (!p.dead && t - (p.zt || 0) > 5300) { p.zt = t; p.inv = t + 620 } return true;
       case 'xd': {
-        if (p.dead || I.over || t < I.t0) return true; if (t - (p.dt || 0) > 1000) { p.dt = t; p.da = 0 } const S = m.s && typeof m.s === 'object' ? Object.entries(m.s).slice(0, 24) : []; const lim = x => { const d = Math.max(0, Math.min(+x || 0, p.teto - p.da)); p.da += d; return d * p.q };
+        if (p.dead || I.over || t < I.t0) return true; if (t - (p.dt || 0) > 1000) { p.dt = t; p.da = 0 } const U = p.teto / 7; p.mb = Math.min(24 * U, (p.mb ?? 24 * U) + (t - (p.mt0 || t)) / 1000 * 3.5 * U); p.mt0 = t; const S = m.s && typeof m.s === 'object' ? Object.entries(m.s).slice(0, 24) : []; const lim = x => { const d = Math.max(0, Math.min(+x || 0, p.teto - p.da, p.mb)); p.da += d; p.mb -= d; return d * p.q };
         for (const [id, x] of S) { const s = I.sv.get(+id); if (!s || dist(p, s.x, s.y) > 13) continue; const d = lim(x); s.hp -= d; s.suja = 1; p.dmg += d * .3; s.q = p.uid; if (s.hp <= 0) this.svMorre(I, s, p) }
         if (!m.d || !I.luta || t < I.luta) return true; let d = lim(m.d); if (!d || dist(p, BX, BY) > 24) return true; if (I.tonto > t) d *= 1.5; if (I.escudo) d *= .15;
         if (I.cura) { I.cura.d += d; I.cura.q.add(a.uid); d *= .25 } p.dmg += d; I.hp -= d; I.suja = 1; if (I.hp <= 0) await (I.Q ? this.questEnd(I, t) : this.raideEnd(I, true, t)); return true }
       case 'xh': {   // o jogo de cada um avisa a vida, mas ela só pode subir no ritmo de uma cura possível
-        if (p.dead) return true; p.bg = Math.min(1.2, p.bg + Math.min(5, (t - (p.bt || t)) / 1000) * .3); p.bt = t; if (m.dead) { this.cai(I, p, t); return true } const h = Math.max(0, Math.min(1, +m.hp || 0)); if (h > p.hp) { const g = Math.min(h - p.hp, p.bg); p.bg -= g; p.hp += g } else p.hp = h; if (p.hp > 0) p.mt = 0; I.suja = 1; return true }
+        if (p.dead) return true; p.bg = Math.min(1.2, p.bg + Math.min(5, (t - (p.bt || t)) / 1000) * (p.cls === 'sacerdotisa' ? .3 : .18)); p.bt = t; if (m.dead) { this.cai(I, p, t); return true } const h = Math.max(0, Math.min(1, +m.hp || 0)); if (h > p.hp) { const g = Math.min(h - p.hp, p.bg); p.bg -= g; p.hp += g } else p.hp = h; if (p.hp > 0) p.mt = 0; I.suja = 1; return true }
       case 'xr': { if (p.dead) return true; if (t - (p.rt || 0) > 1000) { p.rt = t; p.ra = 0 } const v = Math.max(0, Math.min(+m.v || 0, .4, .7 - p.ra)); p.ra += v; if (!v) return true;
         for (const [u, q] of I.P) if (u !== a.uid && !q.dead && dist(q, p.x, p.y) <= 9) { p.heal += Math.max(0, Math.min(v, 1 - q.hp)); q.hp = Math.min(1, q.hp + v); if (q.hp > 0) q.mt = 0; this.to(u, { t: 'xo', k: 'cura', v, de: a.uid }) } p.heal += v * .5; return true }
     }

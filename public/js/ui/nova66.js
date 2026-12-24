@@ -19,6 +19,7 @@ setInterval(() => { if (typeof SCREEN !== 'undefined' && SCREEN === 'game') audi
 
 /* ---------- novidades ---------- */
 const NOVIDADES = [
+  [107, 'Jogo mais justo', ['O servidor confere muito mais coisas: ouro, nível, itens, história, Torre, eventos, PvP, raide e 5×5.', 'PvP: luta curta demais não vale pontos, e a mesma dupla pontua no máximo 6 vezes por dia.', 'Vender minério da mineração sozinha agora paga o valor inteiro.', 'Convite de grupo vale por 3 minutos.', 'Um erro na tela não trava mais o jogo.']],
   [106, 'Farmar com o jogo fechado', ['Dentro da dungeon há um botão novo com uma barra: toque, confirme e o seu herói fica farmando enquanto você está fora, no celular ou no computador.', 'A barra mostra quanto tempo ainda dá para usar, até 12 horas. Ela gasta enquanto o herói farma sozinho e enche de novo no resto do tempo.', 'Na volta, a tela mostra quantos monstros caíram, o ouro, a experiência e os itens.', 'O servidor ficou mais rígido contra trapaças.']],
   [105, 'Mais liso e em HD no celular', ['O desenho do jogo foi refeito para o iPhone e o iPad: andar pela cidade e lutar ficou muito mais leve.', 'A imagem do jogo no celular agora é HD, com a nitidez da tela do aparelho.', 'Andar pela cidade também dá menos travadinhas no computador.']],
   [104, 'Menu do celular corrigido', ['No celular, o botão Menu agora mostra tudo: guilda, torre, arena, viagem, pets, ranks, amigos, conta, gráficos, som e o resto.']],
