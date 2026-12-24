@@ -25,7 +25,7 @@ function resize() {
 /* zoom do jogo (roda do mouse, pinça no celular): só muda a câmera, a interface fica do mesmo tamanho */
 const ZOOM = { z: 1, al: 1, min: .55, max: 1.6 }; try { ZOOM.z = ZOOM.al = Math.min(ZOOM.max, Math.max(ZOOM.min, +localStorage.getItem('aldor-zoom') || 1)) } catch (e) { }
 function zoomTela() {
-  zoom = cw < 700 ? clamp(cw / (11 * T), 1.15, 1.5) : clamp(cw / (24 * T), 1.35, 2); zoom *= ADMF.zoom * ZOOM.z * (ZOOM.chefe || 1); vw = cw / zoom; vh = ch_ / zoom;
+  zoom = cw < 700 ? clamp(cw / (11 * T), 1.15, 1.5) : ch_ < 521 && cw < 1000 ? 1.12 : clamp(cw / (24 * T), 1.35, 2); zoom *= ADMF.zoom * ZOOM.z * (ZOOM.chefe || 1); vw = cw / zoom; vh = ch_ / zoom;
 }
 const ro = new ResizeObserver(resize); ro.observe(cv);
 function flames(kind) {

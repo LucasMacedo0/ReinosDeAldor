@@ -502,3 +502,6 @@ Tudo em `js/data/dgniveis.js`: `DG_NV` (nível de entrada e por andar), `DG_DROP
 
 ### v102 — Lado de fora das cidades
 `js/game/obras102.js`: `OBRAS102[cidade](k)` monta os lugares com a caixa `obrasK` (`tira`, `el`, `ret`, `rua`, `p`, `pp`, `zona`), por cima do mapa salvo. Só sai mato/pinheiro/pedra (`MATO102`) que é do mapa original; o que foi posto no editor fica. `SAIU102` = NPCs repetidos que saem, `NPC102` = moradores novos (com falas em `FALAS`), `MUDA102` = quem mudou de lugar. `m102` no mapa salvo diz que já entrou. `x:casa_taverna` abre o salão de jogos.
+
+### v103 — Celular
+`css/cel103.css` + `js/ui/cel103.js`: arranjo próprio quando `ehCel()` (layout.js) — tela estreita, deitada baixa ou toque até 1100 px. `body.cel`, `body.deitado`, `body.coarse`. `--ct` = altura livre em cima, `--cb` = em cima da barra, `--kb` = teclado aberto. `openCel()` = menu com todos os botões de `#top`. `#joy` = direcional. Painéis guardados por chave: `pc`, `celP`, `celD`. O computador não muda.

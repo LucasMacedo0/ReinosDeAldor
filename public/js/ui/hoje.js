@@ -61,7 +61,7 @@ function openMetas() {
 }
 const METF = new Map();
 /* embaixo do mapa (e do painel do grupo), quando o jogador não moveu o painel */
-function abaixoMapa(h, id) { if (layGet(id).ax != null || innerWidth <= 760) { h.style.top = ''; return } let b = 0; for (const k of ['mm', 'pty']) { const e = $(k); if (e && !e.hidden && e.offsetHeight) { const r = e.getBoundingClientRect(); if (r.right > innerWidth - 60) b = Math.max(b, r.bottom) } } h.style.top = (b || 60) + 8 + 'px' }
+function abaixoMapa(h, id) { if (layGet(id).ax != null || ehCel()) { h.style.top = ''; return } let b = 0; for (const k of ['mm', 'pty']) { const e = $(k); if (e && !e.hidden && e.offsetHeight) { const r = e.getBoundingClientRect(); if (r.right > innerWidth - 60) b = Math.max(b, r.bottom) } } h.style.top = (b || 60) + 8 + 'px' }
 function metaHud() {
   let h = $('metaH'); if (!h) { h = document.createElement('div'); h.id = 'metaH'; h.className = 'frame'; h.hidden = true; h.onclick = () => openHoje(); $('hud').append(h) }
   if (!CH || SCREEN !== 'game' || PT || OL.pvp || MAP && MAP.arena) { h.hidden = true; return } const M = metasDe(); for (let i = M.length - 1; i >= 0; i--) { const q = metaInfo(M[i]), k = CH.id + M[i].id + M[i].g; if (!q) { M.splice(i, 1); continue } if (q.a >= q.g) { if (!METF.has(k)) { METF.set(k, now); log(`Meta concluída: ${q.n}!`, 'y'); banner('Meta concluída!', q.n); sfx('tadaa', .6) } else if (now - METF.get(k) > 45000) { M.splice(i, 1); saveAcct() } } }

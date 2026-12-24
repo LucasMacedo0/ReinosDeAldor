@@ -15,8 +15,11 @@ const LAY = { on: false, ger: null, drag: null, cur: null, P: {
   side: { n: 'NPCs e missão', m: 'cx', w: [150, 560], h: [70, 900] }, mm: { n: 'Mapa', m: 'cx', w: [96, 640], h: [76, 520], mapa: 1 }, qk: { n: 'Ícones do mapa', m: 'cx', w: [36, 420], h: [36, 420], alt: 0 },
   pty: { n: 'Grupo', m: 'cx', w: [130, 420], h: [40, 600], alt: 0 }, chat: { n: 'Chat', m: 'cx', w: [180, 900], h: [96, 800] }, tf: { n: 'Alvo', m: 'esc' }, bossbar: { n: 'Vida do chefe', m: 'esc' }, evB: { n: 'Aviso de evento', m: 'esc' }, dpsM: { n: 'Medidor de dano', m: 'esc' },
   mineL: { n: 'Camadas da mina', m: 'esc', so: 1 }, houseBar: { n: 'Construir (casa)', m: 'esc', so: 1 }, ptH: { n: 'Placar da partida', m: 'esc', so: 1 }, bar: { n: 'Vida e habilidades', m: 'barra', so: 1 } } };
-const LAYV = () => innerWidth < 761 ? 'cel' : 'pc';
-function layData() { if (!ACCT) return {}; const u = ACCT.ui || (ACCT.ui = {}); return u[LAYV()] || (u[LAYV()] = {}) }
+const ehCel = () => innerWidth < 761 || (innerHeight < 521 && innerWidth < 1000) || (innerWidth < 1100 && matchMedia('(pointer:coarse)').matches);
+const LAYV = () => ehCel() ? 'cel' : 'pc';
+/* o arranjo guardado: computador, celular em pé e celular deitado */
+const layChave = () => LAYV() === 'pc' ? 'pc' : innerWidth > innerHeight ? 'celD' : 'celP';
+function layData() { if (!ACCT) return {}; const u = ACCT.ui || (ACCT.ui = {}); return u[layChave()] || (u[layChave()] = {}) }
 const layGet = id => layData()[id] || {};
 let laySv = 0; function laySave() { clearTimeout(laySv); laySv = setTimeout(() => saveAcct(), 600) }
 function laySet(id, o) { const d = layData(), v = Object.assign(d[id] || {}, o); for (const k in v) if (v[k] == null) delete v[k]; if (Object.keys(v).length) d[id] = v; else delete d[id]; laySave() }
@@ -86,7 +89,7 @@ function layGripSai() { const g = layEl('layG'); if (!g || g.hidden) return; cle
 /* ---------- mostrar / esconder ---------- */
 function layMostra(id, v) { laySet(id, { off: v ? null : 1 }); layApply(id); layMenu(1); if (id === 'pty') ptyDraw(1) }
 function layEdita(v) { LAY.on = v; $('hud').classList.toggle('lay-ed', v); layAll(); let b = layEl('layE'); if (v && !b) { b = document.createElement('div'); b.id = 'layE'; b.className = 'frame'; b.innerHTML = '<span>Arraste os painéis para mover. Puxe a borda para mudar o tamanho.</span><button class="gbtn">Pronto</button>'; b.querySelector('button').onclick = () => layEdita(false); $('hud').appendChild(b) } if (b) b.hidden = !v; if (!v) laySave() }
-function layPadrao() { if (ACCT && ACCT.ui) delete ACCT.ui[LAYV()]; laySave(); layAll(); ptyDraw(1) }
+function layPadrao() { if (ACCT && ACCT.ui) delete ACCT.ui[layChave()]; laySave(); layAll(); ptyDraw(1) }
 function layMenu(refaz) {
   let m = layEl('layM'); if (refaz && (!m || m.hidden)) return; if (!m) { m = document.createElement('div'); m.id = 'layM'; m.className = 'frame'; m.hidden = true; $('hud').appendChild(m) } if (!refaz) { m.hidden = !m.hidden; if (m.hidden) return }
   m.innerHTML = `<div class="lm-h"><b>Interface</b><button data-lm="fecha" aria-label="Fechar">✕</button></div><div class="lm-g">${Object.entries(LAY.P).filter(([, d]) => !d.so).map(([k, d]) => `<button data-lk="${k}" aria-pressed="${!layGet(k).off}">${d.n}</button>`).join('')}</div>

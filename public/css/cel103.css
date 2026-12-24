@@ -1,0 +1,106 @@
+/* =====================================================================
+   CELULAR (v103) — body.cel (js/ui/cel103.js liga). Em pé e deitado.
+   Em cima: botões principais, lugar e missão à esquerda; mapa e ouro à
+   direita. Embaixo: vida e habilidades na largura toda. Conversa e
+   direcional logo acima da barra. O resto fica no botão Menu.
+   --sat/--sab/--sal/--sar: recorte da tela (câmera, cantos).
+   ===================================================================== */
+body.cel{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--ct:calc(112px + var(--sat));--cb:calc(var(--barh,150px) + 12px + var(--sab))}
+body.cel #hud .frame{box-shadow:0 0 0 1px rgba(0,0,0,.6),0 3px 10px rgba(0,0,0,.35)}
+/* botões de cima */
+body.cel #hud #top{left:calc(6px + var(--sal))!important;top:calc(6px + var(--sat))!important;right:auto!important;width:auto!important;max-width:none!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:4px!important;padding:0!important}
+body.cel #top :is(.tlado,.tfs,.tf1){display:contents}body.cel #top .tfn{display:none}
+body.cel #top .tb{display:none!important}
+body.cel #top :is(#menuB,[data-m=bag],[data-m=wheel],[data-m=dung],[data-m=hoje]){display:flex!important;position:relative;flex-direction:column!important;width:44px!important;min-width:0!important;height:44px!important;padding:2px 0 3px!important;font-size:9px!important;border-radius:10px;overflow:visible}
+body.cel #top .tb .lb{display:block!important;overflow:hidden;text-overflow:ellipsis;max-width:42px}body.cel #top .tb [data-i] .pi{font-size:23px!important}body.cel #top #menuB svg{font-size:20px}
+body.cel #menuB[data-ponto]::after{content:'';position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:#e5484d;border:2px solid #14100b}
+@media(max-width:355px){body.cel #hud #top #top,body.cel #hud #top .tb[data-m=wheel]{display:none!important}}
+/* mapa e ouro */
+body.cel #mm{left:auto;right:calc(6px + var(--sar));top:calc(6px + var(--sat));padding:3px}body.cel #mm #mini{width:94px;height:65px;display:block}
+body.cel #res{left:auto;right:calc(6px + var(--sar));top:calc(81px + var(--sat));height:22px!important;width:100px!important;padding:0 6px!important;justify-content:center!important;font-size:12px!important;border-radius:7px;box-sizing:border-box}body.cel #res .pi{font-size:15px!important}body.cel #res .opt{display:none}body.cel #res b{font-size:12px}
+/* lugar e missão: uma linha cada */
+body.cel #loc{left:calc(6px + var(--sal));right:auto;top:calc(55px + var(--sat));height:20px;min-width:0;width:auto;max-width:calc(100vw - 122px);padding:0 9px;display:flex;align-items:center;gap:0;border-radius:7px;box-sizing:border-box;overflow:hidden;white-space:nowrap}
+body.cel #loc>div{display:flex;align-items:center;gap:8px;min-width:0}body.cel #locI,body.cel #locS{display:none!important}body.cel #locN{font-size:12px!important;line-height:18px;overflow:hidden;text-overflow:ellipsis}body.cel #clock{font-size:11px!important;line-height:18px;margin:0!important;flex:none}body.cel #clock .pi{font-size:12px!important}
+body.cel #side{left:calc(6px + var(--sal));right:auto;top:calc(79px + var(--sat));width:auto;min-width:0;max-width:calc(100vw - 122px);max-height:none;padding:0;background:none;border:0;box-shadow:none!important;overflow:visible}
+body.cel #side #npcBox{display:none!important}
+body.cel #storyBox{display:block;width:auto;max-width:100%;margin:0;padding:3px 9px;min-height:0;border-radius:7px;background:rgba(16,12,9,.82);box-sizing:border-box}body.cel #storyBox[hidden]{display:none}body.cel #storyBox small{display:none}body.cel #storyBox b{display:block;font-size:11.5px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.cel #storyBox span:empty{display:none}
+/* dungeon: caixa pequena com os dois modos */
+body.cel #runBox:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:4px;width:min(214px,calc(100vw - 122px));padding:6px 7px;border-radius:8px;background:rgba(16,12,9,.86);border:1px solid var(--line);box-sizing:border-box}
+body.cel #runBox>*{margin:0;grid-column:1/-1}body.cel #runN{font-size:12px!important;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.cel #runF,body.cel #runS{display:none}body.cel #runBox .pbar{height:14px}
+body.cel #runBox .mode{display:grid;grid-template-columns:1fr 1fr;gap:4px}body.cel #runBox .mode button,body.cel #runBox .trava,body.cel #runBox .runB button{min-height:32px!important;padding:0 4px;font-size:11.5px!important;margin:0}body.cel #runBox .mode .pi{font-size:15px}body.cel #runBox .trava small{display:none}body.cel #runBox .runB{grid-template-columns:1fr 1fr;gap:4px}
+/* barra de vida e habilidades */
+body.cel #bar{left:calc(6px + var(--sal))!important;right:calc(6px + var(--sar))!important;bottom:calc(6px + var(--sab))!important;width:auto!important;max-width:560px;margin:0 auto;display:grid;grid-template-columns:1.25fr 1fr;gap:4px;padding:6px;border-radius:12px;box-sizing:border-box;transform-origin:bottom center!important}
+body.cel #bhead,body.cel #slots .sep,body.cel #layB{display:none!important}body.cel .bigbar{margin:0!important;height:17px!important;border-radius:5px}body.cel .bigbar span{line-height:15px!important;font-size:11px!important}body.cel .bigbar.x{grid-column:1/-1;height:7px!important}body.cel .bigbar.x span{display:none}
+body.cel #slots{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:1px 0 0}
+body.cel #slots .sl{width:auto;height:auto;aspect-ratio:1;min-width:0;border-radius:9px;touch-action:manipulation}body.cel .sl .skp{font-size:min(44px,11vw)}body.cel .sl .k{font-size:10px;opacity:.75}
+body.cel.coarse #slots .k{display:none}
+/* macro e ataque: dois botões redondos na direita */
+body.cel #qk{left:auto;right:calc(8px + var(--sar));top:auto!important;bottom:var(--cb);display:flex!important;flex-direction:column;gap:8px}body.cel #qk button{display:none!important;width:42px;height:42px;font-size:24px;border-radius:50%}body.cel #qk :is([data-qk=macro],[data-qk=atk]){display:grid!important;place-items:center}
+/* conversa: duas linhas; toque para abrir */
+body.cel #chat{left:calc(6px + var(--sal))!important;right:auto;bottom:var(--cb)!important;top:auto;width:min(66vw,320px)!important;min-width:0;padding:0;background:none;border:0;box-shadow:none;pointer-events:auto}
+body.cel #chat:not(.aberto) :is(.chtabs,#chF){display:none!important}body.cel #chat:not(.aberto) #log{display:block!important;height:32px!important;min-height:0;overflow:hidden;padding:0 4px 0 24px;font-size:11.5px;line-height:16px;pointer-events:none}body.cel #chat:not(.aberto) #log li{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.cel #chat:not(.aberto) #log .rep{display:none}
+body.cel #chat:not(.aberto)::before{content:'';position:absolute;left:3px;top:7px;width:16px;height:14px;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M2 1h12v9H7l-3 3v-3H2z' fill='%23f2d488' stroke='%23140f0a'/%3E%3C/svg%3E") center/contain no-repeat}
+body.cel #chat.aberto{z-index:22;right:calc(6px + var(--sar));width:auto!important;max-width:560px;bottom:calc(var(--cb) + var(--kb,0px))!important;background:rgba(14,11,8,.96);border:1px solid var(--line);border-radius:12px;overflow:hidden;opacity:1!important}
+body.cel #chat.aberto .chtabs{display:flex!important}body.cel #chat.aberto .chtabs button{min-height:36px;font-size:12px;padding:0 4px}body.cel #chat.aberto #log{display:block!important;height:min(38vh,300px)!important;font-size:13px;line-height:1.4;padding:8px 12px}body.cel #chat.aberto #chF{display:flex!important;padding:6px}body.cel #chat.aberto #chF select{display:block!important}body.cel #chat.aberto :is(#chF input,#chF select,#chF button){min-height:40px;font-size:16px}body.cel #chat.aberto #chF button{width:44px}
+/* direcional */
+#pad{display:none!important}
+#joy{position:absolute;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(var(--barh,150px) + 58px + env(safe-area-inset-bottom,0px));width:112px;height:112px;border-radius:50%;z-index:4;display:none;touch-action:none;background:radial-gradient(circle,rgba(20,16,12,.18) 40%,rgba(20,16,12,.5) 72%,rgba(20,16,12,.3));border:2px solid rgba(242,212,136,.35)}
+.coarse #joy{display:block}#joy i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#f2d488,#9a6f24 72%);border:2px solid rgba(20,14,8,.8);opacity:.75;box-shadow:0 3px 8px rgba(0,0,0,.5)}#joy.usa{border-color:rgba(242,212,136,.8)}#joy.usa i{opacity:1}
+#hud.lay-ed #joy{display:none}
+/* o que aparece no meio, em cima */
+body.cel :is(#tf,#bossbar,#arenaH,#evH,#torH){left:50%;right:auto;bottom:auto!important;top:var(--ct)!important;transform:translateX(-50%);box-sizing:border-box}
+body.cel #tf{width:min(230px,60vw);padding:4px 10px}body.cel #tfn{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.cel #bossbar{width:min(400px,calc(100vw - 16px));padding:5px 12px}body.cel #bbN{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cel #arenaH{width:calc(100vw - 12px);max-width:520px;min-width:0}body.cel :is(#evH,#torH){width:max-content;max-width:calc(100vw - 12px);min-width:0}
+body.cel #evB{top:var(--ct);bottom:auto;left:50%;right:auto;transform:translateX(-50%);font-size:11px;max-width:92vw}body.cel #ivH{top:var(--ct);left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 12px));box-sizing:border-box}
+body.cel #banner{top:24%}body.cel #banner h2{font-size:min(30px,8vw)}body.cel #banner p{font-size:13px}
+/* direita, embaixo do mapa */
+body.cel #pty{right:calc(6px + var(--sar));top:calc(108px + var(--sat))!important;width:112px;padding:5px 6px;gap:4px}body.cel .py i{display:none}body.cel .py>div{font-size:11px;line-height:14px}
+body.cel :is(#dpsM,#mineL,#medH){left:auto;right:calc(6px + var(--sar));top:calc(var(--ct) + 44px)!important;bottom:auto!important;width:128px;padding:5px 8px;font-size:11px}body.cel #dpsM .dv b{font-size:17px}body.cel #dpsM #dpsD{display:none}body.cel #medH{width:170px}body.cel #mineL{width:76px}
+body.cel #metaH{left:calc(6px + var(--sal));right:auto;top:calc(var(--ct) + 4px)!important;bottom:auto!important;width:150px;padding:5px 8px;font-size:11px}body.cel #metaH b{font-size:11.5px}
+body.cel #cmbC{right:12px;top:30%}
+/* em cima da barra */
+body.cel :is(#houseBar,#yardBar,#dunLive){left:calc(6px + var(--sal))!important;right:calc(6px + var(--sar))!important;top:auto!important;bottom:var(--cb)!important;transform:none!important;width:auto!important;max-width:560px;margin:0 auto;max-height:40vh;overflow:auto;z-index:8}
+body.cel #quedaH{bottom:var(--cb)}body.cel #evQ{bottom:var(--cb)!important}body.cel #layM{bottom:var(--cb);left:8px;right:8px;width:auto;transform:none;max-height:60vh}
+/* partidas: placar no lugar do chat e da missão */
+body.cel .emPartida #side,body.cel.emPartida #side,body.cel .emPartida #loc,body.cel.emPartida #loc{display:none!important}body.cel #ptH{left:calc(6px + var(--sal));top:calc(55px + var(--sat));width:min(230px,calc(100vw - 122px))}body.cel .emPartida #bossbar{top:calc(var(--ct) + 80px)!important}
+/* deitado: habilidades na direita, direcional na esquerda, conversa no meio */
+body.cel.deitado{--ct:calc(6px + var(--sat));--cb:calc(6px + var(--sab))}
+body.cel.deitado #bar{left:auto!important;width:min(372px,46vw)!important;margin:0}body.cel.deitado #qk{bottom:calc(var(--barh,150px) + 14px + var(--sab));flex-direction:row}
+body.cel.deitado #joy{bottom:calc(14px + env(safe-area-inset-bottom,0px));width:124px;height:124px}
+body.cel.deitado #chat{left:calc(6px + var(--sal))!important;width:min(250px,30vw)!important}body.cel.deitado.coarse #chat:not(.aberto){left:calc(150px + var(--sal))!important}body.cel.deitado #chat.aberto{width:min(420px,50vw)!important;right:auto}body.cel.deitado #chat.aberto #log{height:min(46vh,220px)!important}
+body.cel.deitado :is(#tf,#bossbar,#arenaH,#evH,#torH,#evB,#ivH){left:calc(50% + 65px)}body.cel.deitado #bossbar{width:min(330px,38vw)}body.cel.deitado #arenaH{width:min(420px,46vw)}
+body.cel.deitado :is(#loc,#side){max-width:min(260px,34vw)}body.cel.deitado #pty{right:calc(116px + var(--sar));top:calc(44px + var(--sat))!important}
+body.cel.deitado :is(#dpsM,#medH,#mineL){top:calc(108px + var(--sat))!important;right:calc(6px + var(--sar))}body.cel.deitado #metaH{top:calc(108px + var(--sat))!important}
+body.cel.deitado #banner{top:20%}body.cel.deitado :is(#houseBar,#yardBar,#dunLive){right:auto!important;width:min(400px,48vw)!important;max-height:56vh}body.cel.deitado #quedaH{z-index:47}
+/* ---------- janelas ---------- */
+body.cel .ov{padding:0!important;align-items:flex-end}body.cel .ov .win{width:100%!important;max-width:720px;max-height:calc(100dvh - 34px - var(--sat))!important;margin:0 auto;box-sizing:border-box;border-radius:18px 18px 0 0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.cel.deitado .ov .win{max-width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 8px)!important}
+body.cel .win>h2{font-size:18px}body.cel .xbtn{width:42px;height:42px}body.cel .win :is(.gbtn,.sbtn){min-height:42px}
+body.cel .win :is(input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea){font-size:16px}
+/* menu do celular */
+.celG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.celG button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;padding:7px 3px;border-radius:12px;border:1px solid #4a3a26;background:linear-gradient(180deg,#2c2218,#17110b);color:#f1ead8;font:800 12px/1.15 'Nunito Sans',sans-serif;text-align:center}
+.celG button .pi{font-size:32px}.celG button.on{border-color:#7ee0a8}.celG button.on::after{content:'ligado';font-size:10px;color:#8af0b4}.celG button.desl::after{content:'desligado';font-size:10px;color:#e09a88}.celG button .dot{position:absolute;right:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#e5484d}
+.celG .adm{border-color:#c0605a}@media(min-width:620px){.celG{grid-template-columns:repeat(7,minmax(0,1fr))}}
+/* telas de entrada */
+body.cel #volT{right:8px;bottom:calc(8px + var(--sab))}body.cel:has(#create:not([hidden])) #volT,body.cel:has(#chars:not([hidden])) #volT{display:none}
+body.cel #top .tb .lb{letter-spacing:-.25px;max-width:44px;text-overflow:clip}body.cel #top [data-m=dung]{font-size:8.4px!important}
+body.cel #slots .sl.pot .pi,body.cel #esqB .pi{font-size:min(36px,9vw)!important}
+/* roda: grande o bastante para tocar; arrasta para ver o resto */
+body.cel .celR{overflow:auto;max-height:min(56vh,480px);border-radius:14px;touch-action:pan-x pan-y;scrollbar-width:none;overscroll-behavior:contain}body.cel .celR .wheel{width:640px;max-width:none;max-height:none;display:block}
+body.cel .win .row{flex-wrap:wrap}
+body.cel #hud #chat.aberto{background:rgba(14,11,8,.97)!important;border-color:rgba(201,162,39,.5)!important;box-shadow:0 8px 26px rgba(0,0,0,.6)!important}body.cel #hud #chat.aberto :is(.chtabs,#chF){opacity:1!important}body.cel #hud #chat.aberto #log{overflow-y:auto!important}body.cel #hud #chat #log{-webkit-mask-image:none;mask-image:none}
+body.cel #hud.luta79 #chat.aberto,body.cel #hud.luta79 #chat.aberto *{pointer-events:auto!important}
+body.cel #runBox .pbar span{font-size:10px;line-height:12px;white-space:nowrap}body.cel #runBox .runB button{white-space:nowrap;font-size:10.5px!important;letter-spacing:-.2px}
+/* na luta, a caixa da dungeon fica clara o bastante para ver e tocar */
+body.cel.coarse #hud.luta79 #side:not(.vivo79){opacity:.5;pointer-events:auto!important}body.cel.coarse #hud.luta79 #side:not(.vivo79) *{pointer-events:auto!important}body.cel.coarse #hud.luta79 #qk:not(.vivo79){opacity:.6;pointer-events:auto!important}body.cel.coarse #hud.luta79 #qk:not(.vivo79) *{pointer-events:auto!important}
+/* quintal da casa: uma linha em cima, longe do direcional */
+body.cel #yardBar{top:var(--ct)!important;bottom:auto!important;padding:6px 8px;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}body.cel #yardBar :is(.gbtn,.sbtn,button){flex:none;min-height:36px;padding:0 10px;font-size:12px}body.cel.deitado #yardBar{top:calc(6px + var(--sat))!important;left:calc(256px + var(--sal))!important;right:calc(114px + var(--sar))!important;width:auto!important;max-width:none}
+/* janelas deitadas: sem a moldura grossa */
+body.cel .ov .win{border-width:0!important;border-image:none!important;padding:14px 12px calc(18px + var(--sab))!important;background:linear-gradient(180deg,#231b13,#0d0a08)!important}body.cel .win>h2{margin:-4px -12px 12px!important;padding:6px 12px 9px!important;top:-14px!important}
+body.cel #tut{top:var(--ct)!important;bottom:auto!important;left:calc(6px + var(--sal))!important;right:calc(6px + var(--sar))!important;transform:none!important;width:auto!important;max-width:520px;margin:0 auto;padding:9px 12px;box-sizing:border-box}body.cel #tut p{font-size:14px;line-height:1.35;margin:4px 0}body.cel #tut .acts{margin-top:4px}body.cel #tut button{min-height:36px;font-size:13px}
+body.cel.deitado #tut{left:calc(256px + var(--sal))!important;right:calc(114px + var(--sar))!important;top:calc(6px + var(--sat))!important}
+/* telas de entrada deitadas: cabem e rolam */
+body.cel.deitado .scr:not(#load):not([hidden]){align-items:flex-start!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+body.cel.deitado #login .card{margin:auto 0;padding:12px 18px}body.cel.deitado #login .logo{font-size:26px!important;margin:0 0 4px}body.cel.deitado #login .logo small{display:none}body.cel.deitado #login .card :is(label,.beta){margin-top:4px;margin-bottom:2px}body.cel.deitado #login .card input{min-height:40px;padding-top:6px;padding-bottom:6px}body.cel.deitado #login .gbtn.big{margin-top:8px;min-height:42px}
+body.cel.deitado #volT{left:8px;right:auto;transform:scale(.85);transform-origin:left bottom}
+@media(max-width:860px){body.cel.deitado #volT .volL :is(input,b,span){display:none}body.cel.deitado #volT{padding:4px 8px}}
