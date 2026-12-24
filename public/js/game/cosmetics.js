@@ -4,17 +4,17 @@
    CH.cosm = { owned: [ids], on: { asas, aura, chapeu, rastro } }
    ===================================================================== */
 const COSM = [
-  { id: 'asa_celeste', t: 'asas', n: 'Asas Celestiais', p: 1200, c: ['#ffffff', '#e3e2f2', '#c9c7e0'], spr: 'asa_celeste', ay: 34 },
-  { id: 'asa_dourada', t: 'asas', n: 'Asas Douradas', p: 1800, c: ['#ffe9a0', '#ffd166'], spr: 'asa_dourada', ay: 40, sp: '#ffe08a' },
-  { id: 'asa_corvo', t: 'asas', n: 'Asas de Corvo', p: 1200, c: ['#3a3a44'], spr: 'asa_corvo', ay: 40, sp: '#8a8a9a' },
-  { id: 'asa_demonio', t: 'asas', n: 'Asas de Demônio', p: 1500, c: ['#c8343c'], spr: 'asa_demonio', ay: 46, sp: '#ff5a5a' },
-  { id: 'asa_diabo', t: 'asas', n: 'Asas do Diabo', p: 1500, c: ['#d23030'], spr: 'asa_diabo', ay: 46, sp: '#ff7a3a' },
-  { id: 'asa_ossos', t: 'asas', n: 'Asas de Ossos', p: 1300, c: ['#e4dccb'], spr: 'asa_ossos', ay: 46, sp: '#9be37c' },
-  { id: 'asa_fogo', t: 'asas', n: 'Asas de Fogo', p: 2000, c: ['#ff7a2f', '#ffd166'], spr: 'asa_fogo', ay: 40, sp: '#ffb347', fire: 1 },
-  { id: 'asa_raio', t: 'asas', n: 'Asas de Raio', p: 2000, c: ['#5ac0ff', '#f6ff7a'], spr: 'asa_raio', ay: 40, sp: '#f6ff7a', zap: 1 },
-  { id: 'asa_gelo', t: 'asas', n: 'Asas de Cristal de Gelo', p: 1400, c: ['#9fe3ff'], spr: 'asa_gelo', ay: 40, sp: '#dff6ff' },
-  { id: 'asa_borboleta', t: 'asas', n: 'Asas de Borboleta', p: 1000, c: ['#ff4aa0'], spr: 'asa_borboleta', ay: 40, sp: '#ffc0e0' },
-  { id: 'asa_folhas', t: 'asas', n: 'Asas da Floresta', p: 1300, c: ['#7ad04a'], spr: 'asa_folhas', ay: 40, sp: '#b6ff8a' },
+  { id: 'asa_celeste', t: 'asas', n: 'Asas Celestiais', p: 1200, c: ['#ffffff', '#e3e2f2', '#c9c7e0'] },
+  { id: 'asa_dourada', t: 'asas', n: 'Asas Douradas', p: 1800, c: ['#ffe9a0', '#ffd166'], sp: '#ffe08a' },
+  { id: 'asa_corvo', t: 'asas', n: 'Asas de Corvo', p: 1200, c: ['#3a3a44'], sp: '#8a8a9a' },
+  { id: 'asa_demonio', t: 'asas', n: 'Asas de Demônio', p: 1500, c: ['#c8343c'], sp: '#ff5a5a' },
+  { id: 'asa_diabo', t: 'asas', n: 'Asas do Diabo', p: 1500, c: ['#d23030'], sp: '#ff7a3a' },
+  { id: 'asa_ossos', t: 'asas', n: 'Asas de Ossos', p: 1300, c: ['#e4dccb'], sp: '#9be37c' },
+  { id: 'asa_fogo', t: 'asas', n: 'Asas de Fogo', p: 2000, c: ['#ff7a2f', '#ffd166'], sp: '#ffb347', fire: 1 },
+  { id: 'asa_raio', t: 'asas', n: 'Asas de Raio', p: 2000, c: ['#5ac0ff', '#f6ff7a'], sp: '#f6ff7a', zap: 1 },
+  { id: 'asa_gelo', t: 'asas', n: 'Asas de Cristal de Gelo', p: 1400, c: ['#9fe3ff'], sp: '#dff6ff' },
+  { id: 'asa_borboleta', t: 'asas', n: 'Asas de Borboleta', p: 1000, c: ['#ff4aa0'], sp: '#ffc0e0' },
+  { id: 'asa_folhas', t: 'asas', n: 'Asas da Floresta', p: 1300, c: ['#7ad04a'], sp: '#b6ff8a' },
   { id: 'asa_anjo', t: 'asas', n: 'Asas de Anjo', p: 400, c: ['#ffffff', '#dfe8f4', '#b8c8dc'] },
   { id: 'asa_morcego', t: 'asas', n: 'Asas de Morcego', p: 400, c: ['#3a2a44', '#5a3a64', '#a02a3a'] },
   { id: 'asa_fada', t: 'asas', n: 'Asas de Fada', p: 600, c: ['#9ff3ff', '#d0b8ff', '#ffffff'], glow: 1 },
@@ -37,34 +37,34 @@ const COSM = [
   { id: 'aura_esmeralda', t: 'aura', n: 'Aura Esmeralda', p: 400, c: ['#3ddc84', '#c8ffd8'] },
   /* prêmios principais das quests do Santuário (v58): não se compram */
   { id: 'aura_areia', t: 'aura', n: 'Aura da Areia Viva', p: 0, raide: 1, quest: 'q2', c: ['#ffcf7a', '#8a5a1a', '#fff0c0'], rays: 1, stars: 1 },
-  { id: 'asa_mare', t: 'asas', n: 'Asas da Maré', p: 0, raide: 1, quest: 'q3', c: ['#4ad8e8', '#1a5a8a'], spr: 'asa_mare', q: .5, ay: 88, sp: '#a8f4ff' },
-  { id: 'asa_seda', t: 'asas', n: 'Asas de Seda Viva', p: 0, raide: 1, quest: 'q7', c: ['#ff6aa8', '#ffd0e8'], spr: 'asa_seda', q: .5, ay: 88, sp: '#ffc0e0', fire: 1 },
+  { id: 'asa_mare', t: 'asas', n: 'Asas da Maré', p: 0, raide: 1, quest: 'q3', c: ['#4ad8e8', '#1a5a8a'], sp: '#a8f4ff' },
+  { id: 'asa_seda', t: 'asas', n: 'Asas de Seda Viva', p: 0, raide: 1, quest: 'q7', c: ['#ff6aa8', '#ffd0e8'], sp: '#ffc0e0', fire: 1 },
   { id: 'aura_trovao', t: 'aura', n: 'Aura do Trovão Vivo', p: 0, raide: 1, quest: 'q8', c: ['#6ad4ff', '#f6ff9a', '#ffffff'], zap: 1, rays: 1, stars: 1 },
-  { id: 'asa_vazio', t: 'asas', n: 'Asas do Vazio', p: 0, raide: 1, quest: 'q9', c: ['#a070ff', '#46f0e0'], spr: 'asa_vazio', q: .5, ay: 88, sp: '#d6c4ff', zap: 1 },
+  { id: 'asa_vazio', t: 'asas', n: 'Asas do Vazio', p: 0, raide: 1, quest: 'q9', c: ['#a070ff', '#46f0e0'], sp: '#d6c4ff', zap: 1 },
   { id: 'aura_vazio', t: 'aura', n: 'Aura do Vazio', p: 0, raide: 1, quest: 'q9', c: ['#8a5aff', '#0a0618', '#46f0e0'], dark: 1, rays: 1, stars: 1 },
-  { id: 'asa_rei', t: 'asas', n: 'Asas do Primeiro Rei', p: 0, raide: 1, quest: 'q10', c: ['#ffe28a', '#ffffff'], spr: 'asa_rei', q: .5, ay: 88, sp: '#fff3b0', fire: 1 },
+  { id: 'asa_rei', t: 'asas', n: 'Asas do Primeiro Rei', p: 0, raide: 1, quest: 'q10', c: ['#ffe28a', '#ffffff'], sp: '#fff3b0', fire: 1 },
   { id: 'aura_rei', t: 'aura', n: 'Aura do Primeiro Rei', p: 0, raide: 1, quest: 'q10', c: ['#ffd84a', '#ffffff', '#ffb03a'], rays: 1, stars: 1, zap: 1 },
   /* loja da Torre Infinita (v67) */
-  { id: 'asa_infinito', t: 'asas', n: 'Asas do Infinito', p: 0, raide: 1, torre: 1, c: ['#6af0ff', '#a070ff'], spr: 'asa_rei', q: .5, ay: 88, sp: '#e0fbff', zap: 1, cem: 1 },
+  { id: 'asa_infinito', t: 'asas', n: 'Asas do Infinito', p: 0, raide: 1, torre: 1, c: ['#6af0ff', '#a070ff'], sp: '#e0fbff', zap: 1, cem: 1 },
   { id: 'aura_infinito', t: 'aura', n: 'Aura do Infinito', p: 0, raide: 1, torre: 1, c: ['#6af0ff', '#2a3478', '#f4cf6a'], rays: 1, stars: 1, zap: 1 },
   { id: 'r_infinito', t: 'rastro', n: 'Rastro do Infinito', p: 0, raide: 1, torre: 1, c: ['#6af0ff', '#ffffff', '#f4cf6a', '#a070ff'], sh: 'spark' },
-  { id: 'asa_relogio', t: 'asas', n: 'Asas de Relojoaria', p: 0, raide: 1, torre: 1, c: ['#d89a44', '#7affe0'], spr: 'asa_relogio', q: .5, ay: 88, sp: '#7affe0' },
-  { id: 'asa_constela', t: 'asas', n: 'Asas de Constelação', p: 0, raide: 1, torre: 1, c: ['#3a3f9a', '#ffffff'], spr: 'asa_constela', q: .5, ay: 88, sp: '#ffffff', zap: 1 },
+  { id: 'asa_relogio', t: 'asas', n: 'Asas de Relojoaria', p: 0, raide: 1, torre: 1, c: ['#d89a44', '#7affe0'], sp: '#7affe0' },
+  { id: 'asa_constela', t: 'asas', n: 'Asas de Constelação', p: 0, raide: 1, torre: 1, c: ['#3a3f9a', '#ffffff'], sp: '#ffffff', zap: 1 },
   { id: 'aura_tempo', t: 'aura', n: 'Aura do Tempo Parado', p: 0, raide: 1, torre: 1, c: ['#7affe0', '#5a3c1a', '#e0a24a'], rays: 1, dark: 1 },
   { id: 'aura_galaxia', t: 'aura', n: 'Aura da Galáxia', p: 0, raide: 1, torre: 1, c: ['#c06aff', '#1a1050', '#6ac8ff', '#ff8ad0'], dark: 1, stars: 1, rays: 1, zap: 1 },
   { id: 'r_tempo', t: 'rastro', n: 'Rastro das Horas', p: 0, raide: 1, torre: 1, c: ['#7affe0', '#e0a24a', '#fff0c8'], sh: 'coin', so: 1 },
   { id: 'ch_relogio', t: 'chapeu', n: 'Cartola do Relojoeiro', p: 0, raide: 1, torre: 1 },
   { id: 'ch_eclipse', t: 'chapeu', n: 'Coroa do Eclipse', p: 0, raide: 1, torre: 1 },
   /* loja dos Eventos (v68) */
-  { id: 'asa_pavao', t: 'asas', n: 'Asas de Pavão', p: 0, raide: 1, festa: 1, c: ['#1a8a6a', '#ffd24a'], spr: 'asa_pavao', q: .5, ay: 88, sp: '#6af0ff' },
-  { id: 'asa_lanterna', t: 'asas', n: 'Asas de Lanternas', p: 0, raide: 1, festa: 1, c: ['#e0342c', '#ffd86a'], spr: 'asa_lanterna', q: .5, ay: 88, sp: '#ffd86a', fire: 1 },
+  { id: 'asa_pavao', t: 'asas', n: 'Asas de Pavão', p: 0, raide: 1, festa: 1, c: ['#1a8a6a', '#ffd24a'], sp: '#6af0ff' },
+  { id: 'asa_lanterna', t: 'asas', n: 'Asas de Lanternas', p: 0, raide: 1, festa: 1, c: ['#e0342c', '#ffd86a'], sp: '#ffd86a', fire: 1 },
   { id: 'aura_doce', t: 'aura', n: 'Aura de Algodão-Doce', p: 0, raide: 1, festa: 1, c: ['#ff9ad8', '#a8e0ff', '#ffffff'], stars: 1 },
   { id: 'aura_fogos', t: 'aura', n: 'Aura dos Fogos', p: 0, raide: 1, festa: 1, c: ['#ffd23a', '#ff4a6a', '#6affc0'], rays: 1, stars: 1, zap: 1 },
   { id: 'r_lanternas', t: 'rastro', n: 'Rastro de Lanternas', p: 0, raide: 1, festa: 1, c: ['#ff7a3a', '#ffd86a', '#e0342c'], sh: 'glow' },
   { id: 'r_serpentina', t: 'rastro', n: 'Rastro de Serpentina', p: 0, raide: 1, festa: 1, c: ['#6a2aa0', '#22b85a', '#ffd23a'], sh: 'leaf', so: 1 },
   { id: 'ch_bobo', t: 'chapeu', n: 'Chapéu do Bobo', p: 0, raide: 1, festa: 1 },
   { id: 'ch_bolo', t: 'chapeu', n: 'Bolo de Festa', p: 0, raide: 1, festa: 1 },
-  { id: 'asa_festa', t: 'asas', n: 'Asas Arco-Íris', p: 0, raide: 1, festa: 1, c: ['#ff7ae0', '#6af0ff'], spr: 'asa_seda', q: .5, ay: 88, sp: '#ffffff', cem: 1, arco: 1 },
+  { id: 'asa_festa', t: 'asas', n: 'Asas Arco-Íris', p: 0, raide: 1, festa: 1, c: ['#ff7ae0', '#6af0ff'], sp: '#ffffff' },
   { id: 'aura_festa', t: 'aura', n: 'Aura do Festival', p: 0, raide: 1, festa: 1, c: ['#ff5a8a', '#ffd45a', '#5affa0', '#5ac8ff', '#c88aff'], rainbow: 1, stars: 1, rays: 1 },
   { id: 'r_confete', t: 'rastro', n: 'Rastro de Confete', p: 0, raide: 1, festa: 1, c: ['#ff5a8a', '#ffd45a', '#5affa0', '#5ac8ff', '#c88aff'], sh: 'leaf', so: 1 },
   { id: 'r_magma', t: 'rastro', n: 'Rastro de Magma', p: 0, raide: 1, quest: 'q6', c: ['#ff5a1a', '#ffb03a', '#fff0a0', '#8a1a0a'], sh: 'glow' },
@@ -94,75 +94,65 @@ function cosmOn(e) { return e === P ? (CH && CH.cosm ? CH.cosm.on : null) : e.co
 function cosItem(id) { return COSM.find(c => c.id === id) }
 /* asas da Torre: a cor muda a cada 100 andares (o número vai em cosm.on.tf, para os outros verem) */
 const asaTinta = (im, q) => tintSheet(im, `hsl(${q[1]},${Math.round(75 * Math.min(1, q[2]))}%,${Math.round(55 * q[3])}%)`, q[2] < .2 ? .92 : .72);
-const ASACEM = new Map(); function asaCem(im, e, arco) { const on = cosmOn(e) || {}, n = (on.tf | 0) % 24, k = `hsl(${arco ? Math.floor(now / 380) % 18 * 20 : (185 + n * 47) % 360},85%,62%)`, ch = (arco ? 'a' : '') + k; let q = ASACEM.get(ch); if (!q) { q = tintSheet(im, k, .8); ASACEM.set(ch, q) } return q }   /* arco = arco-íris que não para (Festival) */
+const ASACEM = new Map(); function asaCem(im, e) { const on = cosmOn(e) || {}, k = `hsl(${(185 + (on.tf | 0) % 24 * 47) % 360},85%,62%)`; let q = ASACEM.get(k); if (!q) { if (ASACEM.size > 5) ASACEM.delete(ASACEM.keys().next().value); q = tintSheet(im, k, .8); ASACEM.set(k, q) } return q }
+/* ---------- asas (v92): assets/cos/<id>.webp, só a asa da direita em 9 posições da batida (0 embaixo, 8 em cima).
+   Cada quadro tem 64×92 unidades e a raiz fica em (8, 58). A da esquerda é espelho; entre dois quadros a asa gira um pouco, então a batida não dá salto.
+   Arte: ferramentas_arte/r3d/asas92.py ---------- */
+const COSIMG = {};
+function cosImg(n) { if (COSIMG[n] !== undefined) return COSIMG[n] && COSIMG[n].complete && COSIMG[n].naturalWidth ? COSIMG[n] : null; const im = new Image(); im.src = 'assets/cos/' + n + '.webp?v=92'; COSIMG[n] = im; return null }
+/* a fase anda sozinha: bate rápido correndo, plana parado e abre de uma vez no golpe (v57) */
+function wingPhase(e) { if (e.wF == null) { e.wF = e.ph || 0; e.wT = now } const d = Math.min(200, Math.max(0, now - e.wT)); e.wT = now; const bate = now - (e.atkT || -9e9) < 420; e.wF = (e.wF + d / (bate ? 300 : e.moving ? 560 : 2600)) % 1; e.wG = (e.wG || 0) + ((bate ? 1 : e.moving ? .8 : .36) - (e.wG || 0)) * Math.min(1, d / 220); return e.wF }
+/* cópia escurecida (asa do lado de lá) */
+const ASAESC = new WeakMap();
+function asaEscura(im) { let k = ASAESC.get(im); if (!k) { k = document.createElement('canvas'); k.width = im.width; k.height = im.height; const g = k.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(14,12,30,.40)'; g.fillRect(0, 0, k.width, k.height); ASAESC.set(im, k) } return k }
+const ASA92 = { n: 9, w: 64, h: 92, rx: 8, ry: 58, k: .86 };
+function asaUma(c, im, p, z) { const f = (p + 1) / 2 * (ASA92.n - 1), i = Math.max(0, Math.min(ASA92.n - 1, Math.round(f))), W = im.width / ASA92.n; c.rotate(-(f - i) * .0873); c.drawImage(im, i * W, 0, W, im.height, -ASA92.rx * z, -ASA92.ry * z, ASA92.w * z, ASA92.h * z) }
 /* asas: atrás do corpo (ou na frente quando o herói está de costas) */
 function drawWings(c, e, w, x, by, sc) {
-  const C = cosItem(w); if (!C) return; if (C.spr) { let im = cosImg(C.spr); if (im && C.cem) im = asaCem(im, e, C.arco); else if (im) { const o = cosmOn(e), q = o && TINTAS[o.ta | 0]; if (q) im = asaTinta(im, q) } if (im) drawWingSprite(c, e, C, x, by, sc, im); return } const t = now / 1000, flap = Math.sin(t * (e.moving ? 9 : 5) + (e.ph || 0)) * (e.moving ? .42 : .3), side = e.dir === 2 || e.dir === 3;
-  const cx = x, cy = by - 34 * sc; c.save(); c.translate(cx, cy);
-  if (side) c.translate((e.dir === 2 ? 3 : -3) * sc, 0);
-  if (C.glow) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = .35 + .15 * Math.sin(t * 3); c.drawImage(glowTex(C.c[0]), -34 * sc, -26 * sc, 68 * sc, 52 * sc); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 }
-  const lado = e.dir === 2 ? 1 : -1; let nA = 0;   // de lado: as duas asas saem das costas, para trás (a de longe primeiro, mais apagada)
-  for (const s of side ? [lado, lado] : [-1, 1]) {
-    c.save(); const longe = side && !nA++; if (longe) c.translate(-s * 3 * sc, -5 * sc); c.scale(s * (side ? longe ? .92 : 1.12 : 1.24), longe ? 1 : 1.1); c.rotate((/morcego|dragao/.test(w) ? .12 : -.22) - flap * .7 - (longe ? .18 : 0)); if (/morcego|dragao/.test(w)) c.scale(1.35, 1.35); c.globalAlpha = (C.glow ? .82 : 1) * (longe ? .6 : 1);
-    if (w === 'asa_anjo' || w === 'asa_fenix') {
-      for (let i = 0; i < 5; i++) { c.fillStyle = C.c[i % 2 ? 1 : 0]; c.beginPath(); c.ellipse((6 + i * 4) * sc, (-4 + i * 3.4) * sc, (13 - i * 1.4) * sc, 3.4 * sc, -.5 + i * .18, 0, 7); c.fill() }
-      c.fillStyle = C.c[2]; c.beginPath(); c.ellipse(9 * sc, -4 * sc, 9 * sc, 4 * sc, -.4, 0, 7); c.fill();
-      if (C.fire && !e.pv && Math.random() < .3) part({ x: cx + s * rnd(8, 24) * sc, y: cy + rnd(-8, 10) * sc, vy: rnd(-40, -15), life: 600, s0: rnd(4, 7), col: pick(C.c) });
-    } else if (w === 'asa_morcego' || w === 'asa_dragao') {
-      c.fillStyle = C.c[0]; c.beginPath(); c.moveTo(0, -2 * sc); c.lineTo(10 * sc, -14 * sc); c.lineTo(26 * sc, -12 * sc); c.lineTo(24 * sc, -4 * sc); c.lineTo(20 * sc, 2 * sc); c.lineTo(15 * sc, 0); c.lineTo(11 * sc, 6 * sc); c.lineTo(6 * sc, 3 * sc); c.closePath(); c.fill();
-      c.strokeStyle = C.c[2]; c.lineWidth = 1.2 * sc; c.beginPath(); c.moveTo(0, -2 * sc); c.lineTo(10 * sc, -14 * sc); c.lineTo(26 * sc, -12 * sc); c.moveTo(10 * sc, -14 * sc); c.lineTo(20 * sc, 2 * sc); c.moveTo(10 * sc, -14 * sc); c.lineTo(11 * sc, 6 * sc); c.stroke();
-      c.fillStyle = C.c[1]; c.globalAlpha = .5; c.beginPath(); c.moveTo(10 * sc, -13 * sc); c.lineTo(24 * sc, -11 * sc); c.lineTo(19 * sc, 0); c.closePath(); c.fill();
-    } else {   // fada: asas de borboleta translúcidas
-      c.fillStyle = hexA(C.c[0], .6); c.strokeStyle = C.c[2]; c.lineWidth = 1 * sc;
-      c.beginPath(); c.ellipse(10 * sc, -9 * sc, 11 * sc, 7 * sc, -.6, 0, 7); c.fill(); c.stroke();
-      c.fillStyle = hexA(C.c[1], .6); c.beginPath(); c.ellipse(8 * sc, 4 * sc, 7 * sc, 5 * sc, .5, 0, 7); c.fill(); c.stroke();
-      if (!e.pv && Math.random() < .08) part({ x: cx + s * rnd(6, 20) * sc, y: cy + rnd(-12, 8) * sc, vy: rnd(-20, 10), vx: rnd(-10, 10), life: 900, s0: 3, col: '#ffffff' });
-    }
-    c.restore();
-  }
-  c.restore();
+  const C = cosItem(w); if (!C) return; let im = cosImg(w); if (!im) return; if (C.cem) im = asaCem(im, e); else { const o = cosmOn(e), q = o && TINTAS[o.ta | 0]; if (q) im = asaTinta(im, q) }
+  const ph = wingPhase(e) * Math.PI * 2, G = e.wG || .4, golpe = now - (e.atkT || -9e9) < 420 ? Math.sin((now - e.atkT) / 420 * Math.PI) : 0;
+  const bat = d => clamp((Math.sin(ph - d) + .18 * Math.sin(2 * (ph - d))) * G + .06 + golpe * .5, -1, 1), z = ASA92.k * sc * (1 + .05 * golpe), lado = e.dir === 2 || e.dir === 3, costas = e.dir === 1;
+  c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'medium';
+  if (lado) { c.translate(x + (e.dir === 2 ? 2.5 : -2.5) * sc, by - 31 * sc); if (e.dir === 3) c.scale(-1, 1); c.save(); c.translate(-2 * sc, -4 * sc); c.scale(.74, .92); c.rotate(-.16); asaUma(c, asaEscura(im), bat(.35), z); c.restore(); c.scale(.92, 1); asaUma(c, im, bat(0), z) }
+  else { c.translate(x, by - (costas ? 29 : 32) * sc); for (const s of [-1, 1]) { c.save(); c.scale(s, 1); c.translate((costas ? .6 : 1.6) * sc, 0); asaUma(c, im, bat(0), z); c.restore() } }
+  c.restore(); c.globalAlpha = 1;
+  if (!e.pv && C.sp && Math.random() < .018) part({ x: x + rnd(-30, 30) * sc, y: by - (e.lift || 0) - rnd(22, 58) * sc, vy: C.fire ? rnd(-22, -10) : rnd(6, 16), vx: rnd(-5, 5), life: 1300, s0: 1.8, col: C.sp, shape: 'spark' });
 }
-/* asas desenhadas em pixel art (assets/cos): linha 0 = vista da frente, 1 = de costas; 4 quadros de bater */
-const COSIMG = {};
-function cosImg(n) { if (COSIMG[n] !== undefined) return COSIMG[n] && COSIMG[n].complete && COSIMG[n].naturalWidth ? COSIMG[n] : null; const im = new Image(); im.src = 'assets/cos/' + n + '.png?v=14'; COSIMG[n] = im; return null }
-/* batida das asas: 0..1 de fase; mais rápida andando */
-/* a fase anda sozinha: bate rápido correndo, plana parado e abre de uma vez no golpe (v57) */
-function wingPhase(e) { if (e.wF == null) { e.wF = e.ph || 0; e.wT = now } const d = Math.min(200, Math.max(0, now - e.wT)); e.wT = now; const bate = now - (e.atkT || -9e9) < 420; e.wF = (e.wF + d / (bate ? 260 : e.moving ? 430 : 2300)) % 1; e.wG = (e.wG || 0) + ((bate ? 1 : e.moving ? .85 : .42) - (e.wG || 0)) * Math.min(1, d / 160); return e.wF }
-/* cópia escurecida da folha de asas (asa do lado de lá) */
-const ASAESC = new WeakMap();
-function asaEscura(im) { let k = ASAESC.get(im); if (!k) { k = document.createElement('canvas'); k.width = im.width; k.height = im.height; const g = k.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(18,14,34,.42)'; g.fillRect(0, 0, k.width, k.height); ASAESC.set(im, k) } return k }
-/* quanto cada asa abre: [ponta mais alta, largura] */
-const ASA_AB = { asa_borboleta: [.10, 1.34], asa_gelo: [.10, 1.34], asa_folhas: [.20, 1.36], asa_demonio: [.34, 1.40], asa_diabo: [.34, 1.40], asa_ossos: [.34, 1.40], asa_raio: [.30, 1.40] };
-function drawWingSprite(c, e, C, x, by, sc, im) {
-  const fw = im.width / 4, fh = im.height / 2, ph = wingPhase(e), fl = Math.sin(ph * Math.PI * 2) * (.25 + .85 * (e.wG || .5)), row = e.dir === 1 ? 1 : 0, side = e.dir === 2 || e.dir === 3;
-  const fr = fl > .5 ? 2 : fl > -.2 ? 1 : 0; // quadro desenhado mais próximo da batida
-  const k = .62 * sc * (C.q || 1), h = fh * k,   /* v35: maiores e mais abertas para o lado; abre = quanto a ponta sobe */ V = ASA_AB[C.spr] || [.60, 1.44], ab = now - (e.atkT || -9e9) < 420 ? Math.sin((now - e.atkT) / 420 * Math.PI) : 0, abre = V[0] + .10 * fl + .16 * ab, lg = V[1] * (1 + .10 * ab), ay = (C.ay || 34) * k, hw = fw / 2;
-  c.save(); c.imageSmoothingEnabled = false; c.translate(x + (side ? (e.dir === 2 ? 2 : -2) * sc : 0), by - (row ? 27 : 33) * sc);
-  if (side) {   // de lado: as duas asas saem das costas e abrem para trás; a de longe fica mais escura, um pouco acima
-    if (e.dir === 3) c.scale(-1, 1); const esc = asaEscura(im);
-    for (const [I, dx, dy, sx, sy, r] of [[esc, -3, -4, .80, .92, .16 + .16 * fl], [im, 1, 0, .96, 1, -.04 + .20 * fl]]) { c.save(); c.translate(dx * sc, dy * sc); c.rotate(-r); c.transform(sx * lg, -abre * .92, 0, sy * (1 - .05 * fl), 0, 0); c.drawImage(I, fr * fw + hw, row * fh, hw, fh, 0, -ay, hw * k, h); c.restore() }
+/* ---------- auras (v92): suaves. Um anel fino no chão, quase transparente, com o enfeite de cada uma girando devagar, e uma luz de vez em quando.
+   [enfeite, quantos, segundo enfeite, quantos]. Cada desenho é feito uma vez e só gira ---------- */
+const AURA92 = { aura_ouro: ['losango', 4, 'ponto', 8], aura_sombra: ['meia', 3, 'arco', 2], aura_gelo: ['floco', 6, 'risco', 12], aura_fogo: ['chama', 8, 'ponto', 4], aura_arco: ['cores', 1, 'ponto', 5], aura_abismo: ['espiral', 3, 'ponto', 3], aura_sangue: ['gota', 6, 'arco', 3], aura_necro: ['runa', 6, 'ponto', 6], aura_eclipse: ['crescente', 1, 'raio', 16], aura_divina: ['raio', 12, 'anel', 1], aura_celestial: ['estrela', 5, 'ponto', 10],
+  aura_tempestade: ['zigue', 4, 'risco', 8], aura_colosso: ['hex', 1, 'losango', 6], aura_rosa: ['petala', 6, 'ponto', 6], aura_esmeralda: ['folha', 6, 'ponto', 3], aura_areia: ['onda', 5, 'ponto', 10], aura_trovao: ['zigue', 6, 'estrela', 3], aura_vazio: ['espiral', 2, 'losango', 4], aura_rei: ['coroa', 5, 'raio', 20], aura_infinito: ['infinito', 1, 'estrela', 4], aura_tempo: ['tique', 12, 'ponteiro', 1], aura_galaxia: ['galaxia', 1, 'estrela', 3], aura_doce: ['bolha', 6, 'ponto', 5], aura_fogos: ['fagulha', 4, 'ponto', 8], aura_festa: ['cores', 1, 'losango', 5] };
+const AURTX = new Map();
+function auraFaz(id, cam) {
+  const ch = id + cam; let k = AURTX.get(ch); if (k) return k; const C = cosItem(id), [m1, n1, m2, n2] = AURA92[id] || ['ponto', 6, 'arco', 2], m = cam ? m2 : m1, n = cam ? n2 : n1, S = 176, R = cam ? 50 : 66; k = document.createElement('canvas'); k.width = k.height = S; const g = k.getContext('2d'), Q = 6.28318; g.translate(S / 2, S / 2); g.lineCap = g.lineJoin = 'round'; const cor = i => C.rainbow || C.c.length > 3 ? C.c[i % C.c.length] : C.dark ? C.c[2] || C.c[0] : cam ? C.c[1] || C.c[0] : C.c[0];
+  const traco = f => { for (const [w, a] of [[5, .16], [1.7, .95]]) { g.lineWidth = w; g.globalAlpha = a; f() } g.globalAlpha = 1 }, P = (...p) => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)) };
+  if (!cam) for (let i = 0; i < 60; i++) { const a = i / 60 * Q, f = .35 + .65 * Math.pow(.5 + .5 * Math.sin(a * 2), 1.4); g.strokeStyle = m === 'cores' ? C.c[Math.floor(i / 60 * C.c.length)] : cor(0); for (const [w, q] of [[5, .12], [1.5, .8]]) { g.lineWidth = w; g.globalAlpha = q * f; g.beginPath(); g.arc(0, 0, 76, a, a + Q / 60 + .01); g.stroke() } }
+  for (let i = 0; i < n; i++) {
+    g.save(); g.rotate(i / n * Q); g.translate(0, -R); g.strokeStyle = g.fillStyle = cor(i); const cheio = f => { g.globalAlpha = .22; g.lineWidth = 6; f(); g.stroke(); g.globalAlpha = .95; f(); g.fill(); g.globalAlpha = 1 };
+    if (m === 'losango') cheio(() => { P([0, -7], [3.6, 0], [0, 7], [-3.6, 0]); g.closePath() }); else if (m === 'ponto') cheio(() => { g.beginPath(); g.arc(0, 0, 1.9, 0, Q) }); else if (m === 'bolha') traco(() => { g.beginPath(); g.arc(0, 0, 4 + i % 3 * 1.6, 0, Q); g.stroke() });
+    else if (m === 'floco') traco(() => { for (let j = 0; j < 3; j++) { const a = j / 3 * Math.PI, x = Math.cos(a) * 7, y = Math.sin(a) * 7; P([-x, -y], [x, y]); g.stroke() } }); else if (m === 'risco') traco(() => { P([0, -3], [0, 4]); g.stroke() }); else if (m === 'raio') traco(() => { P([0, 2], [0, i % 2 ? -5 : -11]); g.stroke() });
+    else if (m === 'chama') cheio(() => { g.beginPath(); g.moveTo(-3.6, 3); g.quadraticCurveTo(-4, -4, 1.4, -12); g.quadraticCurveTo(4.6, -4, 3.6, 3); g.closePath() }); else if (m === 'gota') cheio(() => { g.beginPath(); g.moveTo(0, -8); g.quadraticCurveTo(5, 1, 0, 4); g.quadraticCurveTo(-5, 1, 0, -8) }); else if (m === 'petala' || m === 'folha') { g.rotate(1.1); cheio(() => { g.beginPath(); g.moveTo(0, -8); g.quadraticCurveTo(5.4, 0, 0, 7); g.quadraticCurveTo(-5.4, 0, 0, -8) }); if (m === 'folha') { g.strokeStyle = C.c[1]; g.lineWidth = 1; P([0, -5], [0, 6]); g.stroke() } }
+    else if (m === 'estrela') cheio(() => { g.beginPath(); for (let j = 0; j < 8; j++) { const a = j / 8 * Q, r = j % 2 ? 1.7 : 7; g.lineTo(Math.sin(a) * r, -Math.cos(a) * r) } g.closePath() }); else if (m === 'zigue') traco(() => { P([-9, 3], [-3, -4], [1, 3], [8, -4]); g.stroke() }); else if (m === 'runa') traco(() => { [() => P([-3, 6], [-3, -6], [4, -1], [-3, 2]), () => P([0, 7], [0, -7], [4, -3], [0, 0], [-4, -3]), () => P([-4, 6], [0, -6], [4, 6], [-2, 1])][i % 3](); g.stroke() });
+    else if (m === 'tique') traco(() => { P([0, -5], [0, i % 3 ? 0 : 6]); g.stroke() }); else if (m === 'ponteiro') { g.translate(0, R); traco(() => { P([0, 0], [0, -44]); g.stroke(); P([0, 0], [24, 12]); g.stroke() }) } else if (m === 'coroa') cheio(() => { P([-8, 4], [-9, -5], [-3.6, 0], [0, -9], [3.6, 0], [9, -5], [8, 4]); g.closePath() });
+    else if (m === 'arco' || m === 'meia') { g.translate(0, R); traco(() => { g.beginPath(); g.arc(0, 0, m === 'meia' ? 66 : 48, -1.57 - (m === 'meia' ? .7 : .9), -1.57 + (m === 'meia' ? .7 : .9)); g.stroke() }) } else if (m === 'anel') { g.translate(0, R); traco(() => { g.beginPath(); g.arc(0, 0, 50, 0, Q); g.stroke() }) } else if (m === 'onda') { g.translate(0, R); traco(() => { g.beginPath(); for (let j = 0; j <= 14; j++) { const a = -1.57 + (j / 14 - .5) * .95, r = 62 + Math.sin(j / 14 * Q) * 5; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.stroke() }) }
+    else if (m === 'espiral' || m === 'galaxia') { g.translate(0, R); for (let b = 0; b < (m === 'galaxia' ? 3 : 1); b++) for (let j = 0; j < 40; j++) { const u = j / 40, a = b * 2.094 + u * 2.6, r = 14 + u * 54; g.fillStyle = cor(b); g.globalAlpha = .8 * (1 - Math.abs(u - .45) * 1.5); g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 1.9 - u, 0, Q); g.fill() } }
+    else if (m === 'infinito') { g.translate(0, R); traco(() => { g.beginPath(); for (let j = 0; j <= 60; j++) { const t = j / 60 * Q, d = 1 + Math.sin(t) ** 2; g.lineTo(58 * Math.cos(t) / d, 58 * Math.sin(t) * Math.cos(t) / d) } g.stroke() }) } else if (m === 'crescente') { g.translate(0, R); cheio(() => { g.beginPath(); g.arc(0, 0, 66, -2.7, .5); g.arc(7, 9, 62, .32, -2.52, true); g.closePath() }) } else if (m === 'hex') { g.translate(0, R); traco(() => { P(...[0, 1, 2, 3, 4, 5].map(j => [Math.cos(j * 1.0472) * 64, Math.sin(j * 1.0472) * 64])); g.closePath(); g.stroke() }) }
+    else if (m === 'fagulha') traco(() => { for (let j = 0; j < 7; j++) { const a = j / 7 * Q; P([Math.cos(a) * 3, Math.sin(a) * 3], [Math.cos(a) * 8, Math.sin(a) * 8]); g.stroke() } });
+    g.restore();
   }
-  else { const a = .02 + .16 * fl, sy = 1 - .05 * fl;   // cada asa gira a partir das costas: sobe e desce
-    for (const s of [-1, 1]) { c.save(); c.rotate(-s * a); c.transform(lg, -s * abre, 0, sy, 0, 0); c.drawImage(im, fr * fw + (s < 0 ? 0 : hw), row * fh, hw, fh, s < 0 ? -hw * k : 0, -ay, hw * k, h); c.restore() } }
-  c.restore();
-  // ventinho embaixo quando a asa desce
-  if (!e.pv && fl < -.9 && Math.random() < .5) for (let i = 0; i < 2; i++) part({ x: x + rnd(-16, 16) * sc, y: by + (e.lift || 0) - 2, vx: rnd(-40, 40), vy: rnd(-6, 2), life: 380, s0: 1.8, col: '#e6eeff', shape: 'spark' });
-  if (!e.pv && Math.random() < (C.fire || C.zap ? .25 : .04)) part({ x: x + rnd(-30, 30) * sc, y: by - (e.lift || 0) - rnd(18, 56) * sc, vy: C.fire ? rnd(-50, -20) : rnd(10, 30), vx: rnd(-8, 8), life: C.zap ? 250 : 1100, s0: C.zap ? 4 : 2.4, col: C.sp || '#ffffff', shape: 'spark' });
-  if (C.fire || C.zap) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = .25 + .1 * Math.sin(now / 90); c.drawImage(glowTex(C.c[0]), x - 40 * sc, by - 70 * sc, 80 * sc, 60 * sc); c.restore() }
+  AURTX.set(ch, k); return k;
 }
 function drawAura(c, e, a, x, by, sc) {
-  const C = cosItem(a); if (!C) return; const t = now / 1000, col = C.rainbow ? C.c[Math.floor(t * 2) % C.c.length] : C.c[0];
-  c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, by - 2); c.scale(1, .42);
-  for (let i = 0; i < 2; i++) { const k = (t * .6 + i * .5) % 1; c.globalAlpha = (1 - k) * .55; c.strokeStyle = col; c.lineWidth = 2.4; c.beginPath(); c.arc(0, 0, (10 + k * 18) * sc, 0, 7); c.stroke() }
-  c.globalAlpha = .35 + .1 * Math.sin(t * 4); c.drawImage(glowTex(col), -26 * sc, -26 * sc, 52 * sc, 52 * sc); c.restore();
-  if (C.dark) { c.save(); c.translate(x, by - 2); c.scale(1, .42); c.globalAlpha = .45 + .1 * Math.sin(t * 3); const g = c.createRadialGradient(0, 0, 2, 0, 0, 30 * sc); g.addColorStop(0, hexA(C.c[1], .9)); g.addColorStop(1, hexA(C.c[1], 0)); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 30 * sc, 0, 7); c.fill(); c.restore();
-    if (!e.pv && Math.random() < .3) part({ x: x + rnd(-14, 14) * sc, y: by - rnd(0, 8), vy: rnd(-40, -16), vx: rnd(-6, 6), life: rnd(900, 1400), s0: rnd(4, 7), s1: rnd(9, 14), col: C.c[1], shape: 'smoke', blend: 'source-over', a: .55 });
-    if (C.ghost && !e.pv && Math.random() < .05) part({ x: x + rnd(-16, 16) * sc, y: by - rnd(0, 10), vy: rnd(-50, -30), life: 1300, s0: 6, col: C.c[2], shape: 'skull' }) }
-  if (C.rays) { c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, by - 26 * sc); for (let i = 0; i < 8; i++) { const a = t * .5 + i / 8 * 6.28, L = (36 + 6 * Math.sin(t * 2 + i)) * sc; c.globalAlpha = .16 + .08 * Math.sin(t * 3 + i); c.strokeStyle = C.c[0]; c.lineWidth = 3 * sc; c.beginPath(); c.moveTo(Math.cos(a) * 12 * sc, Math.sin(a) * 12 * sc); c.lineTo(Math.cos(a) * L, Math.sin(a) * L); c.stroke() } c.restore() }
-  if (C.stars && !e.pv && Math.random() < .12) part({ x: x + rnd(-26, 26) * sc, y: by - rnd(10, 60) * sc, life: 700, s0: 3, col: '#ffffff', shape: 'spark', vy: -10 });
-  if (C.zap && !e.pv && Math.random() < .12) { const a1 = Math.random() * 6.28, r1 = 18 * sc; beam(x + Math.cos(a1) * r1, by - 20 * sc + Math.sin(a1) * r1, x + Math.cos(a1 + .6) * r1 * 1.4, by - 20 * sc + Math.sin(a1 + .6) * r1 * 1.4, { col: pick(C.c), w: 2, life: 120, jag: 4 }) }
-  if (!e.pv && Math.random() < .25) { const ang = Math.random() * 6.28; part({ x: x + Math.cos(ang) * 14 * sc, y: by - 2 + Math.sin(ang) * 5 * sc, vy: rnd(-46, -20), vx: rnd(-6, 6), life: rnd(700, 1100), s0: rnd(3, 6), col: C.rainbow ? pick(C.c) : pick(C.c) }) }
+  const C = cosItem(a); if (!C) return; const t = now / 1000 + (e.ph || 0) * 2, r = 25 * sc, u = .5 + .5 * Math.sin(t * 1.5), gira = a === 'aura_tempo' ? Math.floor(t) * .5236 : t * .22;
+  c.save(); c.translate(x, by - 2 * sc); c.scale(1, .44); c.imageSmoothingEnabled = true;
+  if (C.dark) { c.globalAlpha = .34 + .06 * u; c.drawImage(sombraTex(), -r * 1.05, -r * 1.05, r * 2.1, r * 2.1) }
+  c.globalCompositeOperation = 'lighter'; c.globalAlpha = .13 + .06 * u; c.drawImage(glowTex(C.rainbow ? C.c[Math.floor(t * .5) % C.c.length] : C.dark ? C.c[2] || C.c[0] : C.c[0]), -r * 1.2, -r * 1.2, r * 2.4, r * 2.4);
+  c.globalCompositeOperation = 'source-over';
+  for (const [cam, v, al] of [[0, gira, .5 + .12 * u], [1, a === 'aura_tempo' ? gira : -t * .34, .26 + .10 * (1 - u)]]) { c.save(); c.rotate(v); c.globalAlpha = al; c.drawImage(auraFaz(a, cam), -r * 1.12, -r * 1.12, r * 2.24, r * 2.24); c.restore() }
+  c.restore();
+  if (!e.pv && Math.random() < .022) { const g = Math.random() * 6.28; part({ x: x + Math.cos(g) * 19 * sc, y: by - 2 + Math.sin(g) * 8 * sc, vy: rnd(-20, -11), vx: rnd(-3, 3), life: rnd(1100, 1700), s0: rnd(1.6, 2.6), s1: 0, col: C.dark ? C.c[2] || C.c[0] : pick(C.c), a: .75 }) }
 }
+let SOMTX = null; function sombraTex() { if (SOMTX) return SOMTX; const k = SOMTX = document.createElement('canvas'); k.width = k.height = 96; const g = k.getContext('2d'), r = g.createRadialGradient(48, 48, 4, 48, 48, 48); r.addColorStop(0, 'rgba(8,4,18,.95)'); r.addColorStop(.6, 'rgba(8,4,18,.6)'); r.addColorStop(1, 'rgba(8,4,18,0)'); g.fillStyle = r; g.fillRect(0, 0, 96, 96); return k }
 function drawHat(c, e, h, x, by, sc) {
   const hy = by - 45 * sc + (e.moving ? (Math.floor(now / 85) % 2) * -1 : 0), sd = e.dir === 2 ? -1 : e.dir === 3 ? 1 : 0, back = e.dir === 1, px = (a, b, w, hh, col) => { c.fillStyle = col; c.fillRect(x + a * sc, hy + b * sc, w * sc, hh * sc) };
   c.save(); if (sd) c.translate(sd * 1.5 * sc, 0);
@@ -188,10 +178,11 @@ function drawHat(c, e, h, x, by, sc) {
   else if (h === 'ch_pato') { const b = Math.abs(Math.sin(now / 200)) * -1.5; px(-5, -5 + b, 10, 6, '#f2c94c'); px(-2, -10 + b, 6, 6, '#f2c94c'); px(sd >= 0 ? 4 : -6, -8 + b, 3, 2, '#ff8a3d'); if (!back) px(sd >= 0 ? 1 : -3, -9 + b, 1, 1, '#000') }
   c.restore();
 }
+/* rastros (v92): um sinal pequeno por passada, alternando os pés, que some devagar no chão. Nada de chuva de partículas */
 function cosTrail(e, r) {
-  const C = cosItem(r); if (!C || !e.moving || Math.random() > .55) return; const [x, y] = efeet(e);
-  const o = { x: x + rnd(-6, 6), y: y + rnd(-2, 3), vx: rnd(-14, 14), vy: rnd(-26, -6), life: rnd(700, 1200), s0: rnd(3, 6), col: pick(C.c), shape: C.sh === 'heart' ? 'heart' : C.sh, rot: Math.random() * 6, vr: rnd(-3, 3) };
-  if (C.so) o.blend = 'source-over'; if (C.sh === 'bubble') { o.s0 = 1.5; o.s1 = rnd(3, 5); o.col2 = 'rgba(160,210,255,.35)' } if (r === 'r_neve') o.vy = rnd(-8, 4);
+  const C = cosItem(r); if (!C || !e.moving || now - (e.rsT || 0) < 150) return; e.rsT = now; e.rsP = !e.rsP; const [x, y] = efeet(e), h = e.dir > 1, s = e.rsP ? 1 : -1, o = { x: x + (h ? rnd(-2, 2) : s * 5), y: y + (h ? s * 2.4 : 0) + rnd(-1, 1), vx: 0, vy: 0, life: 1100, s0: 3.2, s1: .5, col: pick(C.c), shape: C.sh, a: .8, rot: Math.random() * 6 };
+  if (C.so) o.blend = 'source-over'; const leve = () => { o.vy = rnd(-10, -5); o.vx = rnd(-4, 4); o.vr = rnd(-1.4, 1.4) };
+  if (C.sh === 'glow') { o.s0 = 4.4; o.a = .55 } else if (C.sh === 'smoke') { o.s0 = 3; o.s1 = 6.5; o.a = .3 } else if (C.sh === 'bubble') { o.s0 = 1.2; o.s1 = 2.8; o.col2 = 'rgba(160,210,255,.35)'; leve() } else if (C.sh === 'skull') { o.s0 = 3.2; o.a = .5; leve() } else if (C.sh === 'spark') o.s0 = 3.6; else { o.s0 = C.sh === 'coin' ? 2.4 : 3.4; o.s1 = 1.8; leve() }
   part(o);
 }
 /* chamado pelo render: antes e depois do sprite */

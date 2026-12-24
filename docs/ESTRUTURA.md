@@ -460,3 +460,6 @@ Folhas `assets/mon/<nome>.webp` com 9 colunas (parado + 8 passos; ataque 7; mort
 
 ### v91 — ritmo de combate
 `RITMO` (js/core/stats.js): velocidade do básico, recarga, suprema (habilidade de nível 30) em 20 s, mana e vida extra dos monstros (`monStats`). Raide e quest usam `refNv().u × 1,25`. `PERTO`: classes de perto andam +5% nas dungeons e têm dano extra só contra monstros (nunca em `emLuta()`). PvP: `PVP_BAL.all = .82` e tabelas refeitas por `pvp_sim.mjs` (`RITMO=0` mede o ritmo antigo).
+
+### v92 — asas, auras e rastros
+`assets/cos/<id>.webp`: uma asa (direita) em 9 posições da batida, 64×92 unidades por quadro, raiz em (8, 58) (`ASA92`, `drawWings` em cosmetics.js). Arte: `ferramentas_arte/r3d/asas92.py` (usa `mon89.c`). Auras: `AURA92` diz os enfeites; `auraFaz` desenha cada camada uma vez e `drawAura` só gira. Rastro: um sinal por passada (`cosTrail`).

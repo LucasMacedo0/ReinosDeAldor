@@ -31,7 +31,7 @@ def qpose(anim, f):
     if anim == 'die': P['t'] = f / (DIE - 1)
     return P
 # tipos: 0 lisa 1 pelo 2 escama 3 pedra 4 metal 5 pano 6 osso 7 madeira 8 gelo 9 luz 10 pena 11 membrana 12 pele
-TX = dict(liso=(0, .5), pelo=(1, 1.5), escama=(2, 1.3), pedra=(3, 1.5), metal=(4, .7), pano=(5, 1.4), osso=(6, .8), pau=(7, 1.), gelo=(8, .8), luz=(9, 0), pena=(10, .8), mem=(11, .8), pele=(12, .9))
+TX = dict(liso=(0, .5), pelo=(1, 1.5), escama=(2, 1.3), pedra=(3, 1.5), metal=(4, .7), pano=(5, 1.4), osso=(6, .8), pau=(7, 1.), gelo=(8, .8), luz=(9, 0), pena=(10, .8), mem=(11, .8), couro=(13, .5), pele=(12, .9))
 def rgb(h): return [((int(h[i:i + 2], 16)) / 255) ** 1.35 for i in (1, 3, 5)]
 def esc(h, k): c = [int(h[i:i + 2], 16) for i in (1, 3, 5)]; return '#%02x%02x%02x' % tuple(int(max(0, min(255, x * k if k <= 1 else 255 - (255 - x) / k))) for x in c)
 def mt(t, c, c2=None, met=0, sc=1.): return (t, c, c2 or esc(c, .5), met, sc)
@@ -57,7 +57,7 @@ class Mon:
         sc.transform(rot_y(R({'up': 180, 'down': 0, 'right': 90}[d]))); s.fly and sc.transform(I3, t=v(0, s.fly * (1 - f / (DIE - 1) if anim == 'die' else 1), 0)); return sc
     def texto(s, sc, W, S, OX, OY):
         L = [f'{W} {W} {S} {OX} {OY} 30 {s.glow}', str(len(sc.groups))]
-        for n, k in sc.groups: t, c, c2, me, es = s.mats[n.split('~')[0]]; tx, bp = TX[t]; L.append(' '.join(f'{x:.4f}' for x in [k, *rgb(c), *rgb(c2), me]) + f' {tx} {es} {bp}')
+        for n, k in sc.groups: t, c, c2, me, es = s.mats[n.split('~')[0]]; c2 = c if n.endswith('~i') else c2; tx, bp = TX[t]; L.append(' '.join(f'{x:.4f}' for x in [k, *rgb(c), *rgb(c2), me]) + f' {tx} {es} {bp}')
         L.append(str(len(sc.prims)))
         for (tp, g, sb, a, b, r, rr, m) in sc.prims: L.append(f'{tp} {g} {sb} ' + ' '.join(f'{x:.4f}' for x in (*a, *b, *r, rr, *m)))
         return '\n'.join(L) + '\n'

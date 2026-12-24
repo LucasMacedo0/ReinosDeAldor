@@ -72,6 +72,7 @@ static float ns(float x, float y, float z) { int i = floorf(x), j = floorf(y), k
 static float fbm(v3 p) { return ns(p.x, p.y, p.z) * .55f + ns(p.x * 2.1f, p.y * 2.1f, p.z * 2.1f) * .3f + ns(p.x * 4.3f, p.y * 4.3f, p.z * 4.3f) * .15f; }
 static void cel(v3 p, float *f1, float *f2, float *id) { int i = floorf(p.x), j = floorf(p.y), k = floorf(p.z); float a = 9, b = 9, q = 0; for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) { int X = i + x, Y = j + y, Z = k + z; v3 c = V(X + .15f + .7f * h3(X, Y, Z), Y + .15f + .7f * h3(X + 71, Y, Z), Z + .15f + .7f * h3(X, Y + 53, Z)); float d = len(sub(p, c)); if (d < a) { b = a; a = d; q = h3(X, Y, Z + 17); } else if (d < b) b = d; } *f1 = a; *f2 = b; *id = q; }
 typedef struct { float c[3], c2[3]; float met; int tx; float sc, bp; } Mat; static Mat *MT;
+static _Thread_local float TN; /* posição ao longo da peça: -1 na raiz, 1 na ponta */
 /* altura da textura (0..1). tx: 0 lisa 1 pelo 2 escama 3 pedra 4 metal 5 pano 6 osso 7 madeira 8 gelo 9 luz 10 pena 11 membrana 12 pele de músculo */
 static float tex(const Mat *m, v3 p, float *mix) {
   float s = m->sc, a, b, c, h = .5f; *mix = 0;
@@ -84,7 +85,8 @@ static float tex(const Mat *m, v3 p, float *mix) {
   case 6: h = ns(p.x * 1.1f, p.y * .28f, p.z * 1.1f) * .6f + ns(p.x * 2.6f, p.y * 2.6f, p.z * 2.6f) * .4f; *mix = clampf((.5f - h) * 2.4f, 0, 1); break;
   case 7: h = ns(p.x * 1.6f, p.y * .16f, p.z * 1.6f); *mix = h * .7f; break;
   case 8: cel(V(p.x * .22f * s, p.y * .16f * s, p.z * .22f * s), &a, &b, &c); h = c; *mix = clampf((b - a) < .09f ? 1.f : c * .35f, 0, 1); break;
-  case 10: h = .5f + .5f * sinf(p.y * 3.2f + fabsf(p.x) * 2.4f); h = h * .6f + ns(p.x * 2, p.y * .4f, p.z * 2) * .4f; *mix = (1 - h) * .5f; break;
+  case 10: { h = .5f + .5f * sinf(p.y * 4.2f * s - fabsf(p.x) * 5.f * s); float rq = clampf(1 - fabsf(p.x) * 3.4f * s, 0, 1); h = h * .2f + ns(p.x * 2, p.y * .5f, p.z * 2) * .3f + .35f + rq * .4f; float g = clampf((TN + .25f) / 1.1f, 0, 1); *mix = clampf(g * g * (3 - 2 * g) + (.5f - h) * .2f, 0, 1) * (1 - rq * .6f); break; }
+  case 13: { h = ns(p.x * .9f, p.y * .16f, p.z * .9f) * .7f + ns(p.x * 2.6f, p.y * 1.2f, p.z * 2.6f) * .3f; float g = clampf((TN + .7f) / 1.7f, 0, 1); *mix = clampf(g * g + (h - .5f) * .35f, 0, 1); break; }
   case 11: cel(V(p.x * .16f * s, p.y * .12f * s, p.z * .16f * s), &a, &b, &c); h = 1 - clampf(1 - (b - a) * 7, 0, 1) * .8f; *mix = 1 - h; break;
   case 12: h = fbm(V(p.x * .42f * s, p.y * .3f * s, p.z * .42f * s)) * .75f + ns(p.x * 2.2f, p.y * 2.2f, p.z * 2.2f) * .25f; *mix = clampf((h - .5f) * 2.6f, 0, 1) * .55f; break;
   default: h = fbm(V(p.x * .5f, p.y * .5f, p.z * .5f)); *mix = clampf((h - .55f) * 2, 0, 1) * .3f;
@@ -129,18 +131,18 @@ int main(void) {
       v3 F[3]; base(&PR[bp], F); v3 l = sub(p, PR[bp].a); l = V(dot(l, F[0]) + bp * 7.3f, dot(l, F[1]), dot(l, F[2])); if (m->tx == 5) { F[0] = V(1, 0, 0); F[1] = V(0, 1, 0); F[2] = V(0, 0, 1); l = p; } float mx, m2;
       int q = j * W + i; dep[q] = t; gr[q] = g; float *c = col + (size_t)q * 4; float nv = clampf(dot(N, VW), 0, 1); c[3] = 1;
       if (m->tx == 9) { float w = ss(.45f, 1.f, nv), z = ns(p.x * .42f, p.y * .16f, p.z * .42f) * .65f + ns(p.x * 1.1f, p.y * .5f, p.z * 1.1f) * .35f; z = ss(.3f, .72f, z); float f = .62f + .3f * w + .3f * z; for (int k = 0; k < 3; k++) { float x = m->c[k] * f + (1 - m->c[k]) * w * (.12f + .5f * z); c[k] = x; glo[q * 3 + k] = m->c[k] * (.6f + .4f * w); } continue; }
-      float hh = tex(m, l, &mx);
+      { const Prim *z = &PR[bp]; float le = z->t == 2 || z->t == 6 ? len(sub(z->b, z->a)) : 0; TN = z->t == 1 ? dot(sub(p, z->a), F[1]) / z->r.y : le > 0 ? dot(sub(p, z->a), F[1]) / le * 2 - 1 : 0; } float hh = tex(m, l, &mx);
       if (m->bp > 0) { float E = .22f; float gx = (tex(m, V(l.x + E, l.y, l.z), &m2) - hh) / E, gy = (tex(m, V(l.x, l.y + E, l.z), &m2) - hh) / E, gz = (tex(m, V(l.x, l.y, l.z + E), &m2) - hh) / E;
         v3 G = add(add(mul(F[0], gx), mul(F[1], gy)), mul(F[2], gz)); if (m->tx == 8) G = V((hh - .5f) * .9f, (fmodf(hh * 7, 1) - .5f) * .9f, (fmodf(hh * 13, 1) - .5f) * .9f); G = sub(G, mul(N, dot(G, N))); N = nrm3(sub(N, mul(G, m->bp))); }
       float sh = 1, st = .9f; v3 q0 = add(p, mul(N, .45f)); for (int k = 0; k < 20 && st < 70; k++) { float d = scene(add(q0, mul(LG, st)), 0, all, NP); if (d < .03f) { sh = 0; break; } sh = fminf(sh, 6.f * d / st); st += fmaxf(d, .8f); }
       float ao = 0, w = 1; for (int k = 1; k <= 3; k++) { float z = k * k * .8f; float d = scene(add(p, mul(N, z)), 0, all, NP); ao += (z - fminf(d, z)) / z * w; w *= .7f; } ao = clampf(1 - ao * .46f, 0, 1);
       float nl = dot(N, LG), df = ss(-.18f, .95f, nl) * (.25f + .75f * sh), sky = .5f + .5f * N.y, rim = powf(1 - nv, 2.6f) * clampf(dot(N, RM) * .8f + .35f, 0, 1), nh = clampf(dot(N, HF), 0, 1);
-      float cav = .62f + .38f * ss(.1f, .6f, hh); if (m->tx == 5 || m->tx == 8 || m->tx == 4) cav = .85f + .15f * hh;
+      float cav = .62f + .38f * ss(.1f, .6f, hh); if (m->tx == 5 || m->tx == 8 || m->tx == 4) cav = .85f + .15f * hh; if (m->tx == 10) cav = .8f + .24f * hh; if (m->tx == 13) cav = .8f + .3f * hh;
       static const float K[3] = { 1.22f, 1.12f, .94f }, A[3] = { .40f, .45f, .62f }, Q[3] = { .16f, .10f, .07f }, RC[3] = { .55f, .72f, 1.0f };
       for (int k = 0; k < 3; k++) { float a = (m->c[k] + (m->c2[k] - m->c[k]) * mx) * cav; float L_ = K[k] * df * (.55f + .45f * ao) + A[k] * (.35f + .65f * sky) * ao + Q[k] * (1 - sky) * ao; float x = a * L_;
         if (m->met > 0) { v3 rf = sub(mul(N, 2 * dot(N, VW)), VW); float en = ss(-.15f, .35f, rf.y) * .55f + ss(.55f, .75f, rf.y) * .5f; x = x * (1 - .35f * m->met) + a * en * m->met * .9f * ao + (.6f + .4f * m->c[k]) * powf(nh, 34) * m->met * .95f * sh; }
         else x += powf(nh, m->tx == 8 ? 50 : 14) * (m->tx == 8 ? .8f : m->tx == 2 ? .22f : m->tx == 1 || m->tx == 5 ? .03f : .12f) * sh;
-        if (m->tx == 8) x += m->c[k] * (.22f + .3f * powf(1 - nv, 1.5f)); if (m->tx == 11) x += m->c2[k] * .18f;
+        if (m->tx == 8) x += m->c[k] * (.22f + .3f * powf(1 - nv, 1.5f)); if (m->tx == 11 || m->tx == 13) x += m->c2[k] * .18f;
         x += rim * RC[k] * (.16f + .34f * a) * ao; c[k] = x; }
     } } free(id); }
   /* linhas entre peças e contorno */
