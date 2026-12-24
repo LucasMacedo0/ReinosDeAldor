@@ -451,3 +451,6 @@ v86: `js/engine/skfx80_somb.js` (Arqueira Sombria, id interno `selvagem`). `form
 
 ### v88 — trajes
 `js/engine/traje88.js` desenha por cima do corpo as peças em alta (`assets/trajes/hd_<classe>.webp`: tronco e cabeça em 3 lados + brilho) e a capa viva. `HD88.X[id]` guarda cores, brilho, enfeite e força. `drawSprite` chama `traje88` antes (fase 0) e depois (fase 1) do corpo; nas prévias é `traje88Previa`. A arqueira só recebe capa e partículas. Os trajes que eram um arquivo cada estão juntos em `p88_<classe>.webp` (ver PACOTE). Arte: `ferramentas_arte/pintura/trajes88.py`.
+
+### v89 — arqueira
+A arqueira agora usa as mesmas peças em alta (`hd_arqueira.webp`; `python3 trajes88.py <jogo> arqueira` refaz só ela). A folha dela sai sem o chapéu antigo e a aljava é redesenhada por cima da capa (`ALJ88`).

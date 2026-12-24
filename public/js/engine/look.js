@@ -58,7 +58,7 @@ function listaLook(cls, look, inteira) {   // inteira: folha do jogo, em que o e
     const arma = /_arma/.test(e.f); if (arma && !look.npcArma) continue; if (tj && !arma) continue;   // v57: a arma do jogador é desenhada à parte (armas.js)
     if (arma && av >= 0) { const w = ARMAS_V[av]; L.push(w.v36 ? { z: e.z, a: `trajes/a_${cls}_${w.id}`, i: sx } : { z: e.z, a: 'trajes/arma_' + cls, i: av * 2 + sx }); continue }
     if (arma && tj && tj.arma) { L.push({ z: e.z, a: `trajes/a_${cls}_${tj.arma}`, i: sx }); continue }   // traje que já vem com a sua arma
-    if ((e.g === 'hat' || e.g === 'hatfix') && (!look.hat || look.cosHat)) continue;
+    if ((e.g === 'hat' || e.g === 'hatfix') && (!look.hat || look.cosHat || (inteira && cls === 'arqueira' && !look.npcArma))) continue;
     const hatT = 'hatTint' in C ? C.hatTint : (['mago', 'necromante'].includes(cls) ? 'acc' : null);
     const hex = e.g === 'chest' ? look.chestC : e.g === 'legs' ? look.legsC : e.g === 'feet' ? look.feetC : e.g === 'acc' ? look.accC : (e.g === 'hat' && hatT) ? look[hatT + 'C'] : null;
     L.push({ z: e.z, f: e.f, hex });
@@ -67,7 +67,7 @@ function listaLook(cls, look, inteira) {   // inteira: folha do jogo, em que o e
   L.sort((a, b) => a.z - b.z); return { L, tj, sx };
 }
 function buildLook(cls, look, urgente) {
-  const { L, tj, sx } = listaLook(cls, look, 1), c = document.createElement('canvas'); c.width = FOLW; c.height = FOLH; const g = c.getContext('2d');
+  const { L, tj, sx } = listaLook(cls, look, 1), c = document.createElement('canvas'); c._lk = look; c.width = FOLW; c.height = FOLH; const g = c.getContext('2d');
   const lend = tj && tj.lend; if (lend) c._lend = 1;
   /* as imagens só são pedidas quando chega a vez desta folha: pedir tudo antes fazia algumas serem descartadas na fila, e o herói sumia */
   const pega = () => { const q = L.map(l => l.a ? faixa(l.a, l.i) : camada(l.f)); if (lend) q.push(faixa('trajes/' + tj.id, sx * 3 + 2)); return q };

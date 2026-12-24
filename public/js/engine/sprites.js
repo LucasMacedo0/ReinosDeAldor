@@ -38,7 +38,7 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
     if (h57 && !hurt && !e.deadT && at >= A2.d && !em && gq().glow) { if (breathe) dy += .5 * sc; corpoVento(c, SI, col * 64, row * 64, dx, dy, sc, e, e.cls || CH.cls) }
     else if (breathe) { pinta(col * 64, row * 64, 64, 38, dx, dy + sc, w, 38 * sc); pinta(col * 64, row * 64 + 38, 64, 26, dx, dy + 38 * sc, w, 26 * sc) }
     else pinta(col * 64, row * 64, 64, 64, dx, dy, w, w);
-    const hd88 = w88 && hdInfo(e, w88); if (S.img._bri && !(em && em.cut) && !(hd88 && !hd88.arq)) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = alpha * (.35 + .35 * Math.sin(now / 330 + (e.ph || 0))); c.drawImage(S.img._bri, col * 64, row * 64, 64, 64, dx, dy, w, w); c.globalAlpha = alpha; c.globalCompositeOperation = 'source-over'; lendaFx(e, cx, by, sc) }
+    const hd88 = w88 && hdInfo(e, w88); if (S.img._bri && !(em && em.cut) && !hd88) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = alpha * (.35 + .35 * Math.sin(now / 330 + (e.ph || 0))); c.drawImage(S.img._bri, col * 64, row * 64, 64, 64, dx, dy, w, w); c.globalAlpha = alpha; c.globalCompositeOperation = 'source-over'; lendaFx(e, cx, by, sc) }
     if (hd88) { traje88(c, e, w88, cx, by, sc, row, col, 1, alpha, em ? em.dx || 0 : 0, em ? (em.dy || 0) * sc : breathe * .5 * sc); c.globalAlpha = alpha }
     if (h57) { armaDepois(c, e, cx, by, sc, alpha); c.globalAlpha = alpha }
   } else {
