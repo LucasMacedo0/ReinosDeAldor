@@ -133,7 +133,7 @@ function gRecv(m) {
 }
 /* o convidado vai para o andar do líder. O líder manda o andar 5 vezes por segundo, então ninguém fica para trás */
 function gAndar(f) {
-  if (!gGuest() || !(f >= 1) || f === RUN.floor) return; RUN.floor = f; RUN.kills = 0; const best = CH.dung[RUN.d.id] || 0; if (f > best) CH.dung[RUN.d.id] = f;
+  f = Math.floor(+f); if (!gGuest() || !(f >= 1 && f <= 1e9) || f === RUN.floor) return; RUN.floor = f; RUN.kills = 0; const best = CH.dung[RUN.d.id] || 0; if (f > best && (livreNv() || CH.lvl >= floorInfo(RUN.d, f).req)) CH.dung[RUN.d.id] = f;
   if (P && P.dead) { P.dead = false; P.deadT = 0; uiDead(false) } flash('#000000', .6); loadFloor(); sfx('door'); banner(`${RUN.fi.nome}`, `Monstros nível ${fmt(monLevel())}${RUN.floor % FLOORS_PER === 0 ? ' · CHEFE!' : ''}`);
 }
 function gInvite() {

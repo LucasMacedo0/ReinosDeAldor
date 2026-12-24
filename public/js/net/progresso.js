@@ -17,17 +17,18 @@ setInterval(() => {
   RIT.t = t; RIT.x = RUN.xp; RIT.k = RUN.killsTotal;
 }, 30000);
 /* pede ao servidor o tempo fora e os contratos. Devolve { el, xps, kps } */
-async function progEntra(c) {
+async function progEntra(c, desde) {
   if (window.ONLINE && ACCT && ACCT.online) {
-    try { const r = await api('entrar', { method: 'POST', body: { id: c.id } }); contratosPoe(c, r.ct || []); GL.min = r.guild || null; GL.d = null; return r } catch (e) { return { el: 0 } }   // sem resposta: o tempo continua anotado e é pago na próxima entrada
+    try { const r = await api('entrar', { method: 'POST', body: { id: c.id } }); contratosPoe(c, r.ct || []); GL.min = r.guild || null; GL.d = null; if (r.fz != null) { FARM.v = r.fz; FARM.t = r.agora } return r } catch (e) { return { el: 0 } }   // sem resposta: o tempo continua anotado e é pago na próxima entrada
   }
   const t = RELOGIO.agora(), r = c.ritmo && c.idle && c.ritmo.id === c.idle.id ? c.ritmo : null; for (const m of (c.party && c.party.members) || []) if (!m.ate) m.ate = t + CONTRATO_MS; contratosVe(c);
-  return { el: Math.min(OFF_MAX, Math.max(0, t - (c.lastSeen || t))), xps: r ? r.x : 0, kps: r ? r.k : 0 };
+  const ini = desde || c.lastSeen || t, z = c.fz && +c.fz.t ? c.fz : { v: OFF_MAX, t: ini }, tem = Math.min(OFF_MAX, Math.max(0, z.v + Math.max(0, ini - z.t))), foi = Math.max(0, t - ini), el = c.idle ? Math.min(tem, foi) : Math.min(OFF_MAX, foi); c.fz = c.idle && el >= 60e3 ? { v: Math.min(OFF_MAX, tem + foi - 2 * el), t } : { v: Math.min(OFF_MAX, tem + foi), t }; FARM.v = c.fz.v; FARM.t = t;
+  return { el, foi, xps: r ? r.x : 0, kps: r ? r.k : 0 };
 }
 /* o aparelho congelou com o jogo aberto: paga esse tempo como offline */
 async function progParado() {
   if (!CH || !RUN || RUN.mode !== 'idle' || !CH.idle || PRG.on) return; PRG.on = 1; const c = CH, ant = c.lastSeen;
-  const go = (async () => { const r = window.ONLINE && ACCT.online ? await progEntra(c) : { ...await progEntra(c), el: Math.min(OFF_MAX, Math.max(0, RELOGIO.agora() - (ant || RELOGIO.agora()))) }, o = CH === c && offlineGains(r); if (o) { calcStats(CH); log(`O aparelho pausou o jogo por ${durTxt(o.el)}. O servidor pagou ${fmt(o.xp)} xp e ${fmt(o.gold)} ouro desse tempo (40%).`, 'y') } })();
+  const go = (async () => { const r = await progEntra(c, ant), o = CH === c && offlineGains(r); if (o) { calcStats(CH); log(`O aparelho pausou o jogo por ${durTxt(o.el)}. O servidor pagou ${fmt(o.xp)} xp e ${fmt(o.gold)} ouro desse tempo (40%).`, 'y') } })();
   if (cloudOn()) { const p = go.catch(() => { }); CLOUD.busy = p; await p; CLOUD.busy = false } else await go; PRG.on = 0;
 }
 const PRG = { on: 0 };
@@ -38,11 +39,13 @@ function contratosVe(c = CH) {
   const p = c && c.party; if (!p || !p.members || !p.members.length) return; const t = RELOGIO.agora(), F = p.members.filter(m => !(m.ate > t)); if (!F.length) return;
   p.members = p.members.filter(m => m.ate > t); if (!p.members.length) p.heroic = false; if (c === CH && P) { for (const m of F) log(`O contrato de ${m.name} terminou. Contrate de novo no Grupo.`, 'w'); partySpawn(); saveAcct() }
 }
+/* número do lançamento no servidor: avisa que este gasto já saiu do ouro daqui */
+function gastoNo(n) { if (n > 0) { CH.casino = CH.casino || { ganho: 0, perdido: 0, jogos: 0 }; CH.casino.sn = Math.max(+CH.casino.sn || 0, n) } }
 async function contrata(cls) {
   const D = partyData(), custo = hireCost(); if (CH.gold < custo || partySize() >= PARTY_MAX || PRG.ct) return false; PRG.ct = 1;
   try {
     const us = new Set(D.members.map(m => m.name).concat(CH.name)), name = pick(AR_NAMES.filter(q => !us.has(q))) || 'Aventureiro'; let ate = RELOGIO.agora() + CONTRATO_MS;
-    if (window.ONLINE && ACCT.online) { if (!CLOUD.revs[CH.id]) { saveAcct(); await cloudFlush() } const r = await api('contrato', { method: 'POST', body: { id: CH.id, cls, name } }); ate = r.ate }
+    if (window.ONLINE && ACCT.online) { saveAcct(); await cloudFlush(); const r = await api('contrato', { method: 'POST', body: { id: CH.id, cls, name } }); ate = r.ate; gastoNo(r.cn) }
     CH.gold -= custo; D.members.push({ name, cls, look: randLook(cls), cos: randCos(), ate }); sfx('coins'); log(`${name} entrou no seu grupo por 2 horas!`, 'b'); chatPush({ ch: 'grupo', from: name, t: pick(['Oi, chefe! Bora farmar?', 'Pronto pra aventura!', 'Me chama que eu vou.']) }); partySpawn(); saveAcct(); return true;
   } catch (e) { log(e.message || 'O servidor não respondeu. Tente de novo.', 'r'); return false } finally { PRG.ct = 0 }
 }

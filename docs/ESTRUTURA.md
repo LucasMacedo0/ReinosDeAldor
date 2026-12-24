@@ -508,3 +508,7 @@ Tudo em `js/data/dgniveis.js`: `DG_NV` (nível de entrada e por andar), `DG_DROP
 
 ### v105 — FPS no Safari e HD no celular
 `js/engine/apple105.js` (só `APPLE`): figuras pequenas ou de leitura frequente viram recortes de folhas grandes, porque o Safari só acelera telas acima de 257×256 (`acha`, `_mv` = versão da tela, `_cpu`). Chão: `CPU9`/`prontoChao` em ground.js montam o bloco na memória comum e só sobem pronto (sem idas e voltas com a placa de vídeo). `LUZ9` em render.js: mapa de luz preso ao mundo, refeito a cada 3 quadros no celular. `GFX_LV` muda se `CELULAR` (dpr 3/2/1,5). Medir no motor do Safari: /tmp/wk.py (webkit2gtk-driver).
+
+### v106 — farm com o jogo fechado e reforço contra trapaça
+`js/ui/farm106.js`: botão `#offB` no `#runBox`, janela de confirmação, `farmFecha()` (liga o Idle, salva, desconecta, tenta fechar a aba e recarrega numa tela parada, `sessionStorage aldor-farm`). O tempo é do servidor: `chars.srv.fz = {v,t}` e `bancoFora()` em worker.js (12 h; gasta fechado, enche no resto, hora por hora). `offRitmo()` em enter.js = ganho por segundo fechado. CSS no fim de cel103.css.
+Servidor: `cobra()` (aventureiro, criar guilda e doar entram na conta `srv.cas`; o jogo confirma com `gastoNo(cn)`), `riqueza` conta Mítico, trajes, armas visuais, casa e poções, limite de profissão (`b.p`), `foraMax()` (teto do tempo fechado), tempo sem salvar vale 60% depois de 10 min, `/api/entrar` puxa `b.t`, restaurar cópia não devolve ouro gasto no cassino/presente, limite de personagens. `inspLimpa()` limpa a ficha recebida de outro jogador.

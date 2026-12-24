@@ -108,3 +108,13 @@ body.cel.deitado #volT{left:8px;right:auto;transform:scale(.85);transform-origin
 body.cel .ov .nlado>nav:has([data-mt]){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible}body.cel .nlado>nav [data-mt]{flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:58px;padding:5px 2px;font-size:11px;text-align:center}body.cel .nlado>nav [data-mt] span{white-space:normal;line-height:1.1}
 body.cel.deitado .celG{grid-template-columns:repeat(8,minmax(0,1fr))}
 body.cel .nlado:has(>nav [data-mt]){grid-template-columns:minmax(0,1fr)!important}
+/* ---- farm com o jogo fechado (v106): também no computador ---- */
+.offb{position:relative;width:100%;min-height:40px;margin:0 0 8px;padding:0 6px;border-radius:6px;border:1px solid var(--gold2);background:#17120d;overflow:hidden;color:#fff;cursor:pointer}
+.offb[hidden]{display:none}.offb i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#1f5a3c,#3f9a62)}.offb:hover i{filter:brightness(1.15)}
+.offb span{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1.2;text-shadow:0 1px 2px #000,0 0 3px #000}.offb b{font-size:12.5px;font-weight:900}.offb small{font-size:11px;font-weight:700}
+.offv{position:relative;height:26px;margin:10px 0;border-radius:6px;border:1px solid var(--line);background:#0b0a09;overflow:hidden}.offv i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#1f5a3c,#3f9a62)}.offv span{position:relative;display:block;text-align:center;line-height:24px;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
+#farmW{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 35%,#1b2a22,#07090b 70%);color:#f1e7d2;text-align:center}
+#farmW>div{width:min(420px,100%)}#farmW b{font-size:21px}#farmW p{margin:8px 0;line-height:1.45}#farmW .gbtn{margin-top:12px;min-height:46px;padding:0 26px;font-size:16px}
+body.cel #runBox .offb{min-height:34px;margin:0}body.cel #runBox .offb b{font-size:11.5px}body.cel #runBox .offb small{font-size:10px}
+@media(max-width:1639px) and (max-height:900px){body:not(.cel) #runN{display:none}body:not(.cel) #runBox :is(.trava,.offb){min-height:30px;margin-bottom:5px}body:not(.cel) #runBox .trava small{display:none}body:not(.cel) #runBox .offb span{flex-direction:row;justify-content:center;gap:6px}body:not(.cel) #runBox .offb b{font-size:12px}}
+body.cel.deitado #runBox #runN{display:none}
