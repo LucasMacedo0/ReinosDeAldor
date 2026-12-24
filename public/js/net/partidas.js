@@ -113,13 +113,12 @@ function ptRecv(m) {
 }
 { const s0 = socRecv; socRecv = function (m) { if (!ptRecv(m)) s0(m) } }
 const nomeDe = id => id === OL.me ? 'Você' : (PT && PT.P.get(id) || {}).name || '?';
-function anim(k) { if (PT) PT.an = { k, t0: now } }
 const tc = (x, y) => [x * T + 16, y * T + 18];
 function ptAviso(m) {
   const eu = m.id === OL.me, r = OL.rp.get(m.id);
   if (inRaide() && chefeAviso(m, eu, r)) return;
   switch (m.k) {
-    case 'imune': PT.imune = m.v; ptMsg(m.v ? 'Teste: o time não toma dano' : 'Teste: dano normal'); ptPanel(); break; case 'limpa': PT.ev = []; PT.cura = null; PT.tonto = 0; anim('parado'); break;
+    case 'imune': PT.imune = m.v; ptMsg(m.v ? 'Teste: o time não toma dano' : 'Teste: dano normal'); ptPanel(); break; case 'limpa': PT.ev = []; PT.cura = null; PT.tonto = 0; ptAnim('parado'); break;
     case 'saiu': log(`${m.name} saiu da partida.`, 'w'); PT.P.delete(m.id); OL.rp.delete(m.id); ptPanel(); break;
     /* batalha */
     case 'matou': { const q = PT.P.get(m.id), k = PT.P.get(m.por); if (q) { q.morto = 1; q.vida = 0 } if (eu && P) { P.hp = 0; ptMorre(m.em) } else if (r) { CORPSES.push({ ...r, kind: 'c', deadT: now, moving: false, bt: 0 }) } log(`${k ? nomeDe(m.por) : 'O campo'} derrotou ${eu ? 'você' : nomeDe(m.id)}.`, k && k.time === PT.time ? 'b' : 'r'); break }

@@ -487,3 +487,6 @@ Folhas `assets/mon/<nome>.webp` com 9 colunas (parado + 8 passos; ataque 7; mort
 
 ### v97 — níveis e itens das dungeons
 Tudo em `js/data/dgniveis.js`: `DG_NV` (nível de entrada e por andar), `DG_DROP` (raridade comum e % da seguinte), `dgSorteia`, `rarAte(r, nível)` para prêmios, loja e bancada. `c.dv = 97` marca personagem e dungeon já convertidos (`DG_72` são os níveis antigos). Mítico só sai de `js/ui/forge.js`. Loja da guilda: `LOJA` em `src/guilda.js` (último campo = nível do personagem). Torre: `TORRE_KILLS`, `TORRE_T`. Preço da roda: `rodaPreco`.
+
+### v98
+`ferramentas/nomes_repetidos.py` roda antes de cada envio: acusa funções globais com o mesmo nome (a última carregada apaga a outra).

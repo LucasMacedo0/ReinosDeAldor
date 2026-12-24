@@ -45,13 +45,13 @@ function svAnda(L) { for (const [id, x, y, hp] of L) { const s = PT.sv.get(id), 
 function svSai(m) { const s = PT.sv.get(m.id), e = s && s.e; PT.sv.delete(m.id); delete PT.accS[m.id]; if (!e) return; MONS = MONS.filter(z => z !== e); if (P.tgt === e) P.tgt = MONS.filter(z => z.rd === 2).sort((a, b) => cheb(P, a) - cheb(P, b))[0] || (PT.dorme ? null : PT.boss); CORPSES.push({ ...e, kind: 'c', deadT: now, moving: false, rd: 0 }); const [x, y] = efeet(e); boom(x, y - 14, PT.B.el, PT.B.gl, 'luz', 1.3); sfx('hit', .4) }
 
 /* ---------- avisos do servidor ---------- */
-function anim(k) { if (PT) PT.an = { k, t0: now } }
+function ptAnim(k) { if (PT) PT.an = { k, t0: now } }
 const GOLPE_TXT = { anel: e => e.dentro ? 'Onda de choque: AFASTE-SE do chefe!' : 'Tremor: CHEGUE PERTO do chefe!', juntos: () => 'GOLPE DIVIDIDO: juntem-se no círculo azul!', selos: () => 'PISEM EM TODOS OS SELOS AO MESMO TEMPO!', cura: () => 'O CHEFE ESTÁ SE CURANDO: BATAM!', abrigo: () => 'CORRA PARA A LUZ!', servos: () => 'DESTRUA OS ALVOS!', marca: () => 'Marcados: afastem-se dos outros!', puxa: () => 'Ele está puxando: corra para longe!' }, GRANDE = ['juntos', 'selos', 'cura', 'abrigo', 'servos', 'puxa'];
 function ptEvento(e) {
   e.t0 = now; const B = PT.B, mini = e.k === 'bote' || e.k === 'tiro'; PT.ev.push(e); let t = (B.txt || {})[e.k] || (GOLPE_TXT[e.k] ? GOLPE_TXT[e.k](e) : ''); if (e.k === 'anel') t = GOLPE_TXT.anel(e); if (e.k === 'marca') t = e.q.includes(OL.me) ? 'VOCÊ ESTÁ MARCADO: fique longe dos outros!' : t; if (t && !mini) ptMsg(t, GRANDE.includes(e.k) || (e.k === 'marca' && e.q.includes(OL.me)) ? 1 : 0); if (GRANDE.includes(e.k)) sfx('bell');
   if (e.sv) { const s = PT.sv.get(e.sv); if (s && s.e) { s.e.atkT = now + e.dur - 200; s.e.dir = Math.abs(e.c[0][0] - s.e.x) >= Math.abs(e.c[0][1] - s.e.y) ? e.c[0][0] > s.e.x ? 3 : 2 : e.c[0][1] > s.e.y ? 0 : 1 } }
-  if (e.k === 'cura') { PT.cura = { fim: now + e.dur, p: 0, q: 0, g: e.gente }; anim('cura') } else if (!mini || !e.sv) anim(['juntos', 'selos', 'meteoros', 'abrigo', 'puxa', 'servos', 'pocas', 'xadrez', 'marca', 'linhas'].includes(e.k) ? 'conjura' : 'ergue');
-  if (['cura', 'selos', 'servos'].includes(e.k)) return; setTimeout(() => { if (!PT || !PT.ev.includes(e)) return; if (!mini && !['meteoros', 'juntos', 'pocas', 'marca', 'abrigo', 'puxa'].includes(e.k)) anim('soco'); ptImpacto(e) }, e.dur);
+  if (e.k === 'cura') { PT.cura = { fim: now + e.dur, p: 0, q: 0, g: e.gente }; ptAnim('cura') } else if (!mini || !e.sv) ptAnim(['juntos', 'selos', 'meteoros', 'abrigo', 'puxa', 'servos', 'pocas', 'xadrez', 'marca', 'linhas'].includes(e.k) ? 'conjura' : 'ergue');
+  if (['cura', 'selos', 'servos'].includes(e.k)) return; setTimeout(() => { if (!PT || !PT.ev.includes(e)) return; if (!mini && !['meteoros', 'juntos', 'pocas', 'marca', 'abrigo', 'puxa'].includes(e.k)) ptAnim('soco'); ptImpacto(e) }, e.dur);
 }
 function ptImpacto(e) {
   const B = PT.B, el = B.el, e2 = B.el2 || el, at = (x, y, b, p = el, st = 'luz') => { const [X, Y] = tc(x, y); boom(X, Y - 14, p, B.gl, st, b) }, k = e.k; if (k === 'bote') { at(e.c[0][0], e.c[0][1], .7, e2); return } if (k === 'tiro') { at(e.c[0][0], e.c[0][1], 1.1); return } shake(k === 'impacto' ? 7 : 11); sfx('boss', .5);
@@ -69,18 +69,18 @@ function chefeAviso(m, eu, r) {
     case 'dano': ptFere(m.v, m.tipo); return 1;
     case 'esquivou': { const [x, y] = ecen(P); TX.push({ x, y: y - 34, t: 'Esquivou!', c: '#9ff5e8', t0: now, big: 1 }); sfx('click', .6); return 1 }
     case 'morre': if (P && !P.dead) { P.hp = 0; ptMorre() } return 1;
-    case 'limpa': PT.ev = []; PT.cura = null; PT.tonto = 0; anim('parado'); return 1;
+    case 'limpa': PT.ev = []; PT.cura = null; PT.tonto = 0; ptAnim('parado'); return 1;
     case 'cura': if (P && !P.dead) { P.hp = Math.min(STATS.mhp, P.hp + STATS.mhp * m.v); const [x, y] = ecen(P); TX.push({ x, y: y - 34, t: '+' + fmt(STATS.mhp * m.v), c: '#86efac', t0: now }) } return 1;
-    case 'fase': ptMsg(`FASE ${m.v}`, 1); banner(`Fase ${m.v}`, B.f[m.v - 2] || ''); entradaFx(); anim('conjura'); sfx('evil'); return 1;
+    case 'fase': ptMsg(`FASE ${m.v}`, 1); banner(`Fase ${m.v}`, B.f[m.v - 2] || ''); entradaFx(); ptAnim('conjura'); sfx('evil'); return 1;
     case 'caiu': { const q = PT.P.get(m.id); if (q) q.rv = 9; if (r) { r.deadT = now; r.hp = 0 } log(`${nomeDe(m.id)} caiu!`, 'r'); return 1 }
     case 'volta': { const q = PT.P.get(m.id); if (q) q.rv = -1; if (m.rev != null) PT.rev = m.rev; if (r) { r.deadT = 0; r.hp = 1 } if (eu && P) { P.dead = false; P.deadT = 0; P.hp = STATS.mhp * (m.hp || .6); P.mp = Math.max(P.mp, STATS.mmp * .6); FXP.levelUp(P); if (PT.boss && !PT.dorme) P.tgt = PT.boss } log(m.rev != null ? `${nomeDe(m.id)} voltou! Restam ${m.rev} revividas.` : `${nomeDe(m.id)} foi levantado!`, 'b'); return 1 }
-    case 'soco': anim('soco'); if (r || eu) { const [x, y] = efeet(eu ? P : r); boom(x, y - 14, B.el2 || B.el, B.gl, 'pedra', 1.1) } return 1; case 'pedrada': anim('soco'); ptMsg('Ninguém na linha de frente: ele atira em todos!'); return 1;
+    case 'soco': ptAnim('soco'); if (r || eu) { const [x, y] = efeet(eu ? P : r); boom(x, y - 14, B.el2 || B.el, B.gl, 'pedra', 1.1) } return 1; case 'pedrada': ptAnim('soco'); ptMsg('Ninguém na linha de frente: ele atira em todos!'); return 1;
     case 'dividiu': log(m.v ? `Golpe dividido entre ${m.v}.` : 'Ninguém segurou o golpe dividido!', m.v ? 'b' : 'r'); return 1;
     case 'marcou': { const [X, Y] = tc(...m.at); boom(X, Y - 12, B.el, B.gl, 'luz', 2.6); eShock(X, Y, 3.6 * T, B.el, { w: 9, flat: .8 }); shake(9); return 1 }
-    case 'selou': ptMsg('Selos ativados! O chefe está caído: BATAM!', 1); anim('tonto'); PT.tonto = now + 7000; flash('#ffe08a', .35); sfx('tadaa'); for (const [x, y] of PT.m.selos) { const [X, Y] = tc(x, y); eColumn(X, Y, 40, 220, 'luz', { life: 1100 }) } return 1;
+    case 'selou': ptMsg('Selos ativados! O chefe está caído: BATAM!', 1); ptAnim('tonto'); PT.tonto = now + 7000; flash('#ffe08a', .35); sfx('tadaa'); for (const [x, y] of PT.m.selos) { const [X, Y] = tc(x, y); eColumn(X, Y, 40, 220, 'luz', { life: 1100 }) } return 1;
     case 'falhou': ptMsg('Os selos falharam!', 1); flash('#ff2020', .4); shake(16); sfx('evil'); return 1;
-    case 'quebrou': PT.esc = 0; ptMsg('Escudo quebrado! Ele está atordoado!', 1); anim('tonto'); PT.tonto = now + 4000; sfx('tadaa'); return 1; case 'explodiu': PT.esc = 0; ptMsg('Os alvos explodiram!', 1); flash('#ff2020', .4); shake(16); sfx('evil'); return 1;
-    case 'interrompeu': PT.cura = null; ptMsg('Cura interrompida! Ele está atordoado!', 1); anim('tonto'); PT.tonto = now + 5000; sfx('tadaa'); return 1; case 'curou': PT.cura = null; ptMsg('O chefe se curou!', 1); anim('parado'); if (PT.boss) eColumn(...efeet(PT.boss), 120, 260, 'selvagem', { life: 900 }); return 1;
+    case 'quebrou': PT.esc = 0; ptMsg('Escudo quebrado! Ele está atordoado!', 1); ptAnim('tonto'); PT.tonto = now + 4000; sfx('tadaa'); return 1; case 'explodiu': PT.esc = 0; ptMsg('Os alvos explodiram!', 1); flash('#ff2020', .4); shake(16); sfx('evil'); return 1;
+    case 'interrompeu': PT.cura = null; ptMsg('Cura interrompida! Ele está atordoado!', 1); ptAnim('tonto'); PT.tonto = now + 5000; sfx('tadaa'); return 1; case 'curou': PT.cura = null; ptMsg('O chefe se curou!', 1); ptAnim('parado'); if (PT.boss) eColumn(...efeet(PT.boss), 120, 260, 'selvagem', { life: 900 }); return 1;
     case 'furia': ptMsg('FÚRIA! O tempo acabou!', 1); flash('#ff2020', .5); return 1;
   }
   return typeof questAviso === 'function' ? questAviso(m, eu, r) : 0;
