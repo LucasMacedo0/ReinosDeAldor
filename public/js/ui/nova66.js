@@ -19,6 +19,7 @@ setInterval(() => { if (typeof SCREEN !== 'undefined' && SCREEN === 'game') audi
 
 /* ---------- novidades ---------- */
 const NOVIDADES = [
+  [102, 'As cidades cresceram', ['Valdória: casa da bruxa, observatório, feira noturna, ninho do dragão, taverna do lago, horta e bosque das cerejeiras.', 'Vila Aurora: feira com palco, vila dos duendes, jardim de topiaria, moinho do rio, praça dos livros e pomar.', 'Porto Coral: ilha do tesouro (dá para ir andando pelo cais do meio), taverna dos piratas, vila da praia, campo de girassóis, templo do sol e mercado do peixe.', 'São 18 moradores novos para conhecer. E cada serviço agora tem um só vendedor por cidade: um armeiro, um alquimista, uma loja de poções.']],
   [101, 'Valdória de cara nova', ['O balão ganhou um parque, com pracinha de tijolo, mesas de piquenique e flores.', 'O caminho até o portal das dungeons agora é uma rua larga de pedra, com um arco de dragão e tochas azuis.', 'No lugar da pedreira nasceu o Jardim da Árvore dos Desejos, uma ilha no meio do lago. Os minérios que ficavam ali foram para a Mina de Cristal, no leste da cidade.']],
   [100, 'Guardas em ronda', ['Os guardas e moradores das cidades agora podem fazer ronda: andam um trecho e voltam para o posto.']],
   [99, 'Objetos virados de lado', ['Casas, muros, bancos e estátuas virados de lado ou de costas agora têm o desenho certo, com porta e base no lugar.']],

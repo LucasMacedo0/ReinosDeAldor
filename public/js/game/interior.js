@@ -75,7 +75,7 @@ function buildInterior(door, tavern) {
     if (/^(mesa_|roleta)/.test(nm0)) { nodes.push({ k: nm0 === 'roleta' ? 'roleta' : nm0 === 'mesa_dados' ? 'dados' : 'cartas', x: tx, y: ty, lbl: { mesa_dados: 'Dados', mesa_cartas: 'Cartas', roleta: 'Roleta' }[nm0] }); lights.push({ x: tx * T + 16, y: by - 30, r: 120, c: [255, 220, 150], f: 1 }) }
   }
   const G = interiorGround(seed, tavern);
-  const def = { id: 'interior', nome: tavern ? 'Taverna do Hiro' : 'Casa de ' + pick(['Aldo', 'Bia', 'Cora', 'Davi', 'Edu', 'Flora', 'Gui', 'Helena', 'Ivo', 'Júlia', 'Lia', 'Nico', 'Otto']), sub: (MAP.def.nome || '') + (tavern ? ' · salão de jogos' : ' · interior'), icone: tavern ? 'coins' : 'house',
+  const def = { id: 'interior', nome: tavern ? (door.o.s === 'x:casa_taverna' && { nevalia: 'Taverna do Lago', aurora: 'Taverna do Palco', porto: 'Taverna dos Piratas' }[MAP.id]) || 'Taverna do Hiro' : 'Casa de ' + pick(['Aldo', 'Bia', 'Cora', 'Davi', 'Edu', 'Flora', 'Gui', 'Helena', 'Ivo', 'Júlia', 'Lia', 'Nico', 'Otto']), sub: (MAP.def.nome || '') + (tavern ? ' · salão de jogos' : ' · interior'), icone: tavern ? 'coins' : 'house',
     W: INW, H: INH, piso: [], bloqueio: bl, objs, luzes: lights, chamas: flames, coleta: nodes, inicio: [INW >> 1, INH - 2], passeio: [[2, 4, INW - 3, INH - 3]], cidadaos: 0, clima: 'limpo', musica: 'm66_taverna', amb: [40, 22, 10] };
   const M = buildCityMap(def); M.auto.fill(0); M.ground = G.c; miniInterior(M); M.inside = { city: CH.city, door: [door.x, door.y], tavern, wins: G.wins }; M.exitDoor = [INW >> 1, INH - 1];
   return M;
@@ -83,7 +83,7 @@ function buildInterior(door, tavern) {
 /* minimapa do interior: a própria sala, reduzida */
 function miniInterior(M) { const g = M.mini.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(M.ground, 0, 0, M.mini.width, M.mini.height); g.fillStyle = '#3a2416'; for (const o of M.objs) { const b = objBox(o); g.fillStyle = /tapete/.test(o.s) ? '#8a3a2a' : /lareira/.test(o.s) ? '#ff9a4a' : '#5a3a22'; g.fillRect(b.x / 8, (b.foot - 26) / 8, b.w / 8, 3) } }
 function enterHouse(d) {
-  if (!d || !CH) return; if (MAP.def && MAP.def.id === 'casa') { enterOwnHouse(d); return } const tav = isTavern(d); P.house = null;
+  if (!d || !CH) return; if (MAP.def && MAP.def.id === 'casa') { enterOwnHouse(d); return } const tav = isTavern(d) || d.o.s === 'x:casa_taverna'; P.house = null;
   MAP = buildInterior(d, tav); MONS = []; ALLY = []; CORPSES = []; ZONES = []; FX.tele = []; NPCE = []; CITIZ = [];
   if (tav) NPCE = [ent({ kind: 'n', id: 'crupie', n: 'Rosa', role: 'Crupiê · fichas', x: 9, y: 4, dir: 0, spr: npcSprite({ id: 'crupie', spr: 'marta' }), fn: 'cassino' })];
   makePlayer(MAP.start); P.dir = 1; P.inT = now; spawnPet(); area = ''; uiMapChanged(); audioScene(); sfx('door');

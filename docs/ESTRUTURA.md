@@ -499,3 +499,6 @@ Tudo em `js/data/dgniveis.js`: `DG_NV` (nível de entrada e por andar), `DG_DROP
 
 ### v101 — Obras de Valdória
 `js/game/valdoria101.js`: parque do balão, caminho do portal e Jardim da Árvore dos Desejos. `obras101(M)` roda no fim de `buildCityMap` por cima do mapa salvo no servidor, sem alterar o que está no banco; só tira 12 peças do mapa antigo (pedras, cristais da pedreira e 2 pinheiros). Ao salvar no editor, `m101` vai no mapa e as peças viram comuns.
+
+### v102 — Lado de fora das cidades
+`js/game/obras102.js`: `OBRAS102[cidade](k)` monta os lugares com a caixa `obrasK` (`tira`, `el`, `ret`, `rua`, `p`, `pp`, `zona`), por cima do mapa salvo. Só sai mato/pinheiro/pedra (`MATO102`) que é do mapa original; o que foi posto no editor fica. `SAIU102` = NPCs repetidos que saem, `NPC102` = moradores novos (com falas em `FALAS`), `MUDA102` = quem mudou de lugar. `m102` no mapa salvo diz que já entrou. `x:casa_taverna` abre o salão de jogos.
