@@ -25,7 +25,7 @@ const DUNGEONS = [
   {
     id: 'esgotos', nome: "Esgotos de Aurora", nivel: 1, tema: 'esgoto', nivelPorAndar: 1, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["rato", "morcego", "ratazana"], chefe: 'arquirato',
-    descricao: 'Túneis úmidos sob a cidade. Ótimo lugar para começar.',
+    descricao: 'Os túneis embaixo da cidade, cheios de ratos. É por aqui que todo herói começa.',
     mapa: [
       '##############################################',
       '##############################################',
@@ -64,7 +64,7 @@ const DUNGEONS = [
   {
     id: 'toca', nome: "Toca dos Lupinos", nivel: 50, tema: 'floresta', nivelPorAndar: 2, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["lobo", "lobo_cinza", "javali"], chefe: 'lobo_alfa',
-    descricao: 'Ruínas cobertas de musgo onde a matilha caça.',
+    descricao: 'Ruínas na floresta, tomadas por lobos.',
     mapa: [
       '##############################################',
       '##############################################',
@@ -103,7 +103,7 @@ const DUNGEONS = [
   {
     id: 'covil', nome: "Covil Goblin", nivel: 250, tema: 'caverna', nivelPorAndar: 8, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["goblin", "kobold", "orc"], chefe: 'orc_chefe',
-    descricao: 'Cavernas cheias de saque roubado e orcs mal-humorados.',
+    descricao: 'Cavernas onde goblins e orcs guardam o que roubaram.',
     mapa: [
       '##############################################',
       '##############################################',
@@ -142,7 +142,7 @@ const DUNGEONS = [
   {
     id: 'cripta', nome: "Cripta de Kar'thul", nivel: 1000, tema: 'cripta', nivelPorAndar: 40, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["esqueleto", "zumbi", "mumia"], chefe: 'rei',
-    descricao: 'Os mortos não descansam aqui.',
+    descricao: 'Tumbas antigas com esqueletos e mortos-vivos.',
     mapa: [
       '##############################################',
       '##############################################',
@@ -181,7 +181,7 @@ const DUNGEONS = [
   {
     id: 'pantano', nome: "Pântano Venenoso", nivel: 5000, tema: 'pantano', nivelPorAndar: 250, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["lagarto", "sapo", "cogumelo"], chefe: 'lamia',
-    descricao: 'Lama tóxica, névoa verde e criaturas escamosas.',
+    descricao: 'Um pântano de água envenenada e criaturas escamosas.',
     mapa: [
       '##############################################',
       '##############################################',
@@ -220,7 +220,7 @@ const DUNGEONS = [
   {
     id: 'minas', nome: "Minas Profundas", nivel: 30000, tema: 'mina', nivelPorAndar: 2200, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["minotauro", "golem", "troll"], chefe: 'minotauro_rei',
-    descricao: 'Galerias esquecidas onde a pedra ganhou vida.',
+    descricao: 'Minas abandonadas, com criaturas feitas de pedra.',
     mapa: [
       '##############################################',
       '##############################################',
@@ -259,7 +259,7 @@ const DUNGEONS = [
   {
     id: 'gelo', nome: "Cavernas de Gelo Eterno", nivel: 250000, tema: 'gelo', nivelPorAndar: 22500, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["elemental_gelo", "golem_gelo", "esqueleto_gelo"], chefe: 'gigante_gelo',
-    descricao: 'O frio aqui congela até a alma.',
+    descricao: 'Cavernas de gelo que nunca derretem.',
     mapa: [
       '##############################################',
       '##############################################',
@@ -298,7 +298,7 @@ const DUNGEONS = [
   {
     id: 'forja', nome: "Forja Infernal", nivel: 2500000, tema: 'lava', nivelPorAndar: 225000, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["demonio", "elemental_fogo", "esqueleto_fogo"], chefe: 'balrog',
-    descricao: 'Rios de lava e o calor das profundezas.',
+    descricao: 'Rios de lava e monstros de fogo.',
     mapa: [
       '##############################################',
       '##############################################',
@@ -337,7 +337,7 @@ const DUNGEONS = [
   {
     id: 'abismo', nome: "Templo Abissal", nivel: 25000000, tema: 'abismo', nivelPorAndar: 2250000, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["vampiro", "gargula", "observador"], chefe: 'serafim',
-    descricao: 'Um templo que flutua sobre o nada.',
+    descricao: 'Um templo escuro no fundo do Abismo.',
     mapa: [
       '##############################################',
       '##############################################',
@@ -376,7 +376,7 @@ const DUNGEONS = [
   {
     id: 'ninho', nome: "Ninho do Dragão Ancestral", nivel: 250000000, tema: 'cristal', nivelPorAndar: 7500000, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["draconiano", "gargula_negra", "cavaleiro_caos"], chefe: 'dragao',
-    descricao: 'Cristais vivos guardam o último dragão.',
+    descricao: 'O lugar mais difícil do jogo. O último dragão mora aqui.',
     mapa: [
       '##############################################',
       '##############################################',
@@ -416,7 +416,7 @@ const DUNGEONS = [
     id: 'natal', nome: 'Oficina Gelada do Krampus', nivel: 1, tema: 'natal', nivelPorAndar: 1, killsPorAndar: 50, maxMonstros: 14,
     monstros: ["floco","urso_polar","esqueleto_gelo"], chefe: 'krampus',
     evento: { mes: 12, escala: true },
-    descricao: 'Evento de Natal! O Krampus roubou os presentes de Aldor. Os monstros acompanham o seu nível.',
+    descricao: 'Evento de Natal: recupere os presentes que o Krampus roubou. Os monstros têm o seu nível.',
     mapa: [
       '##############################################',
       '##############################################',
@@ -453,4 +453,4 @@ const DUNGEONS = [
     ],
   },
 ];
-for (const d of DUNGEONS) if (DG_NV[d.id]) d.dv = 72;   // os níveis e a dificuldade ficam em js/data/dgniveis.js
+for (const d of DUNGEONS) if (DG_NV[d.id]) { d.nivel = DG_NV[d.id][0]; d.nivelPorAndar = DG_NV[d.id][1]; d.dv = 97 }   // os níveis e a dificuldade ficam em js/data/dgniveis.js

@@ -14,7 +14,7 @@ function olConnect() {
   let ws; try { ws = new WebSocket(u) } catch (e) { return setTimeout(olConnect, 5000) } OL.ws = ws;
   ws.onopen = () => { OL.tries = 0; OL.last = ''; olHello(); olStatus(true) };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data) } catch (er) { return } olRecv(m) };
-  ws.onclose = e => { if (OL.ws !== ws) return; OL.ws = null; OL.rp.clear(); olStatus(false); if (OL.pvp) pvpCaiu(); if (e.code === 4003) { OL.on = false; if (typeof cloudFlush === 'function') CLOUD.dirty = false; alert('Sua conta foi bloqueada pelo ADM.'); location.reload(); return } if (e.code === 4004) { OL.on = false; alert('Você foi expulso do servidor pelo ADM.'); location.reload(); return } if (e.code === 4000) { OL.on = false; safeClear(); cloudHalt('Sua conta foi aberta em outro lugar', 'Só dá para jogar em uma aba ou aparelho por vez. Seu progresso está no servidor e continua lá.'); return } if (OL.on) setTimeout(olConnect, Math.min(15000, 1500 * ++OL.tries)) };
+  ws.onclose = e => { if (OL.ws !== ws) return; OL.ws = null; OL.rp.clear(); olStatus(false); if (OL.pvp) pvpCaiu(); if (e.code === 4003) { OL.on = false; if (typeof cloudFlush === 'function') CLOUD.dirty = false; alert('Sua conta foi bloqueada.'); location.reload(); return } if (e.code === 4004) { OL.on = false; alert('Você foi desconectado do servidor.'); location.reload(); return } if (e.code === 4000) { OL.on = false; safeClear(); cloudHalt('Sua conta foi aberta em outro lugar', 'Só dá para jogar em uma aba ou aparelho por vez. Seu progresso está no servidor e continua lá.'); return } if (OL.on) setTimeout(olConnect, Math.min(15000, 1500 * ++OL.tries)) };
 }
 function olSend(o) { if (OL.ws && OL.ws.readyState === 1) { try { OL.ws.send(JSON.stringify(o)) } catch (e) { } return true } return false }
 function olStatus(on) { const el = document.getElementById('olDot'); if (el) { el.dataset.on = on ? 1 : 0; el.title = on ? `Online · ${OL.online} jogador(es)` : 'Desconectado do online' } }
@@ -80,7 +80,7 @@ function olRecv(m) {
     case 'chat': { if (SOC.mute.has(m.from)) break; chatPush({ ch: m.ch, from: m.from, t: m.text, id: m.id }); if (m.ch === 'local') { const e = OL.rp.get(m.id); showBubble(m.from, m.text, m.x, m.y, e) } break }
     case 'note': log(m.text, 'b'); break;
     case 'mudo': chatMudo(m); break;
-    case 'reload': CLOUD.stop = false; safeClear(); cloudHalt('Personagem restaurado', m.text || 'Seu personagem foi atualizado pelo ADM.'); break;
+    case 'reload': CLOUD.stop = false; safeClear(); cloudHalt('Personagem restaurado', m.text || 'Seu personagem foi atualizado. Entre de novo para continuar.'); break;
     case 'pinv': openWin('Convite de grupo', `<p><b>${esc(m.from)}</b> chamou você para o grupo.</p><div class="acts"><button class="gbtn" id="piY">Aceitar</button><button class="sbtn" data-x>Recusar</button></div>`, { after: b => b.querySelector('#piY').onclick = () => { olSend({ t: 'pacc', id: m.id }); uiCloseAll() } }); sfx('bell'); break;
     case 'plist': OL.gl = m.L || []; if (document.querySelector('#gpL')) openParty(); break;
     case 'party': { OL.party = m.members || []; OL.pv = m.v || []; OL.pl = m.l || 0; if (document.querySelector('.ngp') && !document.querySelector('.ngp :focus, #pInvN:focus')) openParty(); if (OL.party.length === 1) break; if (OL.party.length) log(`Grupo: ${OL.party.map(x => x.name).join(', ')}`, 'b'); else log('Você saiu do grupo online.', 'w'); break }
@@ -100,7 +100,7 @@ function netSend(o) { if (window.ONLINE && OL.on) { if (o.k === 'chat') olSend({
 const pvpLiga = (eq, k) => { CH._pvp = eq ? 1 : 2; CH._eqLvl = eq ? PVP_EQ_LVL : 0; CH._pvpK = 1; return calcStats(CH) };
 function pvpSnap(eq) { const keep = CH._eqLvl, kp = CH._pvp, kk = CH._pvpK; const S = pvpLiga(eq); const o = { name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, wi: armaInfo(), ...pvpFicha(S) }; CH._eqLvl = keep; CH._pvp = kp; CH._pvpK = kk; calcStats(CH); return o }
 function pvpPanel() {
-  if (!window.ONLINE) return '<p class="mut">O PvP online funciona quando o jogo está no servidor (no site publicado).</p>';
+  if (!window.ONLINE) return '<p class="mut">O PvP online funciona quando o jogo está no servidor .</p>';
   return `<div class="pvpbox"><p>Lute contra outro jogador de verdade. Vitória: <b>+15</b> pontos de ranking · derrota: <b>−10</b>.</p>
     <div class="row"><div><b>Formato</b><small>Batalha 5×5 com torres e bandeira</small></div><div class="chips"><button aria-pressed="true">1×1</button><button id="pv55">5×5</button></div></div>
     ${pvpModo(CH.set.pvpEq !== false)}
@@ -115,7 +115,7 @@ function pvpBind(b) {
 }
 function pvpQueued(n, outra) { const el = document.getElementById('pvW'); if (el) el.textContent = `Na fila… (${n} procurando neste modo). A partida começa assim que outro jogador entrar.${outra ? ` Tem ${outra} no outro modo.` : ''}` }
 /* escolha do tipo de luta: usada no ranking, no duelo e no treino com bots */
-const pvpModo = eq => `<div class="pvmodo">${[[0, 'crossed-swords', 'Poder real', 'Você como é: nível, armadura, roda e pet. Só a vida é maior, e o dano cresce no mesmo ritmo que ela.'], [1, 'triple-yin', 'Balanceado', 'Mesmo nível e sem armadura para os dois. Decidem a sua roda, a sua build e a sua mão.']].map(([k, i, n, d]) => `<button data-eq="${k}" aria-pressed="${!!eq === !!k}">${ic(i)}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
+const pvpModo = eq => `<div class="pvmodo">${[[0, 'crossed-swords', 'Poder real', 'Vale tudo o que você tem: nível, equipamento, roda e pet. A vida dos dois é maior, para a luta durar mais.'], [1, 'triple-yin', 'Balanceado', 'Mesmo nível e sem armadura para os dois. O que decide é a sua roda e o seu jeito de jogar.']].map(([k, i, n, d]) => `<button data-eq="${k}" aria-pressed="${!!eq === !!k}">${ic(i)}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
 function pvpStart(m) {
   OL.q = false; uiCloseAll(); OL.pvp = { id: m.id, eq: m.eq, oppSnap: m.opp };
   pvpLiga(m.eq, m.k); OL.pvp.duel = !!m.duel;

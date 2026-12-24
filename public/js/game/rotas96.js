@@ -64,8 +64,8 @@ const ROT = { t: 0, mon: 0, car: null, L: [], g: null, dica: 0 };
 function rotaDia() { const d = today(); if (!CH.rota || CH.rota.d !== d) CH.rota = { d, b: {} }; return CH.rota }
 function rotaPremio(x, y, grande) {
   const L = CH.lvl, ouro = Math.round((4 + L * 1.1) * (grande ? 110 : 32)), pr = [`${fmt(ouro)} ouro`]; CH.gold += ouro; sfx('tadaa');
-  const it = r => { const i = genItem(L, CH.cls, { min: r }); handleLoot(i); pr.push(i.name) }, mat = (k, n) => { CH.mats[k] = (CH.mats[k] || 0) + n; pr.push(`${n}× ${MATS[k].n}`) };
-  if (grande) { it(3); giveGem(2); pr.push('1 gema'); mat('cristal', ri(1, 2)) } else { const q = Math.random(); if (q < .4) it(ri(1, 2)); else if (q < .6) { giveGem(1); pr.push('1 gema') } else if (q < .85) mat(pick(['ferro', 'prata', 'ouro']), ri(3, 7)); else { CH.ph += 3; CH.pm += 3; pr.push('3 poções de vida e 3 de mana') } }
+  const it = r => { const i = genItem(L, CH.cls, r ? { r: rarAte(3, L) } : {}); handleLoot(i); pr.push(i.name) }, mat = (k, n) => { CH.mats[k] = (CH.mats[k] || 0) + n; pr.push(`${n}× ${MATS[k].n}`) };
+  if (grande) { it(1); giveGem(2); pr.push('1 gema'); mat('cristal', ri(1, 2)) } else { const q = Math.random(); if (q < .4) it(0); else if (q < .6) { giveGem(1); pr.push('1 gema') } else if (q < .85) mat(pick(['ferro', 'prata', 'ouro']), ri(3, 7)); else { CH.ph += 3; CH.pm += 3; pr.push('3 poções de vida e 3 de mana') } }
   const X = x * T + 16, Y = y * T; for (let i = 0; i < 26; i++) part({ x: X, y: Y, vx: rnd(-120, 120), vy: rnd(-230, -60), g: 420, life: 900, s0: 6, s1: 4, col: '#ffd166', shape: 'coin', blend: 'source-over' }); ring(X, Y + 8, { r: 70, col: '#ffd166', life: 700, fill: 1 }); banner(grande ? 'Tesouro da gruta!' : 'Baú aberto!', pr.join(' · ')); log(`Você achou: ${pr.join(', ')}.`, 'y'); salvaJa();
 }
 function rotaBau(n) { const D = rotaDia(); if (D.b[n.id]) return log('Este baú está vazio. Ele enche de novo amanhã.', 'w'); D.b[n.id] = 1; rotaAbre(); rotaPremio(n.x, n.y); track('floor', 0) }

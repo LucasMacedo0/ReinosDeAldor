@@ -41,7 +41,7 @@ function cidadeExtra(d) {
       const P0 = []; for (let y = 0; y < d.H; y++) P0.push((d.piso[y] || '').padEnd(W, ' ').split('')); for (const [x0, y0, x1, y1] of X.f) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) P0[y][x] = X.p; d.piso = P0.map(r => r.join('').replace(/\s+$/, '')) }
   }
   if (d.id === 'nevalia') {
-    d.nivel = 1; d.sub = 'A capital do norte'; d.desc = 'A cidade principal de Aldor: todos os mestres, lojas, forja, pets, mina e o portal das dungeons.'; d.inicio = [121, 108]; d.fantoches = [...NEV_FANTOCHES, ...(d.fantoches || [])];
+    d.nivel = 1; d.sub = 'A capital do norte'; d.desc = 'A cidade principal. Tem todas as lojas, forja, pets, mina e o portal das dungeons.'; d.inicio = [121, 108]; d.fantoches = [...NEV_FANTOCHES, ...(d.fantoches || [])];
     const ov = cityOverrides().aurora, src = new Map([...((CITIES.aurora && CITIES.aurora.npcs) || []), ...((ov && ov.npcs) || [])].map(n => [n.id, n])), oc = new Set((d.npcs || []).map(n => n.x + ',' + n.y)), tem = new Set((d.npcs || []).map(n => n.id));
     const longe = (x, y) => ![...oc].some(k => { const [a, b] = k.split(',').map(Number); return Math.max(Math.abs(a - x), Math.abs(b - y)) < 4 });
     /* não deixa ninguém atrás de árvore, estátua ou casa */

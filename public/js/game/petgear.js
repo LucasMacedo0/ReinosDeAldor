@@ -34,7 +34,7 @@ function petBonus(ch, B) {
 }
 function petDano(p, o) { let k = 1; const w = o.eq && o.eq.arma; if (w) k += petItB(w)[0][2] / 100; return 25 * (1 + petAtkPct(o) / 100) * k }
 /* peça nova. pMin = raridade mínima */
-function petPeca(min = 0) { const W = [52, 27, 14, 5.4, 1.4, .2], t = W.slice(min).reduce((a, b) => a + b, 0); let q = Math.random() * t, r = min; for (; r < 5; r++) { q -= W[r]; if (q <= 0) break } return { u: Date.now().toString(36) + (Math.random() * 1e6 | 0).toString(36), s: pick(['arma', 'armadura', 'amuleto']), r, ref: 0 } }
+function petPeca(min = 0) { const W = [52, 27, 14, 5.6, 1.4, 0], t = W.slice(min).reduce((a, b) => a + b, 0); let q = Math.random() * t, r = min; for (; r < 5; r++) { q -= W[r]; if (q <= 0) break } return { u: Date.now().toString(36) + (Math.random() * 1e6 | 0).toString(36), s: pick(['arma', 'armadura', 'amuleto']), r, ref: 0 } }
 function petDrop(min, quieto, auto) {
   const L = petItens(), i = petPeca(min || 0); if (auto && lootPet(i.r)) { const v = petVenda(i); CH.gold += v; if (i.r >= 2) log(`Vendido automaticamente: ${petItN(i)} de pet (+${fmt(v)} ouro).`, 'w'); return i } if (L.length >= PET_MAX) { const v = petVenda(i); CH.gold += v; if (!quieto) log(`Mochila dos pets cheia: ${petItN(i)} vendida por ${fmt(v)} ouro.`, 'w'); return i }
   L.push(i); if (!quieto) log(`Equipamento de pet: ${petItN(i)} (${RARITIES[i.r].n})`, 'loot', RARITIES[i.r].c); return i;

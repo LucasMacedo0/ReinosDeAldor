@@ -38,13 +38,13 @@ const FURN = {
 };
 /* estações de trabalho (uma de cada, sobem até o nível 5) */
 const STATIONS = {
-  bigorna: { n: 'Bigorna', spr: 'anvil', b: [0], d: 'Forja equipamentos. Cada nível libera uma raridade acima; no nível 5 faz a Forja Mítica em casa.',
+  bigorna: { n: 'Bigorna', spr: 'anvil', b: [0], d: 'Forja equipamentos. Cada nível libera uma raridade melhor. No nível 5 dá para usar a Forja Mítica em casa.',
     cost: L => ({ gold: 2000 * L ** 3, ferro: 30 * L, prata: L > 1 ? 15 * L : 0, ouro: L > 2 ? 10 * L : 0, mitril: L > 3 ? 20 * L : 0, adamantita: L > 4 ? 30 : 0 }) },
-  caldeirao: { n: 'Caldeirão', spr: 'cauldron', b: [0], d: 'Poções em quantidade e elixires que dão bônus.',
+  caldeirao: { n: 'Caldeirão', spr: 'cauldron', b: [0], d: 'Faz poções e elixires com ervas da horta.',
     cost: L => ({ gold: 1500 * L ** 3, cobre: 25 * L, erva: 20 * L, flor: L > 2 ? 15 * L : 0, raiz: L > 3 ? 10 * L : 0 }) },
   fornalha: { n: 'Fornalha', spr: 'stove', b: [-1, 0, 1], d: 'Funde minério comum em minério melhor (5 para 1). Cada nível libera um minério.',
     cost: L => ({ gold: 1800 * L ** 3, carvao: 40 * L, cobre: 30 * L, ferro: L > 1 ? 20 * L : 0, prata: L > 3 ? 20 * L : 0 }) },
-  altar: { n: 'Altar de Encantamento', spr: 'goddess0', b: [0], d: 'Troca os atributos extras de um item. Com nível alto fica mais barato e pode abrir engastes.',
+  altar: { n: 'Altar de Encantamento', spr: 'goddess0', b: [0], d: 'Troca os atributos extras de um item. Nos níveis altos custa menos e pode abrir um engaste.',
     cost: L => ({ gold: 4000 * L ** 3, cristal: 4 * L, prata: 20 * L, fragmento: 30 * L }) },
   bau: { n: 'Baú pessoal', spr: 'chest21', b: [-1, 0, 1], d: 'Guarda itens fora da mochila: 30 lugares por nível.',
     cost: L => ({ gold: 1000 * L ** 3, ferro: 20 * L, cobre: 20 * L }) },
@@ -167,14 +167,14 @@ const CRAFT_ORE = ['cobre', 'ferro', 'prata', 'ouro', 'mitril'];
 function openStation(id) {
   const H = houseData(), L = H.st[id] || 1, S = STATIONS[id]; let html = '', bind = () => { };
   if (id === 'bigorna') {
-    const maxR = Math.min(4, L);
-    html = `<p class="mut">Escolha a peça e a raridade. O item sai no seu nível (${fmt(CH.lvl)}).</p>` + SLOTS.map(sl => `<div class="row"><div>${ic(sl.i, 'inl')} ${sl.n}</div><div class="chips">${RARITIES.slice(1, maxR + 1).map((R, i) => { const r = i + 1, c = { gold: Math.round((200 + CH.lvl * 30) * r ** 2.2), [CRAFT_ORE[r - 1]]: 10 * r + Math.floor(CH.lvl / 10) }; return `<button data-cf="${sl.id}:${r}" ${canPay(c) && CH.inv.length < INV_MAX ? '' : 'disabled'} title="${Object.entries(c).map(([k, v]) => fmt(v) + ' ' + (k === 'gold' ? 'ouro' : MATS[k].n)).join(', ')}" style="color:${R.c}">${R.n}</button>` }).join('')}</div></div>`).join('') +
+    const maxR = Math.min(4, L, rarMax(CH.lvl));
+    html = `<p class="mut">Escolha a peça e a raridade. A peça sai no seu nível (${fmt(CH.lvl)}). Raro libera no nível 500, Épico no 1.500 e Lendário no 5.000.</p>` + SLOTS.map(sl => `<div class="row"><div>${ic(sl.i, 'inl')} ${sl.n}</div><div class="chips">${RARITIES.slice(1, maxR + 1).map((R, i) => { const r = i + 1, c = { gold: Math.round((200 + CH.lvl * 30) * r ** 2.2), [CRAFT_ORE[r - 1]]: 10 * r + Math.floor(CH.lvl / 10) }; return `<button data-cf="${sl.id}:${r}" ${canPay(c) && CH.inv.length < INV_MAX ? '' : 'disabled'} title="${Object.entries(c).map(([k, v]) => fmt(v) + ' ' + (k === 'gold' ? 'ouro' : MATS[k].n)).join(', ')}" style="color:${R.c}">${R.n}</button>` }).join('')}</div></div>`).join('') +
       (L >= 5 ? `<div class="acts"><button class="gbtn" id="cfM">Forja Mítica (em casa)</button></div>` : `<p class="mut">Nível 5 libera a Forja Mítica aqui mesmo.</p>`);
-    bind = b => { b.querySelectorAll('[data-cf]').forEach(x => x.onclick = () => { const [sl, r] = x.dataset.cf.split(':'), R = +r, c = { gold: Math.round((200 + CH.lvl * 30) * R ** 2.2), [CRAFT_ORE[R - 1]]: 10 * R + Math.floor(CH.lvl / 10) }; if (!canPay(c)) return; pay(c); const it = genItem(CH.lvl, CH.cls, { slot: sl, r: R }); CH.inv.push(it); sfx('hammer'); log(`Forjado: ${it.name}`, 'loot', RARITIES[R].c); openStation(id) }); const m = b.querySelector('#cfM'); if (m) m.onclick = () => { forgeTab = 'mitica'; openForge() } };
+    bind = b => { b.querySelectorAll('[data-cf]').forEach(x => x.onclick = () => { const [sl, r] = x.dataset.cf.split(':'), R = rarAte(+r, CH.lvl), c = { gold: Math.round((200 + CH.lvl * 30) * R ** 2.2), [CRAFT_ORE[R - 1]]: 10 * R + Math.floor(CH.lvl / 10) }; if (!canPay(c)) return; pay(c); const it = genItem(CH.lvl, CH.cls, { slot: sl, r: R }); CH.inv.push(it); sfx('hammer'); log(`Forjado: ${it.name}`, 'loot', RARITIES[R].c); openStation(id) }); const m = b.querySelector('#cfM'); if (m) m.onclick = () => { forgeTab = 'mitica'; openForge() } };
   } else if (id === 'caldeirao') {
     const R = [{ n: '20 Poções de Vida', c: { erva: 6, gold: 50 + CH.lvl * 10 }, g: () => CH.ph += 20 }, { n: '20 Poções de Mana', c: { flor: 6, gold: 50 + CH.lvl * 10 }, g: () => CH.pm += 20 },
       { n: 'Elixir do Sábio (+25% XP, 40 min)', l: 2, c: { flor: 10, raiz: 3, gold: 300 + CH.lvl * 20 }, b: { xp: 25 }, m: 40 }, { n: 'Elixir do Guerreiro (+15% ataque, 30 min)', l: 3, c: { erva: 12, raiz: 5, gold: 400 + CH.lvl * 25 }, b: { atk: 15 }, m: 30 },
-      { n: 'Elixir da Muralha (+15% defesa e vida, 30 min)', l: 3, c: { erva: 12, flor: 8, gold: 400 + CH.lvl * 25 }, b: { def: 15, hp: 15 }, m: 30 }, { n: 'Elixir da Sorte (+60% achar itens, 30 min)', l: 4, c: { raiz: 10, cristal: 1, gold: 900 + CH.lvl * 40 }, b: { mf: 60 }, m: 30 },
+      { n: 'Elixir da Muralha (+15% defesa e vida, 30 min)', l: 3, c: { erva: 12, flor: 8, gold: 400 + CH.lvl * 25 }, b: { def: 15, hp: 15 }, m: 30 }, { n: 'Elixir da Sorte (+60% de sorte: mais itens, 30 min)', l: 4, c: { raiz: 10, cristal: 1, gold: 900 + CH.lvl * 40 }, b: { mf: 60 }, m: 30 },
       { n: 'Elixir Supremo (+10% em tudo, 30 min)', l: 5, c: { raiz: 20, cristal: 3, gold: 3000 + CH.lvl * 80 }, b: { all: 10 }, m: 30 }];
     html = R.map((r, i) => `<div class="row${r.l > L ? ' lk' : ''}"><div>${r.n}<small>${costHtml(r.c)}${r.l > L ? ` · requer caldeirão nível ${r.l}` : ''}</small></div><button data-cr="${i}" ${r.l > L || !canPay(r.c) ? 'disabled' : ''}>Preparar</button></div>`).join('');
     bind = b => b.querySelectorAll('[data-cr]').forEach(x => x.onclick = () => { const r = R[+x.dataset.cr]; if (!canPay(r.c)) return; pay(r.c); if (r.g) r.g(); else { CH.buffs = CH.buffs.filter(q => q.n !== r.n); CH.buffs.push({ n: r.n, b: r.b, until: Date.now() + r.m * 60000 }); calcStats(CH) } sfx('brew'); openStation(id) });

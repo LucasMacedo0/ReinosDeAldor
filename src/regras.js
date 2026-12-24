@@ -31,13 +31,13 @@ const sk = (list) => list.map((s, i) => ({ lvl: UNLOCK[i], range: 1, ...s }));
 const CLASSES = {
   guerreiro: {
     nome: 'Guerreiro', bt: 'male', anim: 'slash', papel: 'Dano corpo a corpo', res: 'Fúria', range: 1, aspd: 950,
-    desc: 'Mestre das armas pesadas. Avança, gira a lâmina e esmaga hordas inteiras.',
+    desc: 'Luta de perto com armas pesadas. Avança no inimigo e acerta vários de uma vez.',
     base: { hp: 140, mp: 40, atk: 12, def: 6 }, grow: { hp: 22, mp: 3, atk: 2.3, def: 1.2 },
     cores: { chest: '#8f96a3', legs: '#5d6270', feet: '#4b505c', acc: '#8b2323', hair: '#c49a62' }, proj: null,
     specs: [
-      { id: 'furia', n: 'Ruína', i: 'enrage', c: '#ff5a2e', desc: 'Espada amaldiçoada e críticos devastadores.', b: { atk: 10, critDmg: 30 } },
-      { id: 'armas', n: 'Mestre de Armas', i: 'crossed-sabres', c: '#9cc8ff', desc: 'Sangramentos, execuções e precisão letal.', b: { crit: 8, dot: 30 } },
-      { id: 'gladiador', n: 'Gladiador', i: 'sword-spin', c: '#ffd166', desc: 'Giros e terremotos que limpam salas inteiras.', b: { aoe: 20, ls: 4 } },
+      { id: 'furia', n: 'Ruína', i: 'enrage', c: '#ff5a2e', desc: 'Golpes lentos e pesados, com muito dano crítico.', b: { atk: 10, critDmg: 30 } },
+      { id: 'armas', n: 'Mestre de Armas', i: 'crossed-sabres', c: '#9cc8ff', desc: 'Faz o alvo sangrar e finaliza quem está com pouca vida.', b: { crit: 8, dot: 30 } },
+      { id: 'gladiador', n: 'Gladiador', i: 'sword-spin', c: '#ffd166', desc: 'Golpes em volta do herói. Bom contra grupos.', b: { aoe: 20, ls: 4 } },
     ],
     skills: sk([
       { id: 'g1', n: 'Golpe Pesado', i: 'broadsword', k: 'hit', mult: 1.5, mp: 4, cd: 1000, fx: 'slash', tag: 'furia', desc: 'Um golpe esmagador no alvo.' },
@@ -54,13 +54,13 @@ const CLASSES = {
   },
   mago: {
     nome: 'Mago', bt: 'male', anim: 'cast', papel: 'Dano mágico à distância', res: 'Mana', range: 5, aspd: 1100,
-    desc: 'Domina fogo, gelo e energia arcana. Frágil, mas devastador.',
+    desc: 'Ataca de longe com fogo, gelo ou energia. Bate forte, mas aguenta pouco.',
     base: { hp: 85, mp: 140, atk: 11, def: 2 }, grow: { hp: 10, mp: 16, atk: 2.6, def: .55 },
     cores: { chest: '#2f4fa8', legs: '#2a2f5a', feet: '#4a3a2a', acc: '#2440a0', hair: '#e8e8e8' }, proj: 'arcaneBasic',
     specs: [
       { id: 'fogo', n: 'Fogo', i: 'fire-wave', c: '#ff7a2f', desc: 'Queimaduras, meteoros e infernos.', b: { atk: 12, dot: 25 } },
-      { id: 'gelo', n: 'Gelo', i: 'snowflake-2', c: '#8fd8ff', desc: 'Congela e controla o campo de batalha.', b: { def: 15, hp: 10 } },
-      { id: 'arcano', n: 'Arcano', i: 'orb-wand', c: '#c58cff', desc: 'Energia pura, críticos e mana infinita.', b: { crit: 10, mpr: 50 } },
+      { id: 'gelo', n: 'Gelo', i: 'snowflake-2', c: '#8fd8ff', desc: 'Deixa os inimigos lentos e protege o mago.', b: { def: 15, hp: 10 } },
+      { id: 'arcano', n: 'Arcano', i: 'orb-wand', c: '#c58cff', desc: 'Muito crítico e a mana volta rápido.', b: { crit: 10, mpr: 50 } },
     ],
     skills: sk([
       { id: 'm1', n: 'Bola de Fogo', i: 'fireball', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'fireball', tag: 'fogo', desc: 'Explode no alvo em chamas.' },
@@ -77,13 +77,13 @@ const CLASSES = {
   },
   arqueira: {
     nome: 'Arqueira', bt: 'female', anim: 'shoot', papel: 'Dano físico à distância', res: 'Foco', range: 5, aspd: 780,
-    desc: 'Rápida e certeira. Acerta de muito longe, chove flechas ou caça na escuridão.',
+    desc: 'Ataca de longe com o arco. Pode focar em um alvo, em grupos ou em roubar vida.',
     base: { hp: 100, mp: 70, atk: 11, def: 3 }, grow: { hp: 14, mp: 7, atk: 2.4, def: .75 },
     cores: { chest: '#3f6b35', legs: '#5a4630', feet: '#4a3626', acc: '#2f5a2a', hair: '#b4462a' }, proj: 'arrow',
     specs: [
-      { id: 'precisao', n: 'Precisão', i: 'arrow-scope', c: '#fde68a', desc: 'Tiros únicos com críticos absurdos.', b: { crit: 12, critDmg: 25 } },
-      { id: 'tempestade', n: 'Tempestade', i: 'striking-arrows', c: '#7fc8ff', desc: 'Rajadas e chuvas de flechas.', b: { aspd: 15, aoe: 20 } },
-      { id: 'selvagem', n: 'Sombria', i: 'eclipse', c: '#a884ff', desc: 'Escuridão, roubo de vida e execução.', b: { atk: 10, ls: 2 } },
+      { id: 'precisao', n: 'Precisão', i: 'arrow-scope', c: '#fde68a', desc: 'Um tiro por vez, de longe, com muito crítico.', b: { crit: 12, critDmg: 25 } },
+      { id: 'tempestade', n: 'Tempestade', i: 'striking-arrows', c: '#7fc8ff', desc: 'Muitas flechas ao mesmo tempo. Boa contra grupos.', b: { aspd: 15, aoe: 20 } },
+      { id: 'selvagem', n: 'Sombria', i: 'eclipse', c: '#a884ff', desc: 'Rouba vida e finaliza quem está fraco.', b: { atk: 10, ls: 2 } },
     ],
     skills: sk([
       { id: 'a1', n: 'Tiro Certeiro', i: 'arrow-scope', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'arrowPower', tag: 'precisao', desc: 'Uma flecha carregada de força.' },
@@ -100,13 +100,13 @@ const CLASSES = {
   },
   guardiao: {
     nome: 'Guardião', bt: 'male', anim: 'slash', papel: 'Tanque', res: 'Fé', range: 1, aspd: 1100,
-    desc: 'Muralha viva de aço. Aguenta tudo e devolve a dor.',
+    desc: 'A classe que mais aguenta dano. Protege o grupo com escudo e armadura.',
     base: { hp: 190, mp: 50, atk: 9, def: 10 }, grow: { hp: 30, mp: 4, atk: 1.9, def: 2.0 },
     cores: { chest: '#b9a45a', legs: '#6e6650', feet: '#5a5240', acc: '#e6e0d0', hair: '#6b4a2b' }, proj: null,
     specs: [
       { id: 'bastiao', n: 'Bastião', i: 'checked-shield', c: '#c9d1d9', desc: 'Defesa máxima, praticamente imortal.', b: { def: 25, hp: 15 } },
-      { id: 'vinganca', n: 'Vingança', i: 'shield-reflect', c: '#ff5a5a', desc: 'Reflete dano e pune quem bate.', b: { refl: 10, atk: 10 } },
-      { id: 'juramento', n: 'Juramento Sagrado', i: 'sun-radiations', c: '#ffe08a', desc: 'Paladino da luz: cura e consagra.', b: { heal: 30, hp: 10 } },
+      { id: 'vinganca', n: 'Vingança', i: 'shield-reflect', c: '#ff5a5a', desc: 'Devolve parte do dano para quem ataca.', b: { refl: 10, atk: 10 } },
+      { id: 'juramento', n: 'Juramento Sagrado', i: 'sun-radiations', c: '#ffe08a', desc: 'Defende e cura com magia de luz.', b: { heal: 30, hp: 10 } },
     ],
     skills: sk([
       { id: 't1', n: 'Golpe de Escudo', i: 'shield-bash', k: 'hit', mult: 1.5, slow: 1, mp: 4, cd: 1000, fx: 'shieldbash', tag: 'bastiao', desc: 'Atordoa e desacelera.' },
@@ -123,13 +123,13 @@ const CLASSES = {
   },
   sacerdotisa: {
     nome: 'Sacerdotisa', bt: 'female', anim: 'cast', papel: 'Cura e suporte', res: 'Graça', range: 5, aspd: 1050,
-    desc: 'Canaliza a luz, a natureza e a lua. Cura a si mesma sem parar.',
+    desc: 'Cura a si e ao grupo. Também ataca com luz, plantas ou magia da lua.',
     base: { hp: 105, mp: 130, atk: 9, def: 3 }, grow: { hp: 14, mp: 14, atk: 2.1, def: .8 },
     cores: { chest: '#e8e2d0', legs: '#8a8070', feet: '#c9a227', acc: '#d9b45a', hair: '#e2c27a' }, proj: 'holyBasic',
     specs: [
-      { id: 'luz', n: 'Luz', i: 'sun', c: '#ffe08a', desc: 'Curas enormes e castigo sagrado.', b: { heal: 30, def: 10 } },
+      { id: 'luz', n: 'Luz', i: 'sun', c: '#ffe08a', desc: 'As maiores curas do jogo.', b: { heal: 30, def: 10 } },
       { id: 'natureza', n: 'Natureza', i: 'vine-leaf', c: '#86efac', desc: 'Regeneração constante e espinhos.', b: { hp: 12, dot: 30 } },
-      { id: 'lua', n: 'Lua', i: 'moon', c: '#c8d0ff', desc: 'Magia lunar ofensiva e críticos.', b: { crit: 10, atk: 15 } },
+      { id: 'lua', n: 'Lua', i: 'moon', c: '#c8d0ff', desc: 'Mais ataque e crítico, com menos cura.', b: { crit: 10, atk: 15 } },
     ],
     skills: sk([
       { id: 's1', n: 'Castigo Sagrado', i: 'sun-radiations', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'smite', tag: 'luz', desc: 'Raio de luz no inimigo.' },
@@ -146,13 +146,13 @@ const CLASSES = {
   },
   necromante: {
     nome: 'Necromante', bt: 'male', anim: 'cast', papel: 'Mortos e maldições', res: 'Essência', range: 5, aspd: 1100,
-    desc: 'Comanda os mortos, espalha pragas e bebe a vida dos inimigos. Perfeito para o modo idle.',
+    desc: 'Chama esqueletos, envenena e rouba vida. Bom para o modo Idle.',
     base: { hp: 95, mp: 120, atk: 10, def: 3 }, grow: { hp: 12, mp: 13, atk: 2.4, def: .7 },
     cores: { chest: '#2b2633', legs: '#1f1c26', feet: '#2a2420', acc: '#3a2f4a', hair: '#2a2a2a' }, proj: 'shadowBasic',
     specs: [
-      { id: 'ossos', n: 'Ossos', i: 'skeleton', c: '#e8e2d0', desc: 'Exércitos de esqueletos lutam por você.', b: { summ: 50, def: 10 } },
+      { id: 'ossos', n: 'Ossos', i: 'skeleton', c: '#e8e2d0', desc: 'Chama esqueletos que lutam por você.', b: { summ: 50, def: 10 } },
       { id: 'praga', n: 'Praga', i: 'biohazard', c: '#9be37c', desc: 'Venenos e nuvens pútridas.', b: { dot: 40, aoe: 10 } },
-      { id: 'sangue', n: 'Sangue', i: 'heart-drop', c: '#e5484d', desc: 'Drena vida e fica mais forte ferido.', b: { ls: 6, hp: 10 } },
+      { id: 'sangue', n: 'Sangue', i: 'heart-drop', c: '#e5484d', desc: 'Rouba vida e bate mais forte quando está ferido.', b: { ls: 6, hp: 10 } },
     ],
     skills: sk([
       { id: 'n1', n: 'Lança de Osso', i: 'bone-knife', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'bonespear', tag: 'ossos', desc: 'Um osso afiado atravessa o alvo.' },
@@ -240,7 +240,7 @@ function wheelFor(spec) {
 }
 const WHEEL_CORE = { id: 'core', n: 'Maestria', stat: 'all', v: .05, i: 'star-swirl' };
 const RING_REQ = { 2: 15, 3: 45 };
-const STAT_NAMES = { hp: 'Vida', atk: 'Ataque', def: 'Defesa', crit: 'Crítico', critDmg: 'Dano crítico', aspd: 'Vel. de ataque', mspd: 'Vel. de movimento', ls: 'Roubo de vida', refl: 'Reflexão', heal: 'Cura', dot: 'Dano contínuo', aoe: 'Dano em área', summ: 'Invocações', mpr: 'Regeneração de recurso', xp: 'Experiência', gold: 'Ouro', mf: 'Sorte (drops)', cdr: 'Redução de recarga', sk: 'Habilidades da especialização', all: 'Todos os danos e vida', regen: 'Regeneração de vida', spd: 'Velocidade' };
+const STAT_NAMES = { hp: 'Vida', atk: 'Ataque', def: 'Defesa', crit: 'Crítico', critDmg: 'Dano crítico', aspd: 'Vel. de ataque', mspd: 'Vel. de movimento', ls: 'Roubo de vida', refl: 'Reflexão', heal: 'Cura', dot: 'Dano contínuo', aoe: 'Dano em área', summ: 'Invocações', mpr: 'Regeneração de recurso', xp: 'Experiência', gold: 'Ouro', mf: 'Sorte (mais itens)', cdr: 'Redução de recarga', sk: 'Habilidades da especialização', all: 'Todos os danos e vida', regen: 'Regeneração de vida', spd: 'Velocidade' };
 
 /* data/specskills.js */
 /* =====================================================================
@@ -446,24 +446,24 @@ if (typeof ALLIES !== 'undefined') ALLIES.cav_ossos = { n: 'Cavaleiro de Ossos',
    ===================================================================== */
 CLASSES.monge = {
   nome: 'Monge', bt: 'male', anim: 'slash', papel: 'Golpes rápidos', res: 'Chi', range: 1, aspd: 700,
-  desc: 'Mestre das artes marciais. Luta com os punhos, corre como o vento e cura o corpo com a respiração.',
+  desc: 'Luta com os punhos, bem de perto. É rápido e consegue se curar.',
   base: { hp: 125, mp: 80, atk: 11, def: 5 }, grow: { hp: 19, mp: 7, atk: 2.25, def: 1.05 },
   cores: { chest: '#d8782a', legs: '#6b4226', feet: '#4a3a2e', acc: '#a82a2a', hair: '#2a1e1a' }, proj: null,
   specs: [
-    { id: 'punho', n: 'Punho de Ferro', i: 'fist', c: '#ffb03a', desc: 'Socos que quebram pedra e armaduras.', b: { atk: 12, critDmg: 20 } },
-    { id: 'vento', n: 'Caminho do Vento', i: 'tornado', c: '#8ff0d8', desc: 'Sequências velozes e muita mobilidade.', b: { aspd: 20, mspd: 10 } },
-    { id: 'harmonia', n: 'Harmonia', i: 'triple-yin', c: '#ff9ed0', desc: 'Equilíbrio entre cura, escudo e ataque.', b: { heal: 25, hp: 12 } },
+    { id: 'punho', n: 'Punho de Ferro', i: 'fist', c: '#ffb03a', desc: 'Socos fortes em um alvo.', b: { atk: 12, critDmg: 20 } },
+    { id: 'vento', n: 'Caminho do Vento', i: 'tornado', c: '#8ff0d8', desc: 'Ataca e se move muito rápido.', b: { aspd: 20, mspd: 10 } },
+    { id: 'harmonia', n: 'Harmonia', i: 'triple-yin', c: '#ff9ed0', desc: 'Mistura cura, escudo e ataque.', b: { heal: 25, hp: 12 } },
   ], skills: [],
 };
 CLASSES.invocador = {
   nome: 'Invocador', bt: 'female', anim: 'cast', papel: 'Comanda criaturas', res: 'Éter', range: 5, aspd: 1100,
-  desc: 'Abre portais e chama elementais, dragões e espíritos para lutar ao seu lado.',
+  desc: 'Chama elementais, dragões ou espíritos para lutar junto.',
   base: { hp: 100, mp: 135, atk: 10, def: 3 }, grow: { hp: 13, mp: 14, atk: 2.35, def: .75 },
   cores: { chest: '#5a3f9a', legs: '#2f2a4a', feet: '#3a2a3a', acc: '#26356e', hair: '#e8dcc8' }, proj: 'arcaneBasic',
   specs: [
-    { id: 'elemental', n: 'Elementalista', i: 'crystal-ball', c: '#5fd0ff', desc: 'Fogo, gelo, terra e ar obedecem a você.', b: { aoe: 15, atk: 8 } },
-    { id: 'draconico', n: 'Dracomante', i: 'beast-eye', c: '#ff7a4a', desc: 'Sangue de dragão: garras, sopro e fogo.', b: { atk: 12, dot: 20 } },
-    { id: 'espectral', n: 'Espectralista', i: 'ghost', c: '#9ff5e8', desc: 'Espíritos que assombram e drenam os vivos.', b: { summ: 40, ls: 3 } },
+    { id: 'elemental', n: 'Elementalista', i: 'crystal-ball', c: '#5fd0ff', desc: 'Usa fogo, gelo, terra e raio. Bom contra grupos.', b: { aoe: 15, atk: 8 } },
+    { id: 'draconico', n: 'Dracomante', i: 'beast-eye', c: '#ff7a4a', desc: 'Luta com garras, sopro de fogo e dragões.', b: { atk: 12, dot: 20 } },
+    { id: 'espectral', n: 'Espectralista', i: 'ghost', c: '#9ff5e8', desc: 'Chama fantasmas e rouba vida do alvo.', b: { summ: 40, ls: 3 } },
   ], skills: [],
 };
 CLASSES.necromante.papel = 'Mortos e maldições';
@@ -668,10 +668,10 @@ const refineCost = (it) => ({ gold: Math.floor((60 + it.ilvl * 9) * Math.pow(it.
 /* Pets: stat = bônus próprio (de v até 25% no nível 1.000). O ataque é igual para todos: 25% do mestre (js/game/petgear.js) */
 const PETS = [
   { id: 'gato', formas: ['Sombra, Gato Ágil', 'Sombra, Pantera Noturna', 'Sombra, Felino Astral'], cores: ['#c58cff', '#5b2aa0', '#ffd166'], n: 'Sombra, o Gato', spr: 'm3:pet_gato', stat: 'gold', v: 6, g: .5, dmg: 15, price: 500, desc: 'Fareja moedas por onde passa.' },
-  { id: 'raposa', formas: ['Rubi, Raposa Esperta', 'Rubi, Raposa de Duas Caudas', 'Rubi, Kitsune de Fogo'], cores: ['#ff8a3d', '#ff4d4d', '#ffd166'], n: 'Rubi, a Raposa', spr: 'm3:pet_raposa', stat: 'mf', v: 6, g: .5, dmg: 20, price: 1500, desc: 'Encontra itens raros com mais frequência.' },
+  { id: 'raposa', formas: ['Rubi, Raposa Esperta', 'Rubi, Raposa de Duas Caudas', 'Rubi, Kitsune de Fogo'], cores: ['#ff8a3d', '#ff4d4d', '#ffd166'], n: 'Rubi, a Raposa', spr: 'm3:pet_raposa', stat: 'mf', v: 6, g: .5, dmg: 20, price: 1500, desc: 'Os monstros deixam cair mais itens.' },
   { id: 'urso', formas: ['Bolota, Urso Forte', 'Bolota, Urso de Guerra', 'Bolota, Guardião Ancestral'], cores: ['#c49a62', '#8a5a2b', '#f2d488'], n: 'Bolota, o Ursinho', spr: 'm3:pet_urso', stat: 'hp', v: 6, g: .5, dmg: 25, price: 4000, desc: 'Fofo e resistente: mais vida para você.' },
-  { id: 'fada', formas: ['Lumi, Fada Brilhante', 'Lumi, Fada da Aurora', 'Lumi, Rainha das Fadas'], cores: ['#9fe8ff', '#ff6bb0', '#fff3a0'], n: 'Lumi, a Fadinha', spr: 'm3:pet_fada', stat: 'xp', v: 6, g: .5, dmg: 15, price: 9000, desc: 'Pó mágico que acelera o aprendizado.' },
-  { id: 'pegaso', formas: ['Nimbo, Pégaso Veloz', 'Nimbo, Pégaso da Tempestade', 'Nimbo, Corcel Celestial'], cores: ['#cfe8ff', '#6fa8ff', '#ffd166'], n: 'Nimbo, o Pégaso', spr: 'm3:pet_pegaso', stat: 'aspd', v: 4, g: .3, dmg: 25, price: 25000, desc: 'Velocidade celestial nos seus golpes.' },
+  { id: 'fada', formas: ['Lumi, Fada Brilhante', 'Lumi, Fada da Aurora', 'Lumi, Rainha das Fadas'], cores: ['#9fe8ff', '#ff6bb0', '#fff3a0'], n: 'Lumi, a Fadinha', spr: 'm3:pet_fada', stat: 'xp', v: 6, g: .5, dmg: 15, price: 9000, desc: 'Você ganha mais experiência.' },
+  { id: 'pegaso', formas: ['Nimbo, Pégaso Veloz', 'Nimbo, Pégaso da Tempestade', 'Nimbo, Corcel Celestial'], cores: ['#cfe8ff', '#6fa8ff', '#ffd166'], n: 'Nimbo, o Pégaso', spr: 'm3:pet_pegaso', stat: 'aspd', v: 4, g: .3, dmg: 25, price: 25000, desc: 'Você ataca mais rápido.' },
   { id: 'dragao', formas: ['Faísca, Dragão Jovem', 'Faísca, Dragão Rubro', 'Faísca, Dragão Ancião'], cores: ['#ff7a2f', '#e5484d', '#ffd166'], n: 'Faísca, o Dragãozinho', spr: 'm3:pet_dragao', stat: 'critDmg', v: 6, g: .5, dmg: 45, price: 80000, desc: 'Pequeno, mas cospe fogo de verdade.' },
   { id: 'rena', formas: ['Cometa, Rena Saltitante', 'Cometa, Rena do Norte', 'Cometa, Rena das Estrelas'], cores: ['#ff6b6b', '#9fd0ff', '#fff3a0'], n: 'Cometa, a Rena', spr: 'm3:pet_rena', stat: 'gold', v: 10, g: .7, dmg: 30, price: 0, event: 1, desc: 'Pet do evento de Natal: derrote o Krampus.' },
   /* v59: cada um tem uma habilidade própria (esp, em js/game/petlado.js). max = até onde vai o bônus no nível 1.000 (sem max: 25%) */
@@ -832,9 +832,9 @@ const STORY = [
       ['Capitã Marina', 'Runas de gelo… só podem vir de Valdória, nos picos. Fica longe, e é perigoso para quem é fraco.'],
       ['Capitã Marina', 'Tome minha vara velha de carvalho. E fique mais forte antes de subir a montanha.']] },
   ] },
-  { id: 'c3', n: 'Capítulo 3 · O Coração de Gelo', lvl: 50, passos: [
-    { t: 'nivel', qtd: 50, obj: 'Alcance o nível 50' },
-    { t: 'cidade', id: 'nevalia', obj: 'Viaje até Valdória, nos picos de gelo' },
+  { id: 'c3', n: 'Capítulo 3 · O Coração de Gelo', lvl: 500, passos: [
+    { t: 'nivel', qtd: 500, obj: 'Alcance o nível 500' },
+    { t: 'cidade', id: 'nevalia', obj: 'Viaje até Valdória' },
     { t: 'falar', npc: 'bjorn', obj: 'Fale com o Ancião Bjorn na praça da fogueira', dialogo: [
       ['Ancião Bjorn', 'Você sobe a montanha procurando os cultistas? Eles roubaram o Coração de Gelo da nossa cripta.'],
       ['Ancião Bjorn', 'Sem ele, o frio desce para o sul e apaga a Chama de Aldor. Siga a trilha deles pela Toca dos Lupinos e traga de volta o que é nosso.']] },
@@ -844,9 +844,9 @@ const STORY = [
       ['Domadora Frida', 'Estes cristais pulsam com a magia do Coração! Com eles posso despertar a forma verdadeira dos pets.'],
       ['Domadora Frida', 'Mas veja… a magia aponta para baixo. Para o Abismo. O líder dos cultistas está lá.']] },
   ] },
-  { id: 'c4', n: 'Capítulo 4 · Ecos do Abismo', lvl: 1000, passos: [
-    { t: 'nivel', qtd: 1000, obj: 'Alcance o nível 1.000' },
-    { t: 'andar', dungeon: 'cripta', qtd: 10, obj: "Desça ao andar 10 da Cripta de Kar'thul, a porta do Abismo", recompensa: { ouro: 50000000, gemas: 10, item: 5 }, dialogo: [
+  { id: 'c4', n: 'Capítulo 4 · Ecos do Abismo', lvl: 5000, passos: [
+    { t: 'nivel', qtd: 5000, obj: 'Alcance o nível 5.000' },
+    { t: 'andar', dungeon: 'cripta', qtd: 10, obj: "Desça ao andar 10 da Cripta de Kar'thul, a porta do Abismo", recompensa: { ouro: 50000000, gemas: 10, item: 4 }, dialogo: [
       ['Voz no escuro', 'Você chegou longe, herói… mas a Chama já é minha. Continue descendo, se tiver coragem.'],
       ['', 'Continua nos próximos capítulos…']] },
   ] },
@@ -970,23 +970,32 @@ const MONSTERS = {
 
 /* data/dgniveis.js */
 /* =====================================================================
-   NÍVEIS DAS DUNGEONS (v72) — usado pelo jogo e pelo servidor
+   NÍVEIS E ITENS DAS DUNGEONS (v72, v97) — usado pelo jogo e pelo servidor
    Do nível 1 ao 1 bilhão, cada dungeon cobre uma faixa inteira: os andares
    dela (uns 100) levam até a porta da próxima, então nenhuma fica para trás.
    id: [nível para entrar, níveis a mais por andar, dificuldade, nível antigo, por andar antigo]
    A dificuldade multiplica vida e ataque dos monstros; o xp e o ouro sobem junto.
    ===================================================================== */
 const DG_NV = {
-  esgotos: [1, 1, 1, 1, 1], toca: [50, 2, 1.6, 10, 1], covil: [250, 8, 2, 25, 2], cripta: [1000, 40, 2.3, 50, 2], pantano: [5000, 250, 2.3, 100, 3],
-  minas: [30000, 2200, 2.3, 200, 4], gelo: [250000, 22500, 2.4, 400, 6], forja: [2500000, 225000, 2.6, 700, 8], abismo: [25000000, 2250000, 2.8, 1000, 10], ninho: [250000000, 7500000, 3, 1500, 15]
+  esgotos: [1, 5, 1, 1, 1], toca: [500, 10, 1.6, 10, 1], covil: [1500, 35, 2, 25, 2], cripta: [5000, 250, 2.3, 50, 2], pantano: [30000, 1200, 2.3, 100, 3],
+  minas: [150000, 8500, 2.3, 200, 4], gelo: [1e6, 90000, 2.4, 400, 6], forja: [1e7, 400000, 2.6, 700, 8], abismo: [5e7, 2e6, 2.8, 1000, 10], ninho: [2.5e8, 7.5e6, 3, 1500, 15]
 };
+/* níveis da v72 à v96, para converter os andares e as dungeons mudadas pelo ADM */
+const DG_72 = { esgotos: [1, 1], toca: [50, 2], covil: [250, 8], cripta: [1000, 40], pantano: [5000, 250], minas: [30000, 2200], gelo: [250000, 22500], forja: [2500000, 225000], abismo: [25000000, 2250000], ninho: [250000000, 7500000] };
+/* o que cai em cada dungeon (v97): [raridade comum dela, % de vir a raridade seguinte]. 0 Comum · 1 Incomum · 2 Raro · 3 Épico · 4 Lendário.
+   Mítico nunca cai: só sai da Forja Mítica. Chefe tem o dobro da chance. Fora das dungeons vale a dungeon do nível do herói */
+const DG_DROP = { esgotos: [0, 10], toca: [1, 10], covil: [2, 10], cripta: [3, 1], pantano: [3, 2], minas: [3, 4], gelo: [3, 6], forja: [3, 8], abismo: [3, 10], ninho: [3, 15] };
+const dgPorNivel = L => Object.keys(DG_NV).reduce((a, k) => L >= DG_NV[k][0] ? k : a, 'esgotos');
+const dgSorteia = (id, chefe) => { const [b, p] = DG_DROP[id] || DG_DROP.esgotos; return b + (Math.random() * 100 < p * (chefe ? 2 : 1) ? 1 : 0) };
+/* melhor raridade que o herói pode receber no nível L (loja, bancada, prêmios) */
+const rarMax = L => DG_DROP[dgPorNivel(L)][0] + 1, rarAte = (r, L) => Math.min(r, rarMax(L));
 const dgDif = id => (DG_NV[id] || [])[2] || 1;
 /* dungeon guardada com os níveis antigos (inclusive as editadas pelo ADM) passa para os novos; se o ADM escolheu outro nível, fica o dele */
-function dgNova(d) { const q = d && DG_NV[d.id]; if (!q || d.dv) return d; for (const [i, a] of (d.andares || []).entries()) if (a && a.nivel === q[3] + i * q[4]) delete a.nivel; if (d.nivel === q[3]) d.nivel = q[0]; if ((d.nivelPorAndar || 1) === q[4]) d.nivelPorAndar = q[1]; d.dv = 72; return d }
+function dgNova(d) { const q = d && DG_NV[d.id]; if (!q || d.dv >= 97) return d; const v = d.dv ? DG_72[d.id] : [q[3], q[4]]; for (const [i, a] of (d.andares || []).entries()) if (a && a.nivel === v[0] + i * v[1]) delete a.nivel; if (d.nivel === v[0]) d.nivel = q[0]; if ((d.nivelPorAndar || 1) === v[1]) d.nivelPorAndar = q[1]; d.dv = 97; return d }
 /* andares já vencidos: quem chegou a um nível de monstro continua no mesmo nível, agora na dungeon certa */
 function dgConverte(c) {
-  if (!c || typeof c !== 'object' || c.dv >= 72) return c; c.dv = 72; const D = c.dung; if (!D || typeof D !== 'object') return c; let L = 0;
-  for (const k in DG_NV) { const f = Math.floor(+D[k] || 0); if (f > 0) L = Math.max(L, DG_NV[k][3] + (f - 1) * DG_NV[k][4]); delete D[k] } if (!L) return c; L = Math.min(L, Math.max(1, +c.lvl || 1)); let ult = 'esgotos';
+  if (!c || typeof c !== 'object' || c.dv >= 97) return c; const V = c.dv ? DG_72 : null; c.dv = 97; const D = c.dung; if (!D || typeof D !== 'object') return c; let L = 0;
+  for (const k in DG_NV) { const f = Math.floor(+D[k] || 0); if (f > 0) { const q = V ? V[k] : [DG_NV[k][3], DG_NV[k][4]]; L = Math.max(L, q[0] + (f - 1) * q[1]) } delete D[k] } if (!L) return c; L = Math.min(L, Math.max(1, +c.lvl || 1)); let ult = 'esgotos';
   for (const k in DG_NV) if (L >= DG_NV[k][0]) { D[k] = Math.floor((L - DG_NV[k][0]) / DG_NV[k][1]) + 1; ult = k }
   const i = c.idle; if (i && DG_NV[i.id]) { if (!D[i.id]) i.id = ult; i.floor = D[i.id] } return c;
 }
@@ -994,14 +1003,10 @@ function dgConverte(c) {
 /* core/items.js */
 /* ---------------- itens ---------------- */
 let UID = Date.now() % 1e7;
-function rollRarity(mf, min = 0) {
-  /* Mítico não cai mais de monstros: só sai da Forja Mítica */
-  const ws = RARITIES.map((r, i) => i < min || i >= 5 ? 0 : r.w * (i >= 2 ? 1 + mf / 100 : 1)); let t = ws.reduce((a, b) => a + b) * Math.random();
-  for (let i = 0; i < ws.length; i++) { t -= ws[i]; if (t <= 0) return i } return 0;
-}
+/* raridade: segue a dungeon (o.dg) ou, fora dela, a dungeon do nível do item. A Sorte aumenta a quantidade de itens, não a raridade */
 function genItem(ilvl, cls, o = {}) {
   const slot = o.slot || (o.set ? pick(SET_SLOTS) : pick(SLOTS).id), S = SLOTS.find(s => s.id === slot);
-  const r = o.r != null ? o.r : rollRarity(o.mf || 0, o.min || 0), R = RARITIES[r];
+  const r = o.r != null ? o.r : dgSorteia(o.dg && DG_DROP[o.dg] ? o.dg : dgPorNivel(ilvl), o.chefe), R = RARITIES[r];
   const main = {};
   for (const st in S.main) {
     const c = S.main[st];
@@ -1164,7 +1169,7 @@ function petBonus(ch, B) {
 }
 function petDano(p, o) { let k = 1; const w = o.eq && o.eq.arma; if (w) k += petItB(w)[0][2] / 100; return 25 * (1 + petAtkPct(o) / 100) * k }
 /* peça nova. pMin = raridade mínima */
-function petPeca(min = 0) { const W = [52, 27, 14, 5.4, 1.4, .2], t = W.slice(min).reduce((a, b) => a + b, 0); let q = Math.random() * t, r = min; for (; r < 5; r++) { q -= W[r]; if (q <= 0) break } return { u: Date.now().toString(36) + (Math.random() * 1e6 | 0).toString(36), s: pick(['arma', 'armadura', 'amuleto']), r, ref: 0 } }
+function petPeca(min = 0) { const W = [52, 27, 14, 5.6, 1.4, 0], t = W.slice(min).reduce((a, b) => a + b, 0); let q = Math.random() * t, r = min; for (; r < 5; r++) { q -= W[r]; if (q <= 0) break } return { u: Date.now().toString(36) + (Math.random() * 1e6 | 0).toString(36), s: pick(['arma', 'armadura', 'amuleto']), r, ref: 0 } }
 function petDrop(min, quieto, auto) {
   const L = petItens(), i = petPeca(min || 0); if (auto && lootPet(i.r)) { const v = petVenda(i); CH.gold += v; if (i.r >= 2) log(`Vendido automaticamente: ${petItN(i)} de pet (+${fmt(v)} ouro).`, 'w'); return i } if (L.length >= PET_MAX) { const v = petVenda(i); CH.gold += v; if (!quieto) log(`Mochila dos pets cheia: ${petItN(i)} vendida por ${fmt(v)} ouro.`, 'w'); return i }
   L.push(i); if (!quieto) log(`Equipamento de pet: ${petItN(i)} (${RARITIES[i.r].n})`, 'loot', RARITIES[i.r].c); return i;

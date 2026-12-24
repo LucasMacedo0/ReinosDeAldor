@@ -26,13 +26,13 @@ const sk = (list) => list.map((s, i) => ({ lvl: UNLOCK[i], range: 1, ...s }));
 const CLASSES = {
   guerreiro: {
     nome: 'Guerreiro', bt: 'male', anim: 'slash', papel: 'Dano corpo a corpo', res: 'Fúria', range: 1, aspd: 950,
-    desc: 'Mestre das armas pesadas. Avança, gira a lâmina e esmaga hordas inteiras.',
+    desc: 'Luta de perto com armas pesadas. Avança no inimigo e acerta vários de uma vez.',
     base: { hp: 140, mp: 40, atk: 12, def: 6 }, grow: { hp: 22, mp: 3, atk: 2.3, def: 1.2 },
     cores: { chest: '#8f96a3', legs: '#5d6270', feet: '#4b505c', acc: '#8b2323', hair: '#c49a62' }, proj: null,
     specs: [
-      { id: 'furia', n: 'Ruína', i: 'enrage', c: '#ff5a2e', desc: 'Espada amaldiçoada e críticos devastadores.', b: { atk: 10, critDmg: 30 } },
-      { id: 'armas', n: 'Mestre de Armas', i: 'crossed-sabres', c: '#9cc8ff', desc: 'Sangramentos, execuções e precisão letal.', b: { crit: 8, dot: 30 } },
-      { id: 'gladiador', n: 'Gladiador', i: 'sword-spin', c: '#ffd166', desc: 'Giros e terremotos que limpam salas inteiras.', b: { aoe: 20, ls: 4 } },
+      { id: 'furia', n: 'Ruína', i: 'enrage', c: '#ff5a2e', desc: 'Golpes lentos e pesados, com muito dano crítico.', b: { atk: 10, critDmg: 30 } },
+      { id: 'armas', n: 'Mestre de Armas', i: 'crossed-sabres', c: '#9cc8ff', desc: 'Faz o alvo sangrar e finaliza quem está com pouca vida.', b: { crit: 8, dot: 30 } },
+      { id: 'gladiador', n: 'Gladiador', i: 'sword-spin', c: '#ffd166', desc: 'Golpes em volta do herói. Bom contra grupos.', b: { aoe: 20, ls: 4 } },
     ],
     skills: sk([
       { id: 'g1', n: 'Golpe Pesado', i: 'broadsword', k: 'hit', mult: 1.5, mp: 4, cd: 1000, fx: 'slash', tag: 'furia', desc: 'Um golpe esmagador no alvo.' },
@@ -49,13 +49,13 @@ const CLASSES = {
   },
   mago: {
     nome: 'Mago', bt: 'male', anim: 'cast', papel: 'Dano mágico à distância', res: 'Mana', range: 5, aspd: 1100,
-    desc: 'Domina fogo, gelo e energia arcana. Frágil, mas devastador.',
+    desc: 'Ataca de longe com fogo, gelo ou energia. Bate forte, mas aguenta pouco.',
     base: { hp: 85, mp: 140, atk: 11, def: 2 }, grow: { hp: 10, mp: 16, atk: 2.6, def: .55 },
     cores: { chest: '#2f4fa8', legs: '#2a2f5a', feet: '#4a3a2a', acc: '#2440a0', hair: '#e8e8e8' }, proj: 'arcaneBasic',
     specs: [
       { id: 'fogo', n: 'Fogo', i: 'fire-wave', c: '#ff7a2f', desc: 'Queimaduras, meteoros e infernos.', b: { atk: 12, dot: 25 } },
-      { id: 'gelo', n: 'Gelo', i: 'snowflake-2', c: '#8fd8ff', desc: 'Congela e controla o campo de batalha.', b: { def: 15, hp: 10 } },
-      { id: 'arcano', n: 'Arcano', i: 'orb-wand', c: '#c58cff', desc: 'Energia pura, críticos e mana infinita.', b: { crit: 10, mpr: 50 } },
+      { id: 'gelo', n: 'Gelo', i: 'snowflake-2', c: '#8fd8ff', desc: 'Deixa os inimigos lentos e protege o mago.', b: { def: 15, hp: 10 } },
+      { id: 'arcano', n: 'Arcano', i: 'orb-wand', c: '#c58cff', desc: 'Muito crítico e a mana volta rápido.', b: { crit: 10, mpr: 50 } },
     ],
     skills: sk([
       { id: 'm1', n: 'Bola de Fogo', i: 'fireball', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'fireball', tag: 'fogo', desc: 'Explode no alvo em chamas.' },
@@ -72,13 +72,13 @@ const CLASSES = {
   },
   arqueira: {
     nome: 'Arqueira', bt: 'female', anim: 'shoot', papel: 'Dano físico à distância', res: 'Foco', range: 5, aspd: 780,
-    desc: 'Rápida e certeira. Acerta de muito longe, chove flechas ou caça na escuridão.',
+    desc: 'Ataca de longe com o arco. Pode focar em um alvo, em grupos ou em roubar vida.',
     base: { hp: 100, mp: 70, atk: 11, def: 3 }, grow: { hp: 14, mp: 7, atk: 2.4, def: .75 },
     cores: { chest: '#3f6b35', legs: '#5a4630', feet: '#4a3626', acc: '#2f5a2a', hair: '#b4462a' }, proj: 'arrow',
     specs: [
-      { id: 'precisao', n: 'Precisão', i: 'arrow-scope', c: '#fde68a', desc: 'Tiros únicos com críticos absurdos.', b: { crit: 12, critDmg: 25 } },
-      { id: 'tempestade', n: 'Tempestade', i: 'striking-arrows', c: '#7fc8ff', desc: 'Rajadas e chuvas de flechas.', b: { aspd: 15, aoe: 20 } },
-      { id: 'selvagem', n: 'Sombria', i: 'eclipse', c: '#a884ff', desc: 'Escuridão, roubo de vida e execução.', b: { atk: 10, ls: 2 } },
+      { id: 'precisao', n: 'Precisão', i: 'arrow-scope', c: '#fde68a', desc: 'Um tiro por vez, de longe, com muito crítico.', b: { crit: 12, critDmg: 25 } },
+      { id: 'tempestade', n: 'Tempestade', i: 'striking-arrows', c: '#7fc8ff', desc: 'Muitas flechas ao mesmo tempo. Boa contra grupos.', b: { aspd: 15, aoe: 20 } },
+      { id: 'selvagem', n: 'Sombria', i: 'eclipse', c: '#a884ff', desc: 'Rouba vida e finaliza quem está fraco.', b: { atk: 10, ls: 2 } },
     ],
     skills: sk([
       { id: 'a1', n: 'Tiro Certeiro', i: 'arrow-scope', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'arrowPower', tag: 'precisao', desc: 'Uma flecha carregada de força.' },
@@ -95,13 +95,13 @@ const CLASSES = {
   },
   guardiao: {
     nome: 'Guardião', bt: 'male', anim: 'slash', papel: 'Tanque', res: 'Fé', range: 1, aspd: 1100,
-    desc: 'Muralha viva de aço. Aguenta tudo e devolve a dor.',
+    desc: 'A classe que mais aguenta dano. Protege o grupo com escudo e armadura.',
     base: { hp: 190, mp: 50, atk: 9, def: 10 }, grow: { hp: 30, mp: 4, atk: 1.9, def: 2.0 },
     cores: { chest: '#b9a45a', legs: '#6e6650', feet: '#5a5240', acc: '#e6e0d0', hair: '#6b4a2b' }, proj: null,
     specs: [
       { id: 'bastiao', n: 'Bastião', i: 'checked-shield', c: '#c9d1d9', desc: 'Defesa máxima, praticamente imortal.', b: { def: 25, hp: 15 } },
-      { id: 'vinganca', n: 'Vingança', i: 'shield-reflect', c: '#ff5a5a', desc: 'Reflete dano e pune quem bate.', b: { refl: 10, atk: 10 } },
-      { id: 'juramento', n: 'Juramento Sagrado', i: 'sun-radiations', c: '#ffe08a', desc: 'Paladino da luz: cura e consagra.', b: { heal: 30, hp: 10 } },
+      { id: 'vinganca', n: 'Vingança', i: 'shield-reflect', c: '#ff5a5a', desc: 'Devolve parte do dano para quem ataca.', b: { refl: 10, atk: 10 } },
+      { id: 'juramento', n: 'Juramento Sagrado', i: 'sun-radiations', c: '#ffe08a', desc: 'Defende e cura com magia de luz.', b: { heal: 30, hp: 10 } },
     ],
     skills: sk([
       { id: 't1', n: 'Golpe de Escudo', i: 'shield-bash', k: 'hit', mult: 1.5, slow: 1, mp: 4, cd: 1000, fx: 'shieldbash', tag: 'bastiao', desc: 'Atordoa e desacelera.' },
@@ -118,13 +118,13 @@ const CLASSES = {
   },
   sacerdotisa: {
     nome: 'Sacerdotisa', bt: 'female', anim: 'cast', papel: 'Cura e suporte', res: 'Graça', range: 5, aspd: 1050,
-    desc: 'Canaliza a luz, a natureza e a lua. Cura a si mesma sem parar.',
+    desc: 'Cura a si e ao grupo. Também ataca com luz, plantas ou magia da lua.',
     base: { hp: 105, mp: 130, atk: 9, def: 3 }, grow: { hp: 14, mp: 14, atk: 2.1, def: .8 },
     cores: { chest: '#e8e2d0', legs: '#8a8070', feet: '#c9a227', acc: '#d9b45a', hair: '#e2c27a' }, proj: 'holyBasic',
     specs: [
-      { id: 'luz', n: 'Luz', i: 'sun', c: '#ffe08a', desc: 'Curas enormes e castigo sagrado.', b: { heal: 30, def: 10 } },
+      { id: 'luz', n: 'Luz', i: 'sun', c: '#ffe08a', desc: 'As maiores curas do jogo.', b: { heal: 30, def: 10 } },
       { id: 'natureza', n: 'Natureza', i: 'vine-leaf', c: '#86efac', desc: 'Regeneração constante e espinhos.', b: { hp: 12, dot: 30 } },
-      { id: 'lua', n: 'Lua', i: 'moon', c: '#c8d0ff', desc: 'Magia lunar ofensiva e críticos.', b: { crit: 10, atk: 15 } },
+      { id: 'lua', n: 'Lua', i: 'moon', c: '#c8d0ff', desc: 'Mais ataque e crítico, com menos cura.', b: { crit: 10, atk: 15 } },
     ],
     skills: sk([
       { id: 's1', n: 'Castigo Sagrado', i: 'sun-radiations', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'smite', tag: 'luz', desc: 'Raio de luz no inimigo.' },
@@ -141,13 +141,13 @@ const CLASSES = {
   },
   necromante: {
     nome: 'Necromante', bt: 'male', anim: 'cast', papel: 'Mortos e maldições', res: 'Essência', range: 5, aspd: 1100,
-    desc: 'Comanda os mortos, espalha pragas e bebe a vida dos inimigos. Perfeito para o modo idle.',
+    desc: 'Chama esqueletos, envenena e rouba vida. Bom para o modo Idle.',
     base: { hp: 95, mp: 120, atk: 10, def: 3 }, grow: { hp: 12, mp: 13, atk: 2.4, def: .7 },
     cores: { chest: '#2b2633', legs: '#1f1c26', feet: '#2a2420', acc: '#3a2f4a', hair: '#2a2a2a' }, proj: 'shadowBasic',
     specs: [
-      { id: 'ossos', n: 'Ossos', i: 'skeleton', c: '#e8e2d0', desc: 'Exércitos de esqueletos lutam por você.', b: { summ: 50, def: 10 } },
+      { id: 'ossos', n: 'Ossos', i: 'skeleton', c: '#e8e2d0', desc: 'Chama esqueletos que lutam por você.', b: { summ: 50, def: 10 } },
       { id: 'praga', n: 'Praga', i: 'biohazard', c: '#9be37c', desc: 'Venenos e nuvens pútridas.', b: { dot: 40, aoe: 10 } },
-      { id: 'sangue', n: 'Sangue', i: 'heart-drop', c: '#e5484d', desc: 'Drena vida e fica mais forte ferido.', b: { ls: 6, hp: 10 } },
+      { id: 'sangue', n: 'Sangue', i: 'heart-drop', c: '#e5484d', desc: 'Rouba vida e bate mais forte quando está ferido.', b: { ls: 6, hp: 10 } },
     ],
     skills: sk([
       { id: 'n1', n: 'Lança de Osso', i: 'bone-knife', k: 'hit', mult: 1.5, range: 6, mp: 4, cd: 1000, fx: 'bonespear', tag: 'ossos', desc: 'Um osso afiado atravessa o alvo.' },
@@ -235,4 +235,4 @@ function wheelFor(spec) {
 }
 const WHEEL_CORE = { id: 'core', n: 'Maestria', stat: 'all', v: .05, i: 'star-swirl' };
 const RING_REQ = { 2: 15, 3: 45 };
-const STAT_NAMES = { hp: 'Vida', atk: 'Ataque', def: 'Defesa', crit: 'Crítico', critDmg: 'Dano crítico', aspd: 'Vel. de ataque', mspd: 'Vel. de movimento', ls: 'Roubo de vida', refl: 'Reflexão', heal: 'Cura', dot: 'Dano contínuo', aoe: 'Dano em área', summ: 'Invocações', mpr: 'Regeneração de recurso', xp: 'Experiência', gold: 'Ouro', mf: 'Sorte (drops)', cdr: 'Redução de recarga', sk: 'Habilidades da especialização', all: 'Todos os danos e vida', regen: 'Regeneração de vida', spd: 'Velocidade' };
+const STAT_NAMES = { hp: 'Vida', atk: 'Ataque', def: 'Defesa', crit: 'Crítico', critDmg: 'Dano crítico', aspd: 'Vel. de ataque', mspd: 'Vel. de movimento', ls: 'Roubo de vida', refl: 'Reflexão', heal: 'Cura', dot: 'Dano contínuo', aoe: 'Dano em área', summ: 'Invocações', mpr: 'Regeneração de recurso', xp: 'Experiência', gold: 'Ouro', mf: 'Sorte (mais itens)', cdr: 'Redução de recarga', sk: 'Habilidades da especialização', all: 'Todos os danos e vida', regen: 'Regeneração de vida', spd: 'Velocidade' };

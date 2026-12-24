@@ -4,24 +4,24 @@
    ===================================================================== */
 CLASSES.monge = {
   nome: 'Monge', bt: 'male', anim: 'slash', papel: 'Golpes rápidos', res: 'Chi', range: 1, aspd: 700,
-  desc: 'Mestre das artes marciais. Luta com os punhos, corre como o vento e cura o corpo com a respiração.',
+  desc: 'Luta com os punhos, bem de perto. É rápido e consegue se curar.',
   base: { hp: 125, mp: 80, atk: 11, def: 5 }, grow: { hp: 19, mp: 7, atk: 2.25, def: 1.05 },
   cores: { chest: '#d8782a', legs: '#6b4226', feet: '#4a3a2e', acc: '#a82a2a', hair: '#2a1e1a' }, proj: null,
   specs: [
-    { id: 'punho', n: 'Punho de Ferro', i: 'fist', c: '#ffb03a', desc: 'Socos que quebram pedra e armaduras.', b: { atk: 12, critDmg: 20 } },
-    { id: 'vento', n: 'Caminho do Vento', i: 'tornado', c: '#8ff0d8', desc: 'Sequências velozes e muita mobilidade.', b: { aspd: 20, mspd: 10 } },
-    { id: 'harmonia', n: 'Harmonia', i: 'triple-yin', c: '#ff9ed0', desc: 'Equilíbrio entre cura, escudo e ataque.', b: { heal: 25, hp: 12 } },
+    { id: 'punho', n: 'Punho de Ferro', i: 'fist', c: '#ffb03a', desc: 'Socos fortes em um alvo.', b: { atk: 12, critDmg: 20 } },
+    { id: 'vento', n: 'Caminho do Vento', i: 'tornado', c: '#8ff0d8', desc: 'Ataca e se move muito rápido.', b: { aspd: 20, mspd: 10 } },
+    { id: 'harmonia', n: 'Harmonia', i: 'triple-yin', c: '#ff9ed0', desc: 'Mistura cura, escudo e ataque.', b: { heal: 25, hp: 12 } },
   ], skills: [],
 };
 CLASSES.invocador = {
   nome: 'Invocador', bt: 'female', anim: 'cast', papel: 'Comanda criaturas', res: 'Éter', range: 5, aspd: 1100,
-  desc: 'Abre portais e chama elementais, dragões e espíritos para lutar ao seu lado.',
+  desc: 'Chama elementais, dragões ou espíritos para lutar junto.',
   base: { hp: 100, mp: 135, atk: 10, def: 3 }, grow: { hp: 13, mp: 14, atk: 2.35, def: .75 },
   cores: { chest: '#5a3f9a', legs: '#2f2a4a', feet: '#3a2a3a', acc: '#26356e', hair: '#e8dcc8' }, proj: 'arcaneBasic',
   specs: [
-    { id: 'elemental', n: 'Elementalista', i: 'crystal-ball', c: '#5fd0ff', desc: 'Fogo, gelo, terra e ar obedecem a você.', b: { aoe: 15, atk: 8 } },
-    { id: 'draconico', n: 'Dracomante', i: 'beast-eye', c: '#ff7a4a', desc: 'Sangue de dragão: garras, sopro e fogo.', b: { atk: 12, dot: 20 } },
-    { id: 'espectral', n: 'Espectralista', i: 'ghost', c: '#9ff5e8', desc: 'Espíritos que assombram e drenam os vivos.', b: { summ: 40, ls: 3 } },
+    { id: 'elemental', n: 'Elementalista', i: 'crystal-ball', c: '#5fd0ff', desc: 'Usa fogo, gelo, terra e raio. Bom contra grupos.', b: { aoe: 15, atk: 8 } },
+    { id: 'draconico', n: 'Dracomante', i: 'beast-eye', c: '#ff7a4a', desc: 'Luta com garras, sopro de fogo e dragões.', b: { atk: 12, dot: 20 } },
+    { id: 'espectral', n: 'Espectralista', i: 'ghost', c: '#9ff5e8', desc: 'Chama fantasmas e rouba vida do alvo.', b: { summ: 40, ls: 3 } },
   ], skills: [],
 };
 CLASSES.necromante.papel = 'Mortos e maldições';

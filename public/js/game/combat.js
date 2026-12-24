@@ -58,9 +58,9 @@ function killMon(m) {
   const B = STATS.B, gold = m.gold * (1 + B.gold / 100) * evMul('gold'), xp = evMul('xp') * m.xp * (1 + B.xp / 100) * xpPenalty(m.lvl, CH.lvl) * ADMF.xp * (RUN && RUN.d.guilda ? 2.5 : 1) * (typeof partyXpMul === 'function' && !m.dummy ? partyXpMul() : 1);
   CH.gold += gold; gainXp(xp); if (RUN) { RUN.gold += gold; RUN.xp += xp; RUN.killsTotal++ }
   const [x, y] = efeet(m); TX.push({ x, y: y - 50 * m.scale, t: '+' + fmt(gold) + ' ouro', c: '#f2c94c', t0: now, small: 1 });
-  const chance = m.boss ? 1 : Math.min(1, .055 * (1 + B.mf / 200) * ADMF.drop * evMul('drop'));
-  if (Math.random() < chance) dropItem(m, m.boss ? { min: 2 } : {});
-  if (m.boss) { dropItem(m, { min: 3, set: Math.random() < .35 }); if (Math.random() < .5 * evMul('drop')) dropItem(m, { min: 2 }); giveGem(ri(1, 2), 1); track('boss'); if (Math.random() < .4 * evMul('drop')) petDrop(m.lvl > 500 ? 2 : 1, 0, 1) } else if (RUN && Math.random() < .004 * evMul('drop')) petDrop(0, 0, 1);
+  const chance = m.boss ? 1 : Math.min(1, .055 * (1 + (B.mf + (typeof partyMf === 'function' ? partyMf() : 0)) / 200) * ADMF.drop * evMul('drop'));
+  if (Math.random() < chance) dropItem(m, {});
+  if (m.boss) { dropItem(m, { set: Math.random() < .35 }); if (Math.random() < .5 * evMul('drop')) dropItem(m, {}); giveGem(ri(1, 2), 1); track('boss'); if (Math.random() < .4 * evMul('drop')) petDrop(m.lvl > 500 ? 2 : 1, 0, 1) } else if (RUN && Math.random() < .004 * evMul('drop')) petDrop(0, 0, 1);
   if (RUN && RUN.d.id === 'natal' && Math.random() < .12) { CH.mats.presente = (CH.mats.presente || 0) + 1; log('Você recuperou um Presente Roubado!', 'y') }
   if (m.boss && RUN && RUN.d.id === 'natal' && !CH.pets.owned.rena) { CH.pets.owned.rena = { lvl: 1 }; log('O Krampus deixou cair um sino… Cometa, a Rena, agora é seu pet!', 'y') }
   if (!RUN) return;

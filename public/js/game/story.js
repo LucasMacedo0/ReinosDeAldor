@@ -37,7 +37,7 @@ function giveStoryReward(r) {
   const parts = [];
   if (r.ouro) { const g = r.ouro; CH.gold += g; parts.push(fmt(g) + ' ouro') }
   if (r.gemas) { for (let i = 0; i < r.gemas; i++) giveGem(2); parts.push(r.gemas + ' gemas') }
-  if (r.item) { const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: r.item }); CH.inv.push(it); parts.push(it.name) }
+  if (r.item) { const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: rarAte(Math.min(4, r.item), CH.lvl) }); CH.inv.push(it); parts.push(it.name) }
   if (r.vara && (CH.rod || 0) < r.vara) { CH.rod = r.vara; parts.push(RODS[r.vara].n) }
   log('Recompensa da história: ' + parts.join(', '), 'loot', '#f2d488');
 }

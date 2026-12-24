@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '96';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '97';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -328,8 +328,8 @@ async function api(req, env, url) {
   }
   if (p === '/api/restore' && m === 'POST') {
     let b; try { b = await body(req) } catch (e) { return err('Inválido.') } let uid = u.id; if (+b.uid && +b.uid !== u.id) { if (!(await isAdmin(env, u))) return err('Só o ADM.', 403); uid = +b.uid }
-    const souAdm = await isAdmin(env, u); let data = null, id = String(b.id || ''); if (!souAdm && (b.bid || b.old) && (await env.DB.prepare("SELECT COUNT(*) AS n FROM backups WHERE user_id = ? AND why = 'antes de restaurar' AND created > ?").bind(uid, Date.now() - 864e5).first()).n >= 3) return err('Você já restaurou 3 vezes hoje. Peça ajuda ao ADM.');
-    if (b.bid) { const r = await env.DB.prepare('SELECT char_id, data, why FROM backups WHERE bid = ? AND user_id = ?').bind(+b.bid, uid).first(); if (r) { data = r.data; id = r.char_id; if (!souAdm && (r.why === 'suspeito' || r.why === 'outro aparelho')) return err('Esta cópia não passou pela conferência do servidor. Só o ADM pode restaurar.') } }
+    const souAdm = await isAdmin(env, u); let data = null, id = String(b.id || ''); if (!souAdm && (b.bid || b.old) && (await env.DB.prepare("SELECT COUNT(*) AS n FROM backups WHERE user_id = ? AND why = 'antes de restaurar' AND created > ?").bind(uid, Date.now() - 864e5).first()).n >= 3) return err('Você já restaurou 3 vezes hoje. Tente de novo amanhã.');
+    if (b.bid) { const r = await env.DB.prepare('SELECT char_id, data, why FROM backups WHERE bid = ? AND user_id = ?').bind(+b.bid, uid).first(); if (r) { data = r.data; id = r.char_id; if (!souAdm && (r.why === 'suspeito' || r.why === 'outro aparelho')) return err('Esta cópia tem valores que o servidor não aceita e não pode ser restaurada.') } }
     else if (b.old) { const r = await env.DB.prepare('SELECT data FROM saves WHERE user_id = ?').bind(uid).first(); if (r) { const c = (JSON.parse(r.data).chars || []).find(c => c.id === id); if (c) { if (!souAdm) limpa(c, Date.now()); data = JSON.stringify(c) } } }
     else { const r = await env.DB.prepare('SELECT data FROM chars WHERE user_id = ? AND id = ?').bind(uid, id).first(); if (r) data = r.data }   // só tirar da lixeira
     if (!data || !CHAR_ID.test(id)) return err('Cópia não encontrada.', 404); const c = JSON.parse(data), now = Date.now();

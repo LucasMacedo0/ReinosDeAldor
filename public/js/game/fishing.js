@@ -36,7 +36,7 @@ function catchFish() {
   const g = FISHG, f = g.f, L = fishLuck(); g.st = 'won'; g.t0 = now;
   const kg = +(f.kg[0] + (f.kg[1] - f.kg[0]) * Math.min(1, Math.pow(Math.random(), 2.2 - Math.min(1.2, L / 150)))).toFixed(2); g.kg = kg;
   const rec = CH.fish[f.id] || (CH.fish[f.id] = { n: 0, best: 0, have: 0 }); rec.n++; g.record = kg > rec.best && rec.n > 1; if (kg > rec.best) rec.best = kg;
-  if (f.tesouro) { const gold = Math.floor((500 + CH.lvl * 120) * (1 + Math.random())); CH.gold += gold; giveGem(ri(1, 3)); if (Math.random() < .4) { const it = genItem(CH.lvl, CH.cls, { min: 3 }); CH.inv.push(it); log('No baú: ' + it.name, 'loot', RARITIES[it.r].c) } g.extra = `+${fmt(gold)} ouro e uma gema`; sfx('coins') }
+  if (f.tesouro) { const gold = Math.floor((500 + CH.lvl * 120) * (1 + Math.random())); CH.gold += gold; giveGem(ri(1, 3)); if (Math.random() < .4) { const it = genItem(CH.lvl, CH.cls, { r: rarAte(3, CH.lvl) }); CH.inv.push(it); log('No baú: ' + it.name, 'loot', RARITIES[it.r].c) } g.extra = `+${fmt(gold)} ouro e uma gema`; sfx('coins') }
   else if (!f.lixo) { rec.have++; CH.mats[f.id] = (CH.mats[f.id] || 0) + 1 }
   const pr = CH.prof.pesca; pr.x += 8 + f.r * 14; while (pr.x >= profXp(pr.l)) { pr.x -= profXp(pr.l); pr.l++; log(`Pesca subiu para o nível ${pr.l}!`, 'y') }
   track('pesca'); storyEvent('pescar', MAP.id); sfx(f.r >= 3 ? 'tadaa' : 'catch');

@@ -57,7 +57,7 @@ function addAuroraObjs(a) {
 function auroraFromJson() {
   const J = A.city;
   return { id: 'aurora', nome: 'Vila Aurora', sub: 'A cidade dos fundadores', nivel: 1, icone: 'castle', musica: 'vila_aurora', clima: 'auto',
-    desc: 'A capital de Aldor: forja, alquimia, pets, mercado e o portal das dungeons.',
+    desc: 'Onde a sua história começa. Tem forja, alquimia, pets, mercado e o portal das dungeons.',
     W: J.W, H: J.H, base: 'aurora', ox: 0, oy: 0, piso: [], bloqueio: J.block, objs: J.objs.map(o => { const r = { s: o.s, x: o.x, y: o.y, by: o.by }; if (o.occ) r.occ = 1; return r }),
     luzes: J.lights, chamas: J.flames, fumacas: J.smokes, agua: J.water, npcs: [...J.npcs, ...AURORA_NPCS2], coleta: J.nodes,
     portais: [{ x: 8, y: 36, n: 'Portal das Cidades' }], dportal: { tx: J.portal.tx, ty: J.portal.ty }, inicio: J.start, passeio: J.roam,

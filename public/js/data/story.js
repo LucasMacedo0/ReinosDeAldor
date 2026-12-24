@@ -34,9 +34,9 @@ const STORY = [
       ['Capitã Marina', 'Runas de gelo… só podem vir de Valdória, nos picos. Fica longe, e é perigoso para quem é fraco.'],
       ['Capitã Marina', 'Tome minha vara velha de carvalho. E fique mais forte antes de subir a montanha.']] },
   ] },
-  { id: 'c3', n: 'Capítulo 3 · O Coração de Gelo', lvl: 50, passos: [
-    { t: 'nivel', qtd: 50, obj: 'Alcance o nível 50' },
-    { t: 'cidade', id: 'nevalia', obj: 'Viaje até Valdória, nos picos de gelo' },
+  { id: 'c3', n: 'Capítulo 3 · O Coração de Gelo', lvl: 500, passos: [
+    { t: 'nivel', qtd: 500, obj: 'Alcance o nível 500' },
+    { t: 'cidade', id: 'nevalia', obj: 'Viaje até Valdória' },
     { t: 'falar', npc: 'bjorn', obj: 'Fale com o Ancião Bjorn na praça da fogueira', dialogo: [
       ['Ancião Bjorn', 'Você sobe a montanha procurando os cultistas? Eles roubaram o Coração de Gelo da nossa cripta.'],
       ['Ancião Bjorn', 'Sem ele, o frio desce para o sul e apaga a Chama de Aldor. Siga a trilha deles pela Toca dos Lupinos e traga de volta o que é nosso.']] },
@@ -46,9 +46,9 @@ const STORY = [
       ['Domadora Frida', 'Estes cristais pulsam com a magia do Coração! Com eles posso despertar a forma verdadeira dos pets.'],
       ['Domadora Frida', 'Mas veja… a magia aponta para baixo. Para o Abismo. O líder dos cultistas está lá.']] },
   ] },
-  { id: 'c4', n: 'Capítulo 4 · Ecos do Abismo', lvl: 1000, passos: [
-    { t: 'nivel', qtd: 1000, obj: 'Alcance o nível 1.000' },
-    { t: 'andar', dungeon: 'cripta', qtd: 10, obj: "Desça ao andar 10 da Cripta de Kar'thul, a porta do Abismo", recompensa: { ouro: 50000000, gemas: 10, item: 5 }, dialogo: [
+  { id: 'c4', n: 'Capítulo 4 · Ecos do Abismo', lvl: 5000, passos: [
+    { t: 'nivel', qtd: 5000, obj: 'Alcance o nível 5.000' },
+    { t: 'andar', dungeon: 'cripta', qtd: 10, obj: "Desça ao andar 10 da Cripta de Kar'thul, a porta do Abismo", recompensa: { ouro: 50000000, gemas: 10, item: 4 }, dialogo: [
       ['Voz no escuro', 'Você chegou longe, herói… mas a Chama já é minha. Continue descendo, se tiver coragem.'],
       ['', 'Continua nos próximos capítulos…']] },
   ] },

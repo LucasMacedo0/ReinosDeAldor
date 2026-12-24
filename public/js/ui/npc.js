@@ -29,7 +29,7 @@ function openNpc(n) {
   }
   if (id === 'noel') {
     const pr = CH.mats.presente || 0;
-    openWin('Noel', say('Ho ho ho! O Krampus roubou os presentes de Aldor. Entre na Oficina Gelada pelo portal e traga-os de volta!') + `<p>Presentes recuperados: <b>${pr}</b></p><div class="row"><div>Trocar 5 presentes<small>Um baú com item Épico ou melhor</small></div><button id="nT" ${pr >= 5 ? '' : 'disabled'}>Trocar</button></div><div class="acts"><button class="gbtn" id="nGo">Abrir dungeons</button></div>`, { after: b => { b.querySelector('#nGo').onclick = () => openDungeons(); b.querySelector('#nT').onclick = () => { CH.mats.presente -= 5; const it = genItem(Math.max(1, CH.lvl), CH.cls, { min: 3, mf: 200 }); CH.inv.push(it); log('Presente aberto: ' + it.name, 'loot', RARITIES[it.r].c); openNpc(n) } } }); return;
+    openWin('Noel', say('Ho ho ho! O Krampus roubou os presentes de Aldor. Entre na Oficina Gelada pelo portal e traga-os de volta!') + `<p>Presentes recuperados: <b>${pr}</b></p><div class="row"><div>Trocar 5 presentes<small>Uma peça ${RARITIES[rarAte(3, CH.lvl)].n}${CH.lvl >= 5000 ? ' ou Lendária' : ''} do seu nível</small></div><button id="nT" ${pr >= 5 ? '' : 'disabled'}>Trocar</button></div><div class="acts"><button class="gbtn" id="nGo">Abrir dungeons</button></div>`, { after: b => { b.querySelector('#nGo').onclick = () => openDungeons(); b.querySelector('#nT').onclick = () => { CH.mats.presente -= 5; const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: rarAte(Math.random() < .15 ? 4 : 3, CH.lvl) }); CH.inv.push(it); log('Presente aberto: ' + it.name, 'loot', RARITIES[it.r].c); openNpc(n) } } }); return;
   }
   const lines = { bruno: ['O portal das dungeons fica no fim da avenida leste. A Valéria cuida dele.', 'No modo idle o seu herói luta sozinho. Volte depois para ver quanto ele ganhou!', 'A cada 10 andares aparece um chefe. Fique de olho nos círculos vermelhos no chão.'],
     tome: ['O lago está cheio de peixes. Clique na água perto do deque para pescar.', 'Com o tempo você fisga trutas e até salmão real.'], durga: ['As rochas da pedreira têm carvão, cobre e ferro. Mitril e adamantita, só lá embaixo, nas camadas 9 e 10 da mina!', 'O Mestre Brasa precisa de minério para refinar os itens.'] }[id] || ['Olá, aventureiro!'];
@@ -38,15 +38,17 @@ function openNpc(n) {
 
 /* loja genérica: usa SHOPS (configurável no ADM) */
 let shopQty = 1;
+/* equipamento da loja: só até a raridade que já cai no nível do herói */
+const shopNivel = s => Math.max(+s.lvl || 0, s.t === 'equip' ? [0, 0, 500, 1500, 5000][Math.min(4, +s.r || 0)] : 0);
 function shopBuy(s, k = 1) {
-  const price = shopPrice(s) * k; if (CH.gold < price) { alertWin('Ouro insuficiente.'); return false } if (s.lvl && CH.lvl < s.lvl) return false;
+  const price = shopPrice(s) * k; if (CH.gold < price) { alertWin('Ouro insuficiente.'); return false } if (CH.lvl < shopNivel(s)) return false;
   if (s.t === 'equip' && CH.inv.length + k > INV_MAX) { alertWin('Mochila cheia.'); return false }
   CH.gold -= price;
   for (let i = 0; i < k; i++) {
     if (s.t === 'pot') CH[s.pot === 'h' ? 'ph' : 'pm'] += +s.q || 1;
     else if (s.t === 'mat') CH.mats[s.id] = (CH.mats[s.id] || 0) + (+s.q || 1);
     else if (s.t === 'gem') { const G = s.gem ? GEMS.find(g => g.id === s.gem) : pick(GEMS), key = G.id + '_' + (+s.tier || 1); CH.gems[key] = (CH.gems[key] || 0) + 1 }
-    else if (s.t === 'equip') { const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: Math.min(4, +s.r || 0), slot: s.slot || undefined }); CH.inv.push(it); if (k === 1) log(`Comprado: ${it.name}`, 'loot', RARITIES[it.r].c) }
+    else if (s.t === 'equip') { const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: rarAte(+s.r || 0, CH.lvl), slot: s.slot || undefined }); CH.inv.push(it); if (k === 1) log(`Comprado: ${it.name}`, 'loot', RARITIES[it.r].c) }
     else if (s.t === 'buff') { CH.buffs = CH.buffs.filter(q => q.n !== s.n); CH.buffs.push({ n: s.n, b: s.b, until: Date.now() + (+s.min || 10) * 60000 * k }); break }
     else if (s.t === 'furn') { const H = houseData(); H.stock[s.id] = (H.stock[s.id] || 0) + 1 }
     else if (s.t === 'tool') { CH.tools = CH.tools || {}; CH.tools[s.id] = Math.max(CH.tools[s.id] || 0, +s.nv || 1); break }
@@ -57,9 +59,9 @@ function shopBuy(s, k = 1) {
 function openShop(id, n) {
   const S = getShop(id); if (!S) return alertWin('Loja não encontrada: ' + id); n = n || { n: S.n };
   const owned = s => s.t === 'tool' && (CH.tools || {})[s.id] >= (+s.nv || 1);
-  const rows = (S.itens || []).map((s, i) => { const pr = shopPrice(s), lk = s.lvl && CH.lvl < s.lvl, own = owned(s), multi = !['equip', 'tool', 'furn'].includes(s.t) || s.t === 'furn';
+  const rows = (S.itens || []).map((s, i) => { const pr = shopPrice(s), lk = CH.lvl < shopNivel(s), own = owned(s), multi = !['equip', 'tool', 'furn'].includes(s.t) || s.t === 'furn';
     const sub = s.t === 'buff' ? Object.entries(s.b || {}).map(([k, v]) => statLine(k, v, 1)).join(', ') + ` · ${s.min} min` : s.t === 'equip' ? `${RARITIES[+s.r || 0].n} · nível ${fmt(CH.lvl)}` : s.d || SHOP_T[s.t] || '';
-    return `<div class="row shoprow${lk ? ' lk' : ''}"><div>${ic(s.i || 'shop', 'inl')} ${esc(s.n)}<small>${esc(sub)}${lk ? ` · requer nível ${s.lvl}` : ''}</small></div><div class="chips">${own ? '<span class="mut">Já tem</span>' : `<button data-sb="${i}" ${lk || CH.gold < pr ? 'disabled' : ''}>${fmt(pr)} ouro</button>${multi && s.t !== 'buff' ? `<button data-sb="${i}" data-k="10" ${lk || CH.gold < pr * 10 ? 'disabled' : ''}>×10</button>` : ''}`}</div></div>` }).join('') || '<p class="mut">Esta loja ainda não tem produtos. O ADM pode adicionar no painel.</p>';
+    return `<div class="row shoprow${lk ? ' lk' : ''}"><div>${ic(s.i || 'shop', 'inl')} ${esc(s.n)}<small>${esc(sub)}${lk ? ` · libera no nível ${fmt(shopNivel(s))}` : ''}</small></div><div class="chips">${own ? '<span class="mut">Já tem</span>' : `<button data-sb="${i}" ${lk || CH.gold < pr ? 'disabled' : ''}>${fmt(pr)} ouro</button>${multi && s.t !== 'buff' ? `<button data-sb="${i}" data-k="10" ${lk || CH.gold < pr * 10 ? 'disabled' : ''}>×10</button>` : ''}`}</div></div>` }).join('') || '<p class="mut">Esta loja está sem produtos agora.</p>';
   openWin(n.n || S.n, `<p class="say">“${esc(S.fala || 'Dê uma olhada!')}”</p><p>Você tem <b class="gold">${fmt(CH.gold)} ouro</b>.</p>${rows}<div class="acts"><button class="sbtn" data-x>Até logo</button></div>`, { after: b => {
     b.querySelectorAll('[data-sb]').forEach(x => x.onclick = () => { if (shopBuy(S.itens[+x.dataset.sb], +x.dataset.k || 1)) openShop(id, n) }); if (S.topo) S.topo(b);
   } });

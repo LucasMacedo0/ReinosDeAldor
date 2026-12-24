@@ -1,13 +1,9 @@
 /* ---------------- itens ---------------- */
 let UID = Date.now() % 1e7;
-function rollRarity(mf, min = 0) {
-  /* Mítico não cai mais de monstros: só sai da Forja Mítica */
-  const ws = RARITIES.map((r, i) => i < min || i >= 5 ? 0 : r.w * (i >= 2 ? 1 + mf / 100 : 1)); let t = ws.reduce((a, b) => a + b) * Math.random();
-  for (let i = 0; i < ws.length; i++) { t -= ws[i]; if (t <= 0) return i } return 0;
-}
+/* raridade: segue a dungeon (o.dg) ou, fora dela, a dungeon do nível do item. A Sorte aumenta a quantidade de itens, não a raridade */
 function genItem(ilvl, cls, o = {}) {
   const slot = o.slot || (o.set ? pick(SET_SLOTS) : pick(SLOTS).id), S = SLOTS.find(s => s.id === slot);
-  const r = o.r != null ? o.r : rollRarity(o.mf || 0, o.min || 0), R = RARITIES[r];
+  const r = o.r != null ? o.r : dgSorteia(o.dg && DG_DROP[o.dg] ? o.dg : dgPorNivel(ilvl), o.chefe), R = RARITIES[r];
   const main = {};
   for (const st in S.main) {
     const c = S.main[st];

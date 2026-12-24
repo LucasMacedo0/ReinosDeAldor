@@ -17,7 +17,7 @@ function handleLoot(it, quiet) {
 const lootPet = r => ((CH.set.lootPet || (CH.set.lootPet = [0, 0, 0, 0, 0, 0]))[r]) || 0, lootGem = t => ((CH.set.lootGem || (CH.set.lootGem = [0, 0, 0, 0, 0]))[t - 1]) || 0;
 const gemVenda = t => Math.round((400 + CH.lvl * 60) * .25 * Math.pow(3, t - 1));
 function dropItem(m, o) {
-  const it = genItem(m.lvl, CH.cls, { mf: STATS.B.mf + (typeof partyMf === 'function' ? partyMf() : 0), ...o }); const R = RARITIES[it.r];
+  const it = genItem(m.lvl, CH.cls, { dg: RUN && DG_DROP[RUN.d.id] ? RUN.d.id : dgPorNivel(CH.lvl), chefe: m.boss, ...o }); const R = RARITIES[it.r];
   if (it.r >= 2) { const [x, y] = efeet(m); FXP.loot(x, y, R.c); track('rare'); if (it.r >= 3) sfx('loot') }
   if (RUN) RUN.items++;
   handleLoot(it);

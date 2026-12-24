@@ -54,7 +54,7 @@ $('lGo').addEventListener('click', async () => {
   let adm = false;
   if (u.toLowerCase() === 'adm123' || pw) {
     let h = ''; try { h = await sha256('aldor:' + u.toLowerCase() + ':' + pw) } catch (e) { }
-    if (h === ADM_HASH) adm = true; else if (u.toLowerCase() === 'adm123') { $('lErr').textContent = 'Senha incorreta para a conta ADM.'; return }
+    if (h === ADM_HASH) adm = true; else if (u.toLowerCase() === 'adm123') { $('lErr').textContent = 'Nome ou senha incorretos.'; return }
   }
   $('lErr').textContent = '';
   ACCT = loadAcct(u) || { v: 3, user: u, chars: [] }; ACCT.user = u; ACCT.adm = adm || !!ACCT.admFlag; $('lPass').value = ''; saveAcct(); bootChars();
