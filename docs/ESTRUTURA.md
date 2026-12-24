@@ -496,3 +496,6 @@ Tudo em `js/data/dgniveis.js`: `DG_NV` (nível de entrada e por andar), `DG_DROP
 
 ### v100 — NPCs no editor
 `js/adm/npcs100.js`: galeria de modelos (`NPC_MOD`), virar (`npcVira`, tecla R), roupa (`look.of`), falas em balão (`bolhas`), `guarda` (fora da lista) e duplicar. Ronda: `n.ronda = { v: lado, q: quadros }`, em `updRonda` (`js/game/vida.js`), pelo relógio do servidor. `cityFromMap` tira o `_k` (chave da folha) para a troca de roupa aparecer.
+
+### v101 — Obras de Valdória
+`js/game/valdoria101.js`: parque do balão, caminho do portal e Jardim da Árvore dos Desejos. `obras101(M)` roda no fim de `buildCityMap` por cima do mapa salvo no servidor, sem alterar o que está no banco; só tira 12 peças do mapa antigo (pedras, cristais da pedreira e 2 pinheiros). Ao salvar no editor, `m101` vai no mapa e as peças viram comuns.

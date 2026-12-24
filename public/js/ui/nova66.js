@@ -19,6 +19,7 @@ setInterval(() => { if (typeof SCREEN !== 'undefined' && SCREEN === 'game') audi
 
 /* ---------- novidades ---------- */
 const NOVIDADES = [
+  [101, 'Valdória de cara nova', ['O balão ganhou um parque, com pracinha de tijolo, mesas de piquenique e flores.', 'O caminho até o portal das dungeons agora é uma rua larga de pedra, com um arco de dragão e tochas azuis.', 'No lugar da pedreira nasceu o Jardim da Árvore dos Desejos, uma ilha no meio do lago. Os minérios que ficavam ali foram para a Mina de Cristal, no leste da cidade.']],
   [100, 'Guardas em ronda', ['Os guardas e moradores das cidades agora podem fazer ronda: andam um trecho e voltam para o posto.']],
   [99, 'Objetos virados de lado', ['Casas, muros, bancos e estátuas virados de lado ou de costas agora têm o desenho certo, com porta e base no lugar.']],
   [98, 'Correções', ['O brilho da Forja Mítica voltou a aparecer quando você cria um item.']],
