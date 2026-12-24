@@ -6,7 +6,7 @@ function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, 
 const FOLW = 832, FOLH = 1088, BMPS = new Map(); let LKT = null, LKF = Promise.resolve();
 /* trajes da v36: vários webp num arquivo só; baixa uma vez e recorta o pedaço */
 const PACS = new Map();
-function pedaco(arq) { const [f, o, n] = PACOTE[arq]; let p = PACS.get(f); if (!p) { p = fetch('assets/trajes/' + f + '.webp?v=36').then(r => { if (!r.ok) throw new Error('pacote'); return r.blob() }); p.catch(() => PACS.delete(f)); PACS.set(f, p) } return p.then(b => b.slice(o, o + n, 'image/webp')) }
+function pedaco(arq) { const [f, o, n] = PACOTE[arq]; let p = PACS.get(f); if (!p) { p = fetch('assets/trajes/' + f + '.webp?v=88').then(r => { if (!r.ok) throw new Error('pacote'); return r.blob() }); p.catch(() => PACS.delete(f)); PACS.set(f, p) } return p.then(b => b.slice(o, o + n, 'image/webp')) }
 /* uma peça só sai da memória quando nenhum herói está sendo montado com ela. Antes ela saía depois de 20 s: com a aba escondida
    ou o PC lento, o herói terminava vazio e o jogador aparecia só como uma sombra no chão */
 const USO = new Map(), usa = (q, d) => { if (q && q.close) USO.set(q, Math.max(0, (USO.get(q) || 0) + d)); if (d < 0 && !USO.get(q)) USO.delete(q) };
@@ -42,7 +42,7 @@ function tingeTraje(a, tin, dom) {
     const ns = Math.min(1, (dom.cinza ? .55 : Math.max(.3, s)) * ts), nl = Math.min(.96, tl > 1 ? 1 - (1 - l) / tl : l * tl), c = (1 - Math.abs(2 * nl - 1)) * ns, x = c * (1 - Math.abs(th / 60 % 2 - 1)), m = nl - c / 2, q = Math.floor(th / 60) % 6, R = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][q]; for (let j = 0; j < 3; j++) a[i + j] = a[i + j] * (1 - k) + (R[j] + m) * 255 * k } return dom;
 }
 /* lista de camadas de uma aparência, de baixo para cima */
-function listaLook(cls, look) {
+function listaLook(cls, look, inteira) {   // inteira: folha do jogo, em que o elmo novo (traje88.js) vai por cima
   const m = A.meta, C0 = m.classes[cls], C = look.bt && look.bt !== C0.bt && C0.alt ? { ...C0, bt: C0.alt.bt, body: C0.alt.body, head: C0.alt.head, layers: C0.alt.layers } : C0, bt = C.bt, b = m.base[bt], L = [];
   const tj = look.of && TRAJE[look.of] && TRAJE[look.of].cls === cls ? TRAJE[look.of] : null, av = look.arm ? ARMAS_V.findIndex(q => q.id === look.arm) : -1, sx = bt === 'male' ? 0 : 1, cabeca = tj && !look.ofSem && !look.cosHat;
   const add = (list, hex) => list.forEach(e => L.push({ z: e.z, f: e.f, hex }));
@@ -63,11 +63,11 @@ function listaLook(cls, look) {
     const hex = e.g === 'chest' ? look.chestC : e.g === 'legs' ? look.legsC : e.g === 'feet' ? look.feetC : e.g === 'acc' ? look.accC : (e.g === 'hat' && hatT) ? look[hatT + 'C'] : null;
     L.push({ z: e.z, f: e.f, hex });
   }
-  const hue = TINTAS[look.tin | 0] || null; if (tj) { L.push({ z: 60, a: 'trajes/' + tj.id, i: sx * 3, t: 1, hue }); if (cabeca) L.push({ z: 131, a: 'trajes/' + tj.id, i: sx * 3 + 1, t: 1, hue }) }
+  const hue = TINTAS[look.tin | 0] || null; if (tj) { L.push({ z: 60, a: 'trajes/' + tj.id, i: sx * 3, t: 1, hue }); if (cabeca && !(inteira && hdTemElmo(cls, look))) L.push({ z: 131, a: 'trajes/' + tj.id, i: sx * 3 + 1, t: 1, hue }) }
   L.sort((a, b) => a.z - b.z); return { L, tj, sx };
 }
 function buildLook(cls, look, urgente) {
-  const { L, tj, sx } = listaLook(cls, look), c = document.createElement('canvas'); c.width = FOLW; c.height = FOLH; const g = c.getContext('2d');
+  const { L, tj, sx } = listaLook(cls, look, 1), c = document.createElement('canvas'); c.width = FOLW; c.height = FOLH; const g = c.getContext('2d');
   const lend = tj && tj.lend; if (lend) c._lend = 1;
   /* as imagens só são pedidas quando chega a vez desta folha: pedir tudo antes fazia algumas serem descartadas na fila, e o herói sumia */
   const pega = () => { const q = L.map(l => l.a ? faixa(l.a, l.i) : camada(l.f)); if (lend) q.push(faixa('trajes/' + tj.id, sx * 3 + 2)); return q };

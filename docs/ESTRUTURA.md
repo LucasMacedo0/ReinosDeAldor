@@ -448,3 +448,6 @@ v86: `js/engine/skfx80_somb.js` (Arqueira Sombria, id interno `selvagem`). `form
 
 ### v87 — armas
 `js/engine/armas.js` lê `assets/armas/arm_<classe>.webp` (só quando a classe aparece). Desenho por raridade `t0`…`t5` e por aparência; os escudos são `e:<id>` na folha do guardião. A metade de baixo da folha guarda o brilho (runas e joias), que pulsa em `armaDesenha`. Arte: `ferramentas_arte/pintura/armas87.py`; ícones da mochila: `icones87.py`. Os arcos continuam em `arcos67`.
+
+### v88 — trajes
+`js/engine/traje88.js` desenha por cima do corpo as peças em alta (`assets/trajes/hd_<classe>.webp`: tronco e cabeça em 3 lados + brilho) e a capa viva. `HD88.X[id]` guarda cores, brilho, enfeite e força. `drawSprite` chama `traje88` antes (fase 0) e depois (fase 1) do corpo; nas prévias é `traje88Previa`. A arqueira só recebe capa e partículas. Os trajes que eram um arquivo cada estão juntos em `p88_<classe>.webp` (ver PACOTE). Arte: `ferramentas_arte/pintura/trajes88.py`.

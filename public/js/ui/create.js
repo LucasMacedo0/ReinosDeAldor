@@ -42,6 +42,6 @@ function drawPreview(cnv, im, dir, t, big, w57) {
   if (!cnv || !im) return; const g = cnv.getContext('2d'), s = cnv.width; g.imageSmoothingEnabled = false; g.clearRect(0, 0, s, s);
   const gr = g.createRadialGradient(s / 2, s * .86, 4, s / 2, s * .86, s * .4); gr.addColorStop(0, 'rgba(242,212,136,.28)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, s, s);
   g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(s / 2, s * .92, s * .18, s * .05, 0, 0, 7); g.fill();
-  const row = LROW[dir], walking = big && Math.floor(t / 2600) % 2 === 1, col = walking ? 1 + Math.floor(t / 85) % 8 : 0, br = !walking && Math.sin(t / 420) > 0 ? s / 64 : 0; g.save(); if (w57) { g.translate(s * .11, s * .2); g.scale(.78, .78) } armaPrevia(g, w57, s, dir, 0, walking); g.imageSmoothingEnabled = false;
-  if (br) { g.drawImage(im, col * 64, row * 64, 64, 38, 0, br, s, s * 38 / 64); g.drawImage(im, col * 64, row * 64 + 38, 64, 26, 0, s * 38 / 64, s, s * 26 / 64) } else g.drawImage(im, col * 64, row * 64, 64, 64, 0, 0, s, s); armaPrevia(g, w57, s, dir, 1, walking); g.restore();
+  const row = LROW[dir], walking = big && Math.floor(t / 2600) % 2 === 1, col = walking ? 1 + Math.floor(t / 85) % 8 : 0, br = !walking && Math.sin(t / 420) > 0 ? s / 64 : 0; g.save(); if (w57) { g.translate(s * .11, s * .2); g.scale(.78, .78) } armaPrevia(g, w57, s, dir, 0, walking, col); g.imageSmoothingEnabled = false;
+  if (br) { g.drawImage(im, col * 64, row * 64, 64, 38, 0, br, s, s * 38 / 64); g.drawImage(im, col * 64, row * 64 + 38, 64, 26, 0, s * 38 / 64, s, s * 26 / 64) } else g.drawImage(im, col * 64, row * 64, 64, 64, 0, 0, s, s); armaPrevia(g, w57, s, dir, 1, walking, col); g.restore();
 }

@@ -28,7 +28,7 @@ function buildMini() {
 let chT = 0;
 function uiTick() {
   if (SCREEN === 'chars' && now - chT > 110) { chT = now; document.querySelectorAll('#cList canvas').forEach(c => drawPreview(c, c._img, 0, now, 0, c._w57)) }
-  if (SCREEN === 'create' && CR && CR.img) drawPreview($('crPv'), CR.img, CR.dir, now, 1, CR.edit && P ? armaDe(P) : { cls: CR.cls, r: 0, ref: 0 });
+  if (SCREEN === 'create' && CR && CR.img) drawPreview($('crPv'), CR.img, CR.dir, now, 1, CR.edit && P ? { ...armaDe(P), look: CR.look } : { cls: CR.cls, r: 0, ref: 0, ar: 0, look: CR.look });
   if (SCREEN !== 'game' || !CH || !P || now - lastUi < 100) return; lastUi = now;
   if (TUTS.lx !== undefined && (TUTS.lx !== P.x || TUTS.ly !== P.y)) TUTS.moved++; TUTS.lx = P.x; TUTS.ly = P.y; tutTick(); if (now - (TUTS.st || 0) > 1000) { TUTS.st = now; uiStory() }
   const S = STATS, C = S.C;
