@@ -481,3 +481,6 @@ Folhas `assets/mon/<nome>.webp` com 9 colunas (parado + 8 passos; ataque 7; mort
 - Torre: `torre = { f, g, loja }`, `g` = total de fragmentos ganhos; servidor confere um andar por vez.
 - `/api/admin/copia`: cópia de todos os jogadores (sem senha nem e-mail).
 - Editor: arrastar NPC no mapa (`npcEm`), clique preciso em objetos (`objTocado`).
+
+### v96 — estradas entre as cidades
+`js/game/rotas96.js`: `ROTAS` (r_ap, r_pn, r_na), mapa gerado por semente em `rotaDef` (430×84, formato de cidade, então o editor também abre), `SAIDAS` (lugar da placa em cada cidade; o ADM muda em Portais, `def.saidas`). Baús e gruta: `CH.rota = { d, b }`, uma vez por dia. Monstros são de cada jogador (`rotaMons`); carroça e guardas saem do relógio do servidor (`rotaGente`). `CH.loc.id = 'estrada'` para o servidor aceitar os ganhos.

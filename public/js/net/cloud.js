@@ -98,7 +98,7 @@ async function openRestore(uid, who) {
     } });
 }
 /* ---------- aviso de versão nova ---------- */
-const APPV = '95';
+const APPV = '96';
 function checkVersion(v) {
   if (!v || String(v) === APPV || document.getElementById('newV')) return; const d = document.createElement('button'); d.id = 'newV'; d.className = 'gbtn'; d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:900';
   d.textContent = 'Nova versão do jogo — clique para atualizar'; d.onclick = async () => { d.disabled = true; if (typeof saveAcct === 'function') saveAcct(); await cloudFlush(); location.reload() }; document.body.appendChild(d);

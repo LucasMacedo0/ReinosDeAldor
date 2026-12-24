@@ -18,7 +18,7 @@ function loadAcct(user) { const s = loadStore(); const u = user ?? s.last; retur
 function salvaJa() { saveAcct(); if (typeof cloudJa === 'function') cloudJa() }
 function saveAcct(auto) {
   if (!ACCT) return; if (CH) CH.lastSeen = RELOGIO.agora();
-  if (ACCT.online && CH) { const G = typeof OL !== 'undefined' && OL.dg; CH.loc = RUN && !RUN.edit ? { id: RUN.d.id, f: RUN.floor, ...(G ? { g: 1 } : {}) } : null }   // o servidor confere se dá para ganhar isso neste lugar
+  if (ACCT.online && CH) { const G = typeof OL !== 'undefined' && OL.dg; CH.loc = RUN && !RUN.edit ? { id: RUN.d.id, f: RUN.floor, ...(G ? { g: 1 } : {}) } : MAP && (MAP.rota || MAP.gruta) ? { id: 'estrada', f: 1 } : null }   // o servidor confere se dá para ganhar isso neste lugar
   if (ACCT.online) { if (typeof cloudSave === 'function') { cloudSave(); if (!auto && !RUN && SCREEN === 'game') cloudJa() } return }   // online: vai para o banco de dados do servidor
   try { const s = loadStore(); s.accounts[ACCT.user] = ACCT; s.last = ACCT.user; localStorage.setItem(SAVE_KEY, JSON.stringify(s)) } catch (e) { }
 }
