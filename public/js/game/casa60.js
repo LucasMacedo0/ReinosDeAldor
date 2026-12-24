@@ -53,7 +53,7 @@ cv.addEventListener('pointermove', e => { if (YB.on && casaMapa()) YB.hov = yQua
 
 /* ---------- estações do ano ---------- */
 const EST_N = { auto: 'Automática', primavera: 'Primavera', verao: 'Verão', outono: 'Outono', inverno: 'Inverno' };
-const estacao = () => { const e = houseData().est; if (e && e !== 'auto' && EST_N[e]) return e; const m = new Date(RELOGIO.agora()).getMonth(); return m === 11 || m === 0 ? 'inverno' : m < 5 ? 'outono' : m < 8 ? 'inverno' : m < 11 ? 'primavera' : 'verao' };
+const estacao = () => { const e = houseData().est; if (e && e !== 'auto' && EST_N[e]) return e; return estMundo() };
 const NEVEC = new Map();
 /* neve em cima de um objeto: cobre os primeiros pixels de cada coluna */
 function neveTopo(s, S, esp = 8) { let c = NEVEC.get(s); if (c) return c; const [x, y, w, h] = S.r; c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(S.im, x, y, w, h, 0, 0, w, h); try { const D = g.getImageData(0, 0, w, h), a = D.data, casa = /^(house|x:cas)/.test(s), O = g.createImageData(w, h), o = O.data; for (let i = 0; i < w; i++) { let n = 0, lim = (casa ? esp * 2.4 : esp) + 3 * Math.sin(i * .5) + 2 * Math.sin(i * 1.7); for (let j = 0; j < h * (casa ? .62 : .8) && n < lim; j++) { const p = (j * w + i) * 4; if (a[p + 3] > 120) { n++; const v = n > lim - 2 ? 205 : 246; o[p] = v; o[p + 1] = v + 4; o[p + 2] = 255; o[p + 3] = n > lim - 1.5 ? 170 : 240 } else if (n) { break } } } g.clearRect(0, 0, w, h); g.putImageData(O, 0, 0) } catch (e) { g.clearRect(0, 0, w, h) } NEVEC.set(s, c); return c }

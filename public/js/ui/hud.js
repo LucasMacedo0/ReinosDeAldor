@@ -47,7 +47,7 @@ function uiTick() {
     const hrs = Math.max(1 / 60, (Date.now() - RUN.t0) / 3600e3); poeH($('runS'), `<span>${fmt(RUN.killsTotal)} abates</span><span class="gold">${fmt(RUN.gold / hrs)} ouro/h</span><span class="xp">${fmt(RUN.xp / hrs)} xp/h</span>`);
     const b = RUN.boss; if (b && b.hp > 0) { $('bossbar').hidden = false; poe($('bbN'), `${b.M.n} · nível ${fmt(b.lvl)}`); larg($('bbF'), (100 * b.hp / b.mhp)); poe($('bbT'), `${fmt(b.hp)} / ${fmt(b.mhp)}`) } else $('bossbar').hidden = true;
   }
-  const h = gameHour(); poeH($('clock'), MAP.kind === 'city' ? `${ic(h >= 6 && h < 18 ? 'sun' : 'moon')}${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')}${WX.type !== 'clear' ? ' · ' + (WX.type === 'rain' ? 'chuva' : 'neve') : ''}` : '');
+  const h = gameHour(); poeH($('clock'), MAP.kind === 'city' ? `${ic(h >= 6 && h < 18 ? 'sun' : 'moon')}${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')}${WX.type !== 'clear' ? ' · ' + (WX.type === 'rain' ? 'chuva' : 'neve') : ''}${estVale(MAP) ? ' · ' + EST_NOME[estMundo()] : ''}` : '');
   drawMini(); dpsTick(); mineHud(); arenaHud(); npcDist();
   const dl = CH.daily && CH.daily.list.some(m => m.prog >= m.goal && !m.claimed) || CH.weekly && CH.weekly.list.some(m => m.prog >= m.goal && !m.claimed) || (CH.login && !CH.login.claimed);
   $('qDot').hidden = !dl; $('wDot').hidden = !(wheelPoints(CH.lvl) - spentPts() > 0);

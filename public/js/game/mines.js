@@ -13,12 +13,12 @@ const MINE_LAYERS = [
   { n: 'Veios de Cobre', ores: [['cobre', 60], ['carvao', 25], ['ferro', 15]], mon: ['morcego', 'kobold', 'goblin'] },
   { n: 'Túneis de Ferro', ores: [['ferro', 55], ['cobre', 35], ['prata', 10]], mon: ['kobold', 'goblin', 'orc'] },
   { n: 'Fendas de Prata', ores: [['ferro', 45], ['prata', 40], ['ouro', 15]], mon: ['goblin', 'orc', 'golem'] },
-  { n: 'Câmara Dourada', ores: [['prata', 45], ['ouro', 40], ['mitril', 15]], mon: ['orc', 'golem', 'troll'] },
-  { n: 'Grutas de Mitril', ores: [['ouro', 50], ['mitril', 40], ['cristal', 10]], mon: ['golem', 'troll', 'minotauro'] },
-  { n: 'Abismo Fervente', ores: [['mitril', 55], ['ouro', 25], ['adamantita', 20]], mon: ['minotauro', 'esqueleto_fogo', 'elemental_fogo'] },
-  { n: 'Raízes do Mundo', ores: [['mitril', 45], ['adamantita', 35], ['cristal', 20]], mon: ['elemental_fogo', 'gargula', 'observador'] },
-  { n: 'Coração de Pedra', ores: [['adamantita', 55], ['mitril', 30], ['cristal', 15]], mon: ['gargula', 'demonio', 'draconiano'] },
-  { n: 'Núcleo de Adamantita', ores: [['adamantita', 70], ['cristal', 30]], mon: ['draconiano', 'gargula_negra', 'cavaleiro_caos'] },
+  { n: 'Câmara Dourada', ores: [['prata', 55], ['ouro', 45]], mon: ['orc', 'golem', 'troll'] },
+  { n: 'Grutas Cintilantes', ores: [['prata', 35], ['ouro', 50], ['cristal', 15]], mon: ['golem', 'troll', 'minotauro'] },
+  { n: 'Abismo Fervente', ores: [['ouro', 70], ['cristal', 30]], mon: ['minotauro', 'esqueleto_fogo', 'elemental_fogo'] },
+  { n: 'Raízes do Mundo', ores: [['ouro', 55], ['cristal', 45]], mon: ['elemental_fogo', 'gargula', 'observador'] },
+  { n: 'Coração de Pedra', ores: [['mitril', 55], ['adamantita', 30], ['cristal', 15]], mon: ['gargula', 'demonio', 'draconiano'] },
+  { n: 'Núcleo de Adamantita', ores: [['adamantita', 55], ['mitril', 35], ['cristal', 10]], mon: ['draconiano', 'gargula_negra', 'cavaleiro_caos'] },
 ];
 const MINE_D = {
   id: 'minas_aldor', nome: 'Minas de Aldor', tema: 'mina', nivel: 1, nivelPorAndar: 0, killsPorAndar: 99999, maxMonstros: 6, mina: 1, chefe: 'minotauro_rei',
@@ -26,7 +26,8 @@ const MINE_D = {
   andares: MINE_LAYERS.map((L, i) => ({ nome: `Camada ${i + 1} · ${L.n}`, monstros: L.mon, forca: 1 + i * .12, mapa: genDungeonMap(38 + i * 2, 26 + (i >> 1) * 2, 'mina:' + i, 6 + (i >> 1)) })),
 };
 MINE_D.mapa = MINE_D.andares[0].mapa;
-function mineLevel(f) { return Math.max(1, CH.lvl - 3 + (f - 1) * 3) }
+/* v94: a mina é perigosa de verdade: do dobro do seu nível (camada 1) até 2,5 vezes (camada 10) */
+function mineLevel(f) { return Math.max(2, Math.round(CH.lvl * (2 + (f - 1) / 18))) }
 function mineBest() { return CH.dung && CH.dung[MINE_D.id] || 1 }
 function enterMine(f) { uiCloseAll(); startRun(MINE_D, Math.min(f || 1, mineBest()), 'manual') }
 /* coloca os veios e a escada ao montar a camada */
@@ -80,7 +81,7 @@ function openMines() {
     <div class="minec"><div class="mcard"><h4>⛏ Pedreira da cidade · AFK</h4><p>Seu herói minera sozinho, sem monstros. Com o jogo fechado continua por até 12 h, a 35% do ritmo. Rende minérios comuns.</p>
       <small>Por hora: ${rate.map(([m, n]) => `${fmt(n)} ${MATS[m].n}`).join(' · ')}</small><small>Picareta: <b>${pk ? PICKS[pk].n : 'nenhuma (compre com o Bento)'}</b> · Mineração nível ${CH.prof.min.l}</small>
       <div class="acts"><button class="gbtn" id="mAfk">${CH.afkMine ? 'Minerando…' : 'Minerar AFK'}</button></div></div>
-    <div class="mcard dark"><h4>💎 Sala de Mineração · manual</h4><p>Desça camada por camada, clique nos veios e enfrente monstros. Só aqui tem mitril, cristal arcano e adamantita.</p>
+    <div class="mcard dark"><h4>💎 Sala de Mineração · manual</h4><p>Desça camada por camada, clique nos veios e enfrente monstros. Os monstros têm de 2 a 2,5 vezes o seu nível. Mitril e adamantita só existem nas camadas 9 e 10.</p>
       <div class="mine-l">${MINE_LAYERS.map((L, i) => { const f = i + 1, ok = f <= best; return `<div class="row${ok ? '' : ' lk'}"><div><b>Camada ${f}</b> · ${L.n}<small>${L.ores.map(o => MINE_ORES[o[0]].n + ' ' + o[1] + '%').join(' · ')} · monstros nível ${fmt(mineLevel(f))}</small></div><button data-mf="${f}" ${ok ? '' : 'disabled'}>${ok ? 'Entrar' : '🔒 Bloqueada'}</button></div>` }).join('')}</div></div></div>
     <h4>Vender minério</h4><p class="mut">Guarde o que precisa para a forja, a casa e a Forja Mítica.</p>${SELL.map(k => `<div class="row"><div>${MATS[k].n} ×${fmt(CH.mats[k])}<small>${fmt(val(k))} ouro cada</small></div><div class="chips"><button data-ms="${k}:h">Metade (${fmt(Math.floor(CH.mats[k] / 2) * val(k))})</button><button data-ms="${k}:a">Tudo (${fmt(CH.mats[k] * val(k))})</button></div></div>`).join('') || '<p class="mut">Nenhum minério.</p>'}`, { wide: 1, after: b => {
       b.querySelectorAll('[data-mf]').forEach(x => x.onclick = () => { CH.afkMine = null; enterMine(+x.dataset.mf) });

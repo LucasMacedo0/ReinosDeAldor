@@ -35,7 +35,7 @@ drawBubbles = function (c) {
 };
 /* ---------- ADM: hora, clima e atualização valem para o servidor ---------- */
 async function mudaMundo(o) {
-  if (!(window.ONLINE && ACCT && ACCT.online)) { const m = {}; if ('hora' in o) m.off = o.hora - (RELOGIO.agora() / 60000) % 24; if ('clima' in o) m.cl = o.clima ? { t: o.clima, ate: RELOGIO.agora() + 36e5 } : null; RELOGIO.acerta(m); admMsg('Pronto (só neste jogo local).'); return }
+  if (!(window.ONLINE && ACCT && ACCT.online)) { const m = {}; if ('hora' in o) m.off = o.hora - (RELOGIO.agora() / 60000) % 24; if ('estacao' in o) m.es = o.estacao; if ('clima' in o) m.cl = o.clima ? { t: o.clima, ate: RELOGIO.agora() + 36e5 } : null; RELOGIO.acerta(m); admMsg('Pronto (só neste jogo local).'); return }
   try { await api('admin/mundo', { method: 'POST', body: o }); admMsg('Mudou para todos os jogadores.') } catch (e) { admMsg(e.message, 'r') }
 }
 async function mandaAtualizar(nome) {

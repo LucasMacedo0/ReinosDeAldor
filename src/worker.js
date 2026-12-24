@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '93';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '94';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -350,7 +350,8 @@ async function api(req, env, url) {
     if (!(await isAdmin(env, u))) return err('Só o ADM.', 403); let b; try { b = await body(req) } catch (e) { return err('Inválido.') }
     if ('atualiza' in b) { const nome = clip(String(b.atualiza || '').trim(), 24); const r = await mundo(env, { act: 'atualiza', nome, todos: !nome || nome.toLowerCase() === 'todos' }); await admLog(env, u, `mandou atualizar o jogo: ${nome || 'todos'} (${r.n})`); return json(r) }
     const o = { act: 'tempo' }; if ('hora' in b) { const h = +b.hora; if (!(h >= 0 && h < 24)) return err('A hora vai de 0 a 23.'); o.hora = h } if ('clima' in b) { if (!['', 'clear', 'rain', 'snow'].includes(b.clima)) return err('Clima inválido.'); o.clima = b.clima }
-    if (!('hora' in o) && !('clima' in o)) return err('Inválido.'); const r = await mundo(env, o); await admLog(env, u, 'hora' in o ? `mudou a hora do servidor para ${Math.floor(o.hora)}h` : `mudou o clima: ${{ clear: 'limpo', rain: 'chuva', snow: 'neve' }[o.clima] || 'automático'}`); return json(r);
+    if ('estacao' in b) { if (!['', 'primavera', 'verao', 'outono', 'inverno'].includes(b.estacao)) return err('Estação inválida.'); o.estacao = b.estacao }
+    if (!('hora' in o) && !('clima' in o) && !('estacao' in o)) return err('Inválido.'); const r = await mundo(env, o); await admLog(env, u, 'estacao' in o ? `mudou a estação: ${o.estacao || 'automática'}` : 'hora' in o ? `mudou a hora do servidor para ${Math.floor(o.hora)}h` : `mudou o clima: ${{ clear: 'limpo', rain: 'chuva', snow: 'neve' }[o.clima] || 'automático'}`); return json(r);
   }
   if (p === '/api/admin/mod' && m === 'POST') {   // banir / desbanir / expulsar / lista de quem está online
     if (!(await isAdmin(env, u))) return err('Só o ADM.', 403); let b; try { b = await body(req) } catch (e) { return err('Inválido.') }
@@ -503,15 +504,15 @@ export class World extends DurableObject {
     this.ctx.acceptWebSocket(server); server.serializeAttachment(me);
     return new Response(null, { status: 101, webSocket: client });
   }
-  hora() { const T0 = this.tempo; return { agora: Date.now(), off: T0.off || 0, cl: T0.cl && T0.cl.ate > Date.now() ? T0.cl : null } }
+  hora() { const T0 = this.tempo; return { agora: Date.now(), off: T0.off || 0, cl: T0.cl && T0.cl.ate > Date.now() ? T0.cl : null, es: T0.es || '' } }
   async mod(o) {   // chamado só pelo próprio servidor (rota já conferida)
     const L = this.all(), r = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } }), nm = x => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim();
     const all = m => { for (const [ws, a] of L) if (a.name) this.send(ws, m) };
-    if (o.act === 'tempo') { const T0 = this.tempo; if ('hora' in o) T0.off = o.hora - (Date.now() / 60000) % 24; if ('clima' in o) T0.cl = o.clima ? { t: o.clima, ate: Date.now() + 36e5 } : null; await this.ctx.storage.put('tempo', T0); all({ t: 'hora', ...this.hora() }); return r({ ok: 1 }) }
+    if (o.act === 'tempo') { const T0 = this.tempo; if ('hora' in o) T0.off = o.hora - (Date.now() / 60000) % 24; if ('clima' in o) T0.cl = o.clima ? { t: o.clima, ate: Date.now() + 36e5 } : null; if ('estacao' in o) T0.es = o.estacao; await this.ctx.storage.put('tempo', T0); all({ t: 'hora', ...this.hora() }); return r({ ok: 1 }) }
     if (o.act === 'atualiza') { let n = 0; for (const [ws, a] of L) if (o.todos || nm(a.name) === nm(o.nome) || nm(a.login) === nm(o.nome)) { n++; this.send(ws, { t: 'atualiza', todos: o.todos ? 1 : 0 }) } return r({ n }) }
-    if (o.act === 'list') return r(L.map(([, a]) => ({ uid: a.uid, login: a.login, name: a.name, cls: a.cls, lvl: a.lvl, map: a.map, x: a.x, y: a.y, mudo: this.mudoAte(a.uid) })));
+    if (o.act === 'list') return r(L.map(([, a]) => ({ uid: a.uid, login: a.login, name: a.name, cls: a.cls, lvl: a.lvl, map: a.map, x: a.x, y: a.y, rn: a.rn, fan: a.fan ? 1 : 0, mudo: this.mudoAte(a.uid) })));
     if (o.act === 'mute' || o.act === 'unmute') { const min = Math.min(10080, Math.max(1, +o.min || 60)); if (o.act === 'mute') await this.cala(o.uid, min * 60e3, o.why || 'decisão do ADM', 1); else { this.mudo.delete(o.uid); await this.ctx.storage.delete('m' + o.uid); for (const [ws, a] of L) if (a.uid === o.uid) this.send(ws, { t: 'mudo', ate: 0 }) } return r({ n: L.filter(([, a]) => a.uid === o.uid).length }) }
-    if (o.act === 'online') { const on = {}; for (const [, a] of L) if ((o.ids || []).includes(a.uid) && a.name) on[a.uid] = { name: a.name, lvl: a.lvl, cls: a.cls, map: a.map }; return r({ on }) }
+    if (o.act === 'online') { const on = {}; for (const [, a] of L) if ((o.ids || []).includes(a.uid) && a.name && (!a.fan || o.eu)) on[a.uid] = { name: a.name, lvl: a.lvl, cls: a.cls, map: a.map }; return r({ on }) }
     if (o.act === 'find') {   // ignora maiúsculas e espaços repetidos; com "pre", aceita o começo do nome se só um jogador combinar
       const n = nm(o.name); let f = L.filter(([, a]) => nm(a.name) === n || (o.login && nm(a.login) === n));   // só as buscas do ADM procuram pelo login
        if (!f.length && o.pre) f = L.filter(([, a]) => nm(a.name).startsWith(n));
@@ -586,26 +587,30 @@ export class World extends DurableObject {
   all() { return this.ctx.getWebSockets().map(ws => [ws, ws.deserializeAttachment()]).filter(([, a]) => a) }
   send(ws, o) { try { ws.send(JSON.stringify(o)) } catch (e) { } }
   pub(a) { const i = this.info.get(a.uid) || {}; return { id: a.uid, name: a.name, cls: a.cls, spec: i.spec, lvl: a.lvl, look: i.look, cos: i.cos, pet: i.pet, r: i.r, w: i.w, g: a.g, map: a.map, x: a.x, y: a.y, dir: a.dir, party: a.party } }
-  near(ws, a, m) { if (!a.map) return; for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, m) }
+  /* ADM invisível: nada dele é enviado aos outros jogadores */
+  vistos() { return this.all().filter(([, b]) => !b.fan) }
+  near(ws, a, m) { if (!a.map || a.fan) return; for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, m) }
   async webSocketMessage(ws, raw) {
     if (typeof raw !== 'string' || raw.length > 6000) return; let m; try { m = JSON.parse(raw) } catch (e) { return }
     const a = ws.deserializeAttachment(); if (!a) return; const save = () => ws.serializeAttachment(a);
     const t = Date.now(); a.n = (a.nt && t - a.nt < 1000) ? (a.n || 0) + 1 : 1; a.nt = a.n === 1 ? t : a.nt; if (a.n > (a.match ? 90 : 50)) return save();   // limite de mensagens por segundo
     if (await this.px.msg(ws, a, m, t, save)) return;
     switch (m.t) {
-      case 'hello': { const first = !a.name, lv0 = a.lvl; if (first) { const g = await guildaDe(this.env, a.uid).catch(() => null); if (g) a.g = g } await this.quem(a, m, t); save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0, w: Array.isArray(m.w) ? [5, 15, 15, 5].map((x, i) => Math.max(0, Math.min(x, m.w[i] | 0))) : undefined };
+      case 'hello': { const first = !a.name, lv0 = a.lvl, fan = a.adm && m.fan ? 1 : 0; if (!first && fan && !a.fan) this.near(ws, a, { t: 'leave', id: a.uid }); const voltou = !first && a.fan && !fan; if (fan) a.fan = 1; else delete a.fan; if (first) { const g = await guildaDe(this.env, a.uid).catch(() => null); if (g) a.g = g } await this.quem(a, m, t); save(); const inf = { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120), spec: clip(m.spec, 16), r: m.r | 0, w: Array.isArray(m.w) ? [5, 15, 15, 5].map((x, i) => Math.max(0, Math.min(x, m.w[i] | 0))) : undefined };
         const o0 = this.info.get(a.uid) || {}, { snap: sn0, ...rest0 } = o0; if (JSON.stringify(inf) !== JSON.stringify(rest0)) { this.info.set(a.uid, { ...inf, snap: sn0 }); if (t - (a.it || 0) > 15e3) { a.it = t; save(); await this.ctx.storage.put('i' + a.uid, inf) } this.near(ws, a, { t: 'pos', p: this.pub(a) }) } else if (!first && lv0 !== a.lvl) this.near(ws, a, { t: 'lv', id: a.uid, lvl: a.lvl });   // subiu de nível: mensagem curtinha
         if (!first && lv0 !== a.lvl && a.party) for (const [w, b] of this.all()) if (w !== ws && b.party === a.party && b.map !== a.map) this.send(w, { t: 'lv', id: a.uid, lvl: a.lvl });
+        if (voltou) this.near(ws, a, { t: 'pos', p: this.pub(a) });
         /* quem recarregou para atualizar volta para o mesmo grupo */
         if (first && !a.party) { const g = await this.ctx.storage.get('g' + a.uid); if (g) { if (t - g.t < (g.s ? 150e3 : 6 * 36e5) && (g.s || m.volta)) { a.party = g.p; save(); await this.ctx.storage.put('g' + a.uid, { p: g.p, t }); this.party(g.p) } else await this.ctx.storage.delete('g' + a.uid) } }
-        if (first) { this.send(ws, { t: 'welcome', v: APPV, ...this.hora(), id: a.uid, online: this.all().length, mudo: this.mudoAte(a.uid) }); this.px.volta(a, ws); this.visita(a); this.send(ws, this.invProx()); if (this.inv) this.send(ws, { t: 'iv', k: 'ini' }); if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() }); if (this.evx && t < this.evx.fim) this.send(ws, { t: 'evx', e: this.evx });
+        if (first) { this.send(ws, { t: 'welcome', v: APPV, ...this.hora(), id: a.uid, online: this.vistos().length, mudo: this.mudoAte(a.uid) }); this.px.volta(a, ws); this.visita(a); this.send(ws, this.invProx()); if (this.inv) this.send(ws, { t: 'iv', k: 'ini' }); if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() }); if (this.evx && t < this.evx.fim) this.send(ws, { t: 'evx', e: this.evx });
           const ev = await this.env.DB.prepare("SELECT v FROM world WHERE k = '_evento'").first(); if (ev && ev.v !== '{}') this.send(ws, { t: 'ev', ev: JSON.parse(ev.v), quiet: 1 });
-          const fr = (await this.env.DB.prepare('SELECT friend_id FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()).results.map(x => x.friend_id); if (fr.length) for (const [w, b] of this.all()) if (fr.includes(b.uid)) this.send(w, { t: 'fon', id: a.uid, name: a.name }) } break }
-      case 'pos': { const old = a.map; a.map = clip(m.map, 60); if (/^gs:/.test(a.map) && !(a.g && a.map === 'gs:' + a.g.i)) a.map = ''; a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir | 0; save(); this.px.pos(a); const P = { t: 'pos', p: this.pub(a) }, S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
+          const fr = (await this.env.DB.prepare('SELECT friend_id FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()).results.map(x => x.friend_id); if (fr.length && !a.fan) for (const [w, b] of this.all()) if (fr.includes(b.uid)) this.send(w, { t: 'fon', id: a.uid, name: a.name }) } break }
+      case 'pos': { const old = a.map; a.map = clip(m.map, 60); if (/^gs:/.test(a.map) && !(a.g && a.map === 'gs:' + a.g.i)) a.map = ''; a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir | 0; a.rn = Array.isArray(m.r) ? [clip(m.r[0], 40), Math.max(1, m.r[1] | 0)] : undefined; save(); this.px.pos(a); const P = { t: 'pos', p: this.pub(a) }, S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
         for (const [w, b] of this.all()) { if (w === ws) continue;
-          if (b.map === a.map && a.map) { this.send(w, old === a.map && !m.full ? S : old !== a.map ? { ...P, nv: 1 } : P); if (old !== a.map) this.send(ws, { t: 'pos', p: this.pub(b) }) }
+          if (a.fan) { if (b.map === a.map && a.map && old !== a.map && !b.fan) this.send(ws, { t: 'pos', p: this.pub(b) }); continue }
+          if (b.map === a.map && a.map) { this.send(w, old === a.map && !m.full ? S : old !== a.map ? { ...P, nv: 1 } : P); if (old !== a.map && !b.fan) this.send(ws, { t: 'pos', p: this.pub(b) }) }
           else if (b.map === old && old && old !== a.map) this.send(w, { t: 'leave', id: a.uid }) } break }
-      case 'who': { const b = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map); if (b) this.send(ws, { t: 'pos', p: this.pub(b[1]) }); break }   // quem chegou pede o visual completo
+      case 'who': { const b = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map && !b.fan); if (b) this.send(ws, { t: 'pos', p: this.pub(b[1]) }); break }   // quem chegou pede o visual completo
       /* habilidade ou ataque: os outros veem o efeito */
       case 'act': { const ts = Array.isArray(m.ts) ? m.ts.slice(0, 8).map(q => [q[0] | 0, q[1] | 0]) : []; this.near(ws, a, { t: 'act', id: a.uid, s: clip(m.s, 8), x: m.x | 0, y: m.y | 0, d: m.d | 0, ts }); break }
       /* cura da Sacerdotisa: chega a quem é do mesmo grupo, no mesmo mapa e perto */
@@ -617,13 +622,13 @@ export class World extends DurableObject {
       case 'inspx': { a.insp = 0; save(); break }
       case 'vt': if (t - (this['vt' + a.uid] || 0) > 8000) { this['vt' + a.uid] = t; this.near(ws, a, { t: 'vt', id: a.uid }) } break;
       case 'emote': { const e = clip(m.e, 12); if (/^[a-z]+$/.test(e)) this.near(ws, a, { t: 'emote', id: a.uid, e }); break }
-      case 'chat': { const txt = clip(m.text, 160).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').trim(); if (!txt || !(await this.podeFalar(ws, a, txt, t))) break; const ch = ['local', 'global', 'grupo', ...(a.g ? ['guilda'] : [])].includes(m.ch) ? m.ch : 'local'; const o = { t: 'chat', ch, from: a.name, text: txt, x: a.x, y: a.y, id: a.uid };
+      case 'chat': { const txt = clip(m.text, 160).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ').trim(); if (!txt || !(await this.podeFalar(ws, a, txt, t))) break; if (a.fan && (m.ch || 'local') === 'local') { this.send(ws, { t: 'note', text: 'Você está invisível: a sua fala não aparece por perto. Use o chat Global ou desligue o invisível.' }); break } const ch = ['local', 'global', 'grupo', ...(a.g ? ['guilda'] : [])].includes(m.ch) ? m.ch : 'local'; const o = { t: 'chat', ch, from: a.name, text: txt, x: a.x, y: a.y, id: a.uid };
         for (const [w, b] of this.all()) { if (w === ws) continue; if (ch === 'global' || (ch === 'local' && b.map === a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= LOCAL_R) || (ch === 'grupo' && a.party && b.party === a.party) || (ch === 'guilda' && a.g && b.g && b.g.i === a.g.i)) this.send(w, o) } await this.remember(a, ch, txt); break }
       case 'dm': { const txt = clip(m.text, 160).trim(); if (!txt || !(await this.podeFalar(ws, a, txt, t))) break; const to = this.all().find(([, b]) => m.to ? b.uid === +m.to : b.name.toLowerCase() === clip(m.name, 24).toLowerCase()); if (!txt) break; if (!to) { this.send(ws, { t: 'note', text: 'Esse jogador não está online.' }); break } this.send(to[0], { t: 'dm', from: a.name, id: a.uid, text: txt }); this.send(ws, { t: 'dmok', to: to[1].name, id: to[1].uid, text: txt }); await this.remember(a, 'para ' + to[1].name, txt); break }
       case 'hfesta': {   // convite da festa: amigos e grupo, no máximo uma vez a cada 4 horas
         const k = 'hf' + a.uid, ult = await this.ctx.storage.get(k) || 0; if (t - ult < 4 * 36e5 - 6e4) break; await this.ctx.storage.put(k, t); let am = new Set(); try { am = new Set((await this.env.DB.prepare('SELECT friend_id AS f FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()).results.map(x => x.f)) } catch (e) { }
         for (const [w2, b] of this.all()) if (b.uid !== a.uid && b.name && !b.match && !b.inst && (am.has(b.uid) || (a.party && b.party === a.party))) this.send(w2, { t: 'hfesta', from: a.name, id: a.uid, ate: t + 6e5 }); break }
-      case 'pinv': { const to = this.all().find(([, b]) => m.id ? b.uid === +m.id : b.name.toLowerCase() === clip(m.to, 24).toLowerCase()); if (!to) { this.send(ws, { t: 'note', text: 'Jogador não encontrado ou fora do jogo.' }); break } this.send(to[0], { t: 'pinv', from: a.name, id: a.uid }); this.send(ws, { t: 'note', text: `Convite enviado para ${to[1].name}.` }); break }
+      case 'pinv': { const to = this.all().find(([, b]) => !b.fan && (m.id ? b.uid === +m.id : b.name.toLowerCase() === clip(m.to, 24).toLowerCase())); if (!to) { this.send(ws, { t: 'note', text: 'Jogador não encontrado ou fora do jogo.' }); break } this.send(to[0], { t: 'pinv', from: a.name, id: a.uid }); this.send(ws, { t: 'note', text: `Convite enviado para ${to[1].name}.` }); break }
       case 'pacc': { const inv = this.all().find(([, b]) => b.uid === +m.id); if (!inv) break; const pid = inv[1].party || 'p' + inv[1].uid + '_' + t; const nao = await this.vagaEntra(pid, inv[1].uid, a, 1); if (nao) { this.send(ws, { t: 'note', text: nao }); this.send(inv[0], { t: 'note', text: `${a.name} não pôde entrar: ${nao}` }); break }
         const pv = a.party; inv[1].party = pid; inv[0].serializeAttachment(inv[1]); a.party = pid; save(); if (pv && pv !== pid) this.party(pv); this.party(pid); for (const u of [inv[1].uid, a.uid]) await this.ctx.storage.put('g' + u, { p: pid, t: Date.now() }); break }
       /* vagas do grupo: o líder diz qual classe procura em cada uma ('' = só por convite, 'q' = qualquer classe) */
@@ -631,8 +636,11 @@ export class World extends DurableObject {
       case 'plist': { const M = new Map(); for (const [, b] of this.all()) if (b.party && b.name) { const q = M.get(b.party) || []; q.push(b); M.set(b.party, q) } const L = []; for (const [pid, q] of M) { if (pid === a.party || q.length >= 5 || L.length >= 30) continue; const G = await this.vagas(pid); const v = G.v.slice(0, 5 - q.length).filter(Boolean), l = q.find(b => b.uid === G.l); if (v.length && l) L.push({ id: l.uid, n: l.name, m: q.map(b => ({ c: b.cls, l: b.lvl })), v }) } this.send(ws, { t: 'plist', L }); break }
       case 'pent': { const o = this.all().find(([, b]) => b.uid === +m.id && b.party); if (!o || o[1].party === a.party) break; const pid = o[1].party, nao = await this.vagaEntra(pid, o[1].uid, a, 0); if (nao) { this.send(ws, { t: 'note', text: nao }); break } const pv = a.party; a.party = pid; save(); if (pv) this.party(pv); this.party(pid); await this.ctx.storage.put('g' + a.uid, { p: pid, t }); this.send(ws, { t: 'note', text: `Você entrou no grupo de ${o[1].name}.` }); break }
       case 'pg': {   // dungeon em grupo: repassa para os outros membros do grupo (ou só para um, com "to")
-        if (!a.party || !m.d || typeof m.d !== 'object') break; const d = JSON.stringify(m.d); if (d.length > 5000) break;
-        for (const [w, b] of this.all()) if (b.party === a.party && b.uid !== a.uid && (!m.to || b.uid === +m.to)) this.send(w, { t: 'pg', from: a.uid, name: a.name, d: m.d }); break }
+        if (!m.d || typeof m.d !== 'object') break; const d = JSON.stringify(m.d); if (d.length > 5000) break;   // o ADM que foi até um jogador (vg) também recebe e fala com ele, mesmo sem grupo
+        for (const [w, b] of this.all()) if (b.uid !== a.uid && (!m.to || b.uid === +m.to) && (a.party && b.party === a.party || b.adm && b.vg === a.uid || a.adm && a.vg === b.uid)) this.send(w, { t: 'pg', from: a.uid, name: a.fan ? '' : a.name, d: m.d }); break }
+      /* só o ADM: onde está um jogador, e entrar na dungeon dele */
+      case 'adir': { if (!a.adm) break; const o = this.all().find(([, b]) => b.uid === +m.id && b.name); if (!o) { this.send(ws, { t: 'adir', id: +m.id, no: 1 }); break } const b = o[1]; this.send(ws, { t: 'adir', id: b.uid, name: b.name, map: b.map, x: b.x, y: b.y, rn: b.rn || null }); break }
+      case 'advg': { if (!a.adm) break; const id = +m.id || 0, solta = u => { const o = this.all().find(([, b]) => b.uid === u); if (o && !this.all().some(([, b]) => b.uid !== a.uid && b.adm && b.vg === u)) this.send(o[0], { t: 'vig', on: 0 }) }; if (a.vg && a.vg !== id) solta(a.vg); if (id) { a.vg = id; const o = this.all().find(([, b]) => b.uid === id); if (o) this.send(o[0], { t: 'vig', on: 1 }) } else delete a.vg; save(); break }
       case 'pleave': { const pid = a.party; a.party = ''; save(); await this.ctx.storage.delete('g' + a.uid); this.send(ws, { t: 'party', members: [] }); if (pid) this.party(pid); break }
       /* PvP de ranking (fila) e duelo na cidade (convite, sem ranking) */
       case 'pq': { if (a.match) break; a.q = 1; a.eq = !!m.eq; save(); await this.snapV(a, m.snap, a.eq);
@@ -730,7 +738,8 @@ export class World extends DurableObject {
   async webSocketError(ws) { await this.gone(ws) }
   async gone(ws) {
     let a = null; try { a = ws.deserializeAttachment() } catch (e) { } if (!a) return; try { ws.serializeAttachment(null) } catch (e) { }
-    if (a.map) for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, { t: 'leave', id: a.uid });
+    if (a.vg) { const o = this.all().find(([w, b]) => w !== ws && b.uid === a.vg); if (o) this.send(o[0], { t: 'vig', on: 0 }) }
+    if (a.map && !a.fan) for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, { t: 'leave', id: a.uid });
     if (a.party) { const pid = a.party; await this.ctx.storage.put('g' + a.uid, { p: pid, t: Date.now(), s: 1 }); this.party(pid) }
     this.px.gone(a, ws);
     if (a.match) { const o = this.all().find(([w, b]) => w !== ws && b.uid === a.opp && b.match === a.match); if (o) await this.finish(o, [ws, a]) }

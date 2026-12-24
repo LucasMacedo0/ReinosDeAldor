@@ -91,7 +91,7 @@ function render() {
   for (const it of list) {
     if (it.qp) { drawQPortal(ctx, it.qp); continue } if (it.fn) { it.fn(ctx); continue }
     if (it.o) { const o = it.o, b = it.b; let a = 1; if (P && (o.occ || /^(big|oak|pine|tall|maple|apple|cherry|house|temple|xtree|tent|portal|x:cas|x:sobrado|x:cabana|x:celeiro|x:capela|x:ferraria|x:iurta|x:barraca|x:moinho|x:torre|x:tenda|x:portao|x:arco|x:estatua|x:obelisco|x:cogumelo_g)/.test(o.s))) { const px = pp[0] + 16, py = pp[1] + 8, by = it.k; const hw = (b.lw || b.w) / 2 - 6; if (px > b.cx - hw && px < b.cx + hw && py > b.foot - (b.lh || b.h) - 16 && py < by - 8 && pp[1] + T < by + 2) a = .5 } o.anim ? drawObjAnim(ctx, o, a) : drawObj(ctx, o, a) }
-    else { const e = it.e, al = e.deadT && e !== P ? Math.max(0, 1 - Math.max(0, now - e.deadT - 700) / 800) : 1, cs = e === P || e.cos; if (cs) cosBack(ctx, e, it.x, it.y); drawSprite(ctx, e, it.x, it.y, al); if (cs) cosFront(ctx, e, it.x, it.y) }
+    else { const e = it.e, al = e.deadT && e !== P ? Math.max(0, 1 - Math.max(0, now - e.deadT - 700) / 800) : e === P && ADMF.fan && ACCT && ACCT.adm ? .5 : 1, cs = e === P || e.cos; if (cs) cosBack(ctx, e, it.x, it.y); drawSprite(ctx, e, it.x, it.y, al); if (cs) cosFront(ctx, e, it.x, it.y) }
   }
   CORPSES = CORPSES.filter(c => now - c.deadT < 1500);
   const fi = Math.floor(now / 110) % 4;

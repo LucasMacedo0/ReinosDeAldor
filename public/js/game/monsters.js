@@ -2,7 +2,7 @@
 /* desenho do monstro (com a cor escolhida no editor ADM, se tiver) */
 function monSprite(M) { const S = spr(M.spr); if (M.cor && S.img) S.img = tintSheet(S.img, M.cor, M.corForca ?? .6); return S }
 function makeMon(key, x, y, boss) {
-  const M = runMon(key), L = monLevel(), s = monStats(key, L, boss, M, RUN && RUN.fi ? RUN.fi.forca : 1), dif = RUN ? dgDif(RUN.d.id) : 1; s.gold *= dif; s.xp *= dif;
+  const M = runMon(key), L = monLevel(), s = monStats(key, L, boss, M, RUN && RUN.fi ? RUN.fi.forca : 1), dif = RUN ? dgDif(RUN.d.id) : 1; s.gold *= dif * OURO_DG; s.xp *= dif; if (RUN && RUN.d.mina) { const q = monStats(key, CH.lvl, boss, M); s.gold = q.gold * 1.2 * OURO_DG; s.xp = q.xp * 1.2 }   // na mina o monstro é bem mais forte que você, mas o ouro e a experiência seguem o seu nível
   return ent({ kind: 'm', key, M, x, y, lvl: L, boss, hp: s.mhp, mhp: s.mhp, atk: s.atk, def: s.def, gold: s.gold, xp: s.xp, spr: monSprite(M), scale: M.scale || 1, fly: M.fly, aura: boss ? (M.tint || '#ff4d4d') : null,
     anim: 'slash', home: { x, y }, lastStep: now + Math.random() * 600, lastAtk: now + 400, slow: 0, dots: [], bossT: boss ? M.boss.map(b => now + b.every * (.5 + Math.random() * .5)) : null, dir: 0 });
 }

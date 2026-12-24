@@ -2,7 +2,8 @@
 let forgeSel = null, forgeFrag = false;
 let forgeTab = 'refino';
 /* FORJA MÍTICA: transforma um item Lendário num Mítico do mesmo tipo (e do mesmo conjunto) */
-function mythicCost(it) { const L = Math.max(it.ilvl, 1); return { gold: Math.round(20000 + L * 900), frag: 120 + Math.floor(L / 4), adamantita: 15 + Math.floor(L / 25), mitril: 25 + Math.floor(L / 15), cristal: 10 + Math.floor(L / 30) } }
+/* o Mítico nasce no nível do item ou no seu, o que for maior: o custo segue esse mesmo nível, igual para arma, armadura e joia (v94) */
+function mythicCost(it) { const L = Math.max(it.ilvl, CH ? CH.lvl : 1, 1); return { gold: Math.round(20000 + L * 900), frag: 120 + Math.floor(L / 4), adamantita: 15 + Math.floor(L / 25), mitril: 25 + Math.floor(L / 15), cristal: 10 + Math.floor(L / 30) } }
 function openMythicForge() {
   const leg = [...Object.values(CH.eq).filter(Boolean), ...CH.inv].filter(i => i.r === 4).sort((a, b) => b.ilvl - a.ilvl); const sel = leg.find(i => i.uid === forgeSel) || leg[0];
   let det = '<p class="mut">Você precisa de um item <b style="color:#ff9f1a">Lendário</b>. Ele vira um <b style="color:#ff3d6e">Mítico</b> do mesmo tipo, com 5 atributos extras e 3 engastes. Itens de conjunto continuam no mesmo conjunto.</p>';
@@ -10,7 +11,7 @@ function openMythicForge() {
     const c = mythicCost(sel), have = { gold: CH.gold, frag: CH.mats.fragmento || 0, adamantita: CH.mats.adamantita || 0, mitril: CH.mats.mitril || 0, cristal: CH.mats.cristal || 0 };
     const row = (k, n, lbl) => `<div class="row"><div>${lbl}</div><b class="${have[k] >= n ? 'up' : 'down'}">${fmt(have[k])} / ${fmt(n)}</b></div>`;
     const ok = Object.keys(c).every(k => have[k] >= c[k]);
-    det = `${itemInfo(sel)}<h4>Custo da Forja Mítica</h4>${row('gold', c.gold, 'Ouro')}${row('frag', c.frag, 'Fragmento Arcano (desmonte itens)')}${row('adamantita', c.adamantita, 'Adamantita (Minas, camadas 7 a 10)')}${row('mitril', c.mitril, 'Mitril')}${row('cristal', c.cristal, 'Cristal Arcano')}
+    det = `${itemInfo(sel)}<h4>Custo da Forja Mítica</h4>${row('gold', c.gold, 'Ouro')}${row('frag', c.frag, 'Fragmento Arcano (desmonte itens)')}${row('adamantita', c.adamantita, 'Adamantita (Minas, camadas 9 e 10)')}${row('mitril', c.mitril, 'Mitril (Minas, camadas 9 e 10)')}${row('cristal', c.cristal, 'Cristal Arcano')}
       <div class="acts"><button class="gbtn" id="fMyth" ${ok ? '' : 'disabled'}>Forjar Mítico</button></div><p class="mut">O item novo mantém o refino e as gemas.</p>`;
   }
   return `<div class="bag"><div class="invw"><div class="igrid">${leg.map(i => itemCell(i, sel && sel.uid === i.uid)).join('') || '<p class="mut">Nenhum item lendário.</p>'}</div></div><div class="invw">${det}</div></div>`;
@@ -63,9 +64,7 @@ function forgeTabs() { return `<div class="tabs"><button data-ft="refino" aria-p
 function forgeTabBind(b) { b.querySelectorAll('[data-ft]').forEach(x => x.onclick = () => { forgeTab = x.dataset.ft; openForge() }) }
 function openJeweler() {
   const rows = GEMS.map(G => [1, 2, 3, 4].map(t => { const k = G.id + '_' + t, n = CH.gems[k] || 0; return n >= 3 ? `<div class="row"><div>${ic(gemIcon(G.id, t), 'inl')} 3× ${G.n} ${GEM_TIERS[t - 1]} → 1× ${GEM_TIERS[t]}</div><button data-cb="${k}">Fundir (${n})</button></div>` : '' }).join('')).join('');
-  const price = 400 + CH.lvl * 60;
-  openWin('Safira, a Joalheira', `<p>“Gemas dão poder aos engastes dos seus itens. Junte três iguais e eu fundo numa melhor.”</p>${rows || '<p class="mut">Você não tem 3 gemas iguais para fundir.</p>'}<div class="row"><div>Gema lascada aleatória<small>Rubi, Safira, Esmeralda, Topázio ou Ametista</small></div><button id="jBuy" ${CH.gold >= price ? '' : 'disabled'}>${fmt(price)} ouro</button></div>`, { after: b => {
+  openWin('Safira, a Joalheira', `<p>“Gemas dão poder aos engastes dos seus itens. Junte três iguais e eu fundo numa melhor.”</p>${rows || '<p class="mut">Você não tem 3 gemas iguais para fundir.</p>'}`, { after: b => {
     b.querySelectorAll('[data-cb]').forEach(x => x.onclick = () => { const k = x.dataset.cb, [id, t] = k.split('_'); CH.gems[k] -= 3; const nk = id + '_' + (+t + 1); CH.gems[nk] = (CH.gems[nk] || 0) + 1; log('Gemas fundidas!', 'p'); openJeweler() });
-    const bb = b.querySelector('#jBuy'); if (bb) bb.onclick = () => { CH.gold -= price; giveGem(1); openJeweler() };
   }});
 }

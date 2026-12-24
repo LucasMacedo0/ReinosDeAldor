@@ -30,7 +30,7 @@ startRun = async function (d, floor, mode) {
   if (joining) OL.dg = { role: 'guest', key: joining.key, host: joining.host, hostName: joining.hostName, d: d.id };
   await startRun0(d, floor, mode);
   if (!RUN || RUN.d !== d) { if (joining) OL.dg = null; return }
-  if (joining) { MONS = []; RUN.bossAlive = false; gSend({ k: 'join' }, joining.host); log(`Você entrou na dungeon do grupo de ${joining.hostName}. Os monstros são os mesmos para todos.`, 'b'); return }
+  if (joining) { MONS = []; RUN.bossAlive = false; gSend({ k: 'join', ...(souFan() ? { q: 1 } : {}) }, joining.host); if (!ADMF.vg) log(`Você entrou na dungeon do grupo de ${joining.hostName}. Os monstros são os mesmos para todos.`, 'b'); return }
   if (window.ONLINE && OL.on && RUN.mode === 'manual' && !d.mina && gOthers().length) {
     OL.dg = { role: 'host', key: 'g:' + OL.me, d: d.id, guests: new Set() };
     gSend({ k: 'open', d: d.id, f: RUN.floor, key: OL.dg.key });
@@ -121,9 +121,9 @@ function gRecv(m) {
     case 'open': {
       if (OL.dg || (MAP && MAP.arena)) { log(`${m.name} entrou numa dungeon com o grupo. Saia de onde está e use /grupo para entrar junto.`, 'b'); GDG.lastOpen = { ...d, host: m.from, hostName: m.name }; break }
       GDG.lastOpen = { ...d, host: m.from, hostName: m.name }; gInvite(); break }
-    case 'join': if (gHost()) { OL.dg.guests.add(m.from); gSend({ k: 'floor', f: RUN.floor }, m.from); log(`${m.name} entrou na sua dungeon.`, 'b') } break;
-    case 'bye': if (gHost()) { OL.dg.guests.delete(m.from); OL.rp.delete(m.from); log(`${m.name} saiu da dungeon.`, 'w') } break;
-    case 'close': if (OL.dg && OL.dg.role === 'guest' && m.from === OL.dg.host) { OL.dg = null; log(`${m.name} saiu e a dungeon do grupo terminou. Voltando para a cidade.`, 'w'); leaveRun0() } GDG.lastOpen = null; break;
+    case 'join': if (gHost()) { OL.dg.guests.add(m.from); gSend({ k: 'floor', f: RUN.floor }, m.from); if (!d.q && m.name) log(`${m.name} entrou na sua dungeon.`, 'b') } break;
+    case 'bye': if (gHost()) { OL.dg.guests.delete(m.from); OL.rp.delete(m.from); if (m.name) log(`${m.name} saiu da dungeon.`, 'w') } break;
+    case 'close': if (OL.dg && OL.dg.role === 'guest' && m.from === OL.dg.host) { const av = ADMF.vg === m.from; OL.dg = null; log(av ? 'O jogador saiu da dungeon. Voltando para a cidade.' : `${m.name} saiu e a dungeon do grupo terminou. Voltando para a cidade.`, 'w'); if (av) admSolta(); leaveRun0() } GDG.lastOpen = null; break;
     case 'floor': if (OL.dg && m.from === OL.dg.host) gAndar(d.f); break;
     case 'ms': if (OL.dg && m.from === OL.dg.host) { gAndar(d.f); gSync(d) } break;   // v65: se ficou em outro andar por qualquer motivo, alcança o líder na hora
     case 'kill': if (gGuest() && m.from === OL.dg.host) { const t = MONS.find(q => q.nid === d.n); if (t) { GDG.allowKill = true; t.hp = 0; try { killMon0(t) } finally { GDG.allowKill = false } } } break;

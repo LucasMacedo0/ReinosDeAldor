@@ -33,7 +33,7 @@ function salaoMapa(D, volta) {
   const g = M.ground.getContext('2d'); g.imageSmoothingEnabled = true; for (const [x, z] of [[cx + .5, 74], [cx - 4, 46], [cx + 5, 46]]) g.drawImage(brasao(D.g.icone), x * T - z / 2, 5.4 * T - z / 2, z, z); return M;
 }
 async function entraSalao(demo) {
-  if (PT || OL.pvp || OL.dg || RUN) return log('Volte para a cidade antes de ir ao Salão.', 'w'); let D = SAL_DEMO; if (!demo) { try { D = await api('guilda?salao=1') } catch (e) { return alertWin(esc(e.message)) } } uiCloseAll(); await salaoPoe(D); banner('Salão da Guilda', D.g.nome); log('Sente-se perto da fogueira com um companheiro para ganhar o Brilho da Fogueira.', 'b');
+  if (PT || OL.pvp || dgPreso() || RUN) return log('Volte para a cidade antes de ir ao Salão.', 'w'); let D = SAL_DEMO; if (!demo) { try { D = await api('guilda?salao=1') } catch (e) { return alertWin(esc(e.message)) } } uiCloseAll(); await salaoPoe(D); banner('Salão da Guilda', D.g.nome); log('Sente-se perto da fogueira com um companheiro para ganhar o Brilho da Fogueira.', 'b');
 }
 async function salaoPoe(D, at) {
   const I = noSalao() ? MAP.inside : null, volta = I ? { id: I.city, at: I.door } : { id: MAP && !MAP.inside && MAP.id || CH.city || CIDADE_INICIAL, at: MAP && !MAP.inside && P ? [P.x, P.y] : null }; if (!GIMG.complete) await new Promise(r => { GIMG.addEventListener('load', r, { once: true }); setTimeout(r, 1500) }); SALAO.d = D; flash('#ffcf8a', .3); poeInterior(salaoMapa(D, volta), at || [21, 31]); if (at) P.dir = 0; audioScene();

@@ -10,7 +10,7 @@
 const curto = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m >= 1440 ? `${Math.floor(m / 1440)} d` : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? m % 60 + ' min' : ''}`.trim() : `${m} min` };
 
 /* ---------- HOJE ---------- */
-function vaiPropriedade() { uiCloseAll(); if (PT || OL.pvp || OL.dg) return log('Termine o que está fazendo antes.', 'w'); if (RUN && RUN.d.torre) torreSai(1); if (!MAP || MAP.id !== 'casa' || MAP.inside) travelTo('casa') }
+function vaiPropriedade() { uiCloseAll(); if (PT || OL.pvp || dgPreso()) return log('Termine o que está fazendo antes.', 'w'); if (RUN && RUN.d.torre) torreSai(1); if (!MAP || MAP.id !== 'casa' || MAP.inside) travelTo('casa') }
 function hojeCartoes() {
   const L = [], t = evT(), add = (k, i, n, ok, d, bt, f) => L.push({ k, i, n, ok, d, bt, f }); rollMissions(CH);
   add('login', 'present', 'Presente do dia', !CH.login.claimed, CH.login.claimed ? `Recebido. Dia ${CH.login.streak} de 7` : `Dia ${CH.login.streak} de 7 esperando você`, CH.login.claimed ? 'Ver' : 'Receber', openMissions);

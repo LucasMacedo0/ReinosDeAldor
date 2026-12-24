@@ -5,11 +5,11 @@
    1 minuto de verdade = 1 hora no jogo.
    ===================================================================== */
 const RELOGIO = (() => {
-  const s = window.__SRV_T || null; let base = s ? s.t : 0, at = s ? s.at : 0, off = 0, cl = null;
+  const s = window.__SRV_T || null; let base = s ? s.t : 0, at = s ? s.at : 0, off = 0, cl = null, es = '';
   return Object.freeze({
     agora: () => base ? base + performance.now() - at : Date.now(),
-    acerta(m) { if (m.agora) { base = +m.agora; at = performance.now() } if ('off' in m) off = +m.off || 0; if ('cl' in m) cl = m.cl || null },
-    get off() { return off }, clima: () => cl && cl.ate > RELOGIO.agora() ? cl.t : null,
+    acerta(m) { if (m.agora) { base = +m.agora; at = performance.now() } if ('off' in m) off = +m.off || 0; if ('cl' in m) cl = m.cl || null; if ('es' in m) es = m.es || '' },
+    get off() { return off }, est: () => es, clima: () => cl && cl.ate > RELOGIO.agora() ? cl.t : null,
   });
 })();
 /* número fixo entre 0 e 1 para cada combinação: o mesmo em todos os computadores */

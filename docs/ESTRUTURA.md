@@ -466,3 +466,10 @@ Folhas `assets/mon/<nome>.webp` com 9 colunas (parado + 8 passos; ataque 7; mort
 
 ### v93 — personagens em alta
 `js/engine/suave93.js`: `sv93(folha, linha, coluna)` amplia o quadro 64×64 para 192×192 com contorno liso e guarda (até 300 quadros; 2 novos por tela). Usado em `drawSprite`, `drawPreview` e no guarda-roupa. Desligado no gráfico Baixa.
+
+### v94 — estações, anúncios e poderes do ADM
+- `js/engine/estacoes94.js`: `estMundo()` (relógio do servidor, 3 dias cada; o ADM força em `/api/admin/mundo` com `estacao`). Pinta cada bloco de chão (`estPinta`) e uma cópia do atlas só com as peças usadas (`ESTC.monta`). Nevália guarda o mapa com neve; a troca neve → grama é só no desenho.
+- `js/ui/arauto94.js` + `css/v94.css`: `arauto({k,t,s,i,c,b})`, faixa de anúncio em fila.
+- `js/adm/poder94.js`: invisível (`fan` no hello; o servidor não manda nada dele aos outros), ir até um jogador (`adir`/`advg`/`vig`: o jogador visitado vira anfitrião em silêncio) e editor de atributos do item.
+- Ritmo: `RITMO.cd` .72. `OURO_DG` .85 nas dungeons (cliente, offline e servidor). Mina: `mineLevel` 2× a 2,5×; ouro e XP seguem o nível do herói.
+- `ferramentas/atributos.mjs`: mede quanto cada atributo rende por especialização.

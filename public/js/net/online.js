@@ -20,7 +20,7 @@ function olSend(o) { if (OL.ws && OL.ws.readyState === 1) { try { OL.ws.send(JSO
 function olStatus(on) { const el = document.getElementById('olDot'); if (el) { el.dataset.on = on ? 1 : 0; el.title = on ? `Online · ${OL.online} jogador(es)` : 'Desconectado do online' } }
 function olHello() {
   if (!CH) return; const pt = CH.pets && CH.pets.active, o = pt && CH.pets.owned[pt]; let r = 0; if (gearOn()) for (const k in CH.eq || {}) if (CH.eq[k]) r = Math.max(r, CH.eq[k].r);
-  olSend({ t: 'hello', volta: voltaLe() ? 1 : 0, cid: CH.id, name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, pet: o ? { id: pt, l: o.lvl, f: o.forma ?? null, a: o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0, w: o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0, d: o.lado || 0 } : null, r, w: armaInfo() });
+  olSend({ t: 'hello', ...(ADMF.fan && isAdm() ? { fan: 1 } : {}), volta: voltaLe() ? 1 : 0, cid: CH.id, name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, pet: o ? { id: pt, l: o.lvl, f: o.forma ?? null, a: o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0, w: o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0, d: o.lado || 0 } : null, r, w: armaInfo() });
 }
 /* v50: nível, set, visual e pet são avisados na hora em que mudam (no máximo 1 vez por segundo, e só se mudou) */
 let olSg = '', olSgT = 0;
@@ -32,8 +32,8 @@ function olMap() { return MAP && MAP.kind === 'city' && !MAP.arena && (!MAP.insi
 /* manda a posição quando muda (e de vez em quando, para quem acabou de chegar) */
 function olTick() {
   if (!OL.ws || OL.ws.readyState !== 1 || !CH || !P || SCREEN !== 'game') return;
-  olMuda(); const k = olMap() + ':' + P.x + ':' + P.y + ':' + P.dir;
-  if (k !== OL.last || now - OL.lastT > 25000) { OL.last = k; OL.lastT = now; olSend({ t: 'pos', map: olMap(), x: P.x, y: P.y, dir: P.dir }) }
+  olMuda(); const rr = ondeRun(), k = (rr || '') + '|' + olMap() + ':' + P.x + ':' + P.y + ':' + P.dir;
+  if (k !== OL.last || now - OL.lastT > 25000) { OL.last = k; OL.lastT = now; olSend({ t: 'pos', map: olMap(), x: P.x, y: P.y, dir: P.dir, ...(rr ? { r: rr } : {}) }) }
   for (const e of OL.rp.values()) { if (e.moving && now - e.mt >= e.dur) e.moving = false; if (e.petE) olFollow(e.petE, e, 1); if (e.sum) { e.sum = e.sum.filter(q => q.end > now); e.sum.forEach((q, i) => olFollow(q, e, 1 + (i >> 1))) } }
   if (OL.pvp && ARN && now > ARN.start + 4000 && now - (OL.pvp.rx || ARN.start) > 8000 && now - (OL.pvp.claimT || 0) > 4000) { OL.pvp.claimT = now; olSend({ t: 'pclaim' }); if (!OL.pvp.warned) { OL.pvp.warned = 1; log('O oponente parou de responder. Se ele saiu, a vitória é sua.', 'w') } }
   pvpEstado()

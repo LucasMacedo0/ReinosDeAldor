@@ -11,7 +11,7 @@
      o herói bate e aguenta. Fraco demais para o andar = não ganha ali.
    A folga é grande de propósito: jogador honesto não sente.
    ===================================================================== */
-import { dgDif, dgConverte, xpPenalty, ficha, monStats, killsNeeded, xpFor, petFeedCost, petVenda, SLOTS, SETS, GEMS, PETS, FISH, STORY, COS_P, RARITIES, CLASSES, torreConfere } from './regras.js';
+import { OURO_DG, dgDif, dgConverte, xpPenalty, ficha, monStats, killsNeeded, xpFor, petFeedCost, petVenda, SLOTS, SETS, GEMS, PETS, FISH, STORY, COS_P, RARITIES, CLASSES, torreConfere } from './regras.js';
 const num = v => Number.isFinite(+v) ? +v : 0, clampN = (v, a, b) => Math.max(a, Math.min(b, num(v)));
 /* experiência somada desde o nível 1 */
 /* v63: quatro trajes da arqueira saíram da loja e as fichas voltam uma vez só. Vale apenas para quem já tinha o traje guardado aqui; ninguém consegue colocá-lo de novo. */
@@ -70,7 +70,7 @@ function ritmo(f, lvl, loc, tab, ev, ajuda) {
   if (!loc || !loc.id) return o; const q = tab(loc.id), fl = Math.max(1, Math.floor(num(loc.f))), L = q ? q[0] + (fl - 1) * q[1] : loc.id === 'natal' ? lvl - 2 + Math.min(fl, AND.maxNatal) : loc.id === 'guilda' ? lvl : lvl + 25, dif = dgDif(loc.id), forca = q ? dif * (1 + ((fl - 1) % 10) * .06) * (1 + .12 * Math.log(1 + Math.floor((fl - 1) / 10))) : 1;
   const k = o.k = matador(f, L, forca, ajuda); if (!k) { o.ok = 0; return o } const pen = xpPenalty(L, lvl);
   o.x += k * dif * xpMob(L) * 1.75 * pen * (1 + (f.xp + 115) / 100) * (ev.xp || 1) * (loc.id === 'guilda' ? 2.5 : 1) * 1.3;
-  o.w += k * dif * (4 + L * 1.1) * 2.4 * (1 + (f.ouro + 100) / 100) * (ev.gold || 1) + k * (10 + 2.2 * L) * 6 * (1 + f.mf / 150) * (ev.drop || 1); return o;
+  o.w += k * dif * OURO_DG * (4 + L * 1.1) * 2.4 * (1 + (f.ouro + 100) / 100) * (ev.gold || 1) + k * (10 + 2.2 * L) * 6 * (1 + f.mf / 150) * (ev.drop || 1); return o;
 }
 /* compara o personagem c com o que estava guardado (ant) e corta o impossível.
    b = caixinha guardada · dt em segundos · o = { tab, ev, loc0, off, doado, cassino, ajuda, andarMax } */
