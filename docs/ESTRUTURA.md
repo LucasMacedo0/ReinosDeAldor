@@ -516,3 +516,6 @@ Servidor: `cobra()` (aventureiro, criar guilda e doar entram na conta `srv.cas`;
 ### v107 — revisão completa contra trapaça
 Conferência (confere.js): tabelas só por chave própria (`tem`, `CHAVE`), `limpa()` também no salvo antigo, minério pelo preço de venda do nível (`vMat`), história com nível/andar e prêmio único (`b.hs`), Torre com caixinha (`b.tw`) e força, dívida (`b.dv`), sobra de prêmio (`b.gd`), `itemNovo`. Salvar: um por vez por conta (`FILA`), prêmios em `grants` com `used`, `cid`, `item` (`tomaPremio`), expedição só com tempo valendo, cópia "outro aparelho" a cada 10 min. `escondeAdm()`: a conta do ADM deixa de ser a número 1.
 Tempo real: `save()` grava só o que a mensagem mudou, `limpaPa`, convite guardado (`cv`), `lutas` (23 s no mínimo), `parDia`, `nomeOk` (só letras latinas, nomes reservados), `freio`, evento perdido em `ep`. Partidas: posição limitada em `pos()`, dano médio na raide (`p.mb`). Cliente: `frame()` nunca para, `inspLimpa`, `gAndar`.
+
+### v108 — aba Bloqueios no editor de cidade
+`js/adm/bloqueios108.js`: `bqSobras()` acha quadros de `MAP.blk` sem objeto por perto (amarelo); ferramentas `sobra`, `pen` e `rect` (`CE.bqt`). Salva pelo botão de sempre. Sem novidade para os jogadores.

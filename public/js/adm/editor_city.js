@@ -30,11 +30,11 @@ function ceReload(def, sx = 0, sy = 0) {
   CITIZ = CITIZ.filter(c => !isBlk(c.x + sx, c.y + sy)).map(c => { c.x += sx; c.y += sy; c.fx = c.x; c.fy = c.y; return c });
   const f = findFreeTile([clamp(px, 0, MAP.W - 1), clamp(py, 0, MAP.H - 1)]) || MAP.start; P.x = P.fx = f[0]; P.y = P.fy = f[1]; P.moving = false; P.path = null; if (PET) { PET.x = PET.fx = P.x; PET.y = PET.fy = P.y } area = ''; CE.sel = null; uiMapChanged();
 }
-function ceUndo() { const s = CE.undo.pop(); if (s) { ceReload(JSON.parse(s)); renderCityEd() } }
+function ceUndo() { const s = CE.undo.pop(); CE.bqs = null; if (s) { ceReload(JSON.parse(s)); renderCityEd() } }
 /* ---------- painel ---------- */
 function renderCityEd() {
   if (DL.on) { renderDunLive(); return }
-  const tabs = [['obj', 'Objetos'], ['est', 'Estradas'], ['piso', 'Piso'], ['mapa', 'Mapa'], ['npc', 'NPCs'], ['luz', 'Luzes'], ['portal', 'Portais'], ['coleta', 'Coleta'], ['fant', 'Fantoches'], ['cidade', 'Cidade']];
+  const tabs = [['obj', 'Objetos'], ['est', 'Estradas'], ['piso', 'Piso'], ['mapa', 'Mapa'], ['bloq', 'Bloqueios'], ['npc', 'NPCs'], ['luz', 'Luzes'], ['portal', 'Portais'], ['coleta', 'Coleta'], ['fant', 'Fantoches'], ['cidade', 'Cidade']];
   let body = '';
   if (CE.tab === 'obj') {
     body = ceObjHtml();
@@ -51,6 +51,8 @@ function renderCityEd() {
     <div class="grow sm"><span></span><button data-gr="top:-1">cortar em cima</button><span></span><button data-gr="left:-1">cortar esquerda</button><span></span><button data-gr="right:-1">cortar direita</button><span></span><button data-gr="bottom:-1">cortar embaixo</button><span></span></div>
     <label class="sel"><input type="checkbox" id="ceEdge" ${CE.edge !== false ? 'checked' : ''}> ao aumentar, abrir a borda antiga (tira as árvores e pedras que fechavam o caminho)</label>
     <label class="sel"><input type="checkbox" id="ceCol" ${CE.col ? 'checked' : ''}> Pintar colisão (vermelho = não dá para andar)</label><p class="mut">Com a colisão ligada, clique e arraste no mapa para marcar ou desmarcar.</p>`;
+  } else if (CE.tab === 'bloq') {
+    body = bloqHtml();
   } else if (CE.tab === 'npc') {
     const list = MAP.def.npcs || [], n = CE.npc ? list.find(q => q.id === CE.npc) : null, lk = n && (n.look || {});
     const pt = n && npcPartes(n); body = CE.nadd ? npcGaleria() : `<input id="ceNq" placeholder="Buscar NPC…" value="${esc(CE.nq || '')}"><p class="mut">Arraste o NPC no mapa, ou escolha aqui e clique no lugar novo. Vale para todos.</p><div class="nlist">${list.map(q => `<button data-np="${q.id}" aria-pressed="${CE.npc === q.id}">${esc(q.n)}<small>${esc(q.r || '')}</small></button>`).join('')}</div><div class="acts" style="margin:4px 0"><button class="gbtn" id="ceNpcNew">+ Adicionar NPC</button></div>
@@ -102,6 +104,7 @@ function bindCityEd() {
     q('#ceGrow').onchange = e => CE.grow = clamp(+e.target.value || 1, 1, 60); q('#ceFill').onchange = e => CE.fill = e.target.value; q('#ceEdge').onchange = e => CE.edge = e.target.checked; q('#ceCol').onchange = e => { CE.col = e.target.checked };
     all('[data-gr]', b => b.onclick = () => { const [side, sg] = b.dataset.gr.split(':'); resizeCity(side, CE.grow * +sg, CE.fill); renderCityEd() });
   }
+  if (CE.tab === 'bloq') bloqBind(R);
   if (CE.tab === 'npc' && CE.nadd) npcGalBind(R);
   else if (CE.tab === 'npc') {
     { const f = () => all('[data-np]', b => b.hidden = !b.textContent.toLowerCase().includes((CE.nq || '').toLowerCase())), i = q('#ceNq'); i.oninput = () => { CE.nq = i.value; f() }; f(); const s = q('.nlist [aria-pressed=true]'); if (s) s.scrollIntoView({ block: 'nearest' }) }
@@ -231,6 +234,7 @@ cv.addEventListener('pointerdown', e => {
   const [wx, wy, tx, ty] = worldPt(e); if (tx < 0 || ty < 0 || tx >= MAP.W || ty >= MAP.H) return;
   if (CE.tab === 'npc' && CE.nadd) { if (CE.nmod == null || tx < 0 || ty < 0 || tx >= MAP.W || ty >= MAP.H) return; ceSnap(); const d = cityFromMap(MAP), n = npcNovo(CE.nmod, tx, ty, CE.ndir); d.npcs = [...(d.npcs || []), n]; ceReload(d); CE.npc = n.id; CE.nadd = 0; renderCityEd(); admMsg(`${n.n} colocado. Clique em Salvar para valer para todos.`); return }
   { const n = CE.tab === 'npc' || CE.tab === 'obj' && CE.tool === 'selecionar' ? npcEm(wx, wy) : null; if (n) { ceSnap(); CE.npc = n.id; CE.ndrag = { n, x: tx, y: ty }; if (CE.tab === 'npc') renderCityEd(); return } }
+  if (CE.tab === 'bloq') { bloqDown(tx, ty); return }
   if (CE.tab === 'mapa' && CE.col) { ceSnap(); const i = ty * MAP.W + tx; CE.paintV = MAP.blk[i] ? 0 : 1; MAP.blk[i] = CE.paintV; return }
   if (CE.tab === 'obj') {
     if (CE.tool === 'colocar') placeObj(tx, ty);
@@ -260,11 +264,12 @@ cv.addEventListener('pointermove', e => {
   if (CE.ndrag && e.buttons && tx >= 0 && ty >= 0 && tx < MAP.W && ty < MAP.H) { const n = CE.ndrag.n; n.x = n.fx = tx; n.y = n.fy = ty; n.moving = false; n.cx = null }
   if (CE.drag && e.buttons) { const D = CE.drag, o = D.o, dx = Math.round((wx - D.wx) / 4) * 4, dy = Math.round((wy - D.wy) / 4) * 4; o.x = D.x + dx; o.y = D.y + dy; o.by = D.by + dy; o._b = null }
   if (CE.tab === 'mapa' && CE.col && e.buttons && CE.paintV != null && tx >= 0 && ty >= 0 && tx < MAP.W && ty < MAP.H) MAP.blk[ty * MAP.W + tx] = CE.paintV;
+  if (CE.tab === 'bloq' && e.buttons && CE.bqd && CE.bqt === 'pen') bloqPinta(tx, ty);
   if (CE.tab === 'est') ceEstMove(e, wx, wy);
   if (CE.tab === 'piso' && e.buttons && CE.fdown && CE.ftool === 'pen') paintFloor(tx, ty);
 }, true);
 cv.addEventListener('pointerup', e => {
-  if (CE.eds) ceEstUp(e);
+  if (CE.eds) ceEstUp(e); if (CE.bqd) bloqUp(worldPt(e));
   if (CE.ndrag) { const { n, x, y } = CE.ndrag; CE.ndrag = null; if (n.x !== x || n.y !== y) { const d = cityFromMap(MAP); ceReload(d); admMsg(`${n.n} mudou de lugar. Clique em Salvar para valer para todos.`) } renderCityEd() }
   if (CE.drag) { if (CE.drag.bk) footSet(CE.drag.o, 1); CE.drag = null; ceMudou() }
   if (CE.fdown && CE.on) { const [, , tx, ty] = worldPt(e); if (CE.ftool === 'rect') floorRect(CE.fdown[0], CE.fdown[1], tx, ty); else floorDone(); CE.fdown = null }
@@ -286,6 +291,7 @@ addEventListener('keydown', e => {
 function drawCityEd(c) {
   if (!CE.on || !MAP || MAP.kind !== 'city') return;
   c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 1; for (let x = Math.floor(camX / T); x * T < camX + vw; x++) { c.beginPath(); c.moveTo(x * T, camY); c.lineTo(x * T, camY + vh); c.stroke() } for (let y = Math.floor(camY / T); y * T < camY + vh; y++) { c.beginPath(); c.moveTo(camX, y * T); c.lineTo(camX + vw, y * T); c.stroke() }
+  if (CE.tab === 'bloq') bloqDraw(c);
   c.strokeStyle = 'rgba(255,90,90,.8)'; c.lineWidth = 3; c.strokeRect(0, 0, MAP.W * T, MAP.H * T);
   if (CE.hov) { const [tx, ty, wx, wy] = CE.hov; c.strokeStyle = '#ffb0b0'; c.lineWidth = 2;
     if (CE.tab === 'est') { ceEstDraw(c, wx, wy) }
