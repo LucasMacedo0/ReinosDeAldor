@@ -53,7 +53,7 @@ function renderCityEd() {
     <label class="sel"><input type="checkbox" id="ceCol" ${CE.col ? 'checked' : ''}> Pintar colisão (vermelho = não dá para andar)</label><p class="mut">Com a colisão ligada, clique e arraste no mapa para marcar ou desmarcar.</p>`;
   } else if (CE.tab === 'npc') {
     const list = MAP.def.npcs || [], n = CE.npc ? list.find(q => q.id === CE.npc) : null, lk = n && (n.look || {});
-    body = `<div class="nlist">${list.map(q => `<button data-np="${q.id}" aria-pressed="${CE.npc === q.id}">${esc(q.n)}<small>${esc(q.r || '')}</small></button>`).join('')}</div><div class="acts" style="margin:4px 0"><button class="gbtn" id="ceNpcNew">+ Novo NPC aqui</button></div>
+    body = `<input id="ceNq" placeholder="Buscar NPC…" value="${esc(CE.nq || '')}"><p class="mut">Arraste o NPC no mapa, ou escolha aqui e clique no lugar novo. Vale para todos.</p><div class="nlist">${list.map(q => `<button data-np="${q.id}" aria-pressed="${CE.npc === q.id}">${esc(q.n)}<small>${esc(q.r || '')}</small></button>`).join('')}</div><div class="acts" style="margin:4px 0"><button class="gbtn" id="ceNpcNew">+ Novo NPC aqui</button></div>
     ${n ? `<p class="mut">Clique no mapa para mudar ${esc(n.n)} de lugar.</p><div class="af1"><label>Nome<input data-nf="n" value="${esc(n.n)}"></label><label>Título<input data-nf="r" value="${esc(n.r || '')}"></label>
       <label>Função<select data-nf="fn">${Object.entries(NPC_FN).map(([k, v]) => `<option value="${k}" ${(n.fn || '') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}<option value="" ${!n.fn ? 'selected' : ''}>a original</option></select></label>
       ${n.fn === 'loja' ? `<label>Loja<select data-nf="shop">${shopIds().map(id => `<option value="${id}" ${(n.shop || 'suprimentos') === id ? 'selected' : ''}>${esc(getShop(id).n)}</option>`).join('')}</select></label><div class="acts"><button class="gbtn" id="ceShopEd">Editar produtos e preços</button><button class="sbtn" id="ceShopNew">+ Loja nova para este NPC</button></div>` : ''}
@@ -103,6 +103,7 @@ function bindCityEd() {
     all('[data-gr]', b => b.onclick = () => { const [side, sg] = b.dataset.gr.split(':'); resizeCity(side, CE.grow * +sg, CE.fill); renderCityEd() });
   }
   if (CE.tab === 'npc') {
+    { const f = () => all('[data-np]', b => b.hidden = !b.textContent.toLowerCase().includes((CE.nq || '').toLowerCase())), i = q('#ceNq'); i.oninput = () => { CE.nq = i.value; f() }; f(); const s = q('.nlist [aria-pressed=true]'); if (s) s.scrollIntoView({ block: 'nearest' }) }
     all('[data-np]', b => b.onclick = () => { CE.npc = b.dataset.np; renderCityEd() });
     q('#ceNpcNew').onclick = () => { ceSnap(); const d = cityFromMap(MAP), id = 'npc_' + Date.now().toString(36); d.npcs.push({ id, n: 'Novo NPC', r: 'Morador', x: P.x + 1, y: P.y, dir: 0, fn: 'fala', fala: ['Olá, aventureiro!'], look: { cls: 'sacerdotisa', tone: 'light', hair: 'long', hairC: '#6b4a2b', chestC: '#3a7bd5', legsC: '#2a2a2e', feetC: '#2a2a2e', accC: '#c9a227', hat: false } }); ceReload(d); CE.npc = id; renderCityEd() };
     const npcEdit = fn => { ceSnap(); const d = cityFromMap(MAP), n = d.npcs.find(q => q.id === CE.npc); fn(n, d); if (n && n.look) delete A.lpc['look:' + n.id]; ceReload(d); renderCityEd() };
@@ -148,7 +149,12 @@ function objOp(op, v) {
   if (op === 'del') { if (o.bk) footSet(o, 0); MAP.objs = MAP.objs.filter(q => q !== o); CE.sel = null; ceMudou() }
   o._b = null; luzesObj(MAP); if (DL.on) dlGuarda(); if (!['tint', 'ta', 'cl', 'sc'].includes(op)) renderCityEd();
 }
-function objAt(wx, wy) { const k = o => (o.by ?? objBox(o).foot) - (chaoObj(o.s) ? 1e6 : 0); return (DL.on ? MAP.objs.filter(o => o.dc) : [...MAP.objs]).sort((a, b) => k(b) - k(a)).find(o => { const b = objBox(o); return wx >= b.x && wx <= b.x + b.w && wy >= b.y && wy <= b.y + b.h }) }
+/* NPC embaixo do mouse */
+const npcEm = (wx, wy) => NPCE.filter(n => (MAP.def.npcs || []).some(q => q.id === n.id)).find(n => { const [x, y] = pos(n); return wx > x + 2 && wx < x + 30 && wy > y - 28 && wy < y + 34 });
+/* o clique pega o que está desenhado: a parte transparente de uma árvore não esconde mais a casa atrás dela */
+const PXC = document.createElement('canvas'); PXC.width = PXC.height = 3; const PXG = PXC.getContext('2d', { willReadFrequently: true });
+function objTocado(o, wx, wy) { const b = objBox(o); if (!(wx >= b.x && wx <= b.x + b.w && wy >= b.y && wy <= b.y + b.h)) return false; try { PXG.setTransform(1, 0, 0, 1, 0, 0); PXG.clearRect(0, 0, 3, 3); PXG.translate(1 - wx, 1 - wy); drawObj(PXG, o); const a = PXG.getImageData(0, 0, 3, 3).data; for (let i = 3; i < 36; i += 4) if (a[i] > 90) return true; return false } catch (e) { return true } }
+function objAt(wx, wy) { const k = o => (o.by ?? objBox(o).foot) - (chaoObj(o.s) ? 1e6 : 0); return (DL.on ? MAP.objs.filter(o => o.dc) : [...MAP.objs]).sort((a, b) => k(b) - k(a)).find(o => objTocado(o, wx, wy)) }
 function placeObj(tx, ty) {
   const S = objSrc(CE.spr); if (!S) return; ceSnap(); const [, , rw, rh] = S.r, foot = (ty + 1) * T - 2;
   const ch = chaoObj(CE.spr), o = ch ? { s: CE.spr, x: Math.round(tx * T + 16 - rw / 2), y: Math.round(ty * T + 16 - rh / 2), by: Math.round(ty * T + 16 + rh / 2) } : { s: CE.spr, x: tx * T + 16 - Math.round(rw / 2), y: foot - rh, by: foot }; if (DL.on) o.dc = 1; if (CE.novoSc && CE.novoSc !== 1) o.sc = CE.novoSc; if (CE.novoFl) o.fl = 1; if (rh > 90 && !ch) o.occ = 1;
@@ -221,6 +227,7 @@ function worldPt(e) { const r = cv.getBoundingClientRect(), wx = camX + (e.clien
 cv.addEventListener('pointerdown', e => {
   if (!CE.on || !MAP || MAP.kind !== 'city') return; e.stopImmediatePropagation(); e.preventDefault(); cv.setPointerCapture(e.pointerId);
   const [wx, wy, tx, ty] = worldPt(e); if (tx < 0 || ty < 0 || tx >= MAP.W || ty >= MAP.H) return;
+  { const n = CE.tab === 'npc' || CE.tab === 'obj' && CE.tool === 'selecionar' ? npcEm(wx, wy) : null; if (n) { ceSnap(); CE.npc = n.id; CE.ndrag = { n, x: tx, y: ty }; if (CE.tab === 'npc') renderCityEd(); return } }
   if (CE.tab === 'mapa' && CE.col) { ceSnap(); const i = ty * MAP.W + tx; CE.paintV = MAP.blk[i] ? 0 : 1; MAP.blk[i] = CE.paintV; return }
   if (CE.tab === 'obj') {
     if (CE.tool === 'colocar') placeObj(tx, ty);
@@ -246,6 +253,7 @@ cv.addEventListener('pointerdown', e => {
 }, true);
 cv.addEventListener('pointermove', e => {
   if (!CE.on || !MAP || MAP.kind !== 'city') return; const [wx, wy, tx, ty] = worldPt(e); CE.hov = [tx, ty, wx, wy];
+  if (CE.ndrag && e.buttons && tx >= 0 && ty >= 0 && tx < MAP.W && ty < MAP.H) { const n = CE.ndrag.n; n.x = n.fx = tx; n.y = n.fy = ty; n.moving = false; n.cx = null }
   if (CE.drag && e.buttons) { const D = CE.drag, o = D.o, dx = Math.round((wx - D.wx) / 4) * 4, dy = Math.round((wy - D.wy) / 4) * 4; o.x = D.x + dx; o.y = D.y + dy; o.by = D.by + dy; o._b = null }
   if (CE.tab === 'mapa' && CE.col && e.buttons && CE.paintV != null && tx >= 0 && ty >= 0 && tx < MAP.W && ty < MAP.H) MAP.blk[ty * MAP.W + tx] = CE.paintV;
   if (CE.tab === 'est') ceEstMove(e, wx, wy);
@@ -253,6 +261,7 @@ cv.addEventListener('pointermove', e => {
 }, true);
 cv.addEventListener('pointerup', e => {
   if (CE.eds) ceEstUp(e);
+  if (CE.ndrag) { const { n, x, y } = CE.ndrag; CE.ndrag = null; if (n.x !== x || n.y !== y) { const d = cityFromMap(MAP); ceReload(d); admMsg(`${n.n} mudou de lugar. Clique em Salvar para valer para todos.`) } renderCityEd() }
   if (CE.drag) { if (CE.drag.bk) footSet(CE.drag.o, 1); CE.drag = null; ceMudou() }
   if (CE.fdown && CE.on) { const [, , tx, ty] = worldPt(e); if (CE.ftool === 'rect') floorRect(CE.fdown[0], CE.fdown[1], tx, ty); else floorDone(); CE.fdown = null }
   CE.paintV = null;

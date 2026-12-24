@@ -23,7 +23,6 @@ const SHOPS_BASE = {
     { t: 'mat', id: 'ferro', q: 20, n: '20× Minério de Ferro', i: 'ore', p: 220, pl: 1 },
     { t: 'mat', id: 'prata', q: 10, n: '10× Minério de Prata', i: 'm_prata', p: 450, pl: 2 },
     { t: 'mat', id: 'ouro', q: 10, n: '10× Minério de Ouro', i: 'm_ouro', p: 900, pl: 3 },
-    { t: 'mat', id: 'mitril', q: 5, n: '5× Mitril', i: 'mineral-heart', p: 1800, pl: 6, lvl: 20 },
     { t: 'mat', id: 'cristal', q: 3, n: '3× Cristal Arcano', i: 'crystal-growth', p: 2200, pl: 8, lvl: 30 },
   ] },
   arcano: { n: 'Gabinete do Edrin', fala: 'Pergaminhos, gemas e um pouco de sorte engarrafada.', itens: [
@@ -47,7 +46,8 @@ const SHOPS_BASE = {
 };
 const SHOP_LS = 'aldor-adm-shops';
 function shopOverrides() { try { return JSON.parse(localStorage.getItem(SHOP_LS)) || {} } catch (e) { return {} } }
-function getShop(id) { const o = shopOverrides()[id]; return o ? o : SHOPS_BASE[id] }
+/* mitril e adamantita só existem nas minas (v95): saem até das lojas mudadas pelo ADM */
+function getShop(id) { const o = shopOverrides()[id] || SHOPS_BASE[id]; if (o && Array.isArray(o.itens) && o.itens.some(s => s.t === 'mat' && /^(mitril|adamantita)$/.test(s.id))) return { ...o, itens: o.itens.filter(s => !(s.t === 'mat' && /^(mitril|adamantita)$/.test(s.id))) }; return o }
 function shopIds() { return [...new Set([...Object.keys(SHOPS_BASE), ...Object.keys(shopOverrides())])] }
 function shopPrice(s) { return Math.max(0, Math.round((+s.p || 0) + (+s.pl || 0) * CH.lvl)) }
 const SHOP_T = { pot: 'Poções', mat: 'Material', gem: 'Gema', equip: 'Equipamento', buff: 'Pergaminho/elixir', furn: 'Móvel', tool: 'Ferramenta', chips: 'Fichas' };

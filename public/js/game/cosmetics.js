@@ -205,15 +205,24 @@ function openCosmetics() {
   const M = cosmOf(CH);
   openWin('Cosméticos', `<p class="mut">Só visual: não mudam atributos. Compre com fichas do cassino da taverna (fale com a Rosa). Você tem <b class="gold">${fmt(CH.fichas || 0)} fichas</b>.</p>
     <div class="cos-w"><canvas id="cosPv" width="168" height="168"></canvas><div><div class="tabs">${Object.entries(COSM_T).map(([k, n]) => `<button data-ct="${k}" aria-pressed="${cosTab === k}">${n}</button>`).join('')}</div>
-    <div class="cos-g">${COSM.filter(c => c.t === cosTab).map(c => { const own = M.owned.includes(c.id), on = M.on[c.t] === c.id; return `<div class="cos-i${on ? ' on' : ''}"><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.torre ? 'Loja da Torre' : c.festa ? 'Loja dos Eventos' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">ver</button></div>` }).join('')}</div></div></div>`, { wide: 1, after: b => {
+    <div class="cos-g">${COSM.filter(c => c.t === cosTab).map(c => { const own = M.owned.includes(c.id), on = M.on[c.t] === c.id; return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-cf="${c.id}" role="img" aria-label="${c.n}"></canvas><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.torre ? 'Loja da Torre' : c.festa ? 'Loja dos Eventos' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">Provar</button></div>` }).join('')}</div></div></div>`, { wide: 1, after: b => {
       b.querySelectorAll('[data-ct]').forEach(x => x.onclick = () => { cosTab = x.dataset.ct; openCosmetics() });
       b.querySelectorAll('[data-ce]').forEach(x => x.onclick = () => { equipCos(x.dataset.ce); openCosmetics() });
       b.querySelectorAll('[data-cb]').forEach(x => x.onclick = () => { const C = cosItem(x.dataset.cb); if ((CH.fichas || 0) < C.p) return; CH.fichas -= C.p; M.owned.push(C.id); sfx('tadaa'); equipCos(C.id); openCosmetics() });
       b.querySelectorAll('[data-cv]').forEach(x => x.onclick = () => { const C = cosItem(x.dataset.cv); COS_PV.try = { ...M.on, [C.t]: C.id } });
-      COS_PV.try = null; cosPreviewLoop(b.querySelector('#cosPv'));
+      cosFiguras(b); COS_PV.try = null; cosPreviewLoop(b.querySelector('#cosPv'));
     } });
 }
 const COS_PV = { try: null };
+/* figuras da loja (v95): o próprio herói com cada item, animado, só as que estão à vista */
+function cosFiguras(b) {
+  const L = [...b.querySelectorAll('[data-cf]')], ch = buildLook(CH.cls, { ...effLook(), cosHat: true }), t0 = now;
+  const pinta = c => { const C = cosItem(c.dataset.cf), g = c.getContext('2d'), W = c.width, H = c.height, k = C.t === 'asas' ? 1.42 : C.t === 'chapeu' ? 2.3 : 1.55, x = W / 2, y = C.t === 'chapeu' ? H + 44 : H - 14, on = { tf: Math.floor(torreDe().f / 100), [C.t]: C.id };
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); const e = { kind: 'p', spr: { type: 'lpc', img: C.t === 'chapeu' ? ch : P.spr.img }, dir: 0, moving: false, atkT: -9999, hurtT: -9999, scale: 1, ph: 0, cos: on, anim: 'slash', pv: 1, eu: 1 };
+    if (C.t === 'rastro') { const t = (now - t0) / 1000; g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 16; i++) { const q = (t * .55 + i / 16) % 1, a = i * 2.4; g.globalAlpha = 1 - q; g.fillStyle = C.c[i % C.c.length]; g.beginPath(); g.arc(x - 8 - q * 58 + Math.sin(a) * 5, y - 3 + Math.cos(a) * 7 - q * 10, 3.4 * (1 - q * .5), 0, 7); g.fill() } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over' }
+    g.setTransform(k, 0, 0, k, 0, 0); const fx = x / k - 16, fy = y / k - T + 2; cosBack(g, e, fx, fy); drawSprite(g, e, fx, fy); cosFront(g, e, fx, fy) };
+  const passo = () => { if (!L[0] || !L[0].isConnected) return; if (!document.hidden && P) { const h = innerHeight; for (const c of L) { const r = c.getBoundingClientRect(); if (r.bottom > 0 && r.top < h) try { pinta(c) } catch (e) { } } } setTimeout(passo, GFX.lvl === 'baixa' ? 400 : 110) }; passo();
+}
 function cosPreviewLoop(cnv) {
   if (!cnv || !cnv.isConnected) return; const g = cnv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cnv.width, cnv.height); g.imageSmoothingEnabled = false;
   const gr = g.createRadialGradient(84, 140, 4, 84, 140, 80); gr.addColorStop(0, 'rgba(242,212,136,.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 168, 168);

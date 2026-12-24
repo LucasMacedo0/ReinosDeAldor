@@ -829,17 +829,17 @@ const STORY = [
     { t: 'pescar', qtd: 3, cidade: 'porto', obj: 'Pesque 3 peixes em Porto Coral', dialogo: [['Você', 'A água fica gelada perto do píer… e tem uma luz roxa lá no fundo.']] },
     { t: 'matar', qtd: 25, dungeon: 'toca', obj: 'Derrote 25 lobos na Toca dos Lupinos', dialogo: [['Você', 'Os lobos guardavam uma passagem… com runas de gelo. Isso vem do norte.']] },
     { t: 'falar', npc: 'marina', obj: 'Volte à Capitã Marina', recompensa: { ouro: 25000, vara: 1, gemas: 3 }, dialogo: [
-      ['Capitã Marina', 'Runas de gelo… só podem vir de Nevália, nos picos. Fica longe, e é perigoso para quem é fraco.'],
+      ['Capitã Marina', 'Runas de gelo… só podem vir de Valdória, nos picos. Fica longe, e é perigoso para quem é fraco.'],
       ['Capitã Marina', 'Tome minha vara velha de carvalho. E fique mais forte antes de subir a montanha.']] },
   ] },
   { id: 'c3', n: 'Capítulo 3 · O Coração de Gelo', lvl: 50, passos: [
     { t: 'nivel', qtd: 50, obj: 'Alcance o nível 50' },
-    { t: 'cidade', id: 'nevalia', obj: 'Viaje até Nevália, nos picos de gelo' },
+    { t: 'cidade', id: 'nevalia', obj: 'Viaje até Valdória, nos picos de gelo' },
     { t: 'falar', npc: 'bjorn', obj: 'Fale com o Ancião Bjorn na praça da fogueira', dialogo: [
       ['Ancião Bjorn', 'Você sobe a montanha procurando os cultistas? Eles roubaram o Coração de Gelo da nossa cripta.'],
       ['Ancião Bjorn', 'Sem ele, o frio desce para o sul e apaga a Chama de Aldor. Siga a trilha deles pela Toca dos Lupinos e traga de volta o que é nosso.']] },
     { t: 'andar', dungeon: 'toca', qtd: 10, obj: 'Chegue ao andar 10 da Toca dos Lupinos' },
-    { t: 'coletar', k: 'min', qtd: 5, obj: 'Minere 5 vezes na Pedreira de Cristal de Nevália' },
+    { t: 'coletar', k: 'min', qtd: 5, obj: 'Minere 5 vezes na Pedreira de Cristal de Valdória' },
     { t: 'falar', npc: 'frida', obj: 'Leve os cristais à Domadora Frida', recompensa: { ouro: 400000, gemas: 5, item: 4 }, dialogo: [
       ['Domadora Frida', 'Estes cristais pulsam com a magia do Coração! Com eles posso despertar a forma verdadeira dos pets.'],
       ['Domadora Frida', 'Mas veja… a magia aponta para baixo. Para o Abismo. O líder dos cultistas está lá.']] },
@@ -1036,12 +1036,12 @@ const monVida = L => { const F = MON_VIDA, n = F.length - 1; if (L <= F[0][0]) r
 const monRoda = (L, k) => 1 + k * wheelPoints(L);
 /* ritmo de combate (v91): ataque básico 20% mais rápido, recarga 10% menor, suprema em 20 s, mana 15% mais barata.
    Para as lutas não ficarem mais curtas, os monstros têm mais vida e o dano entre jogadores caiu na mesma conta (PVP_BAL.all). Também vale no servidor. */
-const RITMO = { vel: 1.2, cd: .72, sup: 20000, mana: .85, vida: .25 };
+const RITMO = { vel: 1.224, cd: .72, sup: 20000, mana: .85, vida: .25 };
 /* classes que lutam de perto (v91): andam 5% mais rápido só dentro das dungeons, e batem mais forte nos monstros para pagar o tempo de chegar até eles.
    Nada disso existe entre jogadores */
 const PERTO = { mv: 5, dano: { guerreiro: 1.3, guardiao: 1.4, monge: 1.05 } };
-/* v94: o ouro dos monstros das dungeons rende 15% menos */
-const OURO_DG = .85;
+/* v94: o ouro dos monstros das dungeons rende 15% menos; v95: mais 10% a menos */
+const OURO_DG = .765;
 function monStats(key, L, boss, M, forca = 1) {
   const m = M || MONSTERS[key], b = boss ? 1 : 0, u = Math.min(1, L / 120);   // u: do nível 1 ao 120 a dificuldade nova entra aos poucos
   return {
@@ -1290,28 +1290,29 @@ function questMescla(id, ed) {
 /* data/torre.js */
 /* =====================================================================
    TORRE INFINITA E TÍTULOS (v67) — números usados pelo jogo e pelo servidor
-   Fragmentos e fichas dependem só do andar mais alto já vencido, então não
-   dá para ganhar duas vezes: saldo = torreG(recorde) − preço do que comprou.
+   v95: sobe um andar por vez. Fragmentos: 3 a cada chefe (10 andares), só na
+   primeira vitória. O total ganho fica guardado em torre.g (jogo e servidor);
+   saldo = torre.g − preço do que comprou.
    ===================================================================== */
 /* v72: bem menos fragmentos e fichas por andar, e preços maiores. O que já foi comprado continua de quem comprou */
-const TORRE_MAX = 1e9, torreG = f => f > 0 ? Math.floor(14 * Math.pow(f, .4)) : 0, torreF = f => f > 0 ? Math.floor(12 * Math.pow(f, .3)) : 0;
+const TORRE_MAX = 1e9, TORRE_FG = 3, torreG0 = f => f > 0 ? Math.floor(14 * Math.pow(f, .4)) : 0, torreG = T => T ? T.g != null ? T.g : torreG0(T.f) : 0, torreGanho = (a, f) => Math.max(0, Math.floor(f / 10) - Math.floor(a / 10)) * TORRE_FG, torreF = f => f > 0 ? Math.floor(12 * Math.pow(f, .3)) : 0;
 /* loja: k = cos (cosmético), of (traje da sua classe; pre = família), arma, pet · a = andar que libera · p = fragmentos */
 const TORRE_LOJA = [
-  { id: 'r_infinito', k: 'cos', n: 'Rastro do Infinito', a: 10, p: 60, d: 'Poeira de estrelas atrás de você.' },
-  { id: 'ch_relogio', k: 'cos', n: 'Cartola do Relojoeiro', a: 25, p: 120, d: 'O relógio da cartola anda de verdade.' },
-  { id: 'aura_infinito', k: 'cos', n: 'Aura do Infinito', a: 50, p: 260, d: 'Raios e estrelas em volta do herói.' },
-  { id: 'r_tempo', k: 'cos', n: 'Rastro das Horas', a: 75, p: 380, d: 'Mostradores de relógio pelo caminho.' },
-  { id: 'traje', k: 'of', pre: 'tor_', n: 'Traje do Infinito', a: 100, p: 700, d: 'Um desenho para cada classe. Você recebe o da sua.' },
-  { id: 'infinito', k: 'arma', n: 'Arma do Infinito', a: 200, p: 1000, d: 'Muda a aparência da arma de qualquer classe.' },
-  { id: 'aura_tempo', k: 'cos', n: 'Aura do Tempo Parado', a: 300, p: 1400, d: 'Bronze antigo e luz verde-água.' },
-  { id: 'asa_infinito', k: 'cos', n: 'Asas do Infinito', a: 500, p: 1900, d: 'Mudam de cor a cada 100 andares vencidos.' },
-  { id: 'traje_tem', k: 'of', pre: 'tem_', n: 'Traje do Relojoeiro', a: 1000, p: 2600, d: 'Engrenagem nas costas. Um desenho para cada classe.' },
-  { id: 'asa_relogio', k: 'cos', n: 'Asas de Relojoaria', a: 2500, p: 3500, d: 'Lâminas de bronze e engrenagens que giram.' },
-  { id: 'astro', k: 'pet', n: 'Astro, o Vigia da Torre', a: 5000, p: 4800, d: 'Pet raro. Só existe aqui.' },
-  { id: 'aura_galaxia', k: 'cos', n: 'Aura da Galáxia', a: 10000, p: 6500, d: 'Uma galáxia inteira gira em volta do herói.' },
-  { id: 'ch_eclipse', k: 'cos', n: 'Coroa do Eclipse', a: 25000, p: 8000, d: 'Um sol escuro flutua sobre a cabeça.' },
-  { id: 'traje_ecl', k: 'of', pre: 'ecl_', n: 'Traje do Eclipse', a: 100000, p: 11000, d: 'Preto, ouro e fogo. Um desenho para cada classe.' },
-  { id: 'asa_constela', k: 'cos', n: 'Asas de Constelação', a: 1000000, p: 15000, d: 'O prêmio mais raro da Torre.' }
+  { id: 'r_infinito', k: 'cos', n: 'Rastro do Infinito', a: 10, p: 30, d: 'Poeira de estrelas atrás de você.' },
+  { id: 'ch_relogio', k: 'cos', n: 'Cartola do Relojoeiro', a: 25, p: 60, d: 'O relógio da cartola anda de verdade.' },
+  { id: 'aura_infinito', k: 'cos', n: 'Aura do Infinito', a: 50, p: 90, d: 'Raios e estrelas em volta do herói.' },
+  { id: 'r_tempo', k: 'cos', n: 'Rastro das Horas', a: 75, p: 120, d: 'Mostradores de relógio pelo caminho.' },
+  { id: 'traje', k: 'of', pre: 'tor_', n: 'Traje do Infinito', a: 100, p: 160, d: 'Um desenho para cada classe. Você recebe o da sua.' },
+  { id: 'infinito', k: 'arma', n: 'Arma do Infinito', a: 200, p: 220, d: 'Muda a aparência da arma de qualquer classe.' },
+  { id: 'aura_tempo', k: 'cos', n: 'Aura do Tempo Parado', a: 300, p: 280, d: 'Bronze antigo e luz verde-água.' },
+  { id: 'asa_infinito', k: 'cos', n: 'Asas do Infinito', a: 500, p: 350, d: 'Mudam de cor a cada 100 andares vencidos.' },
+  { id: 'traje_tem', k: 'of', pre: 'tem_', n: 'Traje do Relojoeiro', a: 750, p: 420, d: 'Engrenagem nas costas. Um desenho para cada classe.' },
+  { id: 'asa_relogio', k: 'cos', n: 'Asas de Relojoaria', a: 1000, p: 500, d: 'Lâminas de bronze e engrenagens que giram.' },
+  { id: 'astro', k: 'pet', n: 'Astro, o Vigia da Torre', a: 1500, p: 600, d: 'Pet raro. Só existe aqui.' },
+  { id: 'aura_galaxia', k: 'cos', n: 'Aura da Galáxia', a: 2000, p: 700, d: 'Uma galáxia inteira gira em volta do herói.' },
+  { id: 'ch_eclipse', k: 'cos', n: 'Coroa do Eclipse', a: 3000, p: 850, d: 'Um sol escuro flutua sobre a cabeça.' },
+  { id: 'traje_ecl', k: 'of', pre: 'ecl_', n: 'Traje do Eclipse', a: 4000, p: 1000, d: 'Preto, ouro e fogo. Um desenho para cada classe.' },
+  { id: 'asa_constela', k: 'cos', n: 'Asas de Constelação', a: 5000, p: 1500, d: 'O prêmio mais raro da Torre.' }
 ];
 const CL3 = { guerreiro: 'gue', guardiao: 'gua', arqueira: 'arq', mago: 'mag', sacerdotisa: 'sac', necromante: 'nec', monge: 'mon', invocador: 'inv' }, trajeLoja = (q, cls) => q.pre + CL3[cls];
 /* o que este personagem tem da loja: o que já era dele fica (mesmo com preço novo); o resto precisa de saldo */
@@ -1321,14 +1322,12 @@ function lojaTira(LJ, L, c) {
   if (c.cosm) { const fora = id => LJ.some(q => q.k === 'cos' && q.id === id) && !L[id]; if (Array.isArray(c.cosm.owned)) c.cosm.owned = c.cosm.owned.filter(k => !fora(k)); for (const k in c.cosm.on || {}) if (fora(c.cosm.on[k])) c.cosm.on[k] = null }
   for (const q of LJ) if (q.k === 'of' && !L[q.id]) { if (c.ward && Array.isArray(c.ward.o)) c.ward.o = c.ward.o.filter(k => !String(k).startsWith(q.pre)); if (c.look && String(c.look.of || '').startsWith(q.pre)) c.look.of = null }
 }
-const TORRE_MARCOS = [[10, 'Desafiante', '#9fe3ff'], [25, 'Pé na Torre', '#8affc0'], [50, 'Escalador', '#7fd3ff'], [100, 'Centurião da Torre', '#ffd166'], [250, 'Quebra-Teto', '#ffb35a'], [500, 'Acima das Nuvens', '#dff6ff'], [1000, 'Mil Andares', '#ff9ad8'], [5000, 'Tocador de Estrelas', '#c8a8ff'], [1e4, 'Além do Céu', '#8ab4ff'], [1e5, 'Senhor da Torre', '#ff8a5a'], [1e6, 'Um Milhão de Degraus', '#ff6a8a'], [1e7, 'Vizinho do Infinito', '#6af0ff'], [1e8, 'Quase Eterno', '#f6ff9a'], [1e9, 'O Infinito', '#ffffff']];
-/* maior salto permitido a partir do andar f para um personagem de nível L (o servidor usa a mesma conta) */
-const torreSaltoMax = (f, L) => Math.max(3, Math.ceil(f * .02), Math.ceil((L * .5 - f) * .25));
+const TORRE_MARCOS = [[10, 'Desafiante', '#9fe3ff'], [25, 'Pé na Torre', '#8affc0'], [50, 'Escalador', '#7fd3ff'], [100, 'Centurião da Torre', '#ffd166'], [250, 'Quebra-Teto', '#ffb35a'], [500, 'Acima das Nuvens', '#dff6ff'], [1000, 'Mil Andares', '#ff9ad8'], [2000, 'Tocador de Estrelas', '#c8a8ff'], [3500, 'Além do Céu', '#8ab4ff'], [5000, 'Senhor da Torre', '#ff8a5a'], [7500, 'Um Milhão de Degraus', '#ff6a8a'], [10000, 'Vizinho do Infinito', '#6af0ff'], [15000, 'Quase Eterno', '#f6ff9a'], [20000, 'O Infinito', '#ffffff']];
 /* confere o que veio do jogo: devolve quantas fichas a mais são justas */
 function torreConfere(c, ant, dt, lvl) {
   const N = v => Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : 0, A = ant && ant.torre || {}, a0 = N(A.f), T = c.torre && typeof c.torre === 'object' ? c.torre : null; let f = T ? Math.min(TORRE_MAX, N(T.f)) : 0, teto = a0;
-  if (f > a0) { for (let i = 0, n = Math.min(120, 2 + Math.floor(dt / 4)); i < n && teto < f; i++) teto += torreSaltoMax(teto + 1, lvl); f = Math.min(f, teto) } if (f < a0) f = a0;
-  const L = lojaConfere(TORRE_LOJA, T, A, torreG(f), q => f >= q.a); if (T || f) c.torre = { f, loja: L }; lojaTira(TORRE_LOJA, L, c);
+  if (f > a0) { teto = a0 + Math.min(6000, 4 + Math.floor(dt / 2)); f = Math.min(f, teto) } if (f < a0) f = a0;
+  const g = torreG(A) + torreGanho(a0, f), L = lojaConfere(TORRE_LOJA, T, A, g, q => f >= q.a); if (T || f) c.torre = { f, g, loja: L }; lojaTira(TORRE_LOJA, L, c);
   if (c.ward && Array.isArray(c.ward.a)) c.ward.a = c.ward.a.filter(k => k !== 'infinito' || L.infinito); if (c.look && c.look.arm === 'infinito' && !L.infinito) c.look.arm = null;
   if (c.pets && c.pets.owned && c.pets.owned.astro && !L.astro) { delete c.pets.owned.astro; if (c.pets.active === 'astro') c.pets.active = null }
   const mt = n => { const m = TORRE_MARCOS.find(q => q[1] === n); return m && f < m[0] }; if (Array.isArray(c.tits)) c.tits = c.tits.filter(n => !mt(n)); if (c.look && mt(c.look.tt)) c.look.tt = '';
@@ -1339,7 +1338,7 @@ function torreConfere(c, ant, dt, lvl) {
 /* =====================================================================
    EVENTOS (v68) — números e horários usados pelo jogo e pelo servidor
    De hora em hora (hora de Brasília) começa um evento rápido, sempre na
-   Praça da Fogueira, em Nevália. Às 12h, 19h e 21h vem um evento grande.
+   Praça da Fogueira, em Valdória. Às 12h, 19h e 21h vem um evento grande.
    Prêmio: fichas e Selos do Festival (loja só de visuais) e títulos.
    ===================================================================== */
 const EV_CIDADE = 'nevalia', EV_PRACA = [121, 104];
@@ -1348,10 +1347,10 @@ const EV_TIPOS = {   // meta = pontos para o prêmio cheio · max/ritmo = teto a
   ladrao: { n: 'Caça ao Ladrão', i: 'goblin', dur: 240, meta: 14, max: 200, ritmo: 3, c: '#ff8a8a', d: 'Três ladrões correm pela vila com o saco cheio. Encoste neles para recuperar o que levaram.', p: 'Ladrão comum vale 1. O ladrão dourado é mais rápido e vale 3.' },
   quiz: { n: 'Quiz do Bardo', i: 'scroll-unfurled', dur: 246, meta: 130, max: 240, ritmo: 20, c: '#c8a8ff', d: 'O bardo faz 12 perguntas para todo mundo ao mesmo tempo.', p: 'Acertar vale 10 pontos, mais até 10 pela rapidez.' },
   corrida: { n: 'Corrida pela Cidade', i: 'sprint', dur: 240, meta: 170, max: 420, ritmo: 60, c: '#8affc0', d: 'Passe pelas 14 bandeiras na ordem. Uma seta mostra sempre a próxima.', p: 'Cada bandeira vale 10. Quem termina ganha 1 ponto por segundo que sobrou.' },
-  pesca: { n: 'Pesca Maluca', i: 'fishing-pole', dur: 240, meta: 60, max: 500, ritmo: 6, c: '#7fd3ff', d: 'Os peixes enlouqueceram! Pesque no Lago Congelado, ao lado da praça. Eles mordem na hora.', p: 'Quanto mais raro o peixe maluco, mais pontos.' }
+  pesca: { n: 'Pesca Maluca', i: 'fishing-pole', dur: 240, meta: 60, max: 500, ritmo: 6, c: '#7fd3ff', d: 'Os peixes enlouqueceram! Pesque no Lago do Norte, ao lado da praça. Eles mordem na hora.', p: 'Quanto mais raro o peixe maluco, mais pontos.' }
 };
 const EV_ORDEM = ['chuva', 'ladrao', 'quiz', 'corrida', 'pesca'], EV_GRANDES = { 12: 'invasao', 19: 'chefe', 21: 'invasao' };
-const EV_GN = { invasao: ['Invasão da cidade', 'Monstros atacam a Vila Aurora em ondas. Defendam a Praça dos Fundadores juntos.', 'crossed-swords', '#ff6a6a'], chefe: ['Chefe da cidade', 'Um chefe gigante aparece em Nevália. A vida dele é uma só para o servidor inteiro.', 'skull-crossed-bones', '#ff9be0'] };
+const EV_GN = { invasao: ['Invasão da cidade', 'Monstros atacam a Vila Aurora em ondas. Defendam a Praça dos Fundadores juntos.', 'crossed-swords', '#ff6a6a'], chefe: ['Chefe da cidade', 'Um chefe gigante aparece em Valdória. A vida dele é uma só para o servidor inteiro.', 'skull-crossed-bones', '#ff9be0'] };
 /* evento da hora t (ms). k = tipo; g = 1 quando é grande */
 function evHora(t) { const H = Math.floor((t - 3 * 36e5) / 36e5), h = ((H % 24) + 24) % 24, ini = H * 36e5 + 3 * 36e5; if (EV_GRANDES[h]) return { id: 'g' + H, k: EV_GRANDES[h], g: 1, h, ini, fim: ini + 9 * 60e3 }; const k = EV_ORDEM[((H % 5) + 5) % 5]; return { id: 'e' + H, k, g: 0, h, ini, fim: ini + EV_TIPOS[k].dur * 1000 } }
 /* prêmio: depende dos pontos e, com 3 pessoas ou mais, também da colocação */

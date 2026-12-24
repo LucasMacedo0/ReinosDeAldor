@@ -31,7 +31,7 @@ function drawFishUI() {
 }
 /* registro de pesca */
 function openFishLog() {
-  const where = { aurora: 'Vila Aurora', casa: 'Sua Casa', porto: 'Porto Coral', nevalia: 'Nevália', todas: 'qualquer lugar' };
+  const where = { aurora: 'Vila Aurora', casa: 'Sua Casa', porto: 'Porto Coral', nevalia: 'Valdória', todas: 'qualquer lugar' };
   const rows = FISH.map(f => { const r = CH.fish[f.id], R = RARITIES[f.r]; return r ? `<div class="row"><div>${ic(f.i, 'inl')} <b style="color:${R.c}">${esc(f.n)}</b><small>${R.n} · ${f.onde.map(o => where[o]).join(', ')}${f.noite ? ' · só à noite' : ''} · pescados: ${r.n}</small></div><span class="rew">${String(r.best).replace('.', ',')} kg</span></div>` : `<div class="row"><div><b class="mut">???</b><small>${R.n} · ${f.onde.map(o => where[o]).join(', ')} · pesca nível ${f.lvl}${f.noite ? ' · só à noite' : ''}</small></div><span class="mut">—</span></div>` }).join('');
   const got = FISH.filter(f => CH.fish[f.id]).length;
   openWin('Registro de pesca', `<p>Espécies descobertas: <b>${got} / ${FISH.length}</b> · Vara: <b>${RODS[CH.rod || 0].n}</b> · Pesca nível ${CH.prof.pesca.l}</p>${rows}`);

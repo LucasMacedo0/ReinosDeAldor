@@ -1,8 +1,8 @@
 /* Perguntas do Quiz do Bardo: [pergunta, resposta certa, erradas…]. O jogo embaralha a ordem. */
 const QUIZ = [
   ['Qual classe usa arco e flecha em Aldor?', 'Arqueira', 'Monge', 'Guardião', 'Necromante'],
-  ['Onde fica a Praça da Fogueira?', 'Nevália', 'Vila Aurora', 'Porto Coral', 'Torre Infinita'],
-  ['Qual cidade de Aldor fica à beira do mar?', 'Porto Coral', 'Nevália', 'Vila Aurora', 'Ruínas Congeladas'],
+  ['Onde fica a Praça da Fogueira?', 'Valdória', 'Vila Aurora', 'Porto Coral', 'Torre Infinita'],
+  ['Qual cidade de Aldor fica à beira do mar?', 'Porto Coral', 'Valdória', 'Vila Aurora', 'Ruínas Congeladas'],
   ['Quem é a vizinha fofoqueira de Aldor?', 'Dona Lia', 'Valéria', 'Mirela', 'Frida'],
   ['Quem é o dono da taverna?', 'Mestre Hiro', 'Gorim', 'Noel', 'Sven'],
   ['O que a Torre Infinita dá de prêmio?', 'Fragmentos do Infinito', 'Barras de ouro', 'Gemas Míticas', 'Peixes raros'],

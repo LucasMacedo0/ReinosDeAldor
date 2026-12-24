@@ -4,14 +4,14 @@
    3 dias; o ADM pode escolher uma.
    · Chão: cada bloco é pintado de novo na cor da estação.
    · Árvores, arbustos e telhados: cópia do atlas já na cor da estação.
-   · Nevália guarda o mapa com neve; fora do inverno a neve vira grama só
+   · Valdória guarda o mapa com neve; fora do inverno a neve vira grama só
      na hora de desenhar (os dados da cidade e o editor não mudam).
    ===================================================================== */
 const EST_ORD = ['inverno', 'primavera', 'verao', 'outono'], EST_NOME = { primavera: 'primavera', verao: 'verão', outono: 'outono', inverno: 'inverno' }, EST_T0 = Date.UTC(2026, 11, 24, 3), EST_DUR = 3 * 864e5;
 const estMundo = () => { const f = RELOGIO.est(); if (EST_NOME[f]) return f; return EST_ORD[((Math.floor((RELOGIO.agora() - EST_T0) / EST_DUR) % 4) + 4) % 4] };
 const ESTC = { k: '', at: {}, ok: new Set(), fl: null };
 const estFria = M => !!(M && M.def && M.def.clima === 'neve');
-const estVale = M => !!(M && M.kind === 'city' && !M.inside && !M.arena && M.def && M.id !== 'casa' && !(typeof CE !== 'undefined' && CE.on));
+const estVale = M => !!(M && M.kind === 'city' && !M.inside && !M.arena && M.def && M.id !== 'casa');
 const estDe = M => estVale(M) ? estMundo() : '';
 /* ---------- cor de um ponto: devolve em E3 ---------- */
 const E3 = [0, 0, 0];
@@ -28,7 +28,7 @@ const LUTE = {};
 function estLut(e) { let L = LUTE[e]; if (L) return L; L = LUTE[e] = new Int16Array(32768 * 3); for (let i = 0; i < 32768; i++) { const r = (i >> 10) * 8 + 4, g = (i >> 5 & 31) * 8 + 4, b = (i & 31) * 8 + 4; eChao(e, r, g, b); L[i * 3] = E3[0] - r; L[i * 3 + 1] = E3[1] - g; L[i * 3 + 2] = E3[2] - b } return L }
 /* ---------- chão ---------- */
 const ESC = document.createElement('canvas'), ESG = ESC.getContext('2d', { willReadFrequently: true });
-function* estPinta(c, e, x0, y0) {
+function* tingeBloco(c, e, x0, y0) {
   const L = estLut(e), W = c.width, H = c.height, k = c._k || 1, F = 64, g = c.getContext('2d'); if (ESC.width < W || ESC.height !== F) { ESC.width = W; ESC.height = F }
   const nev = e === 'inverno', N = 33, passo = W / (N - 1), nr = new Float32Array(N);
   for (let Y = 0; Y < H; Y += F) {
@@ -53,9 +53,9 @@ function estEnfeita(c, M, e, x0, y0) {
       else { g.save(); g.translate(px, py); g.rotate(h(x, y, i + 40) * 9); g.fillStyle = 'rgba(30,14,4,.4)'; g.beginPath(); g.ellipse(.8, 1, r * 1.9, r * .95, 0, 0, TAU); g.fill(); g.fillStyle = q; g.beginPath(); g.ellipse(0, 0, r * 1.9, r * .95, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(60,24,6,.55)'; g.lineWidth = .5; g.beginPath(); g.moveTo(-r * 2.2, 0); g.lineTo(r * 1.7, 0); g.stroke(); g.restore() } }
   }
 }
-{ const b0 = blocoPassos; blocoPassos = function* (M, cx, cy) { const c = yield* b0(M, cx, cy), e = estDe(M); if (!e || estFria(M) && e === 'inverno') return c; yield* estPinta(c, e, cx * CHUNK, cy * CHUNK); if (e === 'primavera' || e === 'outono') { yield; estEnfeita(c, M, e, cx * CHUNK, cy * CHUNK) } return c } }
-/* Nevália sem neve: troca só o que é desenhado */
-{ const f0 = floorAt; floorAt = function (M, x, y) { const f = f0(M, x, y); return f && f.id === 'neve' && estFria(M) && estVale(M) && estMundo() !== 'inverno' ? FLOORS.grama : f };
+{ const b0 = blocoPassos; blocoPassos = function* (M, cx, cy) { const c = yield* b0(M, cx, cy), e = estDe(M); if (!e || estFria(M) && e === 'inverno') return c; yield* tingeBloco(c, e, cx * CHUNK, cy * CHUNK); if (e === 'primavera' || e === 'outono') { yield; estEnfeita(c, M, e, cx * CHUNK, cy * CHUNK) } return c } }
+/* Valdória sem neve: troca só o que é desenhado */
+{ const f0 = floorAt; floorAt = function (M, x, y) { const f = f0(M, x, y); return f && (f.id === 'neve' || f.id === 'gelo') && estFria(M) && estVale(M) && estMundo() !== 'inverno' ? f.id === 'neve' ? FLOORS.grama : FLOORS.agua : f };   // v95: o gelo do lago derrete e vira água rasa, dá para andar com os pés na água
   const semNeve = M => { if (!M.es || !estFria(M) || !estVale(M) || estMundo() === 'inverno') return M; if (M._esV && M._esV.o === M.es) return M._esV; const tr = { [ESTRADAS.neve_pedra.i + 1]: ESTRADAS.terra_pedra.i + 1, [ESTRADAS.neve_trilha.i + 1]: ESTRADAS.terra.i + 1 }, V = Object.create(M); V.es = M.es.map(v => tr[v] || v); V.o = M.es; return M._esV = V };
   const e0 = estradaPassos; estradaPassos = function (g, M, ...a) { return e0(g, semNeve(M), ...a) }; const m0 = estMini; estMini = function (g, M) { return m0(g, semNeve(M)) } }
 /* mapa pequeno na cor da estação */
@@ -84,7 +84,7 @@ function estSprite(s, e, a, w, h) {
   const esp = teto ? 7 : folha ? (rasteira ? 2 : 4) : 5; for (let x = 0; x < w; x++) {   // camada por cima do contorno
     const lim = Math.min(h * .3, esp + 1.6 * Math.sin(x * .5 + seed) + 1.4 * Math.sin(x * .19)); let n = 0; for (let y = 0; y < h * .8 && n < lim; y++) { const o = (y * w + x) * 4; if (a[o + 3] > 150) { n++; const f = n > lim - 1.4 ? 206 : 244, k = folha ? .75 : .95; a[o] += (f - a[o]) * k; a[o + 1] += (f + 4 - a[o + 1]) * k; a[o + 2] += (255 - a[o + 2]) * k } else if (n) break } }
 }
-/* fora do inverno, as peças de neve de Nevália dão lugar a outras do mesmo tamanho */
+/* fora do inverno, as peças de neve de Valdória dão lugar a outras do mesmo tamanho */
 const EST_TROCA = { 'x:casa_nevada': 'x:casa_pedra', 'x:boneco_neve': 'x:vaso_girassol', 'x:iglu': 'x:iurta' };
 { const s0 = objSrc; objSrc = function (s) {
     if (!ESTC.k) return s0(s); if (ESTC.k !== 'inverno' && EST_TROCA[s]) s = EST_TROCA[s]; if (!ESTC.ok.has(s)) return s0(s); const S = s0(s); return S && { im: ESTC.at[S.r.at || (s[1] === ':' ? 1 : 0)], r: S.r } };
@@ -98,10 +98,10 @@ const EST_TROCA = { 'x:casa_nevada': 'x:casa_pedra', 'x:boneco_neve': 'x:vaso_gi
     }
   };
   const u0 = uiMapChanged; uiMapChanged = function (...a) { try { ESTC.monta(MAP) } catch (er) { console.error('estação', er); ESTC.k = '' } return u0(...a) } }
-/* em Nevália as árvores e pedras levam uma tinta branca de geada: fora do inverno ela some */
+/* em Valdória as árvores e pedras levam uma tinta branca de geada: fora do inverno ela some */
 { const c0 = objCanvas, clara = t => /^#[c-f].[c-f].[c-f]./i.test(t || ''), W = new WeakMap(); objCanvas = function (o) { if (!o.tint || !ESTC.k || ESTC.k === 'inverno' || !estFria(MAP) || !clara(o.tint)) return c0(o); let q = W.get(o); if (!q || q.sc !== o.sc || q.fl !== o.fl || q.rot !== o.rot || q.s !== o.s) W.set(o, q = { s: o.s, sc: o.sc, fl: o.fl, rot: o.rot }); return c0(q) } }
 /* ---------- clima de cada estação ---------- */
-const EST_CLIMA = { q: { inverno: [.45, 0], primavera: [0, .24], verao: [0, .1], outono: [0, .34] }, f: { inverno: [.8, 0], primavera: [.06, .2], verao: [0, .08], outono: [.22, .18] } };   // [chance de neve, chance de chuva] · q = cidades comuns, f = Nevália
+const EST_CLIMA = { q: { inverno: [.45, 0], primavera: [0, .24], verao: [0, .1], outono: [0, .34] }, f: { inverno: [.8, 0], primavera: [.06, .2], verao: [0, .08], outono: [.22, .18] } };   // [chance de neve, chance de chuva] · q = cidades comuns, f = Valdória
 { const c0 = climaAgora; climaAgora = function () { if (!estVale(MAP) || RELOGIO.clima() || !['auto', 'neve', undefined].includes(MAP.clima)) return c0(); const [n, c] = EST_CLIMA[estFria(MAP) ? 'f' : 'q'][estMundo()], r = sorteio('clima', MAP.id, Math.floor(RELOGIO.agora() / 300000)); return r < n ? 'snow' : r < n + c ? 'rain' : 'clear' } }
 /* pétalas, folhas e vaga-lumes */
 setInterval(() => {
@@ -109,7 +109,12 @@ setInterval(() => {
   const cai = (cor, s) => part({ x: x0 + Math.random() * w, y: camY - 10 + Math.random() * vh * .6, vx: rnd(-22, 10), vy: rnd(16, 34), life: rnd(3400, 5600), s0: rnd(s, s + 3), col: pick(cor), shape: 'leaf', blend: 'source-over', rot: Math.random() * 6, vr: rnd(-3, 3) });
   if (e === 'outono') cai(['#d8762a', '#c8442a', '#e8b03a', '#9a5a2a'], 4); else if (e === 'primavera' && Math.random() < .7) cai(['#ffb0d0', '#ffd6e6', '#ffffff'], 3); else if (e === 'verao' && (h >= 19 || h < 5)) part({ x: x0 + Math.random() * w, y: camY + Math.random() * vh, vx: rnd(-14, 14), vy: rnd(-12, 8), life: rnd(1600, 3000), s0: rnd(3, 5), col: '#d8ff7a', keep: 1 });
 }, 460);
-/* a estação virou com o jogo aberto (ou o editor abriu/fechou): refaz o chão aos poucos */
+/* pés na água rasa: anéis e respingos em quem anda onde o lago derreteu */
+let estPe = 0; setInterval(() => {
+  if (document.hidden || SCREEN !== 'game' || !P || !estFria(MAP) || !estVale(MAP)) return; const q = estMundo() !== 'inverno'; if (!q || now - estPe < 200) return; estPe = now;
+  for (const e of [P, ...NPCE, ...CITIZ, ...(OL.rp ? OL.rp.values() : [])]) { if (!e.moving && e !== P && Math.random() > .12 || Math.abs(e.x - P.x) > 22 || Math.abs(e.y - P.y) > 14) continue; const v = MAP.fl[e.y * MAP.W + e.x]; if (!v || FLOOR_LIST[v - 1].id !== 'gelo') continue; const [x, y] = efeet(e); if (e.moving || Math.random() < .3) ring(x, y, { r: e.moving ? 17 : 12, col: '#cfeefa', life: 700, w: 1.5 }); if (e.moving) for (let i = 0; i < 3; i++) part({ x: x + rnd(-7, 7), y, vx: rnd(-26, 26), vy: rnd(-46, -16), g: 170, life: 420, s0: 2.4, col: '#d8f4ff', blend: 'source-over' }) }
+}, 220);
+/* a estação virou com o jogo aberto : refaz o chão aos poucos */
 let estVi = '', estViE = '';
 setInterval(() => {
   if (SCREEN !== 'game' || !MAP || MAP.kind !== 'city' || MAP.inside || MAP.arena || !MAP.chunks) return; const m = estMundo(), k = estDe(MAP), id = MAP.id + ':' + k;

@@ -10,12 +10,12 @@ const monVida = L => { const F = MON_VIDA, n = F.length - 1; if (L <= F[0][0]) r
 const monRoda = (L, k) => 1 + k * wheelPoints(L);
 /* ritmo de combate (v91): ataque básico 20% mais rápido, recarga 10% menor, suprema em 20 s, mana 15% mais barata.
    Para as lutas não ficarem mais curtas, os monstros têm mais vida e o dano entre jogadores caiu na mesma conta (PVP_BAL.all). Também vale no servidor. */
-const RITMO = { vel: 1.2, cd: .72, sup: 20000, mana: .85, vida: .25 };
+const RITMO = { vel: 1.224, cd: .72, sup: 20000, mana: .85, vida: .25 };
 /* classes que lutam de perto (v91): andam 5% mais rápido só dentro das dungeons, e batem mais forte nos monstros para pagar o tempo de chegar até eles.
    Nada disso existe entre jogadores */
 const PERTO = { mv: 5, dano: { guerreiro: 1.3, guardiao: 1.4, monge: 1.05 } };
-/* v94: o ouro dos monstros das dungeons rende 15% menos */
-const OURO_DG = .85;
+/* v94: o ouro dos monstros das dungeons rende 15% menos; v95: mais 10% a menos */
+const OURO_DG = .765;
 function monStats(key, L, boss, M, forca = 1) {
   const m = M || MONSTERS[key], b = boss ? 1 : 0, u = Math.min(1, L / 120);   // u: do nível 1 ao 120 a dificuldade nova entra aos poucos
   return {

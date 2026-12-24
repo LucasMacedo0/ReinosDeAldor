@@ -1,5 +1,5 @@
 /* =====================================================================
-   PETS — adotar (Kaia, Vila Aurora), alimentar e evoluções (Frida, Nevália)
+   PETS — adotar (Kaia, Vila Aurora), alimentar e evoluções (Frida, Valdória)
    ===================================================================== */
 function petThumb(p, o, forma) {
   const oo = o ? { ...o, forma: forma ?? o.forma } : null, S = oo ? petSprite(p, oo) : spr(p.spr); if (!S.img) return '';
@@ -14,7 +14,7 @@ async function openPets(shop) {
     const o = CH.pets.owned[p.id], act = CH.pets.active === p.id, cost = o ? petFeedCost(o.lvl) : p.price, ev = petStage(o), nxt = o ? PET_EVOLVE.find(l => l > o.lvl) : null;
     return `<div class="pet${act ? ' on' : ''}"><img src="${petThumb(p, o)}" alt=""><div><b>${esc(o ? petName(p, o) : p.n)}</b>${ev ? ` <span class="rew">★${ev}</span>` : ''}<small>${p.desc}</small><small>${o ? `Nível ${o.lvl} · +${petAtkPct(o).toFixed(1)}% de ataque · golpe de ${petDano(p, o).toFixed(1)}% do seu ataque${nxt ? ` · evolui no nível ${nxt}` : ' · forma máxima!'}` : p.event ? 'Derrote o Krampus no evento de Natal.' : `+${p.v}% ${STAT_NAMES[p.stat]}`}</small></div><div class="pa">${o ? `<button class="gbtn" data-feed="${p.id}" ${CH.gold >= cost ? '' : 'disabled'}>Alimentar · ${fmt(cost)}</button><button class="sbtn" data-act="${p.id}">${act ? 'Guardar' : 'Levar junto'}</button>` : p.event ? '' : `<button class="gbtn" data-buy="${p.id}" ${shop && CH.gold >= cost ? '' : 'disabled'}>${shop ? 'Adotar · ' + fmt(cost) : 'Fale com a Kaia'}</button>`}</div></div>`
   }).join('');
-  openWin('Pets', `<p class="mut">Pets seguem você, lutam junto e dão bônus passivos. Nos níveis ${PET_EVOLVE.join(', ')} eles evoluem: mudam de cor, crescem, ganham aura e um nome novo. A Domadora Frida, em Nevália, deixa você escolher a forma.</p>${rows}`, { after: b => {
+  openWin('Pets', `<p class="mut">Pets seguem você, lutam junto e dão bônus passivos. Nos níveis ${PET_EVOLVE.join(', ')} eles evoluem: mudam de cor, crescem, ganham aura e um nome novo. A Domadora Frida, em Valdória, deixa você escolher a forma.</p>${rows}`, { after: b => {
     b.querySelectorAll('[data-buy]').forEach(x => x.onclick = () => { const p = PETS.find(q => q.id === x.dataset.buy); CH.gold -= p.price; CH.pets.owned[p.id] = { lvl: 1 }; CH.pets.active = p.id; spawnPet(); calcStats(CH); log(`${p.n} agora é seu companheiro!`, 'y'); sfx('tadaa'); openPets(shop) });
     b.querySelectorAll('[data-feed]').forEach(x => x.onclick = () => { const p = PETS.find(q => q.id === x.dataset.feed), o = CH.pets.owned[p.id]; const c = petFeedCost(o.lvl); if (CH.gold < c) return; CH.gold -= c; o.lvl++; sfx('eat'); if (PET_EVOLVE.includes(o.lvl)) { o.forma = null; log(`${p.n} evoluiu: agora é ${petName(p, o)}!`, 'p'); sfx('tadaa'); if (PET) FXP.levelUp(PET) } if (CH.pets.active === p.id) spawnPet(); calcStats(CH); openPets(shop) });
     b.querySelectorAll('[data-act]').forEach(x => x.onclick = () => { CH.pets.active = CH.pets.active === x.dataset.act ? null : x.dataset.act; spawnPet(); calcStats(CH); olHello(); openPets(shop) });

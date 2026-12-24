@@ -1,14 +1,14 @@
 /* =====================================================================
    NEVÁLIA, CIDADE PRINCIPAL (v46)
-   · todos começam no centro de Nevália, com fantoches de treino por perto
-   · os NPCs da Vila Aurora também ficam em Nevália (e continuam em Aurora)
+   · todos começam no centro de Valdória, com fantoches de treino por perto
+   · os NPCs da Vila Aurora também ficam em Valdória (e continuam em Aurora)
    · a mineira Durga leva às minas, no lugar da vendedora de minérios
    · estátuas grandes e enfeites nas três cidades (dados em js/data/cidades46.js)
    Vale também para as cidades salvas no editor do ADM: o que falta é somado uma
    vez só (def.x46), então o que o ADM mover ou apagar depois fica como ele deixou.
    ===================================================================== */
 const CIDADE_INICIAL = 'nevalia';
-/* id do NPC da Aurora → onde fica em Nevália [x, y, olhando para] */
+/* id do NPC da Aurora → onde fica em Valdória [x, y, olhando para] */
 const NEV_NPCS = {
   // praça: só quem recebe o jogador
   lia: [127, 105, 2], mirela: [124, 99, 0], noel: [117, 100, 0], bardo: [114, 107, 0], davi: [121, 113, 3],
@@ -24,7 +24,7 @@ const NEV_NPCS = {
   garca: [116, 118, 2], tome: [104, 127, 0],
   ciro: [30, 168, 0], malakar: [50, 41, 0], nix: [40, 45, 0], eco: [54, 36, 0],
 };
-/* NPCs que já eram de Nevália e estavam amontoados na praça: [de onde, para onde] */
+/* NPCs que já eram de Valdória e estavam amontoados na praça: [de onde, para onde] */
 const NEV_MUDA = { bjorn: [[121, 105], [123, 105], [132, 98]], frida: [[116, 99], null, [102, 92]] };
 const NEV_FANTOCHES = [[113, 110], [115, 110], [117, 110], [125, 110], [127, 110]];
 /* o ADM mudou os objetos desta cidade? */
@@ -47,7 +47,7 @@ function cidadeExtra(d) {
     /* não deixa ninguém atrás de árvore, estátua ou casa */
     const caixas = d.objs.map(o => { const b = objBox(o); return b && b.h > 44 ? [b.cx - (b.lw || b.w) / 2 - 10, b.cx + (b.lw || b.w) / 2 + 10, b.y, (o.by ?? b.foot)] : null }).filter(Boolean), tapado = (x, y) => { const X = x * T + 16, Y = y * T + 28; return caixas.some(q => X > q[0] && X < q[1] && q[3] > Y && Y - 34 > q[2] - 10) };
     const acha = (x, y) => { for (const perto of [0, 1]) for (let r = 0; r < 9; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (Math.max(Math.abs(a), Math.abs(b)) === r && (perto || (longe(x + a, y + b) && !tapado(x + a, y + b))) && livre(x + a, y + b) && livre(x + a, y + b + 1) && !oc.has(`${x + a},${y + b}`)) return [x + a, y + b]; return [x, y] };
-    const br = (d.npcs || []).find(n => n.fn === 'loja' && n.shop === 'minerios'), du = src.get('durga'); d.npcs = (d.npcs || []).filter(n => !(n.fn === 'loja' && n.shop === 'minerios'));   // em Nevália ninguém vende minério
+    const br = (d.npcs || []).find(n => n.fn === 'loja' && n.shop === 'minerios'), du = src.get('durga'); d.npcs = (d.npcs || []).filter(n => !(n.fn === 'loja' && n.shop === 'minerios'));   // em Valdória ninguém vende minério
     if (du && !tem.has('durga')) { const p = br ? [br.x, br.y] : [206, 106]; d.npcs.push({ ...du, x: p[0], y: p[1], dir: 0 }) }
     for (const id in NEV_MUDA) { const n = d.npcs.find(q => q.id === id), [a, b, p] = NEV_MUDA[id]; if (n && [a, b].some(q => q && n.x === q[0] && n.y === q[1])) { oc.delete(n.x + ',' + n.y); const z = acha(...p); n.x = z[0]; n.y = z[1]; oc.add(z + '') } }
     for (const id in NEV_NPCS) { const n = src.get(id); if (!n || tem.has(id)) continue; const [x, y, dir] = NEV_NPCS[id], p = acha(x, y); oc.add(p + ''); d.npcs.push({ ...n, x: p[0], y: p[1], dir }) }

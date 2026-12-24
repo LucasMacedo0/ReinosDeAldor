@@ -17,7 +17,7 @@ function acctFromCloud(me) {
   /* no servidor, quem não é ADM não consegue ligar as funções de ADM pelo console do navegador (e o servidor confere tudo de novo) */
   Object.defineProperty(ACCT, 'adm', { value: souAdm, enumerable: true, writable: false, configurable: false }); if (souAdm) { if (Object.isFrozen(ADMF)) location.reload() } else if (!Object.isFrozen(ADMF)) { Object.assign(ADMF, ADMF0); Object.freeze(ADMF) }
   clearTimeout(CLOUD.t); CLOUD.revs = { ...(me.revs || {}) }; CLOUD.sent = {}; CLOUD.del = []; CLOUD.dirty = false; CLOUD.stop = false; CLOUD.fails = 0; CLOUD.last = Date.now();
-  for (const c of ACCT.chars) CLOUD.sent[c.id] = JSON.stringify(c); CLOUD.sent._meta = JSON.stringify(cloudMeta()); return ACCT;
+  for (const c of ACCT.chars) CLOUD.sent[c.id] = JSON.stringify(c); CLOUD.sent._meta = JSON.stringify(cloudMeta()); prefsPoe(ACCT.prefs); return ACCT;
 }
 const cloudOn = () => !!(window.ONLINE && ACCT && ACCT.online && !CLOUD.stop);
 function cloudMeta() { const o = { ...ACCT }; delete o.adm; delete o.online; delete o.chars; return o }
@@ -28,6 +28,15 @@ function cloudPack() {
   return { b, texts, any: chars.length || b.del.length || b.meta };
 }
 function cloudSave(now) { if (!cloudOn()) return; CLOUD.dirty = true; if (now) { clearTimeout(CLOUD.t); CLOUD.t = setTimeout(cloudFlush, 0) } }
+/* envio na hora: fora das dungeons, tudo o que o jogador faz (comprar, forjar, engastar, mudar visual…) já vai para o banco */
+let cloudJT = 0; function cloudJa() { if (!cloudOn()) return; CLOUD.dirty = true; if (cloudJT) return; cloudJT = setTimeout(() => { cloudJT = 0; cloudFlush() }, Math.max(400, CLOUD.last + 5000 - Date.now())) }
+/* preferências do jogador (som, teclas, avisos) também ficam na conta */
+const PREFS = ['aldor-cfg', 'aldor-tela', 'aldor-nov'];
+function prefsLe() { const o = {}; for (const k of PREFS) try { const v = localStorage.getItem(k); if (v != null) o[k] = v } catch (e) { } return o }
+function prefsPoe(o) { if (!o || typeof o !== 'object') return; for (const k of PREFS) if (typeof o[k] === 'string' && o[k].length < 5000) try { localStorage.setItem(k, o[k]); if (k === 'aldor-cfg') Object.assign(CFG, JSON.parse(o[k])); if (k === 'aldor-tela') { Object.assign(TELA, JSON.parse(o[k])); telaSalva() } } catch (e) { } if (typeof musicVolume === 'function') musicVolume() }
+/* cópia neste aparelho a cada 5 s: se a internet, a luz ou o jogo cair, no próximo login ela é enviada */
+setInterval(() => { if (!cloudOn() || SCREEN !== 'game' || !CH) return; const p = JSON.stringify(prefsLe()); if (JSON.stringify(ACCT.prefs || {}) !== p) { ACCT.prefs = JSON.parse(p); CLOUD.dirty = true } if (CLOUD.dirty) safeStore() }, 5000);
+addEventListener('online', () => { if (cloudOn()) { CLOUD.fails = 0; cloudFlush() } });
 async function cloudFlush() {
   if (!cloudOn()) return; if (CLOUD.busy) return CLOUD.busy;   // já tem um salvamento a caminho
   const { b, texts, any } = cloudPack(); CLOUD.dirty = false; if (!any) return;
@@ -37,7 +46,7 @@ async function cloudFlush() {
       for (const k in texts) if (k === '_meta' || (r.revs || {})[k]) CLOUD.sent[k] = texts[k];
       if (r.fix) cloudFix(r.fix);
       if (r.conflict && r.conflict.length) { cloudHalt('Este personagem foi salvo por outro aparelho', 'Para não misturar os dois progressos, esta aba parou. O que você fez aqui ficou guardado como cópia de segurança.'); return }
-      CLOUD.last = Date.now(); CLOUD.fails = 0; safeClear(); cloudStatus('ok');
+      CLOUD.last = Date.now(); CLOUD.fails = 0; if (CLOUD.dirty) safeStore(); else safeClear(); cloudStatus('ok');
       if (r.backup) { CLOUD.bk = Date.now(); if (CH) log('Cópia de segurança do seu progresso guardada no servidor.', 'b') }
     } catch (e) {
       CLOUD.dirty = true; CLOUD.fails++; safeStore();
@@ -54,7 +63,7 @@ function cloudHalt(title, text) {
   d.innerHTML = `<div class="win frame" style="max-width:440px"><h2><span>${esc(title)}</span></h2><p>${esc(text)}</p><div class="acts"><button class="gbtn" id="haltGo">Continuar nesta aba</button></div></div>`;
   document.body.appendChild(d); d.querySelector('#haltGo').onclick = () => location.reload(); CLOUD.halt = 1;
 }
-function cloudFix(f) { if (!CH || f.id !== CH.id) { const c = ACCT && ACCT.chars.find(q => q.id === f.id); if (c && f.tudo) { Object.assign(c, f.tudo); CLOUD.sent[c.id] = JSON.stringify(c) } return } if (f.tudo) { const lp = CH.loc; for (const k in CH) if (k[0] !== '_' && !(k in f.tudo)) delete CH[k]; Object.assign(CH, f.tudo); CH.loc = lp; CLOUD.sent[CH.id] = JSON.stringify(f.tudo); fixChar(CH); if (RUN && !(OL.dg && OL.dg.role === 'guest') && RUN.floor > (CH.dung[RUN.d.id] || 1) && !RUN.d.guilda && !RUN.d.mina && !RUN.d.torre && P) { RUN.floor = Math.max(1, CH.dung[RUN.d.id] || 1); RUN.kills = 0; loadFloor(); uiMode() } if (CH.idle && RUN) CH.idle.floor = RUN.floor; calcStats(CH); if (P) { P.hp = Math.min(P.hp, STATS.mhp); refreshLook(); uiSkills() } log('O servidor corrigiu valores que não eram possíveis neste personagem.', 'r'); return } for (const k of ['gold', 'lvl', 'xp']) if (typeof f[k] === 'number') CH[k] = f[k]; calcStats(CH); log('O servidor corrigiu valores fora do normal neste personagem.', 'r') }
+function cloudFix(f) { if (!f.tudo && ('torre' in f || 'fest' in f)) { const c = ACCT.chars.find(q => q.id === f.id); if (c) for (const k of ['torre', 'fest']) if (f[k]) c[k] = f[k]; return } if (!CH || f.id !== CH.id) { const c = ACCT && ACCT.chars.find(q => q.id === f.id); if (c && f.tudo) { Object.assign(c, f.tudo); CLOUD.sent[c.id] = JSON.stringify(c) } return } if (f.tudo) { const lp = CH.loc; for (const k in CH) if (k[0] !== '_' && !(k in f.tudo)) delete CH[k]; Object.assign(CH, f.tudo); CH.loc = lp; CLOUD.sent[CH.id] = JSON.stringify(f.tudo); fixChar(CH); if (RUN && !(OL.dg && OL.dg.role === 'guest') && RUN.floor > (CH.dung[RUN.d.id] || 1) && !RUN.d.guilda && !RUN.d.mina && !RUN.d.torre && P) { RUN.floor = Math.max(1, CH.dung[RUN.d.id] || 1); RUN.kills = 0; loadFloor(); uiMode() } if (CH.idle && RUN) CH.idle.floor = RUN.floor; calcStats(CH); if (P) { P.hp = Math.min(P.hp, STATS.mhp); refreshLook(); uiSkills() } log('O servidor corrigiu valores que não eram possíveis neste personagem.', 'r'); return } for (const k of ['gold', 'lvl', 'xp']) if (typeof f[k] === 'number') CH[k] = f[k]; calcStats(CH); log('O servidor corrigiu valores fora do normal neste personagem.', 'r') }
 function cloudStatus(s) { const el = document.getElementById('cloudS'); if (!el) return; el.dataset.s = s; el.title = s === 'ok' ? 'Salvo no servidor' : s === 'off' ? 'Sem conexão — tentando de novo' : 'Não salvou' }
 /* ---------- cópia neste aparelho, para quando a internet falha ---------- */
 const safeKey = u => 'aldor-safe-' + String(u || (ACCT && ACCT.user) || '').toLowerCase();
@@ -63,8 +72,10 @@ function safeClear() { try { localStorage.removeItem(safeKey()) } catch (e) { } 
 /* no login: envia o que ficou preso neste aparelho e devolve a conta atualizada */
 async function safeRecover(me) {
   let s = null; try { s = JSON.parse(localStorage.getItem(safeKey(me.login))) } catch (e) { } if (!s || !s.b || !Array.isArray(s.b.chars)) return me;
-  try { await api('save', { method: 'PUT', body: s.b }); localStorage.removeItem(safeKey(me.login)); return await api('me') } catch (e) { return me }
+  try { await api('save', { method: 'PUT', body: s.b }); localStorage.removeItem(safeKey(me.login)); return await api('me') } catch (e) { if (!e.status || e.status >= 500 || e.status === 429) try { localStorage.setItem(safeKey(me.login) + '-ant', JSON.stringify(s)) } catch (q) { } return me }
 }
+/* envio do login que não chegou: vira cópia de segurança no servidor (não troca o personagem atual) */
+setInterval(async () => { if (!cloudOn() || SCREEN !== 'game') return; const k = safeKey() + '-ant'; let s = null; try { s = JSON.parse(localStorage.getItem(k)) } catch (e) { } if (!s || !s.b) return; try { await api('save', { method: 'PUT', body: { sid: 'antigo' + Date.now() % 1e6, chars: s.b.chars, revs: Object.fromEntries((s.b.chars || []).map(c => [c.id, -1])), del: [] } }); localStorage.removeItem(k) } catch (e) { } }, 60000);
 let cloudV = 0; setInterval(() => { if (document.hidden && ++cloudV % 2) return; if (cloudOn() && (CLOUD.dirty || CLOUD.del.length)) cloudFlush() }, 30000);   // minimizado: a cada 1 minuto
 document.addEventListener('visibilitychange', () => { if (document.hidden && cloudOn()) { if (typeof saveAcct === 'function') saveAcct(); safeStore(); cloudFlush() } });
 addEventListener('pagehide', () => { if (cloudOn()) { if (CH) CH.lastSeen = RELOGIO.agora(); safeStore();
@@ -87,7 +98,7 @@ async function openRestore(uid, who) {
     } });
 }
 /* ---------- aviso de versão nova ---------- */
-const APPV = '94';
+const APPV = '95';
 function checkVersion(v) {
   if (!v || String(v) === APPV || document.getElementById('newV')) return; const d = document.createElement('button'); d.id = 'newV'; d.className = 'gbtn'; d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:900';
   d.textContent = 'Nova versão do jogo — clique para atualizar'; d.onclick = async () => { d.disabled = true; if (typeof saveAcct === 'function') saveAcct(); await cloudFlush(); location.reload() }; document.body.appendChild(d);

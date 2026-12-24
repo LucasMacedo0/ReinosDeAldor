@@ -63,7 +63,7 @@ openProf = function (kind) {
   } });
 };
 /* leva até o primeiro destes NPCs que existir aqui */
-function irNpc(ids) { const n = ids.map(i => NPCE.find(q => q.id === i)).find(Boolean); if (n) return walkToNpc(n); uiCloseAll(); log('Este personagem não está aqui. Vá até Nevália pela Viagem.', 'w') }
+function irNpc(ids) { const n = ids.map(i => NPCE.find(q => q.id === i)).find(Boolean); if (n) return walkToNpc(n); uiCloseAll(); log('Este personagem não está aqui. Vá até Valdória pela Viagem.', 'w') }
 /* ---------- MISSÕES ---------- */
 const MIS_I = { kill: 'crossed-swords', floor: 'dungeon-gate', boss: 'death-skull', refine: 'anvil-impact', pesca: 'fishing-pole', min: 'mining', erva: 'herbs-bundle', craft: 'cauldron', rare: 'cut-diamond' }, LOG_I = ['two-coins', 'health-potion', 'cut-diamond', 'coins', 'magic-potion', 'breastplate', 'chest'];
 openMissions = function () {

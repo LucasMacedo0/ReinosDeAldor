@@ -473,3 +473,11 @@ Folhas `assets/mon/<nome>.webp` com 9 colunas (parado + 8 passos; ataque 7; mort
 - `js/adm/poder94.js`: invisível (`fan` no hello; o servidor não manda nada dele aos outros), ir até um jogador (`adir`/`advg`/`vig`: o jogador visitado vira anfitrião em silêncio) e editor de atributos do item.
 - Ritmo: `RITMO.cd` .72. `OURO_DG` .85 nas dungeons (cliente, offline e servidor). Mina: `mineLevel` 2× a 2,5×; ouro e XP seguem o nível do herói.
 - `ferramentas/atributos.mjs`: mede quanto cada atributo rende por especialização.
+
+### v95 — salvamento
+- `salvaJa()` / `cloudJa()`: envio na hora (no máximo um a cada 5 s). Fora das dungeons todo `saveAcct()` usa isso; nas dungeons, a cada 30 s. `safeStore()` a cada 5 s neste aparelho, enviado no próximo login. `ACCT.prefs` leva som, teclas e tela.
+- `confere.js`: o limite cresce com o tempo sem salvar (até 6 h), para quem ficou sem internet.
+- Selos: `chars.srv.fe` manda; `/api/me` já devolve somado. Pontos do evento ficam em `aldor-evp` e vão por `/api/evfim` (uma vez só, `fe.u`).
+- Torre: `torre = { f, g, loja }`, `g` = total de fragmentos ganhos; servidor confere um andar por vez.
+- `/api/admin/copia`: cópia de todos os jogadores (sem senha nem e-mail).
+- Editor: arrastar NPC no mapa (`npcEm`), clique preciso em objetos (`objTocado`).

@@ -7,7 +7,7 @@ function passo(t) {
   if (now - lastStat > 1000) { lastStat = now; calcStats(CH) }
   if (RUN) { if (!RUN.bossAlive || MONS.length < 4) { if (now > RUN.spawnT && MONS.length < maxMon()) { RUN.spawnT = now + 550; spawnMon() } } }
   macroTick(); autoTarget(); updMonsters(); updArena(); updPlayer(); updAllies(); if (typeof updParty === 'function') updParty(); updZones(); updTele(); updCitizens(); updFishing();
-  if (Date.now() - lastSave > 10000) { lastSave = Date.now(); saveAcct() }
+  if (Date.now() - lastSave > 10000) { lastSave = Date.now(); saveAcct(1) }
 }
 /* janela minimizada: recupera em passos de 50 ms o que passou desde a última batida */
 function fundoPasso(t) {

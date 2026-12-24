@@ -22,3 +22,6 @@
 @media (prefers-reduced-motion:reduce){#arauto,#arauto *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 /* editor de atributos do item (ADM) */
 .ie94{display:grid;grid-template-columns:minmax(180px,1fr) minmax(260px,1.3fr);gap:14px}.ie94 .af9{display:grid;grid-template-columns:1fr 92px 34px;gap:6px;margin:5px 0;align-items:center}.ie94 .af9 select,.ie94 .af9 input{width:100%;min-width:0}.ie94 .ie-n{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.ie94 .ie-n input,.ie94 .ie-n select{width:96px}@media(max-width:640px){.ie94{grid-template-columns:1fr}}
+
+/* v95: figuras dos cosméticos */
+.cos-i canvas{width:100%;height:auto;aspect-ratio:150/126;border-radius:6px;background:radial-gradient(ellipse at 50% 78%,rgba(242,212,136,.16),rgba(0,0,0,.35) 70%)}

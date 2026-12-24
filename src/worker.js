@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '94';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '95';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -97,15 +97,15 @@ async function isAdmin(env, u) { if (!u) return false; if (u.adm) return true; c
 const BACKUP_MS = 30 * 60e3, BACKUP_KEEP = 12, CHAR_ID = /^[A-Za-z0-9_-]{1,40}$/;
 const metaOf = d => { const o = { ...d }; delete o.chars; delete o.adm; delete o.online; return o };
 async function loadAccount(env, uid) {
-  let [cs, mt] = await env.DB.batch([env.DB.prepare('SELECT id, data, rev FROM chars WHERE user_id = ? AND deleted = 0 ORDER BY rowid').bind(uid), env.DB.prepare('SELECT data FROM metas WHERE user_id = ?').bind(uid)]);
+  let [cs, mt] = await env.DB.batch([env.DB.prepare('SELECT id, data, rev, srv FROM chars WHERE user_id = ? AND deleted = 0 ORDER BY rowid').bind(uid), env.DB.prepare('SELECT data FROM metas WHERE user_id = ?').bind(uid)]);
   let meta = mt.results[0] ? JSON.parse(mt.results[0].data) : null;
   if (!meta) {   // conta do formato antigo (tudo num texto só): passa para o novo, sem apagar o antigo
     const old = await env.DB.prepare('SELECT data, updated FROM saves WHERE user_id = ?').bind(uid).first(); if (!old) return { data: null, revs: {} };
     const d = JSON.parse(old.data); meta = metaOf(d); const q = [env.DB.prepare('INSERT OR IGNORE INTO metas (user_id, data, updated) VALUES (?, ?, ?)').bind(uid, JSON.stringify(meta), old.updated)];
     for (const c of d.chars || []) if (c && CHAR_ID.test(String(c.id))) q.push(env.DB.prepare('INSERT OR IGNORE INTO chars (user_id, id, name, cls, lvl, data, rev, sid, updated) VALUES (?, ?, ?, ?, ?, ?, 1, NULL, ?)').bind(uid, c.id, clip(c.name, 40), clip(c.cls, 20), c.lvl | 0 || 1, JSON.stringify(c), old.updated));
-    await env.DB.batch(q); cs = await env.DB.prepare('SELECT id, data, rev FROM chars WHERE user_id = ? AND deleted = 0 ORDER BY rowid').bind(uid).all();
+    await env.DB.batch(q); cs = await env.DB.prepare('SELECT id, data, rev, srv FROM chars WHERE user_id = ? AND deleted = 0 ORDER BY rowid').bind(uid).all();
   }
-  const revs = {}, chars = []; for (const r of cs.results) { revs[r.id] = r.rev; try { chars.push(JSON.parse(r.data)) } catch (e) { } }
+  const revs = {}, chars = []; for (const r of cs.results) { revs[r.id] = r.rev; try { const c = JSON.parse(r.data), fe = srvDe(r).fe; if (fe && fe.n) c.fest = { loja: {}, ...(c.fest || {}), s: +fe.s || 0, n: +fe.n || 0, w: fe.w || {} }; chars.push(c) } catch (e) { } }
   return { data: { ...meta, chars }, revs };
 }
 /* b = { sid, meta, chars: [só os que mudaram], revs: {id: rev}, del: [ids apagados pelo jogador] } */
@@ -166,8 +166,10 @@ async function saveAccount(env, uid, b, now = Date.now(), adm = false) {
   for (const c of list) {
     const r = cur.get(c.id); let text = JSON.stringify(c); const base = +(b.revs || {})[c.id] || 0; if (text.length > MAX_SAVE) continue;
     if (r && r.rev !== base && !(sid && r.sid === sid)) { conflict.push(c.id); if (!r.deleted && text !== r.data) bk(c.id, c.name, c.lvl, text, 'outro aparelho'); continue }   // a mesma aba nunca conflita com ela mesma
-    let K = null; if (!adm) { K = checkChar(c, r, now, { ed, ev, grant: G.g || 0, gid: G.m || 0, ajuda: junto || (srvDe(r).ct || []).some(q => q.u > now) }); for (const [t, w] of K.F) q.push(env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM flags WHERE user_id = ? AND done = 0 AND ts > ? AND substr(what, 1, 5) = ?)').bind(uid, clip(c.name, 40), clip(t.padEnd(5).slice(0, 5) + ': ' + w, 200), now, uid, now - 1800e3, t.padEnd(5).slice(0, 5)));
+    const antes = { torre: JSON.stringify(c.torre), fest: JSON.stringify(c.fest) }; let K = null; if (!adm) { K = checkChar(c, r, now, { ed, ev, grant: G.g || 0, gid: G.m || 0, ajuda: junto || (srvDe(r).ct || []).some(q => q.u > now) }); for (const [t, w] of K.F) q.push(env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM flags WHERE user_id = ? AND done = 0 AND ts > ? AND substr(what, 1, 5) = ?)').bind(uid, clip(c.name, 40), clip(t.padEnd(5).slice(0, 5) + ': ' + w, 200), now, uid, now - 1800e3, t.padEnd(5).slice(0, 5)));
       if (K.hard) { if (!r || now - (r.lastbk || 0) > 60e3) bk(c.id, c.name, c.lvl, text, 'suspeito'); fix = { id: c.id, tudo: c } } }
+    else { let ant = null; try { ant = r ? JSON.parse(r.data) : null } catch (e) { } torreConfere(c, ant, 1e5, 1); const fe = srvDe(r).fe; if (fe && fe.n) eventosConfere(c, fe, ant) }
+    if (!fix && ['torre', 'fest'].some(k => JSON.stringify(c[k]) !== antes[k])) fix = { id: c.id, torre: c.torre, fest: c.fest };   // o jogo mostra sempre o que está no banco
     const J = confereJogo(c, r, now, adm ? new Proxy({}, { get: (_, k) => { const q = (ed || {})[k] || DGN[k]; return q ? [q[0], q[1], true] : undefined } }) : ed, K ? Math.min(6, K.k + 1) : 6); if (K) J.run.loc = K.loc;
     if (J.solta || (K && K.hard && K.b.s >= 4)) { if (K && K.b.s >= 4) q.push(env.DB.prepare('DELETE FROM rk WHERE user_id = ? AND id = ?').bind(uid, c.id)); else { q.push(rankChar(env, uid, c, J.pw, J.pve)); if (c.torre && c.torre.f > 0) q.push(rankTorre(env, uid, c, now)) } if (J.solta && J.solta.k + J.solta.e > 0) q.push(...somaGuilda(env, uid, J.solta.k, J.solta.e, now)) }
     for (const [t, w] of J.F) q.push(env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM flags WHERE user_id = ? AND done = 0 AND ts > ? AND substr(what, 1, 5) = ?)').bind(uid, clip(c.name, 40), clip(t + ': ' + w, 200), now, uid, now - 1800e3, t)); text = JSON.stringify(c);
@@ -290,6 +292,8 @@ async function api(req, env, url) {
       return r.conflict && r.conflict.length ? json({ error: 'conflito' }, 409) : json({ ok: true, rev: (+b.rev || 0) + 1 }) }
     if (!Array.isArray(b.chars)) return err('Save inválido.'); const r = await saveAccount(env, u.id, b, Date.now(), await isAdmin(env, u)); return r.error ? err(r.error) : json(r);
   }
+  /* a conexão caiu no fim de um evento: os pontos chegam por aqui e o prêmio é entregue uma vez só */
+  if (p === '/api/evfim' && m === 'POST') { let b; try { b = await body(req) } catch (e) { return err('Inválido.') } if (!CHAR_ID.test(String(b.cid || ''))) return err('Inválido.'); return json(await mundo(env, { act: 'evtarde', uid: u.id, cid: String(b.cid), id: clip(b.id, 24), p: Math.floor(num(b.p, 0, 1e4)) })) }
   /* entrou com um personagem: o servidor diz quanto tempo passou, o ritmo do Idle e os contratos que ainda valem. Cada período é pago uma vez só */
   if (p === '/api/entrar' && m === 'POST') {
     let b; try { b = await body(req) } catch (e) { return err('Inválido.') } const id = String(b.id || ''), now = Date.now(); if (!CHAR_ID.test(id)) return err('Inválido.');
@@ -435,6 +439,8 @@ async function api(req, env, url) {
     if (q === 'reports' && m === 'GET') return json((await env.DB.prepare('SELECT r.*, t.login AS tlogin FROM reports r LEFT JOIN users t ON t.id = r.target ORDER BY r.done, r.id DESC LIMIT 60').all()).results.map(r => ({ ...r, msgs: JSON.parse(r.msgs || '[]') })));
     if (q === 'reports' && m === 'POST') { await env.DB.prepare('UPDATE reports SET done = 1 WHERE id = ?').bind(+b.id || 0).run(); return json({ ok: true }) }
     if (q === 'flags' && m === 'GET') return json((await env.DB.prepare('SELECT f.*, u.login FROM flags f JOIN users u ON u.id = f.user_id WHERE f.done = 0 ORDER BY f.id DESC LIMIT 80').all()).results);
+    /* cópia de todos os jogadores para o ADM guardar (sem senha nem e-mail), em partes */
+    if (q === 'copia' && m === 'GET') { const de = Math.max(0, Math.floor(+url.searchParams.get('de') || 0)), L = (await env.DB.prepare('SELECT c.rowid AS r, u.login, c.user_id, c.id, c.name, c.lvl, c.data, c.srv, c.updated, c.deleted FROM chars c JOIN users u ON u.id = c.user_id WHERE c.rowid > ? ORDER BY c.rowid LIMIT 40').bind(de).all()).results, extra = de ? {} : { metas: (await env.DB.prepare('SELECT user_id, data FROM metas').all()).results, mundo: (await env.DB.prepare('SELECT k, v FROM world').all()).results, guildas: (await env.DB.prepare('SELECT * FROM guilds').all()).results, membros: (await env.DB.prepare('SELECT * FROM guild_mem').all()).results, amigos: (await env.DB.prepare('SELECT * FROM friends').all()).results }; return json({ ...extra, L, prox: L.length === 40 ? L[39].r : 0 }) }
     if (q === 'flags' && m === 'POST') { if (b.uid) await env.DB.prepare("UPDATE chars SET srv = json_set(srv, '$.b.s', 0) WHERE user_id = ? AND json_extract(srv, '$.b.s') > 0").bind(+b.uid).run(); await env.DB.prepare(b.uid ? 'UPDATE flags SET done = 1 WHERE user_id = ?' : 'UPDATE flags SET done = 1 WHERE id = ?').bind(+(b.uid || b.id) || 0).run(); return json({ ok: true }) }
     if (q === 'numeros' && m === 'GET') return json(await numeros(env));
     if (q === 'invasao' && m === 'GET') return json(await mundo(env, { act: 'invget' }));
@@ -468,7 +474,7 @@ export default {
    --------------------------------------------------------------------- */
 import { Invasao, INV, proxInvasao, horasOk } from '../public/js/net/invasao_motor.js';
 import { DurableObject } from 'cloudflare:workers';
-import { DG_NV, dgNova, dgConverte, COS_Q, ARMA_Q, TIT_Q, PET_Q, PET_LADO, MONSTERS, eventosConfere, evHora, evPremio, EV_TIPOS, EV_GRANDE_P, EV_CIDADE, PRES_T, PRES_C } from './regras.js';
+import { DG_NV, dgNova, dgConverte, COS_Q, ARMA_Q, TIT_Q, PET_Q, PET_LADO, MONSTERS, eventosConfere, torreConfere, evHora, evPremio, EV_TIPOS, EV_GRANDE_P, EV_CIDADE, PRES_T, PRES_C } from './regras.js';
 const CHEFES_HORA = ['dragao', 'balrog', 'lamia', 'gigante_gelo', 'serafim', 'minotauro_rei', 'rei'];
 import { Partidas } from './partidas.js';
 import { confere, limpa, ficha, xpTotal } from './confere.js';
@@ -521,6 +527,10 @@ export class World extends DurableObject {
     if (o.act === 'guild' || o.act === 'gicone') { for (const [ws, a] of L) if (o.act === 'guild' ? a.uid === o.uid : a.g && a.g.i === o.gid) { a.g = o.g || undefined; ws.serializeAttachment(a); this.send(ws, { t: 'gmin', g: o.g || null }); if (a.name) this.near(ws, a, { t: 'pos', p: this.pub(a) }) } return r({ ok: 1 }) }
     if (o.act === 'gmuda') { for (const [ws, a] of L) if (a.g && a.g.i === o.gid) this.send(ws, { t: 'gmuda' }); return r({ ok: 1 }) }
     if (o.act === 'gconv') { for (const [ws, a] of L) if (a.uid === o.uid) this.send(ws, { t: 'gconv', gid: o.gid, nome: o.nome, icone: o.icone, de: o.de }); return r({ ok: 1 }) }
+    if (o.act === 'evtarde') {   // o jogador ficou sem conexão bem no fim do evento
+      const t = Date.now(), H = parseInt(String(o.id || '').slice(1), 10), e = this.evx && this.evx.id === o.id ? this.evx : /^e\d+$/.test(o.id) ? evHora((H + 3) * 36e5 + 1) : null; if (!e || e.id !== o.id || e.g || t < e.fim || t > e.fim + 30 * 60e3) return r({ no: 1 });
+      const Q = EV_TIPOS[e.k], v = Math.min(Q.max, 25 + (e.fim - e.ini) / 1000 * Q.ritmo, +o.p || 0); if (v < 1) return r({ no: 1 }); const q = evPremio(e.k, v, 1, 1), fe = await this.festaDa({ uid: o.uid, cid: o.cid }, q.s, e.k, false, e.id); if (!fe) return r({ no: 1 });
+      if (q.f) await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)').bind(o.uid, q.f * 10, t).run(); return r({ t: 'evfim', id: e.id, k: e.k, p: v, pos: 1, n: 1, s: q.s, f: q.f, L: [], fe }) }
     if (o.act === 'junto') { const x = L.find(([, a]) => a.uid === o.uid), a = x && x[1]; return r({ ok: a && a.party && /^g:/.test(a.map || '') && L.some(([, b]) => b.uid !== a.uid && b.party === a.party && b.map === a.map) ? 1 : 0 }) }   // está mesmo numa dungeon com o grupo?
     if (o.act === 'log') { let uid = o.uid, name = ''; const f = L.find(([, a]) => uid ? a.uid === uid : nm(a.name) === nm(o.name)); if (f) { uid = f[1].uid; name = f[1].name } if (!uid) for (const [k, v] of this.said) if (v.length && nm(v[v.length - 1].n) === nm(o.name)) uid = k; const ms = this.said.get(uid) || []; return r({ uid: uid || 0, name: name || (ms.length ? ms[ms.length - 1].n : ''), msgs: ms }) }
     if (o.act === 'reload') { let n = 0; for (const [ws, a] of L) if (a.uid === o.uid) { n++; this.send(ws, { t: 'reload', text: o.why }) } return r({ n }) }
@@ -547,16 +557,16 @@ export class World extends DurableObject {
   evDe(id, t) { if (this.evx && this.evx.id === id) return this.evx; for (const q of [t, t - 60e3]) { const e = evHora(q); if (e.id === id && !e.g) return e } return null }
   evLista(id) { return this.all().filter(([, b]) => b.ev && b.ev[0] === id).sort((x, y) => y[1].ev[1] - x[1].ev[1]) }
   async evFim(id, t) {
-    const e = this.evDe(id, t); if (!e || t < e.fim + 1800) return; const L = this.evLista(id).filter(([, b]) => !b.ev[2]); if (!L.length) return; for (const [w, b] of L) { b.ev[2] = 1; w.serializeAttachment(b) } const top = L.slice(0, 10).map(([, b]) => [b.name, b.ev[1]]);
-    await Promise.all(L.map(async ([w, b], i) => { const r = evPremio(e.k, b.ev[1], i + 1, L.length), fe = await this.festaDa(b, r.s, e.k, i === 0 && L.length > 1); if (!fe) return; if (r.f) await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)').bind(b.uid, r.f * 10, Date.now()).run(); this.send(w, { t: 'evfim', id, k: e.k, p: b.ev[1], pos: i + 1, n: L.length, s: r.s, f: r.f, L: top, fe }) }));
+    const e = this.evDe(id, t); if (!e || t < e.fim + 1800) return; const L = this.evLista(id).filter(([, b]) => !b.ev[2]); if (!L.length) return; for (const [w, b] of L) { b.ev[2] = 1; if (w) w.serializeAttachment(b) } const top = L.slice(0, 10).map(([, b]) => [b.name, b.ev[1]]);
+    await Promise.all(L.map(async ([w, b], i) => { const r = evPremio(e.k, b.ev[1], i + 1, L.length), fe = await this.festaDa(b, r.s, e.k, i === 0 && L.length > 1, id); if (!fe) return; if (r.f) await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)').bind(b.uid, r.f * 10, Date.now()).run(); if (w) this.send(w, { t: 'evfim', id, k: e.k, p: b.ev[1], pos: i + 1, n: L.length, s: r.s, f: r.f, L: top, fe }) }));
   }
   /* soma os selos no banco (chars.srv.fe). k = tipo do evento; vazio nos eventos grandes */
-  async festaDa(b, s, k, venceu) {
-    if (!b.cid) return null; try { const r = await this.env.DB.prepare("SELECT json_extract(srv, '$.fe') AS fe FROM chars WHERE user_id = ? AND id = ? AND deleted = 0").bind(b.uid, b.cid).first(); if (!r) return null; let fe = { s: 0, n: 0, w: {} }; try { fe = { ...fe, ...JSON.parse(r.fe || '{}') } } catch (e) { } fe.s += s; fe.n++; if (k && venceu) fe.w[k] = (fe.w[k] || 0) + 1;
+  async festaDa(b, s, k, venceu, ev) {
+    if (!b.cid) return null; try { const r = await this.env.DB.prepare("SELECT json_extract(srv, '$.fe') AS fe FROM chars WHERE user_id = ? AND id = ? AND deleted = 0").bind(b.uid, b.cid).first(); if (!r) return null; let fe = { s: 0, n: 0, w: {} }; try { fe = { ...fe, ...JSON.parse(r.fe || '{}') } } catch (e) { } if (ev) { if ((fe.u || []).includes(ev)) return null; fe.u = [...(fe.u || []), ev].slice(-6) } fe.s += s; fe.n++; if (k && venceu) fe.w[k] = (fe.w[k] || 0) + 1;
       await this.env.DB.prepare("UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.fe', json(?)) WHERE user_id = ? AND id = ?").bind(JSON.stringify(fe), b.uid, b.cid).run(); return fe } catch (e) { console.log('festa', e && e.message); return null }
   }
   async festaGrande(ids) { for (const [w, b] of this.all()) if (ids.includes(b.uid)) { const fe = await this.festaDa(b, EV_GRANDE_P.s); if (fe) this.send(w, { t: 'evg', s: EV_GRANDE_P.s, fe }) } }
-  /* chefe das 19h, em Nevália: a vida cresce com a quantidade de gente online */
+  /* chefe das 19h, em Valdória: a vida cresce com a quantidade de gente online */
   async chefeHora(t) {
     const n = this.all().filter(([, a]) => a.name).length; if (this.boss || !n) return; const L = CHEFES_HORA, key = L[Math.floor(t / 864e5) % L.length], hp = Math.round(2250 * Math.pow(n, .85)); this.boss = { id: 'b' + t, ev: 1, key, name: MONSTERS[key].n, city: EV_CIDADE, x: 121, y: 118, hp, mhp: hp, end: t + 15 * 60e3, dmg: {} }; await this.ctx.storage.put('boss', this.boss);
     for (const [w, a] of this.all()) if (a.name) this.send(w, { t: 'wb', b: this.bpub(), novo: 1 });

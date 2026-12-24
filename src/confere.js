@@ -75,14 +75,15 @@ function ritmo(f, lvl, loc, tab, ev, ajuda) {
 /* compara o personagem c com o que estava guardado (ant) e corta o impossível.
    b = caixinha guardada · dt em segundos · o = { tab, ev, loc0, off, doado, cassino, ajuda, andarMax } */
 export function confere(c, ant, b, now, o) {
-  dgConverte(ant); dgConverte(c); const F = [], L0 = Math.max(1, num(ant.lvl)), dt = clampN((now - (b.t || 0)) / 1000, 0, 3600), novo = b.t == null; let duro = 0;
+  dgConverte(ant); dgConverte(c); const F = [], L0 = Math.max(1, num(ant.lvl)), dt = clampN((now - (b.t || 0)) / 1000, 0, 6 * 3600), novo = b.t == null; let duro = 0;
   const N = limpa(c, now); if (N) { F.push(['item', `${N} item(ns) com atributos impossíveis`]); duro = 1 }
   const fa = ficha(ant), loc = c.loc && typeof c.loc === 'object' ? { id: String(c.loc.id || '').slice(0, 30), f: c.loc.f } : null, ev = o.ev || {};
   /* andar declarado: precisa do nível e de já ter chegado perto dele */
   if (loc && loc.id !== 'guilda' && !MINA(loc.id)) { const m = o.andarMax(loc.id, Math.max(L0, 1) * 1.1 + 8), best = num((ant.dung || {})[loc.id]) || 1; loc.f = Math.min(Math.max(1, Math.floor(num(loc.f))), m, best + 2 + dt / 10); if (loc.f < 1) loc.id = '' }
   const R = [ritmo(fa, L0, loc, o.tab, ev, o.ajuda), ritmo(fa, L0, o.loc0, o.tab, ev, o.ajuda)], rx = Math.max(R[0].x, R[1].x), P = c.prof || {}, wb = 150 + Math.min(60, num(P.pesca && P.pesca.l)) * 9 + 5 * (L0 + 10), rw = Math.max(R[0].w, R[1].w) + wb;
-  const maxX = Math.max(rx * 150, xpMob(L0) * 260 + 1500), maxW = Math.max(rw * 240, 2500 * (L0 + 10) + 300e3); if (novo) { b.x = maxX; b.w = maxW; b.r4 = 14; b.r5 = 2; b.f = 5; b.h = 10 }
-  b.x = Math.min(maxX, num(b.x) + rx * dt); b.w = Math.min(maxW, num(b.w) + rw * dt); b.r4 = Math.min(20, num(b.r4) + dt / 15); b.r5 = Math.min(3, num(b.r5) + dt / 90); b.f = Math.min(6, num(b.f) + dt / 13); b.h = Math.min(10, num(b.h) + dt / 20); b.t = now;
+  /* v95: quem ficou sem internet manda depois, de uma vez, o que jogou: o limite cresce com o tempo que passou (até 6 horas) */
+  const maxX = Math.max(rx * Math.max(150, dt), xpMob(L0) * 260 + 1500), maxW = Math.max(rw * Math.max(240, dt), 2500 * (L0 + 10) + 300e3); if (novo) { b.x = maxX; b.w = maxW; b.r4 = 14; b.r5 = 2; b.f = 5; b.h = 10 }
+  b.x = Math.min(maxX, num(b.x) + rx * dt); b.w = Math.min(maxW, num(b.w) + rw * dt); b.r4 = Math.min(Math.max(20, dt / 15), num(b.r4) + dt / 15); b.r5 = Math.min(Math.max(3, dt / 90), num(b.r5) + dt / 90); b.f = Math.min(Math.max(6, dt / 13), num(b.f) + dt / 13); b.h = Math.min(Math.max(10, dt / 20), num(b.h) + dt / 20); b.t = now;
   /* tempo fora: 40% do ritmo, uma vez só (vem de /api/entrar) */
   const of = clampN(o.off, 0, 12 * 3600), exX = rx * .5 * of + (b.xo || 0), exW = rw * .5 * of + (b.wo || 0), doa = num(o.doado) + trajeDevolve(ant, c) + torreConfere(c, ant, dt, Math.max(1, num(ant.lvl))) * 10; b.xo = b.wo = 0; if (of) { b.r4 = Math.min(30, b.r4 + 12) }
   /* missões da história: o prêmio entra quando o passo é cumprido */

@@ -32,7 +32,7 @@ const LIA_SEG = [
   'Vestir peças do mesmo <b>conjunto</b> dá bônus com 2, 4 e 6. O Gorim sabe disso e não conta para ninguém.',
   'A <b>última habilidade</b> só vem para quem vence o Guardião das Ruínas. O Malakar esconde isso até o fim.',
   'Faça <b>carinho nos bichos</b> da rua. Às vezes eles trazem ouro, ficha e até gema. O Mingau já me trouxe um botão.',
-  'O <b>Salmão da Aurora</b> só aparece aqui em Nevália. O Sven disse, bêbado, mas disse.',
+  'O <b>Salmão da Aurora</b> só aparece aqui em Valdória. O Sven disse, bêbado, mas disse.',
   'As <b>pedras de viagem</b> levam você de um bairro a outro num piscar. Economiza bota.',
   'Cada <b>rei</b> dá uma missão por dia no castelo. O de Porto Coral paga bem e canta mal.',
   'O seu pet muda de forma nos níveis <b>25, 50 e 100</b>. A Frida cobra só a admiração.',

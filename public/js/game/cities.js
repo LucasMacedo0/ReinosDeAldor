@@ -68,7 +68,7 @@ function auroraFromJson() {
 /* 'ger' = geração do mapa: uma cópia salva pelo ADM antes de o mapa ser refeito não esconde o mapa novo (ela continua guardada) */
 function getCity(id) {
   const ov = cityOverrides()[id];
-  if (ov && !(CITIES[id] && CITIES[id].ger && ov.ger !== CITIES[id].ger)) return unzipObjs(JSON.parse(JSON.stringify(ov)));
+  if (ov && !(CITIES[id] && CITIES[id].ger && ov.ger !== CITIES[id].ger)) return unzipObjs(JSON.parse(JSON.stringify(ov).replace(/Nevália/g, 'Valdória').replace(/Lago Congelado/g, 'Lago do Norte').replace(/Pescador do gelo/g, 'Pescador do lago').replace(/pesca no gelo/g, 'pesca').replace(/O reino nos picos de gelo/g, 'A capital das quatro estações')));   // v95: a cidade mudou de nome
   if (CITIES[id]) return unzipObjs(JSON.parse(JSON.stringify(CITIES[id])));
   if (id === 'aurora') { const a = addAuroraObjs(auroraFromJson()); try { const old = JSON.parse(localStorage.getItem('aldor-adm-city')); if (old) { if (old.objs) a.objs = old.objs; if (old.block) a.bloqueio = old.block; if (old.lights) a.luzes = old.lights; if (old.npcs) a.npcs = old.npcs } } catch (e) { } return a }   // edições da versão anterior do editor
   return null;

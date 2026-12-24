@@ -31,17 +31,17 @@ const STORY = [
     { t: 'pescar', qtd: 3, cidade: 'porto', obj: 'Pesque 3 peixes em Porto Coral', dialogo: [['Você', 'A água fica gelada perto do píer… e tem uma luz roxa lá no fundo.']] },
     { t: 'matar', qtd: 25, dungeon: 'toca', obj: 'Derrote 25 lobos na Toca dos Lupinos', dialogo: [['Você', 'Os lobos guardavam uma passagem… com runas de gelo. Isso vem do norte.']] },
     { t: 'falar', npc: 'marina', obj: 'Volte à Capitã Marina', recompensa: { ouro: 25000, vara: 1, gemas: 3 }, dialogo: [
-      ['Capitã Marina', 'Runas de gelo… só podem vir de Nevália, nos picos. Fica longe, e é perigoso para quem é fraco.'],
+      ['Capitã Marina', 'Runas de gelo… só podem vir de Valdória, nos picos. Fica longe, e é perigoso para quem é fraco.'],
       ['Capitã Marina', 'Tome minha vara velha de carvalho. E fique mais forte antes de subir a montanha.']] },
   ] },
   { id: 'c3', n: 'Capítulo 3 · O Coração de Gelo', lvl: 50, passos: [
     { t: 'nivel', qtd: 50, obj: 'Alcance o nível 50' },
-    { t: 'cidade', id: 'nevalia', obj: 'Viaje até Nevália, nos picos de gelo' },
+    { t: 'cidade', id: 'nevalia', obj: 'Viaje até Valdória, nos picos de gelo' },
     { t: 'falar', npc: 'bjorn', obj: 'Fale com o Ancião Bjorn na praça da fogueira', dialogo: [
       ['Ancião Bjorn', 'Você sobe a montanha procurando os cultistas? Eles roubaram o Coração de Gelo da nossa cripta.'],
       ['Ancião Bjorn', 'Sem ele, o frio desce para o sul e apaga a Chama de Aldor. Siga a trilha deles pela Toca dos Lupinos e traga de volta o que é nosso.']] },
     { t: 'andar', dungeon: 'toca', qtd: 10, obj: 'Chegue ao andar 10 da Toca dos Lupinos' },
-    { t: 'coletar', k: 'min', qtd: 5, obj: 'Minere 5 vezes na Pedreira de Cristal de Nevália' },
+    { t: 'coletar', k: 'min', qtd: 5, obj: 'Minere 5 vezes na Pedreira de Cristal de Valdória' },
     { t: 'falar', npc: 'frida', obj: 'Leve os cristais à Domadora Frida', recompensa: { ouro: 400000, gemas: 5, item: 4 }, dialogo: [
       ['Domadora Frida', 'Estes cristais pulsam com a magia do Coração! Com eles posso despertar a forma verdadeira dos pets.'],
       ['Domadora Frida', 'Mas veja… a magia aponta para baixo. Para o Abismo. O líder dos cultistas está lá.']] },

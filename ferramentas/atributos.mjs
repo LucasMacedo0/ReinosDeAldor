@@ -3,7 +3,7 @@
    Baseado em pve_bal.mjs (luta longa,
    60% contra 1 inimigo e 40% contra 3). */
 /* RITMO=0 mede com o ritmo antigo (antes da v91) */
-const RT = process.env.RITMO === '0' ? { vel: 1, cd: .8, sup: 0, mana: 1 } : { vel: 1.2, cd: .72, sup: 20000, mana: .85 };
+const RT = process.env.RITMO === '0' ? { vel: 1, cd: .8, sup: 0, mana: 1 } : { vel: 1.224, cd: .72, sup: 20000, mana: .85 };
 import fs from 'fs'; import vm from 'vm'; import path from 'path';
 const adj = process.argv[2] === 'ajustar', R = process.argv[3] || path.join(path.dirname(new URL(import.meta.url).pathname), '../public/js'), rd = f => fs.readFileSync(path.join(R, f), 'utf8');
 const ctx = { console, Math, Date, document: { getElementById: () => null }, window: {}, localStorage: { getItem: () => null }, performance, P: null }; vm.createContext(ctx);

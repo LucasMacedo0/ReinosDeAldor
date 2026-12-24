@@ -14,7 +14,7 @@ function araPasso() {
 }
 { const e0 = evRecv; evRecv = function (m) {
     e0(m); if (m.t !== 'evx' || !m.e) return; const e = m.e, I = EV_TIPOS[e.k]; if (!I || evT() > e.fim) return; EVT.avis = e.id; log(`Evento começando: ${I.n}!`, 'p');
-    arauto({ k: 'Evento começando agora em Nevália', t: I.n, s: I.d, i: I.i, c: I.c, b: ['Participar', () => openEventos('agenda')] }) };
+    arauto({ k: 'Evento começando agora em Valdória', t: I.n, s: I.d, i: I.i, c: I.c, b: ['Participar', () => openEventos('agenda')] }) };
   const s0 = socRecv; socRecv = function (m) {
     if (m.t === 'say') { log(m.text, 'p'); return arauto({ k: 'Aviso para todos', t: m.text, i: 'shouting', c: '#ffd76a' }) }
     if (m.t === 'ev' && !m.quiet && m.ev && m.ev.until) { const b0 = banner; banner = () => { }; try { s0(m) } finally { banner = b0 } const e = m.ev, f = v => '×' + String(v).replace('.', ','); return arauto({ k: 'Bônus ligado para todos', t: [e.xp > 1 && `Experiência ${f(e.xp)}`, e.drop > 1 && `Itens ${f(e.drop)}`, e.gold > 1 && `Ouro ${f(e.gold)}`].filter(Boolean).join(' · '), s: `Aproveite até ${new Date(e.until).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.`, i: 'falling-star', c: '#8ad8ff' }) }

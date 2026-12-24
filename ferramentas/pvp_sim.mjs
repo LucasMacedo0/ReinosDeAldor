@@ -2,7 +2,7 @@
    PVP_BAL.dmg (js/data/pvpbal.js) até todas ficarem perto de 50% de vitórias.
    uso: node ferramentas/pvp_sim.mjs           (mostra)   ·   node ferramentas/pvp_sim.mjs ajustar   (ajusta e grava) */
 /* RITMO=0 mede com o ritmo antigo (antes da v91) */
-const RT = process.env.RITMO === '0' ? { vel: 1, cd: .8, sup: 0, mana: 1 } : { vel: 1.2, cd: .72, sup: 20000, mana: .85 };
+const RT = process.env.RITMO === '0' ? { vel: 1, cd: .8, sup: 0, mana: 1 } : { vel: 1.224, cd: .72, sup: 20000, mana: .85 };
 import fs from 'fs'; import vm from 'vm'; import path from 'path';
 const R = path.join(path.dirname(new URL(import.meta.url).pathname), '..', fs.existsSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../public')) ? 'public' : ''), rd = f => fs.readFileSync(path.join(process.env.JS || path.join(R, 'js'), f), 'utf8');
 const src = ['core/util.js', 'core/stats.js', 'data/classes.js', 'data/specskills.js', 'data/classes2.js', 'data/items.js', 'data/pvpbal.js'].map(rd).join('\n') + `

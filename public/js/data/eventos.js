@@ -1,7 +1,7 @@
 /* =====================================================================
    EVENTOS (v68) — números e horários usados pelo jogo e pelo servidor
    De hora em hora (hora de Brasília) começa um evento rápido, sempre na
-   Praça da Fogueira, em Nevália. Às 12h, 19h e 21h vem um evento grande.
+   Praça da Fogueira, em Valdória. Às 12h, 19h e 21h vem um evento grande.
    Prêmio: fichas e Selos do Festival (loja só de visuais) e títulos.
    ===================================================================== */
 const EV_CIDADE = 'nevalia', EV_PRACA = [121, 104];
@@ -10,10 +10,10 @@ const EV_TIPOS = {   // meta = pontos para o prêmio cheio · max/ritmo = teto a
   ladrao: { n: 'Caça ao Ladrão', i: 'goblin', dur: 240, meta: 14, max: 200, ritmo: 3, c: '#ff8a8a', d: 'Três ladrões correm pela vila com o saco cheio. Encoste neles para recuperar o que levaram.', p: 'Ladrão comum vale 1. O ladrão dourado é mais rápido e vale 3.' },
   quiz: { n: 'Quiz do Bardo', i: 'scroll-unfurled', dur: 246, meta: 130, max: 240, ritmo: 20, c: '#c8a8ff', d: 'O bardo faz 12 perguntas para todo mundo ao mesmo tempo.', p: 'Acertar vale 10 pontos, mais até 10 pela rapidez.' },
   corrida: { n: 'Corrida pela Cidade', i: 'sprint', dur: 240, meta: 170, max: 420, ritmo: 60, c: '#8affc0', d: 'Passe pelas 14 bandeiras na ordem. Uma seta mostra sempre a próxima.', p: 'Cada bandeira vale 10. Quem termina ganha 1 ponto por segundo que sobrou.' },
-  pesca: { n: 'Pesca Maluca', i: 'fishing-pole', dur: 240, meta: 60, max: 500, ritmo: 6, c: '#7fd3ff', d: 'Os peixes enlouqueceram! Pesque no Lago Congelado, ao lado da praça. Eles mordem na hora.', p: 'Quanto mais raro o peixe maluco, mais pontos.' }
+  pesca: { n: 'Pesca Maluca', i: 'fishing-pole', dur: 240, meta: 60, max: 500, ritmo: 6, c: '#7fd3ff', d: 'Os peixes enlouqueceram! Pesque no Lago do Norte, ao lado da praça. Eles mordem na hora.', p: 'Quanto mais raro o peixe maluco, mais pontos.' }
 };
 const EV_ORDEM = ['chuva', 'ladrao', 'quiz', 'corrida', 'pesca'], EV_GRANDES = { 12: 'invasao', 19: 'chefe', 21: 'invasao' };
-const EV_GN = { invasao: ['Invasão da cidade', 'Monstros atacam a Vila Aurora em ondas. Defendam a Praça dos Fundadores juntos.', 'crossed-swords', '#ff6a6a'], chefe: ['Chefe da cidade', 'Um chefe gigante aparece em Nevália. A vida dele é uma só para o servidor inteiro.', 'skull-crossed-bones', '#ff9be0'] };
+const EV_GN = { invasao: ['Invasão da cidade', 'Monstros atacam a Vila Aurora em ondas. Defendam a Praça dos Fundadores juntos.', 'crossed-swords', '#ff6a6a'], chefe: ['Chefe da cidade', 'Um chefe gigante aparece em Valdória. A vida dele é uma só para o servidor inteiro.', 'skull-crossed-bones', '#ff9be0'] };
 /* evento da hora t (ms). k = tipo; g = 1 quando é grande */
 function evHora(t) { const H = Math.floor((t - 3 * 36e5) / 36e5), h = ((H % 24) + 24) % 24, ini = H * 36e5 + 3 * 36e5; if (EV_GRANDES[h]) return { id: 'g' + H, k: EV_GRANDES[h], g: 1, h, ini, fim: ini + 9 * 60e3 }; const k = EV_ORDEM[((H % 5) + 5) % 5]; return { id: 'e' + H, k, g: 0, h, ini, fim: ini + EV_TIPOS[k].dur * 1000 } }
 /* prêmio: depende dos pontos e, com 3 pessoas ou mais, também da colocação */
