@@ -97,9 +97,14 @@
 
 .arcfg .fpick {
   margin: 0;
+  flex-wrap: wrap;
 }
 
 .arcfg .fpick input {
   width: 84px;
   font-size: 17px;
+}
+
+.dgl {
+  margin-top: 10px;
 }

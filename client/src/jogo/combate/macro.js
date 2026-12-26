@@ -209,7 +209,7 @@ function openMacro(abre) {
     y0 = el() ? el().scrollTop : 0;
   openWin(
     'Macro de habilidades',
-    `<p class="mut">Ligado, o herói olha esta lista de cima para baixo e usa a primeira habilidade que estiver pronta e cumprir a regra dela. Clique em <b>Regras</b> para escolher quando cada uma entra. Tecla <b>${keyLabel(keyOf('macro'))}</b> liga e desliga.</p>
+    `<p class="mut">Ligado, o herói olha esta lista de cima para baixo e usa a primeira habilidade que estiver pronta e cumprir a regra dela. Clique em <b>Regras</b> para escolher quando cada uma entra. ${document.body.classList.contains('cel') ? 'O botão da ampulheta' : `Tecla <b>${keyLabel(keyOf('macro'))}</b>`} liga e desliga.</p>
     <div class="acts"><button class="gbtn big" id="mcT">${MACRO.on ? '■ Desligar macro' : '▶ Ligar macro'}</button><button class="sbtn" id="mcS">Montar para mim</button></div>
     <label class="row"><div>Seguir o alvo<small>Ligado, o herói anda atrás do inimigo até alcançar. Desligado, ele fica onde você parar: bom para quem ataca de longe. Tecla ${keyLabel(keyOf('seguir'))}</small></div><input type="checkbox" id="mcF" ${CH.set.seguir !== false ? 'checked' : ''}></label>
     <h4>Usar nesta ordem</h4><div class="mcl">${sel.map(it).join('') || '<p class="mut">Escolha habilidades abaixo ou clique em Montar para mim.</p>'}</div>${rest.length ? `<h4>Fora do macro</h4><div class="mcl">${rest.map(s => it(s)).join('')}</div>` : ''}

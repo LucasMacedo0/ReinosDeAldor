@@ -60,3 +60,23 @@ body.cel #ptH {
   top: calc(55px + var(--sat));
   width: min(230px, calc(100vw - 122px));
 }
+
+body.cel #ptH .sbtn {
+  min-height: 36px;
+}
+
+/* tabela do resultado: as seis colunas cabem na largura do celular */
+@media (max-width: 480px) {
+  .sl-tb table {
+    font-size: 12px;
+  }
+
+  .sl-tb th,
+  .sl-tb td {
+    padding: 7px 3px;
+  }
+
+  .sl-tb th {
+    font-size: 10.5px;
+  }
+}

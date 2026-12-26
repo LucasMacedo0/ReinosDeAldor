@@ -15,7 +15,7 @@ body.cel #medH {
 }
 
 body.cel.emPartida:not(.deitado) #medH {
-  top: calc(var(--ct) + 138px) !important;
+  top: calc(var(--ct) + 58px) !important;
 }
 
 body.cel #medH .md2 button {

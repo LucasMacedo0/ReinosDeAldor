@@ -44,3 +44,17 @@
     grid-template-columns: 8px 26px minmax(0, 1fr) auto auto;
   }
 }
+
+/* celular em pé: o botão do Salão desce para a linha de baixo em vez de sair da janela */
+@media (max-width: 480px) {
+  .glhd {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 12px;
+  }
+
+  .glhd > div {
+    flex: 1 1 150px;
+    min-width: 0;
+  }
+}

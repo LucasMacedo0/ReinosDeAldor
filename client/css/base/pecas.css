@@ -712,12 +712,13 @@ body.cel {
   --sar: env(safe-area-inset-right, 0px);
   --ct: calc(112px + var(--sat));
   --cb: calc(var(--barh, 150px) + 12px + var(--sab));
+  --bdg: 37px; /* altura dos botões do quadro da dungeon */
 }
 
 body.cel #runBox .mode button,
 body.cel #runBox .trava,
 body.cel #runBox .runB button {
-  min-height: 32px !important;
+  min-height: var(--bdg) !important;
   padding: 0 4px;
   font-size: 11.5px !important;
   margin: 0;
@@ -753,6 +754,7 @@ body.cel .bigbar.x span {
 body.cel.deitado {
   --ct: calc(6px + var(--sat));
   --cb: calc(6px + var(--sab));
+  --bdg: 32px;
 }
 
 body.cel .xbtn {

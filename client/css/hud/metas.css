@@ -185,6 +185,11 @@ body.cel #quedaH {
   bottom: var(--cb);
 }
 
+body.cel #quedaH .qd1 button {
+  min-width: 40px;
+  min-height: 40px;
+}
+
 body.cel.deitado #metaH {
   top: calc(108px + var(--sat)) !important;
 }

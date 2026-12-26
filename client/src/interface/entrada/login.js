@@ -76,7 +76,7 @@ function offerLocalImport() {
     () =>
       openWin(
         'Personagens deste navegador',
-        `<p>Encontramos ${L.length} personagem(ns) que estavam salvos só neste navegador. Quer trazer para a sua conta? Assim eles ficam salvos no servidor.</p>${L.map((c, i) => `<label class="row"><div><b>${esc(c.name)}</b><small>${CLASSES[c.cls] ? CLASSES[c.cls].nome : c.cls} · nível ${fmt(c.lvl)} · conta local "${esc(c._from)}"</small></div><input type="checkbox" data-li="${i}" checked></label>`).join('')}
+        `<p>${L.length > 1 ? `Encontramos ${L.length} personagens que estavam salvos` : 'Encontramos 1 personagem que estava salvo'} só neste navegador. Quer trazer para a sua conta? Assim ${L.length > 1 ? 'eles ficam salvos' : 'ele fica salvo'} no servidor.</p>${L.map((c, i) => `<label class="row"><div><b>${esc(c.name)}</b><small>${CLASSES[c.cls] ? CLASSES[c.cls].nome : c.cls} · nível ${fmt(c.lvl)} · conta local "${esc(c._from)}"</small></div><input type="checkbox" data-li="${i}" checked></label>`).join('')}
     <div class="acts"><button class="gbtn" id="liGo">Trazer para a conta</button><button class="sbtn" data-x>Agora não</button></div>`,
         {
           after: b =>
@@ -92,7 +92,10 @@ function offerLocalImport() {
               cloudSave(true);
               uiCloseAll();
               bootChars();
-              log(`${pick.length} personagem(ns) trazidos para a conta.`, 'y');
+              log(
+                `${pick.length > 1 ? pick.length + ' personagens trazidos' : '1 personagem trazido'} para a conta.`,
+                'y',
+              );
             }),
         },
       ),
