@@ -65,7 +65,7 @@ import { admPost } from '../../adm/painel-online.js';
 import { OL, olSend } from '../../rede/online.js';
 import { SOC } from '../../rede/social.js';
 import { PT } from '../../rede/partidas.js';
-import { IV } from './invasao.js';
+import { IV, ivC } from './invasao.js';
 import { bolhaNpc } from '../mundo/vida-na-cidade.js';
 import { torreFig, ganhaTitulo, torreSai } from '../dungeon/torre.js';
 import { dgPreso } from '../../adm/poderes.js';
@@ -1036,7 +1036,7 @@ function openEventos(aba) {
           return `<div class="${q.g ? 'gr' : ''}" style="--c:${I.c}"><b>${evRel(q.h)}</b>${ic(I.i, 'inl')}<span>${I.n}</span></div>`;
         })
         .join('')}</div>
-      ${IV.on ? '<p>⚔ A Vila Aurora está sendo invadida agora!</p>' : ''}${SOC.boss ? `<p>☠ ${esc(SOC.boss.name)} está em ${esc((getCity(SOC.boss.city) || {}).nome || 'uma cidade')} agora!</p>` : ''}${adm ? `<h4>Começar agora (só o ADM vê)</h4><div class="acts">${EV_ORDEM.map(k => `<button class="sbtn" data-ev="${k}">${EV_TIPOS[k].n}</button>`).join('')}</div>` : ''}`,
+      ${IV.on ? `<p>⚔ ${ivC().nome} está sendo invadida agora!</p>` : ''}${SOC.boss ? `<p>☠ ${esc(SOC.boss.name)} está em ${esc((getCity(SOC.boss.city) || {}).nome || 'uma cidade')} agora!</p>` : ''}${adm ? `<h4>Começar agora (só o ADM vê)</h4><div class="acts">${EV_ORDEM.map(k => `<button class="sbtn" data-ev="${k}">${EV_TIPOS[k].n}</button>`).join('')}</div>` : ''}`,
     premios: () =>
       `<div class="evP"><div><b>Participou</b><span class="selo">✦ 1 a 3 selos</span><span>${ic('ficha', 'inl')} 10 a 40 fichas</span></div><div><b>1º, 2º e 3º lugar</b><span class="selo">✦ +3, +2 e +1</span><span>${ic('ficha', 'inl')} +15, +10 e +5</span></div><div><b>Evento grande</b><span class="selo">✦ 4 selos</span><span>além do prêmio normal</span></div></div><p class="mut">Quanto mais pontos, maior o prêmio. O bônus de colocação vale com 3 pessoas ou mais. Eventos rápidos não dão ouro, experiência nem itens.</p><h4>Títulos</h4><div class="evP">${EV_TITS.map(
         q => {

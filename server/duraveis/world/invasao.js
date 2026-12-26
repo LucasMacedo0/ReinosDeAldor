@@ -1,5 +1,5 @@
 /* Invasão da cidade: os monstros são os mesmos para todos. */
-import { INV, Invasao, proxInvasao } from '../../../client/src/compartilhado/invasao-motor.js';
+import { INVS, Invasao, invCidade, proxInvasao } from '../../../client/src/compartilhado/invasao-motor.js';
 
 /* métodos do World */
 export const InvasaoCidade = {
@@ -9,12 +9,14 @@ export const InvasaoCidade = {
       k: 'prox',
       t0: this.invH && this.invH.length ? proxInvasao(this.invH) : 0,
       horas: this.invH || [],
+      c: this.invH && this.invH.length ? invCidade(proxInvasao(this.invH)) : '',
     };
   },
   invIni() {
-    const mapa = 'c:' + INV.cidade,
+    const c = (this.invC = invCidade()),
+      mapa = 'c:' + INVS[c].cidade,
       na = () => this.all().filter(([, a]) => a.map === mapa);
-    for (const [w, a] of this.all()) if (a.name) this.send(w, { t: 'iv', k: 'ini' });
+    for (const [w, a] of this.all()) if (a.name) this.send(w, { t: 'iv', k: 'ini', c });
     this.inv = new Invasao(
       o => {
         const s = JSON.stringify(o);
@@ -29,13 +31,15 @@ export const InvasaoCidade = {
         this.inv = null;
         this.ivc = null;
         this.festaGrande(r.L.filter(q => q.d >= 1).map(q => q.id)).catch(() => {});
-        const s = JSON.stringify({ t: 'iv', k: 'fim', ...r });
+        const s = JSON.stringify({ t: 'iv', k: 'fim', c, ...r });
         for (const [w, a] of this.all())
           if (a.name)
             try {
               w.send(s);
             } catch (e) {}
       },
+      Date.now(),
+      c,
     );
     clearInterval(this.invT);
     this.invT = setInterval(() => {
@@ -51,7 +55,7 @@ export const InvasaoCidade = {
 /* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
 export const mensagensInvasao = {
   ivh({ a, m, t }) {
-    if (!this.inv || a.map !== 'c:' + INV.cidade || !Array.isArray(m.L)) return;
+    if (!this.inv || a.map !== 'c:' + this.invC || !Array.isArray(m.L)) return;
     this.ivc = this.ivc || new Map();
     const c = this.ivc.get(a.uid) || { t: 0, d: 0 };
     if (t - c.t > 1000) {

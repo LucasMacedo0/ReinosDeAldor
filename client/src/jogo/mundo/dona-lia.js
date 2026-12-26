@@ -17,7 +17,7 @@ import { openDungeons } from '../../interface/janelas/dungeons.js';
 import { openTravel } from '../../interface/janelas/viagem.js';
 import { OL } from '../../rede/online.js';
 import { evText, SOC } from '../../rede/social.js';
-import { IV } from '../eventos/invasao.js';
+import { IV, ivC } from '../eventos/invasao.js';
 import { ehNoite } from './vida-na-cidade.js';
 import { irNpc } from '../../interface/janelas/janelas.js';
 /* =====================================================================
@@ -68,7 +68,7 @@ function liaDicas() {
   if (typeof IV !== 'undefined' && IV.on)
     ad(
       'troll',
-      'A Vila Aurora está sendo <b>invadida agora</b>! E você aqui tomando café comigo?',
+      `${ivC().nome} está sendo <b>invadida agora</b>! E você aqui tomando café comigo?`,
       'Abrir Viagem',
       () => openTravel(),
     );

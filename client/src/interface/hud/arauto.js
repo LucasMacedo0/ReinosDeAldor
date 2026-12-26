@@ -6,7 +6,7 @@ import { sfx } from '../../motor/audio.js';
 import { getCity } from '../../jogo/mundo/cidades.js';
 import { $set_banner, banner, log, SCREEN } from '../base.js';
 import { $set_socRecv, socRecv } from '../../rede/social.js';
-import { $set_ivRecv, ivRecv } from '../../jogo/eventos/invasao.js';
+import { $set_ivRecv, ivRecv, ivC } from '../../jogo/eventos/invasao.js';
 import { icHD } from '../janelas/brasoes.js';
 import { openEventos, EVT, evT, $set_evRecv, evRecv } from '../../jogo/eventos/eventos.js';
 /* =====================================================================
@@ -129,8 +129,8 @@ function araPasso() {
     }
     arauto({
       k: 'A cidade está sob ataque',
-      t: 'Invasão na Vila Aurora!',
-      s: 'Defendam a Praça dos Fundadores!',
+      t: `Invasão em ${ivC().nome}!`,
+      s: `Defendam a ${ivC().praca}!`,
       i: 'crossed-swords',
       c: '#ff5a5a',
     });

@@ -4,6 +4,7 @@ import { STATS, atkRef, monStats } from '../../regras/atributos.js';
 import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
 import { MONSTERS } from '../../dados/monstros.js';
+import { INVS, invCidade } from '../../compartilhado/invasao-motor.js';
 import { rarAte } from '../../dados/dungeons/niveis.js';
 import { P, now, CORPSES, MONS, $set_MONS, TX, RUN, MAP } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
@@ -27,25 +28,33 @@ import { PT } from '../../rede/partidas.js';
    roda no servidor e todos veem os mesmos monstros; sem servidor roda
    aqui mesmo. Este arquivo mostra os monstros, o painel e dá o prêmio.
    ===================================================================== */
-const IV = { on: 0, est: null, acc: {}, loc: null, prox: 0, horas: [], timer: 0 };
-const ivAqui = () => MAP && MAP.kind === 'city' && !MAP.inside && !MAP.arena && MAP.id === 'aurora' && !PT && !RUN;
+const IV = { on: 0, c: 'aurora', pc: '', est: null, acc: {}, loc: null, prox: 0, horas: [], timer: 0 };
+/* a cidade atacada desta vez (nome, praça e general) */
+const ivC = () => INVS[IV.c] || INVS.aurora;
+const ivAqui = () => MAP && MAP.kind === 'city' && !MAP.inside && !MAP.arena && MAP.id === IV.c && !PT && !RUN;
 const ivNome = { goblin: 1 };
 function ivRecv(m) {
   switch (m.k) {
     case 'prox':
       IV.prox = m.t0;
       IV.horas = m.horas || [];
+      IV.pc = INVS[m.c] ? m.c : '';
       break;
     case 'aviso':
-      banner('Invasão a caminho!', `Monstros chegam à Vila Aurora em ${m.min} minutos`);
-      log(`Uma invasão chega à Praça dos Fundadores em ${m.min} minutos. Todos podem defender a cidade!`, 'p');
+      if (INVS[m.c]) IV.pc = m.c;
+      banner('Invasão a caminho!', `Monstros chegam a ${(INVS[IV.pc] || ivC()).nome} em ${m.min} minutos`);
+      log(
+        `Uma invasão chega a ${(INVS[IV.pc] || ivC()).nome} em ${m.min} minutos. Todos podem defender a cidade!`,
+        'p',
+      );
       sfx('bell');
       break;
     case 'ini':
       IV.on = 1;
       IV.est = null;
-      banner('Invasão!', 'Defendam a Praça dos Fundadores!');
-      log('A Vila Aurora está sendo atacada! Corram para a praça.', 'r');
+      IV.c = INVS[m.c] ? m.c : 'aurora';
+      banner('Invasão!', `Defendam ${ivC().nome}!`);
+      log(`${ivC().nome} está sendo atacada! Corram para a ${ivC().praca}.`, 'r');
       sfx('evil');
       flash('#ff2020', 0.25);
       shake(8);
@@ -78,7 +87,7 @@ function ivRecv(m) {
   ivPainel();
 }
 function ivConvite() {
-  log('Clique em Viagem ou aperte T para ir à Vila Aurora.', 'b');
+  log(`Clique em Viagem ou aperte T para ir a ${ivC().nome}.`, 'b');
 }
 /* iguala os monstros da tela aos do motor */
 function ivMonstros(L) {
@@ -101,7 +110,7 @@ function ivMonstros(L) {
         iv: id,
         M: {
           ...M,
-          n: b ? 'General Balrog' : M.n,
+          n: b ? ivC().gn : M.n,
           spd: 9e9,
           aspd: b ? 1900 : 1500,
           range: Math.min(M.range || 1, 4),
@@ -235,7 +244,7 @@ function ivFim(m) {
   const i = m.L.findIndex(q => q.id === (OL.me || 0)),
     eu = m.L[i];
   log(
-    m.win ? 'A Vila Aurora venceu a invasão!' : 'Os monstros saquearam a praça. Na próxima a gente segura!',
+    m.win ? `${ivC().nome} venceu a invasão!` : 'Os monstros saquearam a praça. Na próxima a gente segura!',
     m.win ? 'y' : 'r',
   );
   sfx(m.win ? 'tadaa' : 'evil');
@@ -270,15 +279,19 @@ function ivFim(m) {
 /* ---------- sem servidor: roda aqui (horários do computador) ---------- */
 async function ivLocal() {
   if (IV.loc || (typeof OL !== 'undefined' && OL.on)) return;
-  const { Invasao } = await import('../../compartilhado/invasao-motor.js');
+  const { Invasao } = await import('../../compartilhado/invasao-motor.js'),
+    c = invCidade();
+  IV.c = c;
   if (!ivAqui()) {
-    await enterCity(null, 'aurora');
+    await enterCity(null, c);
   }
-  ivRecv({ k: 'ini' });
+  ivRecv({ k: 'ini', c });
   IV.loc = new Invasao(
     o => ivRecv(o),
     () => (ivAqui() && P && !P.dead ? [{ id: 0, name: CH.name, x: P.x, y: P.y }] : []),
     r => ivRecv({ k: 'fim', ...r }),
+    Date.now(),
+    c,
   );
   IV.loc.blk = (x, y) => isBlk(x, y);
   clearInterval(IV.timer);
@@ -287,7 +300,19 @@ async function ivLocal() {
 {
   let ult = '';
   setInterval(() => {
-    if (!CH || SCREEN !== 'game' || (typeof OL !== 'undefined' && OL.on) || window.ONLINE || !ivAqui() || IV.on) return;
+    if (
+      !CH ||
+      SCREEN !== 'game' ||
+      (typeof OL !== 'undefined' && OL.on) ||
+      window.ONLINE ||
+      !MAP ||
+      MAP.kind !== 'city' ||
+      MAP.inside ||
+      RUN ||
+      IV.on ||
+      MAP.id !== invCidade()
+    )
+      return;
     const d = new Date(),
       h = d.getHours(),
       m = d.getMinutes(),
@@ -299,7 +324,7 @@ async function ivLocal() {
   }, 15000);
 }
 
-export { ivRecv, IV };
+export { ivRecv, IV, ivC };
 export function $set_ivRecv(v) {
   return (ivRecv = v);
 }

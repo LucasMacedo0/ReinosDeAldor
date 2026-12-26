@@ -44,7 +44,8 @@ export const mensagensPresenca = {
     if (first && !a.party) {
       const g = await this.ctx.storage.get('g' + a.uid);
       if (g) {
-        if (t - g.t < (g.s ? 150e3 : 6 * 36e5) && (g.s || m.volta)) {
+        if (t - g.t < (g.s ? 10 * 60e3 : 6 * 36e5) && (g.s || m.volta)) {
+          // caiu: tem 10 minutos para voltar ao grupo
           a.party = g.p;
           save();
           await this.ctx.storage.put('g' + a.uid, { p: g.p, t });
@@ -64,7 +65,7 @@ export const mensagensPresenca = {
       this.px.volta(a, ws);
       this.visita(a);
       this.send(ws, this.invProx());
-      if (this.inv) this.send(ws, { t: 'iv', k: 'ini' });
+      if (this.inv) this.send(ws, { t: 'iv', k: 'ini', c: this.invC });
       if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() });
       if (this.evx && t < this.evx.fim) this.send(ws, { t: 'evx', e: this.evx });
       const ev = await this.env.DB.prepare("SELECT v FROM world WHERE k = '_evento'").first();

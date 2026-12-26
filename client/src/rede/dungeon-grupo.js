@@ -112,6 +112,8 @@ $set_startRun(async function (d, floor, mode) {
     return;
   }
   if (joining) {
+    GDG.msT = now;
+    lembra(joining.key);
     $set_MONS([]);
     RUN.bossAlive = false;
     gSend({ k: 'join', ...(souFan() ? { q: 1 } : {}) }, joining.host);
@@ -132,6 +134,7 @@ $set_startRun(async function (d, floor, mode) {
 });
 const leaveRun0 = leaveRun;
 $set_leaveRun(function () {
+  lembra('');
   gClose();
   return leaveRun0();
 });
@@ -372,12 +375,41 @@ setInterval(() => {
   if (!OL.dg || !RUN) return;
   const no = id => (OL.party || []).some(q => q.id === id);
   if (gGuest() && !no(OL.dg.host)) {
+    lembra('');
     OL.dg = null;
     OL.rp.clear();
     log('Você não está mais no grupo. Voltando para a cidade.', 'w');
     leaveRun0();
   } else if (gHost()) for (const id of [...OL.dg.guests]) if (!no(id)) OL.dg.guests.delete(id);
+  /* quem abriu a dungeon sumiu por muito tempo: não adianta ficar numa dungeon parada */
+  if (gGuest() && OL.ws && OL.ws.readyState === 1 && now - (GDG.msT || now) > 20000) {
+    const nome = OL.dg.hostName;
+    OL.dg = null;
+    OL.rp.clear();
+    log(`${nome} parou de responder. Voltando para a cidade. Se ele voltar, você é chamado de novo.`, 'w');
+    leaveRun0();
+  }
 }, 1000);
+/* voltei para o grupo (a internet caiu ou a página recarregou): pergunta se tem dungeon aberta */
+const LEMBRA = 'aldor-gdg';
+function lembra(key) {
+  try {
+    key ? localStorage.setItem(LEMBRA, JSON.stringify({ key, t: Date.now() })) : localStorage.removeItem(LEMBRA);
+  } catch (e) {}
+}
+function lembrado(key) {
+  try {
+    const q = JSON.parse(localStorage.getItem(LEMBRA) || 'null');
+    return !!q && q.key === key && Date.now() - q.t < 15 * 60e3;
+  } catch (e) {
+    return false;
+  }
+}
+setInterval(() => {
+  const n = gOthers().length;
+  if (n && !GDG.gente && !RUN && !OL.dg && OL.ws && OL.ws.readyState === 1) gSend({ k: 'cade' });
+  GDG.gente = n;
+}, 1500);
 
 /* ---------- mensagens do grupo ---------- */
 function gRecv(m) {
@@ -405,9 +437,22 @@ function gRecv(m) {
         break;
       }
       GDG.lastOpen = { ...d, host: m.from, hostName: m.name };
+      /* eu estava nesta dungeon quando caí: volto direto, sem perguntar */
+      if (d.volta && lembrado(d.key) && !RUN && MAP && !MAP.arena) {
+        const dg = GDG.extra[d.d] ? GDG.extra[d.d]() : DUNGEONS.find(q => q.id === d.d);
+        if (dg && (livreNv() || CH.lvl >= floorInfo(dg, d.f).req)) {
+          log(`Voltando para a dungeon do grupo de ${m.name}.`, 'b');
+          GDG.joining = { key: d.key, host: m.from, hostName: m.name };
+          startRun(dg, d.f, 'manual');
+          break;
+        }
+      }
       gInvite();
       break;
     }
+    case 'cade':
+      if (gHost()) gSend({ k: 'open', d: RUN.d.id, f: RUN.floor, key: OL.dg.key, volta: 1 }, m.from);
+      break;
     case 'join':
       if (gHost()) {
         OL.dg.guests.add(m.from);
@@ -442,6 +487,7 @@ function gRecv(m) {
       break;
     case 'ms':
       if (OL.dg && m.from === OL.dg.host) {
+        GDG.msT = now;
         gAndar(d.f);
         gSync(d);
       }
@@ -475,6 +521,9 @@ function gRecv(m) {
               ls: false,
             });
         }
+      break;
+    case 'secreta':
+      if (OL.dg && GDG.secreta) GDG.secreta(Math.floor(+d.f), m.name);
       break;
     case 'chave':
       if (gHost() && RUN.d.caca && GDG.chave) GDG.chave(m.name, d.p);

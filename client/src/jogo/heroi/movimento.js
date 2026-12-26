@@ -111,7 +111,9 @@ function updPlayer() {
     } else if (idle && idleAI()) {
     } else if (P.path && P.path.length) {
       const n = P.path[0];
-      if (blocked(n.x, n.y, P)) {
+      if (cheb(P, n) > 1)
+        P.path = null; // passo que não é vizinho: o caminho ficou velho
+      else if (blocked(n.x, n.y, P)) {
         P.path = goal
           ? findPath(P.x, P.y, (x, y) => x === goal.x && y === goal.y)
           : P.talk
@@ -233,6 +235,7 @@ function idleAI() {
         Math.hypot(a.x * T - danger.x, (a.y * T - danger.y) / 0.55),
     )[0];
     if (best) {
+      P.path = null;
       move(P, best.x, best.y, stepDur());
       return true;
     }
@@ -245,6 +248,7 @@ function idleAI() {
   if (near) {
     if (!P.tgt || !alcanca(P, P.tgt, R)) P.tgt = near;
     P.follow = true;
+    P.path = null;
     return false;
   }
   if (MONS.length) {
@@ -257,15 +261,26 @@ function idleAI() {
       const e = p[p.length - 1];
       P.tgt = hit(e.x, e.y);
       P.follow = true;
+      P.path = null; // o caminho antigo saía de outro lugar: seguir ele daqui faria o herói pular
       move(P, p[0].x, p[0].y, stepDur());
       return true;
     }
     P.tgt = null;
   }
-  if (!P.tgt && MAP.spawns.length) {
-    const s = pick(MAP.spawns);
-    const p = findPath(P.x, P.y, (x, y) => x === s[0] && y === s[1], 3000);
-    if (p && p.length) P.path = p.slice(0, 6);
+  if (!P.tgt && (!P.path || !P.path.length)) {
+    /* nada por perto. Em grupo, vai para junto do companheiro mais próximo (é lá que está a luta); sozinho, ronda */
+    const amigo =
+      OL.dg && OL.rp.size
+        ? [...OL.rp.values()].filter(e => cheb(e, P) > 3).sort((a, b) => cheb(a, P) - cheb(b, P))[0]
+        : null;
+    if (amigo) {
+      const p = findPath(P.x, P.y, (x, y) => cheb({ x, y }, amigo) <= 2, 48000);
+      if (p && p.length) P.path = p.slice(0, 10);
+    } else if (MAP.spawns.length && !(OL.dg && OL.rp.size)) {
+      const s = pick(MAP.spawns),
+        p = findPath(P.x, P.y, (x, y) => x === s[0] && y === s[1], 3000);
+      if (p && p.length) P.path = p.slice(0, 6);
+    }
   }
   return false;
 }

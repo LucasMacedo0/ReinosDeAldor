@@ -785,13 +785,13 @@ function render() {
         );
     }
   }
-  if (MAP.nodes && (MAP.kind === 'city' || (RUN && (RUN.d.mina || RUN.d.caca))))
+  if (MAP.nodes && (MAP.kind === 'city' || (RUN && (RUN.d.mina || RUN.d.caca)) || MAP.sec))
     for (const n of MAP.nodes) {
       const x = n.x * T + 16,
         y = n.y * T - 12;
       if (x < camX || x > camX + vw || y < camY || y > camY + vh) continue;
       const G = n.lbl ? { n: n.lbl } : GATHER[n.k];
-      if (!G) continue;
+      if (!G || n.k === 'oca') continue; // a parede oca não se anuncia
       ctx.globalAlpha = 0.7 + 0.3 * Math.sin(now / 400 + n.x);
       label(G.n, x, y - (n.k === 'pesca' ? -20 : 8), '#a9e8ff', '800 8px "Nunito Sans", sans-serif');
       ctx.globalAlpha = 1;

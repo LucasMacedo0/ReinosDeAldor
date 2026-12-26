@@ -71,7 +71,7 @@ const EV_ORDEM = ['chuva', 'ladrao', 'quiz', 'corrida', 'pesca'],
 const EV_GN = {
   invasao: [
     'Invasão da cidade',
-    'Monstros atacam a Vila Aurora em ondas. Defendam a Praça dos Fundadores juntos.',
+    'Monstros atacam uma das três cidades em ondas, uma de cada vez. Defendam a praça juntos.',
     'crossed-swords',
     '#ff6a6a',
   ],

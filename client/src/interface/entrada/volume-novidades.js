@@ -500,7 +500,7 @@ const NOVIDADES = [
     'Eventos de hora em hora',
     [
       'Botão Eventos: toda hora começa um evento rápido em Valdória. Chuva de Meteoros, Caça ao Ladrão, Quiz do Bardo, Corrida pela Cidade e Pesca Maluca.',
-      'Às 12h e às 21h há invasão, e às 19h aparece um chefe para o servidor inteiro.',
+      'Às 12h e às 21h há invasão numa das três cidades, e às 19h aparece um chefe para o servidor inteiro.',
       'Os eventos dão fichas e Selos do Festival, que valem traje para cada classe, asas arco-íris, aura e rastro. Também há 8 títulos novos.',
     ],
   ],

@@ -5,6 +5,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { tabela } from '../comum/tabela.js';
 import { clip } from '../comum/texto.js';
 import { Partidas } from './partidas/base.js';
+import { invCidade } from '../../client/src/compartilhado/invasao-motor.js';
 import { Agenda } from './world/agenda.js';
 import { Chat, mensagensChat } from './world/chat.js';
 import { mensagensArredores } from './world/arredores.js';
@@ -121,7 +122,8 @@ export class World extends DurableObject {
     } // servidor vazio na hora: não gasta nada
     else if (g && g - t < 5.5 * 60e3 && g - t > 4e3)
       for (const [w, a] of this.all())
-        if (a.name) this.send(w, { t: 'iv', k: 'aviso', min: Math.max(1, Math.round((g - t) / 60e3)) });
+        if (a.name)
+          this.send(w, { t: 'iv', k: 'aviso', c: invCidade(g), min: Math.max(1, Math.round((g - t) / 60e3)) });
     await this.agenda();
   }
 

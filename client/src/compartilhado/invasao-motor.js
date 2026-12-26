@@ -4,33 +4,108 @@
    Não desenha nada: só decide onde estão os monstros, a vida deles, a
    defesa da praça, as ondas e quem ajudou.
    ===================================================================== */
-export const INV = {
-  cidade: 'aurora',
-  centro: [120, 117],
-  area: [107, 96, 133, 128],
-  dur: 9 * 60e3,
-  portas: [
-    [108, 117],
-    [132, 117],
-    [120, 127],
-    [114, 127],
-    [127, 127],
-    [108, 110],
-    [132, 110],
-  ],
-  ondas: [
-    { n: 'Bando de goblins', L: ['goblin', 'kobold', 'goblin', 'orc'], q: 7, hp: 7 },
-    { n: 'Mortos que andam', L: ['esqueleto', 'zumbi', 'esqueleto', 'mumia'], q: 9, hp: 10 },
-    { n: 'Feras das trevas', L: ['lobo_cinza', 'gargula', 'lobo_alfa', 'demonio'], q: 10, hp: 14 },
-    { n: 'O general da invasão', L: ['orc', 'demonio'], q: 6, hp: 14, chefe: 'balrog', chp: 150 },
-  ],
+const ONDAS = (a, b, c, d, chefe) => [
+  { n: a[0], L: a.slice(1), q: 7, hp: 7 },
+  { n: b[0], L: b.slice(1), q: 9, hp: 10 },
+  { n: c[0], L: c.slice(1), q: 10, hp: 14 },
+  { n: d[0], L: d.slice(1), q: 6, hp: 14, chefe, chp: 150 },
+];
+/* cada cidade tem a sua praça, os seus monstros e o seu general (gn = nome dele) */
+export const INVS = {
+  aurora: {
+    cidade: 'aurora',
+    nome: 'Vila Aurora',
+    praca: 'Praça dos Fundadores',
+    gn: 'General Balrog',
+    pc: 2,
+    centro: [120, 117],
+    area: [107, 96, 133, 128],
+    dur: 9 * 60e3,
+    portas: [
+      [108, 117],
+      [132, 117],
+      [120, 127],
+      [114, 127],
+      [127, 127],
+      [108, 110],
+      [132, 110],
+    ],
+    ondas: ONDAS(
+      ['Bando de goblins', 'goblin', 'kobold', 'goblin', 'orc'],
+      ['Mortos que andam', 'esqueleto', 'zumbi', 'esqueleto', 'mumia'],
+      ['Feras das trevas', 'lobo_cinza', 'gargula', 'lobo_alfa', 'demonio'],
+      ['O general da invasão', 'orc', 'demonio'],
+      'balrog',
+    ),
+  },
+  nevalia: {
+    cidade: 'nevalia',
+    nome: 'Valdória',
+    praca: 'Praça da Fogueira',
+    gn: 'Jarl do Inverno Sem Fim',
+    pc: 5,
+    centro: [121, 104],
+    area: [109, 95, 133, 113],
+    dur: 9 * 60e3,
+    portas: [
+      [109, 103],
+      [121, 95],
+      [133, 102],
+      [133, 109],
+      [130, 113],
+      [123, 113],
+      [113, 113],
+    ],
+    ondas: ONDAS(
+      ['Matilha da nevasca', 'lobo_cinza', 'lobo', 'lobo_cinza', 'urso_polar'],
+      ['Mortos do gelo', 'esqueleto_gelo', 'floco', 'esqueleto_gelo', 'elemental_gelo'],
+      ['Gigantes da geleira', 'golem_gelo', 'urso_polar', 'elemental_gelo', 'golem_gelo'],
+      ['O senhor do inverno', 'esqueleto_gelo', 'golem_gelo'],
+      'gigante_gelo',
+    ),
+  },
+  porto: {
+    cidade: 'porto',
+    nome: 'Porto Coral',
+    praca: 'praça do porto',
+    gn: 'Almirante Afogado',
+    pc: 5,
+    centro: [120, 123],
+    area: [108, 114, 132, 132],
+    dur: 9 * 60e3,
+    portas: [
+      [108, 120],
+      [113, 114],
+      [128, 114],
+      [132, 121],
+      [132, 132],
+      [121, 132],
+      [110, 132],
+    ],
+    ondas: ONDAS(
+      ['Bichos da maré', 'sapo', 'lagarto', 'sapo', 'cogumelo'],
+      ['Tripulação afogada', 'zumbi', 'esqueleto', 'zumbi', 'mumia'],
+      ['Feras do fundo', 'lamia', 'lagarto', 'draconiano', 'lamia'],
+      ['O navio fantasma atraca', 'zumbi', 'draconiano'],
+      'cavaleiro_caos',
+    ),
+  },
 };
+export const INV = INVS.aurora;
+/* qual cidade é atacada: muda a cada invasão, na ordem, pelo dia e pela hora (Brasília). Igual para todos */
+export function invCidade(t = Date.now()) {
+  const d = new Date(t - 3 * 36e5),
+    n = Math.floor((t - 3 * 36e5) / 864e5) * 2 + (d.getUTCHours() >= 16 ? 1 : 0);
+  return ['nevalia', 'aurora', 'porto'][((n % 3) + 3) % 3];
+}
 const R = L => L[Math.floor(Math.random() * L.length)],
   D = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 export class Invasao {
   /* envia(o) manda para quem está na cidade; gente() devolve [{ id, name, x, y }]; acaba(r) recebe o resultado */
-  constructor(envia, gente, acaba, t = Date.now()) {
+  constructor(envia, gente, acaba, t = Date.now(), cidade = 'aurora') {
+    const C = INVS[cidade] || INVS.aurora;
     Object.assign(this, {
+      C,
       envia,
       gente,
       acaba,
@@ -40,7 +115,7 @@ export class Invasao {
       defesa: 100,
       dano: new Map(),
       t0: t + 8000,
-      fim: t + 8000 + INV.dur,
+      fim: t + 8000 + C.dur,
       prox: t + 8000,
       over: 0,
       pico: 1,
@@ -49,8 +124,8 @@ export class Invasao {
   pub(t = Date.now()) {
     return {
       onda: this.onda,
-      de: INV.ondas.length,
-      n: this.onda ? INV.ondas[this.onda - 1].n : 'Eles estão chegando!',
+      de: this.C.ondas.length,
+      n: this.onda ? this.C.ondas[this.onda - 1].n : 'Eles estão chegando!',
       defesa: Math.max(0, Math.round(this.defesa)),
       falta: Math.max(0, (this.onda ? this.fim : this.t0) - t),
       M: [...this.M.values()].map(m => [
@@ -64,7 +139,7 @@ export class Invasao {
     };
   }
   novaOnda(t) {
-    const O = INV.ondas[this.onda++],
+    const O = this.C.ondas[this.onda++],
       g = Math.max(1, this.gente().length);
     this.pico = Math.max(this.pico, g);
     const n = Math.min(26, Math.round(O.q * (1 + (g - 1) * 0.45))),
@@ -74,7 +149,7 @@ export class Invasao {
     this.envia({ t: 'iv', k: 'onda', onda: this.onda, n: O.n, chefe: O.chefe || '' });
   }
   cria(key, hp, b) {
-    const p = b ? [120, 126] : R(INV.portas),
+    const p = b ? this.C.portas[this.C.pc] : R(this.C.portas),
       id = ++this.seq;
     this.M.set(id, {
       id,
@@ -91,9 +166,9 @@ export class Invasao {
     // chamado a cada 500 ms
     if (this.over) return;
     const G = this.gente(),
-      [cx, cy] = INV.centro;
+      [cx, cy] = this.C.centro;
     if (!this.M.size && t >= this.prox) {
-      if (this.onda >= INV.ondas.length) return this.encerra(true, t);
+      if (this.onda >= this.C.ondas.length) return this.encerra(true, t);
       if (!this.espera) {
         this.espera = 1;
         this.prox = t + (this.onda ? 5000 : 0);
@@ -139,7 +214,7 @@ export class Invasao {
         if (!a && !b) continue;
         const X = m.x + a,
           Y = m.y + b,
-          [x0, y0, x1, y1] = INV.area;
+          [x0, y0, x1, y1] = this.C.area;
         if (
           X < x0 ||
           Y < y0 ||
