@@ -54,8 +54,13 @@ function passo(t) {
   }
   if (RUN) {
     if (!RUN.bossAlive || MONS.length < 4) {
-      if (now > RUN.spawnT && MONS.length < maxMon()) {
-        RUN.spawnT = now + 550;
+      // cada monstro volta 3 s depois de cair
+      const F = RUN.volta || (RUN.volta = []),
+        falta = maxMon() - MONS.length;
+      while (F.length < falta) F.push(now + 3000);
+      if (falta <= 0) F.length = 0;
+      else if (F.length && now >= F[0]) {
+        F.shift();
         spawnMon();
       }
     }

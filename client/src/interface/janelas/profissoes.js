@@ -1,4 +1,5 @@
 import './pets.js'; // ordem de carga
+import { petDrop } from '../../jogo/pets/equipamento.js';
 import { esc } from '../../core/util.js';
 import { calcStats } from '../../regras/atributos.js';
 import { statLine } from '../../regras/itens.js';
@@ -24,7 +25,9 @@ function openProf(kind) {
                 .map(([k, v]) => statLine(k, v, 1))
                 .join(', ') +
               ` por ${r.give.dur / 60000} min`
-            : ` → ${r.give.n} poções`
+            : r.give.pet
+              ? ' → 1 peça de equipamento de pet'
+              : ` → ${r.give.n} poções`
         }${P2[cat].l < r.lvl ? ` · requer nível ${r.lvl}` : ''}</small></div>${kind === cat ? `<button data-cr="${cat}:${r.id}" ${ok ? '' : 'disabled'}>Criar</button>` : ''}</div>`;
       })
       .join('');
@@ -51,6 +54,7 @@ function openProf(kind) {
                 r = RECIPES[cat].find(q => q.id === id);
               for (const [m, n] of Object.entries(r.need)) CH.mats[m] -= n;
               if (r.give.pot) CH[r.give.pot === 'h' ? 'ph' : 'pm'] += r.give.n;
+              if (r.give.pet) petDrop(1);
               if (r.give.buff) {
                 CH.buffs = CH.buffs.filter(q => q.n !== r.n);
                 CH.buffs.push({ n: r.n, b: r.give.buff, until: Date.now() + r.give.dur });

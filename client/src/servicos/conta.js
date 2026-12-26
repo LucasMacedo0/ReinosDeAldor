@@ -5,7 +5,7 @@ import { cloudJa, cloudSave } from './nuvem.js';
 import { SPEC_SKILLS } from '../dados/classes/habilidades.js';
 import { MATS } from '../dados/itens.js';
 import { dgConverte } from '../dados/dungeons/niveis.js';
-import { RUN, MAP } from '../core/estado.js';
+import { RUN, MAP, MONS } from '../core/estado.js';
 import { trocaTraje } from '../dados/trajes/lendarios.js';
 import { SCREEN } from '../interface/base.js';
 import { OL } from '../rede/online.js';
@@ -65,7 +65,9 @@ function saveAcct(auto) {
         ? { id: RUN.d.id, f: RUN.floor, ...(G ? { g: 1 } : {}) }
         : MAP && (MAP.rota || MAP.gruta)
           ? { id: 'estrada', f: 1 }
-          : null;
+          : MONS.some(m => m.fora)
+            ? { id: 'fora', f: 1 }
+            : null;
   } // o servidor confere se dá para ganhar isso neste lugar
   if (ACCT.online) {
     if (typeof cloudSave === 'function') {

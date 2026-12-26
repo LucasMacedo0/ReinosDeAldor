@@ -496,7 +496,7 @@ function gAndar(f) {
 }
 function gInvite() {
   const o = GDG.lastOpen,
-    d = o && DUNGEONS.find(q => q.id === o.d);
+    d = o && (o.d === 'portal' ? GDG.portal && GDG.portal() : DUNGEONS.find(q => q.id === o.d));
   if (!d) {
     log('Nenhuma dungeon do grupo aberta agora.', 'w');
     return;

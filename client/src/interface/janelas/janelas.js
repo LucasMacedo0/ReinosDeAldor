@@ -1,4 +1,5 @@
 import '../../jogo/mundo/dona-lia.js'; // ordem de carga
+import { puxar } from '../../jogo/eventos/puxar.js';
 import { cheb, clamp, esc, fmt, isXmas, $ } from '../../core/util.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { calcStats, power } from '../../regras/atributos.js';
@@ -459,7 +460,9 @@ $set_openProf(function (kind) {
           ? Object.entries(r.give.buff)
               .map(([k, v]) => statLine(k, v, 1))
               .join(', ') + ` · ${r.give.dur / 60000} min`
-          : `rende ${r.give.n} poções`
+          : r.give.pet
+            ? 'rende 1 peça de equipamento de pet'
+            : `rende ${r.give.n} poções`
       }</small><div class="ning">${Object.entries(r.need)
         .map(
           ([m, q]) =>
@@ -526,6 +529,7 @@ $set_openProf(function (kind) {
               if (n < 1 || PR[profTab].l < r.lvl) return;
               for (const [m, k] of Object.entries(r.need)) CH.mats[m] -= k * n;
               if (r.give.pot) CH[r.give.pot === 'h' ? 'ph' : 'pm'] += r.give.n * n;
+              if (r.give.pet) for (let k = 0; k < n; k++) petDrop(1);
               if (r.give.buff) {
                 const v = CH.buffs.find(z => z.n === r.n && z.until > Date.now());
                 CH.buffs = CH.buffs.filter(z => z.n !== r.n);
@@ -999,7 +1003,14 @@ $set_openParty(function () {
   const card = (nm, c, sub, bt = '', tag = '') =>
     `<div class="ngm" style="--c:${cor(c)}">${ic(CLS_I[c] || 'male')}<b>${esc(nm)}</b>${tag ? `<em>${tag}</em>` : ''}<small>${(CLASSES[c] || {}).nome || ''}</small><small>${sub}</small>${bt}</div>`;
   const membros = on
-    ? OL.party.map(m => card(m.name, m.cls, `nível ${fmt(m.lvl || 1)}`, '', m.id === OL.me ? 'você' : ''))
+    ? OL.party.map(m => card(
+          m.name,
+          m.cls,
+          `nível ${fmt(m.lvl || 1)}`,
+          m.id === OL.me ? '' : `<button class="sbtn" data-px="${+m.id}">Puxar até mim</button>`,
+          m.id === OL.me ? 'você' : '',
+        ),
+      )
     : [
         card(CH.name, CH.cls, `nível ${fmt(CH.lvl)}`, '', 'líder'),
         ...D.members.map((m, i) =>
@@ -1079,6 +1090,7 @@ $set_openParty(function () {
               openParty();
             }),
         );
+        b.querySelectorAll('[data-px]').forEach(x => (x.onclick = () => puxar(+x.dataset.px, x)));
         q('#pHero', () => {
           D.heroic = !D.heroic;
           log(

@@ -1,4 +1,5 @@
 import '../interface/hud/avisos.js'; // ordem de carga
+import { puxado } from '../jogo/eventos/puxar.js';
 import { esc, fmt, cheb } from '../core/util.js';
 import { RELOGIO } from '../core/relogio.js';
 import { STATS, calcStats, pvpFicha } from '../regras/atributos.js';
@@ -568,6 +569,9 @@ function olRecv(m) {
         },
       );
       sfx('bell');
+      break;
+    case 'puxa':
+      puxado(m);
       break;
     case 'plist':
       OL.gl = m.L || [];

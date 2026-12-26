@@ -407,6 +407,11 @@ const MATS = {
   truta: { n: 'Truta Prateada', c: '#d8e8f0', i: 'fishbone' },
   salmao: { n: 'Salmão Real', c: '#ff9f7a', i: 'fishbone' },
   presente: { n: 'Presente Roubado', c: '#ff4d4d', i: 'present' },
+  po_lunar: { n: 'Pó Lunar', c: '#cfd6ff', i: 'crystal-growth' },
+  couro_noturno: { n: 'Couro Noturno', c: '#8a6a9a', i: 'vine-leaf' },
+  presa_sombria: { n: 'Presa Sombria', c: '#b07cff', i: 'ore' },
+  coracao_gelo: { n: 'Coração de Gelo', c: '#9fe4ff', i: 'mineral-heart' },
+  pena_trovao: { n: 'Pena Trovejante', c: '#ffe066', i: 'flower-twirl' },
 };
 const GATHER = {
   min: {
@@ -445,6 +450,10 @@ const GATHER = {
 };
 const RECIPES = {
   alquimia: [
+    { id: 'ellu', n: 'Elixir Lunar', i: 'magic-potion', need: { po_lunar: 4, flor: 2 }, give: { buff: { atk: 30, xp: 10 }, dur: 900000 }, lvl: 5 },
+    { id: 'elg', n: 'Elixir Glacial', i: 'magic-potion', need: { coracao_gelo: 1, cristal: 1 }, give: { buff: { mf: 60 }, dur: 900000 }, lvl: 5 },
+    { id: 'eltr', n: 'Elixir Trovejante', i: 'poison-bottle', need: { pena_trovao: 1, raiz: 1 }, give: { buff: { atk: 45 }, dur: 900000 }, lvl: 5 },
+    { id: 'arm', n: 'Arreio Noturno (peça de pet)', i: 'vine-leaf', need: { couro_noturno: 8 }, give: { pet: 1 }, lvl: 5 },
     { id: 'pv', n: 'Poção de Vida', i: 'health-potion', need: { erva: 3 }, give: { pot: 'h', n: 2 }, lvl: 1 },
     { id: 'pm', n: 'Poção de Mana', i: 'magic-potion', need: { flor: 3 }, give: { pot: 'm', n: 2 }, lvl: 1 },
     {
@@ -465,6 +474,14 @@ const RECIPES = {
     },
   ],
   culinaria: [
+    {
+      id: 'banq',
+      n: 'Banquete Noturno',
+      i: 'cooking-pot',
+      need: { presa_sombria: 2, salmao: 1 },
+      give: { buff: { xp: 25, mf: 30 }, dur: 900000 },
+      lvl: 1,
+    },
     {
       id: 'pa',
       n: 'Peixe Assado',

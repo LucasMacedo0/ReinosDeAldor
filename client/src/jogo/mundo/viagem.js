@@ -265,6 +265,7 @@ function loadFloor() {
   RUN.bossAlive = false;
   RUN.boss = null;
   RUN.espera = 0;
+  RUN.volta = null;
   makePlayer(MAP.start);
   P.hp = STATS.mhp;
   P.mp = STATS.mmp;

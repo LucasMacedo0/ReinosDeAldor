@@ -1,4 +1,5 @@
 import '../../jogo/mundo/clima.js'; // ordem de carga
+import { drawArredores } from '../../jogo/eventos/arredores-desenho.js';
 import { T, fmt, pick, clamp, $ } from '../../core/util.js';
 import { STATS } from '../../regras/atributos.js';
 import { CH, ACCT, ADMF } from '../../servicos/conta.js';
@@ -809,6 +810,7 @@ function render() {
     );
     ctx.globalAlpha = 1;
   }
+  drawArredores(ctx);
   drawClima(ctx);
   // tela: vinheta, flash
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
