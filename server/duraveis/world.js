@@ -7,6 +7,7 @@ import { clip } from '../comum/texto.js';
 import { Partidas } from './partidas/base.js';
 import { Agenda } from './world/agenda.js';
 import { Chat, mensagensChat } from './world/chat.js';
+import { mensagensArredores } from './world/arredores.js';
 import { ChefeCidade, mensagensChefeCidade } from './world/chefe-cidade.js';
 import { Comandos } from './world/comandos.js';
 import { Eventos, mensagensEventos } from './world/eventos.js';
@@ -28,6 +29,7 @@ const MENSAGENS = tabela(
   mensagensInvasao,
   mensagensChefeCidade,
   mensagensEventos,
+  mensagensArredores,
 );
 
 export class World extends DurableObject {

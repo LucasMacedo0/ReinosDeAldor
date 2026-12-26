@@ -288,6 +288,10 @@ function leaveRun() {
 }
 function setMode(m) {
   if (!RUN) return;
+  if ((RUN.d.portal || RUN.d.caca) && m === 'idle') {
+    log('Aqui você joga no modo manual.', 'w');
+    return;
+  }
   if (RUN.d.mina && m === 'idle') {
     log('Nas minas você joga no modo manual.', 'w');
     return;

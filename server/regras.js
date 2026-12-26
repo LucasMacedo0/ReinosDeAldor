@@ -1,7 +1,7 @@
 /* GERADO por tools/regras/gera.mjs — não edite. São as mesmas regras do jogo, para o servidor calcular a força de cada personagem. */
 const localStorage={getItem:()=>null,setItem(){}},ADMF={},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=L=>L[0],A={},document={createElement:()=>({getContext:()=>null})};let CH=null,P=null;const PVP_EQ_LVL=100;
 
-const COS_P={"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_colosso":5000,"aura_rosa":400,"aura_esmeralda":400,"aura_areia":0,"asa_mare":0,"asa_seda":0,"aura_trovao":0,"asa_vazio":0,"aura_vazio":0,"asa_rei":0,"aura_rei":0,"asa_infinito":0,"aura_infinito":0,"r_infinito":0,"asa_relogio":0,"asa_constela":0,"aura_tempo":0,"aura_galaxia":0,"r_tempo":0,"ch_relogio":0,"ch_eclipse":0,"asa_pavao":0,"asa_lanterna":0,"aura_doce":0,"aura_fogos":0,"r_lanternas":0,"r_serpentina":0,"ch_bobo":0,"ch_bolo":0,"asa_festa":0,"aura_festa":0,"r_confete":0,"r_magma":0,"r_vazio":0,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600};
+const COS_P={"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_colosso":5000,"aura_rosa":400,"aura_esmeralda":400,"aura_nevasca":0,"asa_trovoada":0,"r_noite":0,"aura_areia":0,"asa_mare":0,"asa_seda":0,"aura_trovao":0,"asa_vazio":0,"aura_vazio":0,"asa_rei":0,"aura_rei":0,"asa_infinito":0,"aura_infinito":0,"r_infinito":0,"asa_relogio":0,"asa_constela":0,"aura_tempo":0,"aura_galaxia":0,"r_tempo":0,"ch_relogio":0,"ch_eclipse":0,"asa_pavao":0,"asa_lanterna":0,"aura_doce":0,"aura_fogos":0,"r_lanternas":0,"r_serpentina":0,"ch_bobo":0,"ch_bolo":0,"asa_festa":0,"aura_festa":0,"r_confete":0,"r_magma":0,"r_vazio":0,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600};
 /* data/classes.js */
 /* =====================================================================
    CLASSES, ESPECIALIZAÇÕES, HABILIDADES E RODAS DE HABILIDADE
@@ -5206,6 +5206,7 @@ const MATS = {
   couro_noturno: { n: 'Couro Noturno', c: '#8a6a9a', i: 'vine-leaf' },
   presa_sombria: { n: 'Presa Sombria', c: '#b07cff', i: 'ore' },
   coracao_gelo: { n: 'Coração de Gelo', c: '#9fe4ff', i: 'mineral-heart' },
+  pedaco_chave: { n: 'Pedaço da Chave do Covil', c: '#e8d9a8', i: 'ore' },
   pena_trovao: { n: 'Pena Trovejante', c: '#ffe066', i: 'flower-twirl' },
 };
 const GATHER = {
@@ -5245,10 +5246,38 @@ const GATHER = {
 };
 const RECIPES = {
   alquimia: [
-    { id: 'ellu', n: 'Elixir Lunar', i: 'magic-potion', need: { po_lunar: 4, flor: 2 }, give: { buff: { atk: 30, xp: 10 }, dur: 900000 }, lvl: 5 },
-    { id: 'elg', n: 'Elixir Glacial', i: 'magic-potion', need: { coracao_gelo: 1, cristal: 1 }, give: { buff: { mf: 60 }, dur: 900000 }, lvl: 5 },
-    { id: 'eltr', n: 'Elixir Trovejante', i: 'poison-bottle', need: { pena_trovao: 1, raiz: 1 }, give: { buff: { atk: 45 }, dur: 900000 }, lvl: 5 },
-    { id: 'arm', n: 'Arreio Noturno (peça de pet)', i: 'vine-leaf', need: { couro_noturno: 8 }, give: { pet: 1 }, lvl: 5 },
+    {
+      id: 'ellu',
+      n: 'Elixir Lunar',
+      i: 'magic-potion',
+      need: { po_lunar: 4, flor: 2 },
+      give: { buff: { atk: 30, xp: 10 }, dur: 900000 },
+      lvl: 5,
+    },
+    {
+      id: 'elg',
+      n: 'Elixir Glacial',
+      i: 'magic-potion',
+      need: { coracao_gelo: 1, cristal: 1 },
+      give: { buff: { mf: 60 }, dur: 900000 },
+      lvl: 5,
+    },
+    {
+      id: 'eltr',
+      n: 'Elixir Trovejante',
+      i: 'poison-bottle',
+      need: { pena_trovao: 1, raiz: 1 },
+      give: { buff: { atk: 45 }, dur: 900000 },
+      lvl: 5,
+    },
+    {
+      id: 'arm',
+      n: 'Arreio Noturno (peça de pet)',
+      i: 'vine-leaf',
+      need: { couro_noturno: 8 },
+      give: { pet: 1 },
+      lvl: 5,
+    },
     { id: 'pv', n: 'Poção de Vida', i: 'health-potion', need: { erva: 3 }, give: { pot: 'h', n: 2 }, lvl: 1 },
     { id: 'pm', n: 'Poção de Mana', i: 'magic-potion', need: { flor: 3 }, give: { pot: 'm', n: 2 }, lvl: 1 },
     {

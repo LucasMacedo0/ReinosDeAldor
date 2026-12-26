@@ -785,7 +785,7 @@ function render() {
         );
     }
   }
-  if (MAP.nodes && (MAP.kind === 'city' || (RUN && RUN.d.mina)))
+  if (MAP.nodes && (MAP.kind === 'city' || (RUN && (RUN.d.mina || RUN.d.caca))))
     for (const n of MAP.nodes) {
       const x = n.x * T + 16,
         y = n.y * T - 12;

@@ -26,7 +26,19 @@ function itemCell(it, sel) {
 }
 const INV_MAX = 100;
 const BAGF = { slot: '', r: [], q: '', sort: 'r', better: false, multi: false, picks: new Set() };
+/* tipo na ordem do corpo (arma, elmo, peitoral…), depois raridade e nível */
+const ORDEM = Object.fromEntries(SLOTS.map((s, i) => [s.id, i])),
+  porTipo = (a, b) => ORDEM[a.slot] - ORDEM[b.slot] || b.r - a.r || b.ilvl - a.ilvl || itemScore(b) - itemScore(a);
+function arruma() {
+  CH.inv.sort(porTipo);
+  Object.assign(BAGF, { sort: 'slot', slot: '', r: [], q: '', better: false });
+  CH.set.bagSort = 'slot';
+  saveAcct();
+  sfx('page');
+  log('Mochila arrumada por tipo e raridade.', 'y');
+}
 function bagList() {
+  if (CH.set.bagSort) BAGF.sort = CH.set.bagSort;
   let L = CH.inv.filter(
     i =>
       (!BAGF.slot || i.slot === BAGF.slot) &&
@@ -39,7 +51,7 @@ function bagList() {
     lvl: (a, b) => b.ilvl - a.ilvl || b.r - a.r,
     pow: (a, b) => itemScore(b) - itemScore(a),
     val: (a, b) => itemValue(b) - itemValue(a),
-    slot: (a, b) => a.slot.localeCompare(b.slot) || b.r - a.r,
+    slot: porTipo,
   };
   return L.sort(sorters[BAGF.sort] || sorters.r);
 }
@@ -353,7 +365,7 @@ function openBag() {
       <div class="chips bagr">${RARITIES.map((R, i) => `<button data-fr="${i}" aria-pressed="${BAGF.r.includes(i)}" style="--c:${R.c}"><i style="background:${R.c}"></i>${R.n}</button>`).join('')}<button data-fb aria-pressed="${BAGF.better}">▲ Melhores</button><button data-fm aria-pressed="${BAGF.multi}">☑ Vários</button></div>
       <div class="capbar"><i style="width:${cap * 100}%;background:${cap > 0.9 ? '#e5484d' : cap > 0.7 ? '#ffb347' : '#5bd06a'}"></i><span>${CH.inv.length}/${INV_MAX} itens${filtered ? ` · mostrando ${inv.length}` : ''}</span></div>
       <div class="igrid i2grid">${inv.map(i => itemCell(i, bagSel === i.uid)).join('')}${'<div class="it slot0"></div>'.repeat(empties)}${!inv.length && filtered ? '<p class="mut" style="grid-column:1/-1">Nada aqui com esses filtros.</p>' : ''}</div>
-      <div class="acts i2foot"><button class="gbtn" id="bBest" title="Coloca o item mais forte da mochila em cada espaço">▲ Equipar os melhores</button><button class="sbtn" id="bQuick">⚡ Venda rápida</button><button class="sbtn" id="bLoot">Auto venda</button></div></section>
+      <div class="acts i2foot"><button class="gbtn" id="bBest" title="Coloca o item mais forte da mochila em cada espaço">▲ Equipar os melhores</button><button class="sbtn" id="bArr" title="Organiza por tipo e, dentro de cada tipo, do mais raro para o mais comum">Arrumar</button><button class="sbtn" id="bQuick">⚡ Venda rápida</button><button class="sbtn" id="bLoot">Auto venda</button></div></section>
     <section class="i2det">${det}</section></div>`
       : `<div class="mgrid2 bagm">${bagTab === 'gems' ? gems : mats}</div>`
   }`,
@@ -436,9 +448,14 @@ function openBag() {
             BAGF.slot = e.target.value;
             openBag();
           };
+        if (q('#bArr'))
+          q('#bArr').onclick = () => {
+            arruma();
+            openBag();
+          };
         if (q('#bSort'))
           q('#bSort').onchange = e => {
-            BAGF.sort = e.target.value;
+            BAGF.sort = CH.set.bagSort = e.target.value;
             openBag();
           };
         b.querySelectorAll('[data-fr]').forEach(

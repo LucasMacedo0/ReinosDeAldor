@@ -82,6 +82,32 @@ const COSM = [
   },
   { id: 'aura_rosa', t: 'aura', n: 'Aura Rosa', p: 400, c: ['#ff6bb0', '#ffc0e0'] },
   { id: 'aura_esmeralda', t: 'aura', n: 'Aura Esmeralda', p: 400, c: ['#3ddc84', '#c8ffd8'] },
+  /* trocados por materiais dos arredores (v117): não se compram */
+  { id: 'aura_nevasca', t: 'aura', n: 'Aura da Nevasca', p: 0, raide: 1, fora: 1, c: ['#eaf8ff', '#9fd8ff'], neve: 1 },
+  {
+    id: 'asa_trovoada',
+    t: 'asas',
+    n: 'Asas da Trovoada',
+    p: 0,
+    raide: 1,
+    fora: 1,
+    base: 'asa_celeste',
+    cor: '#4a55c8',
+    c: ['#4a55c8', '#f6ff9a'],
+    sp: '#f6ff9a',
+    raio: 1,
+  },
+  {
+    id: 'r_noite',
+    t: 'rastro',
+    n: 'Rastro da Noite',
+    p: 0,
+    raide: 1,
+    fora: 1,
+    c: ['#5b4ad0', '#b07cff', '#cfd6ff'],
+    sh: 'spark',
+    noite: 1,
+  },
   /* prêmios principais das quests do Santuário (v58): não se compram */
   {
     id: 'aura_areia',
@@ -534,11 +560,38 @@ function asaUma(c, im, p, z) {
   c.drawImage(im, i * W, 0, W, im.height, -ASA92.rx * z, -ASA92.ry * z, ASA92.w * z, ASA92.h * z);
 }
 /* asas: atrás do corpo (ou na frente quando o herói está de costas) */
+/* faíscas correndo pela asa: poucas linhas, trocadas 9 vezes por segundo */
+function raiosDaAsa(c, e, sc, lado, abre) {
+  const t = Math.floor(now / 110) + (((e.ph || 0) * 10) | 0),
+    acaso = i => {
+      const v = Math.sin(t * 12.9898 + i * 78.233) * 43758.5453;
+      return v - Math.floor(v);
+    };
+  c.globalCompositeOperation = 'lighter';
+  c.lineJoin = 'round';
+  for (const s of lado ? [1] : [-1, 1])
+    for (let r = 0; r < 2; r++) {
+      if (acaso(r + s * 7) < 0.35) continue;
+      const alt = -(14 + 20 * acaso(r + 3) + 12 * abre) * sc;
+      c.beginPath();
+      c.moveTo(s * 5 * sc, -2 * sc);
+      for (let k = 1; k <= 5; k++)
+        c.lineTo(s * (5 + k * 7) * sc, (alt * k) / 5 + (acaso(k * 5 + r * 11 + s) - 0.5) * 11 * sc);
+      c.strokeStyle = 'rgba(120,150,255,.4)';
+      c.lineWidth = 3.4 * sc;
+      c.stroke();
+      c.strokeStyle = '#fbffd0';
+      c.lineWidth = 1.1 * sc;
+      c.stroke();
+    }
+  c.globalCompositeOperation = 'source-over';
+}
 function drawWings(c, e, w, x, by, sc) {
   const C = cosItem(w);
   if (!C) return;
-  let im = cosImg(w);
+  let im = cosImg(C.base || w);
   if (!im) return;
+  if (C.cor) im = tintSheet(im, C.cor, 0.72);
   if (C.cem) im = asaCem(im, e);
   else {
     const o = cosmOn(e),
@@ -576,6 +629,7 @@ function drawWings(c, e, w, x, by, sc) {
       c.restore();
     }
   }
+  if (C.raio) raiosDaAsa(c, e, sc, lado, bat(0));
   c.restore();
   c.globalAlpha = 1;
   if (!e.pv && C.sp && Math.random() < 0.018)
@@ -618,6 +672,7 @@ const AURA92 = {
   aura_doce: ['bolha', 6, 'ponto', 5],
   aura_fogos: ['fagulha', 4, 'ponto', 8],
   aura_festa: ['cores', 1, 'losango', 5],
+  aura_nevasca: ['floco', 8, 'floco', 5],
 };
 const AURTX = new Map();
 function auraFaz(id, cam) {
@@ -904,6 +959,25 @@ function drawAura(c, e, a, x, by, sc) {
     c.restore();
   }
   c.restore();
+  if (C.neve) {
+    /* flocos caindo em volta: saem do relógio, nada fica guardado */
+    c.fillStyle = '#ffffff';
+    for (let i = 0; i < 9; i++) {
+      const q = (t * 0.32 + i * 0.377) % 1,
+        a = i * 2.39 + t * 0.5;
+      c.globalAlpha = Math.sin(q * Math.PI) * 0.9;
+      c.beginPath();
+      c.arc(
+        x + Math.cos(a) * 24 * sc,
+        by - (58 - 56 * q) * sc + Math.sin(a) * 5 * sc,
+        (1.1 + (i % 3) * 0.45) * sc,
+        0,
+        7,
+      );
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
   if (!e.pv && Math.random() < 0.022) {
     const g = Math.random() * 6.28;
     part({
@@ -1265,6 +1339,9 @@ function cosTrail(e, r) {
     leve();
   }
   part(o);
+  /* rastro da noite: um véu escuro embaixo da faísca */
+  if (C.noite)
+    part({ ...o, col: '#1a1440', shape: 'smoke', blend: 'source-over', s0: 4, s1: 9, a: 0.34, life: 1500, vy: -4 });
 }
 /* chamado pelo render: antes e depois do sprite */
 function cosBack(c, e, fx, fy) {
@@ -1319,7 +1396,7 @@ function openCosmetics() {
       .map(c => {
         const own = M.owned.includes(c.id),
           on = M.on[c.t] === c.id;
-        return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-cf="${c.id}" role="img" aria-label="${c.n}"></canvas><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.torre ? 'Loja da Torre' : c.festa ? 'Loja dos Eventos' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">Provar</button></div>`;
+        return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-cf="${c.id}" role="img" aria-label="${c.n}"></canvas><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.fora ? 'Troca nos Arredores' : c.torre ? 'Loja da Torre' : c.festa ? 'Loja dos Eventos' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">Provar</button></div>`;
       })
       .join('')}</div></div></div>`,
     {
@@ -1478,7 +1555,7 @@ function cosPreviewLoop(cnv) {
   requestAnimationFrame(() => cosPreviewLoop(cnv));
 }
 
-export { COSM, cosFront, cosBack, openCosmetics, cosmOf, cosItem, drawHat, drawWings, cosmOn };
+export { COSM, equipCos, cosFront, cosBack, openCosmetics, cosmOf, cosItem, drawHat, drawWings, cosmOn };
 export function $set_cosFront(v) {
   return (cosFront = v);
 }

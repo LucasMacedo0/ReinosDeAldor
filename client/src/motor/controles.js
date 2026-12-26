@@ -101,7 +101,15 @@ addEventListener('keydown', e => {
     if (!uiCloseTop()) P.tgt = null;
     return;
   }
-  const tok = ARROWS[e.key] || MOVE_TOK[actionFor(e.key)];
+  /* com Alt, alguns teclados mandam um símbolo no lugar da letra: vale a tecla apertada */
+  const tk = e.altKey && /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : e.key,
+    tok = ARROWS[tk] || MOVE_TOK[actionFor(tk)];
+  if (tok && e.altKey) {
+    // Alt + direção: só vira, sem andar
+    e.preventDefault();
+    if (!P.dead && !P.moving) P.dir = { pd: 0, pu: 1, pl: 2, pr: 3 }[tok];
+    return;
+  }
   if (tok) {
     e.preventDefault();
     KEYTOK[e.key] = tok;
@@ -160,6 +168,10 @@ addEventListener('keyup', e => {
     const j = held.indexOf(t);
     if (j >= 0) held.splice(j, 1);
   }
+});
+/* o Alt sozinho não pode abrir o menu do navegador no meio do jogo */
+addEventListener('keyup', e => {
+  if (e.key === 'Alt' && P && uiPlaying()) e.preventDefault();
 });
 addEventListener('blur', () => {
   held.length = 0;

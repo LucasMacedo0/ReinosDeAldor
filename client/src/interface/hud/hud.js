@@ -104,7 +104,7 @@ function uiTrava() {
   if (!b || !RUN) return;
   const cai = RUN.segura && !CH.set.trava,
     on = andarPreso();
-  b.hidden = !!(RUN.d.mina || RUN.d.guilda || RUN.d.torre);
+  b.hidden = !!(RUN.d.mina || RUN.d.guilda || RUN.d.torre || RUN.d.portal || RUN.d.caca);
   b.setAttribute('aria-pressed', on);
   b.title = on ? 'Fica repetindo este andar' : 'Sobe de andar sozinho';
   b.innerHTML = on
@@ -279,14 +279,17 @@ function uiTick() {
         : `Andar ${RUN.floor} · nível ${fmt(monLevel())}`,
     );
     const bossF = RUN.floor % 10 === 0 && !RUN.d.mina && !RUN.espera;
-    larg($('runP'), bossF ? 100 : (100 * RUN.kills) / RUN.fi.kills);
+    const H = RUN.d.hud && RUN.d.hud();
+    larg($('runP'), H ? H[1] : bossF ? 100 : (100 * RUN.kills) / RUN.fi.kills);
     poe(
       $('runPt'),
-      RUN.d.mina
-        ? `${MINE_LAYERS[RUN.floor - 1].n} · ${RUN.floor < 10 ? 'desça pela escada' : 'fundo da mina'}`
-        : bossF
-          ? 'Derrote o chefe!'
-          : `${RUN.kills} / ${RUN.fi.kills} monstros · ${RUN.d.guilda ? 'guardião' : RUN.fi.nome}`,
+      H
+        ? H[0]
+        : RUN.d.mina
+          ? `${MINE_LAYERS[RUN.floor - 1].n} · ${RUN.floor < 10 ? 'desça pela escada' : 'fundo da mina'}`
+          : bossF
+            ? 'Derrote o chefe!'
+            : `${RUN.kills} / ${RUN.fi.kills} monstros · ${RUN.d.guilda ? 'guardião' : RUN.fi.nome}`,
     );
     const hrs = Math.max(1 / 60, (Date.now() - RUN.t0) / 3600e3);
     poeH(

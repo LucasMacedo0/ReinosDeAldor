@@ -1,4 +1,5 @@
 import '../../interface/janelas/estilo.js'; // ordem de carga
+import { spawnDummies } from '../combate/fantoches.js';
 import { pick, cheb, esc, today, fmt, T } from '../../core/util.js';
 import { sorteio, RELOGIO } from '../../core/relogio.js';
 import { saveAcct, CH } from '../../servicos/conta.js';
@@ -196,11 +197,8 @@ function salaoMapa(D, volta) {
   /* fogueira com bancos em volta */
   O('x:fogueira', FOGO[0], FOGO[1]);
   luz(FOGO[0], FOGO[1] - 0.4, 300, [255, 160, 70]);
-  for (const [x, y] of [
-    [cx - 3, 20],
-    [cx + 3, 20],
-  ])
-    O('x:toco_machado', x, y, { sc: 0.01, livre: 1 });
+  /* bancos de tronco em volta do fogo */
+  for (const e of [-1, 1]) for (const y of [18, 23]) O('x:en_banco_tronco', cx + e * 3, y);
   for (const e of [-1, 1]) O('x:braseiro_alto', cx + e * 2.4, 30);
   /* troféus */
   const t = D.tro || {},
@@ -269,6 +267,12 @@ async function salaoPoe(D, at) {
   flash('#ffcf8a', 0.3);
   poeInterior(salaoMapa(D, volta), at || [21, 31]);
   if (at) P.dir = 0;
+  /* dois bonecos de treino para testar o dano sem sair do salão */
+  MAP.def.fantoches = [
+    [12, 29],
+    [30, 29],
+  ];
+  spawnDummies(MAP.def);
   audioScene();
 }
 {
@@ -557,3 +561,5 @@ const fofTxt = (q, i) => {
     });
   }, 24000);
 }
+
+export { openArruma };

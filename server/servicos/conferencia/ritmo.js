@@ -18,13 +18,14 @@ export function matador(f, L, forca, ajuda) {
 
 export const MINA = id => /^mina/.test(id) && id !== 'minas'; // a mina da cidade: desce por escada, sem precisar vencer monstros
 const AND = { maxNatal: 2000 };
+const CACA = [1.1, 1.6, 2.3]; // covil: quanto rende cada andar (o mesmo número do jogo)
 
 /* loc = { id, f, g }: dungeon, andar e se está em grupo. tab = nível de cada dungeon */
 export function ritmo(f, lvl, loc, tab, ev, ajuda) {
   const o = { x: xpMob(lvl) * 1.3 * 0.35, w: 0, ok: 1, k: 0 }; // na cidade: invasão, missões, pesca
   if (!loc || !loc.id) return o;
   const q = tab(loc.id);
-  if (!q && !['natal', 'guilda', 'estrada', 'portal', 'fora'].includes(loc.id) && !MINA(loc.id)) return o;
+  if (!q && !['natal', 'guilda', 'estrada', 'portal', 'fora', 'caca'].includes(loc.id) && !MINA(loc.id)) return o;
   const fl = Math.max(1, Math.floor(num(loc.f))),
     L = q
       ? q[0] + (fl - 1) * q[1]
@@ -32,12 +33,12 @@ export function ritmo(f, lvl, loc, tab, ev, ajuda) {
         ? lvl - 2 + Math.min(fl, AND.maxNatal)
         : loc.id === 'guilda'
           ? lvl
-          : loc.id === 'fora'
+          : loc.id === 'fora' || loc.id === 'caca'
             ? lvl
             : loc.id === 'portal'
               ? lvl + 15
               : lvl + 25,
-    dif = dgDif(loc.id),
+    dif = loc.id === 'caca' ? CACA[Math.min(3, fl) - 1] : dgDif(loc.id),
     forca = q ? dif * (1 + ((fl - 1) % 10) * 0.06) * (1 + 0.12 * Math.log(1 + Math.floor((fl - 1) / 10))) : 1;
   const k = (o.k = matador(f, L, forca, ajuda));
   if (!k) {

@@ -411,6 +411,7 @@ const MATS = {
   couro_noturno: { n: 'Couro Noturno', c: '#8a6a9a', i: 'vine-leaf' },
   presa_sombria: { n: 'Presa Sombria', c: '#b07cff', i: 'ore' },
   coracao_gelo: { n: 'Coração de Gelo', c: '#9fe4ff', i: 'mineral-heart' },
+  pedaco_chave: { n: 'Pedaço da Chave do Covil', c: '#e8d9a8', i: 'ore' },
   pena_trovao: { n: 'Pena Trovejante', c: '#ffe066', i: 'flower-twirl' },
 };
 const GATHER = {
@@ -450,10 +451,38 @@ const GATHER = {
 };
 const RECIPES = {
   alquimia: [
-    { id: 'ellu', n: 'Elixir Lunar', i: 'magic-potion', need: { po_lunar: 4, flor: 2 }, give: { buff: { atk: 30, xp: 10 }, dur: 900000 }, lvl: 5 },
-    { id: 'elg', n: 'Elixir Glacial', i: 'magic-potion', need: { coracao_gelo: 1, cristal: 1 }, give: { buff: { mf: 60 }, dur: 900000 }, lvl: 5 },
-    { id: 'eltr', n: 'Elixir Trovejante', i: 'poison-bottle', need: { pena_trovao: 1, raiz: 1 }, give: { buff: { atk: 45 }, dur: 900000 }, lvl: 5 },
-    { id: 'arm', n: 'Arreio Noturno (peça de pet)', i: 'vine-leaf', need: { couro_noturno: 8 }, give: { pet: 1 }, lvl: 5 },
+    {
+      id: 'ellu',
+      n: 'Elixir Lunar',
+      i: 'magic-potion',
+      need: { po_lunar: 4, flor: 2 },
+      give: { buff: { atk: 30, xp: 10 }, dur: 900000 },
+      lvl: 5,
+    },
+    {
+      id: 'elg',
+      n: 'Elixir Glacial',
+      i: 'magic-potion',
+      need: { coracao_gelo: 1, cristal: 1 },
+      give: { buff: { mf: 60 }, dur: 900000 },
+      lvl: 5,
+    },
+    {
+      id: 'eltr',
+      n: 'Elixir Trovejante',
+      i: 'poison-bottle',
+      need: { pena_trovao: 1, raiz: 1 },
+      give: { buff: { atk: 45 }, dur: 900000 },
+      lvl: 5,
+    },
+    {
+      id: 'arm',
+      n: 'Arreio Noturno (peça de pet)',
+      i: 'vine-leaf',
+      need: { couro_noturno: 8 },
+      give: { pet: 1 },
+      lvl: 5,
+    },
     { id: 'pv', n: 'Poção de Vida', i: 'health-potion', need: { erva: 3 }, give: { pot: 'h', n: 2 }, lvl: 1 },
     { id: 'pm', n: 'Poção de Mana', i: 'magic-potion', need: { flor: 3 }, give: { pot: 'm', n: 2 }, lvl: 1 },
     {

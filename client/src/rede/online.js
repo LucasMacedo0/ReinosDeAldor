@@ -1,5 +1,6 @@
 import '../interface/hud/avisos.js'; // ordem de carga
 import { puxado } from '../jogo/eventos/puxar.js';
+import { ARREDOR } from '../jogo/eventos/arredores-estado.js';
 import { esc, fmt, cheb } from '../core/util.js';
 import { RELOGIO } from '../core/relogio.js';
 import { STATS, calcStats, pvpFicha } from '../regras/atributos.js';
@@ -569,6 +570,9 @@ function olRecv(m) {
         },
       );
       sfx('bell');
+      break;
+    case 'ar':
+      if (ARREDOR.recebe) ARREDOR.recebe(m);
       break;
     case 'puxa':
       puxado(m);

@@ -1,4 +1,5 @@
 import './dungeon-grupo.js'; // ordem de carga
+import { SEGUE, segue } from '../jogo/heroi/seguir.js';
 import { $, cheb, fmt, esc, T } from '../core/util.js';
 import { RELOGIO } from '../core/relogio.js';
 import { STATS, atkRef, monStats, calcStats } from '../regras/atributos.js';
@@ -90,7 +91,7 @@ function openPlayer(p) {
     `<p class="mut">${C ? C.nome : 'Aventureiro'}${p.lvl ? ' · nível ' + fmt(p.lvl) : ''}</p><div class="pmenu">
     <button class="sbtn" data-pm="insp">${ic('beast-eye')}Inspecionar</button><button class="sbtn" data-pm="dm">${ic('scroll-unfurled')}Mensagem</button><button class="sbtn" data-pm="party" ${inP ? 'disabled' : ''}>${ic('triple-yin')}${inP ? 'Já está no grupo' : 'Chamar para o grupo'}</button>
     <button class="sbtn" data-pm="friend">${ic('coracao')}${ic('heart-plus')}Adicionar amigo</button><button class="sbtn" data-pm="duel" ${near && MAP && MAP.kind === 'city' ? '' : 'disabled title="Vocês precisam estar na mesma cidade"'}>${ic('crossed-sabres')}Desafiar para duelo</button>
-    <button class="sbtn" data-pm="mute">${ic('shield')}${SOC.mute.has(p.name) ? 'Ouvir de novo' : 'Silenciar'}</button><button class="sbtn" data-pm="rep">${ic('shouting')}Denunciar</button></div>`.replace(
+    <button class="sbtn" data-pm="seg" ${near ? '' : 'disabled title="Vocês precisam estar no mesmo lugar"'}>${ic('boots')}${SEGUE.id === p.id ? 'Parar de seguir' : 'Seguir'}</button><button class="sbtn" data-pm="mute">${ic('shield')}${SOC.mute.has(p.name) ? 'Ouvir de novo' : 'Silenciar'}</button><button class="sbtn" data-pm="rep">${ic('shouting')}Denunciar</button></div>`.replace(
       ic('coracao'),
       '',
     ),
@@ -104,6 +105,11 @@ function openPlayer(p) {
                 SOC.mute.has(p.name) ? SOC.mute.delete(p.name) : SOC.mute.add(p.name);
                 log(`${p.name} ${SOC.mute.has(p.name) ? 'silenciado' : 'pode falar de novo'}.`, 'w');
                 uiCloseAll();
+                return;
+              }
+              if (k === 'seg') {
+                uiCloseAll();
+                segue(SEGUE.id === p.id ? null : p);
                 return;
               }
               if (!needNet()) return;
@@ -425,7 +431,7 @@ function emotePose(e) {
   }
   if (m.k === 'acenar') return { row: 4 + 2, col: 3 + (Math.floor(t / 170) % 2), dy: 0 };
   if (m.k === 'festa') return { row: 4 + 2, col: 4, dy: -Math.abs(Math.sin(t / 150)) * 9 };
-  if (m.k === 'sentar') return { row: 2, col: 0, dy: 9, cut: 12 };
+  if (m.k === 'sentar') return { row: LROW[e.dir | 0] ?? 2, col: 0, dy: 9, cut: 12 };
   if (m.k === 'dormir') return { row: 16, col: Math.min(5, Math.floor(t / 90)), dy: 0 };
   if (m.k === 'rir') return { row: 2, col: 0, dy: (Math.floor(t / 90) % 2) * -2 };
   if (m.k === 'chorar') return { row: 2, col: 0, dy: 2, dx: Math.sin(t / 60) };

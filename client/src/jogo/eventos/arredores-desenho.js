@@ -13,7 +13,15 @@ function drawArredores(c) {
   const A = ARREDOR;
   if (A.cemiterio && naTela(A.cemiterio)) {
     const [x, y] = naTela(A.cemiterio);
-    for (const [dx, dy] of [[-110, -30], [-60, -70], [20, -80], [90, -50], [110, 20], [-100, 40], [50, 55]]) {
+    for (const [dx, dy] of [
+      [-110, -30],
+      [-60, -70],
+      [20, -80],
+      [90, -50],
+      [110, 20],
+      [-100, 40],
+      [50, 55],
+    ]) {
       c.fillStyle = 'rgba(0,0,0,.3)';
       c.beginPath();
       c.ellipse(x + dx, y + dy + 2, 13, 5, 0, 0, 7);

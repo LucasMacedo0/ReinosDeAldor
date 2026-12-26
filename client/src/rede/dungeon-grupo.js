@@ -53,7 +53,7 @@ import { admSolta, souFan } from '../adm/poderes.js';
    entram no mesmo andar, veem uns aos outros e batem nos mesmos monstros.
    Cada membro ganha ouro, xp e itens de cada monstro que o grupo derrota.
    ===================================================================== */
-const GDG = { seq: 0, hits: [], allowKill: false };
+const GDG = { extra: {}, seq: 0, hits: [], allowKill: false };
 const gHost = () => !!(OL.dg && OL.dg.role === 'host' && RUN);
 const gGuest = () => !!(OL.dg && OL.dg.role === 'guest' && RUN);
 const gOthers = () => (OL.party || []).filter(x => x.id !== OL.me);
@@ -464,6 +464,9 @@ function gRecv(m) {
             });
         }
       break;
+    case 'chave':
+      if (gHost() && RUN.d.caca && GDG.chave) GDG.chave(m.name);
+      break;
     case 'dmg':
       if (gGuest() && m.from === OL.dg.host && P && !P.dead) {
         const t = MONS.find(q => q.nid === d.n);
@@ -496,7 +499,7 @@ function gAndar(f) {
 }
 function gInvite() {
   const o = GDG.lastOpen,
-    d = o && (o.d === 'portal' ? GDG.portal && GDG.portal() : DUNGEONS.find(q => q.id === o.d));
+    d = o && (GDG.extra[o.d] ? GDG.extra[o.d]() : DUNGEONS.find(q => q.id === o.d));
   if (!d) {
     log('Nenhuma dungeon do grupo aberta agora.', 'w');
     return;
