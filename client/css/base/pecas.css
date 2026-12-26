@@ -775,3 +775,10 @@ body.cel .sw button {
 body.cel #create .chips button {
   min-height: 40px;
 }
+
+/* celular baixo: quadro da dungeon mais curto, para não encostar na vida do alvo */
+@media (max-height: 700px) {
+  body.cel {
+    --bdg: 32px;
+  }
+}
