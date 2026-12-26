@@ -108,7 +108,7 @@ export function criaLado(R, enviar) {
     matchMedia: () => ({ matches: false }),
     localStorage: { getItem: () => null, setItem: nada },
     document: {
-      getElementById: () => null,
+      getElementById: id => (id === 'cv' ? { addEventListener: nada, style: {} } : null),
       querySelector: () => null,
       querySelectorAll: () => [],
       addEventListener: nada,
@@ -244,8 +244,12 @@ export function criaLado(R, enviar) {
       poder: ch => { const p = P; P = null; const v = power(ch); P = p; return v }, pvpNv, le: s => eval(s),
     };
   `);
+  /* os módulos trocam variáveis de outro arquivo por $set_nome(v); aqui tudo é um escopo só */
+  const fonte = partes.join('\n;');
+  const nomesTroca = new Set([...fonte.matchAll(/\$set_(\w+)/g)].map(q => q[1]));
+  const trocas = [...nomesTroca].map(n => `function $set_${n}(v) { return (${n} = v); }`).join('');
   const nomes = Object.keys(ctx),
-    api = vm.compileFunction(partes.join('\n;'), nomes, { filename: 'jogo' })(...nomes.map(k => ctx[k]));
+    api = vm.compileFunction(trocas + fonte, nomes, { filename: 'jogo' })(...nomes.map(k => ctx[k]));
   return { api };
 }
 

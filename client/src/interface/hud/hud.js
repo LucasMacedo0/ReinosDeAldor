@@ -410,27 +410,25 @@ function drawMini() {
     g.fillRect(ox + P.x * 3 * sc - 2, oy + P.y * 3 * sc - 2, 5, 5);
   }
 }
-document
-  .querySelectorAll('#top [data-m]')
-  .forEach(b =>
-    b.addEventListener('click', () =>
-      ({
-        menu: openMenu,
-        bag: openBag,
-        wheel: openWheel,
-        quest: openMissions,
-        pets: () => openPets(),
-        prof: () => openProf(),
-        map: openMap,
-        dung: openDungeons,
-        travel: openTravel,
-        arena: () => openArena(),
-        party: () => openParty(),
-        skills: () => openSkills(),
-        more: () => openMore(),
-      })[b.dataset.m](),
-    ),
-  );
+document.querySelectorAll('#top [data-m]').forEach(b =>
+  b.addEventListener('click', () =>
+    ({
+      menu: openMenu,
+      bag: openBag,
+      wheel: openWheel,
+      quest: openMissions,
+      pets: () => openPets(),
+      prof: () => openProf(),
+      map: openMap,
+      dung: openDungeons,
+      travel: openTravel,
+      arena: () => openArena(),
+      party: () => openParty(),
+      skills: () => openSkills(),
+      more: () => openMore(),
+    })[b.dataset.m](),
+  ),
+);
 
 /* celular: os botões que não cabem no topo ficam aqui */
 function openMore() {
