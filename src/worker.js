@@ -7,7 +7,7 @@
    proteção contra CSRF (cabeçalho próprio + origem), limite de tentativas,
    validação e limite de tamanho em tudo que entra.
    ===================================================================== */
-const APPV = '109';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
+const APPV = '110';                // versão do jogo (ferramentas/versao.sh troca aqui e no jogo)
 const ITER = 15000;               // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 const SESSION_DAYS = 30;
 const MAX_SAVE = 1_500_000;       // 1,5 MB por conta
@@ -477,6 +477,13 @@ async function api(req, env, url) {
       await env.DB.prepare('INSERT INTO codes (code, reward, max, expires, created) VALUES (?, ?, ?, ?, ?)').bind(code, JSON.stringify(rw), num(b.max, 0, 1e6) | 0, num(b.dias, 0, 3650) ? Date.now() + num(b.dias, 0, 3650) * 864e5 : 0, Date.now()).run(); await admLog(env, u, 'criou o código ' + code); return json({ ok: true }) }
     if (q === 'event' && m === 'POST') { const ev = { xp: num(b.xp, 1, 10, 1), drop: num(b.drop, 1, 10, 1), gold: num(b.gold, 1, 10, 1), until: b.min ? Date.now() + num(b.min, 1, 10080) * 60e3 : 0 }; const v = ev.until && (ev.xp > 1 || ev.drop > 1 || ev.gold > 1) ? JSON.stringify(ev) : '{}';
       await env.DB.prepare("INSERT INTO world (k, v, updated, by_user) VALUES ('_evento', ?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, updated = excluded.updated").bind(v, Date.now(), u.id).run(); await mundo(env, { act: 'ev', ev: JSON.parse(v) }); await admLog(env, u, v === '{}' ? 'desligou o evento' : `evento xp ×${ev.xp}, drop ×${ev.drop}, ouro ×${ev.gold}`); return json({ ok: true, ev: JSON.parse(v) }) }
+    if (q === 'natal' && m === 'POST') {
+      const on = b.on ? 1 : 0;
+      await env.DB.prepare("INSERT INTO world (k, v, updated, by_user) VALUES ('_natal', ?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, updated = excluded.updated").bind(String(on), Date.now(), u.id).run();
+      await mundo(env, { act: 'natal', on });
+      await admLog(env, u, on ? 'ligou o evento de Natal' : 'desligou o evento de Natal');
+      return json({ ok: true, on });
+    }
     if (q === 'boss' && m === 'POST') { if (b.act === 'del') { await mundo(env, { act: 'bossdel' }); return json({ ok: true }) } const r = await mundo(env, { act: 'boss', key: clip(b.key, 30), name: clip(b.name, 40), spr: clip(b.spr, 60), city: clip(b.city, 40), x: b.x | 0, y: b.y | 0, hp: num(b.hp, 50, 500000, 2000), min: num(b.min, 1, 120, 20) }); if (r.error) return err(r.error); await admLog(env, u, 'soltou o chefe ' + clip(b.name, 40)); return json(r) }
     if (q === 'say' && m === 'POST') { const t = clip(String(b.text || '').trim(), 200); if (!t) return err('Escreva o aviso.'); const r = await mundo(env, { act: 'say', text: t }); await admLog(env, u, 'aviso: ' + t); return json({ ok: true, n: r.n }) }
     if (q === 'reports' && m === 'GET') return json((await env.DB.prepare('SELECT r.*, t.login AS tlogin FROM reports r LEFT JOIN users t ON t.id = r.target ORDER BY r.done, r.id DESC LIMIT 60').all()).results.map(r => ({ ...r, msgs: JSON.parse(r.msgs || '[]') })));
@@ -517,7 +524,7 @@ export default {
    --------------------------------------------------------------------- */
 import { Invasao, INV, proxInvasao, horasOk } from '../public/js/net/invasao_motor.js';
 import { DurableObject } from 'cloudflare:workers';
-import { DG_NV, dgNova, dgConverte, COS_Q, ARMA_Q, TIT_Q, PET_Q, PET_LADO, MONSTERS, eventosConfere, torreConfere, evHora, evPremio, EV_TIPOS, EV_GRANDE_P, EV_CIDADE, PRES_T, PRES_C } from './regras.js';
+import { pvpConta, pvpLimite, pvpPar, DG_NV, dgNova, dgConverte, COS_Q, ARMA_Q, TIT_Q, PET_Q, PET_LADO, MONSTERS, eventosConfere, torreConfere, evHora, evPremio, EV_TIPOS, EV_GRANDE_P, EV_CIDADE, PRES_T, PRES_C } from './regras.js';
 const CHEFES_HORA = ['dragao', 'balrog', 'lamia', 'gigante_gelo', 'serafim', 'minotauro_rei', 'rei'];
 import { Partidas } from './partidas.js';
 import { confere, limpa, riqueza, ficha, xpTotal } from './confere.js';
@@ -536,15 +543,11 @@ const LOCAL_R = 14;
 const clip = (s, n) => String(s ?? '').slice(0, n);
 const CMP_T = new Map(), FOF = { t: 0, L: [] };
 const small = (o, n) => { if (!o || typeof o !== 'object') return null; const t = JSON.stringify(o); return t.length <= n ? JSON.parse(t) : null };
-/* maior golpe possível no PvP, pelos atributos que o jogador podia ter (o resto é cortado) */
 const CLS_N = { guerreiro: 'Guerreiro', mago: 'Mago', arqueira: 'Arqueira', guardiao: 'Guardião', sacerdotisa: 'Sacerdotisa', necromante: 'Necromante', monge: 'Monge', invocador: 'Invocador' }, CLS = Object.keys(CLS_N);
-const PVP_MAX = { atk: 1100, mhp: 1326e3, def: 900 };   // o maior que dá para ter com qualquer classe, nível e roda (medido no jogo)
-const capOf = (s, eq) => eq ? Math.round(Math.min(+(s || {}).atk || 1, PVP_MAX.atk) * 16) : (+(s || {}).ref || 1) * 400;
-/* poder real: o maior que cada nível consegue ter, com o melhor equipamento e a roda inteira num atributo só (medido no jogo, com folga) */
-const realMax = L => ({ ref: 3 * (600 + 600 * L + .3 * L * L), mhp: 210 * 3 * (5000 + 1500 * L + .15 * L * L), def: 3 * (500 + 200 * L + .02 * L * L) });
-/* freio do dano no poder real: a mesma tabela de js/data/pvpbal.js */
-const FREIO_PVP = [[30, 1], [60, .893], [100, .542], [300, .305], [1000, .23], [2500, .172], [5000, .079], [10000, .0347], [20000, .0224], [100000, .014], [1e6, .0118], [1e7, .0104], [1e8, .00948], [1e9, .00872]];
-const pvpFreio = L => { L = Math.max(1, +L || 1); const F = FREIO_PVP, n = F.length - 1; if (L <= F[0][0]) return 1; if (L >= F[n][0]) return F[n][1]; let i = 0; while (L > F[i + 1][0]) i++; const [a, x] = F[i], [b, y] = F[i + 1], k = Math.log(L / a) / Math.log(b / a); return x * Math.pow(y / x, k) };
+/* PvP (v110): as contas do golpe, do limite e da diferença de nível são as mesmas do jogo (js/data/pvpbal.js, dentro de regras.js) */
+const PVP_MAX = { atk: 4e3, ref: 4e3, mhp: 3e6, def: 4e3 };   // só para a conta do ADM, que não tem ficha conferida
+const PVP_FOLGA = 1.05;                                      // sobra para arredondamento e atraso da rede (o jogo salva antes de pedir a luta)
+const PVP_RAPIDA = 20e3, PVP_ESQ = { dura: 800, volta: 5500 };
 const eqm = a => a.me !== 0;   // luta no modo balanceado
 export class World extends DurableObject {
   constructor(ctx, env) {
@@ -586,6 +589,7 @@ export class World extends DurableObject {
     if (o.act === 'reload') { let n = 0; for (const [ws, a] of L) if (a.uid === o.uid) { n++; this.send(ws, { t: 'reload', text: o.why }) } return r({ n }) }
     if (o.act === 'world') { if (this.mdo) this.mdo.delete(o.k); let n = 0; for (const [ws, a] of L) if (a.uid !== o.by) { n++; this.send(ws, { t: 'world', k: o.k }) } return r({ n }) }
     if (o.act === 'ev') { all({ t: 'ev', ev: o.ev }); return r({ ok: 1 }) }
+    if (o.act === 'natal') { all({ t: 'natal', on: o.on }); return r({ ok: 1 }) }
     if (o.act === 'say') { all({ t: 'say', text: o.text }); return r({ n: L.length }) }
     if (o.act === 'adm') { for (const [ws, a] of L) if (a.adm) this.send(ws, { t: 'admn', text: o.text }); return r({ ok: 1 }) }
     if (o.act === 'pres') { for (const [ws, a] of L) if (a.uid === o.uid) this.send(ws, { t: 'pres', de: o.de }); return r({ ok: 1 }) }
@@ -665,7 +669,7 @@ export class World extends DurableObject {
         /* quem recarregou para atualizar volta para o mesmo grupo */
         if (first && !a.party) { const g = await this.ctx.storage.get('g' + a.uid); if (g) { if (t - g.t < (g.s ? 150e3 : 6 * 36e5) && (g.s || m.volta)) { a.party = g.p; save(); await this.ctx.storage.put('g' + a.uid, { p: g.p, t }); this.party(g.p) } else await this.ctx.storage.delete('g' + a.uid) } }
         if (first) { this.send(ws, { t: 'welcome', v: APPV, ...this.hora(), id: a.uid, online: this.vistos().length, mudo: this.mudoAte(a.uid) }); this.px.volta(a, ws); this.visita(a); this.send(ws, this.invProx()); if (this.inv) this.send(ws, { t: 'iv', k: 'ini' }); if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() }); if (this.evx && t < this.evx.fim) this.send(ws, { t: 'evx', e: this.evx });
-          const ev = await this.env.DB.prepare("SELECT v FROM world WHERE k = '_evento'").first(); if (ev && ev.v !== '{}') this.send(ws, { t: 'ev', ev: JSON.parse(ev.v), quiet: 1 });
+          const ev = await this.env.DB.prepare("SELECT v FROM world WHERE k = '_evento'").first(); if (ev && ev.v !== '{}' && (JSON.parse(ev.v).until || 0) > t) this.send(ws, { t: 'ev', ev: JSON.parse(ev.v), quiet: 1 });
           const fr = (await this.env.DB.prepare('SELECT friend_id FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()).results.map(x => x.friend_id); if (fr.length && !a.fan) for (const [w, b] of this.all()) if (fr.includes(b.uid)) this.send(w, { t: 'fon', id: a.uid, name: a.name }) } break }
       case 'pos': { const old = a.map; a.map = clip(m.map, 60); if (/^gs:/.test(a.map) && !(a.g && a.map === 'gs:' + a.g.i)) a.map = ''; a.x = m.x | 0; a.y = m.y | 0; a.dir = m.dir & 3; a.rn = Array.isArray(m.r) ? [clip(m.r[0], 40), Math.max(1, m.r[1] | 0)] : undefined; save(); this.px.pos(a); const P = { t: 'pos', p: this.pub(a) }, S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
         for (const [w, b] of this.all()) { if (w === ws) continue;
@@ -713,14 +717,19 @@ export class World extends DurableObject {
       case 'dacc': { let o = this.all().find(([, b]) => b.uid === +m.id && b.duel === a.uid && t - b.duelT < 60000); if (!o || o[1].match || a.match || o[1].map !== a.map) { this.send(ws, { t: 'note', text: 'O desafio não vale mais.' }); break } if (!(await this.snapV(a, m.snap, !!o[1].deq))) break; save(); o = this.all().find(([, b]) => b.uid === +m.id && b.duel === a.uid); if (!o || o[1].match || a.match) break; o[1].duel = 0; this.start(o, [ws, a], 'd', !!o[1].deq); break }
       case 'dno': { const o = this.all().find(([, b]) => b.uid === +m.id && b.duel === a.uid); if (o) { o[1].duel = 0; o[0].serializeAttachment(o[1]); this.send(o[0], { t: 'note', text: `${a.name} recusou o duelo.` }) } break }
       case 'pa': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); if (!o) break; const d = limpaPa(small(m.d, 1500));
-        if ('hit' in d) {   // dano máximo por golpe e por segundo; e quem apanha muito mais do que a própria vida e não cai está trapaceando
-          const D = (this.duo = this.duo || new Map()), k = a.match + ':' + a.uid, q = D.get(k) || { t, s: 0, tot: 0 }; if (t - q.t > 1000) { q.s = Math.max(0, q.s - (a.cap || 1) * .7 * (t - q.t) / 1000); q.t = t } d.hit = Math.max(0, Math.min(+d.hit || 0, a.cap || 1, (a.cap || 1) * 4 - q.s)); q.s += d.hit;
-          const so = (this.info.get(o[1].uid) || {}).snap || {}, A = 1.5 * (a.ra || 1), dur = (t - ((this.lutas || new Map()).get(a.match) || { t }).t) / 1000 - 3, fur = 1 + Math.max(0, dur - 60) * .05, V1 = (+so.mhp || 1e9) * (a.k || 1); if (t - (q.t1 || 0) > 1000) { q.t1 = t; q.s1 = 0 } const v = Math.max(0, Math.min((eqm(a) ? d.hit * A / (A + (+so.def || 0)) : Math.max(d.hit * .05, d.hit - (+so.def || 0)) * pvpFreio(a.lvl)) * fur, V1 * .07, V1 * .13 - q.s1)); q.s1 += v; q.tot += v; D.set(k, q); if (D.size > 200) D.delete(D.keys().next().value);
-          const vida = (+so.mhp || 1e9) * (a.k || 1); if (q.tot > vida * (3.5 + Math.max(0, dur) * .04) && !q.t5) q.t5 = t; if (q.t5 && t - q.t5 > 4000) { this.suspeito(o[1], 'não cai no PvP mesmo depois de tomar muitas vezes a própria vida'); this.send(o[0], { t: 'note', text: 'A luta foi encerrada pelo servidor.' }); await this.finish([ws, a], o); break }
+        const V = (this.visto = this.visto || new Map()); V.set(a.uid, { t, hp: 'hp' in d ? Math.min(1, d.hp / Math.max(1, d.mhp || 0, ((this.info.get(a.uid) || {}).snap || {}).mhp || 0)) : (V.get(a.uid) || { hp: 1 }).hp }); if (V.size > 500) V.delete(V.keys().next().value);
+        if (d.esq) this.esquivou(a, t);
+        const pego = 'hit' in d ? this.golpePvp(a, o[1], d, t) : '';
+        if (pego) {
+          const fim = 'A luta foi encerrada pelo servidor.';
+          if (pego === 'bate') { this.suspeito(a, 'mandou no PvP muito mais dano do que consegue dar'); this.send(ws, { t: 'note', text: fim }); await this.finish(o, [ws, a]); break }
+          /* quem ficou mudo (celular bloqueado, internet travada) só perde a luta; quem continua respondendo e não cai é suspeito */
+          if (t - (V.get(o[1].uid) || { t: 0 }).t < 2500) this.suspeito(o[1], 'não cai no PvP mesmo depois de tomar muitas vezes a própria vida');
+          this.send(o[0], { t: 'note', text: fim }); await this.finish([ws, a], o); break;
         } this.send(o[0], { t: 'pa', d }); break }
       case 'pdead': { if (!a.match) break; const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match); await this.finish(o, [ws, a]); break }
       case 'pclaim': { if (!a.match) break; const o = this.all().find(([w, b]) => w !== ws && b.uid === a.opp && b.match === a.match); if (o) break;   // o oponente sumiu: vitória
-        const LT = (this.lutas = this.lutas || new Map()).get(a.match); this.lutas.delete(a.match); const lost = a.opp, du = a.match[0] === 'd'; const PR = (this.pares = this.pares || new Map()), par = [a.uid, lost].sort().join('_'), pl = (PR.get(par) || []).filter(x => t - x < 3600e3); pl.push(t); PR.set(par, pl); const vale = !!LT && t - LT.t > 23e3 && pl.length <= 5 && await this.parDia(par); a.match = ''; a.q = 0; save(); this.send(ws, { t: 'pend', win: true, pts: du || !vale ? 0 : 15, left: true, duel: du }); if (du || !vale) break;
+        const LT = (this.lutas = this.lutas || new Map()).get(a.match); this.lutas.delete(a.match); const lost = a.opp, du = a.match[0] === 'd'; const PR = (this.pares = this.pares || new Map()), par = [a.uid, lost].sort().join('_'), pl = (PR.get(par) || []).filter(x => t - x < 3600e3); pl.push(t); PR.set(par, pl); const vale = !!LT && t - LT.t > PVP_RAPIDA + 3e3 && pl.length <= 5 && await this.parDia(par); a.match = ''; a.q = 0; save(); this.send(ws, { t: 'pend', win: true, pts: du || !vale ? 0 : 15, left: true, duel: du }); if (du || !vale) break;
         await this.env.DB.batch([this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 15, 1, 0) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = pts + 15, w = w + 1').bind(a.uid, a.name), this.env.DB.prepare('UPDATE pvp SET pts = MAX(0, pts - 10), l = l + 1 WHERE user_id = ?').bind(lost)]); break }
       /* golpe no chefe da cidade: "d" vem em múltiplos do ataque do jogador, então todo nível ajuda igual */
       case 'ivh': { if (!this.inv || a.map !== 'c:' + INV.cidade || !Array.isArray(m.L)) break; this.ivc = this.ivc || new Map(); const c = this.ivc.get(a.uid) || { t: 0, d: 0 }; if (t - c.t > 1000) { c.t = t; c.d = 0 } for (const [id, d] of m.L.slice(0, 26)) { const v = Math.max(0, Math.min(+d || 0, 25, 120 - c.d)); c.d += v; if (v) this.inv.golpe(a.uid, a.name, +id, v, t) } this.ivc.set(a.uid, c); break }
@@ -748,7 +757,48 @@ export class World extends DurableObject {
   async qsMarca(uid, cid, m) { try { await this.env.DB.prepare("UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.qs', json(?)) WHERE user_id = ? AND id = ?").bind(JSON.stringify(m), uid, cid).run() } catch (e) { console.log('qs', e && e.message) } }
   /* prêmio dado pelo servidor: a conferência passa a aceitar esse valor */
   doa(uid, v) { this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)').bind(uid, Math.round(v), Date.now()).run().catch(() => { }) }
-  async snapV(a, s, eq = true) { let f = null; if (!a.cid) return false; if (!a.adm) try { const r = await this.env.DB.prepare('SELECT data FROM chars WHERE user_id = ? AND id = ? AND deleted = 0').bind(a.uid, a.cid).first(); if (r) f = ficha(JSON.parse(r.data), eq ? 1 : 2) } catch (e) { console.log('ficha', e && e.message) } if (!f && !a.adm) return false; if (f && s && typeof s === 'object') for (const k of ['atk', 'def', 'mhp', 'ref', 'dps']) if (+s[k] > f[k] * 1.25) s[k] = f[k] * 1.25; this.snap(a, s, eq); return true }
+  /* ficha de luta: sai do personagem salvo, com as regras do jogo. O que o jogo mandar só vale até PVP_FOLGA acima disso */
+  async snapV(a, s, eq = true) {
+    if (!a.cid) return false; let f = null;
+    if (!a.adm) {
+      try {
+        const r = await this.env.DB.prepare('SELECT data FROM chars WHERE user_id = ? AND id = ? AND deleted = 0').bind(a.uid, a.cid).first();
+        if (r) f = ficha(JSON.parse(r.data), eq ? 1 : 2);
+      } catch (e) { console.log('ficha', e && e.message) }
+      if (!f || ![f.atk, f.def, f.mhp].every(Number.isFinite)) return false;
+    }
+    const v = {}; for (const k of ['atk', 'def', 'mhp', 'ref', 'dps']) v[k] = Math.max(0, +(s || {})[k] || (f ? f[k] : 0));
+    if (f) for (const k in v) v[k] = Math.min(v[k], f[k] * PVP_FOLGA);
+    if (f) v.spec = f.S.spec.id;   // a especialização também é a do personagem salvo
+    this.snap(a, s && typeof s === 'object' ? { ...s, ...v } : v);
+    this.info.get(a.uid).lim = f ? pvpLimite(f.S, f.S.spec.id) : null; return true;
+  }
+  /* o servidor viu o aviso de esquiva: os golpes desse instante não contam como dano tomado. Só vale uma por recarga */
+  esquivou(a, t) {
+    const E = (this.esqs = this.esqs || new Map()), k = a.match + ':' + a.uid; if (t - (E.get(k) || 0) < PVP_ESQ.volta) return;
+    E.set(k, t); if (E.size > 200) E.delete(E.keys().next().value);
+  }
+  /* um golpe de "a" em "b". Corta o que passa do que o personagem consegue fazer e soma quantas vidas o outro já tomou.
+     Devolve 'bate' quando "a" manda dano impossível e 'aguenta' quando "b" já devia ter caído (jogador honesto nunca chega perto dos dois) */
+  golpePvp(a, b, d, t) {
+    const D = (this.duo = this.duo || new Map()), k = a.match + ':' + a.uid, q = D.get(k) || { t, n: 0, tot: 0, t5: 0, fora: 0 }, L = a.lim;
+    if (L) {   // reserva que enche com o tempo: aceita uma rajada honesta e segura quem manda dano sem parar
+      q.n = Math.max(0, q.n - L[2] * PVP_FOLGA * (t - q.t) / 1000);
+      const quis = Math.max(0, +d.hit || 0); d.hit = Math.max(0, Math.min(quis, L[0] * PVP_FOLGA, L[1] * PVP_FOLGA - q.n)); q.n += d.hit; q.fora += quis - d.hit;
+      if (quis > L[0] * 10 || q.fora > L[1] * 3) return 'bate';
+    } else d.hit = nPv(d.hit, 1e12);
+    q.t = t;
+    const sb = (this.info.get(b.uid) || {}).snap || {}, dur = this.pvpDur(a.match, t);
+    const v = d.hit > 0 ? pvpConta(d.hit, a.ra, sb.def, dur, eqm(a) ? 0 : a.lvl, b.lvl) : 0;
+    if (t - ((this.esqs || new Map()).get(a.match + ':' + b.uid) || 0) > PVP_ESQ.dura) q.tot += Math.min(1, v / (+sb.mhp || 1e9));
+    D.set(k, q); if (D.size > 200) D.delete(D.keys().next().value);
+    if (this.passou(b, q.tot, dur)) q.t5 = q.t5 || t; else q.t5 = 0;
+    return q.t5 && t - q.t5 > 3000 ? 'aguenta' : '';
+  }
+  /* tempo de luta, sem os 3 segundos de espera */
+  pvpDur(id, t) { return Math.max(0, t - ((this.lutas || new Map()).get(id) || { t }).t - 3000) }
+  /* "b" já tomou mais do que a vida, as poções, os escudos e as curas dele aguentam? (jogador honesto não passa de 80% disso) */
+  passou(b, tot, dur) { const L = b.lim, hp = ((this.visto || new Map()).get(b.uid) || { hp: 1 }).hp; return !!L && tot > 1.1 * (L[3] - hp + L[4] * dur / 1000) + .1 }
   suspeito(a, what) { this.env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) VALUES (?, ?, ?, ?)').bind(a.uid, clip(a.name, 40), clip('pvp  : ' + what, 200), Date.now()).run().catch(() => { }) }
   /* ---------- moderação ---------- */
   mudoAte(uid) { const m = this.mudo.get(uid) || 0; if (m && m <= Date.now()) { this.mudo.delete(uid); this.ctx.storage.delete('m' + uid); return 0 } return m }
@@ -767,11 +817,24 @@ export class World extends DurableObject {
   }
   /* últimas mensagens de cada jogador (para as denúncias) */
   async remember(a, ch, text) { const L = this.said.get(a.uid) || []; L.push({ n: a.name, ch, text, ts: Date.now() }); while (L.length > 15) L.shift(); this.said.set(a.uid, L); await this.ctx.storage.put('c' + a.uid, L); if (this.said.size > 400) { const k = this.said.keys().next().value; this.said.delete(k); await this.ctx.storage.delete('c' + k) } }
-  snap(a, s, eq = true) { const i = this.info.get(a.uid) || {}, s0 = small(s, 4500) || {}, q = {}; for (const k of ['atk', 'def', 'mhp', 'ref', 'dps']) if (k in s0) q[k] = s0[k]; q.spec = clip(s0.spec, 16); q.look = small(s0.look, 1500) || {}; q.cos = small(s0.cos, 400) || {}; if (Array.isArray(s0.wi)) q.wi = [5, 15, 15, 5].map((x, j) => Math.max(0, Math.min(x, s0.wi[j] | 0))); const M = eq ? PVP_MAX : realMax(Math.max(1, +a.lvl || 1)); for (const k in M) q[k] = Math.max(k === 'mhp' ? eq ? 3e4 : 100 : 1, Math.min(M[k], +q[k] || 1)); if (!eq) { q.atk = Math.max(1, Math.min(+q.atk || 1, q.ref)); q.dps = Math.max(q.ref, Math.min(+q.dps || 0, q.ref * 60)) } q.name = a.name; q.cls = a.cls; q.lvl = a.lvl; i.snap = q; this.info.set(a.uid, i) }
+  snap(a, s) {
+    const i = this.info.get(a.uid) || {}, s0 = small(s, 4500) || {}, q = {}, n = (k, a0) => Math.max(a0, Math.min(PVP_MAX[k], +s0[k] || a0));
+    q.atk = n('atk', 1); q.ref = q.atk; q.def = n('def', 0); q.mhp = n('mhp', 1e4); q.dps = Math.max(0, Math.min(+s0.dps || 0, q.atk * 60));
+    q.spec = clip(s0.spec, 16); q.look = small(s0.look, 1500) || {}; q.cos = small(s0.cos, 400) || {};
+    if (Array.isArray(s0.wi)) q.wi = [5, 15, 15, 5].map((x, j) => Math.max(0, Math.min(x, s0.wi[j] | 0)));
+    q.name = a.name; q.cls = a.cls; q.lvl = a.lvl; i.snap = q; this.info.set(a.uid, i);
+  }
   start(A1, B1, kind, eq) {
     const [aw, a] = A1, [bw, b] = B1, id = kind + Date.now() + '_' + a.uid, sa = (this.info.get(a.uid) || {}).snap || {}, sb = (this.info.get(b.uid) || {}).snap || {};
-    (this.lutas = this.lutas || new Map()).set(id, { t: Date.now() }); if (this.lutas.size > 300) this.lutas.delete(this.lutas.keys().next().value); a.match = b.match = id; a.q = b.q = 0; a.opp = b.uid; b.opp = a.uid; const k = 1; a.cap = capOf(sa, eq); b.cap = capOf(sb, eq); a.ra = eq ? sa.atk : sa.ref; b.ra = eq ? sb.atk : sb.ref; a.k = b.k = k; a.me = b.me = eq ? 1 : 0; a.dv = b.dv = null; aw.serializeAttachment(a); bw.serializeAttachment(b); const du = kind === 'd';
-    this.send(aw, { t: 'pm', id, side: 0, eq, k, duel: du, opp: { ...sb, mhp: sb.mhp * k, id: b.uid }, at: [b.x, b.y] }); this.send(bw, { t: 'pm', id, side: 1, eq, k, duel: du, opp: { ...sa, mhp: sa.mhp * k, id: a.uid }, at: [a.x, a.y] });
+    (this.lutas = this.lutas || new Map()).set(id, { t: Date.now() }); if (this.lutas.size > 300) this.lutas.delete(this.lutas.keys().next().value);
+    const du = kind === 'd';
+    for (const [w, x, y, eu, ele] of [[aw, a, b, sa, sb], [bw, b, a, sb, sa]]) {
+      const L = (this.info.get(x.uid) || {}).lim; x.match = id; x.q = 0; x.opp = y.uid; x.ra = eu.atk || 1; x.me = eq ? 1 : 0;
+      (this.visto = this.visto || new Map()).delete(x.uid);
+      x.lim = L ? [...[L.golpe, L.reserva, L.ritmo].map(v => Math.ceil(v * pvpPar(eu.spec, ele.spec))), L.vidas, L.cura] : null; w.serializeAttachment(x);
+    }
+    this.send(aw, { t: 'pm', id, side: 0, eq, duel: du, opp: { ...sb, id: b.uid }, at: [b.x, b.y] });
+    this.send(bw, { t: 'pm', id, side: 1, eq, duel: du, opp: { ...sa, id: a.uid }, at: [a.x, a.y] });
   }
   /* { l: líder, v: [classe procurada em cada vaga livre] } */
   async vagas(pid, eu) { const M = this.gvs = this.gvs || new Map(), ids = this.all().filter(([, b]) => b.party === pid).map(([, b]) => b.uid); let G = M.get(pid); if (!G) { G = await this.ctx.storage.get('gv' + pid) || { l: +(/^p(\d+)_/.exec(pid) || [])[1] || eu || 0, v: [] }; M.set(pid, G); if (M.size > 400) M.delete(M.keys().next().value) } if (!ids.includes(G.l) && ids.length) G.l = eu && ids.includes(eu) ? eu : ids[0]; return G }
@@ -788,15 +851,25 @@ export class World extends DurableObject {
   /* a mesma dupla só vale pontos 6 vezes por dia */
   async parDia(par) { const d = diaBR(), v = await this.ctx.storage.get('pd' + par) || {}; const n = v.d === d ? v.n : 0; if (n >= 6) return false; await this.ctx.storage.put('pd' + par, { d, n: n + 1 }); return true }
   async finish(win, lose) {   // win/lose = [ws, attachment]
-    const LT = (this.lutas = this.lutas || new Map()).get(lose[1].match), curta = !LT || Date.now() - LT.t < 23e3; this.lutas.delete(lose[1].match); const DN = (this.duo || new Map()).get(lose[1].match + ':' + (win ? win[1].uid : 0)), bateu = !!DN && DN.tot > 0; const [lw, la] = lose, du = la.match[0] === 'd'; la.match = ''; la.q = 0; try { lw.serializeAttachment(la) } catch (e) { } this.send(lw, { t: 'pend', win: false, pts: du ? 0 : -10, duel: du });
-    if (win) { const [ww, wa] = win; wa.match = ''; wa.q = 0; ww.serializeAttachment(wa); const nada = !du && (curta || !bateu); this.send(ww, { t: 'pend', win: true, pts: du || nada ? 0 : 15, duel: du });
-      if (du) { for (const [w, b] of this.all()) if (b.map === wa.map && w !== ww && w !== lw) this.send(w, { t: 'note', text: `${wa.name} venceu ${la.name} num duelo!` }); return }
-      const par = [wa.uid, la.uid].sort().join('_'), PR = (this.pares = this.pares || new Map()), pl = (PR.get(par) || []).filter(x => Date.now() - x < 3600e3); pl.push(Date.now()); PR.set(par, pl); if (PR.size > 500) PR.delete(PR.keys().next().value);
-      if (nada) { this.send(ww, { t: 'note', text: 'A luta foi curta demais e não valeu pontos no ranking.' }); return } if (pl.length > 5 || !(await this.parDia(par))) { this.send(ww, { t: 'note', text: 'Vocês já lutaram muitas vezes hoje: esta não valeu pontos no ranking.' }); return }   // evita combinar vitórias
-      this.placar('arena', [[wa.cls, 1], [la.cls, 0]]);
-      await this.env.DB.batch([
-        this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 15, 1, 0) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = pts + 15, w = w + 1').bind(wa.uid, wa.name),
-        this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 0, 0, 1) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = MAX(0, pts - 10), l = l + 1').bind(la.uid, la.name)]) }
+    const [lw, la] = lose, id = la.match, du = id[0] === 'd', t = Date.now();
+    const LT = (this.lutas = this.lutas || new Map()).get(id), DN = win && (this.duo || new Map()).get(id + ':' + win[1].uid); this.lutas.delete(id);
+    la.match = ''; la.q = 0; try { lw.serializeAttachment(la) } catch (e) { }
+    /* vale pontos se durou 20 s com dano de verdade. Luta mais rápida (nível ou preparo muito diferente) só vale se o servidor viu o outro tomar a vida inteira */
+    const tot = DN ? DN.tot : 0, levou = win && (this.duo || new Map()).get(id + ':' + la.uid), imortal = !!levou && !!LT && this.passou(win[1], levou.tot, t - LT.t - 3000);
+    if (imortal) this.suspeito(win[1], 'venceu no PvP depois de tomar mais dano do que aguenta');
+    const valeu = !!win && !!LT && !imortal && tot > 0 && (t - LT.t - 3000 >= PVP_RAPIDA || tot >= .85);
+    this.send(lw, { t: 'pend', win: false, pts: du || !valeu ? 0 : -10, duel: du }); if (!win) return;
+    const [ww, wa] = win; wa.match = ''; wa.q = 0; ww.serializeAttachment(wa);
+    this.send(ww, { t: 'pend', win: true, pts: du || !valeu ? 0 : 15, duel: du });
+    if (du) { for (const [w, b] of this.all()) if (b.map === wa.map && w !== ww && w !== lw) this.send(w, { t: 'note', text: `${wa.name} venceu ${la.name} num duelo!` }); return }
+    const par = [wa.uid, la.uid].sort().join('_'), PR = (this.pares = this.pares || new Map()), pl = (PR.get(par) || []).filter(x => t - x < 3600e3);
+    pl.push(t); PR.set(par, pl); if (PR.size > 500) PR.delete(PR.keys().next().value);
+    if (!valeu) { this.send(ww, { t: 'note', text: imortal ? 'O servidor não confirmou esta vitória: não valeu pontos no ranking.' : 'O oponente saiu antes de lutar: não valeu pontos no ranking.' }); return }
+    if (pl.length > 5 || !(await this.parDia(par))) { this.send(ww, { t: 'note', text: 'Vocês já lutaram muitas vezes hoje: esta não valeu pontos no ranking.' }); return }   // evita combinar vitórias
+    this.placar('arena', [[wa.cls, 1], [la.cls, 0]]);
+    await this.env.DB.batch([
+      this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 15, 1, 0) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = pts + 15, w = w + 1').bind(wa.uid, wa.name),
+      this.env.DB.prepare('INSERT INTO pvp (user_id, name, pts, w, l) VALUES (?, ?, 0, 0, 1) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, pts = MAX(0, pts - 10), l = l + 1').bind(la.uid, la.name)]);
   }
   async webSocketClose(ws, code) { try { ws.close(code >= 3000 || code === 1000 ? code : 1000) } catch (e) { } await this.gone(ws) }
   async webSocketError(ws) { await this.gone(ws) }

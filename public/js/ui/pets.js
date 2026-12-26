@@ -27,3 +27,69 @@ async function openEvolution(n) {
     return `<div class="evo"><b>${esc(petName(p, o))}</b> <span class="mut">nível ${o.lvl}</span><div class="evof">${[0, 1, 2, 3].map(f => { const ok = f <= st, cur = petForm(p, o) === f; return `<button data-ef="${p.id}:${f}" ${ok ? '' : 'disabled'} aria-pressed="${cur}" title="${f ? esc(p.formas[f - 1]) : esc(p.n)}"><img src="${ok ? petThumb(p, { ...o, lvl: Math.max(o.lvl, f ? PET_EVOLVE[f - 1] : 1) }, f) : ''}" alt="">${f ? '★' + f : 'Normal'}${ok ? '' : `<small>nível ${PET_EVOLVE[f - 1]}</small>`}</button>` }).join('')}</div></div>` }).join('');
   openWin(n.n, `<p class="say">“Cada pet guarda formas escondidas. Quando ele fica forte, eu desperto a próxima. Escolha qual forma ele vai mostrar!”</p>${rows || '<p class="mut">Você ainda não tem pets. Adote um com a Kaia, na Vila Aurora.</p>'}`, { wide: 1, after: b => b.querySelectorAll('[data-ef]').forEach(x => x.onclick = () => { const [id, f] = x.dataset.ef.split(':'); CH.pets.owned[id].forma = +f; if (CH.pets.active === id) { spawnPet(); if (PET) FXP.levelUp(PET) } sfx('magic'); openEvolution(n) }) });
 }
+/* ---------- venda rápida das peças de pet (v110), igual à da mochila ---------- */
+function openPetSell() {
+  const Q = CH.set.pqs || (CH.set.pqs = { maxR: 1, s: '', pior: 1, guarda: 1 });
+  const ativo = CH.pets.active && CH.pets.owned[CH.pets.active];
+  const usa = (ativo && ativo.eq) || {};
+  const serve = i => i.r <= Q.maxR && (!Q.s || i.s === Q.s);
+  const pior = i => !usa[i.s] || petItV(i) <= petItV(usa[i.s]);
+  const escolhe = () => petItens().filter(i => serve(i) && (!Q.pior || pior(i)) && (!Q.guarda || !i.ref));
+  const L = escolhe();
+  const fora = petItens().filter(i => serve(i) && !L.includes(i)).length;
+  const total = L.reduce((a, i) => a + petVenda(i), 0);
+  const peca = i => `<span class="it pit" style="--rc:${RARITIES[i.r].c}" title="${petItN(i)}">${ic(petItI(i))}${i.ref ? `<span class="rf">+${i.ref}</span>` : ''}</span>`;
+  const tipos = [['', 'Tudo'], ...Object.entries(PET_SL).map(([k, v]) => [k, v.n + 's'])];
+  const chave = (k, n, d) => `<div class="row"><div>${n}<small>${d}</small></div><button data-qt="${k}" aria-pressed="${!!Q[k]}">${Q[k] ? 'Sim' : 'Não'}</button></div>`;
+  openWin(
+    'Venda rápida do pet',
+    `<p class="mut">Escolha as regras. O que o pet está usando nunca é vendido.</p>
+    <div class="row"><div>Raridade até</div><div class="chips">${RARITIES.map((R, i) => `<button data-qr="${i}" aria-pressed="${Q.maxR === i}" style="color:${R.c}">${R.n}</button>`).join('')}</div></div>
+    <div class="row"><div>Tipo de peça</div><div class="chips">${tipos.map(([k, n]) => `<button data-qs="${k}" aria-pressed="${Q.s === k}">${n}</button>`).join('')}</div></div>
+    ${chave('pior', 'Só piores que as do pet em uso', 'peças iguais também entram')}
+    ${chave('guarda', 'Guardar peças melhoradas', 'as que têm +1 ou mais')}
+    <div class="qsprev">${
+      L.length
+        ? `<b>${L.length}</b> ${L.length > 1 ? 'peças' : 'peça'} · <b class="gold">${fmt(total)} ouro</b><div class="igrid">${L.slice(0, 60).map(peca).join('')}</div>`
+        : '<span class="mut">Nenhuma peça com essas regras.</span>'
+    }${fora ? `<p class="mut">${fora} ${fora > 1 ? 'ficaram' : 'ficou'} de fora por serem melhores ou melhoradas.</p>` : ''}</div>
+    <div class="acts"><button class="gbtn" id="psGo" ${L.length ? '' : 'disabled'}>Vender ${L.length} ${L.length === 1 ? 'peça' : 'peças'}</button><button class="sbtn" id="psBack">Voltar</button></div>`,
+    {
+      ico: 'paw',
+      after: b => {
+        const troca = (atr, f) =>
+          b.querySelectorAll(`[data-${atr}]`).forEach(x => {
+            x.onclick = () => {
+              f(x.dataset[atr]);
+              openPetSell();
+            };
+          });
+        troca('qr', v => (Q.maxR = +v));
+        troca('qs', v => (Q.s = v));
+        troca('qt', k => (Q[k] = Q[k] ? 0 : 1));
+        const vende = () => {
+          const S = new Set(escolhe());
+          const ouro = [...S].reduce((a, i) => a + petVenda(i), 0);
+          if (!S.size) return openPetSell();
+          CH.pets.itens = petItens().filter(i => !S.has(i));
+          CH.gold += ouro;
+          sfx('coins');
+          log(`${S.size} ${S.size > 1 ? 'peças' : 'peça'} de pet: +${fmt(ouro)} ouro.`, 'y');
+          saveAcct();
+          openPetSell();
+        };
+        b.querySelector('#psBack').onclick = () => openPets();
+        b.querySelector('#psGo').onclick = () => {
+          const caras = L.filter(i => i.r >= CARO).length;
+          if (!caras) return vende();
+          openWin('Confirmar venda', `<p>Entre as <b>${L.length}</b> peças, <b>${caras}</b> ${caras > 1 ? 'são Épicas ou melhores' : 'é Épica ou melhor'}. Você recebe <b class="gold">${fmt(total)} ouro</b> e isso não tem volta.</p><div class="acts"><button class="gbtn red" id="psS">Vender</button><button class="sbtn" id="psN">Cancelar</button></div>`, {
+            after: d => {
+              d.querySelector('#psS').onclick = vende;
+              d.querySelector('#psN').onclick = () => openPetSell();
+            },
+          });
+        };
+      },
+    },
+  );
+}

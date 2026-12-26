@@ -18,5 +18,6 @@ function fmt(n) {
 }
 const today = () => { const d = new Date(RELOGIO.agora()); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
 const weekId = () => { const d = new Date(RELOGIO.agora()); const j = new Date(d.getFullYear(), 0, 1); return d.getFullYear() + '-S' + Math.ceil(((d - j) / 864e5 + j.getDay() + 1) / 7) };
-const isXmas = () => (typeof ADMF !== 'undefined' && ADMF.xmas != null) ? ADMF.xmas : new Date(RELOGIO.agora()).getMonth() === 11;
+/* o Natal só acontece quando está ligado para todos (v110). Antes ligava sozinho em dezembro */
+const isXmas = () => (typeof ADMF !== 'undefined' && ADMF.xmas != null ? ADMF.xmas : window.NATAL === true);
 const MAXLVL = 1e9;

@@ -12,7 +12,7 @@ const chaoK = () => ({ alta: 2, media: 1.5, baixa: 1 })[GFX.lvl] || 2;
 /* tela do chão já na escala HD (quem desenha continua usando as medidas normais). Mapas enormes baixam a escala para caber na memória */
 /* no Safari cada ida e volta entre a memória comum e a placa de vídeo trava o quadro: o bloco é montado inteiro na memória comum e só vai para a placa quando fica pronto (v105) */
 const CPU9 = { willReadFrequently: true };
-function prontoChao(c) { if (!c || !c._cpu9) return c; const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.getContext('2d').drawImage(c, 0, 0); n._k = c._k; if (c._falta) n._falta = c._falta; if (c._velho) n._velho = 1; c.width = c.height = 0; return n }
+function prontoChao(c) { if (c && c._pos) chaoSalva(...c._pos, c); if (!c || !c._cpu9) return c; const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.getContext('2d').drawImage(c, 0, 0); n._k = c._k; if (c._falta) n._falta = c._falta; if (c._velho) n._velho = 1; c.width = c.height = 0; return n }
 function telaChao(W, H, k = chaoK(), cpu) { while (k > 1 && W * H * k * k > 9e6) k -= .25; const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const g = c.getContext('2d', cpu ? CPU9 : undefined); if (cpu) c._cpu9 = 1; g.scale(k, k); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; c._k = k; return [c, g] }
 /* desenha um pedaço de textura usando medidas de 256 por piso, qualquer que seja o tamanho real da imagem */
 function texK(im) { return im._tk || (im._tk = im === A.floors || im === PISO9.im ? im.width / 2048 : im.width / 256) }
@@ -109,7 +109,7 @@ function* blocoPassos(M, cx, cy) {
     }
   } }
   yield; yield* tomChao(g, M, x0, y0); yield; tufosChao(g, M, x0, y0); yield; yield* estradaPassos(g, M, x0, y0, CHUNK, c._k);
-  return c;
+  c._pos = [M, cx, cy]; return c;
 }
 /* manchas grandes de luz e cor, para o piso repetido não parecer um azulejo */
 const vruido = (x, y) => { const h = (a, b) => { let n = (a * 374761393 + b * 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967295 }, i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return (h(i, j) * (1 - f) + h(i + 1, j) * f) * (1 - g) + (h(i, j + 1) * (1 - f) + h(i + 1, j + 1) * f) * g };
@@ -137,7 +137,7 @@ function drawGround(c, M) {
   const cx0 = Math.max(0, Math.floor(camX / CPX)), cy0 = Math.max(0, Math.floor(camY / CPX)), cx1 = Math.min(Math.ceil(M.W / CHUNK) - 1, Math.floor((camX + vw) / CPX)), cy1 = Math.min(Math.ceil(M.H / CHUNK) - 1, Math.floor((camY + vh) / CPX));
   let built = 0, velho = null; const lim = M.chunks.size ? 1 : 2, kk = chaoK(), q = zoom * dpr, ox = Math.round(camX * q), oy = Math.round(camY * q), L = [];
   for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
-    const k = cx + ',' + cy, v = M.chunks.get(k); if (v && (v._k !== kk || v._velho)) { velho = velho || [cx, cy] } else if (!v && built++ >= lim) continue;   // poucos blocos novos por quadro
+    const k = cx + ',' + cy, v = M.chunks.get(k); if (v && (v._k !== kk || v._velho)) { if (!chaoVem(M, cx, cy)) velho = velho || [cx, cy] } else if (!v && (chaoVem(M, cx, cy) || built++ >= lim)) continue;   // poucos blocos novos por quadro
     L.push([chunkOf(M, cx, cy), cx, cy]);
   }
   M._cheio = L.length === (cx1 - cx0 + 1) * (cy1 - cy0 + 1);   // tudo coberto: não precisa limpar a tela antes
@@ -150,8 +150,8 @@ function drawGround(c, M) {
 let adiN = 0;
 function adianta(M, x0, y0, x1, y1, built) {
   if (built || ++adiN & 1 && CELULAR) return; const mx = Math.ceil(M.W / CHUNK) - 1, my = Math.ceil(M.H / CHUNK) - 1;
-  for (let cy = Math.max(0, y0); cy <= Math.min(my, y1); cy++) for (let cx = Math.max(0, x0); cx <= Math.min(mx, x1); cx++) if (!M.chunks.has(cx + ',' + cy)) { blocoAosPoucos(M, cx, cy, 3); return }
-  const cheio = CELULAR ? 22 : chaoK() > 1 ? 30 : 48; if (M.chunks.size > cheio) for (const k of M.chunks.keys()) { const [cx, cy] = k.split(',').map(Number); if (cx < x0 - 1 || cx > x1 + 1 || cy < y0 - 1 || cy > y1 + 1) { M.chunks.delete(k); if (M.chunks.size <= cheio - 8) break } }
+  for (let cy = Math.max(0, y0); cy <= Math.min(my, y1); cy++) for (let cx = Math.max(0, x0); cx <= Math.min(mx, x1); cx++) if (!M.chunks.has(cx + ',' + cy) && !chaoVem(M, cx, cy)) { blocoAosPoucos(M, cx, cy, 3); return }
+  const cheio = CELULAR ? 22 : 30; if (M.chunks.size > cheio) for (const k of M.chunks.keys()) { const [cx, cy] = k.split(',').map(Number); if (cx < x0 - 1 || cx > x1 + 1 || cy < y0 - 1 || cy > y1 + 1) { M.chunks.delete(k); if (M.chunks.size <= cheio - 8) break } }
 }
 /* minimapa: 4 px por quadro */
 function buildCityMini(M) {
@@ -162,4 +162,122 @@ function buildCityMini(M) {
   estMini(g, M);
   g.globalAlpha = .55; for (const o of M.objs) { const b = objBox(o); if (b.h > 90) { g.fillStyle = /house|temple|tent|stall|x:cas|x:sobrado|x:cabana|x:celeiro|x:capela|x:torre|x:moinho|x:ferraria|x:muro/.test(o.s) ? '#6b3a2a' : '#1d3a1a'; g.fillRect(b.x / 8, (b.y + b.h * .4) / 8, b.w / 8, b.h * .6 / 8) } } g.globalAlpha = 1;
   M.mini = c; return c;
+}
+/* =====================================================================
+   CHÃO GUARDADO (v110) — montar um bloco de chão dá trabalho e era o que
+   travava ao andar pela cidade. Agora cada bloco pronto fica guardado no
+   aparelho: na próxima vez ele só é aberto, fora do laço do jogo.
+   A chave leva um resumo do pedaço do mapa. Se o chão mudar no editor, se
+   a estação virar ou se sair versão nova, o bloco é montado de novo.
+   ===================================================================== */
+const CHAOG = { db: null, tem: new Set(), abrindo: new Map(), fila: [], gravando: 0, max: 260 };
+(function () {
+  let abre;
+  try {
+    abre = indexedDB.open('aldor-chao', 1);
+  } catch (e) {
+    return;
+  }
+  abre.onupgradeneeded = () => abre.result.createObjectStore('b');
+  abre.onsuccess = () => {
+    const db = abre.result;
+    const loja = db.transaction('b', 'readwrite').objectStore('b');
+    const chaves = loja.getAllKeys();
+    chaves.onsuccess = () => {
+      const versao = `${APPV}|`;
+      const boas = [];
+      for (const k of chaves.result) {
+        if (String(k).startsWith(versao)) boas.push(k);
+        else loja.delete(k);
+      }
+      /* passou do limite: solta uma parte */
+      while (boas.length > CHAOG.max) loja.delete(boas.shift());
+      CHAOG.tem = new Set(boas);
+      CHAOG.db = db;
+    };
+  };
+  abre.onerror = e => e.preventDefault();
+})();
+/* resumo dos pisos e estradas do bloco, com a beirada dos vizinhos */
+function chaoChave(M, cx, cy, kk = chaoK()) {
+  let h = 2166136261;
+  const soma = v => (h = Math.imul(h ^ v, 16777619));
+  const x0 = cx * CHUNK - 2;
+  const y0 = cy * CHUNK - 2;
+  const lado = CHUNK + 4;
+  for (let y = y0; y < y0 + lado; y++) {
+    for (let x = x0; x < x0 + lado; x++) {
+      const fora = x < 0 || y < 0 || x >= M.W || y >= M.H;
+      soma(fora ? 255 : M.fl[y * M.W + x]);
+      if (fora || !M.es) continue;
+      for (const i of [0, 1, M.W * 2, M.W * 2 + 1]) soma(M.es[y * 2 * M.W * 2 + x * 2 + i]);
+    }
+  }
+  const estacao = typeof estDe === 'function' ? estDe(M) || '' : '';
+  return `${APPV}|${M.id}|${estacao}|${kk}|${cx},${cy}|${(h >>> 0).toString(36)}`;
+}
+const chaoGuarda = M => !!(CHAOG.db && M && M.id && M.fl && M.def && !(typeof CE !== 'undefined' && CE.on));
+/* todas as imagens do piso já chegaram? Sem isso o bloco ainda vai ser refeito */
+const chaoCompleto = c => !c._falta && !c._velho && (!PISO9.im || PISO9.ok) && Object.values(ESTIM).every(q => q.ok);
+/* true = o bloco está guardado e já vem; quem chamou não precisa montar */
+function chaoVem(M, cx, cy) {
+  if (!chaoGuarda(M)) return false;
+  const pos = cx + ',' + cy;
+  const id = M.id + pos;
+  const vindo = CHAOG.abrindo.get(id);
+  if (vindo) return vindo.M === M && performance.now() - vindo.t < 900;
+  const k = chaoChave(M, cx, cy);
+  if (!CHAOG.tem.has(k) || CHAOG.abrindo.size >= 6) return false;
+  const pedido = { M, t: performance.now() };
+  CHAOG.abrindo.set(id, pedido);
+  const fim = () => CHAOG.abrindo.get(id) === pedido && CHAOG.abrindo.delete(id);
+  const falhou = () => {
+    CHAOG.tem.delete(k);
+    fim();
+  };
+  try {
+    const q = CHAOG.db.transaction('b').objectStore('b').get(k);
+    q.onerror = falhou;
+    q.onsuccess = () => {
+      if (!q.result) return falhou();
+      createImageBitmap(new Blob([q.result.d], { type: q.result.t })).then(im => {
+        fim();
+        const atual = M.chunks.get(pos);
+        if ((atual && !atual._velho && atual._k === chaoK()) || k !== chaoChave(M, cx, cy)) return im.close();
+        im._k = q.result.k;
+        M.chunks.set(pos, im);
+      }, falhou);
+    };
+  } catch (e) {
+    falhou();
+    return false;
+  }
+  return true;
+}
+/* guarda um bloco recém-montado, um de cada vez, sem segurar o jogo */
+function chaoSalva(M, cx, cy, c) {
+  if (!chaoGuarda(M) || !c || !c.toBlob || !chaoCompleto(c) || CHAOG.gravando > 2 || CHAOG.tem.size >= CHAOG.max) return;
+  const k = chaoChave(M, cx, cy);
+  if (CHAOG.tem.has(k)) return;
+  const escala = c._k;
+  CHAOG.gravando++;
+  const grava = blob => {
+    const t = blob && blob.type;
+    if (!t) return CHAOG.gravando--;
+    blob.arrayBuffer().then(d => {
+      const loja = CHAOG.db.transaction('b', 'readwrite').objectStore('b');
+      const q = loja.put({ d, t, k: escala }, k);
+      q.onsuccess = () => {
+        CHAOG.tem.add(k);
+        CHAOG.gravando--;
+      };
+      q.onerror = e => {
+        e.preventDefault();
+        CHAOG.max = 0;
+        CHAOG.gravando--;
+      };
+    }).catch(() => CHAOG.gravando--);
+  };
+  /* o Safari não grava WebP: lá vai JPEG, que o chão não tem parte transparente */
+  c.toBlob(grava, APPLE ? 'image/jpeg' : 'image/webp', 0.95);
 }

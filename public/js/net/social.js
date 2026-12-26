@@ -5,11 +5,11 @@
    ===================================================================== */
 const SOC = { ev: null, dm: {}, mute: new Set(), wbAcc: 0, asks: 0, boss: null };
 const needNet = () => { if (OL.ws && OL.ws.readyState === 1) return true; alertWin(window.ONLINE ? 'Sem conexão com o servidor agora. Tente de novo em alguns segundos.' : 'Isso funciona no jogo publicado no servidor.'); return false };
-const evMul = k => SOC.ev && SOC.ev.until > Date.now() ? SOC.ev[k] || 1 : 1;
+const evMul = k => SOC.ev && SOC.ev.until > RELOGIO.agora() ? SOC.ev[k] || 1 : 1;
 /* ---------- menu do jogador (clicar nele ou no nome no chat) ---------- */
 function duelEscolhe(p) {
   const eq = !!CH.set.duelEq; openWin('Desafiar para duelo', `<p>Como você quer lutar contra <b>${esc(p.name)}</b>?</p>${pvpModo(eq)}<p class="mut">O outro jogador vê o modo antes de aceitar. Vale só a honra.</p><div class="acts"><button class="gbtn" id="duGo">Enviar desafio</button><button class="sbtn" data-x>Cancelar</button></div>`, { ico: 'crossed-sabres', after: b => {
-    b.querySelectorAll('[data-eq]').forEach(x => x.onclick = () => { CH.set.duelEq = x.dataset.eq === '1'; saveAcct(); duelEscolhe(p) }); b.querySelector('#duGo').onclick = () => { uiCloseAll(); olSend({ t: 'dinv', id: p.id, eq, snap: pvpSnap(eq) }) } } });
+    b.querySelectorAll('[data-eq]').forEach(x => x.onclick = () => { CH.set.duelEq = x.dataset.eq === '1'; saveAcct(); duelEscolhe(p) }); b.querySelector('#duGo').onclick = () => { uiCloseAll(); pvpPede({ t: 'dinv', id: p.id, eq }) } } });
 }
 function openPlayer(p) {   // p = { id, name, lvl, cls }
   const inP = OL.party.some(x => x.id === p.id), near = OL.rp.has(p.id), C = CLASSES[p.cls];
@@ -104,8 +104,9 @@ function socRecv(m) {
     case 'dm': if (!SOC.mute.has(m.from)) dmPush(m.id, m.from, m.text); break; case 'dmok': dmPush(m.id, m.to, m.text, 1); break;
     case 'fon': log(`Seu amigo ${m.name} entrou no jogo.`, 'b'); sfx('bell', .4); break;
     case 'fnew': if (m.ok) log(`${m.from} aceitou o seu pedido de amizade!`, 'b'); else { log(`${m.from} quer ser seu amigo. Abra Amigos para aceitar.`, 'p'); SOC.asks++; qkDots() } break;
-    case 'dinv': if (OL.pvp || RUN || !$('win').hidden && WINSTACK[0] === 'duel') break; openWin('Desafio de duelo', `<p><b>${esc(m.from)}</b> (${(CLASSES[m.cls] || {}).nome || ''}, nível ${fmt(m.lvl || 1)}) quer duelar com você, aqui mesmo.</p><p class="mut">Vale só a honra: ninguém perde nada.</p>${pvpModo(m.eq)}<div class="acts"><button class="gbtn" id="duY">Aceitar</button><button class="sbtn" id="duN">Recusar</button></div>`, { id: 'duel', after: b => { b.querySelectorAll('[data-eq]').forEach(x => { x.disabled = true; if (x.getAttribute('aria-pressed') !== 'true') x.remove() }); b.querySelector('#duY').onclick = () => { uiCloseAll(); olSend({ t: 'dacc', id: m.id, snap: pvpSnap(m.eq) }) }; b.querySelector('#duN').onclick = () => { uiCloseAll(); olSend({ t: 'dno', id: m.id }) } } }); sfx('boss', .4); break;
-    case 'ev': SOC.ev = m.ev && m.ev.until ? m.ev : null; evBar(); if (CH && SOC.ev) { const e = SOC.ev; log(`Evento ativo: ${[e.xp > 1 && `xp ×${e.xp}`, e.drop > 1 && `itens ×${e.drop}`, e.gold > 1 && `ouro ×${e.gold}`].filter(Boolean).join(', ')}!`, 'p'); if (!m.quiet) banner('Evento!', evText()) } else if (CH && !m.quiet) log('O evento terminou.', 'w'); break;
+    case 'dinv': if (OL.pvp || RUN || !$('win').hidden && WINSTACK[0] === 'duel') break; openWin('Desafio de duelo', `<p><b>${esc(m.from)}</b> (${(CLASSES[m.cls] || {}).nome || ''}, nível ${fmt(m.lvl || 1)}) quer duelar com você, aqui mesmo.</p><p class="mut">Vale só a honra: ninguém perde nada.</p>${pvpModo(m.eq)}<div class="acts"><button class="gbtn" id="duY">Aceitar</button><button class="sbtn" id="duN">Recusar</button></div>`, { id: 'duel', after: b => { b.querySelectorAll('[data-eq]').forEach(x => { x.disabled = true; if (x.getAttribute('aria-pressed') !== 'true') x.remove() }); b.querySelector('#duY').onclick = () => { uiCloseAll(); pvpPede({ t: 'dacc', id: m.id, eq: m.eq }) }; b.querySelector('#duN').onclick = () => { uiCloseAll(); olSend({ t: 'dno', id: m.id }) } } }); sfx('boss', .4); break;
+    case 'natal': natalMuda(!!m.on); break;
+    case 'ev': SOC.ev = m.ev && m.ev.until > RELOGIO.agora() ? m.ev : null; evBar(); if (CH && SOC.ev) { const e = SOC.ev; log(`Evento ativo: ${[e.xp > 1 && `xp ×${e.xp}`, e.drop > 1 && `itens ×${e.drop}`, e.gold > 1 && `ouro ×${e.gold}`].filter(Boolean).join(', ')}!`, 'p'); if (!m.quiet) banner('Evento!', evText()) } else if (CH && !m.quiet) log('O evento terminou.', 'w'); break;
     case 'say': banner('Aviso', m.text); log('Aviso: ' + m.text, 'p'); sfx('bell'); break;
     case 'admn': admMsg(m.text, 'r'); break;
     case 'world': worldLive(m.k); break;
@@ -114,9 +115,16 @@ function socRecv(m) {
     case 'wbend': wbEnd(m); break;
   }
 }
+/* o Natal foi ligado ou desligado para todos: a cidade é remontada para o Noel e a neve entrarem ou saírem */
+function natalMuda(on) {
+  if (window.NATAL === on) return;
+  window.NATAL = on;
+  const livre = P && MAP && MAP.kind === 'city' && !MAP.inside && !MAP.arena && !RUN && !OL.pvp && !(typeof PT !== 'undefined' && PT);
+  if (livre) enterCity([P.x, P.y], MAP.id);
+}
 const evText = () => { const e = SOC.ev; return [e.xp > 1 && `XP ×${e.xp}`, e.drop > 1 && `Itens ×${e.drop}`, e.gold > 1 && `Ouro ×${e.gold}`].filter(Boolean).join(' · ') };
-function evBar() { let el = $('evB'); if (!el) { el = document.createElement('div'); el.id = 'evB'; el.className = 'frame'; $('hud').appendChild(el) } const on = SOC.ev && SOC.ev.until > Date.now(); el.hidden = !on; if (on) { const s = Math.ceil((SOC.ev.until - Date.now()) / 1000), h = Math.floor(s / 3600); el.textContent = `${evText()} · ${h ? h + 'h ' : ''}${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` } }
-setInterval(() => { if (SOC.ev) { if (SOC.ev.until < Date.now()) SOC.ev = null; evBar() }
+function evBar() { let el = $('evB'); if (!el) { el = document.createElement('div'); el.id = 'evB'; el.className = 'frame'; $('hud').appendChild(el) } const on = SOC.ev && SOC.ev.until > RELOGIO.agora(); el.hidden = !on; if (on) { const s = Math.ceil((SOC.ev.until - RELOGIO.agora()) / 1000), h = Math.floor(s / 3600); el.textContent = `${evText()} · ${h ? h + 'h ' : ''}${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` } }
+setInterval(() => { if (SOC.ev) { if (SOC.ev.until < RELOGIO.agora()) SOC.ev = null; evBar() }
   if (OL.pvp && OL.pvp.duel && P && OL.pvp.opp && cheb(P, OL.pvp.opp) > 22 && ARN && now > ARN.start) { log('Você se afastou demais e perdeu o duelo.', 'r'); olSend({ t: 'pdead' }) }
   const b = MONS.find(m => m.wb); if (b && !RUN) { $('bossbar').hidden = false; $('bbN').textContent = b.M.n + ' · chefe da cidade'; $('bbF').style.width = 100 * b.hp / b.mhp + '%'; $('bbT').textContent = Math.max(0, Math.ceil(100 * b.hp / b.mhp)) + '%' } else if (!RUN && !PT && !$('bossbar').hidden) $('bossbar').hidden = true }, 500);
 /* ---------- botões rápidos ao lado do minimapa ---------- */

@@ -1,3 +1,4 @@
+/* GUARDADO SÓ COMO HISTÓRICO: mediu o Poder na v72 com as regras antigas do PvP e não roda mais desde a v110. Para o PvP use pvp_sim.mjs */
 /* Balanceamento do PvP: põe as 24 especializações para lutar entre si milhares de vezes e ajusta
    PVP_BAL.dmg (js/data/pvpbal.js) até todas ficarem perto de 50% de vitórias.
    uso: node ferramentas/pvp_sim.mjs           (mostra)   ·   node ferramentas/pvp_sim.mjs ajustar   (ajusta e grava) */

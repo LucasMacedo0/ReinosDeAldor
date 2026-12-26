@@ -23,7 +23,7 @@ $('tutSkip').onclick = tutEnd; $('tutOk').onclick = tutEnd;
 function tutTick() {
   if (!CH || $('tut').hidden) return; const s = TUT[CH.tut]; if (!s) return;
   if (!s.end && s.ok()) { CH.tut++; sfx('quest'); tutShow(); saveAcct(); return }
-  const ring = $('tutRing'), el = s.sel && document.querySelector(s.sel);
+  const ring = $('tutRing'), el = s.sel && (typeof alvoVisivel === 'function' ? alvoVisivel(s.sel) : document.querySelector(s.sel));
   if (el && el.offsetParent) { const r = el.getBoundingClientRect(), v = $('view').getBoundingClientRect(); ring.hidden = false; Object.assign(ring.style, { left: r.left - v.left - 6 + 'px', top: r.top - v.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' }) }
   else if (s.focus && s.focus() && MAP) { const n = s.focus(), [x, y] = pos(n); ring.hidden = false; Object.assign(ring.style, { left: (x - camX) * zoom - 8 + 'px', top: (y - 36 - camY) * zoom + 'px', width: 48 * zoom + 'px', height: 72 * zoom + 'px' }) }
   else ring.hidden = true;

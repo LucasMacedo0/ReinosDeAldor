@@ -97,9 +97,15 @@ function olRecv(m) {
 /* chat: no online as mensagens vão para o servidor */
 function netSend(o) { if (window.ONLINE && OL.on) { if (o.k === 'chat') olSend({ t: 'chat', ch: o.ch, text: o.t }); return } try { NET.bc && NET.bc.postMessage({ ...o, sid: NET.id }) } catch (e) { } }
 /* ---------------------------- PvP 1×1 ---------------------------- */
-/* eq = luta balanceada (sem armadura, nível quase igual). Sem isso vale o poder real de cada um */
-const pvpLiga = (eq, k) => { CH._pvp = eq ? 1 : 2; CH._eqLvl = eq ? PVP_EQ_LVL : 0; CH._pvpK = 1; return calcStats(CH) };
-function pvpSnap(eq) { const keep = CH._eqLvl, kp = CH._pvp, kk = CH._pvpK; const S = pvpLiga(eq); const o = { name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, wi: armaInfo(), ...pvpFicha(S) }; CH._eqLvl = keep; CH._pvp = kp; CH._pvpK = kk; calcStats(CH); return o }
+/* eq = luta balanceada (só a classe e a roda). Sem isso vale o poder real de cada um */
+const pvpLiga = eq => { CH._pvp = eq ? 1 : 2; CH._eqLvl = eq ? PVP_EQ_LVL : 0; return calcStats(CH) };
+function pvpSnap(eq) { const keep = CH._eqLvl, kp = CH._pvp; const S = pvpLiga(eq); const o = { name: CH.name, cls: CH.cls, spec: CH.spec, lvl: CH.lvl, look: effLook(), cos: (CH.cosm && CH.cosm.on) || {}, wi: armaInfo(), ...pvpFicha(S) }; CH._eqLvl = keep; CH._pvp = kp; calcStats(CH); return o }
+/* salva o personagem antes de pedir a luta: o servidor confere a força com o que está salvo */
+async function pvpPede(o) {
+  if (typeof cloudFlush === 'function') try { await Promise.race([cloudFlush(), new Promise(r => setTimeout(r, 2500))]) } catch (e) { }
+  if (o.t === 'pq' && !OL.q) return;   // cancelou enquanto salvava
+  olSend({ ...o, snap: pvpSnap(!!o.eq) });
+}
 function pvpPanel() {
   if (!window.ONLINE) return '<p class="mut">O PvP online funciona quando o jogo está no servidor .</p>';
   return `<div class="pvpbox"><p>Lute contra outro jogador de verdade. Vitória: <b>+15</b> pontos de ranking · derrota: <b>−10</b>.</p>
@@ -110,17 +116,17 @@ function pvpPanel() {
 }
 function pvpBind(b) {
   if (!b.querySelector('#pvGo')) return; b.querySelectorAll('[data-eq]').forEach(x => x.onclick = () => { CH.set.pvpEq = x.dataset.eq === '1'; if (OL.q) { OL.q = false; olSend({ t: 'pcancel' }) } saveAcct(); openArena() });
-  b.querySelector('#pvGo').onclick = () => { if (OL.q) { OL.q = false; olSend({ t: 'pcancel' }); openArena(); return } if (!OL.ws || OL.ws.readyState !== 1) { alertWin('Sem conexão com o servidor agora. Tente de novo em alguns segundos.'); return } const eq = CH.set.pvpEq !== false; OL.q = true; olSend({ t: 'pq', eq, snap: pvpSnap(eq) }); openArena() };
+  b.querySelector('#pvGo').onclick = () => { if (OL.q) { OL.q = false; olSend({ t: 'pcancel' }); openArena(); return } if (!OL.ws || OL.ws.readyState !== 1) { alertWin('Sem conexão com o servidor agora. Tente de novo em alguns segundos.'); return } const eq = CH.set.pvpEq !== false; OL.q = true; pvpPede({ t: 'pq', eq }); openArena() };
   const b5 = b.querySelector('#pv55'); if (b5) b5.onclick = () => openPartidas('batalha');
   api('rank').then(L => { const el = b.querySelector('#pvRank'); if (el) el.innerHTML = L.length ? L.map((r, i) => `<div class="row"><div><b>${i + 1}. ${esc(r.name || '?')}</b></div><span>${fmt(r.pts)} pts · ${r.w}V ${r.l}D</span></div>`).join('') : 'Ninguém lutou ainda. Seja o primeiro!' }).catch(() => { });
 }
 function pvpQueued(n, outra) { const el = document.getElementById('pvW'); if (el) el.textContent = `Na fila… (${n} procurando neste modo). A partida começa assim que outro jogador entrar.${outra ? ` Tem ${outra} no outro modo.` : ''}` }
 /* escolha do tipo de luta: usada no ranking, no duelo e no treino com bots */
-const pvpModo = eq => `<div class="pvmodo">${[[0, 'crossed-swords', 'Poder real', 'Vale tudo o que você tem: nível, equipamento, roda e pet. A vida dos dois é maior, para a luta durar mais.'], [1, 'triple-yin', 'Balanceado', 'Mesmo nível e sem armadura para os dois. O que decide é a sua roda e o seu jeito de jogar.']].map(([k, i, n, d]) => `<button data-eq="${k}" aria-pressed="${!!eq === !!k}">${ic(i)}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
+const pvpModo = eq => `<div class="pvmodo">${[[0, 'crossed-swords', 'Poder real', 'Vale o que você montou: equipamento, roda, pet e nível. Quem montou melhor ganha até de nível maior.'], [1, 'triple-yin', 'Balanceado', 'Nível, equipamento e pet não contam. O que decide é a sua roda e o seu jeito de jogar.']].map(([k, i, n, d]) => `<button data-eq="${k}" aria-pressed="${!!eq === !!k}">${ic(i)}<b>${n}</b><small>${d}</small></button>`).join('')}</div>`;
 function pvpStart(m) {
   OL.q = false; uiCloseAll(); OL.pvp = { id: m.id, eq: m.eq, oppSnap: m.opp };
-  pvpLiga(m.eq, m.k); OL.pvp.duel = !!m.duel;
-  if (m.duel) { MONS = MONS.filter(q => !q.pvp); ARN = { pvp: OL.pvp, start: now + 3000, duel: 1, cfg: {} }; ALLY = ALLY.filter(q => q.pet); P.tb = []; P.shield = 0; P.cds = {}; P.path = null } else { startArena(1, { pvp: true, eq: m.eq, k: m.k }); ARN.pvp = OL.pvp; ARN.bot = false }
+  pvpLiga(m.eq); OL.pvp.duel = !!m.duel;
+  if (m.duel) { MONS = MONS.filter(q => !q.pvp); ARN = { pvp: OL.pvp, start: now + 3000, duel: 1, cfg: {} }; ALLY = ALLY.filter(q => q.pet); P.tb = []; P.shield = 0; P.cds = {}; P.path = null } else { startArena(1, { pvp: true, eq: m.eq }); ARN.pvp = OL.pvp; ARN.bot = false }
   calcStats(CH); P.hp = STATS.mhp; P.mp = STATS.mmp;
   const s = m.opp, side = m.side, [ox, oy] = m.duel ? m.at : side === 0 ? [AR_W - 6, AR_H >> 1] : [5, AR_H >> 1];
   if (side === 1 && !m.duel) { P.x = P.fx = AR_W - 6; P.dir = 2 }
@@ -130,14 +136,18 @@ function pvpStart(m) {
   if (PAL3[s.spec]) aqueceEsp(s.spec);
   MONS.push(e); OL.pvp.opp = e; banner((m.duel ? 'Duelo · ' : 'PvP · ') + s.name, (m.eq ? 'Balanceado' : 'Poder real') + ' · começa em 3 segundos'); sfx('boss', .5);
 }
-/* no PvP a defesa corta uma porcentagem do golpe (não um valor fixo), assim golpes rápidos e lentos valem igual */
-const pvpRed = (atk, def) => { const A = 1.5 * Math.max(1, atk); return A / (A + Math.max(0, def)) };
-/* poder real: a mesma conta que o jogo usa contra os monstros, sem nenhum ajuste */
-const danoReal = (v, def) => Math.max(v * .05, v - def);
 function hurtPvp(e, hit) {
-  if (ADMF.god) return; const S = STATS; const os = OL.pvp.oppSnap; let v = OL.pvp.eq ? hit * pvpRed(os.atk, S.def) * pvpFuria(pvpT()) : danoReal(hit, S.def) * pvpFreio(e.lvl) * pvpFuria(pvpT()); v = pvpTeto(P, v, S.mhp, now); v -= escudoSegura(P, v, 1);
-  const [x, y] = ecen(P); if (v <= 0) { TX.push({ x, y: y - 30, t: 'absorvido', c: '#ffe08a', t0: now, small: 1 }); return }
-  P.hp -= v; P.hurtT = now; TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now }); if (!P.tgt) P.tgt = e; if (S.B.refl > 0) olSend({ t: 'pa', d: { hit: Math.round(v * S.B.refl * pvpRefl(CH.spec, !OL.pvp.eq) / 200 / (OL.pvp.eq ? 1 : pvpFreio(CH.lvl))) } }); if (P.hp <= 0) playerDie(e);
+  if (ADMF.god || !(hit > 0)) return; const S = STATS, antes = P.hp, [x, y] = ecen(P);
+  let v = pvpGolpe(hit, OL.pvp.oppSnap.atk, S.def, e.lvl, CH.lvl); v = Math.max(1, v - escudoSegura(P, v, 1));
+  P.hp -= v; P.hurtT = now; if (!P.tgt) P.tgt = e;
+  TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now });
+  if (S.B.refl > 0) pvpReflete(e, Math.min(v, antes));
+  if (P.hp <= 0) playerDie(e);
+}
+/* devolve parte do que tomou. A conta da defesa e do nível é feita do outro lado, como em qualquer golpe */
+function pvpReflete(e, v) {
+  const h = Math.round(v * STATS.B.refl * pvpRefl(CH.spec) / 200);
+  if (h > 0) olSend({ t: 'pa', d: { hit: h } });
 }
 function pvpRemote(d) {
   const p = OL.pvp; if (!p || !p.opp) return; const e = p.opp; p.rx = now;
@@ -152,7 +162,7 @@ function pvpRemote(d) {
 const dmgMon0 = dmgMon;
 dmgMon = function (m, amount, o = {}) {
   if (!m || !m.pvp) return dmgMon0(m, amount, o); if (!OL.pvp || !lutaValendo() || m.hp <= 0) return 0;
-  amount *= pvpMul('dmg'); const v = pvpTeto(m, pvpReal() ? danoReal(amount, m.def) * pvpFreio(CH.lvl) * pvpFuria(pvpT()) : amount * pvpRed(pvpAtk(), m.def) * pvpFuria(pvpT()), m.mhp, now); const nI = OL.pvp.nI = (OL.pvp.nI || 0) + 1; (OL.pvp.pend = OL.pvp.pend || []).push({ i: nI, v, t: performance.now() }); m.hp = Math.max(1, m.hp - v); if (STATS.B.ls && o.ls !== false && !o.small) P.hp = Math.min(STATS.mhp, P.hp + v * lsPvp(STATS) / 100); if (o.preso) olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI, preso: 1 } }); else if (m.slow > now && !o.dot) olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI, slow: 1 } }); else olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI } }); m.hurtT = now; const [x, y] = ecen(m);
+  amount = Math.max(1, amount * pvpMul() * pvpPar(CH.spec, OL.pvp.oppSnap.spec)); const v = pvpGolpe(amount, STATS.atk, m.def, CH.lvl, m.lvl); const nI = OL.pvp.nI = (OL.pvp.nI || 0) + 1; (OL.pvp.pend = OL.pvp.pend || []).push({ i: nI, v, t: performance.now() }); m.hp = Math.max(1, m.hp - v); if (STATS.B.ls && o.ls !== false && !o.small) P.hp = Math.min(STATS.mhp, P.hp + Math.min(v, m.hp + v) * lsPvp(STATS) / 100); if (o.preso) olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI, preso: 1 } }); else if (m.slow > now && !o.dot) olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI, slow: 1 } }); else olSend({ t: 'pa', d: { hit: Math.round(amount), i: nI } }); m.hurtT = now; const [x, y] = ecen(m);
   TX.push({ x: x + rnd(-8, 8), y: y - 20, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small }); return v;
 };
 const playerDie0 = playerDie;

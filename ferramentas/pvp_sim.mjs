@@ -1,64 +1,178 @@
-/* Balanceamento do PvP: põe as 24 especializações para lutar entre si milhares de vezes e ajusta
-   PVP_BAL.dmg (js/data/pvpbal.js) até todas ficarem perto de 50% de vitórias.
-   uso: node ferramentas/pvp_sim.mjs           (mostra)   ·   node ferramentas/pvp_sim.mjs ajustar   (ajusta e grava) */
-/* RITMO=0 mede com o ritmo antigo (antes da v91) */
-const RT = process.env.RITMO === '0' ? { vel: 1, cd: .8, sup: 0, mana: 1 } : { vel: 1.224, cd: .72, sup: 20000, mana: .85 };
-import fs from 'fs'; import vm from 'vm'; import path from 'path';
-const R = path.join(path.dirname(new URL(import.meta.url).pathname), '..', fs.existsSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../public')) ? 'public' : ''), rd = f => fs.readFileSync(path.join(process.env.JS || path.join(R, 'js'), f), 'utf8');
-const src = ['core/util.js', 'core/stats.js', 'data/classes.js', 'data/specskills.js', 'data/classes2.js', 'data/items.js', 'data/pvpbal.js'].map(rd).join('\n') + `
-;globalThis.G={CLASSES,eqStats,PVP_BAL,PVP_HP,PVP_MP,PVP_CD_CURA,PVP_TETO_G,PVP_TETO_S,pvpFuria,pvpFreio,PVP_REAL,PVP_FIRME_B,PVP_FIRME_R,PVP_HPR,ALLIES:typeof ALLIES!=='undefined'?ALLIES:{},specSk:id=>{for(const c in CLASSES){const S=CLASSES[c].specs.find(s=>s.id===id);if(S)return (typeof SPEC_SKILLS!=='undefined'&&SPEC_SKILLS[id])||S.skills}}};`;
-const ctx = { console, Math, Date, document: { getElementById: () => null }, window: {}, localStorage: { getItem: () => null }, performance, P: null }; vm.createContext(ctx); vm.runInContext(src, ctx); const { CLASSES, PVP_BAL, ALLIES } = ctx.G;
-const SPECS = []; for (const c in CLASSES) for (const s of CLASSES[c].specs) SPECS.push({ c, id: s.id });
-/* REAL=arquivo.json (gerado por real62.py): atributos de verdade por especialização e nível; ajusta PVP_REAL em vez de PVP_BAL.dmg */
-const RL = process.env.REAL && JSON.parse(fs.readFileSync(process.env.REAL)), PR = RL && ctx.G.PVP_REAL, NV = RL && Object.keys(RL.furia); let nvL = NV && NV[0]; const FI = RL ? ctx.G.PVP_FIRME_R : ctx.G.PVP_FIRME_B, fi = id => FI[id] || 1; let vidaK = RL ? ctx.G.PVP_HPR / 76 : 1; /* real.json foi tirado com PVP_HPR 76 */ const kD = id => (PVP_BAL.dmg[id] || 1) * (RL ? PR[id] || 1 : 1) * (+process.env.ALL || PVP_BAL.all);
-const roda = (S, o, crit) => { const X = S.X; return X ? 1 + (X.all + X.atk + (o.sk ? X.sk : 0) + (o.aoe ? X.aoe : 0) + (o.dot ? X.dot : 0) + (o.summ ? X.summ : 0) + (crit ? X.cd : 0)) / 100 : 1 };
-const passa = (a, b, v) => RL ? Math.max(v * .05, v - b.S.def) * ctx.G.pvpFreio(+nvL) : v * red(a, b);
-const statR = (q, tb, t) => { const R0 = q.r, B = { ...R0.B }, E = {}; for (const z of tb) if (z.end > t) for (const k in z.b) E[k] = (E[k] || 0) + z.b[k]; const e = k => E[k] || 0; B.ls = Math.min(8, B.ls) + e('ls'); B.refl += e('refl'); B.mpr += e('mpr'); return { B, X: R0.X, C: CLASSES[q.c], E: e, mhp: R0.mhp * vidaK * Math.sqrt(fi(q.id)), mmp: 1000, ab: R0.atk, atk: R0.atk * (1 + e('atk') / 100), def: R0.def * (1 + e('def') / 100) * fi(q.id), crit: Math.min(100, R0.crit + e('crit')), cd: R0.critDmg + e('critDmg'), aspd: Math.max(40, R0.aspd / RT.vel / (1 + e('aspd') / 100)), cdr: Math.min(65, R0.cdr + e('cdr')), mspd: Math.min(120, R0.mspd) } };
-const stat = (c, id, tb, t, q) => { if (q && q.r) return statR(q, tb, t); const C = CLASSES[c], S = C.specs.find(s => s.id === id), B = { hp: 0, atk: 0, def: 0, crit: 0, critDmg: 0, aspd: 0, ls: 0, refl: 0, heal: 0, dot: 0, aoe: 0, summ: 0, mpr: 0, cdr: 0, sk: 0, all: 0, regen: 0, spd: 0, mspd: 0 }; const add = b => { for (const k in b) B[k] = (B[k] || 0) + b[k] }; add(S.b); const E = {}; for (const q of tb) if (q.end > t) for (const k in q.b) E[k] = (E[k] || 0) + q.b[k]; const e = k => E[k] || 0; for (const k of ['ls', 'refl', 'regen', 'mpr']) B[k] += e(k);
-  const b = C.base, g = C.grow; return { B, C, E: e, mhp: Math.sqrt(fi(id)) * vidaK * ctx.G.PVP_HP * (b.hp + g.hp * 99 + 2320) * (1 + (B.hp + B.all) / 100), mmp: (b.mp + g.mp * 99) * (1 + B.mpr / 200), ab: (b.atk + g.atk * 99 + 493) * (1 + B.atk / 100), atk: (b.atk + g.atk * 99 + 493) * (1 + B.atk / 100) * (1 + e('atk') / 100), def: (b.def + g.def * 99 + 320) * (1 + B.def / 100) * (1 + e('def') / 100) * fi(id), crit: Math.min(100, Math.min(60, 10 + B.crit) + e('crit')), cd: 50 + B.critDmg + e('critDmg'), aspd: C.aspd / RT.vel / (1 + Math.min(B.aspd, 200) / 100) / (1 + e('aspd') / 100), cdr: Math.min(65, Math.min(50, B.cdr) + e('cdr')), mspd: Math.min(60, B.mspd || 0) } };
-function mk(q) { if (RL) { const L = RL[q.id][nvL]; q = { ...q, r: L[Math.floor(Math.random() * L.length)] } } const S = stat(q.c, q.id, [], 0, q); return { ...q, tb: [], S, hp: S.mhp, mp: S.mmp, cd: {}, la: 0, ls: 0, sh: 0, she: 0, dots: [], zones: [], sum: [], hots: [], slow: 0, ps: 0, sk: ctx.G.specSk(q.id).slice(0, 10), preso: 0, pi: 0, raio: 0, mk: null, react: 180 + Math.random() * 260, lim: .3 + Math.random() * .4, dis: .1 + Math.random() * .3, eff: .86 + Math.random() * .28, mv: 0, ph: 10, pm: 10, lp: 0 } }
-const red = (a, b) => { const A = 1.5 * a.S.ab; return A / (A + b.S.def) };
-const near = (r, d) => d <= r;
-function hit(a, b, mult, o, t) { const S = a.S, B = S.B; let v = a.eff * S.atk * mult * (1 + B.all / 100) * (.9 + Math.random() * .2) * kD(a.id); if (o.sk) v *= 1.5 * (1 + B.sk / 100); if (o.aoe) v *= (1 + B.aoe / 100) * (1 + S.E('aoe') / 100); if (o.dot) v *= (1 + B.dot / 100) * (1 + S.E('dot') / 100); if (o.summ) v *= (1 + B.summ / 100) * (1 + S.E('summ') / 100); const cr = !o.dot && Math.random() * 100 < S.crit; if (cr) v *= 1 + S.cd / 100; v *= roda(S, o, cr);
-  if (o.exec && b.hp / b.S.mhp < .3) v *= o.exec; if (o.missing) v *= 1 + (1 - a.hp / a.S.mhp) * o.missing; let d = teto(b, passa(a, b, v) * furia, t); if (b.she > t && b.sh > 0) { const x = Math.min(b.sh, d * .5); b.sh -= x; d -= x } a.dt = (a.dt || 0) + d / b.S.mhp; b.hp -= d; if (d > 0 && b.S.B.refl) a.hp -= d * b.S.B.refl / 100 * .5 * Math.min(1, fi(b.id)); if (S.B.ls && !o.summ) a.hp = Math.min(S.mhp, a.hp + d * S.B.ls / 100 ); if (o.slow) b.slow = t + 1800; if (!o.dot && !o.mk && b.mk) { if (t > b.mk.e) b.mk = null; else if (++b.mk.n >= 5) { const m = b.mk.s; b.mk = null; hit(a, b, m.fim, { sk: 1, aoe: 1, mk: 1 }, t) } } return d }
-const teto = (o, v, t) => { if (t - (o.tT ?? -1e9) > 1000) { o.tT = t; o.tS = 0 } const m = o.S.mhp, c = Math.max(0, Math.min(v, m * ctx.G.PVP_TETO_G, m * ctx.G.PVP_TETO_S - o.tS)); o.tS += c; return c }, cura = s => ['heal', 'hot', 'shield'].includes(s.k) || (s.heal && s.k !== 'leech') || s.healPct || (s.b && s.b.regen);
-const heal = (a, p, f = 0) => { a.hp = Math.min(a.S.mhp, a.hp + (a.S.mhp * p / 100 + f) * (1 + a.S.E('heal') / 100)) }; let furia = 1;
-const DPS = {}; let sem = 0, vez = 0; function fight(A, B) {
-  const a = mk(A), b = mk(B); let d = 14, t = 0; const tick = 50;
-  for (; t < 240000; t += tick) { furia = ctx.G.pvpFuria(t);
-    for (const [x, y] of Math.random() < .5 ? [[a, b], [b, a]] : [[b, a], [a, b]]) {
-      if (x.hp <= 0 || y.hp <= 0) continue; if (t % 500 === 0) { const h = x.hp / x.S.mhp; x.S = stat(x.c, x.id, x.tb, t, x); x.mp = Math.min(x.S.mmp, x.mp + x.S.mmp * ctx.G.PVP_MP.volta / 2 * (1 + x.S.B.mpr / 100)) }
-      if (t % 500 === 0) { x.hp = Math.min(x.S.mhp, x.hp + x.S.mhp * x.S.E('regen') / 200); if (x.hp < x.S.mhp * .6 && x.ph > 0 && t - x.lp > 4200) { x.ph--; x.lp = t; x.hp = Math.min(x.S.mhp, x.hp + x.S.mhp * .35) } else if (x.mp < x.S.mmp * .2 && x.pm > 0 && t - x.lp > 4200) { x.pm--; x.lp = t; x.mp = Math.min(x.S.mmp, x.mp + x.S.mmp * .4) } }
-      const rng = x.S.C.range, step = 225 * (x.slow > t ? 1.7 : 1) / (1 + x.S.mspd / 100); x.mv += tick;
-      if (x.mv >= step && x.preso <= t) { if (d > rng) { d -= 1; x.mv = 0 } else if (rng > 1 && d <= 2 && y.S.C.range === 1 && Math.random() < .32) { d += 1; x.mv = 0; x.ls = t } else x.mv = step }
-      if (d <= rng && t - x.la >= x.S.aspd) { x.la = t; hit(x, y, 1, {}, t); if (x.raio > t) hit(x, y, .45, { sk: 1 }, t) }
-      for (const z of x.zones) if (t >= z.n && t < z.e) { z.n += z.s.tick; if (Math.random() < (z.s.self ? (d <= z.s.rad ? .9 : 0) : z.p || (z.s.caca ? .75 : .55))) hit(x, y, z.s.mult, { sk: 1, aoe: 1, slow: z.s.slow }, t); if (z.s.heal) heal(x, z.s.heal) } for (const z of x.zones) if (z.s.fim && t >= z.e && Math.random() < .6) hit(x, y, z.s.fim, { sk: 1, aoe: 1 }, t); x.zones = x.zones.filter(z => t < z.e);
-      for (const o of x.dots) if (t >= o.n && t < o.e) { o.n += o.k; const v = o.v * kD(x.id); let q = teto(y, passa(x, y, v) * furia, t); if (y.she > t && y.sh > 0) { const g = Math.min(y.sh, q * .5); y.sh -= g; q -= g } x.dt = (x.dt || 0) + q / y.S.mhp; y.hp -= q } x.dots = x.dots.filter(o => t < o.e);
-      for (const o of x.hots) if (t >= o.n && t < o.e) { o.n += o.k; heal(x, o.p) }
-      for (const s of x.sum) if (t < s.e && t - s.l > 1100 && t > s.b) { s.l = t; if (Math.random() < .8) hit(x, y, s.p / 100, { summ: 1 }, t) } x.sum = x.sum.filter(s => t < s.e);
-      if (t - x.ls < x.react) continue; if (Math.random() < x.dis) { x.ls = t; continue }
-      for (const s of x.sk) { const cost = x.S.mmp * s.mp / 320 * RT.mana * ctx.G.PVP_MP.custo; if ((x.cd[s.id] || 0) > t || x.mp < cost) { if (x.mp < cost) sem++; continue } vez++; const r = s.range || 1, o = { sk: 1, exec: s.exec, missing: s.missing, slow: s.slow };
-        if (['heal', 'hot'].includes(s.k) && x.hp > x.S.mhp * x.lim) continue; if (s.k === 'shield' && x.hp > x.S.mhp * (x.lim + .2)) continue; if (s.k === 'buff' && d > rng + 1) continue;
-        if (['hit', 'dot', 'leech', 'dash', 'aoeT', 'line', 'chain', 'multi', 'salto', 'marca', 'julg', 'colhe'].includes(s.k) && !near(r, d)) continue; if (s.k === 'aoe' && (s.at ? d > r : d > s.rad)) continue; if (['salto', 'passo'].includes(s.k) && d > 3) continue; if (s.k === 'zone' && (s.self ? d > s.rad : d > r)) continue; if (s.k === 'summon' && x.sum.filter(q => q.w === s.what).length >= s.max) continue;
-        x.mp -= cost; x.cd[s.id] = t + (s.lvl === 1 ? 1000 : cura(s) ? s.cd * ctx.G.PVP_CD_CURA : (s.lvl === 30 && RT.sup || s.cd * RT.cd) * (1 - x.S.cdr / 100)); x.ls = t; const miss = ['line', 'aoe', 'aoeT'].includes(s.k) ? .9 : 1; if (Math.random() > miss) break;
-        switch (s.k) { case 'salto': hit(x, y, s.mult, o, t); if (x.preso <= t) d += s.pulo; break; case 'marca': hit(x, y, s.mult, { ...o, mk: 1 }, t); y.mk = { s, n: 0, e: t + s.dur }; break; case 'julg': hit(x, y, s.mult, o, t); break; case 'passo': x.tb.push({ b: s.b, end: t + s.dur * 1.3 }); if (x.preso <= t) d += s.pulo; x.zones.push({ s: { ...s, k: 'zone', fim: 0 }, p: .12, n: t + 200, e: t + s.chao }); break;
-          case 'colhe': { const r = x.dots.reduce((a, q) => a + q.v * Math.max(0, Math.ceil((q.e - t) / q.k)), 0); x.dots = []; hit(x, y, s.mult, o, t); if (r) y.hp -= teto(y, passa(x, y, r * s.junta * kD(x.id)) * furia, t); break }
-          case 'dash': d = 1; case 'hit': case 'line': case 'chain': hit(x, y, s.mult * (1 + (s.longe || 0) * Math.max(0, d - 2)), o, t); if (s.preso && t > y.pi) { y.preso = t + 1500; y.pi = t + 8000 } break; case 'aoe': case 'aoeT': { const v = hit(x, y, s.mult * (s.venSe && x.dots.length ? s.venSe : 1), { ...o, aoe: 1 }, t); if (s.leech) x.hp = Math.min(x.S.mhp, x.hp + v * s.leech / 100); if (s.healPct) heal(x, s.healPct); break } case 'multi': for (let i = 0; i < (s.same ? s.cnt : Math.min(3, s.cnt)); i++) hit(x, y, s.mult, o, t); break;
-          case 'leech': { const v = hit(x, y, s.mult, o, t); heal(x, 0, v * s.heal / 100); break } case 'dot': { const q0 = x.dots.find(q => q.i === s.id); if (s.ini) hit(x, y, s.mult, { sk: 1, dot: 1 }, t); x.dots = x.dots.filter(q => q.i !== s.id); x.dots.push({ i: s.id, v: x.eff * x.S.atk * s.mult * 1.5 * (1 + x.S.B.dot / 100) * (1 + x.S.E('dot') / 100) * (1 + x.S.B.sk / 100) * (1 + x.S.B.all / 100) * roda(x.S, { sk: 1, dot: 1 }), k: s.tick, n: q0 ? q0.n : t + s.tick, e: t + s.dur + 50 }); break }
-          case 'zone': x.zones.push({ s, n: t + 150, e: t + s.dur }); break; case 'heal': heal(x, s.pct); break; case 'hot': x.hots.push({ p: s.pct, k: s.tick, n: t + s.tick, e: t + s.dur }); break; case 'shield': x.sh = x.S.mhp * s.pct / 100 * (1 + x.S.E('heal') / 100); x.she = t + s.dur; break;
-          case 'buff': if (s.cost) x.hp = Math.max(1, x.hp - x.S.mhp * s.cost / 100); x.tb.push({ b: s.b, end: t + s.dur * 1.3 }); if (s.raios) x.raio = t + s.dur * 1.3; break; case 'summon': { const L = ALLIES[s.what]; for (let i = 0; i < s.count; i++) x.sum.push({ w: s.what, p: L.atkPct, e: t + s.dur, l: 0, b: t + (L.rng > 1 ? 300 : 1000) }); break } } break }
-    } if (a.hp <= 0 || b.hp <= 0) break }
-  for (const x of [a, b]) { const q = DPS[x.id] = DPS[x.id] || [0, 0]; q[0] += (x.dt || 0) * 100; q[1] += t / 1000 }
-  return { w: a.hp <= 0 && b.hp <= 0 ? .5 : a.hp > b.hp ? 1 : 0, t };
+/* =====================================================================
+   BALANCEAMENTO DO PvP (v110)
+   Põe as 24 especializações para lutar entre si usando o próprio código do
+   jogo (pvp_motor.mjs), com personagens montados por genItem, roda e pet.
+
+   node ferramentas/pvp_sim.mjs                mostra a tabela dos dois modos
+   node ferramentas/pvp_sim.mjs ajustar        ajusta PVP_BAL e PVP_FIRME (js/data/pvpbal.js) e grava
+   node ferramentas/pvp_sim.mjs pares          acerto fino de cada confronto (PVP_PAR); rode depois do ajustar
+   node ferramentas/pvp_sim.mjs matriz         níveis, sets, roda, pet e atributos diferentes
+
+   Opções no ambiente: N (lutas por confronto), IT (rodadas do ajuste),
+   NIVEIS=30,100,1000   MODOS=real,bal   NT (trabalhadores)   SAIDA=arquivo.json
+   ===================================================================== */
+import fs from 'fs';
+import path from 'path';
+import { Worker } from 'worker_threads';
+import { Campo, JS } from './pvp_motor.mjs';
+import { PERFIL } from './pvp_herois.mjs';
+
+const { env } = process, acao = process.argv[2] || 'mostrar';
+const api = new Campo().api[0], ESP = [];
+for (const c in api.CLASSES) for (const s of api.CLASSES[c].specs) ESP.push({ c, s: s.id });
+const NIVEIS = (env.NIVEIS || '30,100,1000,5000,10000,100000,1000000,10000000,1000000000').split(',').map(Number);
+const MODOS = (env.MODOS || 'real,bal').split(',');
+
+/* ---------------- fila de trabalho ---------------- */
+const NT = +env.NT || 2;
+const equipe = Array.from({ length: NT }, () => { const w = new Worker(new URL('./pvp_trab.mjs', import.meta.url)); w.on('error', e => { console.error(e); process.exit(1) }); return w });
+function manda(T) { for (const w of equipe) w.postMessage({ T }) }
+function faz(L) {
+  return new Promise(ok => {
+    const R = Array(L.length); let prox = 0, volta = 0; if (!L.length) return ok(R);
+    const da = w => { if (prox < L.length) { w.postMessage({ ...L[prox], i: prox }); prox++ } };
+    for (const w of equipe) {
+      w.removeAllListeners('message');
+      w.on('message', m => { R[m.i] = m.r; if (++volta === L.length) ok(R); else da(w) });
+      da(w); da(w);
+    }
+  });
 }
-function round(n) { const W = {}, M = {}; let T = 0, c = 0; for (const s of SPECS) W[s.id] = 0; for (let i = 0; i < SPECS.length; i++) for (let j = i + 1; j < SPECS.length; j++) { let w = 0; for (let k = 0; k < n; k++) { if (NV) nvL = NV[k % NV.length]; const r = fight(SPECS[i], SPECS[j]); w += r.w; T += r.t; c++ } W[SPECS[i].id] += w / n; W[SPECS[j].id] += 1 - w / n; M[SPECS[i].id + ' x ' + SPECS[j].id] = w / n } for (const k in W) W[k] /= SPECS.length - 1; return { W, M, T: T / c / 1000 } }
-/* v65: dois ajustes por especialização. O dano por segundo fica dentro da faixa da função (em relação à média) e a firmeza (defesa, vida e reflexo) leva a 50% de vitórias.
-   A vida de todos (vidaK) segura a duração média em DUR segundos: aqui não se encurta luta. */
-const FAIXA = { bastiao: [.68, .85], vinganca: [.75, .95], juramento: [.68, .85], luz: [.72, .95], natureza: [.75, .95], lua: [.85, 1.1], harmonia: [.72, .92], punho: [.85, 1.1], vento: [.85, 1.1], furia: [.9, 1.15], armas: [.9, 1.15], gladiador: [.85, 1.1], sangue: [.85, 1.1] }, FX = id => FAIXA[id] || [.95, 1.3];
-const adj = process.argv[2] === 'ajustar', AL = RL ? PR : PVP_BAL.dmg, DUR = +process.env.DUR || (RL ? 140 : 118), NIT = +process.env.IT || 30, dps = id => DPS[id][0] / DPS[id][1], lim = (v, a, b) => +Math.max(a, Math.min(b, v)).toFixed(3);
-if (adj) for (let it = 0; it < NIT; it++) { for (const k in DPS) delete DPS[k]; const { W, T } = round(it < NIT / 2 ? 8 : 20), me = SPECS.reduce((a, s) => a + dps(s.id), 0) / SPECS.length, g = it < NIT / 3 ? .9 : it < NIT * .66 ? .5 : .25; let mx = 0, mn = 9;
-  for (const { id } of SPECS) { const e = W[id] - .5, r = dps(id) / me, [lo, hi] = FX(id); mx = Math.max(mx, Math.abs(e)); mn = Math.min(mn, r); AL[id] = lim((AL[id] || 1) * (r < lo ? Math.pow(lo / r, .6) : r > hi ? Math.pow(hi / r, .6) : 1 - e * g * .5), .2, 5); FI[id] = lim(fi(id) * (1 - e * g * 1.6), RL ? .08 : .15, 1.2) }
-  vidaK = lim(vidaK * Math.pow(DUR / T, .5), .5, 2); console.log('rodada', it, 'desvio', (mx * 100).toFixed(1) + '%', 'menor dano', mn.toFixed(2), 'luta', T.toFixed(0) + 's', 'vida ×' + vidaK) }
-for (const k in DPS) delete DPS[k]; const { W, M, T } = round(+process.env.N || 60), me = SPECS.reduce((a, s) => a + dps(s.id), 0) / SPECS.length, V = Object.values(M); console.log('duração média', T.toFixed(1) + 's', 'vida ×' + vidaK); for (const { c, id } of SPECS) console.log(c.padEnd(12), id.padEnd(12), (W[id] * 100).toFixed(1).padStart(5) + '%', 'dano ×' + (AL[id] || 1), 'firmeza ×' + fi(id), ' por segundo', dps(id).toFixed(2) + '%', '(' + (dps(id) / me).toFixed(2) + ' da média)');
-console.log('confrontos entre 35% e 65%:', V.filter(v => v >= .35 && v <= .65).length, ' 20-80%:', V.filter(v => v >= .2 && v <= .8).length + '/' + V.length); console.log('piores:', Object.entries(M).sort((a, b) => Math.abs(b[1] - .5) - Math.abs(a[1] - .5)).slice(0, 10).map(([k, v]) => k + ' ' + (v * 100 | 0) + '%').join(' · '));
-if (adj) { const f = path.join(process.env.JS || path.join(R, 'js'), 'data/pvpbal.js'), J = o => JSON.stringify(o).replace(/"/g, '').replace(/,/g, ', ').replace(/:/g, ': '); let q = fs.readFileSync(f, 'utf8'); q = RL ? q.replace(/PVP_REAL = \{[^}]*\}/, 'PVP_REAL = ' + J(PR)).replace(/PVP_FIRME_R = \{[^}]*\}/, 'PVP_FIRME_R = ' + J(FI)).replace(/PVP_HPR = (\d+)/, (a, v) => 'PVP_HPR = ' + Math.round(76 * vidaK)) : q.replace(/dmg: \{[^}]*\}/, 'dmg: ' + J(AL)).replace(/PVP_FIRME_B = \{[^}]*\}/, 'PVP_FIRME_B = ' + J(FI)).replace(/PVP_HP = (\d+)/, (a, v) => 'PVP_HP = ' + Math.round(v * vidaK)); fs.writeFileSync(f, q) }
+
+/* ---------------- todos contra todos ---------------- */
+/* sets idênticos: a mesma semente dá as mesmas peças e extras para os dois; o tipo de set muda de uma luta para outra */
+const SETS_IG = [
+  { r: 4, af: 'azar', roda: 'boa' }, { r: 5, af: 'bons', roda: 'boa' }, { r: 4, af: 'bons', roda: 'igual' },
+  { r: 5, af: 'bons', roda: 'boa', pet: 'dragao', petLvl: 1000, lado: 'som' }, { r: 3, af: 'azar', roda: 'boa' },
+];
+let volta = 0;
+function rodada(casos, n) {
+  const L = [], K = [];
+  for (const [modo, lvl] of casos) for (let i = 0; i < ESP.length; i++) for (let j = i + 1; j < ESP.length; j++) for (let k = 0; k < n; k++) {
+    const o = SETS_IG[(volta + i + j + k) % SETS_IG.length];
+    L.push({ A: { ...ESP[i], l: lvl, o }, B: { ...ESP[j], l: lvl, o }, eq: modo === 'bal', n: 1, sem: Math.floor(Math.random() * 1e6) }); K.push([modo + ' ' + lvl, i, j]);
+  }
+  volta++;
+  /* embaralha para cada trabalhador pegar um pouco de tudo */
+  return faz(L).then(R => {
+    const M = {};
+    R.forEach((r, q) => {
+      const [k, i, j] = K[q], m = M[k] = M[k] || { W: ESP.map(() => 0), N: ESP.map(() => 0), D: ESP.map(() => 0), S: ESP.map(() => 0), TT: ESP.map(() => 0), P: {}, F: {}, t: 0, n: 0, G: [], umSo: 0, emp: 0, T: [], sv: [0, 0, 0] };
+      m.W[i] += r.w; m.W[j] += 1 - r.w; m.N[i]++; m.N[j]++; m.D[i] += r.dps[0]; m.D[j] += r.dps[1]; m.S[i] += r.sobra; m.S[j] -= r.sobra; m.TT[i] += r.t; m.TT[j] += r.t;
+      const p = ESP[i].s + ' x ' + ESP[j].s; (m.P[p] = m.P[p] || []).push(r.w); (m.F[p] = m.F[p] || []).push(r.sobra);
+      m.t += r.t; m.T.push(r.t); m.n++; m.G.push(...r.golpes); m.umSo += r.umSo; m.emp += r.emp; m.sv = m.sv.map((v, x) => Math.max(v, r.sv[x]));
+    });
+    return M;
+  });
+}
+const pct = v => (v * 100).toFixed(1).padStart(5) + '%';
+const quant = (L, q) => { const a = L.slice().sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(a.length * q))] };
+function resumo(M) {
+  const ks = Object.keys(M), O = {};
+  console.log('especialização'.padEnd(14) + ks.map(k => k.padStart(16)).join('') + '     média');
+  ESP.forEach(({ s }, i) => {
+    const v = ks.map(k => M[k].W[i] / M[k].N[i]); O[s] = Object.fromEntries(ks.map((k, x) => [k, +v[x].toFixed(3)]));
+    console.log(s.padEnd(14) + v.map(x => (pct(x) + (x < .4 || x > .6 ? '!' : ' ')).padStart(16)).join('') + '  ' + pct(v.reduce((a, b) => a + b, 0) / v.length));
+  });
+  for (const k of ks) {
+    const m = M[k], V = Object.entries(m.P).map(([p, L]) => [p, L.reduce((a, b) => a + b, 0) / L.length, L.length]);
+    O[k] = { t: m.t / m.n, t10: quant(m.T, .1), t90: quant(m.T, .9), g50: quant(m.G, .5), g99: quant(m.G, .99), gMax: quant(m.G, 1), umSo: m.umSo, emp: m.emp, n: m.n, sv: m.sv };
+    console.log(`${k}: ${m.n} lutas · duração média ${O[k].t.toFixed(0)} s (10%: ${O[k].t10.toFixed(0)}, 90%: ${O[k].t90.toFixed(0)}) · maior golpe: metade das lutas até ${pct(O[k].g50)}, 99% até ${pct(O[k].g99)}, máximo ${pct(O[k].gMax)} · mortes num golpe ${m.umSo} · empates ${m.emp} · uso do limite do servidor (golpe, reserva, dano que aguenta) ${m.sv.map(x => x.toFixed(2)).join(' ')}`);
+    if (V[0][2] >= 10) console.log('  confrontos mais desiguais:', V.sort((a, b) => Math.abs(b[1] - .5) - Math.abs(a[1] - .5)).slice(0, 8).map(q => `${q[0]} ${(q[1] * 100).toFixed(0)}%`).join(' · '), '· fora de 20-80%:', V.filter(q => q[1] < .2 || q[1] > .8).length + '/' + V.length);
+  }
+  return O;
+}
+
+/* ---------------- ajuste automático ---------------- */
+/* Quem ganha demais perde dano (no modo em que ganhou) e firmeza (nos dois); quem perde demais ganha.
+   Primeiras rodadas: olha a folga das lutas (vida que sobra), que chega perto rápido.
+   Depois: a porcentagem de vitórias, com passo pequeno. O dano de todos juntos acerta a duração (DUR, em segundos). */
+const DUR = +env.DUR || 50, FIRME = [.35, 1.5], LARGO = +(env.LARGO || .1);
+async function ajustar() {
+  const IT = +env.IT || 14, n = +env.N || 1, cedo = Math.floor(IT * (env.CEDO ?? .4)), passo = +env.PASSO || 1;
+  const casos = MODOS.flatMap(m => NIVEIS.map(l => [m, l])), nomes = ESP.map(q => q.s), hist = [];
+  const T = { firme: {}, bal: {}, real: {} };
+  for (const s of nomes) { T.firme[s] = api.PVP_FIRME[s]; T.bal[s] = api.PVP_BAL.dmg[s]; T.real[s] = T.bal[s] * api.PVP_BAL.real[s] }
+  const tabelas = t => ({ firme: { ...t.firme }, dmg: { ...t.bal }, real: Object.fromEntries(nomes.map(s => [s, t.real[s] / t.bal[s]])) });
+  for (let it = 0; it < IT; it++) {
+    const M = await rodada(casos, n); let pior = 0; const txt = [], soma = nomes.map(() => 0);
+    for (const modo of MODOS) {
+      const ks = Object.keys(M).filter(k => k.startsWith(modo)), t = ks.reduce((a, k) => a + M[k].t / M[k].n, 0) / ks.length, ritmo = Math.pow(t / DUR, .5);
+      nomes.forEach((s, i) => {
+        const media = c => ks.reduce((a, k) => a + M[k][c][i] / M[k].N[i], 0) / ks.length, e = media('W') - .5;
+        const passa = passo * (it < cedo ? media('S') * .2 : e * (it < IT * .6 ? .08 : .04));
+        /* quem sempre luta devagar (ou depressa) demais troca firmeza por dano (ou o contrário): deixa os confrontos menos desiguais */
+        const x = Math.log(media('TT') / t), lento = Math.sign(x) * Math.max(0, Math.abs(x) - LARGO) * (it < IT * .7 ? .4 : .1);
+        pior = Math.max(pior, Math.abs(e)); soma[i] += (passa + lento) / MODOS.length; T[modo][s] *= Math.exp(lento * .9 - passa) * ritmo;
+      });
+      txt.push(`${modo} ${t.toFixed(0)} s`);
+    }
+    nomes.forEach((s, i) => T.firme[s] = Math.min(FIRME[1], Math.max(FIRME[0], T.firme[s] * Math.exp(-soma[i]))));
+    const novo = tabelas(T); manda(novo); hist.push(novo);
+    console.log(`rodada ${it + 1}: maior desvio ${pct(pior)} · ${txt.join(' · ')}`);
+  }
+  /* fica com a média das últimas rodadas: menos sorte no resultado */
+  const U = hist.slice(-Math.max(1, Math.floor(IT * .4)));
+  const tab = q => '{\n' + nomes.reduce((L, s, i) => { if (i % 6 === 0) L.push([]); L[L.length - 1].push(`${s}: ${+(U.reduce((a, h) => a + h[q][s], 0) / U.length).toFixed(3)}`); return L }, []).map(l => '  ' + l.join(', ') + ',').join('\n') + '\n}';
+  const f = path.join(JS, 'data/pvpbal.js'); let q = fs.readFileSync(f, 'utf8');
+  q = q.replace(/const PVP_BAL = \{ dmg: \{[\s\S]*?\n\}, real: \{[\s\S]*?\n\} \};/, () => `const PVP_BAL = { dmg: ${tab('dmg')}, real: ${tab('real')} };`).replace(/const PVP_FIRME = \{[\s\S]*?\n\}/, () => 'const PVP_FIRME = ' + tab('firme'));
+  fs.writeFileSync(f, q);
+}
+
+/* depois do ajuste geral: acerto fino de cada confronto (PVP_PAR), sem mexer nas outras tabelas */
+async function pares() {
+  const IT = +env.IT || 4, n = +env.N || 2, TETO = 20, casos = MODOS.flatMap(m => NIVEIS.map(l => [m, l])), V = ESP.map(() => ESP.map(() => 0));
+  const ordem = api.PVP_ESP, em = ESP.map(q => ordem.indexOf(q.s));
+  for (const a of ordem) (api.PVP_PAR[a] || []).forEach((v, k) => V[ordem.indexOf(a)][ordem.indexOf(a) + 1 + k] = v);
+  const tabela = () => Object.fromEntries(ordem.slice(0, -1).map((a, i) => [a, V[i].slice(i + 1).map(v => Math.round(v))]));
+  for (let it = 0; it < IT; it++) {
+    const M = await rodada(casos, n), F = {}; let ruim = 0;
+    for (const k in M) for (const p in M[k].F) (F[p] = F[p] || []).push(...M[k].F[p]);
+    for (let i = 0; i < ESP.length; i++) for (let j = i + 1; j < ESP.length; j++) {
+      const L = F[ESP[i].s + ' x ' + ESP[j].s], m = L.reduce((a, b) => a + b, 0) / L.length; if (Math.abs(m) > .15) ruim++;
+      const [a, b, s] = em[i] < em[j] ? [em[i], em[j], 1] : [em[j], em[i], -1];
+      V[a][b] = Math.max(-TETO, Math.min(TETO, V[a][b] - s * m * 20 * (it < 2 ? 1 : .6)));
+    }
+    manda({ par: tabela() }); console.log(`rodada ${it + 1}: ${ruim} de 276 confrontos com folga acima de 15%`);
+  }
+  const f = path.join(JS, 'data/pvpbal.js'), t = tabela();
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/const PVP_PAR = \{[\s\S]*?\n?\};/, () => 'const PVP_PAR = {\n' + Object.entries(t).map(([a, L]) => `  ${a}: [${L.join(', ')}],`).join('\n') + '\n};'));
+}
+
+/* ---------------- níveis, sets, roda, pet e atributos ---------------- */
+async function matriz() {
+  const N = +env.N || 48, S = {}, junta = async (nome, L) => {
+    const J = []; for (const [t, a, b, eq] of L) for (let k = 0; k < ESP.length; k++) J.push({ A: { ...ESP[k], l: a.l, o: a.o }, B: { ...ESP[env.OUTRA ? (k * 7 + 5) % 24 : k], l: b.l, o: b.o }, eq: !!eq, n: Math.max(1, Math.round(N / ESP.length)), sem: k * 100, t });
+    const R = await faz(J), O = {}; R.forEach((r, i) => { const q = O[J[i].t] = O[J[i].t] || { w: 0, n: 0, t: 0, G: [], u: 0, sv: 0 }; q.w += r.w; q.n += r.n; q.t += r.t; q.G.push(...r.golpes.filter((_, x) => !(x & 1))); q.u += r.umSo; q.sv = Math.max(q.sv, r.sv[2]) });
+    console.log('\n## ' + nome); S[nome] = {};
+    for (const t in O) { const q = O[t]; S[nome][t] = { w: q.w / q.n, t: q.t / q.n, g: quant(q.G, .5), gm: quant(q.G, 1), u: q.u / q.n }; console.log(`${t.padEnd(52)} vence ${pct(q.w / q.n)} · ${(q.t / q.n).toFixed(1).padStart(6)} s · maior golpe dele ${pct(quant(q.G, .5))} (máx. ${pct(quant(q.G, 1))}) · luta de 1 golpe ${pct(q.u / q.n)}`) }
+  };
+  const h = (l, o) => ({ l, o }), base = { r: 4, af: 'bons', roda: 'boa' }, so = (env.SO || '').split(',').filter(Boolean), quer = n => !so.length || so.includes(n);
+  if (quer('nivel')) await junta('Diferença de nível', [
+    ['5 mil bom x 10 mil médio', h(5e3, PERFIL.bom), h(1e4, PERFIL.medio)], ['5 mil bom x 10 mil ruim', h(5e3, PERFIL.bom), h(1e4, PERFIL.ruim)], ['5 mil bom x 10 mil bom', h(5e3, PERFIL.bom), h(1e4, PERFIL.bom)],
+    ['5 mil médio x 10 mil médio', h(5e3, PERFIL.medio), h(1e4, PERFIL.medio)], ['100 x 200 (iguais)', h(100, base), h(200, base)], ['1 mil x 5 mil (iguais)', h(1e3, base), h(5e3, base)], ['1 mil bom x 5 mil ruim', h(1e3, PERFIL.bom), h(5e3, PERFIL.ruim)],
+    ['1 mil bom x 10 mil ruim', h(1e3, PERFIL.bom), h(1e4, PERFIL.ruim)],
+    ['10 milhões bom x 500 mil bom', h(1e7, PERFIL.bom), h(5e5, PERFIL.bom)], ['10 milhões ruim x 500 mil bom', h(1e7, PERFIL.ruim), h(5e5, PERFIL.bom)], ['10 milhões ruim x 500 mil médio', h(1e7, PERFIL.ruim), h(5e5, PERFIL.medio)],
+    ['10 milhões bom x 10 milhões ruim', h(1e7, PERFIL.bom), h(1e7, PERFIL.ruim)], ['10 milhões bom x 10 milhões médio', h(1e7, PERFIL.bom), h(1e7, PERFIL.medio)], ['1 bilhão x nível 1 (sem nada)', h(1e9, PERFIL.medio), h(1, { r: 0, ref: 0, roda: 'vazia' })], ['1 bilhão sem nada x nível 1', h(1e9, { r: 0, ref: 0, il: 1, roda: 'vazia' }), h(1, { r: 0, ref: 0, roda: 'vazia' })]]);
+  if (quer('set')) for (const l of [100, 1e4, 1e7]) await junta('Set, nível ' + l, [
+    ['mítico +10 x lendário +10', h(l, { ...base, r: 5, ref: 10 }), h(l, { ...base, ref: 10 })], ['lendário +8 x raro +4', h(l, base), h(l, { ...base, r: 2 })], ['lendário +8 x comum', h(l, base), h(l, { ...base, r: 0 })], ['mítico +15 x mítico +0', h(l, { ...base, r: 5, ref: 15 }), h(l, { ...base, r: 5, ref: 0 })],
+    ['mítico +10 x comum', h(l, { ...base, r: 5, ref: 10 }), h(l, { ...base, r: 0 })], ['lendário x itens de nível 10× menor', h(l, base), h(l, { ...base, il: Math.max(1, l / 10) })], ['lendário x sem equipamento', h(l, base), h(l, { ...base, semSet: 1 })], ['extras bons x extras ao acaso', h(l, base), h(l, { ...base, af: 'azar' })]]);
+  if (quer('roda')) for (const l of [100, 1e4, 1e7]) await junta('Roda, nível ' + l, [
+    ['boa x espalhada por igual', h(l, base), h(l, { ...base, roda: 'igual' })], ['boa x vazia', h(l, base), h(l, { ...base, roda: 'vazia' })], ['boa x quase tudo em ouro e experiência', h(l, base), h(l, { ...base, roda: 'ruim' })], ['balanceado: boa x espalhada', h(l, base), h(l, { ...base, roda: 'igual' }), 1]]);
+  if (quer('pet')) await junta('Pet, nível 1.000', [
+    ['pet nível 50 x sem pet', h(1e3, { ...base, pet: 'dragao', petLvl: 50 }), h(1e3, base)], ['pet nível 1.000 Sombrio x sem pet', h(1e3, { ...base, pet: 'dragao', petLvl: 1000, lado: 'som', petEq: 4 }), h(1e3, base)], ['pet nível 1.000 Divino x sem pet', h(1e3, { ...base, pet: 'tartaruga', petLvl: 1000, lado: 'div', petEq: 4 }), h(1e3, base)],
+    ['Sombrio x Divino', h(1e3, { ...base, pet: 'dragao', petLvl: 1000, lado: 'som', petEq: 4 }), h(1e3, { ...base, pet: 'dragao', petLvl: 1000, lado: 'div', petEq: 4 })], ['pet nível 1.000 x pet nível 50', h(1e3, { ...base, pet: 'dragao', petLvl: 1000, lado: 'som' }), h(1e3, { ...base, pet: 'dragao', petLvl: 50 })], ['balanceado: pet nível 1.000 x sem pet', h(1e3, { ...base, pet: 'dragao', petLvl: 1000, lado: 'som' }), h(1e3, base), 1]]);
+  if (quer('extra')) await junta('Extras escolhidos x extras ao acaso (nível 5 mil, mítico +10)', ['bons', 'ataque', 'defesa', 'atk', 'hp', 'def', 'crit', 'critDmg', 'aspd', 'cdr', 'sk', 'ls'].map(k => [['bons', 'ataque', 'defesa'].includes(k) ? 'grupo ' + k : 'só ' + k, h(5e3, { ...base, r: 5, ref: 10, af: k }), h(5e3, { ...base, r: 5, ref: 10, af: 'azar' })]));
+  if (quer('nos')) await junta('Roda toda num atributo só x roda boa (nível 5 mil)', ['atk', 'hp', 'def', 'crit', 'aspd', 'sk', 'critDmg', 'cdr', 'mspd', 'mpr', 'ls', 'refl', 'heal', 'dot', 'aoe', 'summ'].map(k => ['só ' + k, h(5e3, { ...base, roda: k }), h(5e3, base)]));
+  if (quer('conj')) await junta('Conjunto de 6 peças x o mesmo set sem conjunto (nível 5 mil)', api.SETS.map(q => [q.id, h(5e3, { ...base, set: q.id, pecas: 6 }), h(5e3, base)]));
+  if (quer('gema')) await junta('Todas as gemas iguais x gemas misturadas (nível 5 mil, mítico)', ['rubi', 'safira', 'esmeralda', 'topazio'].map(k => [k, h(5e3, { ...base, r: 5, gema: k }), h(5e3, { ...base, r: 5 })]));
+  return S;
+}
+
+const t0 = Date.now(); let saida = null;
+if (acao === 'ajustar') await ajustar();
+else if (acao === 'pares') await pares();
+else if (acao === 'matriz') saida = await matriz();
+else { const M = await rodada(MODOS.flatMap(m => (m === 'bal' && !env.NIVEIS ? [30, 1000, 1e6, 1e9] : NIVEIS).map(l => [m, l])), +env.N || 2); saida = resumo(M) }
+if (env.SAIDA && saida) fs.writeFileSync(env.SAIDA, JSON.stringify(saida, null, 1));
+console.log(`\n${((Date.now() - t0) / 1000).toFixed(0)} s`); process.exit(0);

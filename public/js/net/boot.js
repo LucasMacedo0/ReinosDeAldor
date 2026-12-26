@@ -12,7 +12,7 @@
     const x = new XMLHttpRequest(); x.open('GET', '/api/world', false); x.send();
     if (x.status === 200) { const w = JSON.parse(x.responseText);
       for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('aldor-adm-') && !(k in w)) localStorage.removeItem(k) }
-      for (const k in w) localStorage.setItem(k, w[k]) }
+      window.NATAL = w._natal === '1'; for (const k in w) if (k[0] !== '_') localStorage.setItem(k, w[k]) }
   } catch (e) { }
   const set0 = Storage.prototype.setItem, rm0 = Storage.prototype.removeItem, pend = {};
   const amAdm = () => { try { return typeof ACCT !== 'undefined' && ACCT && ACCT.adm && ACCT.online } catch (e) { return false } };

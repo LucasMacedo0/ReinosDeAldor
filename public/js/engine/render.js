@@ -8,19 +8,64 @@ let area = '';
 const GFX_LV = { alta: { mp: 3.2e6, dpr: 2, ld: 4, fog: 4, glow: 1, pskip: 0, wx: 1 }, media: { mp: 1.9e6, dpr: 1.25, ld: 4, fog: 2, glow: 1, pskip: .4, wx: .6 }, baixa: { mp: 1e6, dpr: 1, ld: 6, fog: 0, glow: 0, pskip: .7, wx: .3 } };
 /* celular em HD (v105): nitidez de tela de celular em todos os níveis */
 if (CELULAR) { Object.assign(GFX_LV.alta, { mp: 2.6e6, dpr: 3, pskip: .25 }); Object.assign(GFX_LV.media, { mp: 1.7e6, dpr: 2, pskip: .5 }); Object.assign(GFX_LV.baixa, { mp: 1.1e6, dpr: 1.5, ld: 4 }) }
-const GFX = { mode: (() => { try { return localStorage.getItem('aldor-gfx') || 'auto' } catch (e) { return 'auto' } })(), lvl: 'alta', fps: 60, n: 0, t0: 0, low: 0, showFps: (() => { try { return localStorage.getItem('aldor-fps') === '1' } catch (e) { return false } })() };
+const GFX = { mode: (() => { try { return localStorage.getItem('aldor-gfx') || 'auto' } catch (e) { return 'auto' } })(), lvl: 'alta', fps: 60, n: 0, t0: 0, low: 0, bom: 0, res: 1, sobe: 0, preso: 0, antes: null, showFps: (() => { try { return localStorage.getItem('aldor-fps') === '1' } catch (e) { return false } })() };
 GFX.lvl = GFX.mode !== 'auto' ? GFX.mode : (!APPLE && (CELULAR || (navigator.hardwareConcurrency || 8) <= 4) ? 'media' : 'alta');
 const gq = () => GFX_LV[GFX.lvl] || GFX_LV.alta;
-function setGfx(mode) { GFX.mode = mode; try { localStorage.setItem('aldor-gfx', mode) } catch (e) { } GFX.lvl = mode === 'auto' ? 'alta' : mode; GFX.low = 0; resize() }
-function gfxTick(t) {   // mede o FPS a cada 3 s; no Automático desce um degrau se ficar abaixo de 40
-  GFX.n++; if (!GFX.t0) GFX.t0 = t; if (t - GFX.t0 < 3000) return; GFX.fps = GFX.n * 1000 / (t - GFX.t0); GFX.n = 0; GFX.t0 = t;
-  if (GFX.mode !== 'auto' || document.hidden || SCREEN !== 'game') { GFX.low = 0; return }
-  if (GFX.fps < 40) { if (++GFX.low >= 2 && GFX.lvl !== 'baixa') { GFX.lvl = GFX.lvl === 'alta' ? 'media' : 'baixa'; GFX.low = 0; resize(); log(`Gráficos ajustados para ${GFX.lvl === 'media' ? 'Média' : 'Baixa'} para o jogo rodar mais liso (Menu → Gráficos).`, 'b') } } else GFX.low = 0;
+function setGfx(mode) { GFX.mode = mode; try { localStorage.setItem('aldor-gfx', mode) } catch (e) { } GFX.lvl = mode === 'auto' ? 'alta' : mode; GFX.low = GFX.bom = 0; GFX.res = 1; GFX.sobe = GFX.preso = 0; GFX.antes = null; resize() }
+/* a nitidez nunca desce daqui: no celular continua mais fina que os pontos da tela de um computador comum */
+const nitidezMin = () => (CELULAR ? 1.8 : 1.25);
+/* mede o FPS a cada 3 s. No Automático (v110), primeiro mexe um pouco na nitidez e só depois na qualidade dos efeitos.
+   Se baixar não ajudou, o limite é do aparelho (tela de 30 quadros, economia de bateria): volta tudo para o máximo e para de mexer. */
+function gfxTick(t) {
+  GFX.n++;
+  if (!GFX.t0) GFX.t0 = t;
+  if (t - GFX.t0 < 3000) return;
+  GFX.fps = (GFX.n * 1000) / (t - GFX.t0);
+  GFX.n = 0;
+  GFX.t0 = t;
+  if (GFX.mode !== 'auto' || document.hidden || SCREEN !== 'game') {
+    GFX.low = GFX.bom = 0;
+    return;
+  }
+  if (GFX.preso) return;
+  if (GFX.fps >= 50) {
+    GFX.low = 0;
+    /* folga por 15 s: devolve um pouco da nitidez, sem voltar ao ponto que já não deu certo */
+    if (GFX.res < 1 && GFX.fps >= 57 && ++GFX.bom >= 5 && t > GFX.sobe) {
+      GFX.bom = 0;
+      GFX.res = Math.min(1, GFX.res + 0.1);
+      GFX.sobe = t + 60e3;
+      resize();
+    }
+    return;
+  }
+  GFX.bom = 0;
+  if (++GFX.low < 2) return;
+  GFX.low = 0;
+  const antes = GFX.antes;
+  const fundo = GFX.lvl === 'baixa' && !(dpr > nitidezMin() + 0.05 && GFX.res > 0.65);
+  if (antes && fundo && GFX.fps < antes.fps * 1.12) {
+    Object.assign(GFX, { preso: 1, res: 1, lvl: antes.lvl, antes: null });
+    resize();
+    return;
+  }
+  if (!antes) GFX.antes = { fps: GFX.fps, lvl: GFX.lvl };
+  GFX.sobe = t + 120e3;
+  if (dpr > nitidezMin() + 0.05 && GFX.res > 0.65) {
+    GFX.res -= 0.12;
+    resize();
+    return;
+  }
+  if (GFX.fps < 40 && GFX.lvl !== 'baixa') {
+    GFX.lvl = GFX.lvl === 'alta' ? 'media' : 'baixa';
+    resize();
+    log(`Gráficos ajustados para ${GFX.lvl === 'media' ? 'Média' : 'Baixa'} para o jogo rodar mais liso (Menu → Gráficos).`, 'b');
+  }
 }
 let VIG = null;
-const LUZ9 = { m: APPLE || CELULAR ? 40 : 0, n: 9, x: 0, y: 0, vw: 0, M: null, lit: false };
+const LUZ9 = { m: 40, n: 9, x: 0, y: 0, vw: 0, M: null, lit: false };
 function resize() {
-  const r = cv.getBoundingClientRect(); cw = r.width; ch_ = r.height; dpr = Math.min(gq().dpr, window.devicePixelRatio || 1); { const mp = cw * ch_ * dpr * dpr, lim = gq().mp; if (mp > lim) dpr *= Math.sqrt(lim / mp) } VIG = null;
+  const r = cv.getBoundingClientRect(); cw = r.width; ch_ = r.height; dpr = Math.min(gq().dpr, window.devicePixelRatio || 1); { const mp = cw * ch_ * dpr * dpr, lim = gq().mp; if (mp > lim) dpr *= Math.sqrt(lim / mp) } dpr = Math.max(Math.min(dpr, nitidezMin()), dpr * GFX.res); VIG = null;
   cv.width = Math.max(1, Math.round(cw * dpr)); cv.height = Math.max(1, Math.round(ch_ * dpr));
   zoomTela();
   { let ld = gq().ld; if (APPLE) ld = Math.min(ld, Math.sqrt(cw * ch_ / 70000)); lc.width = Math.ceil(cw / ld) || 1; lc.height = Math.ceil(ch_ / ld) || 1 }   // no Safari o mapa de luz precisa de tamanho mínimo para usar a placa de vídeo

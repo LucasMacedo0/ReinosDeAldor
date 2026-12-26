@@ -7,7 +7,7 @@ function rollDmg(mult, o = {}) {
   return { v, crit };
 }
 function dmgMon(m, amount, o = {}) {
-  if (m.hp <= 0) return 0; const v = m.ah && m.bs && o.bot ? amount : m.ah && m.bs && !pvpReal() ? amount * (PVP_BAL.dmg[CH.spec] || 1) * pvpRed(pvpAtk(), m.def) * pvpFuria(pvpT()) : Math.max(amount * .05, amount - m.def * (o.dot ? .3 : 1)) * (m.ah && m.bs ? pvpFreio(CH.lvl) : 1);
+  if (m.hp <= 0) return 0; const v = m.ah && m.bs ? o.bot ? amount : pvpGolpe(amount * pvpMul(), STATS.atk, m.def, CH.lvl, m.lvl) : Math.max(amount * .05, amount - m.def * (o.dot ? .3 : 1));
   m.hp -= v; m.hurtT = now; const [x, y] = ecen(m);
   TX.push({ x: x + rnd(-8, 8), y: y - 20 * m.scale, t: o.crit ? fmt(v) + '!' : fmt(v), c: o.crit ? '#ffe066' : (o.col || '#ffffff'), t0: now, big: o.crit, small: o.small });
   if (o.ls !== false && STATS.B.ls > 0 && P) P.hp = Math.min(STATS.mhp, P.hp + v * (m.ah && m.bs ? lsPvp(STATS) : STATS.B.ls) / 100);
@@ -25,7 +25,8 @@ const ESC_PVP = .5, ESC_PVE = .7;
 function escudoSegura(e, v, pvp) { if (!(e.shield > 0) || !(v > 0)) return 0; const a = Math.min(e.shield, v * (pvp ? ESC_PVP : ESC_PVE)); e.shield -= a; return a }
 function hurtPlayer(m, atk, pierce) {
   if (!P || P.dead || ADMF.god) return; const S = STATS;
-  let v = Math.max(atk * MON_MIN, atk * (.85 + Math.random() * .3) - S.def * (pierce ? .4 : .85));
+  const sorte = .85 + Math.random() * .3;
+  let v = m && m.bs ? atk * sorte : Math.max(atk * MON_MIN, atk * sorte - S.def * (pierce ? .4 : .85));   // robôs da arena já mandam o golpe com a defesa descontada (pvpGolpe)
   { const a = escudoSegura(P, v, emLuta()); v -= a; if (a > 0) TX.push({ x: ecen(P)[0], y: ecen(P)[1] - 30, t: 'absorvido', c: '#ffe08a', t0: now, small: 1 }) }
   if (v <= 0) return; P.hp -= v; P.hurtT = now; const [x, y] = ecen(P); TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ff6b6b', t0: now });
   if (m && S.B.refl > 0) dmgMon(m, v * S.B.refl / 100, { col: '#ff9a7a', small: 1, ls: false });

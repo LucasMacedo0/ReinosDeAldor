@@ -77,7 +77,7 @@ function makeHero(team, cls, x, y, base, spec, cfg) {
   const e = ent({ kind: team === 'e' ? 'm' : 'a', ah: 1, team, cls, M: { n: name + ' · ' + CLASSES[cls].nome, spd: C.spd, range: C.range, aspd: C.aspd }, x, y, lvl: CH.lvl, hp: mhp, mhp, atk: 0, def: 0, xp: 0, gold: 0,
     spr: { type: 'lpc', img: buildLook(cls, look) }, scale: 1, dots: [], slow: 0, lastStep: 0, lastAtk: now + rnd(300, 900), spT: now + rnd(3000, 6000), dir: team === 'e' ? 2 : 3, end: Infinity, cos, shield: 0, home: { x, y } });
   if (cfg && !cfg.pvp) { const S = botStats(cls, spec || CLASSES[cls].specs[0].id, cfg.lvl || CH.lvl, cfg.eq !== false, cfg.r ?? 3), D = AR_DIF[cfg.dif || 'normal'];
-    e.bs = S; e.mhp = e.hp = Math.round(S.mhp); e.def = S.def; e.lvl = cfg.lvl; e.dif = D; e.spec = spec; const sp = CLASSES[cls].specs.find(q => q.id === spec); e.M.n = e.M.n.split(' · ')[0] + ' · ' + (sp ? sp.n : CLASSES[cls].nome); e.M.aspd = C.aspd * D.spd }
+    e.bs = S; e.mhp = e.hp = Math.round(S.mhp * AR_VIDA); e.def = S.def; e.lvl = cfg.lvl; e.dif = D; e.spec = spec; const sp = CLASSES[cls].specs.find(q => q.id === spec); e.M.n = e.M.n.split(' · ')[0] + ' · ' + (sp ? sp.n : CLASSES[cls].nome); e.M.aspd = C.aspd * D.spd }
   return e;
 }
 /* atributos de um bot montado na tela da arena: nível, set (raridade e refino) e especialização */
@@ -100,20 +100,20 @@ function startArena(n, cfg) {
   const backCity = MAP && MAP.kind === 'city' && !MAP.inside && !MAP.arena ? CH.city : CH.city;
   MAP = M; MONS = []; ALLY = []; CORPSES = []; ZONES = []; FX.tele = []; NPCE = []; CITIZ = [];
   ARN = { n, t0: now, over: 0, used: new Set([CH.name]), city: backCity, start: now + 3000, cfg, bot: !cfg.pvp };
-  const igual = cfg.eq !== false; pvpLiga(igual, cfg.k); makePlayer([5, AR_H >> 1]); P.dir = 3; P.hp = STATS.mhp; P.mp = STATS.mmp; spawnPet();
+  const igual = cfg.eq !== false; pvpLiga(igual); makePlayer([5, AR_H >> 1]); P.dir = 3; P.hp = STATS.mhp; P.mp = STATS.mmp; spawnPet();
   const base = Math.max(STATS.mhp * 1.1, playerDps() * 13), clsList = Object.keys(AR_CLS), rows = [AR_H >> 1, (AR_H >> 1) - 2, (AR_H >> 1) + 2, (AR_H >> 1) - 4, (AR_H >> 1) + 4];
   const pickB = (L, i) => { const q = L && L[i]; if (q && q.cls && q.cls !== 'rand') return q; const c = pick(clsList); return { cls: c, spec: pick(CLASSES[c].specs).id } };
   if (!cfg.pvp) { for (let i = 0; i < n; i++) { const f = findFree(AR_W - 6, rows[i]); if (f) { const q = pickB(cfg.foes, i); MONS.push(makeHero('e', q.cls, f[0], f[1], base, q.spec, cfg)) } }
     for (let i = 1; i < n; i++) { const f = findFree(5, rows[i]); if (f) { const q = pickB(cfg.allies, i - 1); ALLY.push(makeHero('a', q.cls, f[0], f[1], base, q.spec, cfg)) } } }
   area = ''; uiMapChanged(); audioScene(); banner(`Arena ${n}×${n}`, 'A luta começa em 3 segundos!'); sfx('boss', .5);
 }
-/* aplica dano de um herói controlado pelo computador (AR_FORCA: ele não usa as 10 habilidades, então o golpe vale mais) */
-const AR_FORCA = 2.4, pvpDampB = () => .6;   // robôs: cura e escudo um pouco menores que os do jogador
+/* herói controlado pelo computador: não usa as 10 habilidades nem poções, então o golpe (AR_FORCA) e a vida (AR_VIDA) valem mais */
+const AR_FORCA = 3.2, AR_VIDA = 1.6, pvpDampB = () => .6;   // robôs: cura e escudo um pouco menores que os do jogador
 function arHit(src, tgt, pct, col) {
   if (!tgt || tgt.hp <= 0 && tgt !== P) return;
-  if (src.bs) { const C = AR_CLS[src.cls], k = pct / C.hit, ref = CH._pvp === 2 ? atkRef(src.bs) : src.bs.atk, atk = ref * (pvpReal() ? 1 : pvpFuria(pvpT())) * k * src.dif.dmg * (Math.random() * 100 < src.bs.crit ? 1 + src.bs.critDmg / 100 : 1);
-    if (tgt === P) { if (!P.dead) hurtPlayer(src, (pvpReal() ? danoReal(atk * AR_FORCA, STATS.def) * pvpFreio(src.lvl) : atk * AR_FORCA * pvpRed(ref, STATS.def)) + STATS.def * .85); return }
-    let v = atk * AR_FORCA * (.85 + Math.random() * .3); if (!pvpReal()) v *= pvpRed(ref, tgt.def || 0); else v = danoReal(v, tgt.def || 0) * pvpFreio(src.lvl); if (tgt.kind === 'm') { dmgMon(tgt, v, { col: col || '#ffffff', ls: false, bot: 1 }); return }
+  if (src.bs) { const C = AR_CLS[src.cls], k = pct / C.hit, atk = src.bs.atk * k * src.dif.dmg * AR_FORCA * (Math.random() * 100 < src.bs.crit ? 1 + src.bs.critDmg / 100 : 1);
+    if (tgt === P) { if (!P.dead) hurtPlayer(src, pvpGolpe(atk, src.bs.atk, STATS.def, src.lvl, CH.lvl)); return }
+    let v = pvpGolpe(atk * (.85 + Math.random() * .3), src.bs.atk, tgt.def, src.lvl, tgt.lvl); if (tgt.kind === 'm') { dmgMon(tgt, v, { col: col || '#ffffff', ls: false, bot: 1 }); return }
     v -= escudoSegura(tgt, v, 1); tgt.hp -= v; tgt.hurtT = now; const [x, y] = ecen(tgt); TX.push({ x: x + rnd(-6, 6), y: y - 26, t: '-' + fmt(v), c: '#ffb0b0', t0: now, small: 1 }); if (tgt.hp <= 0) arDown(tgt); return }
   if (tgt === P) { if (P.dead) return; hurtPlayer(src, STATS.mhp * pct + STATS.def * .85); return }
   let v = tgt.mhp * pct * (.85 + Math.random() * .3); if (Math.random() < .12) v *= 1.6;

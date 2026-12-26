@@ -7,7 +7,7 @@
    ===================================================================== */
 const sabeSk = s => !CH || !CH.apr || !!CH.apr[s.id] || specSkills()[0].id === s.id || !!(CH._eqLvl || CH._pvp && 0);
 /* pode usar: tem nível e já aprendeu */
-const skOk = s => s.lvl <= CH.lvl && sabeSk(s);
+const skOk = s => s.lvl <= Math.max(CH.lvl, CH._eqLvl || 0) && sabeSk(s);   // no balanceado e no 5×5 todos lutam com as 10 habilidades
 const precoSk = s => Math.round(45 * Math.pow(s.lvl, 1.5) / 5) * 5;
 const ultimaSk = () => { const L = specSkills(); return L.reduce((a, b) => b.lvl > a.lvl ? b : a, L[0]) };
 let SKDEMO = 0;
