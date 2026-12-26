@@ -26,6 +26,7 @@ import { img, ensureSprites } from '../../motor/carregador.js';
 import { effLook, folhaDe } from '../../motor/personagem/aparencia.js';
 import { FX, flash } from '../../motor/efeitos/particulas.js';
 import { getCity, npcSprite, buildCityMap } from './cidades.js';
+import { aquecerChao, soltaChao } from '../../motor/desenho/chao.js';
 import { CIDADE_INICIAL } from './valdoria-principal.js';
 import { buildDungeon, isBlk, ent } from './mapas.js';
 import { FLOORS_PER, maxMon, floorInfo } from '../dungeon/andares.js';
@@ -93,6 +94,7 @@ async function enterCity(at, id) {
     def = getCity(id);
   }
   if (CH) CH.city = id;
+  soltaChao(MAP);
   $set_MAP(buildCityMap(def));
   $set_MONS([]);
   $set_ALLY([]);
@@ -129,10 +131,32 @@ async function enterCity(at, id) {
   uiMapChanged();
   if (typeof audioScene === 'function') audioScene();
   if (CH && P) {
+    const tela = telaViagem(def.nome);
+    try {
+      await aquecerChao(MAP, P.x, P.y);
+    } finally {
+      tela.remove();
+    }
     await Promise.race([P.spr.img.pronto, new Promise(r => setTimeout(r, 4000))]);
     if (MAP && MAP.kind === 'city' && !MAP.inside && P) entrada(P, CH.look.en);
   }
   if (typeof storyEvent === 'function') storyEvent('cidade', id);
+}
+/* tela curta enquanto o chão é pintado; só aparece se demorar mais que um instante */
+function telaViagem(nome) {
+  const d = document.createElement('div');
+  d.setAttribute('role', 'status');
+  d.textContent = `Viajando para ${nome}…`;
+  d.style.cssText =
+    'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#07090b;color:#f2d488;font:600 20px Georgia,serif;opacity:0';
+  document.body.append(d);
+  const t = setTimeout(() => (d.style.opacity = '1'), 150);
+  return {
+    remove() {
+      clearTimeout(t);
+      d.remove();
+    },
+  };
 }
 function findFreeTile(p) {
   if (!isBlk(p[0], p[1])) return p;

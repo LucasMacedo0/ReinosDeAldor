@@ -527,6 +527,40 @@ function adianta(M, x0, y0, x1, y1, built) {
       }
     }
 }
+/* v115: ao chegar numa cidade, pinta o chão atrás da tela "Viajando", para o jogo não engasgar pintando
+   enquanto a pessoa já anda. O que aparece na tela vem primeiro e sempre; a volta dela só entra enquanto
+   não passaram 0,8 s. "px, py" em quadros do mapa. */
+async function aquecerChao(M, px, py) {
+  if (M.ground) return;
+  const ini = performance.now(),
+    mx = Math.ceil(M.W / CHUNK) - 1,
+    my = Math.ceil(M.H / CHUNK) - 1,
+    ax = Math.floor((px * T - vw / 2) / CPX),
+    bx = Math.floor((px * T + vw / 2) / CPX),
+    ay = Math.floor((py * T - vh / 2) / CPX),
+    by = Math.floor((py * T + vh / 2) / CPX),
+    faltam = [];
+  for (let cy = Math.max(0, ay - 1); cy <= Math.min(my, by + 1); cy++)
+    for (let cx = Math.max(0, ax - 1); cx <= Math.min(mx, bx + 1); cx++)
+      faltam.push({ cx, cy, fora: cx < ax || cx > bx || cy < ay || cy > by ? 1 : 0 });
+  faltam.sort((a, b) => a.fora - b.fora);
+  faltam.length = Math.min(faltam.length, CELULAR ? 20 : 28); // o que cabe na memória
+  while (MAP === M) {
+    const f = faltam.find(q => !M.chunks.has(q.cx + ',' + q.cy)),
+      t = performance.now() - ini;
+    if (!f || t > (f.fora ? 800 : 5000)) return;
+    if (!chaoVem(M, f.cx, f.cy)) blocoAosPoucos(M, f.cx, f.cy, 80);
+    await new Promise(r => setTimeout(r, 0));
+  }
+}
+/* solta a memória do chão da cidade que ficou para trás */
+function soltaChao(M) {
+  if (!M || !M.chunks) return;
+  for (const c of M.chunks.values())
+    if (c.close) c.close();
+    else c.width = c.height = 0;
+  M.chunks.clear();
+}
 /* minimapa: 4 px por quadro */
 function buildCityMini(M) {
   const c = M.mini || document.createElement('canvas');
@@ -687,6 +721,8 @@ function chaoSalva(M, cx, cy, c) {
 }
 
 export {
+  aquecerChao,
+  soltaChao,
   dirtyTiles,
   CHUNK,
   tex,
