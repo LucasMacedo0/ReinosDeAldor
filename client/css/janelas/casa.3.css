@@ -1,14 +1,19 @@
 /* janelas/casa.3.css — separado de: cel103.css */
 
-/* quintal da casa: uma linha em cima, longe do direcional */
-body.cel #yardBar {
+/* casa e quintal: em cima, longe do direcional, do ataque e da conversa */
+body.cel :is(#houseBar, #yardBar) {
   top: var(--ct) !important;
   bottom: auto !important;
   padding: 6px 8px;
-  display: flex;
+}
+
+body.cel #yardBar p {
+  margin: 6px 0 0;
+}
+
+/* o que dá para mudar de lugar fica numa linha que rola de lado, para não tapar o terreno */
+body.cel #yardBar .hbl {
   flex-wrap: nowrap;
-  gap: 6px;
   overflow-x: auto;
-  white-space: nowrap;
   scrollbar-width: none;
 }

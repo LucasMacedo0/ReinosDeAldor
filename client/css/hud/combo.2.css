@@ -2,5 +2,21 @@
 
 body.cel #cmbC {
   right: 12px;
-  top: 30%;
+  top: max(30%, calc(var(--ct) + 218px)); /* embaixo da vida do alvo e do chefe */
+}
+
+body.cel.deitado #cmbC {
+  top: 64px;
+  right: calc(122px + var(--sar));
+}
+
+/* na partida o medidor usa o lado direito: os acertos vão para a esquerda, embaixo da vida do chefe */
+body.cel.emPartida:not(.deitado) #cmbC {
+  top: calc(var(--ct) + 142px);
+  right: auto;
+  left: 12px;
+}
+
+body.cel.emPartida.deitado #cmbC {
+  right: calc(304px + var(--sar));
 }

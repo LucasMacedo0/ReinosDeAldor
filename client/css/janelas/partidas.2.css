@@ -18,6 +18,10 @@
   width: 26px;
   height: 26px;
   padding: 0;
+  border: 1px solid #5a4630;
+  border-radius: 6px;
+  background: #241c14;
+  color: #eadfc6;
   cursor: var(--cur-luz);
 }
 

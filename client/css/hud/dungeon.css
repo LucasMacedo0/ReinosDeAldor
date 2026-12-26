@@ -135,6 +135,10 @@
   overflow: auto;
 }
 
+.mcard .mine-l .row {
+  margin: 0;
+}
+
 /* dungeon: caixa pequena com os dois modos */
 body.cel #runBox:not([hidden]) {
   display: grid;

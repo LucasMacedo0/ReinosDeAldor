@@ -5,7 +5,7 @@
   height: 96px;
 }
 
-body.cel.deitado #yardBar {
+body.cel.deitado :is(#houseBar, #yardBar) {
   top: calc(6px + var(--sat)) !important;
   left: calc(256px + var(--sal)) !important;
   right: calc(114px + var(--sar)) !important;

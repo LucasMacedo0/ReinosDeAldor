@@ -374,6 +374,10 @@ body.cel .win .row {
   flex-wrap: wrap;
 }
 
+body.cel .win .row > button {
+  margin-left: auto;
+}
+
 body.cel .win > h2 {
   margin: -4px -12px 12px !important;
   padding: 6px 12px 9px !important;
@@ -410,4 +414,35 @@ body.cel .nlado:has(> nav [data-mt]) {
 
 body.cel .g110 kbd {
   display: none;
+}
+
+/* alvos do dedo: nada menor que 40 px nas janelas do celular */
+body.cel .win :is(.chips, .ncat, .nvg, .fq, .cas-bet, .cos-i, .gr-f, .mci) button {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+body.cel .win .sl-p button {
+  width: 40px;
+  height: 40px;
+}
+
+body.cel .win .glcr button {
+  width: 36px;
+  height: 36px;
+}
+
+body.cel .win .glcr .nat {
+  width: auto;
+}
+
+body.cel .win .fq button {
+  padding: 4px 14px;
+  border-radius: 20px;
+}
+
+body.cel .win input[type='checkbox'] {
+  flex: none;
+  width: 26px;
+  height: 26px;
 }

@@ -29,3 +29,20 @@
 #efH[hidden] {
   display: none;
 }
+
+/* celular: entre o direcional e os botões redondos, sem tapar a conversa; o toque passa para o jogo */
+body.cel #efH {
+  left: auto;
+  right: calc(58px + var(--sar));
+  bottom: calc(var(--cb) + 42px);
+  max-width: calc(100vw - 196px);
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+body.cel.deitado #efH {
+  left: calc(142px + var(--sal));
+  right: auto;
+  max-width: 34vw;
+  justify-content: flex-start;
+}

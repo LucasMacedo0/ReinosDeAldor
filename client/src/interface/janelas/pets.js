@@ -137,7 +137,7 @@ async function openEvolution(n) {
         .map(f => {
           const ok = f <= st,
             cur = petForm(p, o) === f;
-          return `<button data-ef="${p.id}:${f}" ${ok ? '' : 'disabled'} aria-pressed="${cur}" title="${f ? esc(p.formas[f - 1]) : esc(p.n)}"><img src="${ok ? petThumb(p, { ...o, lvl: Math.max(o.lvl, f ? PET_EVOLVE[f - 1] : 1) }, f) : ''}" alt="">${f ? '★' + f : 'Normal'}${ok ? '' : `<small>nível ${PET_EVOLVE[f - 1]}</small>`}</button>`;
+          return `<button data-ef="${p.id}:${f}" ${ok ? '' : 'disabled'} aria-pressed="${cur}" title="${f ? esc(p.formas[f - 1]) : esc(p.n)}">${ok ? `<img src="${petThumb(p, { ...o, lvl: Math.max(o.lvl, f ? PET_EVOLVE[f - 1] : 1) }, f)}" alt="">` : '<i class="evx">?</i>'}${f ? '★' + f : 'Normal'}${ok ? '' : `<small>nível ${PET_EVOLVE[f - 1]}</small>`}</button>`;
         })
         .join('')}</div></div>`;
     })

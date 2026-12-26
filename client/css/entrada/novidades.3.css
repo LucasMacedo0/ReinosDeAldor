@@ -9,7 +9,11 @@
   min-height: 44px;
 }
 
-/* telas de entrada */
+/* telas de entrada (o espaço embaixo deixa rolar até o último botão sair de trás do volume) */
+body.cel:not(.deitado) #login {
+  padding-bottom: calc(76px + var(--sab));
+}
+
 body.cel #volT {
   right: 8px;
   bottom: calc(8px + var(--sab));

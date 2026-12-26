@@ -93,6 +93,7 @@
 }
 
 body.cel #storyBox {
+  position: relative;
   display: block;
   width: auto;
   max-width: 100%;
@@ -123,4 +124,11 @@ body.cel #storyBox b {
 
 body.cel #storyBox span:empty {
   display: none;
+}
+
+/* a caixinha é baixa: a área do toque passa um pouco dela */
+body.cel #storyBox::after {
+  content: '';
+  position: absolute;
+  inset: 0 -4px -16px;
 }

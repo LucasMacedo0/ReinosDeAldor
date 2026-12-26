@@ -130,3 +130,24 @@
     grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
   }
 }
+
+/* celular estreito: o nome do material cabe sem quebrar a palavra no meio */
+@media (max-width: 380px) {
+  .mcell {
+    grid-template-columns: 28px 1fr auto;
+    column-gap: 6px;
+    padding: 8px 7px;
+  }
+
+  .mcell .pi {
+    font-size: 28px;
+  }
+
+  .mcell b {
+    font-size: 12px;
+  }
+
+  .mcell i:not(.pi) {
+    font-size: 13px;
+  }
+}

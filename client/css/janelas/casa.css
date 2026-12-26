@@ -43,7 +43,8 @@
   overflow: auto;
 }
 
-#houseBar .hbl button {
+#houseBar .hbl button,
+#yardBar .hbl button {
   font:
     700 12px 'Nunito Sans',
     sans-serif;
@@ -55,7 +56,8 @@
   cursor: var(--cur-luz);
 }
 
-#houseBar .hbl button[aria-pressed='true'] {
+#houseBar .hbl button[aria-pressed='true'],
+#yardBar .hbl button[aria-pressed='true'] {
   background: #c9a227;
   color: #1a1206;
   border-color: #f2d488;
@@ -135,10 +137,6 @@
   margin-top: 6px;
 }
 
-#yardBar .hbl button[aria-pressed='true'] {
-  outline: 2px solid #ffd166;
-}
-
 #porB {
   position: absolute;
   left: 8px;
@@ -171,7 +169,7 @@
 
 body.cel #yardBar :is(.gbtn, .sbtn, button) {
   flex: none;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 10px;
   font-size: 12px;
 }

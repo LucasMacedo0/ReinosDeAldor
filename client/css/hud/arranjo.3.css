@@ -15,3 +15,18 @@
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
+
+body.cel :is(.lm-g, .lm-h) button {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+body.cel #layG {
+  height: 36px;
+  font-size: 13px;
+}
+
+body.cel #layG button {
+  width: 40px;
+  height: 34px;
+}

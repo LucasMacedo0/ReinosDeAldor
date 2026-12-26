@@ -250,7 +250,7 @@ function torreVence() {
   $set_MONS([]);
   banner(
     `Andar ${nAnd(f)} vencido`,
-    `${t.toFixed(1)} s${g ? ` · +${fmt(g)} fragmentos` : ''}${fi ? ` · +${fmt(fi)} fichas` : ''}`,
+    `${t.toFixed(1).replace('.', ',')} s${g ? ` · +${fmt(g)} fragmentos` : ''}${fi ? ` · +${fmt(fi)} fichas` : ''}`,
   );
   salvaJa();
   const run = RUN;
@@ -459,7 +459,7 @@ async function torreRank(el) {
   try {
     el.innerHTML = L.length
       ? L.map(rkLinha).join('')
-      : '<p class="mut">Ninguém desta classe subiu ainda. Seja o primeiro!</p>';
+      : `<p class="mut">${TORJ.c ? 'Ninguém desta classe subiu ainda.' : 'Ninguém subiu ainda.'} Seja o primeiro!</p>`;
   } finally {
     RK.t = RT;
   }

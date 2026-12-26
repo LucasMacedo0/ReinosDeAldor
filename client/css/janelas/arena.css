@@ -266,3 +266,9 @@ body.cel #arenaH {
 body.cel.deitado #arenaH {
   width: min(420px, 46vw);
 }
+
+body.cel #arenaH button {
+  min-height: 36px;
+  padding: 3px 16px;
+  font-size: 13px;
+}
