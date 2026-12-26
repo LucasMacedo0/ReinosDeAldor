@@ -8,6 +8,7 @@ import { MONSTERS } from '../../dados/monstros.js';
 import { QUESTS } from '../../dados/chefes.js';
 import {
   TORRE_MARCOS,
+  TORRE_MARCOS2,
   trajeLoja,
   TORRE_LOJA,
   torreF,
@@ -226,6 +227,7 @@ function torreBencao() {
 const torreMarco = f => TORRE_MARCOS.filter(q => q[0] <= f);
 function torreVence() {
   if (RUN.fimT) return;
+  if (RUN.dupla) return DUPLA.vence();
   RUN.fimT = now;
   const f = RUN.floor,
     t = (now - RUN.tI) / 1000,
@@ -286,11 +288,11 @@ function torreFim(pq) {
     torreSai(1);
     openWin(
       'Fim da subida',
-      `<div class="torF"><b>${esc(pq)}</b><span>Você parou no andar <b>${nAnd(f)}</b>. Seu recorde é o <b>${nAnd(T.f)}</b>.</span><div class="torG"><span class="fch">${ic('ficha', 'inl')} +${fmt(r.ganhoF || 0)} fichas</span><span class="frg">◆ +${fmt(r.ganhoG || 0)} fragmentos</span></div>${prox ? `<p class="mut">Próximo título: <b>${prox[1]}</b>, no andar ${nAnd(prox[0])}.</p>` : ''}</div><div class="acts"><button class="gbtn big" id="tfV">Tentar de novo</button><button class="sbtn" id="tfT">Ver a Torre</button></div>`,
+      `<div class="torF"><b>${esc(pq)}</b><span>${r.dupla ? 'A dupla parou' : 'Você parou'} no andar <b>${nAnd(f)}</b>. Seu recorde${r.dupla ? ' em dupla' : ''} é o <b>${nAnd(r.dupla ? T.d || 0 : T.f)}</b>.</span><div class="torG"><span class="fch">${ic('ficha', 'inl')} +${fmt(r.ganhoF || 0)} fichas</span><span class="frg">◆ +${fmt(r.ganhoG || 0)} fragmentos</span></div>${prox && !r.dupla ? `<p class="mut">Próximo título: <b>${prox[1]}</b>, no andar ${nAnd(prox[0])}.</p>` : ''}</div><div class="acts">${r.dupla ? '' : '<button class="gbtn big" id="tfV">Tentar de novo</button>'}<button class="sbtn" id="tfT">Ver a Torre</button></div>`,
       {
         cls: 'medio',
         after: b => {
-          b.querySelector('#tfV').onclick = torreEntra;
+          if (b.querySelector('#tfV')) b.querySelector('#tfV').onclick = torreEntra;
           b.querySelector('#tfT').onclick = () => openTorre();
         },
       },
@@ -375,7 +377,7 @@ async function openTorre(t) {
   const B = {
     subir: () => {
       const d = torreDg(pr);
-      return `<div class="torS"><div class="torA"><small>Próximo andar</small><b>${nAnd(pr)}</b><span>${esc(d.faixa)}${pr % 10 === 0 ? ' · chefe' : ''} · monstros nível ${nAnd(pr)}</span></div><button class="gbtn big" id="toV">${T.f ? 'Continuar subindo' : 'Entrar na Torre'}</button><dl><div><dt>Seu recorde</dt><dd>${T.f ? 'andar ' + nAnd(T.f) : 'nenhum ainda'}</dd></div><div><dt>Próximo título</dt><dd>${mk ? `${mk[1]} (andar ${nAnd(mk[0])})` : 'você tem todos'}</dd></div></dl><p class="mut">Você sobe sozinho. Derrote ${TORRE_KILLS} monstros em 4 minutos para passar de andar. A cada 10 andares há um chefe, e o tempo é de 6 minutos. Cada chefe vencido pela primeira vez dá ${TORRE_FG} fragmentos. Se cair, continua depois de onde parou.</p><p class="mut">A Torre não dá ouro, experiência nem itens.</p></div>`;
+      return `<div class="torS"><div class="torA"><small>Próximo andar</small><b>${nAnd(pr)}</b><span>${esc(d.faixa)}${pr % 10 === 0 ? ' · chefe' : ''} · monstros nível ${nAnd(pr)}</span></div><button class="gbtn big" id="toV">${T.f ? 'Continuar subindo' : 'Entrar na Torre'}</button><dl><div><dt>Seu recorde</dt><dd>${T.f ? 'andar ' + nAnd(T.f) : 'nenhum ainda'}</dd></div><div><dt>Próximo título</dt><dd>${mk ? `${mk[1]} (andar ${nAnd(mk[0])})` : 'você tem todos'}</dd></div></dl><p class="mut">Você sobe sozinho. Derrote ${TORRE_KILLS} monstros em 4 minutos para passar de andar. A cada 10 andares há um chefe, e o tempo é de 6 minutos. Cada chefe vencido pela primeira vez dá ${TORRE_FG} fragmentos. Se cair, continua depois de onde parou.</p><p class="mut">A Torre não dá ouro, experiência nem itens. A cada 25 andares vem um andar especial, com uma regra só dele.</p>${DUPLA.botao ? DUPLA.botao() : ''}</div>`;
     },
     premios: () => {
       const c0 = torreF(T.f),
@@ -396,7 +398,7 @@ async function openTorre(t) {
         '',
       )}</div><p class="mut">Os Fragmentos do Infinito vêm só dos andares vencidos pela primeira vez. Os itens daqui só mudam o visual. O pet ajuda na luta como os outros.</p>`,
     rank: () =>
-      `<div class="tabs rkt">${[['', 'Todos'], ...Object.entries(CLASSES).map(([k, c]) => [k, c.nome])].map(([k, n]) => `<button data-tk="${k}" aria-pressed="${TORJ.c === k}">${n}</button>`).join('')}</div><div class="rkl" id="toR"><p class="mut">Carregando…</p></div>`,
+      `<div class="tabs"><button data-td="" aria-pressed="${!TORJ.d}">Sozinho</button><button data-td="1" aria-pressed="${!!TORJ.d}">Em dupla</button></div><div class="tabs rkt">${[['', 'Todos'], ...Object.entries(CLASSES).map(([k, c]) => [k, c.nome])].map(([k, n]) => `<button data-tk="${k}" aria-pressed="${TORJ.c === k}">${n}</button>`).join('')}</div><div class="rkl" id="toR"><p class="mut">Carregando…</p></div>`,
   };
   openWin(
     'Torre Infinita',
@@ -431,6 +433,7 @@ async function openTorre(t) {
               openTorre();
             }),
         );
+        if (DUPLA.liga) DUPLA.liga(b);
         if (TORJ.t === 'rank') torreRank(b.querySelector('#toR'));
       },
     },
@@ -441,15 +444,15 @@ async function torreRank(el) {
   let L;
   if (window.ONLINE && ACCT.online) {
     try {
-      L = (await api('ranks?t=torre&e=srv')).L;
+      L = (await api(`ranks?t=${TORJ.d ? 'dupla' : 'torre'}&e=srv`)).L;
     } catch (e) {
       if (el.isConnected) el.innerHTML = `<p class="mut">${esc(e.message)}</p>`;
       return;
     }
   } else
     L = ACCT.chars
-      .filter(c => c.torre && c.torre.f)
-      .map((c, i) => ({ n: c.name, c: c.cls, l: c.lvl, v: c.torre.f, id: c.id, uid: -1 }))
+      .filter(c => c.torre && c.torre[TORJ.d ? 'd' : 'f'])
+      .map((c, i) => ({ n: c.name, c: c.cls, l: c.lvl, v: c.torre[TORJ.d ? 'd' : 'f'], id: c.id, uid: -1 }))
       .sort((a, b) => b.v - a.v);
   if (!el.isConnected) return;
   L = L.filter(r => !TORJ.c || r.c === TORJ.c)
@@ -597,6 +600,7 @@ function torreUsa(id) {
 /* ---------- TÍTULOS ---------- */
 const TITULOS = () => [
   ...TORRE_MARCOS.map(([f, n, c]) => ({ n, c, g: 'Torre Infinita', d: `Vença o andar ${nAnd(f)}` })),
+  ...TORRE_MARCOS2.map(([f, n, c]) => ({ n, c, g: 'Torre em dupla', d: `Vença o andar ${nAnd(f)} com um parceiro` })),
   ...Object.entries(QUESTS)
     .filter(([, q]) => q.premio && q.premio.tit)
     .map(([id, q]) => ({ n: q.premio.tit, c: '#ffcf6a', g: 'Santuário', d: `Vença ${q.n}` })),
@@ -687,4 +691,23 @@ function openTitulos() {
   }, 1500);
 }
 
-export { torreDe, titCor, torreFig, ganhaTitulo, torreSai, torreSaldo, nAnd, openTorre };
+/* ganchos da Torre em dupla (torre-dupla.js) */
+const DUPLA = { vence: null, botao: null, liga: null };
+export {
+  torreDe,
+  titCor,
+  torreFig,
+  ganhaTitulo,
+  torreSai,
+  torreSaldo,
+  nAnd,
+  openTorre,
+  DUPLA,
+  TORJ,
+  torreDg,
+  torreCarrega,
+  torreRelogio,
+  torreHud,
+  torreFim,
+  TORRE_T,
+};

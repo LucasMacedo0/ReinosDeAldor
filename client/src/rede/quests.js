@@ -279,6 +279,7 @@ function questDecora(M, id) {
 NPC_FN.santuario = ['Quests do Santuário', () => openQuests()];
 /* ---------- portal da quest ---------- */
 const questFeita = id => !!(QS.e && QS.e.m && QS.e.m[id]),
+  pesFeito = id => !!(QS.e && QS.e.p && QS.e.p[id]),
   questEspera = id => (QS.e && QS.e.s && QS.e.s[id] ? QS.e.s[id] + Q_DIAS - RELOGIO.agora() : 0);
 function drawQPortal(c, p) {
   const Q = QUESTS[p.q],
@@ -489,6 +490,7 @@ function openQuest(id) {
     minha = SALA.L.find(r => r.mem.some(p => p.id === OL.me)),
     sala = minha && minha.k === 'quest' && minha.q === id ? minha : null,
     abertas = SALA.L.filter(r => r.k === 'quest' && r.q === id && r !== sala),
+    pes = QS.pes && (f || isAdm()) ? 1 : 0,
     ET = {
       onda: 'Monstros fortes',
       alvos: 'Alvos para destruir',
@@ -500,6 +502,8 @@ function openQuest(id) {
   const lider = sala && sala.mem[0].id === OL.me;
   let h = `<div class="qs-h" style="--c:rgb(${B.cor})"><i class="gig-p" style="background-image:url('${B.art}')"></i><div><h3>${esc(Q.n)}</h3><p class="mut">${esc(Q.sub)}</p><p><b class="${ok ? 'up' : 'down'}">Nível ${fmt(Q.nv)}</b> · chefe: <b>${esc(B.n)}</b></p><p>${Q.etapas.map((q, i) => `<span class="chip">${i + 1}ª sala: ${ET[q.t]}</span>`).join('')}<span class="chip">Chefe em 3 fases</span></p></div></div>
     <div class="sl-m"><div class="sl-c"><b>Prêmio principal</b><small>${esc(Q.premio.txt)} e ouro</small><span class="${f ? 'mut' : 'up'}">${f ? 'Já recebido' : 'Uma vez por personagem'}</span></div><div class="sl-c"><b>Prêmio menor</b><small>Ouro, materiais, gemas e 5% de chance de uma Gema Mítica</small><span class="${e > 0 ? 'mut' : 'up'}">${e > 0 ? 'Volta em ' + durTxt(e) : 'Disponível (a cada 3 dias)'}</span></div></div>`;
+  if (f || isAdm())
+    h += `<button class="nop" data-a="pes" role="switch" aria-checked="${!!pes}"><span><b>Pesadelo</b><small>O mesmo portal, com tudo muito mais forte. ${pesFeito(id) ? 'Você já tem o visual deste chefe: daqui em diante rende ouro.' : `Na primeira vitória você ganha ${esc(cosItem('pes_' + id).n)} e as gemas do prêmio principal de novo.`}</small></span><i></i></button>`;
   if (!window.ONLINE || !OL.on)
     h += '<p class="mut">As quests são decididas pelo servidor. Entre com a sua conta no jogo online para jogar.</p>';
   else if (sala)
@@ -516,9 +520,13 @@ function openQuest(id) {
         x =>
           (x.onclick = () =>
             ({
-              solo: () => olSend({ t: 'qe', q: id }),
+              solo: () => olSend({ t: 'qe', q: id, pes }),
               tst: () => olSend({ t: 'qe', q: id, tst: 1 }),
-              cria: () => olSend({ t: 'xc', k: 'quest', q: id }),
+              cria: () => olSend({ t: 'xc', k: 'quest', q: id, pes }),
+              pes: () => {
+                QS.pes = QS.pes ? 0 : 1;
+                openQuest(id);
+              },
               go: () => olSend({ t: 'xg' }),
               sai: () => olSend({ t: 'xq' }),
               ed: () => openQuestAdm(id),
@@ -787,6 +795,15 @@ function questFim(m) {
     }
     gem(o.gemasM);
     refreshLook();
+  }
+  if (o.pes) {
+    const M = cosmOf(CH),
+      id = 'pes_' + Q.id;
+    if (!M.owned.includes(id)) {
+      M.owned.push(id);
+      mt.push(`${cosItem(id).n} (veja em Visual)`);
+    }
+    gem(o.gemasM);
   }
   if (o.menor) {
     gem(o.gemas);

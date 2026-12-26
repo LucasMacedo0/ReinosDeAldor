@@ -84,7 +84,12 @@ export async function ranks(env, tipo, global) {
     L = await q(`SELECT ${C}, r.lvl AS v ${J} WHERE 1 = 1${W} ORDER BY r.lvl DESC, r.pw DESC LIMIT 100`);
   if (tipo === 'torre')
     L = await q(
-      `SELECT ${C}, r.f AS v ${J.replace('FROM rk r', 'FROM rk_t r')} WHERE r.f > 0${W} ORDER BY r.f DESC, r.ts LIMIT 200`,
+      `SELECT ${C}, r.f AS v ${J.replace('FROM rk r', 'FROM rk_t r')} WHERE r.f > 0 AND r.id NOT LIKE '%:d'${W} ORDER BY r.f DESC, r.ts LIMIT 200`,
+    );
+  /* Torre em dupla: o recorde fica na mesma tabela, numa linha com ":d" no fim do código do personagem */
+  if (tipo === 'dupla')
+    L = await q(
+      `SELECT ${C}, r.f AS v ${J.replace('FROM rk r', 'FROM rk_t r')} WHERE r.f > 0 AND r.id LIKE '%:d'${W} ORDER BY r.f DESC, r.ts LIMIT 200`,
     );
   if (tipo === 'poder') L = await q(`SELECT ${C}, r.pw AS v ${J} WHERE r.pw > 0${W} ORDER BY r.pw DESC LIMIT 100`);
   if (tipo === 'pve')

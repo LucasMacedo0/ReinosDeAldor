@@ -12,6 +12,7 @@ import { GFX } from '../../motor/desenho/quadro.js';
 import { openWin } from '../../interface/base.js';
 import { olHello } from '../../rede/online.js';
 import { torreDe } from '../dungeon/torre.js';
+import { QUESTS, CHEFES } from '../../dados/chefes.js';
 $set_sombraTex(sombraTex$2);
 /* =====================================================================
    COSMÉTICOS — asas, auras, chapéus engraçados e rastros de partículas.
@@ -480,6 +481,34 @@ const COSM = [
   },
   { id: 'r_almas', t: 'rastro', n: 'Rastro de Almas', p: 600, c: ['#9be37c', '#c8ffd8'], sh: 'skull' },
 ];
+/* Santuário em Pesadelo (v120): uma aura com a cor de cada chefe. Só sai da primeira vitória em Pesadelo */
+const PES_AURA = [
+  ['crescente', 1, 'raio', 12],
+  ['espiral', 3, 'losango', 4],
+  ['runa', 6, 'arco', 3],
+  ['zigue', 5, 'estrela', 3],
+  ['gota', 6, 'ponto', 6],
+  ['hex', 1, 'losango', 6],
+  ['coroa', 5, 'raio', 16],
+  ['galaxia', 1, 'estrela', 4],
+  ['chama', 8, 'ponto', 4],
+  ['infinito', 1, 'estrela', 5],
+];
+Object.keys(QUESTS).forEach((id, i) => {
+  const B = CHEFES[QUESTS[id].chefe] || {},
+    cor = `rgb(${(B.cor || [200, 120, 255]).join(',')})`;
+  COSM.push({
+    id: 'pes_' + id,
+    t: 'aura',
+    n: `Aura do Pesadelo: ${B.n || QUESTS[id].n}`,
+    p: 0,
+    raide: 1,
+    quest: id,
+    pes: 1,
+    c: [cor, '#07060d', cor],
+    dark: 1,
+  });
+});
 const COSM_T = { asas: 'Asas', aura: 'Auras', chapeu: 'Chapéus', rastro: 'Rastros' };
 function cosmOf(ch) {
   ch.cosm = ch.cosm || { owned: [], on: {} };
@@ -674,6 +703,7 @@ const AURA92 = {
   aura_festa: ['cores', 1, 'losango', 5],
   aura_nevasca: ['floco', 8, 'floco', 5],
 };
+Object.keys(QUESTS).forEach((id, i) => (AURA92['pes_' + id] = PES_AURA[i % PES_AURA.length]));
 const AURTX = new Map();
 function auraFaz(id, cam) {
   const ch = id + cam;
@@ -1396,7 +1426,7 @@ function openCosmetics() {
       .map(c => {
         const own = M.owned.includes(c.id),
           on = M.on[c.t] === c.id;
-        return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-cf="${c.id}" role="img" aria-label="${c.n}"></canvas><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.fora ? 'Troca nos Arredores' : c.torre ? 'Loja da Torre' : c.festa ? 'Loja dos Eventos' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">Provar</button></div>`;
+        return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-cf="${c.id}" role="img" aria-label="${c.n}"></canvas><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.fora ? 'Troca nos Arredores' : c.pes ? 'Santuário em Pesadelo' : c.torre ? 'Loja da Torre' : c.festa ? 'Loja dos Eventos' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">Provar</button></div>`;
       })
       .join('')}</div></div></div>`,
     {

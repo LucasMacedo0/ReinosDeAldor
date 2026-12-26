@@ -75,9 +75,17 @@ export const mensagensSalas = {
       note(nao);
       return true;
     }
+    const pes = m.pes ? 1 : 0;
+    if (pes && !tst) {
+      const n2 = await this.pesadeloNao(a, q);
+      if (n2) {
+        note(n2);
+        return true;
+      }
+    }
     this.leaveRoom(a.uid);
     this.push();
-    await this.questStart({ mem: [a.uid], q, tst, deco: tst && m.deco ? 1 : 0 }, t);
+    await this.questStart({ mem: [a.uid], q, tst, pes, deco: tst && m.deco ? 1 : 0 }, t);
     return true;
   },
   async xc({ a, m, t, save, note }) {
@@ -88,15 +96,23 @@ export const mensagensSalas = {
         note(nao);
         return true;
       }
+      const pes = m.pes ? 1 : 0;
+      if (pes) {
+        const n2 = await this.pesadeloNao(a, q);
+        if (n2) {
+          note(n2);
+          return true;
+        }
+      }
       this.leaveRoom(a.uid);
       const id = 's' + t + a.uid;
-      this.rooms.set(id, { id, k: 'quest', q, n: 5, nv: QUESTS[q].nv, mem: [a.uid], t });
+      this.rooms.set(id, { id, k: 'quest', q, pes, n: 5, nv: QUESTS[q].nv, mem: [a.uid], t });
       a.xl = 1;
       save();
       this.push();
       for (const [w2, b] of this.w.all())
         if (b.uid !== a.uid && b.name && a.party && b.party === a.party)
-          this.w.send(w2, { t: 'xn', from: a.name, k: 'quest', q, id });
+          this.w.send(w2, { t: 'xn', from: a.name, k: 'quest', q, pes, id });
       return true;
     }
     if (a.inst || a.match) return true;

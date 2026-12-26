@@ -356,6 +356,7 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
       else {
         q.push(rankChar(env, uid, c, J.pw, J.pve));
         if (c.torre && c.torre.f > 0) q.push(rankTorre(env, uid, c, now));
+        if (c.torre && c.torre.d > 0) q.push(rankTorre(env, uid, { ...c, id: c.id + ':d', torre: { f: c.torre.d } }, now));
       }
       if (J.solta && J.solta.k + J.solta.e > 0) q.push(...somaGuilda(env, uid, J.solta.k, J.solta.e, now));
     }
@@ -392,7 +393,7 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
     q.push(
       env.DB.prepare('UPDATE chars SET deleted = ?, rev = rev + 1 WHERE user_id = ? AND id = ?').bind(now, uid, id),
       env.DB.prepare('DELETE FROM rk WHERE user_id = ? AND id = ?').bind(uid, id),
-      env.DB.prepare('DELETE FROM rk_t WHERE user_id = ? AND id = ?').bind(uid, id),
+      env.DB.prepare('DELETE FROM rk_t WHERE user_id = ? AND (id = ? OR id = ?)').bind(uid, id, id + ':d'),
     );
   const mt = b.meta && typeof b.meta === 'object' ? JSON.stringify(metaOf(b.meta)) : '';
   if (mt && mt.length <= 200000)

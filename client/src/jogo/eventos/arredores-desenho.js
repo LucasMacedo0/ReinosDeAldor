@@ -9,6 +9,7 @@ const naTela = q => {
   return x > camX - 120 && x < camX + vw + 120 && y > camY - 140 && y < camY + vh + 140 ? [x, y] : null;
 };
 function drawArredores(c) {
+  if (ARREDOR.sobre) ARREDOR.sobre(c); // a Torre usa para o andar escuro
   if (!MAP || MAP.kind !== 'city' || MAP.inside || MAP.arena) return;
   const A = ARREDOR;
   if (A.cemiterio && naTela(A.cemiterio)) {

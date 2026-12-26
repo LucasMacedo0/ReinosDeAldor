@@ -13,7 +13,7 @@ async function rankPvp({ env }) {
 
 async function listaRank({ env, url }) {
   const t = url.searchParams.get('t');
-  if (!['poder', 'nivel', 'pvp', 'pve', 'torre', 'raide', '5x5', 'guilda'].includes(t)) return err('Rank inválido.');
+  if (!['poder', 'nivel', 'pvp', 'pve', 'torre', 'dupla', 'raide', '5x5', 'guilda'].includes(t)) return err('Rank inválido.');
   return json(await ranks(env, t, url.searchParams.get('e') === 'global'));
 }
 

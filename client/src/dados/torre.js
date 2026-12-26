@@ -139,6 +139,12 @@ const TORRE_MARCOS = [
   [15000, 'Quase Eterno', '#f6ff9a'],
   [20000, 'O Infinito', '#ffffff'],
 ];
+/* Torre em dupla: o recorde fica em torre.d e vale só para o ranking e para estes títulos */
+const TORRE_MARCOS2 = [
+  [10, 'Dupla de Ferro', '#9fe3ff'],
+  [50, 'Par Imbatível', '#ffd166'],
+  [150, 'Dois contra o Infinito', '#ff9ad8'],
+];
 /* confere o que veio do jogo: devolve quantas fichas a mais são justas */
 function torreConfere(c, ant, dt, lvl) {
   const N = v => (Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : 0),
@@ -152,9 +158,15 @@ function torreConfere(c, ant, dt, lvl) {
     f = Math.min(f, teto);
   }
   if (f < a0) f = a0;
+  /* dupla: sobe no mesmo ritmo máximo, e nunca desce */
+  const d0 = N(A.d),
+    d = Math.max(
+      d0,
+      Math.min(T ? Math.min(TORRE_MAX, N(T.d)) : 0, d0 + Math.min(6000, 4 + Math.floor(Math.max(0, dt) / 2))),
+    );
   const g = torreG(A) + torreGanho(a0, f),
     L = lojaConfere(TORRE_LOJA, T, A, g, q => f >= q.a);
-  if (T || f) c.torre = { f, g, loja: L };
+  if (T || f) c.torre = { f, g, loja: L, ...(d ? { d } : {}) };
   lojaTira(TORRE_LOJA, L, c);
   if (c.ward && Array.isArray(c.ward.a)) c.ward.a = c.ward.a.filter(k => k !== 'infinito' || L.infinito);
   if (c.look && c.look.arm === 'infinito' && !L.infinito) c.look.arm = null;
@@ -163,12 +175,25 @@ function torreConfere(c, ant, dt, lvl) {
     if (c.pets.active === 'astro') c.pets.active = null;
   }
   const mt = n => {
-    const m = TORRE_MARCOS.find(q => q[1] === n);
-    return m && f < m[0];
+    const m = TORRE_MARCOS.find(q => q[1] === n),
+      m2 = TORRE_MARCOS2.find(q => q[1] === n);
+    return (m && f < m[0]) || (m2 && d < m2[0]);
   };
   if (Array.isArray(c.tits)) c.tits = c.tits.filter(n => !mt(n));
   if (c.look && mt(c.look.tt)) c.look.tt = '';
   return torreF(f) - torreF(a0);
 }
 
-export { lojaTira, lojaConfere, TORRE_MARCOS, trajeLoja, TORRE_LOJA, torreF, torreGanho, TORRE_FG, TORRE_MAX, torreG };
+export {
+  lojaTira,
+  lojaConfere,
+  TORRE_MARCOS,
+  TORRE_MARCOS2,
+  trajeLoja,
+  TORRE_LOJA,
+  torreF,
+  torreGanho,
+  TORRE_FG,
+  TORRE_MAX,
+  torreG,
+};

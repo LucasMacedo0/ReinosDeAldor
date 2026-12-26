@@ -5,6 +5,11 @@ import { CHEFES, GEMS, QUESTS, Q_DIAS, Q_MITICA, SALAS_Q, chefeMapa, questMescla
 import { dist, pick } from '../../comum/numeros.js';
 
 /* métodos de Partidas */
+/* Pesadelo: quantas vezes o portal fica mais forte (vida inteira; os golpes sobem pela raiz disso) */
+const PES_FORCA = 3.5;
+/* o que fica gravado no personagem: portais vencidos e, com "p" na frente, os vencidos em Pesadelo */
+const marcas = v => ({ ...v.m, ...Object.fromEntries(Object.keys(v.p || {}).map(k => ['p' + k, v.p[k]])) });
+
 export const Quest = {
   chaveQ(p) {
     return 'qs' + p.uid + ':' + (p.cid || '');
@@ -22,15 +27,22 @@ export const Quest = {
     if (a.lvl < 30 && !a.adm) return 'Junte pelo menos nível 30 antes de entrar no Santuário.';
     return '';
   },
+  /* Pesadelo: só para quem já venceu o portal na versão normal */
+  async pesadeloNao(a, q) {
+    if (a.adm) return '';
+    const v = await this.questEstado(a.uid, a.cid || '');
+    return v.m && v.m[q] ? '' : 'O Pesadelo abre depois que você vence este portal na versão normal.';
+  },
   async questStart(r, t) {
     const ed = await this.w.mundoDe('aldor-adm-quests'),
       Q = questMescla(r.q, ed) || QUESTS[r.q],
-      fo = Q.forca || 1,
+      fo = (Q.forca || 1) * (r.pes ? PES_FORCA : 1),
       B = { ...CHEFES[Q.chefe], d: CHEFES[Q.chefe].d * Math.sqrt(fo) },
       F = await this.fichas(r.mem),
       I = this.cria({ ...r, n: 5 }, t, 'quest');
     I.t0 = t + 3000;
     I.Q = Q;
+    I.pes = r.pes ? 1 : 0;
     I.tent = 0;
     I.rows = chefeMapa(1, Q.forma);
     let i = 0;
@@ -164,7 +176,24 @@ export const Quest = {
         tem = p.lvl >= Q.nv,
         o = { gold: 0 },
         nv = Math.min(p.lvl, Q.nv);
-      if (fez && !I.tst) {
+      if (fez && !I.tst && I.pes) {
+        /* Pesadelo: ouro sempre; na primeira vez, o visual do chefe e as gemas do prêmio principal de novo */
+        v.p = v.p || {};
+        o.gold = Math.round((1500 + nv * 120) * (Q.ouro ?? 1));
+        if (tem && v.m[Q.id] && !v.p[Q.id]) {
+          v.p[Q.id] = t;
+          o.pes = 1;
+          const [g, n] = Q.premio.gemas;
+          o.gemasM = Array.from({ length: n }, () => [pick(GEMS).id, g]);
+          await this.w.qsMarca(p.uid, p.cid, marcas(v));
+          herois.push(p.name);
+        }
+        await S.put(k, v);
+        this.w.doa(
+          p.uid,
+          o.gold + (o.gemasM || []).reduce((s, [, g]) => s + 400 * 3 ** (g - 1) * (g === 6 ? 2 : 1), 0) * 1.1,
+        );
+      } else if (fez && !I.tst) {
         v.v[Q.id] = (v.v[Q.id] || 0) + 1;
         o.gold = 500 + nv * 40;
         if (t - (v.s[Q.id] || 0) >= Q_DIAS) {
@@ -189,7 +218,7 @@ export const Quest = {
           o.gold += (9000 + nv * 600) * (Q.ouro ?? 1);
           const [g, n] = Q.premio.gemas;
           o.gemasM = Array.from({ length: n }, () => [pick(GEMS).id, g]);
-          await this.w.qsMarca(p.uid, p.cid, v.m);
+          await this.w.qsMarca(p.uid, p.cid, marcas(v));
           herois.push(p.name);
         }
         o.gold = Math.round(o.gold);
@@ -208,6 +237,7 @@ export const Quest = {
         k: 'quest',
         q: Q.id,
         win: true,
+        pes: I.pes,
         tst: I.tst,
         tempo: t - I.t0,
         tent: I.tent,
@@ -223,7 +253,7 @@ export const Quest = {
         if (!I.P.has(b.uid))
           this.w.send(
             ws,
-            Q.id === 'q10'
+            Q.id === 'q10' && !I.pes
               ? {
                   t: 'say',
                   de: 'Santuário',
@@ -232,7 +262,7 @@ export const Quest = {
                 }
               : {
                   t: 'note',
-                  text: `${herois.join(' e ')} venceu ${Q.n} (nível ${Q.nv.toLocaleString('pt-BR')}) no Santuário!`,
+                  text: `${herois.join(' e ')} venceu ${Q.n} (nível ${Q.nv.toLocaleString('pt-BR')}) no Santuário${I.pes ? ', em Pesadelo' : ''}!`,
                 },
           );
   },

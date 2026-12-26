@@ -116,7 +116,7 @@ $set_startRun(async function (d, floor, mode) {
     lembra(joining.key);
     $set_MONS([]);
     RUN.bossAlive = false;
-    gSend({ k: 'join', ...(souFan() ? { q: 1 } : {}) }, joining.host);
+    gSend({ k: 'join', ...(souFan() ? { q: 1 } : {}), ...(GDG.aoEntrar ? GDG.aoEntrar(d) : {}) }, joining.host);
     if (!ADMF.vg)
       log(`Você entrou na dungeon do grupo de ${joining.hostName}. Os monstros são os mesmos para todos.`, 'b');
     return;
@@ -439,7 +439,7 @@ function gRecv(m) {
       GDG.lastOpen = { ...d, host: m.from, hostName: m.name };
       /* eu estava nesta dungeon quando caí: volto direto, sem perguntar */
       if (d.volta && lembrado(d.key) && !RUN && MAP && !MAP.arena) {
-        const dg = GDG.extra[d.d] ? GDG.extra[d.d]() : DUNGEONS.find(q => q.id === d.d);
+        const dg = GDG.extra[d.d] ? GDG.extra[d.d](d) : DUNGEONS.find(q => q.id === d.d);
         if (dg && (livreNv() || CH.lvl >= floorInfo(dg, d.f).req)) {
           log(`Voltando para a dungeon do grupo de ${m.name}.`, 'b');
           GDG.joining = { key: d.key, host: m.from, hostName: m.name };
@@ -451,13 +451,14 @@ function gRecv(m) {
       break;
     }
     case 'cade':
-      if (gHost()) gSend({ k: 'open', d: RUN.d.id, f: RUN.floor, key: OL.dg.key, volta: 1 }, m.from);
+      if (gHost()) gSend({ k: 'open', d: OL.dg.d, f: RUN.floor, key: OL.dg.key, volta: 1 }, m.from);
       break;
     case 'join':
       if (gHost()) {
         OL.dg.guests.add(m.from);
         gSend({ k: 'floor', f: RUN.floor }, m.from);
         if (!d.q && m.name) log(`${m.name} entrou na sua dungeon.`, 'b');
+        if (GDG.entrou) GDG.entrou(m.from, d);
       }
       break;
     case 'bye':
@@ -500,7 +501,8 @@ function gRecv(m) {
           GDG.allowKill = true;
           t.hp = 0;
           try {
-            killMon0(t);
+            if (RUN.d.torre) $set_MONS(MONS.filter(q => q !== t)); // na Torre o monstro some sem deixar nada
+            else killMon0(t);
           } finally {
             GDG.allowKill = false;
           }
@@ -544,6 +546,7 @@ function gRecv(m) {
 function gAndar(f) {
   f = Math.floor(+f);
   if (!gGuest() || !(f >= 1 && f <= 1e9) || f === RUN.floor) return;
+  if (RUN.d.torre) return GDG.torreVai && GDG.torreVai(f); // a Torre troca de região: quem cuida é ela
   RUN.floor = f;
   RUN.kills = 0;
   const best = CH.dung[RUN.d.id] || 0;
@@ -560,7 +563,7 @@ function gAndar(f) {
 }
 function gInvite() {
   const o = GDG.lastOpen,
-    d = o && (GDG.extra[o.d] ? GDG.extra[o.d]() : DUNGEONS.find(q => q.id === o.d));
+    d = o && (GDG.extra[o.d] ? GDG.extra[o.d](o) : DUNGEONS.find(q => q.id === o.d));
   if (!d) {
     log('Nenhuma dungeon do grupo aberta agora.', 'w');
     return;

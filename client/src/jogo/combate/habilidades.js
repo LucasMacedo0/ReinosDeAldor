@@ -724,6 +724,10 @@ function clsSfx() {
 }
 function usePot(k, auto) {
   if (!P || P.dead || (P.potCd || 0) > now) return;
+  if (RUN && RUN.semPocao) {
+    if (!auto) log('Neste andar as poções não funcionam.', 'r');
+    return;
+  }
   const L = potLuta(),
     tem = L ? L[k] : k === 'h' ? CH.ph : CH.pm;
   if (tem < 1) {
