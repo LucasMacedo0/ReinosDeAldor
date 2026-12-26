@@ -4,6 +4,7 @@ import { loadBase } from './motor/carregador.js';
 import { resize } from './motor/desenho/quadro.js';
 import { frame } from './core/laco.js';
 import { bootLogin } from './interface/entrada/login.js';
+import './jogo/mundo/reforma.js'; // ordem de carga: a última camada sobre as cidades
 /* ---------------- início ---------------- */
 async function boot() {
   try {
