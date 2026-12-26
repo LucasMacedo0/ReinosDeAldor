@@ -1,4 +1,4 @@
-/* v113: praça central maior, campo de fantoches e mais casas nas três cidades.
+/* v114: praça central maior, campo de fantoches e mais casas nas três cidades.
    Entra por cima do mapa que já existe (inclusive o salvo pelo editor): só tira e põe o que está na lista,
    o resto fica como está. Depois de salva pelo editor, a cidade leva a marca "reforma" e não recebe de novo. */
 import { REFORMA } from '../../dados/cidades/reforma-dados.js';
