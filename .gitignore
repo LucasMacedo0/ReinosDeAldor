@@ -7,3 +7,4 @@ dist-teste/
 .DS_Store
 __pycache__/
 wrangler.teste.jsonc
+tools/testes/api/.adm_local.json
