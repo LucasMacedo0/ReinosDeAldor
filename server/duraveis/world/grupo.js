@@ -182,6 +182,34 @@ export const mensagensGrupo = {
           d: m.d,
         });
   },
+  /* só o líder expulsa e passa a liderança */
+  async pkick({ ws, a, m }) {
+    const pid = a.party,
+      G = pid && (await this.vagas(pid)),
+      to = G && G.l === a.uid && this.all().find(([, b]) => b.uid === +m.id && b.party === pid && b.uid !== a.uid);
+    if (!to) {
+      this.send(ws, { t: 'note', text: 'Só o líder do grupo pode fazer isso.' });
+      return;
+    }
+    to[1].party = '';
+    to[0].serializeAttachment(to[1]);
+    await this.ctx.storage.delete('g' + to[1].uid);
+    this.send(to[0], { t: 'party', members: [], fora: 1 });
+    this.send(to[0], { t: 'note', text: `${a.name} tirou você do grupo.` });
+    this.party(pid);
+  },
+  async plid({ ws, a, m }) {
+    const pid = a.party,
+      G = pid && (await this.vagas(pid)),
+      to = G && G.l === a.uid && this.all().find(([, b]) => b.uid === +m.id && b.party === pid && b.uid !== a.uid);
+    if (!to) {
+      this.send(ws, { t: 'note', text: 'Só o líder do grupo pode fazer isso.' });
+      return;
+    }
+    G.l = to[1].uid;
+    await this.ctx.storage.put('gv' + pid, G);
+    this.party(pid);
+  },
   async pleave({ ws, a, save }) {
     const pid = a.party;
     a.party = '';

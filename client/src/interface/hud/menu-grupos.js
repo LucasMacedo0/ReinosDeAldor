@@ -239,7 +239,7 @@ function efHud() {
     e.classList.toggle('fim', falta < 60e3);
   });
   /* na loja, o item em uso mostra quanto falta */
-  document.querySelectorAll('#win [data-ef]').forEach(e => {
+  document.querySelectorAll('#win span[data-ef]').forEach(e => {
     const b = L.find(q => q.n === e.dataset.ef);
     poe(e, b ? `em uso · ${efTempo(b.until - Date.now())}` : '');
   });

@@ -67,7 +67,7 @@ async function openPets(shop) {
         cost = o ? petFeedCost(o.lvl) : p.price,
         ev = petStage(o),
         nxt = o ? PET_EVOLVE.find(l => l > o.lvl) : null;
-      return `<div class="pet${act ? ' on' : ''}"><img src="${petThumb(p, o)}" alt=""><div><b>${esc(o ? petName(p, o) : p.n)}</b>${ev ? ` <span class="rew">★${ev}</span>` : ''}<small>${p.desc}</small><small>${o ? `Nível ${o.lvl} · +${petAtkPct(o).toFixed(1)}% de ataque · golpe de ${petDano(p, o).toFixed(1)}% do seu ataque${nxt ? ` · evolui no nível ${nxt}` : ' · forma máxima!'}` : p.event ? 'Derrote o Krampus no evento de Natal.' : `+${p.v}% ${STAT_NAMES[p.stat]}`}</small></div><div class="pa">${o ? `<button class="gbtn" data-feed="${p.id}" ${CH.gold >= cost ? '' : 'disabled'}>Alimentar · ${fmt(cost)}</button><button class="sbtn" data-act="${p.id}">${act ? 'Guardar' : 'Levar junto'}</button>` : p.event ? '' : `<button class="gbtn" data-buy="${p.id}" ${shop && CH.gold >= cost ? '' : 'disabled'}>${shop ? 'Adotar · ' + fmt(cost) : 'Fale com a Kaia'}</button>`}</div></div>`;
+      return `<div class="pet${act ? ' on' : ''}"><img src="${petThumb(p, o)}" alt=""><div><b>${esc(o ? petName(p, o) : p.n)}</b>${ev ? ` <span class="rew">★${ev}</span>` : ''}<small>${p.desc}</small><small>${o ? `Nível ${o.lvl} · +${petAtkPct(o).toFixed(1)}% de ataque · golpe de ${petDano(p, o).toFixed(1)}% do seu ataque${nxt ? ` · evolui no nível ${nxt}` : ' · forma máxima!'}` : p.event ? 'Derrote o Krampus no evento de Natal.' : `+${p.v}% ${STAT_NAMES[p.stat]}`}</small></div><div class="pa">${o ? `<button class="gbtn" data-feed="${p.id}" ${CH.gold >= cost ? '' : 'disabled'}>Alimentar · ${fmt(cost)}</button><button class="sbtn" data-feed="${p.id}" data-n="10" ${CH.gold >= cost ? '' : 'disabled'} title="Dá comida até 10 vezes, enquanto o ouro der">×10</button><button class="sbtn" data-act="${p.id}">${act ? 'Guardar' : 'Levar junto'}</button>` : p.event ? '' : `<button class="gbtn" data-buy="${p.id}" ${shop && CH.gold >= cost ? '' : 'disabled'}>${shop ? 'Adotar · ' + fmt(cost) : 'Fale com a Kaia'}</button>`}</div></div>`;
     })
     .join('');
   openWin(
@@ -94,13 +94,23 @@ async function openPets(shop) {
             (x.onclick = () => {
               const p = PETS.find(q => q.id === x.dataset.feed),
                 o = CH.pets.owned[p.id];
-              const c = petFeedCost(o.lvl);
-              if (CH.gold < c) return;
-              CH.gold -= c;
-              o.lvl++;
+              let deu = 0,
+                evoluiu = false;
+              for (let i = 0; i < (+x.dataset.n || 1); i++) {
+                const c = petFeedCost(o.lvl);
+                if (CH.gold < c || o.lvl >= 1000) break;
+                CH.gold -= c;
+                o.lvl++;
+                deu++;
+                if (PET_EVOLVE.includes(o.lvl)) {
+                  o.forma = null;
+                  evoluiu = true;
+                }
+              }
+              if (!deu) return;
               sfx('eat');
-              if (PET_EVOLVE.includes(o.lvl)) {
-                o.forma = null;
+              if (deu > 1) log(`${p.n} comeu ${deu} vezes e chegou ao nível ${o.lvl}.`, 'y');
+              if (evoluiu) {
                 log(`${p.n} evoluiu: agora é ${petName(p, o)}!`, 'p');
                 sfx('tadaa');
                 if (PET) FXP.levelUp(PET);

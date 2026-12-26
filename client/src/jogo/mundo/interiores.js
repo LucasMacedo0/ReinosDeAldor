@@ -399,6 +399,12 @@ function enterHouse(d) {
   }
   const tav = isTavern(d) || d.o.s === 'x:casa_taverna';
   P.house = null;
+  /* só a taverna abre: as outras casas têm dono */
+  if (!tav) {
+    if (now - (P.trancaT || 0) > 2500) log('A porta está trancada. Esta casa tem dono.', 'w');
+    P.trancaT = now;
+    return;
+  }
   $set_MAP(buildInterior(d, tav));
   $set_MONS([]);
   $set_ALLY([]);

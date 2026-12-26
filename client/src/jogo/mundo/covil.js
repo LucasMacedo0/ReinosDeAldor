@@ -7,6 +7,7 @@
    ===================================================================== */
 import { T, cheb } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
+import { atkRef, monStats } from '../../regras/atributos.js';
 import { P, RUN, MAP, MONS, $set_MONS, now, A } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { flash, shake } from '../../motor/efeitos/particulas.js';
@@ -25,7 +26,7 @@ import { GDG, gGuest, gSend } from '../../rede/dungeon-grupo.js';
 
 const ONDE = [198, 102],
   CIDADE = 'nevalia',
-  RENDE = [1.1, 1.6, 2.3], // o servidor usa os mesmos números (conferencia/ritmo.js)
+  RENDE = 0.1, // aqui não é lugar de subir de nível: 10% da experiência e do ouro (o servidor usa o mesmo número)
   PEDACOS = 5,
   VOLTA = 10000,
   MAX = 18;
@@ -106,7 +107,7 @@ const pedacos = () => CH.mats.pedaco_chave || 0,
 function openCovil() {
   openWin(
     'Covil dos Uivos',
-    `<p>Uma toca funda, cheia de lobo. São <b>3 andares</b>: quanto mais fundo, mais forte e mais rende.</p>
+    `<p>Uma toca funda, cheia de lobo. São <b>3 andares</b>, cada um mais forte que o anterior. Aqui quase não se ganha experiência nem ouro: o que vale é a chave e a Matriarca.</p>
     ${ANDARES.map((a, i) => `<div class="row"><div><b>Andar ${i + 1} · ${a.nome}</b><small>${['para caçar tranquilo', 'já machuca', 'melhor levar companhia'][i]}</small></div></div>`).join('')}
     <p class="mut">Os monstros soltam pedaços de chave. Com ${PEDACOS} você acorda a Matriarca no altar do último andar. Você tem ${pedacos()}. Se cair sozinho, volta para a cidade e desce tudo de novo.</p>
     <div class="acts"><button class="gbtn" id="cvY">Descer</button><button class="sbtn" data-x>Agora não</button></div>`,
@@ -202,8 +203,8 @@ setInterval(() => {
     const covil = noCovil() && !m.ah;
     if (covil && !m.rendeu) {
       m.rendeu = 1;
-      m.xp *= RENDE[RUN.floor - 1];
-      m.gold *= RENDE[RUN.floor - 1];
+      m.xp *= RENDE;
+      m.gold *= RENDE;
     }
     const r = k0(m);
     if (!covil || MONS.includes(m)) return r;
@@ -227,12 +228,21 @@ setInterval(() => {
   });
 }
 /* ---------- altar ---------- */
-function acorda(nome) {
+/* quanto o herói passa do esperado para o nível dele (1 = equipamento comum) */
+const poder = () => Math.max(1, Math.min(8, (atkRef() * 8) / Math.max(1, monStats('lobo', CH.lvl).mhp)));
+/* a Matriarca tem uma vez e meia a força de um chefe à altura de quem a acordou */
+function acorda(nome, deQuem = 1) {
   if (RUN.bossAlive) return;
   shake(10);
   sfx('wolf');
   if (nome) log(`${nome} usou a chave no altar.`, 'b');
-  spawnBoss();
+  const antes = RUN.fi.forca;
+  RUN.fi.forca = 1.5 * Math.max(poder(), Math.min(8, +deQuem || 1));
+  try {
+    spawnBoss();
+  } finally {
+    RUN.fi.forca = antes;
+  }
 }
 GDG.chave = acorda;
 function altar() {
@@ -240,7 +250,7 @@ function altar() {
   if (pedacos() < PEDACOS)
     return log(`O altar tem o encaixe de uma chave. Faltam ${PEDACOS - pedacos()} pedaços.`, 'w');
   CH.mats.pedaco_chave -= PEDACOS;
-  if (gGuest()) gSend({ k: 'chave' }, OL.dg.host);
+  if (gGuest()) gSend({ k: 'chave', p: Math.round(poder() * 100) / 100 }, OL.dg.host);
   else acorda();
   saveAcct();
 }

@@ -738,7 +738,7 @@ $set_openPets(async function (shop) {
               petBonus({ pets: { active: p.id, owned: { [p.id]: o } } }, B);
               return (B[p.stat] || 0).toFixed(1).replace('.', ',');
             })()}%</b> ${STAT_NAMES[p.stat]}</span></div>
-      <div class="acts"><button class="gbtn" data-pa="usa">${at ? 'Guardar' : 'Levar junto'}</button><button class="sbtn" data-pa="come" ${CH.gold >= c1 && o.lvl < PET_NV ? '' : 'disabled'}>${o.lvl >= PET_NV ? 'Nível máximo' : 'Alimentar · ' + fmt(c1)}</button>${lote > 1 ? `<button class="sbtn" data-pa="lote">+${lote} níveis · ${fmt(clote)}</button>` : ''}<button class="${o.lvl >= PET_NV && !o.lado ? 'gbtn' : 'sbtn'}" data-pa="lado" title="Lado Sombrio ou Divino, no nível 1.000">${o.lado ? 'Trocar de lado' : 'Evoluir PET'}</button></div>`
+      <div class="acts"><button class="gbtn" data-pa="usa">${at ? 'Guardar' : 'Levar junto'}</button><button class="sbtn" data-pa="come" ${CH.gold >= c1 && o.lvl < PET_NV ? '' : 'disabled'}>${o.lvl >= PET_NV ? 'Nível máximo' : 'Alimentar · ' + fmt(c1)}</button>${lote > 1 ? `<button class="sbtn" data-pa="dez" title="Alimenta 10 vezes seguidas, ou até o ouro acabar">×10</button>` : ''}${lote > 10 ? `<button class="sbtn" data-pa="lote">+${lote} níveis · ${fmt(clote)}</button>` : ''}<button class="${o.lvl >= PET_NV && !o.lado ? 'gbtn' : 'sbtn'}" data-pa="lado" title="Lado Sombrio ou Divino, no nível 1.000">${o.lado ? 'Trocar de lado' : 'Evoluir PET'}</button></div>`
           : `<div class="npt"><span>${ic('crossed-swords')}<b>25%</b> do seu ataque por golpe</span><span>${ic('sparkles')}<b>+${p.v}%</b> ${STAT_NAMES[p.stat]}</span></div><div class="acts">${p.quest ? '<p class="mut">Vença o Pico do Inverno Eterno, no Santuário das Quests.</p>' : p.event ? '<p class="mut">Derrote o Krampus no evento de Natal.</p>' : shop ? `<button class="gbtn" data-pa="compra" ${CH.gold >= p.price ? '' : 'disabled'}>Adotar · ${fmt(p.price)} ouro</button>` : '<button class="gbtn" data-pa="kaia">Ir até a Kaia para adotar</button>'}</div>`
       }</section>
     <section class="npe"><div class="nseg">${[
@@ -830,6 +830,7 @@ $set_openPets(async function (shop) {
           kaia: () => irNpc(['kaia']),
           come: () => sobe(1),
           lote: () => sobe(lote),
+          dez: () => sobe(10),
           bau: () => {
             if (CH.gold < petBau() || petItens().length >= PET_MAX) return;
             CH.gold -= petBau();
@@ -1003,12 +1004,15 @@ $set_openParty(function () {
   const card = (nm, c, sub, bt = '', tag = '') =>
     `<div class="ngm" style="--c:${cor(c)}">${ic(CLS_I[c] || 'male')}<b>${esc(nm)}</b>${tag ? `<em>${tag}</em>` : ''}<small>${(CLASSES[c] || {}).nome || ''}</small><small>${sub}</small>${bt}</div>`;
   const membros = on
-    ? OL.party.map(m => card(
+    ? OL.party.map(m =>
+        card(
           m.name,
           m.cls,
           `nível ${fmt(m.lvl || 1)}`,
-          m.id === OL.me ? '' : `<button class="sbtn" data-px="${+m.id}">Puxar até mim</button>`,
-          m.id === OL.me ? 'você' : '',
+          m.id === OL.me
+            ? ''
+            : `<button class="sbtn" data-px="${+m.id}">Puxar até mim</button>${OL.pl === OL.me ? `<button class="sbtn" data-pl="${+m.id}">Passar a liderança</button><button class="sbtn" data-pe="${+m.id}">Expulsar</button>` : ''}`,
+          m.id === OL.pl ? (m.id === OL.me ? 'você · líder' : 'líder') : m.id === OL.me ? 'você' : '',
         ),
       )
     : [
@@ -1091,6 +1095,15 @@ $set_openParty(function () {
             }),
         );
         b.querySelectorAll('[data-px]').forEach(x => (x.onclick = () => puxar(+x.dataset.px, x)));
+        b.querySelectorAll('[data-pl]').forEach(x => (x.onclick = () => olSend({ t: 'plid', id: +x.dataset.pl })));
+        b.querySelectorAll('[data-pe]').forEach(
+          x =>
+            (x.onclick = () => {
+              if (x.dataset.certo) return olSend({ t: 'pkick', id: +x.dataset.pe });
+              x.dataset.certo = 1;
+              x.textContent = 'Expulsar mesmo?';
+            }),
+        );
         q('#pHero', () => {
           D.heroic = !D.heroic;
           log(

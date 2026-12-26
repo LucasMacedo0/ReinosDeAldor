@@ -18,7 +18,7 @@ export function matador(f, L, forca, ajuda) {
 
 export const MINA = id => /^mina/.test(id) && id !== 'minas'; // a mina da cidade: desce por escada, sem precisar vencer monstros
 const AND = { maxNatal: 2000 };
-const CACA = [1.1, 1.6, 2.3]; // covil: quanto rende cada andar (o mesmo número do jogo)
+const CACA = 0.1; // covil: rende 10% (o mesmo número do jogo)
 
 /* loc = { id, f, g }: dungeon, andar e se está em grupo. tab = nível de cada dungeon */
 export function ritmo(f, lvl, loc, tab, ev, ajuda) {
@@ -38,7 +38,7 @@ export function ritmo(f, lvl, loc, tab, ev, ajuda) {
             : loc.id === 'portal'
               ? lvl + 15
               : lvl + 25,
-    dif = loc.id === 'caca' ? CACA[Math.min(3, fl) - 1] : dgDif(loc.id),
+    dif = loc.id === 'caca' ? CACA : dgDif(loc.id),
     forca = q ? dif * (1 + ((fl - 1) % 10) * 0.06) * (1 + 0.12 * Math.log(1 + Math.floor((fl - 1) / 10))) : 1;
   const k = (o.k = matador(f, L, forca, ajuda));
   if (!k) {

@@ -29,6 +29,14 @@ const BAGF = { slot: '', r: [], q: '', sort: 'r', better: false, multi: false, p
 /* tipo na ordem do corpo (arma, elmo, peitoral…), depois raridade e nível */
 const ORDEM = Object.fromEntries(SLOTS.map((s, i) => [s.id, i])),
   porTipo = (a, b) => ORDEM[a.slot] - ORDEM[b.slot] || b.r - a.r || b.ilvl - a.ilvl || itemScore(b) - itemScore(a);
+/* gemas: as melhores primeiro e as iguais juntas. Materiais: por assunto (minério, planta, peixe…) e nome */
+const ordemGema = ([a], [b]) => {
+    const [ia, ta] = a.split('_'),
+      [ib, tb] = b.split('_');
+    return tb - ta || GEMS.findIndex(g => g.id === ia) - GEMS.findIndex(g => g.id === ib);
+  },
+  ordemMat = ([a], [b]) =>
+    CH.set.matArr ? (MATS[a].i || '').localeCompare(MATS[b].i || '') || MATS[a].n.localeCompare(MATS[b].n, 'pt') : 0;
 function arruma() {
   CH.inv.sort(porTipo);
   Object.assign(BAGF, { sort: 'slot', slot: '', r: [], q: '', better: false });
@@ -311,6 +319,7 @@ function openBag() {
   const gems =
     Object.entries(CH.gems)
       .filter(([, n]) => n > 0)
+      .sort(ordemGema)
       .map(([k, n]) => {
         const [id, t] = k.split('_');
         const G = GEMS.find(x => x.id === id);
@@ -320,6 +329,7 @@ function openBag() {
   const mats =
     Object.entries(CH.mats)
       .filter(([, n]) => n > 0)
+      .sort(ordemMat)
       .map(
         ([k, n]) =>
           `<div class="mcell" style="--rc:${MATS[k].c}">${ic(MATS[k].i)}<b>${MATS[k].n}</b><i>×${fmt(n)}</i></div>`,
@@ -367,7 +377,7 @@ function openBag() {
       <div class="igrid i2grid">${inv.map(i => itemCell(i, bagSel === i.uid)).join('')}${'<div class="it slot0"></div>'.repeat(empties)}${!inv.length && filtered ? '<p class="mut" style="grid-column:1/-1">Nada aqui com esses filtros.</p>' : ''}</div>
       <div class="acts i2foot"><button class="gbtn" id="bBest" title="Coloca o item mais forte da mochila em cada espaço">▲ Equipar os melhores</button><button class="sbtn" id="bArr" title="Organiza por tipo e, dentro de cada tipo, do mais raro para o mais comum">Arrumar</button><button class="sbtn" id="bQuick">⚡ Venda rápida</button><button class="sbtn" id="bLoot">Auto venda</button></div></section>
     <section class="i2det">${det}</section></div>`
-      : `<div class="mgrid2 bagm">${bagTab === 'gems' ? gems : mats}</div>`
+      : `<div class="mgrid2 bagm">${bagTab === 'gems' ? gems : mats}</div>${bagTab === 'mats' ? `<div class="acts"><button class="sbtn" id="bArrM">${CH.set.matArr ? 'Ordem de chegada' : 'Arrumar'}</button></div>` : ''}`
   }`,
     {
       cls: 'enorme',
@@ -446,6 +456,12 @@ function openBag() {
         if (q('#bSlot'))
           q('#bSlot').onchange = e => {
             BAGF.slot = e.target.value;
+            openBag();
+          };
+        if (q('#bArrM'))
+          q('#bArrM').onclick = () => {
+            CH.set.matArr = !CH.set.matArr;
+            saveAcct();
             openBag();
           };
         if (q('#bArr'))

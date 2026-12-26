@@ -342,7 +342,7 @@ function openForge(it) {
               const fc = 5 * (sel.ref + 1),
                 hv = CH.mats.fragmento || 0;
               return `<label class="sel"><input type="checkbox" id="fFrag" ${forgeFrag && hv >= fc ? 'checked' : ''} ${hv >= fc ? '' : 'disabled'}> Usar ${fc} Fragmentos Arcanos (+15% de chance) · você tem ${fmt(hv)}</label>`;
-            })()}<div class="acts"><button class="gbtn" id="fRef" ${can ? '' : 'disabled'}>Refinar</button></div>`
+            })()}<div class="acts"><button class="gbtn" id="fRef" ${can ? '' : 'disabled'}>Refinar</button>${sel.ref < 15 ? `<select id="fAte" aria-label="Refinar até">${Array.from({ length: 15 - sel.ref }, (_, i) => `<option value="${sel.ref + 1 + i}" ${forgeAte === sel.ref + 1 + i ? 'selected' : ''}>até +${sel.ref + 1 + i}</option>`).join('')}</select><button class="sbtn" id="fRefAte" ${can ? '' : 'disabled'} title="Repete o refino até chegar lá ou até acabar o ouro ou o minério">Refinar até lá</button>` : ''}</div>`
       }
     <h4>Engastes (${sel.sock.length})</h4>${sel.sock.length ? sel.sock.map((g, i) => (g ? `<div class="row"><div>Engaste ${i + 1}: ${GEMS.find(x => x.id === g.split('_')[0]).n} ${GEM_TIERS[g.split('_')[1] - 1]}</div><button data-rm="${i}">Remover</button></div>` : `<div class="row"><div>Engaste ${i + 1}: vazio</div>${gemOpts ? `<select data-g="${i}"><option value="">Escolher gema…</option>${gemOpts}</select>` : '<span class="mut">sem gemas</span>'}</div>`)).join('') : '<p class="mut">Itens raros ou melhores têm engastes.</p>'}</div>`;
   }
@@ -361,32 +361,71 @@ function openForge(it) {
               openForge();
             }),
         );
+        /* um golpe de martelo: gasta, sorteia e devolve 1 (subiu), 0 (falhou) ou -1 (caiu um nível) */
+        const martelo = () => {
+          const c = refineCost(sel);
+          if (sel.ref >= 15 || CH.gold < c.gold || (CH.mats[c.ore] || 0) < c.oreN) return null;
+          CH.gold -= c.gold;
+          CH.mats[c.ore] -= c.oreN;
+          track('refine');
+          const fc = 5 * (sel.ref + 1),
+            useF = b.querySelector('#fFrag') && b.querySelector('#fFrag').checked && (CH.mats.fragmento || 0) >= fc;
+          forgeFrag = useF;
+          if (useF) CH.mats.fragmento -= fc;
+          if (Math.random() * 100 < REFINE_CHANCE[sel.ref] + (useF ? 15 : 0)) {
+            sel.ref++;
+            return 1;
+          }
+          if (sel.ref >= 7 && Math.random() < 0.5) {
+            sel.ref--;
+            return -1;
+          }
+          return 0;
+        };
         const f = b.querySelector('#fRef');
         if (f)
           f.onclick = () => {
-            const c = refineCost(sel);
-            CH.gold -= c.gold;
-            CH.mats[c.ore] -= c.oreN;
-            track('refine');
+            const r = martelo();
+            if (r == null) return;
             sfx('hammer');
-            const fc = 5 * (sel.ref + 1),
-              useF = b.querySelector('#fFrag') && b.querySelector('#fFrag').checked && (CH.mats.fragmento || 0) >= fc;
-            forgeFrag = useF;
-            if (useF) CH.mats.fragmento -= fc;
-            if (Math.random() * 100 < REFINE_CHANCE[sel.ref] + (useF ? 15 : 0)) {
-              sel.ref++;
+            if (r > 0) {
               log(`Sucesso! ${sel.name} agora é +${sel.ref}.`, 'y');
               const [x, y] = efeet(P);
               FXP.loot(x, y, '#f2d488');
-            } else {
-              if (sel.ref >= 7 && Math.random() < 0.5) {
-                sel.ref--;
-                log(`O refino falhou e o item caiu para +${sel.ref}.`, 'r');
-              } else log('O refino falhou.', 'r');
-            }
+            } else log(r < 0 ? `O refino falhou e o item caiu para +${sel.ref}.` : 'O refino falhou.', 'r');
             calcStats(CH);
             openForge();
           };
+        const ate = b.querySelector('#fRefAte');
+        if (ate) {
+          b.querySelector('#fAte').onchange = e => (forgeAte = +e.target.value);
+          ate.onclick = () => {
+            const alvo = +b.querySelector('#fAte').value,
+              ouro = CH.gold;
+            let n = 0,
+              quedas = 0;
+            while (sel.ref < alvo && n < 500) {
+              const r = martelo();
+              if (r == null) break;
+              n++;
+              if (r < 0) quedas++;
+            }
+            if (!n) return;
+            sfx('hammer');
+            forgeAte = alvo;
+            log(
+              `${n} ${n === 1 ? 'tentativa' : 'tentativas'}, ${fmt(ouro - CH.gold)} de ouro${quedas ? ` e ${quedas} ${quedas === 1 ? 'queda' : 'quedas'}` : ''}: ${sel.name} ${sel.ref >= alvo ? 'chegou a' : 'parou em'} +${sel.ref}.`,
+              sel.ref >= alvo ? 'y' : 'w',
+            );
+            if (sel.ref >= alvo) {
+              const [x, y] = efeet(P);
+              FXP.loot(x, y, '#f2d488');
+            }
+            calcStats(CH);
+            saveAcct();
+            openForge();
+          };
+        }
         b.querySelectorAll('[data-g]').forEach(
           s =>
             (s.onchange = () => {
@@ -425,6 +464,7 @@ function forgeTabBind(b) {
       }),
   );
 }
+let forgeAte = 0;
 function openJeweler() {
   const rows = GEMS.map(G =>
     [1, 2, 3, 4]
@@ -439,9 +479,28 @@ function openJeweler() {
   ).join('');
   openWin(
     'Safira, a Joalheira',
-    `<p>“Gemas dão poder aos engastes dos seus itens. Junte três iguais e eu fundo numa melhor.”</p>${rows || '<p class="mut">Você não tem 3 gemas iguais para fundir.</p>'}`,
+    `<p>“Gemas dão poder aos engastes dos seus itens. Junte três iguais e eu fundo numa melhor.”</p>${rows ? '<div class="acts"><button class="gbtn" id="jwTudo">Fundir todas</button></div>' : ''}${rows || '<p class="mut">Você não tem 3 gemas iguais para fundir.</p>'}`,
     {
       after: b => {
+        const tudo = b.querySelector('#jwTudo');
+        if (tudo)
+          tudo.onclick = () => {
+            /* do nível mais baixo para o mais alto: as que nascem de uma fusão já entram na próxima */
+            let n = 0;
+            for (const t of [1, 2, 3, 4])
+              for (const G of GEMS) {
+                const k = G.id + '_' + t,
+                  q = Math.floor((CH.gems[k] || 0) / 3);
+                if (!q) continue;
+                CH.gems[k] -= q * 3;
+                CH.gems[G.id + '_' + (t + 1)] = (CH.gems[G.id + '_' + (t + 1)] || 0) + q;
+                n += q;
+              }
+            log(`${n} ${n === 1 ? 'fusão feita' : 'fusões feitas'}.`, 'p');
+            sfx('hammer');
+            saveAcct();
+            openJeweler();
+          };
         b.querySelectorAll('[data-cb]').forEach(
           x =>
             (x.onclick = () => {

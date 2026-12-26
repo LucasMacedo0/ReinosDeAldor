@@ -367,6 +367,18 @@ setInterval(() => {
   gSend({ k: 'hit', h }, OL.dg.host);
 }, 100);
 
+/* saiu ou foi tirado do grupo: não fica na dungeon dos outros */
+setInterval(() => {
+  if (!OL.dg || !RUN) return;
+  const no = id => (OL.party || []).some(q => q.id === id);
+  if (gGuest() && !no(OL.dg.host)) {
+    OL.dg = null;
+    OL.rp.clear();
+    log('Você não está mais no grupo. Voltando para a cidade.', 'w');
+    leaveRun0();
+  } else if (gHost()) for (const id of [...OL.dg.guests]) if (!no(id)) OL.dg.guests.delete(id);
+}, 1000);
+
 /* ---------- mensagens do grupo ---------- */
 function gRecv(m) {
   const d = m.d || {};
@@ -465,7 +477,7 @@ function gRecv(m) {
         }
       break;
     case 'chave':
-      if (gHost() && RUN.d.caca && GDG.chave) GDG.chave(m.name);
+      if (gHost() && RUN.d.caca && GDG.chave) GDG.chave(m.name, d.p);
       break;
     case 'dmg':
       if (gGuest() && m.from === OL.dg.host && P && !P.dead) {
