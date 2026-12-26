@@ -438,7 +438,7 @@ function layGrip(id, ja) {
     g.hidden = false;
     g.innerHTML = `<span title="Arraste para mover">⠿ ${LAY.P[id].n}</span><button data-lg="r" title="Voltar este painel ao padrão" aria-label="Voltar ao padrão">↺</button>${LAY.P[id].so ? '' : '<button data-lg="x" title="Esconder" aria-label="Esconder">✕</button>'}`;
   }
-  const h = 22,
+  const h = ehCel() ? 36 : 22,
     y = r.top > h + 2 ? r.top - h : r.bottom;
   g.style.top = Math.min(y, innerHeight - h) + 'px';
   g.style.left = clamp(r.left + r.width / 2, 70, innerWidth - 70) + 'px';
@@ -476,7 +476,10 @@ function layEdita(v) {
     $('hud').appendChild(b);
   }
   if (b) b.hidden = !v;
-  if (!v) laySave();
+  if (!v) {
+    layGripSai(); // no celular não há mouse saindo do painel para esconder a alça
+    laySave();
+  }
 }
 function layPadrao() {
   if (ACCT && ACCT.ui) delete ACCT.ui[layChave()];

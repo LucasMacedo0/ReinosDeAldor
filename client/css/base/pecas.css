@@ -106,6 +106,15 @@ svg.inl {
   background: radial-gradient(ellipse at 50% 40%, rgba(30, 24, 14, 0.55), rgba(4, 5, 7, 0.92) 75%);
 }
 
+/* cartão mais alto que a tela: o começo dele não pode sumir em cima */
+.scr:has(> .card) {
+  align-items: flex-start;
+}
+
+.scr > .card {
+  margin-block: auto;
+}
+
 .card {
   width: min(420px, 100%);
   padding: 26px 24px;
@@ -349,6 +358,11 @@ svg.inl {
   font-weight: 700;
 }
 
+.row > button {
+  flex: none;
+  max-width: 100%;
+}
+
 .row small {
   display: block;
   color: var(--mut);
@@ -475,7 +489,7 @@ svg.inl {
 }
 
 .keys .row {
-  padding: 4px 0;
+  padding: 4px 8px;
 }
 
 .row .chips button {
@@ -698,12 +712,13 @@ body.cel {
   --sar: env(safe-area-inset-right, 0px);
   --ct: calc(112px + var(--sat));
   --cb: calc(var(--barh, 150px) + 12px + var(--sab));
+  --bdg: 37px; /* altura dos botões do quadro da dungeon */
 }
 
 body.cel #runBox .mode button,
 body.cel #runBox .trava,
 body.cel #runBox .runB button {
-  min-height: 32px !important;
+  min-height: var(--bdg) !important;
   padding: 0 4px;
   font-size: 11.5px !important;
   margin: 0;
@@ -739,9 +754,31 @@ body.cel .bigbar.x span {
 body.cel.deitado {
   --ct: calc(6px + var(--sat));
   --cb: calc(6px + var(--sab));
+  --bdg: 32px;
 }
 
 body.cel .xbtn {
   width: 42px;
   height: 42px;
+}
+
+body.cel .sw {
+  gap: 8px;
+  margin-top: 8px;
+}
+
+body.cel .sw button {
+  width: 38px;
+  height: 38px;
+}
+
+body.cel #create .chips button {
+  min-height: 40px;
+}
+
+/* celular baixo: quadro da dungeon mais curto, para não encostar na vida do alvo */
+@media (max-height: 700px) {
+  body.cel {
+    --bdg: 32px;
+  }
 }

@@ -81,7 +81,7 @@ import { openGift, openEmotes, openFriends, needNet, qkDots, SOC, $set_qkDots } 
 import { openPartidas } from '../../rede/partidas.js';
 import { openLado } from '../../jogo/pets/lados.js';
 import { saltaPara } from '../../jogo/mundo/castelos.js';
-import { layPadrao, layEdita, layGet, LAY } from '../hud/arranjo.js';
+import { layPadrao, layEdita, layGet, LAY, ehCel } from '../hud/arranjo.js';
 import { icHD } from './brasoes.js';
 import { openGuilda } from './guilda.js';
 import { openRanks } from './ranking.js';
@@ -233,21 +233,32 @@ $set_openMenu(function (tab) {
         '',
       )}</div><p class="mut">No Automático, o jogo baixa a qualidade se começar a travar. Em computador mais simples, use Média ou Baixa.</p>${liga('oFps', 'Mostrar os quadros por segundo', GFX.showFps)}<h4>Painéis na tela</h4><div class="acts"><button class="sbtn" id="oLay">Mover e mudar o tamanho</button><button class="sbtn" id="oLayP">Voltar ao padrão</button></div>`,
     som: `${liga('oMute', 'Som e música', !CFG.mute)}${liga('oNotif', 'Avisos no celular', CH.set.notif, 'Avisa quando o modo idle termina e quando há invasão')}`,
-    controles: `<div class="nkeys">${[
-      ['Clique', 'Andar, atacar, falar e coletar'],
-      [
-        `${keyLabel(keyOf('up'))} ${keyLabel(keyOf('left'))} ${keyLabel(keyOf('down'))} ${keyLabel(keyOf('right'))}`,
-        'Andar',
-      ],
-      [`${keyLabel(keyOf('sk1'))} a ${keyLabel(keyOf('sk10'))}`, 'Habilidades'],
-      [`${keyLabel(keyOf('potH'))} · ${keyLabel(keyOf('potM'))}`, 'Poções de vida e de mana'],
-      [keyLabel(keyOf('target')), 'Próximo alvo'],
-      ['Enter', 'Escrever no chat'],
-    ]
+    controles: `<div class="nkeys">${(ehCel()
+      ? [
+          ['Direcional', 'Arraste para andar'],
+          ['Chão', 'Toque para ir até lá'],
+          ['Monstro ou pessoa', 'Toque para atacar ou falar'],
+          ['Habilidade', 'Toque para usar, segure para ver o que faz'],
+          ['Ampulheta', 'Liga e desliga o macro'],
+          ['Espada', 'Liga e desliga o ataque automático'],
+          ['Mensagens', 'Toque nelas para abrir a conversa'],
+        ]
+      : [
+          ['Clique', 'Andar, atacar, falar e coletar'],
+          [
+            `${keyLabel(keyOf('up'))} ${keyLabel(keyOf('left'))} ${keyLabel(keyOf('down'))} ${keyLabel(keyOf('right'))}`,
+            'Andar',
+          ],
+          [`${keyLabel(keyOf('sk1'))} a ${keyLabel(keyOf('sk10'))}`, 'Habilidades'],
+          [`${keyLabel(keyOf('potH'))} · ${keyLabel(keyOf('potM'))}`, 'Poções de vida e de mana'],
+          [keyLabel(keyOf('target')), 'Próximo alvo'],
+          ['Enter', 'Escrever no chat'],
+        ]
+    )
       .map(([k, t]) => `<kbd>${k}</kbd><span>${t}</span>`)
       .join(
         '',
-      )}</div><div class="acts"><button class="gbtn" id="oKeys">Mudar as teclas</button><button class="sbtn" id="oTut">Rever o tutorial</button></div>`,
+      )}</div><div class="acts">${ehCel() ? '' : '<button class="gbtn" id="oKeys">Mudar as teclas</button>'}<button class="sbtn" id="oTut">Rever o tutorial</button></div>`,
     conta: `<div class="nper"><canvas id="mFig" width="128" height="128"></canvas><div><b>${esc(CH.name)}</b><span>${CLASSES[CH.cls].nome} · nível ${fmt(CH.lvl)}</span><small>Poder ${fmt(power(CH))}</small></div></div><div class="ngrid">${atl('hourglass', 'Salvar agora', 'guarda o progresso', 'oSave')}${atl('male', 'Trocar personagem', 'voltar para a lista', 'oChars')}${installEvt ? atl('castle', 'Instalar o jogo', 'abre como aplicativo', 'oInst') : ''}${atl('dungeon-gate', 'Sair da conta', '', 'oOut', 'verm')}</div>`,
   };
   openWin(

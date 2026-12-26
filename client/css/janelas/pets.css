@@ -38,6 +38,16 @@
   image-rendering: pixelated;
 }
 
+.evof .evx {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  font:
+    900 28px/1 'Nunito Sans',
+    sans-serif;
+}
+
 .evof button[aria-pressed='true'] {
   border-color: var(--gold2);
   box-shadow: 0 0 10px rgba(242, 212, 136, 0.4);
@@ -170,6 +180,12 @@
     flex-direction: row;
     overflow-x: auto;
   }
+}
+
+.lado .gbtn {
+  max-width: 100%;
+  padding: 6px 10px;
+  white-space: normal;
 }
 
 .lado canvas {

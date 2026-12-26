@@ -495,7 +495,7 @@ body.cel #chat.aberto .chtabs {
 }
 
 body.cel #chat.aberto .chtabs button {
-  min-height: 36px;
+  min-height: 40px;
   font-size: 12px;
   padding: 0 4px;
 }
@@ -566,4 +566,10 @@ body.cel #hud #chat #log {
 body.cel #hud.luta79 #chat.aberto,
 body.cel #hud.luta79 #chat.aberto * {
   pointer-events: auto !important;
+}
+
+body.cel #chat .chmin {
+  flex: 0 0 42px !important;
+  min-height: 40px;
+  font-size: 18px;
 }

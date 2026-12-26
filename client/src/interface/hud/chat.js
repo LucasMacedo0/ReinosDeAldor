@@ -394,7 +394,12 @@ if (admShow0)
     const f = $('admCmd');
     if (f) f.hidden = true;
     const i = $('chI');
-    if (i) i.placeholder = isAdm() ? 'Enter: falar · /comando do ADM' : 'Enter para falar… (/ajuda)';
+    if (i)
+      i.placeholder = isAdm()
+        ? 'Enter: falar · /comando do ADM'
+        : document.body.classList.contains('cel')
+          ? 'Escreva aqui…'
+          : 'Enter para falar… (/ajuda)';
   });
 
 export { netSend, chatPush, drawBubbles, NET, chatMudo, showBubble, CHAT, chatRender, BUBBLES };

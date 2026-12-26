@@ -223,3 +223,12 @@ body.cel :is(#tf, #bossbar, #arenaH, #evH, #torH) {
   transform: translateX(-50%);
   box-sizing: border-box;
 }
+
+/* tela baixa: as três bênçãos lado a lado, para a última não ficar fora da tela */
+@media (max-height: 520px) {
+  #torB .frame {
+    width: min(640px, 100%);
+    padding: 14px;
+    box-sizing: border-box;
+  }
+}

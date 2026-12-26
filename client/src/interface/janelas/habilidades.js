@@ -58,6 +58,7 @@ function avgHit(mult, o) {
   for (let i = 0; i < 40; i++) t += rollDmg(mult, o).v;
   return t / 40;
 }
+const quadros = n => String(n).replace('.', ',') + (n === 1 ? ' quadro' : ' quadros');
 const secs = ms => (ms / 1000).toFixed(ms % 1000 ? 1 : 0).replace('.', ',') + ' s';
 /* o que a habilidade faz, em números, com os seus atributos de agora */
 function skillNumbers(s) {
@@ -83,7 +84,7 @@ function skillNumbers(s) {
             .map(([k, v]) => statLine(k, v, 1))
             .join(', '),
         ],
-        ['Salto', s.pulo + ' quadros'],
+        ['Salto', quadros(s.pulo)],
       );
       break;
     case 'colhe':
@@ -108,14 +109,14 @@ function skillNumbers(s) {
       break;
     case 'aoe':
     case 'aoeT':
-      L.push(['Dano', `~${per({ aoe: 1 })} em cada inimigo`], ['Raio', String(s.rad).replace('.', ',') + ' quadros']);
+      L.push(['Dano', `~${per({ aoe: 1 })} em cada inimigo`], ['Raio', quadros(s.rad)]);
       break;
     case 'zone': {
       const n = Math.floor(s.dur / s.tick);
       L.push(
         ['Dano', `~${per({ aoe: 1 })} a cada ${secs(s.tick)}`],
         ['Total', `~${fmt(avgHit(m, { ...o, aoe: 1 }) * n)} em ${secs(s.dur)}`],
-        ['Raio', String(s.rad).replace('.', ',') + ' quadros'],
+        ['Raio', quadros(s.rad)],
       );
       if (s.heal) L.push(['Cura', `${s.heal}% da vida por pulso`]);
       break;
@@ -191,7 +192,7 @@ function openSkills() {
         .map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`)
         .join(
           '',
-        )}<dt>Custo</dt><dd>${fmt(custoOf(s))} de ${esc(C.res || 'mana')}</dd><dt>Recarga</dt><dd>${secs(cdOf(s))}</dd>${s.range ? `<dt>Alcance</dt><dd>${s.range} quadros</dd>` : ''}</dl></div>`;
+        )}<dt>Custo</dt><dd>${fmt(custoOf(s))} de ${esc(C.res || 'mana')}</dd><dt>Recarga</dt><dd>${secs(cdOf(s))}</dd>${s.range ? `<dt>Alcance</dt><dd>${quadros(s.range)}</dd>` : ''}</dl></div>`;
   };
   const slots = S.map((id, i) => {
     const s = id && L.find(x => x.id === id);

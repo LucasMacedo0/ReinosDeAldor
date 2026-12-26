@@ -293,6 +293,10 @@
   }
 }
 
+body.cel #evH .ev1 button {
+  min-height: 38px;
+}
+
 body.cel.deitado :is(#tf, #bossbar, #arenaH, #evH, #torH, #evB, #ivH) {
   left: calc(50% + 65px);
 }

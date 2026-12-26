@@ -653,7 +653,7 @@ async function pvpPede(o) {
   olSend({ ...o, snap: pvpSnap(!!o.eq) });
 }
 function pvpPanel() {
-  if (!window.ONLINE) return '<p class="mut">O PvP online funciona quando o jogo está no servidor .</p>';
+  if (!window.ONLINE) return '<p class="mut">O PvP online funciona quando o jogo está no servidor.</p>';
   return `<div class="pvpbox"><p>Lute contra outro jogador de verdade. Vitória: <b>+15</b> pontos de ranking · derrota: <b>−10</b>.</p>
     <div class="row"><div><b>Formato</b><small>Batalha 5×5 com torres e bandeira</small></div><div class="chips"><button aria-pressed="true">1×1</button><button id="pv55">5×5</button></div></div>
     ${pvpModo(CH.set.pvpEq !== false)}

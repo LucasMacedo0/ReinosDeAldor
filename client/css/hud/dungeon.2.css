@@ -19,8 +19,54 @@ body.cel.deitado :is(#dpsM, #medH, #mineL) {
   right: calc(6px + var(--sar));
 }
 
+/* o medidor aberto desce até a vida: fica ao lado do mapa, fora dos botões */
+body.cel.deitado #medH {
+  top: calc(62px + var(--sat)) !important;
+  right: calc(122px + var(--sar));
+}
+
 body.cel #runBox .runB button {
   white-space: nowrap;
   font-size: 10.5px !important;
   letter-spacing: -0.2px;
+}
+
+/* tela baixa (1366×768): os botões de baixo apareciam cortados. O quadro fica mais justo e
+   "Sair da dungeon" fica sempre à vista, mesmo quando o resto precisa rolar */
+@media (min-width: 761px) and (max-height: 799px) {
+  body:not(.cel) #side:has(#runBox:not([hidden])) {
+    padding-block: 7px;
+  }
+
+  body:not(.cel) #runBox .mode {
+    margin: 5px 0;
+  }
+
+  body:not(.cel) #runBox .mode button {
+    min-height: 32px;
+  }
+
+  body:not(.cel) #runBox .runB {
+    position: sticky;
+    bottom: -8px;
+    margin-bottom: -8px;
+    padding-bottom: 8px;
+    margin-top: 5px;
+    background: #14100c;
+  }
+
+  body:not(.cel) #runBox .runB button {
+    min-height: 34px;
+  }
+}
+
+/* notebook com a barra do navegador (uns 650 px de altura): a conversa cede três linhas ao quadro da dungeon */
+@media (min-width: 761px) and (max-width: 1639px) and (max-height: 767px) {
+  body:not(.cel) #side:has(#runBox:not([hidden])) {
+    max-height: calc(100vh - var(--topb) - 82px - var(--barh, 150px) - 178px);
+  }
+
+  body:not(.cel) #hud:has(#runBox:not([hidden])) #chat #log {
+    height: 72px;
+  }
 }

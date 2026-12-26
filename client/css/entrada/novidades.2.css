@@ -8,6 +8,13 @@
   font-size: 18px;
 }
 
+/* criar conta não cabe em tela baixa: sobra espaço embaixo para rolar até o último botão sair de trás do volume */
+@media (min-width: 861px) and (max-height: 900px) {
+  body:not(.cel) #login:has(#lTabUp[aria-pressed='true']) {
+    padding-bottom: 84px;
+  }
+}
+
 body.cel.deitado #volT {
   left: 8px;
   right: auto;

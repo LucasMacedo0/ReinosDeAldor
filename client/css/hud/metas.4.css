@@ -11,7 +11,17 @@ body.cel :is(#dpsM, #mineL, #medH) {
 }
 
 body.cel #medH {
-  width: 170px;
+  width: 176px;
+}
+
+body.cel.emPartida:not(.deitado) #medH {
+  top: calc(var(--ct) + 58px) !important;
+}
+
+body.cel #medH .md2 button {
+  min-height: 34px;
+  padding: 2px;
+  font-size: 11.5px;
 }
 
 body.cel #metaH {
@@ -22,4 +32,9 @@ body.cel #metaH {
   width: 150px;
   padding: 5px 8px;
   font-size: 11px;
+}
+
+body.cel #medH .md1 button {
+  min-width: 40px;
+  min-height: 34px;
 }

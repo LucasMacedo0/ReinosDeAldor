@@ -23,6 +23,11 @@
   gap: 6px;
 }
 
+/* evento grande: a linha não pode virar coluna no celular */
+.evG .gr {
+  flex-direction: row;
+}
+
 .evP {
   display: grid;
   gap: 6px;

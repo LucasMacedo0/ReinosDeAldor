@@ -77,3 +77,7 @@ body.cel #tut button {
   min-height: 36px;
   font-size: 13px;
 }
+
+body.cel #tut :is(.gbtn, .sbtn) {
+  min-height: 40px;
+}

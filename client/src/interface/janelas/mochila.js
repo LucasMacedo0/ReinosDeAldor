@@ -12,6 +12,7 @@ import { armaDe } from '../../motor/personagem/armas.js';
 import { refreshLook } from '../../jogo/mundo/viagem.js';
 import { dismantle, lootPet, LOOT_ACTS, lootGem, gemVenda, FRAG_BY_RARITY, lootRule } from '../../jogo/heroi/saque.js';
 import { petItens, petVenda } from '../../jogo/pets/equipamento.js';
+import { celOn } from '../hud/celular.js';
 import { log, ic, openWin } from '../base.js';
 import { alertWin } from '../entrada/personagens.js';
 import { drawPreview } from '../entrada/criacao.js';
@@ -329,7 +330,7 @@ function openBag() {
         `<div class="acts i2acts">${isEq ? '<button class="sbtn" id="bUneq">Desequipar</button>' : `<button class="gbtn" id="bEq">Equipar</button><button class="sbtn" id="bLockOne">${sel.lock ? '🔓 Destravar' : '🔒 Travar'}</button>${sel.lock ? '' : '<button class="sbtn" id="bSell">Vender · ' + fmt(itemValue(sel)) + '</button><button class="sbtn" id="bDis">Desmontar · +' + Math.ceil(FRAG_BY_RARITY[sel.r] * (1 + sel.ref * 0.3)) + '</button>'}`}${MAP.kind === 'city' ? '<button class="sbtn" id="bForge">Forja</button>' : ''}</div>`
       : BAGF.multi
         ? `<div class="i2empty"><b>${BAGF.picks.size}</b> itens selecionados<div class="acts"><button class="sbtn" id="mAll">Selecionar os mostrados</button><button class="gbtn" id="mSell" ${BAGF.picks.size ? '' : 'disabled'}>Vender</button><button class="sbtn" id="mDis" ${BAGF.picks.size ? '' : 'disabled'}>Desmontar</button><button class="sbtn" id="mLock" ${BAGF.picks.size ? '' : 'disabled'}>Travar/destravar</button></div></div>`
-        : `<div class="i2empty">${ic('backpack')}<p>Clique num item para ver os detalhes.</p><p class="mut">Passe o mouse para comparar com o que está equipado. ▲ verde = melhor que o seu.</p><p class="mut">Dois cliques equipam ou tiram. Você também pode arrastar o item até o herói.</p></div>`;
+        : `<div class="i2empty">${ic('backpack')}${celOn() ? '<p>Toque num item para ver os detalhes.</p><p class="mut">▲ verde = melhor que o seu.</p>' : '<p>Clique num item para ver os detalhes.</p><p class="mut">Passe o mouse para comparar com o que está equipado. ▲ verde = melhor que o seu.</p><p class="mut">Dois cliques equipam ou tiram. Você também pode arrastar o item até o herói.</p>'}</div>`;
   openWin(
     'Mochila',
     `<div class="tabs i2tabs"><button data-tab="inv" aria-pressed="${bagTab === 'inv'}">${ic('backpack', 'inl')} Equipamento</button><button data-tab="gems" aria-pressed="${bagTab === 'gems'}">${ic('cut-diamond', 'inl')} Gemas</button><button data-tab="mats" aria-pressed="${bagTab === 'mats'}">${ic('ore', 'inl')} Materiais</button><span class="i2gold">${ic('coins', 'inl')} ${fmt(CH.gold)}</span></div>
@@ -338,7 +339,7 @@ function openBag() {
       ? `<div class="inv2">
     <section class="i2doll"><div class="i2name"><b>${esc(CH.name)}</b><span>${CLASSES[CH.cls].nome} · nível ${fmt(CH.lvl)}</span></div>
       <div class="paper"><div class="pcol">${['elmo', 'peito', 'calcas', 'botas'].map(bagSlotCell).join('')}</div><div class="pfig"><canvas id="bagFig" width="160" height="160"></canvas><div class="ppow"><small>Poder</small><b>${fmt(power(CH))}</b></div></div><div class="pcol">${['arma', 'anel', 'amuleto'].map(bagSlotCell).join('')}</div></div>
-      <div class="i2stats">${stat('broadsword', 'Ataque', fmt(S.atkV || S.atk), '#ff9a5a')}${stat('round-shield', 'Defesa', fmt(S.def), '#9fd0ff')}${stat('heart-plus', 'Vida', fmt(S.mhp), '#ff5a6a')}${stat('crosshair', 'Crítico', S.crit.toFixed(1).replace('.', ',') + '%', '#ffd166', S.critT > 50 ? `Seus itens, roda e gemas somam ${S.critT.toFixed(0)}% de crítico. Até 50% conta inteiro; acima disso rende cada vez menos e nunca passa de 85%. Metade do que sobra vira dano crítico.` : '')}${stat('explosion-rays', 'Dano crítico', '+' + S.critDmg.toFixed(0) + '%', '#ff8a3d')}${stat('sprint', 'Ataques/s', (1000 / S.aspd).toFixed(2), '#fff27a')}</div>
+      <div class="i2stats">${stat('broadsword', 'Ataque', fmt(S.atkV || S.atk), '#ff9a5a')}${stat('round-shield', 'Defesa', fmt(S.def), '#9fd0ff')}${stat('heart-plus', 'Vida', fmt(S.mhp), '#ff5a6a')}${stat('crosshair', 'Crítico', S.crit.toFixed(1).replace('.', ',') + '%', '#ffd166', S.critT > 50 ? `Seus itens, roda e gemas somam ${S.critT.toFixed(0)}% de crítico. Até 50% conta inteiro; acima disso rende cada vez menos e nunca passa de 85%. Metade do que sobra vira dano crítico.` : '')}${stat('explosion-rays', 'Dano crítico', '+' + S.critDmg.toFixed(0) + '%', '#ff8a3d')}${stat('sprint', 'Ataques/s', (1000 / S.aspd).toFixed(2).replace('.', ','), '#fff27a')}</div>
       ${setsOn ? `<div class="i2sets">${setsOn}</div>` : ''}</section>
     <section class="i2bag"><div class="bagtool"><input id="bQ" placeholder="🔍 Buscar item…" value="${esc(BAGF.q)}"><select id="bSlot"><option value="">Todos os tipos</option>${SLOTS.map(x => `<option value="${x.id}" ${BAGF.slot === x.id ? 'selected' : ''}>${x.n}</option>`).join('')}</select><select id="bSort">${[
       ['r', 'Raridade'],
