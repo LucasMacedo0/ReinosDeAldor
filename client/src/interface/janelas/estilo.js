@@ -748,6 +748,7 @@ async function openPresentear(f) {
                     body: { a: 'manda', para: f.id, tipo, item: id, eu: CH.id },
                   });
                   CH.fichas = Math.max(0, (CH.fichas || 0) - r.p);
+                  gastoNo(r.cn);
                   saveAcct();
                   d.tem.push(id);
                   sfx('tadaa');

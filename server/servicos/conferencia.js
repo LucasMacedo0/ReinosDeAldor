@@ -7,7 +7,7 @@
    A folga é grande de propósito: jogador honesto não sente. */
 import { ARM_P, PRES_T, STORY, dgConverte, evoCusto, evoDegrau, ficha, torreConfere, xpFor } from '../regras.js';
 import { CHAVE, clampN, num, tem } from './conferencia/base.js';
-import { chave, fixItem, itemNovo, itensDe } from './conferencia/itens.js';
+import { chave, fixItem, itemNovo, itemVelho, itensDe } from './conferencia/itens.js';
 import { limpa } from './conferencia/limpeza.js';
 import { nivelDe, xpTotal } from './conferencia/nivel.js';
 import { MINA, foraMax, matador, ritmo, xpMob } from './conferencia/ritmo.js';
@@ -20,7 +20,7 @@ function trajeDevolve(ant, c) {
   const A = ant && ant.ward && Array.isArray(ant.ward.o) ? ant.ward.o : [],
     W = c.ward;
   let f = 0;
-  if (W && Array.isArray(W.o)) W.o = W.o.filter(v => !(v in TRAJE_SAIU) || A.includes(v));
+  if (W && Array.isArray(W.o)) W.o = W.o.filter(v => !tem(TRAJE_SAIU, v) || A.includes(v));
   const B = W && Array.isArray(W.o) ? W.o : [];
   for (const v in TRAJE_SAIU) if (A.includes(v) && !B.includes(v)) f += TRAJE_SAIU[v] * 10;
   return f;
@@ -237,17 +237,23 @@ export function confere(c, ant, b, now, o) {
   }
   /* itens raros novos */
   const tinha = new Map();
+  const velhos = new Map();
   for (const i of itensDe(ant)) {
     const k = chave(i);
     tinha.set(k, (tinha.get(k) || 0) + 1);
+    velhos.has(k) ? velhos.get(k).push(i) : velhos.set(k, [i]);
   }
   const novos = [];
+  let trocado = 0;
   for (const i of itensDe(c)) {
     const k = chave(i),
       n = tinha.get(k) || 0;
-    if (n) tinha.set(k, n - 1);
-    else novos.push(i);
+    if (n) {
+      tinha.set(k, n - 1);
+      if (itemVelho(i, velhos.get(k))) trocado++;
+    } else novos.push(i);
   }
+  if (trocado) F.push(['item', `${trocado} item(ns) com conjunto ou atributo diferente do que tinha(m)`]);
   /* v109: Mítico que evoluiu. É o mesmo item (uid e lugar) num degrau que o nível permite: não gasta a cota de raros e vale só o que custou */
   const evol = [];
   {
@@ -310,7 +316,7 @@ export function confere(c, ant, b, now, o) {
     for (const k in c[q]) c[q][k] = clampN(c[q][k], 0, 1e7);
   }
   /* dívida: gasto que o jogo não descontou e não deu para cobrar na hora sai do ouro que entrar */
-  let toca = 0;
+  let toca = trocado ? 1 : 0;
   if (num(b.dv) > 0 && c.gold > 0) {
     const p = Math.min(b.dv, c.gold);
     c.gold -= p;

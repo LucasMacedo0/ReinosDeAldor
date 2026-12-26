@@ -1,11 +1,46 @@
 /* Ficha do jogador no mundo: nome, classe, nível e força saem do banco, nunca do que o jogo diz. */
-import { ficha, pvpLimite } from '../../regras.js';
+import { ARMA_Q, COS_Q, EV_TITS, PET_Q, TIT_Q, TORRE_MARCOS, ficha, pvpLimite } from '../../regras.js';
+import { tem } from '../../comum/tabela.js';
 import { clip, small } from '../../comum/texto.js';
 import { nomeOk } from '../../servicos/nomes.js';
 import { CLS, PVP_FOLGA, PVP_MAX } from '../../servicos/pvp.js';
 
+/* títulos que existem no jogo (torre, eventos, santuário e raide): texto inventado não aparece em cima do nome */
+const TITULOS = new Set([
+  ...TORRE_MARCOS.map(q => q[1]),
+  ...EV_TITS.map(q => q[0]),
+  ...Object.keys(TIT_Q),
+  'Quebra-Colosso',
+  'Domador do Vazio',
+]);
+
+/* quests que o visual enviado mostra: arma, título, cosméticos e pet exclusivos do Santuário */
+const questsDe = m => {
+  const L = m.look || {},
+    q = (T, k) => (tem(T, k) ? [T[k]] : []);
+  return [
+    ...q(ARMA_Q, L.arm),
+    ...q(TIT_Q, L.tt),
+    ...Object.values(m.cos || {}).flatMap(k => q(COS_Q, k)),
+    ...q(PET_Q, (m.pet || {}).id),
+  ];
+};
+
 /* métodos do World */
 export const Ficha = {
+  /* o visual que os outros veem: título só da lista do jogo, e prêmio exclusivo de quest só para quem venceu (chars.srv.qs) */
+  visual(a, m) {
+    if (a.adm) return m;
+    const S = new Set(a.qs || []),
+      tira = (T, k) => tem(T, k) && !S.has(T[k]);
+    if (m.look) {
+      if ('tt' in m.look && (!TITULOS.has(m.look.tt) || tira(TIT_Q, m.look.tt))) delete m.look.tt;
+      if (tira(ARMA_Q, m.look.arm)) delete m.look.arm;
+    }
+    if (m.cos) for (const k in m.cos) if (tira(COS_Q, m.cos[k])) delete m.cos[k];
+    if (m.pet && tira(PET_Q, m.pet.id)) m.pet = null;
+    return m;
+  },
   /* nome, classe e nível vêm do banco de dados: o jogo só pode estar um pouco à frente do último salvamento */
   async quem(a, m, t) {
     const cid = clip(m.cid, 40),
@@ -17,16 +52,20 @@ export const Ficha = {
       a.cid = cid;
       return;
     }
-    if (a.cid !== cid || !a.name || (L > (a.lm || 0) && t - (a.lt || 0) > 10e3)) {
+    const falta = t - (a.lt || 0) > 3000 && questsDe(m).some(q => !(a.qs || []).includes(q)); // venceu uma quest agora há pouco?
+    if (a.cid !== cid || !a.name || falta || (L > (a.lm || 0) && t - (a.lt || 0) > 10e3)) {
       a.lt = t;
       const r = cid
-        ? await this.env.DB.prepare('SELECT name, cls, lvl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0')
+        ? await this.env.DB.prepare(
+            "SELECT name, cls, lvl, json_extract(srv, '$.qs') AS qs FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+          )
             .bind(a.uid, cid)
             .first()
         : null;
       a.cid = cid;
       if (r) {
         a.name = nomeOk(r.name, a.uid);
+        a.qs = Object.keys(JSON.parse(r.qs || '{}'));
         const dn = await this.env.DB.prepare(
           'SELECT 1 AS x FROM chars WHERE name = ? COLLATE NOCASE AND user_id <> ? AND deleted = 0 AND rowid < (SELECT rowid FROM chars WHERE user_id = ? AND id = ?) LIMIT 1',
         )
@@ -36,12 +75,8 @@ export const Ficha = {
         a.cls = CLS.includes(r.cls) ? r.cls : 'guerreiro';
         a.lm = Math.ceil(r.lvl * 1.06 + 12);
       } else {
-        const o = await this.env.DB.prepare(
-          'SELECT 1 AS x FROM chars WHERE name = ? COLLATE NOCASE AND user_id <> ? AND deleted = 0 LIMIT 1',
-        )
-          .bind(clip(m.name, 24), a.uid)
-          .first();
         a.name = 'Herói ' + a.uid;
+        a.qs = [];
         a.cls = CLS.includes(m.cls) ? m.cls : 'guerreiro';
         a.lm = 20;
         a.lt = 0;
@@ -87,6 +122,19 @@ export const Ficha = {
       console.log('qs', e && e.message);
     }
   },
+  /* vitória na raide: conta no personagem, e o prêmio da semana libera a arma, a aura e o título */
+  async rdMarca(uid, cid, n, pr) {
+    if (!cid) return;
+    try {
+      await this.env.DB.prepare(
+        `UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.rd${n}', COALESCE(json_extract(srv, '$.rd${n}'), 0) + 1${pr ? `, '$.rp${n}', 1` : ''}) WHERE user_id = ? AND id = ?`,
+      )
+        .bind(uid, cid)
+        .run();
+    } catch (e) {
+      console.log('rd', e && e.message);
+    }
+  },
   /* prêmio dado pelo servidor: a conferência passa a aceitar esse valor */
   doa(uid, v) {
     this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)')
@@ -130,6 +178,7 @@ export const Ficha = {
     q.spec = clip(s0.spec, 16);
     q.look = small(s0.look, 1500) || {};
     q.cos = small(s0.cos, 400) || {};
+    this.visual(a, q);
     if (Array.isArray(s0.wi)) q.wi = [5, 15, 15, 5].map((x, j) => Math.max(0, Math.min(x, s0.wi[j] | 0)));
     q.name = a.name;
     q.cls = a.cls;

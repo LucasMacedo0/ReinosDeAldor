@@ -8,7 +8,7 @@ import { NV_CASA, PIC_NV, PP, pic } from './valor.js';
 export function limpa(c, now) {
   let n = 0;
   const lvl = Math.max(1, num(c.lvl));
-  if (!CLASSES[c.cls]) c.cls = 'guerreiro';
+  if (!tem(CLASSES, c.cls)) c.cls = 'guerreiro';
   if (!CLASSES[c.cls].specs.some(s => s.id === c.spec)) c.spec = CLASSES[c.cls].specs[0].id;
   const ok = i => {
     if (!i || typeof i !== 'object' || !SL.has(i.slot)) return false;
@@ -25,6 +25,10 @@ export function limpa(c, now) {
   obj('mats');
   obj('gems');
   obj('pets');
+  obj('wheel');
+  obj('prof');
+  for (const k of ['cosm', 'ward', 'house', 'tools', 'wheelBy', 'look'])
+    if (c[k] != null && (typeof c[k] !== 'object' || Array.isArray(c[k]))) delete c[k]; // texto ou número no lugar de um grupo: o jogo recria
   for (const k in c.mats)
     if (!CHAVE(k)) {
       delete c.mats[k];

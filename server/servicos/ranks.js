@@ -1,5 +1,6 @@
 /* Ranks: grava os recordes e monta as listas de poder, nível, torre, PvP, raide, 5×5 e guilda. */
 import { SRV, SRV_NOME } from './guilda.js';
+import { nomeOk } from './nomes.js';
 
 const RC = new Map();
 
@@ -106,7 +107,10 @@ export async function ranks(env, tipo, global) {
     );
   /* contas de ADM nunca aparecem nem são indicadas: ninguém pode descobrir quem é o ADM */
   let p = 0;
-  for (const r of L) r.p = ++p;
+  for (const r of L) {
+    r.p = ++p;
+    if (r.uid && r.n) r.n = nomeOk(r.n, r.uid);
+  }
   const r = { tipo, global: !!global, srv: SRV_NOME, L, t: Date.now() };
   RC.set(k, { t: Date.now(), r });
   return r;

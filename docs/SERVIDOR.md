@@ -45,7 +45,7 @@ export const rotas = { …, 'POST /api/minha-rota': minhaRota };
 
 **Mensagem do jogo.** Acrescente um método com o nome da mensagem em `mensagens…`, em `duraveis/world/` ou `duraveis/partidas/`. Ele recebe `{ ws, a, m, t, save }`: conexão, dados do jogador, mensagem, hora e gravação. Chame `save()` depois de mudar `a`; a posição dele em relação a cada `await` importa.
 
-**Comando de uma rota para o mundo.** Método em `duraveis/world/comandos.js`, chamado com `mundo(env, { act: 'nome', … })`. Atenção: `act` desconhecido cai em `encerra`, que expulsa o jogador de `uid`.
+**Comando de uma rota para o mundo.** Método em `duraveis/world/comandos.js`, chamado com `mundo(env, { act: 'nome', … })`. `act` desconhecido devolve erro e não faz nada.
 
 **Ação da guilda.** Função em `servicos/guilda/` e nome na tabela do arquivo. Confira o cargo com `if (!pode(n)) return nao;`.
 
@@ -56,9 +56,12 @@ Chave repetida entre tabelas que se juntam dá erro ao ligar o servidor.
 - Não mudam sem migração: tabelas, colunas, chaves do storage, nomes e campos das mensagens, classe `World`, ligações `DB` e `WORLD`, `idFromName('aldor')`.
 - Erro sempre em `{ error }`. Cookie `aldor_s`.
 - Salvamento: `{ sid, meta, chars, revs, del }` devolve `{ ok, revs, conflict, backup, fix }`. O formato antigo `{ data: { chars } }` ainda vale.
+- Gasto e entrega vão na mesma transação: `cobra(env, u, id, custo, depois)` em `servicos/cobranca.js`. A gravação que não pode mais valer deixa vazia uma coluna `NOT NULL` e o banco desfaz tudo.
 - Gasto feito no servidor devolve `cn`; o jogo guarda em `CH.casino.sn`. Sem isso o ouro é cobrado duas vezes.
 - WebSocket fecha com 4000 (outra aba), 4003 (banido), 4004 (expulso).
-- `chars.srv` só o servidor escreve.
+- `chars.srv` só o servidor escreve. `rd5`/`rd10` = vitórias na raide, `rp5`/`rp10` = já ganhou o prêmio da semana.
+- Chave que vem do jogador só consulta tabela com `tem(tabela, chave)` (`comum/tabela.js`).
+- Nome de personagem mostrado a outro jogador passa por `nomeOk` (`servicos/nomes.js`).
 - Cada memória tem um dono só: `limites.js` (`PEDE`, `SALVA`, `CAS_T`, `CMP_T`), `salvamento.js` (`FILA`), `conta.js` (`MIGR`), `ranks.js` (`RC`), `salao.js` (`SAL_T`), `fofocas.js` (`FOF`), `mundo-db.js` (`EV_C`, `MUNDO_DG`), `esquema.js` (`SCHEMA_OK`).
 - Tabela nova com número de conta entra em `TAB_ID` (`persistencia/esquema.js`).
 

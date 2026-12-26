@@ -1,5 +1,6 @@
 /* Jogos do cassino: a sorte é do servidor. */
 import { dado } from '../comum/numeros.js';
+import { tem as possui } from '../comum/tabela.js';
 
 const VERM = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 
@@ -24,7 +25,7 @@ export function joga(b, bj, tem) {
     aposta = () => (!(v >= 1 && v <= 1e9) ? 'Aposta inválida.' : v > tem ? 'Você não tem essas fichas.' : '');
   if (b.jogo === 'dados') {
     const M = { baixo: 1, alto: 1, sete: 4, par: 5 };
-    if (!M[q]) return { erro: 'Palpite inválido.' };
+    if (!possui(M, q)) return { erro: 'Palpite inválido.' };
     const e = aposta();
     if (e) return { erro: e };
     const x = dado(6) + 1,
@@ -45,7 +46,7 @@ export function joga(b, bj, tem) {
         alto: n >= 19,
         n: n === num,
       };
-    if (!(q in T) || (q === 'n' && (num < 0 || num > 36))) return { erro: 'Palpite inválido.' };
+    if (!possui(T, q) || (q === 'n' && (num < 0 || num > 36))) return { erro: 'Palpite inválido.' };
     const e = aposta();
     if (e) return { erro: e };
     return { r: { n, win: T[q] }, delta: T[q] ? v * (q === 'n' ? 35 : 1) : -v, bj };

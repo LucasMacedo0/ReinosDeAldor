@@ -5,7 +5,7 @@
    · O combate roda no jogo de cada um, então o servidor confere quanto ouro e nível subiram no tempo que passou e se os
      itens cabem nas regras. Estranho = aviso para o ADM. Impossível = volta ao limite (com cópia guardada). */
 import { ARMA_Q, COS_Q, PET_LADO, PET_Q, TIT_Q, eventosConfere, torreConfere } from '../regras.js';
-import { BACKUP_KEEP, BACKUP_MS, CHAR_ID, MAX_SAVE } from '../config.js';
+import { BACKUP_KEEP, BACKUP_MS, CHAR_ID, MAX_CHARS, MAX_SAVE } from '../config.js';
 import { clip } from '../comum/texto.js';
 import { dgEditada, eventoDe } from '../persistencia/mundo-db.js';
 import { confere } from './conferencia.js';
@@ -142,13 +142,40 @@ function checkChar(c, r, now, x) {
       }
     for (const k in pw) if (pw[k] && pw[k].lado && (!PET_LADO[pw[k].lado] || pw[k].lvl < 1000)) delete pw[k].lado;
   }
+  /* raide: vitórias e prêmios novos só os que o servidor viu (rdMarca). O que já estava guardado fica */
+  {
+    const A = ant.raide || {},
+      tinha = (L, k) => Array.isArray(L) && L.includes(k),
+      p10 = srv.rp10,
+      p5 = srv.rp5 || p10,
+      tira = (o, L0, chave, k, ok) => {
+        if (o && tinha(o[chave], k) && !ok && !tinha((L0 || {})[chave], k)) o[chave] = o[chave].filter(q => q !== k);
+      };
+    if (c.raide != null) {
+      const N = {};
+      for (const n of [5, 10]) {
+        const a0 = Math.max(0, Math.floor(num0(A[n]))),
+          k = 'rd' + n,
+          v = Math.min(Math.max(a0, Math.floor(num0(c.raide[n]))), a0 + Math.max(0, num0(srv[k]) - num0(b[k])));
+        N[n] = v;
+        b[k] = num0(b[k]) + v - a0;
+      }
+      c.raide = N;
+    }
+    tira(c.ward, ant.ward, 'a', 'colosso', p10);
+    tira(c.cosm, ant.cosm, 'owned', 'aura_colosso', p5);
+    tira(c, ant, 'tits', 'Domador do Vazio', p10);
+    tira(c, ant, 'tits', 'Quebra-Colosso', srv.rp5);
+  }
   eventosConfere(c, srv.fe, ant); // selos, loja e títulos dos eventos: só o que o servidor entregou
   if (ofensa(c.name)) c.name = 'Herói';
   return { F, hard, toca: q.toca, b, loc: q.loc, k: q.k, ajuda: x.ajuda };
 }
 
-/* prêmios guardados: cada linha conta uma vez, para um personagem só. Presente de traje ou cosmético só libera aquele item */
-async function tomaPremio(env, G, c, r) {
+/* prêmios guardados: cada linha conta uma vez, para um personagem só. Presente de traje ou cosmético só libera aquele item.
+   A marca de "já contado" entra em q, na mesma transação do salvamento: se ele falhar, o prêmio continua guardado. Se outro
+   salvamento já tiver contado a linha, "used" fica vazio, o banco desfaz este e o jogo tenta de novo */
+function tomaPremio(env, G, c, r, q) {
   let ant = {};
   const L = G.filter(g => !g.foi && (!g.cid || g.cid === c.id));
   if (!L.length) return 0;
@@ -162,8 +189,8 @@ async function tomaPremio(env, G, c, r) {
   let s = 0;
   for (const g of P) {
     g.foi = 1;
-    const u = await env.DB.prepare('UPDATE grants SET used = 1 WHERE id = ? AND used = 0').bind(g.id).run();
-    if (u.meta.changes) s += g.gold;
+    q.push(env.DB.prepare('UPDATE grants SET used = CASE WHEN used = 0 THEN 1 END WHERE id = ?').bind(g.id));
+    s += g.gold;
   }
   return s;
 }
@@ -185,12 +212,13 @@ export async function saveAccount(env, uid, ...a) {
 async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
   const sid = clip(b.sid, 24),
     vi = new Set(),
-    list = (b.chars || [])
+    list = (Array.isArray(b.chars) ? b.chars : [])
       .filter(
         c =>
           c && typeof c === 'object' && typeof c.id === 'string' && CHAR_ID.test(c.id) && !vi.has(c.id) && vi.add(c.id),
       )
-      .slice(0, 12),
+      .slice(0, MAX_CHARS),
+    del = [...new Set(Array.isArray(b.del) ? b.del.map(String) : [])].filter(i => CHAR_ID.test(i)).slice(0, MAX_CHARS),
     ids = list.map(c => c.id),
     out = {},
     conflict = [],
@@ -211,12 +239,17 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
         'INSERT INTO backups (user_id, char_id, name, lvl, data, created, why) VALUES (?, ?, ?, ?, ?, ?, ?)',
       ).bind(uid, id, clip(name, 40), lvl | 0, data, now, why),
     );
-  const nov = ids.filter(i => !cur.has(i)).length;
-  if (nov) {
-    const n = await env.DB.prepare('SELECT SUM(deleted = 0) AS n, COUNT(*) AS t FROM chars WHERE user_id = ?')
-      .bind(uid)
+  /* limite de personagens: conta os novos e os que voltam da lixeira, e desconta os que este mesmo pedido apaga */
+  const nov = ids.filter(i => !cur.has(i)).length,
+    volta = ids.filter(i => cur.has(i) && cur.get(i).deleted).length;
+  if (nov + volta) {
+    const n = await env.DB.prepare(
+      'SELECT SUM(deleted = 0) AS n, COUNT(*) AS t, SUM(deleted = 0 AND id IN (SELECT value FROM json_each(?2))) AS d FROM chars WHERE user_id = ?1',
+    )
+      .bind(uid, JSON.stringify(del))
       .first();
-    if ((n.n || 0) + nov > 12 || (n.t || 0) + nov > 80) return { error: 'Limite de personagens.' };
+    if ((n.n || 0) - (n.d || 0) + nov + volta > MAX_CHARS || (n.t || 0) + nov > 80)
+      return { error: 'Limite de personagens.' };
   }
   const ed = ids.length ? await dgEditada(env) : null;
   let fix = null,
@@ -243,7 +276,8 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
     if (list.some(c => c.loc && c.loc.g)) junto = (await mundo(env, { act: 'junto', uid })).ok ? 1 : 0;
   }
   for (const c of list) {
-    const r = cur.get(c.id);
+    const r = cur.get(c.id),
+      n0 = q.length;
     let text = JSON.stringify(c);
     const base = +(b.revs || {})[c.id] || 0;
     if (text.length > MAX_SAVE) continue;
@@ -259,12 +293,12 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
       K = checkChar(c, r, now, {
         ed,
         ev,
-        grant: await tomaPremio(env, G, c, r),
+        grant: tomaPremio(env, G, c, r, q),
         exped: exped === 1 || exped === c.id,
         ajuda: junto ? 2 : (srvDe(r).ct || []).some(q => q.u > now) ? 1 : 0,
       });
       if (K.invalido) {
-        K = null;
+        q.length = n0;
         conflict.push(c.id);
         continue;
       }
@@ -354,13 +388,12 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
       ),
     );
   }
-  for (const id of (b.del || []).slice(0, 12))
-    if (CHAR_ID.test(String(id)))
-      q.push(
-        env.DB.prepare('UPDATE chars SET deleted = ?, rev = rev + 1 WHERE user_id = ? AND id = ?').bind(now, uid, id),
-        env.DB.prepare('DELETE FROM rk WHERE user_id = ? AND id = ?').bind(uid, id),
-        env.DB.prepare('DELETE FROM rk_t WHERE user_id = ? AND id = ?').bind(uid, id),
-      );
+  for (const id of del)
+    q.push(
+      env.DB.prepare('UPDATE chars SET deleted = ?, rev = rev + 1 WHERE user_id = ? AND id = ?').bind(now, uid, id),
+      env.DB.prepare('DELETE FROM rk WHERE user_id = ? AND id = ?').bind(uid, id),
+      env.DB.prepare('DELETE FROM rk_t WHERE user_id = ? AND id = ?').bind(uid, id),
+    );
   const mt = b.meta && typeof b.meta === 'object' ? JSON.stringify(metaOf(b.meta)) : '';
   if (mt && mt.length <= 200000)
     q.push(

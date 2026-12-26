@@ -1,10 +1,10 @@
 /* Ações de quem ainda não tem guilda: criar, pedir entrada e responder convite. */
 import { err } from '../../comum/resposta.js';
-import { cobra } from '../cobranca.js';
+import { cobra, recusou } from '../cobranca.js';
 import { CRIA, SRV, brasaoOk } from '../guilda.js';
 import { ofensa } from '../moderacao.js';
 
-async function cria({ env, u, b, now, one, run, entra, espera, ok }) {
+async function cria({ env, u, b, now, one, pp, entrou, espera, ok }) {
   const n = String(b.nome || '')
     .trim()
     .replace(/ +/g, ' ');
@@ -26,20 +26,24 @@ async function cria({ env, u, b, now, one, run, entra, espera, ok }) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
   if (await one('SELECT 1 AS x FROM guilds WHERE chave = ?', ch)) return err('Já existe uma guilda com esse nome.');
-  const cn = await cobra(env, u, String(b.id), CRIA.ouro);
-  if (cn === -1) return err('Falta ouro para criar a guilda.');
-  let g;
+  /* pagamento, guilda e liderança na mesma transação: nome repetido ou jogador que já entrou em outra guilda desfaz tudo */
+  let cn;
   try {
-    g = (await run('INSERT INTO guilds (srv, nome, chave, icone, created) VALUES (?, ?, ?, ?, ?)', SRV, n, ch, ic, now))
-      .meta.last_row_id;
+    cn = await cobra(env, u, String(b.id), CRIA.ouro, () => [
+      pp('INSERT INTO guilds (srv, nome, chave, icone, created) VALUES (?, ?, ?, ?, ?)', SRV, n, ch, ic, now),
+      pp(
+        'INSERT INTO guild_mem (user_id, guild_id, cargo, entrou) VALUES (?1, (SELECT id FROM guilds WHERE chave = ?2), 4, ?3) ON CONFLICT(user_id) DO UPDATE SET guild_id = CASE WHEN guild_mem.guild_id = 0 THEN excluded.guild_id END, cargo = 4, contrib = 0, semx = 0, entrou = excluded.entrou',
+        u.id,
+        ch,
+        now,
+      ),
+    ]);
   } catch (e) {
-    return err('Já existe uma guilda com esse nome.');
+    if (!recusou(e)) throw e;
+    return err(/UNIQUE/.test(e.message) ? 'Já existe uma guilda com esse nome.' : 'Você já está numa guilda.');
   }
-  const e = await entra(u.id, g, 4);
-  if (e) {
-    await run('DELETE FROM guilds WHERE id = ?', g);
-    return err(e);
-  }
+  if (cn === -1) return err('Falta ouro para criar a guilda.');
+  await entrou(u.id, await one('SELECT * FROM guilds WHERE chave = ?', ch), 4);
   return ok({ custo: CRIA.ouro, cn });
 }
 

@@ -5,6 +5,7 @@ export const APPV = pacote.version.split('.')[0]; // a mesma versão do jogo: ve
 export const ITER = 15000; // PBKDF2 (o plano grátis tem pouco tempo de CPU por pedido)
 export const SESSION_DAYS = 30;
 export const MAX_SAVE = 1_500_000; // 1,5 MB por conta
+export const MAX_CHARS = 12; // personagens ativos por conta
 export const MAX_WORLD = 900_000;
 export const LOGIN_RE = /^[A-Za-z0-9_]{3,20}$/;
 export const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;

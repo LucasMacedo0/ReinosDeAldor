@@ -42,10 +42,19 @@ export class World extends DurableObject {
     this.tempo = {};
     ctx.blockConcurrencyWhile(async () => {
       this.tempo = (await ctx.storage.get('tempo')) || {};
-      for (const [k, v] of await ctx.storage.list({ prefix: 'i' })) this.info.set(+k.slice(1), v);
+      const agora = Date.now(),
+        aqui = new Set(this.all().map(([, a]) => a.uid)),
+        velhas = [];
+      /* 'i' + número da conta. Ficha de quem não está mais conectado (o mundo reiniciou no meio) sai da memória e do storage */
+      for (const [k, v] of await ctx.storage.list({ prefix: 'i' }))
+        if (/^i\d+$/.test(k)) aqui.has(+k.slice(1)) ? this.info.set(+k.slice(1), v) : velhas.push(k);
       this.boss = (await ctx.storage.get('boss')) || null;
       this.evx = (await ctx.storage.get('evx')) || null;
-      for (const [k, v] of await ctx.storage.list({ prefix: 'c' })) this.said.set(+k.slice(1), v);
+      /* 'c' + número da conta: últimas falas. 'cv…' são convites de grupo: vencido não volta a valer */
+      for (const [k, v] of await ctx.storage.list({ prefix: 'c' }))
+        if (/^c\d+$/.test(k)) this.said.set(+k.slice(1), v);
+        else if (/^cv/.test(k) && agora - v > 180e3) velhas.push(k);
+      for (let i = 0; i < velhas.length; i += 128) await ctx.storage.delete(velhas.slice(i, i + 128));
       for (const [k, v] of await ctx.storage.list({ prefix: 'm' }))
         v > Date.now() ? this.mudo.set(+k.slice(1), v) : ctx.storage.delete(k);
       this.invH = (await ctx.storage.get('invh')) || ['12:00', '21:00'];
@@ -159,6 +168,17 @@ export class World extends DurableObject {
     for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, m);
   }
 
+  /* mais mensagens por segundo do que o jogo manda? A conta fica na memória, por jogador, e vale para toda mensagem */
+  rapido(a, t) {
+    const R = (this.ritmo = this.ritmo || new Map()),
+      r = R.get(a.uid);
+    if (!r || t - r.t >= 1000) {
+      R.set(a.uid, { t, n: 1 });
+      return false;
+    }
+    return ++r.n > (a.match || a.inst ? 90 : 50);
+  }
+
   async webSocketMessage(ws, raw) {
     if (typeof raw !== 'string' || raw.length > 6000) return;
     let m;
@@ -167,8 +187,11 @@ export class World extends DurableObject {
     } catch (e) {
       return;
     }
+    if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
     const a = ws.deserializeAttachment();
     if (!a) return;
+    const t = Date.now();
+    if (this.rapido(a, t)) return; // limite de mensagens por segundo
     /* v107: grava só o que ESTA mensagem mudou. Enquanto ela esperava o banco, outra pode ter mudado o resto (fim de luta, grupo…) */
     let base = structuredClone(a);
     const save = () => {
@@ -186,10 +209,6 @@ export class World extends DurableObject {
       Object.assign(a, c);
       base = structuredClone(a);
     };
-    const t = Date.now();
-    a.n = a.nt && t - a.nt < 1000 ? (a.n || 0) + 1 : 1;
-    a.nt = a.n === 1 ? t : a.nt;
-    if (a.n > (a.match ? 90 : 50)) return save(); // limite de mensagens por segundo
     if (await this.px.msg(ws, a, m, t, save)) return;
     const trata = MENSAGENS.get(m.t);
     if (trata) await trata.call(this, { ws, a, m, t, save });
@@ -204,6 +223,11 @@ export class World extends DurableObject {
 
   async webSocketError(ws) {
     await this.gone(ws);
+  }
+
+  /* freios e contas de quem saiu não ficam na memória */
+  esquece(uid) {
+    for (const M of [this.ritmo, this.ctm, this.vtm, this.ivc]) if (M) M.delete(uid);
   }
 
   async gone(ws) {
@@ -235,6 +259,7 @@ export class World extends DurableObject {
     }
     if (!this.all().some(([w, b]) => w !== ws && b.uid === a.uid)) {
       this.info.delete(a.uid);
+      this.esquece(a.uid);
       await this.ctx.storage.delete('i' + a.uid);
     }
   }

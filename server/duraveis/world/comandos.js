@@ -1,7 +1,7 @@
 /* Comandos que as rotas mandam ao mundo pelo endereço interno /mod. A permissão já foi conferida na rota. */
 import { proxInvasao } from '../../../client/src/compartilhado/invasao-motor.js';
 import { EV_TIPOS, evHora, evPremio } from '../../regras.js';
-import { tabela } from '../../comum/tabela.js';
+import { tabela, tem } from '../../comum/tabela.js';
 
 /* o.act → função. L = conexões abertas, r = resposta, nm = nome normalizado, all = manda a todos os que já entraram */
 const comandos = {
@@ -138,7 +138,7 @@ const comandos = {
   log({ o, L, r, nm }) {
     let uid = o.uid,
       name = '';
-    const f = L.find(([, a]) => (uid ? a.uid === uid : nm(a.name) === nm(o.name)));
+    const f = L.find(([, a]) => !a.fan && (uid ? a.uid === uid : nm(a.name) === nm(o.name)));
     if (f) {
       uid = f[1].uid;
       name = f[1].name;
@@ -178,6 +178,19 @@ const comandos = {
     all({ t: 'say', text: o.text });
     return r({ n: L.length });
   },
+  /* a conta ganhou ou perdeu o ADM: quem já está conectado muda na hora */
+  poder({ o, L, r }) {
+    for (const [ws, a] of L)
+      if (a.uid === o.uid) {
+        a.adm = !!o.adm;
+        if (!a.adm) {
+          delete a.fan;
+          delete a.vg;
+        }
+        ws.serializeAttachment(a);
+      }
+    return r({ ok: 1 });
+  },
   adm({ o, L, r }) {
     for (const [ws, a] of L) if (a.adm) this.send(ws, { t: 'admn', text: o.text });
     return r({ ok: 1 });
@@ -206,9 +219,9 @@ const comandos = {
     return r({ ok: true });
   },
   async evja({ o, r, all }) {
+    if (!tem(EV_TIPOS, o.k)) return r({ error: 'Evento desconhecido.' });
     const i = Date.now() + 3000,
       T0 = EV_TIPOS[o.k];
-    if (!T0) return r({ error: 'Evento desconhecido.' });
     this.evx = { id: 'x' + i, k: o.k, g: 0, ini: i, fim: i + T0.dur * 1000 };
     await this.ctx.storage.put('evx', this.evx);
     all({ t: 'evx', e: this.evx });
@@ -243,8 +256,6 @@ const comandos = {
   },
 };
 
-const COMANDOS = tabela(comandos);
-
 /* banir e expulsar: avisa e fecha a conexão */
 async function encerra({ o, L, r }) {
   let n = 0;
@@ -268,6 +279,8 @@ async function encerra({ o, L, r }) {
   return r({ n });
 }
 
+const COMANDOS = tabela(comandos, { ban: encerra, kick: encerra });
+
 /* métodos do World */
 export const Comandos = {
   async mod(o) {
@@ -282,7 +295,8 @@ export const Comandos = {
     const all = m => {
       for (const [ws, a] of L) if (a.name) this.send(ws, m);
     };
-    const f = COMANDOS.get(o.act) || encerra;
+    const f = COMANDOS.get(o.act);
+    if (!f) return r({ error: 'Comando desconhecido.' });
     return await f.call(this, { o, L, r, nm, all });
   },
 };

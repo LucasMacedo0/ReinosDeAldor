@@ -97,4 +97,24 @@ export const itensDe = c =>
     ...(c.house && Array.isArray(c.house.chest) ? c.house.chest : []),
   ].filter(i => i && typeof i === 'object');
 
+/* item que já existia: raridade, conjunto e atributo principal nascem com ele e nada no jogo muda isso; encantar troca os
+   atributos extras, mas nunca passa da quantidade da raridade. L = os itens guardados com a mesma chave. Devolve true se corrigiu */
+export function itemVelho(i, L) {
+  const igual = a =>
+      (a.set || null) === (i.set || null) &&
+      Object.keys(i.main || {}).every(k => tem(a.main, k) && num(i.main[k]) <= num(a.main[k]) * 1.001 + 0.01),
+    lim = Math.max(RARITIES[i.r].aff, ...L.map(a => (Array.isArray(a.aff) ? a.aff.length : 0)));
+  let mal = false;
+  if (!L.some(igual)) {
+    i.set = L[0].set || null;
+    i.main = { ...L[0].main };
+    mal = true;
+  }
+  if (i.aff.length > lim) {
+    i.aff.length = lim;
+    mal = true;
+  }
+  return mal;
+}
+
 export const chave = i => `${i.uid}|${i.slot}|${Math.floor(num(i.ilvl))}|${i.r}`;

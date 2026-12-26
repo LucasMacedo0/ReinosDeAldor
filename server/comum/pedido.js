@@ -12,9 +12,12 @@ export function cookie(req, name) {
 export async function body(req, max = 20000) {
   const t = await req.text();
   if (t.length > max) throw new Error('grande');
+  let b;
   try {
-    return JSON.parse(t || '{}');
+    b = JSON.parse(t || '{}');
   } catch (e) {
     throw new Error('json');
   }
+  if (!b || typeof b !== 'object' || Array.isArray(b)) throw new Error('json'); // null, texto, número e lista também são inválidos
+  return b;
 }

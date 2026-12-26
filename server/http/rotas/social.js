@@ -7,8 +7,10 @@ import { err, json } from '../../comum/resposta.js';
 import { clip } from '../../comum/texto.js';
 import { apelido } from '../../persistencia/registro.js';
 import { FOF } from '../../servicos/fofocas.js';
+import { cobra, recusou } from '../../servicos/cobranca.js';
 import { CMP_T, failed, tooMany } from '../../servicos/limites.js';
 import { mundo } from '../../servicos/mundo-vivo.js';
+import { nomeOk } from '../../servicos/nomes.js';
 import { ranks } from '../../servicos/ranks.js';
 
 /* presente para um amigo: o servidor confere a amizade, o preço e as fichas */
@@ -48,7 +50,7 @@ async function presentes({ req, env, url, m, u }) {
       x => x.item,
     );
     return json({
-      nome: h.name,
+      nome: nomeOk(h.name, para),
       cls: h.cls,
       tem: [...J(h.o), ...J(h.c), ...pd],
       precos: {
@@ -90,23 +92,30 @@ async function presentes({ req, env, url, m, u }) {
       ).n >= 10
     )
       return err('Você já mandou 10 presentes hoje. Amanhã dá para mandar mais.');
-    const r = await DB.prepare(
-      "UPDATE chars SET data = json_set(data, '$.fichas', json_extract(data, '$.fichas') - ?1) WHERE user_id = ?2 AND id = ?3 AND deleted = 0 AND json_extract(data, '$.fichas') >= ?1",
-    )
-      .bind(pr, u.id, String(b.eu || ''))
-      .run();
-    if (!r.meta.changes) return err('Faltam fichas.');
-    const eu =
-      (
-        (await DB.prepare('SELECT name FROM chars WHERE user_id = ? AND id = ?')
-          .bind(u.id, String(b.eu || ''))
-          .first()) || {}
-      ).name || 'Um amigo';
-    await DB.prepare('INSERT INTO presentes (de, nome, para, tipo, item, ts) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(u.id, clip(eu, 40), para, tipo, item, Date.now())
-      .run();
+    /* as fichas e o presente são gravados juntos: se algo falhar, ninguém paga e nada é enviado. O gasto entra na conta do
+       servidor (cobranca.js): um salvamento feito ao mesmo tempo não devolve as fichas */
+    const eu = await apelido(env, u.id, String(b.eu || ''));
+    let cn;
+    try {
+      cn = await cobra(
+        env,
+        u,
+        String(b.eu || ''),
+        pr * 10,
+        () => [
+          DB.prepare(
+            'INSERT INTO presentes (de, nome, para, tipo, item, ts) VALUES (CASE WHEN NOT EXISTS (SELECT 1 FROM presentes WHERE para = ?3 AND item = ?5 AND st = 0) AND (SELECT COUNT(*) FROM presentes WHERE de = ?1 AND ts > ?6 - 864e5) < 10 THEN ?1 END, ?2, ?3, ?4, ?5, ?6)',
+          ).bind(u.id, clip(eu, 40), para, tipo, item, Date.now()),
+        ],
+        { fichas: 1 },
+      );
+    } catch (e) {
+      if (recusou(e)) return err('Esse presente já foi enviado.');
+      throw e;
+    }
+    if (cn === -1) return err('Faltam fichas.');
     await mundo(env, { act: 'pres', uid: para, de: clip(eu, 40) });
-    return json({ ok: true, p: pr });
+    return json({ ok: true, p: pr, cn });
   }
   if (b.a === 'abre') {
     const g = await DB.prepare('SELECT * FROM presentes WHERE id = ? AND para = ? AND st = 0')
@@ -118,17 +127,14 @@ async function presentes({ req, env, url, m, u }) {
       .first();
     if (!h || (g.tipo === 'of' && (PRES_T[g.item] || [])[1] !== h.cls))
       return err('Entre com um herói da classe desse traje.');
-    const r = await DB.prepare('UPDATE presentes SET st = 1 WHERE id = ? AND st = 0').bind(g.id).run();
-    if (r.meta.changes)
-      await DB.prepare('INSERT INTO grants (user_id, gold, ts, cid, item) VALUES (?, ?, ?, ?, ?)')
-        .bind(
-          u.id,
-          9 * (g.tipo === 'of' ? (PRES_T[g.item] || [0])[0] : PRES_C[g.item] || 0),
-          Date.now(),
-          String(b.eu),
-          g.item,
-        )
-        .run();
+    /* o valor liberado e a marca de aberto são gravados juntos: aberto duas vezes ao mesmo tempo, só a primeira vale */
+    const vale = 9 * (g.tipo === 'of' ? (PRES_T[g.item] || [0])[0] : PRES_C[g.item] || 0),
+      [, r] = await DB.batch([
+        DB.prepare(
+          'INSERT INTO grants (user_id, gold, ts, cid, item) SELECT para, ?, ?, ?, item FROM presentes WHERE id = ? AND st = 0',
+        ).bind(vale, Date.now(), String(b.eu), g.id),
+        DB.prepare('UPDATE presentes SET st = 1 WHERE id = ? AND st = 0').bind(g.id),
+      ]);
     return r.meta.changes ? json({ ok: true }) : err('Esse presente já foi aberto.');
   }
   return err('Inválido.');
@@ -218,12 +224,12 @@ async function comparar({ env, url, u }) {
     ]);
   if (!a.results[0]) return err('Espere o seu personagem ser salvo e tente de novo.');
   if (!b.results[0]) return err('Este jogador ainda não tem personagem.');
-  const F = r => {
+  const F = (r, uid) => {
     const c = JSON.parse(r.data),
       f = ficha(c),
       S = f.S;
     return {
-      n: c.name,
+      n: nomeOk(c.name, uid),
       c: c.cls,
       s: c.spec,
       l: c.lvl,
@@ -242,7 +248,7 @@ async function comparar({ env, url, u }) {
       mf: S.B.mf,
     };
   };
-  return json({ eu: F(a.results[0]), ele: F(b.results[0]) });
+  return json({ eu: F(a.results[0], u.id), ele: F(b.results[0], id) });
 }
 
 /* a conexão caiu no fim de um evento: os pontos chegam por aqui e o prêmio é entregue uma vez só */
@@ -304,7 +310,7 @@ async function casa({ env, url, u }) {
   return json({
     casa: {
       id: r.id,
-      name: r.name,
+      name: nomeOk(r.name, id),
       cls: c.cls,
       lvl: c.lvl,
       house: {
@@ -339,9 +345,9 @@ async function listaAmigos({ env, u }) {
   const on = (await mundo(env, { act: 'online', ids: a.results.filter(x => x.st).map(x => x.id) })).on || {};
   return json({
     friends: a.results
-      .map(x => (x.st ? x : { ...x, lvl: 0, cls: '' }))
+      .map(x => ({ ...x, name: x.name && nomeOk(x.name, x.id), ...(x.st ? {} : { lvl: 0, cls: '' }) }))
       .map(x => ({ ...x, on: x.st ? on[x.id] || null : null })),
-    asks: b.results,
+    asks: b.results.map(x => ({ ...x, name: x.name && nomeOk(x.name, x.id) })),
   });
 }
 
@@ -434,17 +440,6 @@ async function usaCodigo({ req, env, u }) {
   if (c.expires && c.expires < now) return err('Este código já venceu.');
   if (await env.DB.prepare('SELECT 1 FROM code_uses WHERE code = ? AND user_id = ?').bind(code, u.id).first())
     return err('Você já usou este código.');
-  const up = await env.DB.prepare('UPDATE codes SET uses = uses + 1 WHERE code = ? AND (max = 0 OR uses < max)')
-    .bind(code)
-    .run();
-  if (!up.meta.changes) return err('Este código já foi usado por todos os jogadores possíveis.');
-  const ins = await env.DB.prepare('INSERT OR IGNORE INTO code_uses (code, user_id, ts) VALUES (?, ?, ?)')
-    .bind(code, u.id, now)
-    .run();
-  if (!ins.meta.changes) {
-    await env.DB.prepare('UPDATE codes SET uses = uses - 1 WHERE code = ?').bind(code).run();
-    return err('Você já usou este código.');
-  }
   const rw = JSON.parse(c.reward),
     vale =
       (rw.gold || 0) +
@@ -461,10 +456,33 @@ async function usaCodigo({ req, env, u }) {
                 .first()) || {}
             ).l || 1)
         : 0);
+  /* uso, contagem e valor liberado na mesma transação. Sem vaga, "ts" fica vazio; usado antes, a linha é repetida: nos dois
+     casos o banco desfaz tudo */
+  const Q = [
+    env.DB.prepare(
+      'INSERT INTO code_uses (code, user_id, ts) VALUES (?1, ?2, (SELECT ?3 FROM codes WHERE code = ?1 AND (max = 0 OR uses < max)))',
+    ).bind(code, u.id, now),
+    env.DB.prepare('UPDATE codes SET uses = uses + 1 WHERE code = ?').bind(code),
+  ];
   if (vale)
-    await env.DB.prepare('INSERT INTO grants (user_id, gold, ts, cid) VALUES (?, ?, ?, ?)')
-      .bind(u.id, vale, now, CHAR_ID.test(String(b.eu || '')) ? String(b.eu) : null)
-      .run();
+    Q.push(
+      env.DB.prepare('INSERT INTO grants (user_id, gold, ts, cid) VALUES (?, ?, ?, ?)').bind(
+        u.id,
+        vale,
+        now,
+        CHAR_ID.test(String(b.eu || '')) ? String(b.eu) : null,
+      ),
+    );
+  try {
+    await env.DB.batch(Q);
+  } catch (e) {
+    if (!recusou(e)) throw e;
+    return err(
+      /UNIQUE/.test(e.message)
+        ? 'Você já usou este código.'
+        : 'Este código já foi usado por todos os jogadores possíveis.',
+    );
+  }
   return json({ ok: true, reward: rw });
 }
 

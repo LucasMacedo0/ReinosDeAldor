@@ -68,6 +68,7 @@ export const Chat = {
 /* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
 export const mensagensChat = {
   async chat({ ws, a, m, t }) {
+    if (!a.name) return; // ainda não entrou com um personagem
     const txt = clip(m.text, 160)
       .replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ')
       .trim();
@@ -94,6 +95,7 @@ export const mensagensChat = {
     await this.remember(a, ch, txt);
   },
   async dm({ ws, a, m, t, save }) {
+    if (!a.name) return;
     const txt = clip(m.text, 160)
       .replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, ' ')
       .trim();

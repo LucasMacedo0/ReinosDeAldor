@@ -27,6 +27,7 @@ export const InvasaoCidade = {
       r => {
         clearInterval(this.invT);
         this.inv = null;
+        this.ivc = null;
         this.festaGrande(r.L.filter(q => q.d >= 1).map(q => q.id)).catch(() => {});
         const s = JSON.stringify({ t: 'iv', k: 'fim', ...r });
         for (const [w, a] of this.all())

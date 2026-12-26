@@ -64,7 +64,7 @@ await caso('convite, aceite e lista do grupo', async () => { A.limpa(); B.limpa(
 await caso('aceitar sem convite não entra', async () => { C.limpa(); C.manda({ t: 'pacc', id: A.id }); await C.ve(m => m.t === 'note' && /não vale/.test(m.text)) });
 await caso('chat do grupo e repasse "pg" só para o grupo', async () => { B.limpa(); C.limpa(); A.manda({ t: 'chat', ch: 'grupo', text: 'vamos' }); igual((await B.ve('chat')).ch, 'grupo'); A.manda({ t: 'pg', d: { k: 'teste' } }); const m = await B.ve('pg'); igual([m.from, m.d], [A.id, { k: 'teste' }]); await C.naoVe(m => ['pg', 'chat'].includes(m.t), 300) });
 await caso('vagas: líder abre, lista pública mostra e terceiro entra', async () => { A.manda({ t: 'pvag', v: ['arqueira', '', ''] }); await espera(200); C.manda({ t: 'plist' }); const L = await C.ve('plist'); certo(L.L.some(x => x.id === A.id), 'grupo não apareceu'); C.manda({ t: 'pent', id: A.id }); await A.ve(m => m.t === 'party' && m.members.length === 3) });
-await caso('sair do grupo', async () => { A.limpa(); C.limpa(); C.manda({ t: 'pleave' }); igual((await C.ve('party')).members, []); await A.ve(m => m.t === 'party' && m.members.length === 2); B.manda({ t: 'pleave' }); A.manda({ t: 'pleave' }); await espera(200) });
+await caso('sair do grupo', async () => { A.limpa(); C.limpa(); C.manda({ t: 'pleave' }); await C.ve(m => m.t === 'party' && !m.members.length); await A.ve(m => m.t === 'party' && m.members.length === 2); B.manda({ t: 'pleave' }); A.manda({ t: 'pleave' }); await espera(200) });
 
 grupo('6. Duelo e PvP');
 const snap = c => ({ name: c.name, cls: c.cls, spec: c.spec, lvl: c.lvl, look: {}, cos: {}, wi: [3, 0, 0, 0], atk: 50, def: 5, mhp: 5000, ref: 50, dps: 100 });

@@ -135,7 +135,10 @@ export const Chefe = {
       B = CHEFES[C.chefe],
       F = await this.fichas(r.mem),
       I = this.cria(r, t, 'raide');
-    for (const p of I.P.values()) p.f = F.get(p.uid);
+    for (const p of I.P.values()) {
+      p.f = F.get(p.uid);
+      p.cid = (this.sock(p.uid) || [0, {}])[1].cid; // a vitória é deste personagem, mesmo se ele cair no fim
+    }
     this.arma(I, B, r.nv, r.tst ? I.P.size : r.n);
     I.R0 = C;
     I.mhp = I.hp = this.teste && +this.w.env.TESTE_HP ? +this.w.env.TESTE_HP : I.nj * I.R.u * C.seg;
@@ -351,6 +354,7 @@ export const Chefe = {
           await this.w.ctx.storage.put('rw' + p.uid, v);
           pr = 1;
         }
+        await this.w.rdMarca(p.uid, p.cid, I.n === 10 ? 10 : 5, pr);
         this.w.doa(p.uid, 3000 + nv * 200 + (pr ? 6e4 + nv * 500 : 0));
       }
       this.to(p.uid, {

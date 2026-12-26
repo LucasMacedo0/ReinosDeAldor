@@ -20,9 +20,7 @@ export const mensagensPresenca = {
     await this.quem(a, m, t);
     save();
     const inf = {
-      look: small(m.look, 1500),
-      cos: small(m.cos, 400),
-      pet: small(m.pet, 120),
+      ...this.visual(a, { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120) }),
       spec: clip(m.spec, 16),
       r: Math.max(0, Math.min(5, m.r | 0)),
       w: Array.isArray(m.w) ? [5, 15, 15, 5].map((x, i) => Math.max(0, Math.min(x, m.w[i] | 0))) : undefined,
@@ -162,8 +160,9 @@ export const mensagensPresenca = {
     save();
   },
   vt({ ws, a, t }) {
-    if (t - (this['vt' + a.uid] || 0) > 8000) {
-      this['vt' + a.uid] = t;
+    const V = (this.vtm = this.vtm || new Map());
+    if (t - (V.get(a.uid) || 0) > 8000) {
+      V.set(a.uid, t);
       this.near(ws, a, { t: 'vt', id: a.uid });
     }
   },

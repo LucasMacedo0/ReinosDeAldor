@@ -67,27 +67,30 @@ async function contrato({ req, env, u }) {
     .bind(u.id, id)
     .first();
   if (!r) return err('Espere o personagem ser salvo e tente de novo.');
-  let ct = (srvDe(r).ct || []).filter(q => q.u > now),
-    ate = 0;
-  if (b.fora) ct = ct.filter(q => q.n !== String(b.fora));
-  else {
-    if (!CONTRATO_CLS.includes(b.cls)) return err('Escolha um aventureiro.');
-    const n = clip(String(b.name || '').replace(/[^\p{L} ]/gu, ''), 24).trim() || 'Aventureiro';
-    if (ct.length >= 4) return err('O grupo está completo.');
-    if (ct.some(q => q.n === n)) return err('Esse aventureiro já está com você.');
+  let ct = [];
+  const valem = s => (s.ct || []).filter(q => q.u > now),
+    grava = () =>
+      env.DB.prepare(
+        "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.ct', json(?)) WHERE user_id = ? AND id = ?",
+      ).bind(JSON.stringify(ct), u.id, id);
+  if (b.fora) {
+    ct = valem(srvDe(r)).filter(q => q.n !== String(b.fora));
+    await grava().run();
+    return json({ ok: true, ate: 0, ct });
+  }
+  if (!CONTRATO_CLS.includes(b.cls)) return err('Escolha um aventureiro.');
+  const n = clip(String(b.name || '').replace(/[^\p{L} ]/gu, ''), 24).trim() || 'Aventureiro',
     ate = now + CONTRATO_MS;
+  /* o contrato e o pagamento são gravados juntos */
+  const cn = await cobra(env, u, id, Math.round(500 + (r.lvl || 1) * 60), s => {
+    ct = valem(s);
+    if (ct.length >= 4) return 'O grupo está completo.';
+    if (ct.some(q => q.n === n)) return 'Esse aventureiro já está com você.';
     ct.push({ n, c: b.cls, u: ate });
-  }
-  let cn;
-  if (ate) {
-    cn = await cobra(env, u, id, Math.round(500 + (r.lvl || 1) * 60));
-    if (cn === -1) return err('Falta ouro.');
-  }
-  await env.DB.prepare(
-    "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.ct', json(?)) WHERE user_id = ? AND id = ?",
-  )
-    .bind(JSON.stringify(ct), u.id, id)
-    .run();
+    return [grava()];
+  });
+  if (typeof cn === 'string') return err(cn);
+  if (cn === -1) return err('Falta ouro.');
   return json({ ok: true, ate, ct, cn });
 }
 

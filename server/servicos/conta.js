@@ -20,14 +20,14 @@ export async function loadAccount(env, uid) {
   if (!meta) {
     // conta do formato antigo (tudo num texto só): passa para o novo, sem apagar o antigo
     const old = await env.DB.prepare('SELECT data, updated FROM saves WHERE user_id = ?').bind(uid).first();
-    if (!old) return { data: null, revs: {} };
-    const d = JSON.parse(old.data);
+    if (!old && !cs.results.length) return { data: null, revs: {} };
+    const d = old ? JSON.parse(old.data) : {}; // personagem salvo sem as preferências da conta também aparece
     meta = metaOf(d);
     const q = [
       env.DB.prepare('INSERT OR IGNORE INTO metas (user_id, data, updated) VALUES (?, ?, ?)').bind(
         uid,
         JSON.stringify(meta),
-        old.updated,
+        old ? old.updated : Date.now(),
       ),
     ];
     for (const c of d.chars || [])
@@ -60,6 +60,7 @@ const MIGR = new Set();
 
 export async function loadAccountOnce(env, uid) {
   if (MIGR.has(uid)) return;
+  if (MIGR.size > 5000) MIGR.clear();
   if (!(await env.DB.prepare('SELECT 1 FROM metas WHERE user_id = ?').bind(uid).first())) await loadAccount(env, uid);
   MIGR.add(uid);
 }

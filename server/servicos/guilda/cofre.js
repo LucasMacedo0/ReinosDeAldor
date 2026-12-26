@@ -1,8 +1,9 @@
 /* Ações do dia a dia da guilda: edição, nível, salão, doação, bênção, loja, metas e expedição. */
 import { diaBR } from '../../comum/numeros.js';
 import { err, json } from '../../comum/resposta.js';
+import { tem } from '../../comum/tabela.js';
 import { clip } from '../../comum/texto.js';
-import { cobra } from '../cobranca.js';
+import { cobra, recusou } from '../cobranca.js';
 import { BEN, EXP_MS, G_MAX, LOJA, METAS, benCusto, brasaoOk, doaMax, ouroG, tempoG, xpG } from '../guilda.js';
 import { ofensa } from '../moderacao.js';
 import { mundo } from '../mundo-vivo.js';
@@ -48,24 +49,31 @@ async function sobe({ DB, now, run, diz, toca, ok, gid, g, eu, pode, nao }) {
   return ok();
 }
 
-async function mudaSalao({ env, b, m, run, toca, gid, g, pode, nao }) {
+async function mudaSalao({ env, b, m, DB, pp, toca, gid, g, pode, nao }) {
   if (!pode(2)) return nao;
   const k = String(b.k),
     v = +b.v;
-  if (!(k in SAL_N) || !Number.isInteger(v) || v < 0 || v >= SAL_N[k]) return err('Escolha uma opção da lista.');
-  const r = await run('UPDATE guilds SET ouro = ouro - ?1 WHERE id = ?2 AND ouro >= ?1', SAL_P, gid);
-  if (!r.meta.changes) return err('Falta ouro no cofre da guilda.');
-  await run(
-    "INSERT INTO guild_sal (guild_id, d) VALUES (?1, json_set('{}', ?2, ?3)) ON CONFLICT(guild_id) DO UPDATE SET d = json_set(guild_sal.d, ?2, ?3)",
-    gid,
-    '$.' + k,
-    v,
-  );
+  if (!tem(SAL_N, k) || !Number.isInteger(v) || v < 0 || v >= SAL_N[k]) return err('Escolha uma opção da lista.');
+  /* sem ouro no cofre, a coluna obrigatória fica vazia e o banco desfaz as duas gravações */
+  try {
+    await DB.batch([
+      pp('UPDATE guilds SET ouro = CASE WHEN ouro >= ?1 THEN ouro - ?1 END WHERE id = ?2', SAL_P, gid),
+      pp(
+        "INSERT INTO guild_sal (guild_id, d) VALUES (?1, json_set('{}', ?2, ?3)) ON CONFLICT(guild_id) DO UPDATE SET d = json_set(guild_sal.d, ?2, ?3)",
+        gid,
+        '$.' + k,
+        v,
+      ),
+    ]);
+  } catch (e) {
+    if (recusou(e)) return err('Falta ouro no cofre da guilda.');
+    throw e;
+  }
   await toca(gid);
   return json(await salao(env, { ...g, ouro: g.ouro - SAL_P }, m));
 }
 
-async function doa({ env, u, b, m, DB, now, one, run, pp, diz, ok, gid, eu }) {
+async function doa({ env, u, b, m, now, one, pp, diz, ok, gid, eu }) {
   const v = Math.floor(+b.v || 0),
     d = diaBR(now),
     c = await one(
@@ -79,36 +87,42 @@ async function doa({ env, u, b, m, DB, now, one, run, pp, diz, ok, gid, eu }) {
   if (!(v >= 1000)) return err('O mínimo é 1.000 de ouro.');
   if (!c || !(c.g >= v)) return err('Você não tem esse ouro.');
   if (ja + v > mx) return err('Passou do limite de doação de hoje.');
-  const cn = await cobra(env, u, String(b.id), v);
+  /* pagamento, limite do dia e cofre na mesma transação: duas doações ao mesmo tempo não passam do limite nem somem */
+  let cn;
+  try {
+    cn = await cobra(env, u, String(b.id), v, () => [
+      pp(
+        'UPDATE guild_mem SET doa = CASE WHEN guild_id = ?5 AND (CASE WHEN doa_d = ?2 THEN doa ELSE 0 END) = ?6 THEN ?1 END, doa_d = ?2, moedas = moedas + ?3 WHERE user_id = ?4',
+        ja + v,
+        d,
+        (v / mx) * 20,
+        u.id,
+        gid,
+        ja,
+      ),
+      pp('UPDATE guilds SET ouro = ouro + ? WHERE id = ?', v, gid),
+      ...diz(gid, `${eu} doou ${v.toLocaleString('pt-BR')} de ouro.`),
+    ]);
+  } catch (e) {
+    if (recusou(e)) return err('Tente de novo.');
+    throw e;
+  }
   if (cn === -1) return err('Você não tem esse ouro.');
-  const r = await run(
-    'UPDATE guild_mem SET doa = ?1, doa_d = ?2, moedas = moedas + ?3 WHERE user_id = ?4 AND guild_id = ?5 AND (CASE WHEN doa_d = ?2 THEN doa ELSE 0 END) = ?6',
-    ja + v,
-    d,
-    (v / mx) * 20,
-    u.id,
-    gid,
-    ja,
-  );
-  if (!r.meta.changes) return err('Tente de novo.');
-  await DB.batch([
-    pp('UPDATE guilds SET ouro = ouro + ? WHERE id = ?', v, gid),
-    ...diz(gid, `${eu} doou ${v.toLocaleString('pt-BR')} de ouro.`),
-  ]);
   return ok({ custo: v, cn });
 }
 
 async function bencao({ b, DB, now, run, diz, toca, ok, gid, g, eu, pode, nao }) {
   if (!pode(2)) return nao;
-  if (!BEN[b.k]) return err('Escolha uma bênção.');
+  if (!tem(BEN, b.k)) return err('Escolha uma bênção.');
   const at = JSON.parse(g.ben || 'null');
   if (at && at.ate > now) return err('Já existe uma bênção ativa.');
   const c = benCusto(g.lvl),
     r = await run(
-      'UPDATE guilds SET ouro = ouro - ?1, ben = ?2 WHERE id = ?3 AND ouro >= ?1',
+      "UPDATE guilds SET ouro = ouro - ?1, ben = ?2 WHERE id = ?3 AND ouro >= ?1 AND COALESCE(ben, '') = ?4",
       c,
       JSON.stringify({ k: b.k, ate: now + 2 * 3600e3 }),
       gid,
+      g.ben || '',
     );
   if (!r.meta.changes) return err('Falta ouro no cofre da guilda.');
   await DB.batch(diz(gid, `${eu} ativou a ${BEN[b.k][0]} por 2 horas.`));

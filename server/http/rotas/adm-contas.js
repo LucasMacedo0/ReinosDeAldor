@@ -3,6 +3,7 @@ import { body } from '../../comum/pedido.js';
 import { err, json } from '../../comum/resposta.js';
 import { clip } from '../../comum/texto.js';
 import { admLog } from '../../persistencia/registro.js';
+import { mundo } from '../../servicos/mundo-vivo.js';
 import { isAdmin } from '../../servicos/sessao.js';
 
 async function listaContas({ env, u }) {
@@ -23,15 +24,21 @@ async function mudaConta({ req, env, u }) {
   }
   const id = +b.id;
   if (!id || id === u.id) return err('Inválido.');
-  if ('adm' in b)
+  if ('adm' in b) {
     await env.DB.prepare('UPDATE users SET adm = ? WHERE id = ?')
       .bind(b.adm ? 1 : 0, id)
       .run();
+    const q = await env.DB.prepare('SELECT id, login, adm FROM users WHERE id = ?').bind(id).first();
+    await mundo(env, { act: 'poder', uid: id, adm: (await isAdmin(env, q)) ? 1 : 0 });
+  }
   if ('banned' in b) {
     await env.DB.prepare('UPDATE users SET banned = ? WHERE id = ?')
       .bind(b.banned ? 1 : 0, id)
       .run();
-    if (b.banned) await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run();
+    if (b.banned) {
+      await env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run();
+      await mundo(env, { act: 'ban', uid: id }); // quem está jogando cai na hora
+    }
   }
   return json({ ok: true });
 }

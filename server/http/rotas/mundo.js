@@ -12,15 +12,25 @@ async function leMundo({ env }) {
   return json(o);
 }
 
+/* chave no fim do endereço. Endereço quebrado (um % solto) devolve '' */
+const chaveDe = p => {
+  try {
+    return decodeURIComponent(p.slice(11));
+  } catch (e) {
+    return '';
+  }
+};
+
 async function leChave({ env, p }) {
-  const k = decodeURIComponent(p.slice(11)),
-    r = await env.DB.prepare('SELECT v FROM world WHERE k = ?').bind(k).first();
+  const k = chaveDe(p);
+  if (!k) return err('Chave inválida.');
+  const r = await env.DB.prepare('SELECT v FROM world WHERE k = ?').bind(k).first();
   return json({ k, v: r ? r.v : null });
 }
 
 async function mudaChave({ req, env, m, p, u }) {
   if (!(await isAdmin(env, u))) return err('Só o ADM pode mudar o mundo.', 403);
-  const k = decodeURIComponent(p.slice(11));
+  const k = chaveDe(p);
   if (!/^aldor-adm-[a-z0-9-]{1,40}$/.test(k)) return err('Chave inválida.');
   if (m === 'DELETE') {
     await env.DB.prepare('DELETE FROM world WHERE k = ?').bind(k).run();
@@ -36,7 +46,7 @@ async function mudaChave({ req, env, m, p, u }) {
   } catch (e) {
     return err('Inválido.');
   }
-  if (typeof b.v !== 'string') return err('Inválido.');
+  if (!b || typeof b.v !== 'string') return err('Inválido.');
   await env.DB.prepare(
     'INSERT INTO world (k, v, updated, by_user) VALUES (?, ?, ?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v, updated = excluded.updated, by_user = excluded.by_user',
   )

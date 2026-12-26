@@ -1,5 +1,5 @@
 /* Rotas de salvamento: salvar, entrar com um personagem, cópias de segurança e restauração. */
-import { CHAR_ID, CONTRATO_CLS, CONTRATO_MS, MAX_SAVE, OFF_MAX } from '../../config.js';
+import { CHAR_ID, CONTRATO_CLS, CONTRATO_MS, MAX_CHARS, MAX_SAVE, OFF_MAX } from '../../config.js';
 import { body } from '../../comum/pedido.js';
 import { err, json } from '../../comum/resposta.js';
 import { clip } from '../../comum/texto.js';
@@ -32,7 +32,7 @@ async function salva({ req, env, u }) {
   } catch (e) {
     return err('Save inválido.');
   }
-  if (!b || typeof b !== 'object') return err('Save inválido.');
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return err('Save inválido.');
   await loadAccountOnce(env, u.id);
   if (b.data && Array.isArray(b.data.chars)) {
     // aba aberta antes da atualização: aceita o formato antigo, sem nunca apagar ninguém
@@ -50,7 +50,13 @@ async function salva({ req, env, u }) {
       : json({ ok: true, rev: (+b.rev || 0) + 1 });
   }
   if (!Array.isArray(b.chars)) return err('Save inválido.');
-  const r = await saveAccount(env, u.id, b, Date.now(), await isAdmin(env, u));
+  let r;
+  try {
+    r = await saveAccount(env, u.id, b, Date.now(), await isAdmin(env, u));
+  } catch (e) {
+    if (!/constraint failed: grants\.used/.test(String(e && e.message))) throw e;
+    r = await saveAccount(env, u.id, JSON.parse(t), Date.now(), await isAdmin(env, u)); // outro pedido contou o mesmo prêmio antes: confere de novo, sem ele
+  }
   return r.error ? err(r.error) : json(r);
 }
 
@@ -205,6 +211,10 @@ async function restaura({ req, env, u }) {
     if (r) data = r.data;
   } // só tirar da lixeira
   if (!data || !CHAR_ID.test(id)) return err('Cópia não encontrada.', 404);
+  const outros = await env.DB.prepare('SELECT COUNT(*) AS n FROM chars WHERE user_id = ? AND deleted = 0 AND id <> ?')
+    .bind(uid, id)
+    .first();
+  if (outros.n >= MAX_CHARS) return err(`A conta já tem ${MAX_CHARS} personagens. Apague um antes de restaurar.`);
   const c = JSON.parse(data),
     now = Date.now();
   if (!souAdm && (b.bid || b.old)) {
@@ -232,14 +242,15 @@ async function restaura({ req, env, u }) {
       } catch (e) {}
     }
   }
-  await env.DB.batch([
+  const [, volta] = await env.DB.batch([
     env.DB.prepare(
       "INSERT INTO backups (user_id, char_id, name, lvl, data, created, why) SELECT user_id, id, name, lvl, data, ?, 'antes de restaurar' FROM chars WHERE user_id = ? AND id = ? AND data <> ?",
     ).bind(now, uid, id, data),
     env.DB.prepare(
-      'INSERT INTO chars (user_id, id, name, cls, lvl, data, rev, sid, updated, deleted) VALUES (?, ?, ?, ?, ?, ?, 1, NULL, ?, 0) ON CONFLICT(user_id, id) DO UPDATE SET name = excluded.name, cls = excluded.cls, lvl = excluded.lvl, data = excluded.data, rev = chars.rev + 1, sid = NULL, updated = excluded.updated, deleted = 0',
-    ).bind(uid, id, clip(c.name, 40), clip(c.cls, 20), c.lvl | 0 || 1, data, now),
+      'INSERT INTO chars (user_id, id, name, cls, lvl, data, rev, sid, updated, deleted) SELECT ?1, ?2, ?3, ?4, ?5, ?6, 1, NULL, ?7, 0 WHERE (SELECT COUNT(*) FROM chars WHERE user_id = ?1 AND deleted = 0 AND id <> ?2) < ?8 ON CONFLICT(user_id, id) DO UPDATE SET name = excluded.name, cls = excluded.cls, lvl = excluded.lvl, data = excluded.data, rev = chars.rev + 1, sid = NULL, updated = excluded.updated, deleted = 0',
+    ).bind(uid, id, clip(c.name, 40), clip(c.cls, 20), c.lvl | 0 || 1, data, now, MAX_CHARS),
   ]);
+  if (!volta.meta.changes) return err(`A conta já tem ${MAX_CHARS} personagens. Apague um antes de restaurar.`);
   if (uid !== u.id) {
     const stub = env.WORLD.get(env.WORLD.idFromName('aldor'));
     await stub.fetch('https://mundo/mod', {

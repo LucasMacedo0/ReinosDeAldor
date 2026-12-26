@@ -19,7 +19,7 @@ export default {
         return comSeguranca(r);
       } catch (e) {
         console.log('erro', url.pathname, e && e.stack);
-        return err('Erro no servidor.', 500);
+        return comSeguranca(err('Erro no servidor.', 500));
       }
     }
     return comSeguranca(await env.ASSETS.fetch(req));

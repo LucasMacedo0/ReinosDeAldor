@@ -9,4 +9,5 @@ setsid npx wrangler dev --port "$PORTA" --inspector-port 0 --local --ip 127.0.0.
 trap 'kill -TERM -- -$PID 2>/dev/null; sleep 1; kill -KILL -- -$PID 2>/dev/null; rm -rf "$EST"' EXIT
 for i in $(seq 60); do curl -s -m 2 "127.0.0.1:$PORTA/api/health" | grep -q '"ok":true' && break; sleep 1; [ "$i" = 60 ] && { echo "o servidor não subiu:"; tail -30 "$LOG"; exit 2; }; done
 cd "$ORIG"; node "$AQUI/testes.mjs" --url "http://127.0.0.1:$PORTA" --vazio "$@"; R=$?
+if [ -f "$AQUI/trapacas.mjs" ]; then node "$AQUI/trapacas.mjs" --url "http://127.0.0.1:$PORTA" || R=1; fi
 ER=$(grep -cE "\[ERROR\]|Uncaught|^erro " "$LOG"); echo "Erros no registro do servidor: $ER"; [ "$ER" != 0 ] && grep -E "\[ERROR\]|Uncaught|^erro " "$LOG" | sort | uniq -c | sort -rn | head -12; exit $R

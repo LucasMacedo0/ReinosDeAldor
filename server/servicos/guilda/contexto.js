@@ -18,7 +18,9 @@ import {
   vagas,
   xpG,
 } from '../guilda.js';
+import { apelido } from '../../persistencia/registro.js';
 import { mundo } from '../mundo-vivo.js';
+import { nomeOk } from '../nomes.js';
 
 export function contextoGuilda(env, u) {
   const DB = env.DB,
@@ -39,9 +41,7 @@ export function contextoGuilda(env, u) {
       g,
     ),
   ];
-  const nome = async id =>
-    ((await one('SELECT name FROM chars WHERE user_id = ? AND deleted = 0 ORDER BY updated DESC LIMIT 1', id)) || {})
-      .name || 'Um jogador';
+  const nome = id => apelido(env, id);
   const avisa = (uid, g) => mundo(env, { act: 'guild', uid, g }),
     toca = gid => mundo(env, { act: 'gmuda', gid });
   /* o tempo de subir de nível acabou? */
@@ -109,7 +109,10 @@ export function contextoGuilda(env, u) {
         .all()
     ).results;
     const on = ((await mundo(env, { act: 'online', ids: M.map(x => x.id) })) || {}).on || {};
-    for (const x of M) x.on = on[x.id] ? 1 : 0;
+    for (const x of M) {
+      x.on = on[x.id] ? 1 : 0;
+      if (x.n) x.n = nomeOk(x.n, x.id);
+    }
     const ped =
       m.cargo >= 1
         ? (
@@ -120,6 +123,7 @@ export function contextoGuilda(env, u) {
               .all()
           ).results
         : [];
+    for (const x of ped) if (x.n) x.n = nomeOk(x.n, x.id);
     const lg = (
         await DB.prepare('SELECT txt, ts FROM guild_log WHERE guild_id = ? ORDER BY id DESC LIMIT 25').bind(g.id).all()
       ).results,
@@ -185,13 +189,18 @@ export function contextoGuilda(env, u) {
       return ((await one('SELECT guild_id AS i FROM guild_mem WHERE user_id = ?', uid)) || {}).i
         ? 'Esse jogador já está numa guilda.'
         : 'A guilda está cheia.';
+    await entrou(uid, g, cargo);
+    return '';
+  };
+  /* depois de entrar: limpa os pedidos, escreve no registro e avisa */
+  const entrou = async (uid, g, cargo = 0) => {
+    const gid = g.id;
     await DB.batch([
       pp('DELETE FROM guild_ped WHERE user_id = ?', uid),
       ...diz(gid, cargo === 4 ? `${await nome(uid)} fundou a guilda.` : `${await nome(uid)} entrou na guilda.`),
     ]);
     await avisa(uid, { i: g.id, n: g.nome, e: g.icone });
     await toca(gid);
-    return '';
   };
   const tira = async (uid, gid, txt, esp) => {
     await DB.batch([
@@ -207,7 +216,7 @@ export function contextoGuilda(env, u) {
     await toca(gid);
   };
 
-  return { DB, now, one, run, pp, diz, nome, avisa, toca, fecha, exped, estado, entra, tira };
+  return { DB, now, one, run, pp, diz, nome, avisa, toca, fecha, exped, estado, entra, entrou, tira };
 }
 
 /* compras e metas já usadas nesta semana. cp0 é o texto guardado, para a gravação falhar se outra mudou no meio */
