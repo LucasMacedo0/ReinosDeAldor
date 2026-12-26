@@ -610,6 +610,49 @@ await caso('vitórias, arma, aura e títulos da raide só valem se o servidor vi
   igual([g.raide, g.ward.a, g.cosm.owned, g.tits], [{ 5: 0, 10: 0 }, [], [], []]);
 });
 
+await caso(
+  'visita: casa com dados quebrados não dá erro nem chega torta a quem visita; casa arrumada chega igual',
+  async () => {
+    const v = await gente('visita'),
+      X = '<b>x</b>',
+      vai = async (house, extra = {}) => {
+        const a = await gente('dono', { house: { vis: 'todos', ...house }, ...extra });
+        await a.entra();
+        await a.fecha();
+        const r = await v.api('GET', 'casa?u=' + a.id);
+        igual(r.st, 200);
+        return r.d.casa;
+      };
+    const m = await vai(
+      {
+        lvl: X,
+        furn: [null, 5, X, { id: X }, { id: 'cama', x: -5, y: 1e9 }],
+        st: 5,
+        yard: { casa: X, h0: [X, 1e9], z: 1 },
+        vit: { '0,0': null },
+        est: {},
+      },
+      { farm: { plots: [null, 5, { s: {} }], open: X }, farmA: [null, 5, { t: X }], pets: { owned: { lobo: null } } },
+    );
+    igual([m.house.lvl, m.house.furn, m.house.yard, m.farmA], [1, [{ id: 'cama', x: 0, y: 99 }], { h0: [2, 27] }, []]);
+    const furn = [
+        { id: 'cama', x: 12, y: 5, st: 1 },
+        { id: 'vitrine', x: 3, y: 4 },
+        { id: 'vitrineG', x: 5, y: 4 },
+      ],
+      vit = { '3,4': { n: 'Lâmina', cls: 'mago', r: 3, ref: 7 }, '5,4': { k: 'rubi_4' } },
+      yard = { casa: [14, 7], h3: [9, 20] };
+    const b = await vai(
+      { lvl: 1, furn, st: { cama: 2 }, yard, vit, est: 'inverno' },
+      { farmA: [{ t: 'vaca', last: 1 }] },
+    );
+    igual(
+      [b.house.furn, b.house.yard, b.house.vit, b.house.est, b.house.st, b.farmA[0].t],
+      [furn, yard, vit, 'inverno', { cama: 2 }, 'vaca'],
+    );
+  },
+);
+
 grupo('T7. PvP');
 const snap = { atk: 50, def: 5, mhp: 5000, ref: 50, dps: 100 };
 async function luta(a, b) {

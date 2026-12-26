@@ -68,6 +68,7 @@ import {
   enterOwnHouse,
   $set_enterOwnHouse,
   FURN,
+  STATIONS,
   HB,
   MORDOMO_DECO,
   $set_houseData,
@@ -1285,6 +1286,8 @@ async function visita(uid) {
     festa: r.festa || 0,
     volta: CH.city,
   };
+  const F = VIS.ch.house;
+  if (F) F.furn = F.furn.filter(f => Object.hasOwn(f.st ? STATIONS : FURN, f.id)); // peça que esta versão não conhece
   uiCloseAll();
   const c0 = CH.city;
   await enterCity(null, 'casa');

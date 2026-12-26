@@ -7,6 +7,7 @@ import { err, json } from '../../comum/resposta.js';
 import { clip } from '../../comum/texto.js';
 import { apelido } from '../../persistencia/registro.js';
 import { FOF } from '../../servicos/fofocas.js';
+import { casaVisita } from '../../servicos/casa.js';
 import { cobra, recusou } from '../../servicos/cobranca.js';
 import { CMP_T, failed, tooMany } from '../../servicos/limites.js';
 import { mundo } from '../../servicos/mundo-vivo.js';
@@ -286,7 +287,7 @@ async function casa({ env, url, u }) {
   try {
     c = JSON.parse(r.data);
   } catch (e) {}
-  const H = c.house || {},
+  const H = (c && c.house) || {},
     v = H.vis || 'amigos',
     am =
       v === 'amigos'
@@ -295,40 +296,9 @@ async function casa({ env, url, u }) {
             .first()
         : 1;
   if (v === 'fechada' || !am) return err('Essa casa não está recebendo visitas.');
-  const pets = {};
-  for (const k in (c.pets && c.pets.owned) || {}) {
-    const o = c.pets.owned[k];
-    if (o)
-      pets[k] = {
-        lvl: o.lvl,
-        forma: o.forma,
-        lado: o.lado,
-        eq: o.eq ? { arma: o.eq.arma, armadura: o.eq.armadura } : {},
-      };
-  }
   const ate = Math.min(+H.festaT || 0, Date.now()) + 6e5;
   return json({
-    casa: {
-      id: r.id,
-      name: nomeOk(r.name, id),
-      cls: c.cls,
-      lvl: c.lvl,
-      house: {
-        lvl: H.lvl,
-        furn: H.furn || [],
-        st: H.st || {},
-        stock: {},
-        chest: [],
-        init: 1,
-        v34: 1,
-        yard: H.yard || {},
-        vit: H.vit || {},
-        est: H.est,
-      },
-      pets: { owned: pets },
-      farm: { plots: (c.farm && c.farm.plots) || [], open: (c.farm && c.farm.open) || 4 },
-      farmA: (c.farmA || []).map(a => ({ t: a.t, last: Date.now() })),
-    },
+    casa: casaVisita({ id: r.id, name: nomeOk(r.name, id) }, c),
     festa: ate > Date.now() ? ate : 0,
   });
 }

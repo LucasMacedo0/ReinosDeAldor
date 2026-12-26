@@ -922,6 +922,7 @@ export {
   openStation,
   uiHouseBar,
   FURN,
+  STATIONS,
   HB,
   MORDOMO_DECO,
   openHouseUpgrades,
