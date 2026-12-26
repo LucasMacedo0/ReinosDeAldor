@@ -1,0 +1,30 @@
+/* adm/painel.6.css — separado de: v46.css, v94.css */
+
+.adm46 {
+  grid-template-columns: 196px minmax(0, 1fr);
+}
+
+.cmds {
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+.cmh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* editor de atributos do item (ADM) */
+.ie94 {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(260px, 1.3fr);
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .ie94 {
+    grid-template-columns: 1fr;
+  }
+}

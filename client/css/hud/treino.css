@@ -1,0 +1,94 @@
+/* hud/treino.css — separado de: hud.css, layout.css, cel103.css */
+
+#dpsM {
+  position: absolute;
+  right: 12px;
+  top: 200px;
+  width: 212px;
+  padding: 8px 10px;
+  z-index: 4;
+  font-size: 12px;
+}
+
+#dpsM .dh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font:
+    700 12px Cinzel,
+    serif;
+  color: var(--gold, #f2d488);
+}
+
+#dpsM .dh button {
+  padding: 1px 8px;
+  font:
+    700 10px 'Nunito Sans',
+    sans-serif;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e6dcc2;
+  border: 1px solid rgba(242, 212, 136, 0.35);
+  border-radius: 6px;
+  cursor: var(--cur-luz);
+}
+
+#dpsM .dv {
+  text-align: center;
+  margin: 4px 0;
+}
+
+#dpsM .dv b {
+  display: block;
+  font:
+    900 26px 'Nunito Sans',
+    sans-serif;
+  color: #ffe066;
+  text-shadow: 0 0 10px rgba(255, 200, 60, 0.4);
+}
+
+#dpsM .dv small {
+  opacity: 0.7;
+}
+
+#dpsD {
+  display: grid;
+  gap: 2px;
+}
+
+#dpsD span {
+  display: flex;
+  justify-content: space-between;
+  opacity: 0.9;
+}
+
+#dpsD b {
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  #dpsM {
+    top: auto;
+    bottom: 250px;
+    right: 8px;
+    width: 170px;
+  }
+}
+
+#dpsM {
+  top: auto;
+  bottom: calc(var(--barh, 150px) + 20px);
+}
+
+@media (max-width: 760px) {
+  #dpsM {
+    bottom: 250px;
+  }
+}
+
+body.cel #dpsM .dv b {
+  font-size: 17px;
+}
+
+body.cel #dpsM #dpsD {
+  display: none;
+}

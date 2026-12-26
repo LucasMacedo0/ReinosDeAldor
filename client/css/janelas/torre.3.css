@@ -1,0 +1,40 @@
+/* janelas/torre.3.css — separado de: torre.css */
+
+.torT {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.torS {
+  display: grid;
+  gap: 14px;
+}
+
+.torP {
+  display: grid;
+  gap: 6px;
+}
+
+.torL {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.torF {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+  font-size: 17px;
+}
+
+.torG {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  font-weight: 800;
+}

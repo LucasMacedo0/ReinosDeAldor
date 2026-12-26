@@ -1,0 +1,78 @@
+/* janelas/grupo.css — separado de: v46.css */
+
+.npv {
+  position: relative;
+}
+
+.npv canvas {
+  width: 100%;
+  max-width: 320px;
+  display: block;
+  margin: 0 auto;
+  image-rendering: pixelated;
+}
+
+.ngm .pi {
+  font-size: 52px;
+}
+
+.ngm b {
+  text-align: center;
+}
+
+.ngm small {
+  color: var(--mut);
+  font-size: 12px;
+  text-align: center;
+}
+
+.ngm em {
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  font:
+    800 10px 'Nunito Sans',
+    sans-serif;
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: #f2d488;
+  color: #2a1a05;
+}
+
+.ngm .sbtn {
+  min-height: 32px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.ngc button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 2px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, #2a2016);
+  background: linear-gradient(180deg, #241b12, #110c08);
+  font:
+    800 11.5px 'Nunito Sans',
+    sans-serif;
+  color: var(--c);
+}
+
+.ngc .pi {
+  font-size: 32px;
+}
+
+.ngc button:hover:not(:disabled) {
+  box-shadow: 0 0 12px color-mix(in srgb, var(--c) 45%, transparent);
+  border-color: var(--c);
+}
+
+.ngm.vaga b {
+  color: var(--c);
+}
+
+.gpl .row {
+  align-items: center;
+}

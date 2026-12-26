@@ -1,0 +1,145 @@
+/* janelas/profissoes.css — separado de: recursos.css, ui2.css, v46.css */
+
+/* Recursos: pescaria, história, tutorial, viagem, andares, pets, atalhos */
+#fishOv {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 300px;
+  padding: 12px;
+  z-index: 8;
+}
+
+#fishOv .fhd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+#fishOv .fhd b {
+  color: var(--gold2);
+  font-size: 15px;
+}
+
+#fishOv .fhd .sbtn {
+  min-height: 34px;
+  padding: 0 10px;
+}
+
+#fishOv .fbody {
+  display: flex;
+  gap: 10px;
+}
+
+#fishCv {
+  border-radius: 6px;
+  touch-action: none;
+  cursor: var(--cur-luz);
+  flex: none;
+}
+
+#fishHold {
+  min-height: 64px;
+  font-size: 16px;
+  touch-action: none;
+  user-select: none;
+}
+
+.barnc .pi {
+  font-size: 32px;
+}
+
+.barnc div {
+  flex: 1;
+}
+
+.barnc b {
+  display: block;
+  font-size: 13px;
+}
+
+.barnc small {
+  color: var(--mut);
+  font-size: 11.5px;
+}
+
+.ning span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 5px;
+  border-radius: 14px;
+  background: #0c0906;
+  border: 1px solid #5a2c24;
+  font-size: 12px;
+  font-weight: 700;
+  color: #d8a89a;
+}
+
+.ning span.tem {
+  border-color: #3f6a42;
+  color: #d6f0d0;
+}
+
+.ning .pi {
+  font-size: 19px;
+}
+
+.nmats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: radial-gradient(80% 70% at 50% 20%, color-mix(in srgb, var(--c) 24%, transparent), #110c08);
+  border: 1px solid color-mix(in srgb, var(--c) 40%, #2a2016);
+}
+
+.nmats p {
+  grid-column: 1/-1;
+}
+
+.nhist > div {
+  flex: 1;
+}
+
+.ncal > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 4px;
+  border-radius: 12px;
+  border: 1px solid #3a2c1c;
+  background: linear-gradient(180deg, #241b12, #110c08);
+  text-align: center;
+}
+
+.ncal .pi {
+  font-size: 38px;
+}
+
+.ncal small {
+  color: var(--mut);
+  font-weight: 800;
+  font-size: 11.5px;
+}
+
+.ncal .ja {
+  opacity: 0.5;
+  position: relative;
+}
+
+.ncal .ja::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 900 44px sans-serif;
+  color: #7ee08a;
+  text-shadow: 0 2px 6px #000;
+}

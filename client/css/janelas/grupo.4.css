@@ -1,0 +1,11 @@
+/* janelas/grupo.4.css — separado de: adm.css, v46.css */
+
+.npv {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.gpl .pi {
+  display: inline-block;
+  font-size: 22px;
+  vertical-align: -5px;
+}

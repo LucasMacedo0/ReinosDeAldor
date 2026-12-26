@@ -1,0 +1,14 @@
+/* entrada/tutorial.3.css — separado de: cel103.css */
+
+body.cel #tut {
+  top: var(--ct) !important;
+  bottom: auto !important;
+  left: calc(6px + var(--sal)) !important;
+  right: calc(6px + var(--sar)) !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 9px 12px;
+  box-sizing: border-box;
+}

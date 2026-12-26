@@ -1,0 +1,95 @@
+/* base/janela.3.css — separado de: ui2.css, v46.css, cel103.css, menu110.css */
+
+.win .tag {
+  display: inline-block;
+  font:
+    800 11px 'Nunito Sans',
+    sans-serif;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: rgba(201, 162, 39, 0.15);
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  color: #f2d488;
+  margin-left: 4px;
+}
+
+@media (max-width: 640px) {
+  /* celular: janelas viram folhas que sobem de baixo */
+  .ov {
+    align-items: flex-end;
+    padding: 0;
+  }
+}
+
+.nop small {
+  color: var(--mut);
+  font-size: 12.5px;
+}
+
+.nop:hover {
+  border-color: #c9a227;
+}
+
+.ncard small {
+  color: var(--mut);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.ncard:hover {
+  transform: translateY(-3px);
+  border-color: #f2d488;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.5),
+    0 0 14px rgba(242, 212, 136, 0.2);
+}
+
+.nstat small {
+  display: block;
+  color: var(--mut);
+}
+
+.ndica small {
+  display: block;
+  color: var(--mut);
+}
+
+.nrt small {
+  display: block;
+  color: #bfe0b4;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.nrec.ok {
+  border-color: #4f8a52;
+  background: linear-gradient(90deg, rgba(70, 140, 76, 0.16), rgba(16, 12, 8, 0.7));
+}
+
+.nnl button:hover {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.12);
+}
+
+/* ---------- janelas ---------- */
+body.cel .ov {
+  padding: 0 !important;
+  align-items: flex-end;
+}
+
+.g110 kbd {
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  padding: 0 5px;
+  border: 1px solid #5a4830;
+  border-radius: 5px;
+  color: #cdbf9e;
+  font:
+    800 11px/17px 'Nunito Sans',
+    sans-serif;
+}
+
+.g110[aria-pressed='false'] .pi {
+  opacity: 0.4;
+}

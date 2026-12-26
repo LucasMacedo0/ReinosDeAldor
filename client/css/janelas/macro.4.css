@@ -1,0 +1,10 @@
+/* janelas/macro.4.css — separado de: v46.css */
+
+/* ---------- macro ---------- */
+.mci {
+  border: 1px solid #3a2c1c !important;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(48, 36, 22, 0.6), rgba(16, 12, 8, 0.7));
+  padding: 8px 12px !important;
+  margin: 0 0 6px !important;
+}

@@ -1,0 +1,100 @@
+/* janelas/visual.4.css — separado de: social.css, torre.css, estilo.css */
+
+.gr-g {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.gr-s {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.gr-c {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  text-align: center;
+  padding: 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.35));
+  cursor: var(--cur-luz);
+}
+
+.gr-e {
+  width: 64px;
+  height: 64px;
+  margin: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, var(--br) 38%, transparent 70%);
+}
+
+.gr-h {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  cursor: var(--cur-luz);
+}
+
+.gr-p {
+  margin: 0;
+  color: #ffd166;
+  font-weight: 900;
+}
+
+@media (max-width: 760px) {
+  .gr-s {
+    grid-template-columns: 1fr;
+  }
+
+  .gr-g {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.titL {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+/* v70 — Estilo, presentes e Salão */
+.estT {
+  display: grid;
+  grid-template-columns: 256px 1fr;
+  gap: 18px;
+}
+
+.estC {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.estG {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.presA {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  font-size: 18px;
+}
+
+@media (max-width: 700px) {
+  .estT {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}

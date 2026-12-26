@@ -1,6 +1,23 @@
 {
   "name": "reinos-de-aldor",
+  "version": "111.0.0",
   "private": true,
-  "scripts": { "build": "node scripts/config-d1.mjs", "dev": "wrangler dev", "deploy": "node scripts/config-d1.mjs && wrangler deploy" },
-  "devDependencies": { "wrangler": "^4" }
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "servidor": "wrangler dev --local --port 8787",
+    "regras": "node tools/regras/gera.mjs",
+    "verifica": "node tools/verifica.mjs",
+    "monta": "vite build",
+    "monta:teste": "vite build --mode teste --outDir ../dist-teste",
+    "build": "node scripts/config-d1.mjs && vite build",
+    "deploy": "npm run build && wrangler deploy",
+    "formata": "prettier --write \"client/src/**/*.js\" \"client/css/**/*.css\" \"server/**/*.js\" \"tools/**/*.mjs\""
+  },
+  "devDependencies": {
+    "acorn": "^8",
+    "prettier": "^3",
+    "vite": "^7",
+    "wrangler": "^4"
+  }
 }

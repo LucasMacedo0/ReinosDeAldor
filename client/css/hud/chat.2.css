@@ -1,0 +1,30 @@
+/* hud/chat.2.css — separado de: social.css, v48.css */
+
+.emo button {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 12px 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  font-weight: 800;
+  cursor: var(--cur-luz);
+}
+
+#log .rep {
+  pointer-events: auto;
+  border: 0;
+  background: none;
+  color: #f2d488;
+  font: inherit;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: var(--cur-luz);
+  padding: 0 4px;
+}
+
+#chat:not(.foco):not(.min) .chtabs,
+#chat:not(.foco):not(.min) #chF {
+  opacity: 0;
+}

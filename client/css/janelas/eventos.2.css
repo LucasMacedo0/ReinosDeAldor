@@ -1,0 +1,27 @@
+/* janelas/eventos.2.css — separado de: eventos.css, cel103.css */
+
+.evA p {
+  margin: 6px 0 0;
+  max-width: 52ch;
+}
+
+.evP .ok {
+  background: rgba(60, 150, 90, 0.24);
+}
+
+.torI.evIt {
+  background: radial-gradient(70% 60% at 50% 30%, rgba(255, 212, 90, 0.18), rgba(0, 0, 0, 0.3));
+  border-color: rgba(255, 212, 90, 0.35);
+}
+
+.torI.evIt.tem {
+  border-color: #ffd45a;
+}
+
+body.cel #ivH {
+  top: var(--ct);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, calc(100vw - 12px));
+  box-sizing: border-box;
+}

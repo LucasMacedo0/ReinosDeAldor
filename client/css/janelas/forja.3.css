@@ -1,0 +1,13 @@
+/* janelas/forja.3.css — separado de: v46.css */
+
+.gmf-c {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  border: 1px solid var(--c);
+  border-radius: 10px;
+  padding: 12px 8px;
+  background: radial-gradient(circle at 50% 18%, color-mix(in srgb, var(--c) 30%, transparent), rgba(0, 0, 0, 0.3) 65%);
+}

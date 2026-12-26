@@ -1,0 +1,25 @@
+/* hud/efeitos.2.css — separado de: menu110.css */
+
+.ef {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 4px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 8px;
+  background: rgba(16, 11, 7, 0.86);
+  color: #ffe9b0;
+  font:
+    800 12.5px/1 'Nunito Sans',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.ef .pi {
+  font-size: 22px;
+}
+
+.ef.fim {
+  border-color: #e2564a;
+  color: #ffb0a0;
+}

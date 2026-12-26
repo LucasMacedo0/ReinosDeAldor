@@ -1,0 +1,16 @@
+/* entrada/novidades.2.css — separado de: nova66.css, cel103.css */
+
+.nov66 h4 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+body.cel.deitado #volT {
+  left: 8px;
+  right: auto;
+  transform: scale(0.85);
+  transform-origin: left bottom;
+}

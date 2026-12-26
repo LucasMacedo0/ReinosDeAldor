@@ -1,0 +1,19 @@
+/* entrada/historia.2.css — separado de: recursos.css */
+
+.stb {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(242, 212, 136, 0.4);
+  background: rgba(242, 212, 136, 0.07);
+}
+
+.steps {
+  margin: 6px 0 0 18px;
+  font-size: 13px;
+}

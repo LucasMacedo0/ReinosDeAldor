@@ -1,3 +1,6 @@
+> Este é o histórico do jogo por versão. Os caminhos `js/...`, `css/...` e `src/...` são de antes da v111.
+> Para achar o arquivo de hoje, use [MAPA_ARQUIVOS.md](MAPA_ARQUIVOS.md). A organização atual está em [ARQUITETURA.md](ARQUITETURA.md).
+
 # Estrutura do código — Reinos de Aldor
 
 O jogo é feito de arquivos simples (HTML, CSS e JavaScript), sem instalação. Cada arquivo cuida de uma coisa só. Os arquivos são carregados na ordem que aparece no fim do `index.html`.

@@ -1,0 +1,29 @@
+/* janelas/cassino.3.css — separado de: janelas.css */
+
+.cas-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.cas-opts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.cas-res {
+  min-height: 24px;
+  margin-top: 8px;
+  text-align: center;
+  font-size: 15px;
+}
+
+.cas-num {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}

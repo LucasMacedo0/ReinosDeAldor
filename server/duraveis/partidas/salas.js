@@ -1,0 +1,246 @@
+/* Salas de espera da raide, do 5×5 e das quests: abrir, entrar, sair e começar. */
+import { NIVEIS_RAIDE, QUESTS } from '../../regras.js';
+import { criaFreio } from '../../comum/freio.js';
+
+/* memória própria, separada da de servicos/limites.js */
+const freio = criaFreio(1000);
+
+/* métodos de Partidas */
+export const Salas = {
+  roomOf(uid) {
+    for (const r of this.rooms.values()) if (r.mem.includes(uid)) return r;
+    return null;
+  },
+  /* salas de teste (tst) só aparecem para o ADM */
+  list(adm) {
+    const A = new Map(this.w.all().map(([, a]) => [a.uid, a]));
+    return [...this.rooms.values()]
+      .filter(r => adm || !r.tst)
+      .map(r => ({
+        id: r.id,
+        tst: r.tst ? 1 : 0,
+        k: r.k,
+        n: r.n,
+        am: r.am,
+        nv: r.nv,
+        q: r.q,
+        lead: r.mem[0],
+        mem: r.mem.map(u => {
+          const a = A.get(u) || {};
+          return { id: u, name: a.name || '?', cls: a.cls, lvl: a.lvl };
+        }),
+      }));
+  },
+  push() {
+    const L = this.list(0),
+      LA = this.list(1);
+    for (const [ws, a] of this.w.all())
+      if (a.xl || this.roomOf(a.uid)) this.w.send(ws, { t: 'xs', rooms: a.adm ? LA : L });
+  },
+  nivelRaide(v, max) {
+    const L = NIVEIS_RAIDE.filter(n => n <= Math.max(50, max));
+    return L.includes(+v) ? +v : L[L.length - 1];
+  },
+  leaveRoom(uid) {
+    const r = this.roomOf(uid);
+    if (!r) return;
+    r.mem = r.mem.filter(u => u !== uid);
+    if (!r.mem.length) this.rooms.delete(r.id);
+  },
+};
+
+/* mensagens que chegam do jogo ("this" é Partidas). Devolver true = já tratada */
+export const mensagensSalas = {
+  async xl({ ws, a, t, save }) {
+    a.xl = 1;
+    save();
+    this.w.send(ws, { t: 'xs', rooms: this.list(a.adm), premio: await this.premios(a.uid, t) });
+    return true;
+  },
+  xu({ a, save }) {
+    a.xl = 0;
+    save();
+    return true;
+  },
+  async ql({ ws, a }) {
+    this.w.send(ws, { t: 'ql', e: await this.questEstado(a.uid, a.cid || '') });
+    return true;
+  },
+  async qe({ a, m, t, note }) {
+    // entra sozinho (ou o ADM testando)
+    const tst = !!(m.tst && a.adm),
+      q = String(m.q),
+      nao = this.questNao(a, q, !tst);
+    if (nao) {
+      note(nao);
+      return true;
+    }
+    this.leaveRoom(a.uid);
+    this.push();
+    await this.questStart({ mem: [a.uid], q, tst, deco: tst && m.deco ? 1 : 0 }, t);
+    return true;
+  },
+  async xc({ a, m, t, save, note }) {
+    if (m.k === 'quest') {
+      const q = String(m.q),
+        nao = this.questNao(a, q, 1);
+      if (nao) {
+        note(nao);
+        return true;
+      }
+      this.leaveRoom(a.uid);
+      const id = 's' + t + a.uid;
+      this.rooms.set(id, { id, k: 'quest', q, n: 5, nv: QUESTS[q].nv, mem: [a.uid], t });
+      a.xl = 1;
+      save();
+      this.push();
+      for (const [w2, b] of this.w.all())
+        if (b.uid !== a.uid && b.name && a.party && b.party === a.party)
+          this.w.send(w2, { t: 'xn', from: a.name, k: 'quest', q, id });
+      return true;
+    }
+    if (a.inst || a.match) return true;
+    const k = m.k === 'batalha' ? 'batalha' : 'raide',
+      n = k === 'batalha' ? 10 : m.n === 10 ? 10 : 5;
+    const tst = !!m.tst && !!a.adm;
+    if (m.tst && !a.adm) {
+      note('Só o ADM abre sala de teste.');
+      return true;
+    }
+    if (k === 'raide' && a.lvl < 50 && !tst) {
+      note('A raide exige nível 50.');
+      return true;
+    }
+    const nv = k === 'raide' ? this.nivelRaide(m.nv, tst ? 1e9 : a.lvl) : 0;
+    if (freio('x' + a.uid, 1, 8000)) {
+      note('Espere alguns segundos para abrir outra sala.');
+      return true;
+    }
+    this.leaveRoom(a.uid);
+    if (!(await this.w.snapV(a, m.snap)) && !a.adm) {
+      note('Espere o seu personagem ser salvo e tente de novo.');
+      return true;
+    }
+    this.leaveRoom(a.uid);
+    this.rooms.set('s' + t + a.uid, {
+      id: 's' + t + a.uid,
+      k,
+      n,
+      nv,
+      tst,
+      am: (!!m.am || tst) && k === 'batalha',
+      mem: [a.uid],
+      t,
+    });
+    this.push();
+    for (const [w2, b] of this.w.all())
+      if (b.uid !== a.uid && b.name && (!tst || b.adm))
+        this.w.send(w2, {
+          t: 'xn',
+          from: a.name,
+          k,
+          n,
+          nv,
+          tst: tst ? 1 : 0,
+          id: 's' + t + a.uid,
+          gr: tst && a.party && b.party === a.party && !b.inst && !b.match && !this.roomOf(b.uid) ? 1 : 0,
+        });
+    return true;
+  },
+  async xj({ a, m, note }) {
+    const r = this.rooms.get(String(m.id));
+    if (!r || a.inst || a.match) {
+      note('Essa sala não existe mais.');
+      return true;
+    }
+    if (r.tst && !a.adm) return true;
+    if (r.mem.length >= r.n) {
+      note('A sala está cheia.');
+      return true;
+    }
+    if (r.k === 'raide' && a.lvl < 50 && !r.tst) {
+      note('A raide exige nível 50.');
+      return true;
+    }
+    if (r.k === 'quest') {
+      const nao = this.questNao(a, r.q, 0);
+      if (nao) {
+        note(nao);
+        return true;
+      }
+    }
+    this.leaveRoom(a.uid);
+    if (!(await this.w.snapV(a, m.snap)) && !a.adm) {
+      note('Espere o seu personagem ser salvo e tente de novo.');
+      return true;
+    }
+    this.leaveRoom(a.uid);
+    if (
+      this.rooms.get(r.id) !== r ||
+      r.mem.includes(a.uid) ||
+      r.mem.length >= r.n ||
+      (this.sock(a.uid) || [0, {}])[1].inst
+    ) {
+      note('Não deu para entrar nessa sala.');
+      this.push();
+      return true;
+    }
+    r.mem.push(a.uid);
+    this.push();
+    if (r.mem.length === r.n)
+      for (const u of r.mem) this.to(u, { t: 'note', text: 'A sala está completa! O líder já pode começar.' });
+    return true;
+  },
+  xq({ a }) {
+    this.leaveRoom(a.uid);
+    this.push();
+    return true;
+  },
+  // o líder troca o nível do chefe
+  xv({ a, m }) {
+    const r = this.roomOf(a.uid);
+    if (r && r.k === 'raide' && r.mem[0] === a.uid) {
+      r.nv = this.nivelRaide(m.nv, r.tst ? 1e9 : a.lvl);
+      this.push();
+    }
+    return true;
+  },
+  xk({ a, m }) {
+    const r = this.roomOf(a.uid);
+    if (r && r.mem[0] === a.uid && +m.id !== a.uid && r.mem.includes(+m.id)) {
+      this.leaveRoom(+m.id);
+      this.to(+m.id, { t: 'note', text: 'O líder tirou você da sala.' });
+      this.push();
+    }
+    return true;
+  },
+  async xg({ a, t, note }) {
+    const r = this.roomOf(a.uid);
+    if (!r || r.mem[0] !== a.uid) return true;
+    r.mem = [...new Set(r.mem)].filter(u => {
+      const s = this.sock(u);
+      return s && !s[1].inst && !s[1].match;
+    });
+    if (r.mem[0] !== a.uid) return true;
+    const need = r.k === 'quest' ? 1 : r.am ? 2 : r.n,
+      n = r.mem.length;
+    if (!this.teste && !r.tst && (n < need || (r.am && n % 2))) {
+      note(
+        r.am
+          ? 'A amistosa precisa de times iguais (2, 4, 6, 8 ou 10 jogadores).'
+          : `Precisa de ${r.n} jogadores de verdade para começar. Faltam ${r.n - n}.`,
+      );
+      return true;
+    }
+    this.rooms.delete(r.id);
+    if (r.k === 'quest') await this.questStart(r, t);
+    else if (r.k === 'raide') await this.raideStart(r, t);
+    else this.batStart(r, t);
+    this.push();
+    return true;
+  },
+  xout({ ws, a }) {
+    this.leave(a, ws);
+    return true;
+  },
+};

@@ -1,0 +1,23 @@
+/* adm/painel.4.css — separado de: social.css */
+
+.adst > * {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  color: inherit;
+  font: inherit;
+}
+
+.lgl {
+  margin: 2px 0;
+  font-size: 13px;
+}
+
+.rpt {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 6px 0;
+}

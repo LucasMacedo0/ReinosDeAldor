@@ -1,0 +1,43 @@
+/* janelas/pets.2.css — separado de: janelas.css, recursos.css, v46.css */
+
+.pet {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+
+.pet.on {
+  border-color: var(--gold2);
+}
+
+.evo {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.nps.s0 {
+  left: 0;
+  top: 16px;
+}
+
+.nps.s1 {
+  right: 0;
+  top: 16px;
+}
+
+.nps.s2 {
+  right: 0;
+  top: 112px;
+}
+
+.npf button[aria-pressed='true'] {
+  border-color: #f2d488;
+  box-shadow: 0 0 14px rgba(242, 212, 136, 0.3);
+}

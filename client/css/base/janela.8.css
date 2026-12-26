@@ -1,0 +1,11 @@
+/* base/janela.8.css — separado de: menu110.css */
+
+.gr110 {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+
+.g110 {
+  position: relative;
+  min-height: 112px;
+  justify-content: center;
+}

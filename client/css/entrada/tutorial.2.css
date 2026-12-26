@@ -1,0 +1,7 @@
+/* entrada/tutorial.2.css — separado de: cel103.css */
+
+body.cel.deitado #tut {
+  left: calc(256px + var(--sal)) !important;
+  right: calc(114px + var(--sar)) !important;
+  top: calc(6px + var(--sat)) !important;
+}

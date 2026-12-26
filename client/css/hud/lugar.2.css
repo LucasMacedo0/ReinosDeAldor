@@ -1,0 +1,15 @@
+/* hud/lugar.2.css — separado de: hud.css, cel103.css */
+
+.sl.fav {
+  border-color: #d9b45a;
+  box-shadow: inset 0 0 12px rgba(242, 212, 136, 0.25);
+}
+
+.trava[aria-pressed='true'] {
+  border-color: var(--gold2);
+  background: rgba(232, 195, 106, 0.16);
+}
+
+body.cel.deitado :is(#loc, #side) {
+  max-width: min(260px, 34vw);
+}

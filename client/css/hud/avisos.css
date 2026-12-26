@@ -1,0 +1,248 @@
+/* hud/avisos.css — separado de: hud.css, v94.css, cel103.css */
+
+#banner {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s;
+  z-index: 4;
+  width: 90%;
+}
+
+#banner h2 {
+  font-size: clamp(26px, 4vw, 46px);
+  color: var(--gold2);
+  text-shadow:
+    0 2px 0 #000,
+    0 0 24px rgba(0, 0, 0, 0.9);
+}
+
+#banner p {
+  margin: 6px 0 0;
+  font-weight: 800;
+  text-shadow: 0 1px 3px #000;
+}
+
+/* faixa de anúncio (arauto) */
+#arauto {
+  position: absolute;
+  left: 50%;
+  top: 17%;
+  transform: translateX(-50%);
+  z-index: 19;
+  pointer-events: none;
+  width: min(640px, 94%);
+  animation: araE 0.6s cubic-bezier(0.2, 1.2, 0.3, 1) both;
+}
+
+#arauto .ar-c {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 22px;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 9, 16, 0),
+    rgba(14, 12, 22, 0.94) 12%,
+    rgba(20, 16, 30, 0.96) 50%,
+    rgba(14, 12, 22, 0.94) 88%,
+    rgba(10, 9, 16, 0)
+  );
+  overflow: hidden;
+}
+
+#arauto .ar-c:before,
+#arauto .ar-c:after {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--c), #fff, var(--c), transparent);
+}
+
+#arauto .ar-c:before {
+  top: 0;
+}
+
+#arauto .ar-c:after {
+  bottom: 0;
+}
+
+#arauto .ar-l {
+  position: absolute;
+  inset: -46px 0;
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--c) 38%, transparent), transparent 64%);
+  opacity: 0.75;
+  animation: araL 2.4s ease-in-out infinite;
+}
+
+#arauto .ar-i {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  margin-left: 14px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 45%, #120e1c), #120e1c 72%);
+  box-shadow:
+    0 0 0 2px var(--c),
+    0 0 22px color-mix(in srgb, var(--c) 70%, transparent);
+  font-size: 32px;
+  color: var(--c);
+}
+
+#arauto .ar-i > * {
+  width: 36px;
+  height: 36px;
+}
+
+#arauto .ar-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#arauto small {
+  font:
+    800 11px 'Nunito Sans',
+    sans-serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+#arauto b {
+  font-size: clamp(19px, 3vw, 28px);
+  line-height: 1.12;
+  color: #fff6de;
+  text-shadow:
+    0 2px 0 #000,
+    0 0 18px color-mix(in srgb, var(--c) 60%, transparent);
+  overflow-wrap: anywhere;
+}
+
+#arauto span {
+  font:
+    700 13px 'Nunito Sans',
+    sans-serif;
+  color: #d9d2c2;
+}
+
+#arauto .gbtn {
+  pointer-events: auto;
+  flex: none;
+  margin-right: 10px;
+}
+
+#arauto .ar-b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 90px;
+  left: -120px;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  animation: araB 3.2s 0.5s ease-in-out infinite;
+}
+
+#arauto em {
+  position: absolute;
+  left: var(--x);
+  bottom: 0;
+  width: var(--z);
+  height: var(--z);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 6px var(--c);
+  opacity: 0;
+  animation: araP 2.2s var(--d) linear infinite;
+}
+
+@keyframes araE {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -40px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes araL {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes araB {
+  60%,
+  100% {
+    left: 110%;
+  }
+}
+
+@keyframes araP {
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, -110px);
+  }
+}
+
+@media (max-width: 560px) {
+  #arauto .ar-c {
+    gap: 10px;
+    padding: 12px 8px;
+    flex-wrap: wrap;
+  }
+
+  #arauto .ar-i {
+    width: 42px;
+    height: 42px;
+    margin-left: 4px;
+  }
+
+  #arauto .ar-i > * {
+    width: 26px;
+    height: 26px;
+  }
+
+  #arauto .gbtn {
+    margin: 0 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #arauto,
+  #arauto * {
+    animation-duration: 0.01s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+body.cel #banner {
+  top: 24%;
+}
+
+body.cel #banner h2 {
+  font-size: min(30px, 8vw);
+}
+
+body.cel #banner p {
+  font-size: 13px;
+}
+
+body.cel.deitado #banner {
+  top: 20%;
+}

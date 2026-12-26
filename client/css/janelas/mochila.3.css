@@ -1,0 +1,80 @@
+/* janelas/mochila.3.css — separado de: janelas.css, ui2.css */
+
+.bag {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 16px;
+}
+
+@media (max-width: 720px) {
+  .bag {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.set {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 6px 0;
+}
+
+.qsprev {
+  margin: 10px 0;
+  padding: 8px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+
+.mgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.inv2 {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 300px;
+  gap: 14px;
+  align-items: start;
+  margin-top: 10px;
+}
+
+.paper {
+  display: grid;
+  grid-template-columns: 62px 1fr 62px;
+  gap: 6px;
+  align-items: center;
+}
+
+.pcol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.pslot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.i2stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.scard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-left: 3px solid var(--sc, #c9a227);
+}

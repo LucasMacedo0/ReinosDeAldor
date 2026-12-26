@@ -1,0 +1,8 @@
+/* janelas/menu.3.css — separado de: v46.css */
+
+.nkeys {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px 16px;
+  align-items: center;
+}

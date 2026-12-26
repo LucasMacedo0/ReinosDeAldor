@@ -1,0 +1,298 @@
+/* janelas/eventos.css — separado de: social.css, eventos.css, cel103.css */
+
+/* invasão */
+#ivH {
+  position: absolute;
+  left: 50%;
+  top: 56px;
+  transform: translateX(-50%);
+  width: min(420px, calc(100% - 40px));
+  padding: 9px 14px;
+  z-index: 4;
+  display: grid;
+  gap: 6px;
+  border-color: #a0392a;
+}
+
+#ivH[hidden] {
+  display: none;
+}
+
+.iv1 b {
+  font:
+    800 16px Cinzel,
+    serif;
+  color: #ff9a7a;
+}
+
+.iv1 span {
+  flex: 1;
+}
+
+.iv1 i {
+  font:
+    900 16px 'Nunito Sans',
+    sans-serif;
+  color: #ffe08a;
+}
+
+#ivH small {
+  color: var(--mut);
+}
+
+@media (max-width: 760px) {
+  #ivH {
+    top: 196px;
+    left: 8px;
+    transform: none;
+    width: calc(100% - 170px);
+    font-size: 11px;
+    padding: 6px 9px;
+  }
+}
+
+.evA .evI > * {
+  transform: scale(1.9);
+}
+
+.evA > div:nth-child(2) b {
+  display: block;
+  font-size: 24px;
+  color: #fff;
+  line-height: 1.2;
+}
+
+.evA small {
+  color: var(--c);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.evG div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.evG b {
+  font-variant-numeric: tabular-nums;
+}
+
+.evP div {
+  display: grid;
+  grid-template-columns: 1.1fr 1.5fr 0.9fr;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.evF > b {
+  font-size: 38px;
+  color: var(--gold2);
+  line-height: 1.1;
+}
+
+.evF div {
+  display: flex;
+  gap: 18px;
+  margin-top: 8px;
+  font-size: 18px;
+}
+
+.evF em {
+  font-style: normal;
+  font-weight: 800;
+}
+
+.evL div {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+#evH {
+  position: absolute;
+  left: 50%;
+  top: 138px;
+  transform: translateX(-50%);
+  min-width: 300px;
+  padding: 7px 12px;
+  display: grid;
+  gap: 4px;
+  z-index: 20;
+}
+
+#evH[hidden] {
+  display: none;
+}
+
+#evH .ev1 button {
+  min-height: 32px;
+  padding: 2px 12px;
+  font-size: 14px;
+}
+
+#evH .ev1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 17px;
+}
+
+#evH .ev1 b {
+  color: var(--gold2);
+  flex: 1;
+}
+
+#evH .ev1 i {
+  font-style: normal;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+#evH .ev2 b {
+  font-size: 19px;
+}
+
+#evH .ev3 {
+  display: grid;
+  gap: 1px;
+  font-size: 13px;
+}
+
+#evH .ev3:empty {
+  display: none;
+}
+
+#evH .ev3 div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#evQ {
+  position: absolute;
+  left: 50%;
+  bottom: 190px;
+  transform: translateX(-50%);
+  width: min(680px, 94vw);
+  padding: 16px 18px;
+  z-index: 40;
+}
+
+#evQ h3 {
+  margin: 8px 0 12px;
+  font-size: 21px;
+  color: #fff;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#evQ .qzT {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+#evQ .qzT small {
+  white-space: nowrap;
+  font-weight: 800;
+  color: var(--gold2);
+}
+
+#evQ .qzT i {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+#evQ .qzT u {
+  display: block;
+  height: 100%;
+  background: #c8a8ff;
+}
+
+#evQ .qzR {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+#evQ .qzR button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(200, 168, 255, 0.4);
+  background: rgba(70, 46, 120, 0.6);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: inherit;
+}
+
+#evQ .qzR button:hover:enabled,
+#evQ .qzR button:focus-visible {
+  background: rgba(110, 76, 180, 0.8);
+}
+
+#evQ .qzR b {
+  color: #d8c0ff;
+}
+
+#evQ .meu {
+  outline: 2px solid #ffd45a;
+}
+
+#evQ .certa {
+  background: rgba(40, 140, 80, 0.85);
+  border-color: #7affb0;
+}
+
+#evQ .erro {
+  background: rgba(150, 40, 50, 0.85);
+  border-color: #ff9a9a;
+}
+
+@media (max-width: 640px) {
+  #evH {
+    top: auto;
+    bottom: 200px;
+    left: 8px;
+    transform: none;
+    min-width: 200px;
+  }
+
+  #evH .ev3 {
+    display: none;
+  }
+
+  #evQ .qzR {
+    grid-template-columns: 1fr;
+  }
+
+  #evQ {
+    bottom: 150px;
+  }
+
+  .evP div {
+    grid-template-columns: 1fr 1.2fr auto;
+    font-size: 14px;
+  }
+}
+
+body.cel.deitado :is(#tf, #bossbar, #arenaH, #evH, #torH, #evB, #ivH) {
+  left: calc(50% + 65px);
+}

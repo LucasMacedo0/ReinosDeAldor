@@ -1,0 +1,14 @@
+/* janelas/arena.2.css — separado de: janelas.css, ui2.css */
+
+.ar-res {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+}
+
+.arbot {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0;
+}

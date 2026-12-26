@@ -1,0 +1,108 @@
+/* Eventos: o jogo manda os pontos; o servidor confere, junta a colocação e entrega os selos. */
+import { EV_GRANDE_P, EV_TIPOS, evHora, evPremio } from '../../regras.js';
+import { clip } from '../../comum/texto.js';
+
+/* métodos do World */
+export const Eventos = {
+  evDe(id, t) {
+    if (this.evx && this.evx.id === id) return this.evx;
+    for (const q of [t, t - 60e3]) {
+      const e = evHora(q);
+      if (e.id === id && !e.g) return e;
+    }
+    return null;
+  },
+  evLista(id) {
+    return this.all()
+      .filter(([, b]) => b.ev && b.ev[0] === id)
+      .sort((x, y) => y[1].ev[1] - x[1].ev[1]);
+  },
+  async evFim(id, t) {
+    const e = this.evDe(id, t);
+    if (!e || t < e.fim + 1800) return;
+    const L = this.evLista(id).filter(([, b]) => !b.ev[2]);
+    if (!L.length) return;
+    for (const [w, b] of L) {
+      b.ev[2] = 1;
+      if (w) w.serializeAttachment(b);
+    }
+    const top = L.slice(0, 10).map(([, b]) => [b.name, b.ev[1]]);
+    await Promise.all(
+      L.map(async ([w, b], i) => {
+        const r = evPremio(e.k, b.ev[1], i + 1, L.length),
+          fe = await this.festaDa(b, r.s, e.k, i === 0 && L.length > 1, id);
+        if (!fe) return;
+        if (r.f)
+          await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)')
+            .bind(b.uid, r.f * 10, Date.now())
+            .run();
+        if (w)
+          this.send(w, { t: 'evfim', id, k: e.k, p: b.ev[1], pos: i + 1, n: L.length, s: r.s, f: r.f, L: top, fe });
+      }),
+    );
+  },
+  /* soma os selos no banco (chars.srv.fe). k = tipo do evento; vazio nos eventos grandes */
+  async festaDa(b, s, k, venceu, ev) {
+    if (!b.cid) return null;
+    try {
+      const r = await this.env.DB.prepare(
+        "SELECT json_extract(srv, '$.fe') AS fe FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+      )
+        .bind(b.uid, b.cid)
+        .first();
+      if (!r) return null;
+      let fe = { s: 0, n: 0, w: {} };
+      try {
+        fe = { ...fe, ...JSON.parse(r.fe || '{}') };
+      } catch (e) {}
+      if (ev) {
+        if ((fe.u || []).includes(ev)) return null;
+        fe.u = [...(fe.u || []), ev].slice(-6);
+      }
+      fe.s += s;
+      fe.n++;
+      if (k && venceu) fe.w[k] = (fe.w[k] || 0) + 1;
+      await this.env.DB.prepare(
+        "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.fe', json(?)) WHERE user_id = ? AND id = ?",
+      )
+        .bind(JSON.stringify(fe), b.uid, b.cid)
+        .run();
+      return fe;
+    } catch (e) {
+      console.log('festa', e && e.message);
+      return null;
+    }
+  },
+  async festaGrande(ids) {
+    for (const [w, b] of this.all())
+      if (ids.includes(b.uid)) {
+        const fe = await this.festaDa(b, EV_GRANDE_P.s);
+        if (fe) this.send(w, { t: 'evg', s: EV_GRANDE_P.s, fe });
+      }
+  },
+};
+
+/* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
+export const mensagensEventos = {
+  async evp({ a, m, t, save }) {
+    const id = clip(m.id, 24),
+      e = this.evDe(id, t);
+    if (!e || t < e.ini || t > e.fim + 1500 || !a.name || (a.ev && a.ev[0] === id && a.ev[2])) return;
+    const Q = EV_TIPOS[e.k],
+      v = Math.floor(Math.max(0, Math.min(Q.max, 25 + ((t - e.ini) / 1000) * Q.ritmo, +m.p || 0)));
+    if (v > 0) {
+      if (!a.ev || a.ev[0] !== id) await this.ctx.storage.delete('ep' + a.uid);
+      a.ev = [id, v, 0];
+    } else if (a.ev) a.ev[1] = 0;
+    save();
+    if (t - (this.evt || 0) > 1200) {
+      this.evt = t;
+      const L = this.evLista(id),
+        top = L.slice(0, 5).map(([, b]) => [b.name, b.ev[1]]);
+      L.forEach(([w], i) => this.send(w, { t: 'evt', id, L: top, pos: i + 1, n: L.length }));
+    }
+  },
+  async evf({ m, t }) {
+    await this.evFim(clip(m.id, 24), t);
+  },
+};

@@ -1,0 +1,268 @@
+/* entrada/login.css — separado de: telas.css, hud.css, janelas.css, v46.css, v48.css, cel103.css */
+
+#load {
+  background: radial-gradient(ellipse at center, #1b1712 0%, #07090b 70%);
+  z-index: 60;
+}
+
+.logo {
+  font-size: clamp(38px, 7vw, 68px);
+  color: var(--gold2);
+  text-align: center;
+  text-shadow:
+    0 3px 0 #000,
+    0 0 40px rgba(217, 180, 90, 0.35);
+  letter-spacing: 0.01em;
+}
+
+.logo small {
+  display: block;
+  font:
+    800 13px 'Nunito Sans',
+    sans-serif;
+  color: var(--mut);
+  margin-top: 8px;
+  letter-spacing: 0;
+}
+
+#lbar {
+  width: min(360px, 80vw);
+  height: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000;
+  margin: 14px auto 0;
+}
+
+#lbar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #8a6420, var(--gold2));
+}
+
+.pvw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+}
+
+#ttl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 29;
+  display: block;
+  background: #120f34 url(/assets/ui/entrada.webp?v=45) 38% 60% / cover no-repeat;
+  image-rendering: pixelated;
+}
+
+#ttl[hidden] {
+  display: none;
+}
+
+@media (min-width: 861px) {
+  #login {
+    justify-content: flex-end;
+    padding-right: 7vw;
+  }
+}
+
+#login .logo {
+  text-shadow: none;
+  background: linear-gradient(100deg, var(--gold2) 35%, #fff6d0 50%, var(--gold2) 65%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  background-position: 50% 0;
+  filter: drop-shadow(0 3px 0 #000) drop-shadow(0 0 14px rgba(217, 180, 90, 0.4));
+}
+
+#login .logo small {
+  -webkit-text-fill-color: var(--mut);
+  color: var(--mut);
+}
+
+.ltabs button {
+  flex: 1;
+  padding: 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--mut);
+  font-weight: 800;
+  cursor: var(--cur-luz);
+}
+
+.ltabs button[aria-pressed='true'] {
+  background: rgba(201, 162, 39, 0.18);
+  border-color: #c9a227;
+  color: #f2d488;
+}
+
+#login form {
+  display: flex;
+  flex-direction: column;
+}
+
+#login label small {
+  font-weight: 600;
+  color: var(--mut);
+}
+
+.linst .sbtn {
+  width: 100%;
+}
+
+.linst .mut {
+  font-size: 12.5px;
+  margin-top: 8px;
+  text-align: left;
+  line-height: 1.45;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: rgba(242, 201, 76, 0.08);
+  border: 1px solid rgba(242, 201, 76, 0.35);
+  color: #efe6cf;
+}
+
+.linst .sbtn.pulse {
+  animation: instP 1.2s ease-in-out infinite;
+  border-color: #f2c94c;
+  color: #ffe9a8;
+}
+
+@keyframes instP {
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(242, 201, 76, 0.25),
+      0 0 18px rgba(242, 201, 76, 0.5);
+  }
+}
+
+.sl .lk {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 13px;
+  color: #ddd;
+  text-shadow: 0 1px 3px #000;
+}
+
+#mineL .ml.lk {
+  opacity: 0.4;
+}
+
+.wn.lk {
+  opacity: 0.45;
+}
+
+.wheel .wn.lk {
+  filter: saturate(0.2);
+}
+
+.gllj .lk {
+  opacity: 0.5;
+}
+
+.qs-i.lk {
+  opacity: 0.6;
+}
+
+/* atualização automática */
+#atuW {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, #2a1f14, #0a0705 70%);
+  transition: opacity 0.45s;
+}
+
+#atuW.sai {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#atuW > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 24px;
+}
+
+#atuW b {
+  font:
+    800 24px Cinzel,
+    Georgia,
+    serif;
+  color: #f2d488;
+}
+
+#atuW span {
+  color: #e6dcc2;
+  font-weight: 700;
+}
+
+#atuW i {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 4px solid rgba(201, 162, 39, 0.25);
+  border-top-color: #f2d488;
+  animation: atug 1s linear infinite;
+}
+
+@keyframes atug {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* telas de entrada deitadas: cabem e rolam */
+body.cel.deitado .scr:not(#load):not([hidden]) {
+  align-items: flex-start !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.cel.deitado #login .card {
+  margin: auto 0;
+  padding: 12px 18px;
+}
+
+body.cel.deitado #login .logo {
+  font-size: 26px !important;
+  margin: 0 0 4px;
+}
+
+body.cel.deitado #login .logo small {
+  display: none;
+}
+
+body.cel.deitado #login .card :is(label, .beta) {
+  margin-top: 4px;
+  margin-bottom: 2px;
+}
+
+body.cel.deitado #login .card input {
+  min-height: 40px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+body.cel.deitado #login .gbtn.big {
+  margin-top: 8px;
+  min-height: 42px;
+}

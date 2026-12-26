@@ -1,0 +1,289 @@
+import '../combate/habilidades.js'; // ordem de carga
+import { cheb, pick, T, D4 } from '../../core/util.js';
+import { STATS, PERTO } from '../../regras/atributos.js';
+import { CH, saveAcct, ADMF } from '../../servicos/conta.js';
+import { PVP_MP, PVP_REGEN } from '../../dados/balanceamento-pvp.js';
+import { MONS, P, now, MAP, RUN, $set_lastRegen, lastRegen, $set_goal, goal } from '../../core/estado.js';
+import { sfx } from '../../motor/audio.js';
+import { FX, efeet, FXP } from '../../motor/efeitos/particulas.js';
+import { BAS3 } from '../../motor/magias/receitas.js';
+import { findPath, move, vendo, alcanca, blocked, face } from '../mundo/mapas.js';
+import { mineTick } from '../dungeon/minas.js';
+import { leaveRun } from '../mundo/viagem.js';
+import { playerHit } from '../combate/dano.js';
+import { castSkill, skillList, emLuta, usePot, raioExtra, nearest } from '../combate/habilidades.js';
+import { MACRO } from '../combate/macro.js';
+import { updGather } from '../profissoes/coleta.js';
+import { houseTick, enterHouse, doorAt } from '../mundo/interiores.js';
+import { ARN } from '../combate/arena.js';
+import { WALK, useNode } from '../../motor/controles.js';
+import { log } from '../../interface/base.js';
+import { openDungeons } from '../../interface/janelas/dungeons.js';
+import { openNpc } from '../../interface/janelas/npc.js';
+import { openTravel } from '../../interface/janelas/viagem.js';
+import { CE } from '../../adm/editores/cidade.js';
+import { olAct, lutaValendo, OL } from '../../rede/online.js';
+import { qkDots } from '../../rede/social.js';
+import { skOk } from './mestres.js';
+/* ---------------- jogador ---------------- */
+const KD = {
+  ArrowUp: [0, -1],
+  w: [0, -1],
+  W: [0, -1],
+  ArrowDown: [0, 1],
+  s: [0, 1],
+  S: [0, 1],
+  ArrowLeft: [-1, 0],
+  a: [-1, 0],
+  A: [-1, 0],
+  ArrowRight: [1, 0],
+  d: [1, 0],
+  D: [1, 0],
+  pu: [0, -1],
+  pd: [0, 1],
+  pl: [-1, 0],
+  pr: [1, 0],
+};
+const held = [];
+const stepDur = () =>
+  (((P.tb.some(b => b.b.spd && b.until > now) ? 143 : 214) / ADMF.spd) * (P.slowT > now ? 1.7 : 1)) /
+  (1 +
+    (((STATS && STATS.mspd) || 0) +
+      (MAP && MAP.kind === 'city' && !MAP.arena ? 25 : 0) +
+      (RUN && !emLuta() && PERTO.dano[CH.cls] ? PERTO.mv : 0)) /
+      100);
+/* ataque básico automático: ligado, o herói vai até o alvo e bate; desligado, só as habilidades atacam (no idle ele sempre bate) */
+const atkAuto = () => CH.set.autoAtk !== false || (RUN && RUN.mode === 'idle');
+function toggleAtk() {
+  if (!CH) return;
+  CH.set.autoAtk = CH.set.autoAtk === false;
+  const on = CH.set.autoAtk;
+  log(
+    on
+      ? 'Ataque básico ligado: o herói bate sozinho, parado ou andando.'
+      : 'Ataque básico desligado: agora só as suas habilidades atacam.',
+    on ? 'b' : 'w',
+  );
+  sfx('click');
+  if (typeof qkDots === 'function') qkDots();
+  saveAcct();
+}
+/* seguir o alvo: desligado, o herói nunca anda sozinho atrás do inimigo (no idle ele sempre anda) */
+function toggleSeguir() {
+  if (!CH) return;
+  const on = (CH.set.seguir = CH.set.seguir === false);
+  if (!on && P && P.follow) P.path = null;
+  log(
+    on
+      ? 'Seguir o alvo ligado: o herói vai atrás do inimigo.'
+      : 'Seguir o alvo desligado: o herói fica onde você parar e só ataca quem estiver ao alcance.',
+    on ? 'b' : 'w',
+  );
+  sfx('click');
+  if (typeof qkDots === 'function') qkDots();
+  saveAcct();
+}
+function updPlayer() {
+  if (!P || P.dead) return;
+  if (P.moving && now - P.mt >= P.dur) P.moving = false;
+  if (P.emo && (P.moving || now - P.atkT < 60)) P.emo = null;
+  const S = STATS,
+    R = S.C.range;
+  if (P.tgt && (P.tgt.hp <= 0 || !MONS.includes(P.tgt))) P.tgt = null;
+  const idle = RUN && RUN.mode === 'idle';
+  if (!P.moving && !(P.presoT > now)) {
+    const hd = held.length ? KD[held[held.length - 1]] : null;
+    if (hd) {
+      P.path = null;
+      P.talk = null;
+      P.gather = null;
+      $set_goal(null);
+      const nx = P.x + hd[0],
+        ny = P.y + hd[1];
+      if (!blocked(nx, ny, P)) move(P, nx, ny, stepDur());
+      else {
+        P.dir = hd[1] > 0 ? 0 : hd[1] < 0 ? 1 : hd[0] < 0 ? 2 : 3;
+        if (hd[1] < 0) {
+          const dr = doorAt(P.x, P.y);
+          if (dr) enterHouse(dr);
+        }
+      }
+    } else if (idle && idleAI()) {
+    } else if (P.path && P.path.length) {
+      const n = P.path[0];
+      if (blocked(n.x, n.y, P)) {
+        P.path = goal
+          ? findPath(P.x, P.y, (x, y) => x === goal.x && y === goal.y)
+          : P.talk
+            ? findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= (P.talk.alc || 1))
+            : null;
+      } else {
+        P.path.shift();
+        move(P, n.x, n.y, stepDur());
+      }
+      if (P.path && !P.path.length) $set_goal(null);
+    } else if (P.talk) {
+      const n = P.talk;
+      P.talk = null;
+      if (n.portal) {
+        if (cheb(P, n) <= 1) openTravel();
+      } else if (n.node) {
+        if (cheb(P, n) <= 1) useNode(n);
+      } else if (cheb(P, n) <= (n.alc || 1)) {
+        face(P, n);
+        openNpc(n);
+      } else if (n.kind === 'n' && n.cx != null && now - (WALK.t0 || 0) < 60000) {
+        P.talk = n;
+        P.path = findPath(P.x, P.y, (x, y) => cheb({ x, y }, n) <= (n.alc || 1), 48000);
+        if (!P.path) P.talk = null;
+      }
+    } else if (
+      P.tgt &&
+      P.follow &&
+      (idle || CH.set.seguir !== false) &&
+      (atkAuto() || MACRO.on) &&
+      !alcanca(P, P.tgt, R)
+    ) {
+      const tg = P.tgt,
+        p = findPath(
+          P.x,
+          P.y,
+          (x, y) => Math.max(Math.abs(x - tg.x) - (tg.rx || 0), Math.abs(y - tg.y)) <= R && vendo({ x, y }, tg),
+          2500,
+        );
+      if (p && p.length) move(P, p[0].x, p[0].y, stepDur());
+    }
+  }
+  /* ligado, o ataque básico não para enquanto o herói anda: se o alvo ficou longe (ou não há alvo), bate em quem estiver ao alcance */
+  if (atkAuto() && P.moving && (!P.tgt || !alcanca(P, P.tgt, R)) && !(P.tgt && (P.tgt.pvp || P.tgt.bt || P.tgt.rd))) {
+    const q = nearest(P, R, 1, m => !m.dummy)[0];
+    if (q) {
+      P.tgt = q;
+      P.follow = false;
+    }
+  }
+  if (
+    P.tgt &&
+    atkAuto() &&
+    !(OL.pvp && ARN && ARN.w0 && !lutaValendo()) &&
+    alcanca(P, P.tgt, R) &&
+    now - P.lastAtk >= S.aspd
+  ) {
+    P.lastAtk = now;
+    P.atkT = now;
+    const m = P.tgt;
+    face(P, m);
+    const f = BAS3[CH.cls] || FXP.slash;
+    if (typeof olAct === 'function') olAct('0', [m]);
+    setTimeout(
+      () => {
+        if (m.hp > 0 && P)
+          f(P, m, null, () => {
+            playerHit(m, 1);
+            raioExtra(m);
+          });
+      },
+      Math.min(160, S.aspd * 0.4),
+    );
+  }
+  if (idle) {
+    if (CH.set.autoPot && P.hp < S.mhp * 0.4) usePot('h', 1);
+    if (CH.set.autoPot && P.mp < S.mmp * 0.2) usePot('m', 1);
+    if (!MACRO.on) autoSkills();
+  }
+  if (P.gather) updGather();
+  houseTick();
+  mineTick();
+  if (now - lastRegen >= 1000) {
+    $set_lastRegen(now);
+    const city = MAP.kind === 'city' && !MAP.arena;
+    if (emLuta()) {
+      P.hp = Math.min(S.mhp, P.hp + (S.mhp * (Math.min(PVP_REGEN, (S.B.regen || 0) - S.TB.regen) + S.TB.regen)) / 100);
+      P.mp = Math.min(S.mmp, P.mp + S.mmp * PVP_MP.volta * (1 + S.B.mpr / 100));
+    } else
+      ((P.hp = Math.min(S.mhp, P.hp + S.mhp * (city ? 0.06 : 0.006 + (S.B.regen || 0) / 100))),
+        (P.mp = Math.min(S.mmp, P.mp + S.mmp * (city ? 0.12 : 0.05) * (1 + S.B.mpr / 100))));
+  }
+  if (RUN && MAP.exit && P.x === MAP.exit[0] && P.y === MAP.exit[1] && !idle && now - RUN.enterT > 1500) leaveRun();
+  if (MAP.kind === 'city' && MAP.portal && cheb(P, { x: MAP.portal.tx, y: MAP.portal.ty }) <= 1 && !P.portalShown) {
+    P.portalShown = 1;
+    openDungeons();
+  }
+  if (MAP.kind === 'city' && MAP.portal && cheb(P, { x: MAP.portal.tx, y: MAP.portal.ty }) > 2) P.portalShown = 0;
+  if (MAP.kind === 'city' && MAP.portals && !CE.on) {
+    const near = MAP.portals.find(p => P.x === p.x && P.y === p.y + 1);
+    if (near && !P.cportal) {
+      P.cportal = 1;
+      openTravel();
+    } else if (!near) P.cportal = 0;
+  }
+}
+function idleAI() {
+  const [px, py] = efeet(P);
+  const danger = FX.tele.find(t => {
+    const dx = px - t.x,
+      dy = (py - t.y) / 0.55;
+    return dx * dx + dy * dy <= (t.r + 10) ** 2;
+  });
+  if (danger) {
+    const o = D4.map(([dx, dy]) => ({ x: P.x + dx, y: P.y + dy })).filter(p => !blocked(p.x, p.y, P));
+    const best = o.sort(
+      (a, b) =>
+        Math.hypot(b.x * T - danger.x, (b.y * T - danger.y) / 0.55) -
+        Math.hypot(a.x * T - danger.x, (a.y * T - danger.y) / 0.55),
+    )[0];
+    if (best) {
+      move(P, best.x, best.y, stepDur());
+      return true;
+    }
+  }
+  /* alvo: quem já está ao alcance vem primeiro; senão, o de caminho mais curto. Refaz a escolha o tempo todo. */
+  const R = STATS.C.range,
+    near = MONS.filter(m => m.hp > 0 && !m.dummy && alcanca(P, m, R)).sort(
+      (a, b) => Math.hypot(P.x - a.x, P.y - a.y) - Math.hypot(P.x - b.x, P.y - b.y) || a.hp - b.hp,
+    )[0];
+  if (near) {
+    if (!P.tgt || !alcanca(P, P.tgt, R)) P.tgt = near;
+    P.follow = true;
+    return false;
+  }
+  if (MONS.length) {
+    const hit = (x, y) =>
+        MONS.find(
+          m => m.hp > 0 && !m.dummy && Math.max(Math.abs(x - m.x), Math.abs(y - m.y)) <= R && vendo({ x, y }, m),
+        ),
+      p = findPath(P.x, P.y, (x, y) => !!hit(x, y), 6000);
+    if (p && p.length) {
+      const e = p[p.length - 1];
+      P.tgt = hit(e.x, e.y);
+      P.follow = true;
+      move(P, p[0].x, p[0].y, stepDur());
+      return true;
+    }
+    P.tgt = null;
+  }
+  if (!P.tgt && MAP.spawns.length) {
+    const s = pick(MAP.spawns);
+    const p = findPath(P.x, P.y, (x, y) => x === s[0] && y === s[1], 3000);
+    if (p && p.length) P.path = p.slice(0, 6);
+  }
+  return false;
+}
+function autoSkills() {
+  if (P.moving || now - (P.lastAuto || 0) < 350) return;
+  P.lastAuto = now;
+  const L = skillList();
+  for (let i = L.length - 1; i >= 0; i--) {
+    const s = L[i];
+    if (!s || !skOk(s) || (P.cds[s.id] || 0) > now) continue;
+    if (['heal', 'hot', 'shield'].includes(s.k) && P.hp > STATS.mhp * 0.65) continue;
+    if (s.k === 'buff' && !MONS.some(m => cheb(P, m) <= 6)) continue;
+    if (s.healPct && P.hp > STATS.mhp * 0.5 && !MONS.some(m => m.boss)) continue;
+    if (castSkill(i, 1)) return;
+  }
+}
+
+export { held, KD, toggleSeguir, toggleAtk, stepDur, updPlayer };
+export function $set_updPlayer(v) {
+  return (updPlayer = v);
+}

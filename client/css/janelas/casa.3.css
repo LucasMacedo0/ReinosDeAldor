@@ -1,0 +1,14 @@
+/* janelas/casa.3.css — separado de: cel103.css */
+
+/* quintal da casa: uma linha em cima, longe do direcional */
+body.cel #yardBar {
+  top: var(--ct) !important;
+  bottom: auto !important;
+  padding: 6px 8px;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}

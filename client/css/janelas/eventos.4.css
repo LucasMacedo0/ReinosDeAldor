@@ -1,0 +1,22 @@
+/* janelas/eventos.4.css — separado de: eventos.css, cel103.css */
+
+.evA {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 18px;
+  border-radius: 12px;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--c) 30%, transparent), rgba(0, 0, 0, 0.35));
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+}
+
+@media (max-width: 640px) {
+  .evA {
+    grid-template-columns: auto 1fr;
+  }
+}
+
+body.cel #evQ {
+  bottom: var(--cb) !important;
+}

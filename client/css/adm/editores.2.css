@@ -1,0 +1,68 @@
+/* adm/editores.2.css — separado de: adm.css, ui2.css */
+
+.acc {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.cebody {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.nlist small {
+  font-weight: 400;
+  color: var(--mut);
+  font-size: 11px;
+}
+
+.cefoot {
+  margin: 0;
+}
+
+.sihelp {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.npgal button {
+  padding: 2px;
+  border-radius: 7px;
+  border: 2px solid transparent;
+  background: #14110d;
+  min-width: 0;
+}
+
+.npgal small {
+  display: block;
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 700;
+  color: #cdbf9c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.serow {
+  border: 1px solid #4a3a26;
+  border-radius: 10px;
+  padding: 8px;
+  margin: 8px 0;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.selist {
+  max-height: 52vh;
+  overflow: auto;
+  padding-right: 4px;
+}

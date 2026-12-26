@@ -1,0 +1,28 @@
+/* janelas/hoje.2.css — separado de: v46.css, hoje.css */
+
+.ncal .hoje {
+  border-color: #f2d488;
+  background: radial-gradient(90% 80% at 50% 20%, rgba(242, 212, 136, 0.34), #1d150c);
+  box-shadow: 0 0 18px rgba(242, 212, 136, 0.35);
+  transform: translateY(-3px);
+}
+
+/* v69 — Hoje, metas, comparar, medidor e queda */
+.hojP {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+
+.hojC.ok {
+  background: linear-gradient(100deg, rgba(242, 212, 136, 0.2), rgba(0, 0, 0, 0.28));
+  border-color: rgba(242, 212, 136, 0.55);
+}
+
+.cmpR:nth-child(odd) {
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.cmpR .mais {
+  color: #8affb0;
+  opacity: 1;
+}

@@ -1,0 +1,67 @@
+/* hud/topo.2.css — separado de: hud.css, janelas.css, adm.css, ui2.css, v46.css */
+
+.tb:hover {
+  border-color: var(--gold);
+}
+
+.tb.hl {
+  border-color: #b07cf7;
+  box-shadow: 0 0 14px rgba(176, 124, 247, 0.45);
+}
+
+.tb.hl2 {
+  border-color: #ff7a5a;
+  box-shadow: 0 0 12px rgba(255, 122, 90, 0.35);
+}
+
+.iinfo .af {
+  color: #a9d4ff;
+}
+
+.af textarea {
+  min-height: 90px;
+  padding: 6px 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.tb:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 14px rgba(242, 212, 136, 0.25);
+}
+
+#olDot[data-on='1'] {
+  background: #5bd06a;
+  box-shadow: 0 0 8px #5bd06a;
+}
+
+#top .tb {
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  height: 52px;
+  min-width: 56px;
+  padding: 3px 6px 4px !important;
+  border-radius: 9px;
+  font:
+    800 10.5px/1.1 'Nunito Sans',
+    sans-serif !important;
+  background: linear-gradient(180deg, #30261af2, #15100bf2);
+}
+
+@media (min-width: 761px) and (max-width: 1420px) {
+  #top .tb {
+    min-width: 50px;
+    font-size: 9.5px !important;
+    padding: 3px 4px 4px !important;
+    height: 48px;
+  }
+}
+
+@media (max-width: 760px) {
+  #top .tb {
+    height: 44px;
+    min-width: 46px;
+    font-size: 9px !important;
+  }
+}

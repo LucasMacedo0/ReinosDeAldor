@@ -1,0 +1,13 @@
+/* janelas/visual.3.css — separado de: adm.css, v46.css */
+
+.pal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.visual [data-cosm],
+.visual [data-ap] {
+  display: none;
+}

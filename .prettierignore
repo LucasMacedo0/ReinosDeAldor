@@ -1,0 +1,5 @@
+dist
+dist-teste
+node_modules
+client/public
+server/regras.js

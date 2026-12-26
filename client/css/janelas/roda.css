@@ -1,0 +1,238 @@
+/* janelas/roda.css — separado de: janelas.css, v46.css, cel103.css */
+
+.wheel {
+  width: 100%;
+  height: auto;
+  max-width: 560px;
+}
+
+.wn {
+  cursor: var(--cur-luz);
+}
+
+.wn text {
+  font: 900 11px 'Nunito Sans';
+  fill: #fff;
+  paint-order: stroke;
+  stroke: #000;
+  stroke-width: 3px;
+}
+
+.wn.on circle {
+  filter: drop-shadow(0 0 6px #f2d488);
+}
+
+.wheel .wn text {
+  font:
+    900 10px 'Nunito Sans',
+    sans-serif;
+  fill: #fff;
+  paint-order: stroke;
+  stroke: #000;
+  stroke-width: 2.5px;
+}
+
+.wheel .wn {
+  transition: transform 0.15s;
+}
+
+.wheel .wn:hover > circle:nth-of-type(2) {
+  stroke: #f2d488;
+}
+
+.wheel .wlock {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.wheel .wreq {
+  font:
+    800 10px 'Nunito Sans',
+    sans-serif;
+  fill: #b9ad92;
+  paint-order: stroke;
+  stroke: #000;
+  stroke-width: 3px;
+}
+
+.wheel .wsel {
+  animation: wsel 1.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes wsel {
+  0%,
+  100% {
+    opacity: 0.9;
+    stroke-width: 2;
+  }
+  50% {
+    opacity: 0.4;
+    stroke-width: 4;
+  }
+}
+
+.wheel .wrot {
+  animation: wrot 60s linear infinite;
+}
+
+@keyframes wrot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.wheel .wrot2 {
+  animation: wrot 20s linear infinite reverse;
+}
+
+.wheel .cpulse {
+  animation: cpulse 2.4s ease-in-out infinite;
+}
+
+@keyframes cpulse {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.wheel .wn.up > circle:nth-of-type(2) {
+  animation: wpop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes wpop {
+  0% {
+    transform: scale(0.7);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.wheel .wburst {
+  animation: wburst 0.7s ease-out forwards;
+  transform-origin: center;
+}
+
+@keyframes wburst {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+    stroke-width: 5;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+    stroke-width: 1;
+  }
+}
+
+.wheel .wplus {
+  font:
+    900 14px 'Nunito Sans',
+    sans-serif !important;
+  fill: #ffe066 !important;
+  animation: wplus 0.9s ease-out forwards;
+}
+
+@keyframes wplus {
+  0% {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+
+.wheel .wn.full > circle:nth-of-type(2) {
+  stroke: #f2d488;
+}
+
+.wheel .wburst,
+.wheel .wsel,
+.wheel .wn.up > circle,
+.wheel .wrot2 {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.wsk span {
+  font-size: 34px;
+  line-height: 1;
+  display: block;
+}
+
+.wmed .pi {
+  font-size: 30px;
+}
+
+.wheel {
+  max-width: none;
+  max-height: calc(100vh - 168px);
+}
+
+.wheel .wnm {
+  font:
+    800 9.5px 'Nunito Sans',
+    sans-serif !important;
+  stroke-width: 2.6px !important;
+}
+
+.wheel .wn text {
+  font-size: 10.5px;
+}
+
+.wside .pts b {
+  font-size: 32px;
+}
+
+.wsoma span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #d8ccb0;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(91, 74, 44, 0.35);
+}
+
+.wsoma i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--c);
+  box-shadow: 0 0 6px var(--c);
+  flex: none;
+}
+
+.wsoma b {
+  margin-left: auto;
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .wmed .pi {
+    font-size: 25px;
+  }
+
+  .wheel {
+    max-height: none;
+  }
+}
+
+body.cel .celR .wheel {
+  width: 640px;
+  max-width: none;
+  max-height: none;
+  display: block;
+}

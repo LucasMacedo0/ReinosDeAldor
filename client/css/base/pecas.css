@@ -1,0 +1,747 @@
+/* base/pecas.css — separado de: base.css, telas.css, hud.css, janelas.css, recursos.css, adm.css, ui2.css, social.css, layout.css, v46.css, v48.css, hoje.css, cel103.css */
+
+svg.inl {
+  display: inline-block;
+  vertical-align: -3px;
+}
+
+.pi {
+  display: block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  background: url(/assets/ui/icones.png?v=87) no-repeat;
+  background-size: 16em auto;
+  image-rendering: pixelated;
+}
+
+.pi.inl {
+  display: inline-block;
+  vertical-align: -0.3em;
+  font-size: 1.3em;
+  image-rendering: auto;
+}
+
+.it .pi {
+  font-size: 40px;
+  filter: drop-shadow(0 1px 1px #000);
+}
+
+.frame {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--panel, #1a1714) 93%, transparent),
+    rgba(10, 10, 12, 0.93)
+  );
+  border: 1px solid var(--line);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 220, 150, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+  border-radius: 6px;
+}
+
+.gbtn {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 1px solid var(--gold2);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gold) 82%, #fff),
+    color-mix(in srgb, var(--gold) 72%, #000)
+  );
+  color: #2a1a05;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.gbtn.red {
+  background: linear-gradient(180deg, #e2534f, #8c1418);
+  border-color: #ff9a9a;
+  color: #fff;
+}
+
+.sbtn {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.25);
+  font-weight: 800;
+}
+
+.mut {
+  color: var(--mut);
+}
+
+.gold {
+  color: #f2c94c;
+}
+
+.xp {
+  color: #d4b0ff;
+}
+
+.rew {
+  color: var(--gold2);
+  font-weight: 800;
+}
+
+.pi.hd {
+  background-image: url(/assets/ui/guilda_hd.webp?v=61);
+  background-size: 7em auto;
+  image-rendering: auto;
+}
+
+.scr {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 30;
+  overflow: auto;
+  background: radial-gradient(ellipse at 50% 40%, rgba(30, 24, 14, 0.55), rgba(4, 5, 7, 0.92) 75%);
+}
+
+.card {
+  width: min(420px, 100%);
+  padding: 26px 24px;
+}
+
+.card label {
+  display: block;
+  font-weight: 800;
+  color: var(--mut);
+  font-size: 13px;
+  margin: 12px 0 4px;
+}
+
+.card input,
+.card select,
+#crName {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #0b0a09;
+  color: var(--ink);
+  min-height: 44px;
+}
+
+.card input:disabled {
+  opacity: 0.6;
+}
+
+.cc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle at 30% 50%, #2b241b, #0f0d0b 80%);
+  text-align: left;
+}
+
+.cc.on {
+  border-color: var(--gold2);
+  box-shadow: 0 0 0 1px var(--gold2);
+}
+
+.cc canvas {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+  flex: none;
+}
+
+.cc b {
+  font-family: Cinzel, serif;
+  font-size: 17px;
+  color: var(--gold2);
+  display: block;
+}
+
+.cc span {
+  display: block;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+.cc .lv {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.sw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.sw button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.6);
+  padding: 0;
+}
+
+.sw button[aria-pressed='true'] {
+  outline: 2px solid var(--gold2);
+  outline-offset: 2px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips button {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.3);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.chips button[aria-pressed='true'] {
+  border-color: var(--gold2);
+  color: var(--gold2);
+  background: rgba(242, 212, 136, 0.1);
+}
+
+#login,
+#chars {
+  background: radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.25));
+}
+
+#login .card,
+#chars .card {
+  background: rgba(12, 11, 16, 0.9);
+}
+
+.foco p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.foco dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 6px 16px;
+}
+
+.foco dl div {
+  display: grid;
+  gap: 3px;
+}
+
+.foco dt {
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.foco dd {
+  margin: 0;
+  display: flex;
+  gap: 3px;
+}
+
+.foco dd i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.foco dd i.on {
+  background: var(--fc);
+}
+
+.pbar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #6b3fa0, #b07cf7);
+}
+
+.pbar span {
+  position: relative;
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 14px;
+  text-shadow: 0 1px 2px #000;
+}
+
+@media (max-width: 760px) {
+  #tf,
+  #bossbar {
+    top: auto;
+    bottom: 182px;
+    left: auto;
+    right: 8px;
+    transform: none;
+    width: 200px;
+  }
+}
+
+.bigbar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: block;
+  transition: width 0.15s;
+}
+
+.bigbar span {
+  position: relative;
+  display: block;
+  text-align: center;
+  line-height: 20px;
+  font-weight: 900;
+  font-size: 13px;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 4px #000;
+}
+
+.bigbar.m {
+  height: 14px;
+  margin-top: 4px;
+  background: #050b1a;
+}
+
+.bigbar.m span {
+  line-height: 12px;
+  font-size: 11px;
+}
+
+.bigbar.x {
+  height: 10px;
+  margin-top: 4px;
+  background: #140f02;
+}
+
+.bigbar.x span {
+  line-height: 8px;
+  font-size: 9px;
+}
+
+@media (max-width: 760px) {
+  .bigbar span {
+    line-height: 16px;
+    font-size: 11px;
+  }
+}
+
+.row > div {
+  font-weight: 700;
+}
+
+.row small {
+  display: block;
+  color: var(--mut);
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.row button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid #f2d488;
+  background: linear-gradient(180deg, #e8c36a, #a8792a);
+  color: #2a1a05;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.row select,
+.sel select {
+  font: inherit;
+  min-height: 38px;
+  border-radius: 6px;
+  background: #0b0a09;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 0 8px;
+  max-width: 260px;
+}
+
+.tabs button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.3);
+  font-weight: 800;
+}
+
+.tabs button[aria-pressed='true'] {
+  border-color: var(--c, var(--gold2));
+  color: var(--c, var(--gold2));
+  background: rgba(242, 212, 136, 0.08);
+}
+
+.it svg {
+  font-size: 26px;
+  filter: drop-shadow(0 1px 1px #000);
+}
+
+.it.on {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px 12px;
+  font-size: 13.5px;
+  margin-top: 8px;
+}
+
+.kv dt {
+  color: var(--mut);
+}
+
+.kv dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 800;
+}
+
+.stats3 div {
+  text-align: center;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.stats3 b {
+  display: block;
+  font-size: 22px;
+  font-family: Cinzel, serif;
+}
+
+.stats3 span {
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.pts b {
+  font-size: 26px;
+  color: var(--gold2);
+  font-family: Cinzel, serif;
+}
+
+.dg small {
+  display: block;
+  color: var(--mut);
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.dg p {
+  font-size: 13.5px;
+}
+
+.cred {
+  font-size: 12px;
+  color: var(--mut);
+  line-height: 1.4;
+  margin-top: 16px;
+}
+
+.dg.tc.here {
+  border-color: var(--gold2);
+}
+
+.pbar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #3f7a3a, #7bd06a);
+}
+
+.keys .row {
+  padding: 4px 0;
+}
+
+.row .chips button {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.cmd input,
+.cmd select,
+.af input,
+.af select,
+.af textarea,
+.ced input,
+.ced select {
+  font: inherit;
+  font-size: 13px;
+  min-height: 34px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: #0b0a09;
+  color: var(--ink);
+  padding: 0 8px;
+  min-width: 0;
+}
+
+.tools input,
+.tools select,
+.af1 input,
+.af1 select,
+.af1 textarea {
+  font: inherit;
+  font-size: 13px;
+  min-height: 32px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: #0b0a09;
+  color: var(--ink);
+  padding: 0 6px;
+}
+
+.xbtn {
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.tabs button[aria-pressed='true'],
+.chips button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 12px rgba(242, 212, 136, 0.3);
+}
+
+@media (max-width: 640px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .row > .chips,
+  .row > button {
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov,
+  .win,
+  .wheel .wrot,
+  .wheel .wrot2,
+  .wheel .cpulse {
+    animation: none !important;
+  }
+}
+
+.row.ms > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.gr-r,
+.ins-r {
+  flex: 1;
+  min-width: 0;
+}
+
+#grPv,
+#insPv {
+  width: 230px;
+  height: 230px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 76%, #3a2f22, #14100c 78%);
+  image-rendering: pixelated;
+}
+
+@media (max-width: 760px) {
+  .gr-r,
+  .ins-r {
+    width: 100%;
+  }
+
+  #grPv,
+  #insPv {
+    width: 180px;
+    height: 180px;
+  }
+}
+
+.emPartida #side,
+.emPartida #arenaH {
+  display: none;
+}
+
+.py.x u,
+.py.mt u {
+  opacity: 0.45;
+}
+
+@media (min-width: 761px) {
+  #tf,
+  #bossbar {
+    top: var(--topb);
+  }
+}
+
+@media (max-width: 760px) {
+  #loc,
+  #mm,
+  #qk {
+    top: calc(var(--topb) + 2px);
+  }
+}
+
+.nlista > .ndica,
+.nlista > .nmats,
+.nlista > p {
+  grid-column: 1/-1;
+}
+
+.it[data-r='5']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.28) 50%, transparent 60%);
+  background-size: 260% 100%;
+  animation: brilha46 3.4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes brilha46 {
+  from {
+    background-position: 140% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .nlado,
+  .nmapa,
+  .whw,
+  .npets,
+  .ndois,
+  .inv2,
+  .nlista,
+  .nmg {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .nrec,
+  .nmis {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .it[data-r='5']::after {
+    animation: none;
+  }
+}
+
+button.row {
+  width: 100%;
+  text-align: left;
+}
+
+@media (max-width: 760px) {
+  #top #admBtn,
+  #top [data-m='adm'] {
+    order: 6;
+  }
+}
+
+#metaH i,
+.cmpR i {
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  margin: 4px 0 2px;
+}
+
+/* =====================================================================
+   CELULAR (v103) — body.cel (js/ui/cel103.js liga). Em pé e deitado.
+   Em cima: botões principais, lugar e missão à esquerda; mapa e ouro à
+   direita. Embaixo: vida e habilidades na largura toda. Conversa e
+   direcional logo acima da barra. O resto fica no botão Menu.
+   --sat/--sab/--sal/--sar: recorte da tela (câmera, cantos).
+   ===================================================================== */
+body.cel {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --ct: calc(112px + var(--sat));
+  --cb: calc(var(--barh, 150px) + 12px + var(--sab));
+}
+
+body.cel #runBox .mode button,
+body.cel #runBox .trava,
+body.cel #runBox .runB button {
+  min-height: 32px !important;
+  padding: 0 4px;
+  font-size: 11.5px !important;
+  margin: 0;
+}
+
+body.cel #bhead,
+body.cel #slots .sep,
+body.cel #layB {
+  display: none !important;
+}
+
+body.cel .bigbar {
+  margin: 0 !important;
+  height: 17px !important;
+  border-radius: 5px;
+}
+
+body.cel .bigbar span {
+  line-height: 15px !important;
+  font-size: 11px !important;
+}
+
+body.cel .bigbar.x {
+  grid-column: 1/-1;
+  height: 7px !important;
+}
+
+body.cel .bigbar.x span {
+  display: none;
+}
+
+/* deitado: habilidades na direita, direcional na esquerda, conversa no meio */
+body.cel.deitado {
+  --ct: calc(6px + var(--sat));
+  --cb: calc(6px + var(--sab));
+}
+
+body.cel .xbtn {
+  width: 42px;
+  height: 42px;
+}

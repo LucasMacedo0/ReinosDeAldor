@@ -1,0 +1,315 @@
+/* hud/dungeon.css — separado de: hud.css, janelas.css, cel103.css */
+
+#runN {
+  font-family: Cinzel, serif;
+  font-size: 16px;
+  color: var(--gold2);
+}
+
+#runF {
+  font-size: 13px;
+  color: var(--mut);
+  font-weight: 700;
+}
+
+.mode button {
+  min-height: 38px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.3);
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.mode button[aria-pressed='true'] {
+  border-color: var(--gold2);
+  color: #2a1a05;
+  background: linear-gradient(180deg, #e8c36a, #a8792a);
+}
+
+#runS {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+@media (max-width: 760px) {
+  #runS,
+  #runF {
+    display: none;
+  }
+
+  #runN {
+    font-size: 13px;
+  }
+
+  .mode button {
+    min-height: 32px;
+    font-size: 12px;
+  }
+
+  #runExit {
+    min-height: 32px;
+    font-size: 12px;
+  }
+}
+
+#mineL {
+  position: absolute;
+  right: 12px;
+  top: 200px;
+  width: 92px;
+  padding: 6px;
+  z-index: 4;
+}
+
+#mineL .mh {
+  font:
+    700 11px Cinzel,
+    serif;
+  color: var(--gold2, #f2d488);
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+#mineL .ml {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  margin: 2px 0;
+  background: rgba(calc(40 + var(--d) * 60), calc(30 - var(--d) * 10), calc(20 + var(--d) * 50), 0.35);
+  font:
+    800 12px 'Nunito Sans',
+    sans-serif;
+}
+
+#mineL .ml span {
+  width: 16px;
+  text-align: right;
+}
+
+#mineL .ml i {
+  display: flex;
+  gap: 3px;
+  font-style: normal;
+  opacity: 0.8;
+}
+
+#mineL .ml b {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.3);
+}
+
+#mineL .ml.cur {
+  outline: 2px solid #ffd166;
+  background: rgba(255, 209, 102, 0.25);
+}
+
+@media (max-width: 760px) {
+  #mineL {
+    top: auto;
+    bottom: 250px;
+    right: 8px;
+    width: 80px;
+  }
+}
+
+.runB .sbtn {
+  padding-inline: 8px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.mcard .mine-l {
+  max-height: 300px;
+  overflow: auto;
+}
+
+/* dungeon: caixa pequena com os dois modos */
+body.cel #runBox:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  width: min(214px, calc(100vw - 122px));
+  padding: 6px 7px;
+  border-radius: 8px;
+  background: rgba(16, 12, 9, 0.86);
+  border: 1px solid var(--line);
+  box-sizing: border-box;
+}
+
+body.cel #runBox > * {
+  margin: 0;
+  grid-column: 1/-1;
+}
+
+body.cel #runN {
+  font-size: 12px !important;
+  line-height: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.cel #runF,
+body.cel #runS {
+  display: none;
+}
+
+body.cel #runBox .pbar {
+  height: 14px;
+}
+
+body.cel #runBox .mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+body.cel #runBox .mode .pi {
+  font-size: 15px;
+}
+
+body.cel #runBox .runB {
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+body.cel #runBox .pbar span {
+  font-size: 10px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.offb[hidden] {
+  display: none;
+}
+
+.offb i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #1f5a3c, #3f9a62);
+}
+
+.offb:hover i {
+  filter: brightness(1.15);
+}
+
+.offb span {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 3px #000;
+}
+
+.offb b {
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+.offb small {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.offv i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #1f5a3c, #3f9a62);
+}
+
+.offv span {
+  position: relative;
+  display: block;
+  text-align: center;
+  line-height: 24px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+
+#farmW {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: radial-gradient(circle at 50% 35%, #1b2a22, #07090b 70%);
+  color: #f1e7d2;
+  text-align: center;
+}
+
+#farmW > div {
+  width: min(420px, 100%);
+}
+
+#farmW b {
+  font-size: 21px;
+}
+
+#farmW p {
+  margin: 8px 0;
+  line-height: 1.45;
+}
+
+#farmW .gbtn {
+  margin-top: 12px;
+  min-height: 46px;
+  padding: 0 26px;
+  font-size: 16px;
+}
+
+body.cel #runBox .offb {
+  min-height: 34px;
+  margin: 0;
+}
+
+body.cel #runBox .offb b {
+  font-size: 11.5px;
+}
+
+body.cel #runBox .offb small {
+  font-size: 10px;
+}
+
+@media (max-width: 1639px) and (max-height: 900px) {
+  body:not(.cel) #runN {
+    display: none;
+  }
+
+  body:not(.cel) #runBox :is(.trava, .offb) {
+    min-height: 30px;
+    margin-bottom: 5px;
+  }
+
+  body:not(.cel) #runBox .offb span {
+    flex-direction: row;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  body:not(.cel) #runBox .offb b {
+    font-size: 12px;
+  }
+}
+
+body.cel.deitado #runBox #runN {
+  display: none;
+}

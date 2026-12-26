@@ -1,0 +1,8 @@
+/* janelas/mochila.5.css — separado de: janelas.css */
+
+@media (max-width: 560px) {
+  .pa {
+    grid-column: 1/-1;
+    flex-direction: row;
+  }
+}

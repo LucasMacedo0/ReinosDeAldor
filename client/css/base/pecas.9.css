@@ -1,0 +1,50 @@
+/* base/pecas.9.css — separado de: v46.css */
+
+.gbtn {
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 2px 0 #4a3208;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.sbtn {
+  border-radius: 8px;
+  background: linear-gradient(180deg, #2e2418, #1a130c);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 170, 0.08),
+    0 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.nrec,
+.nmis {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid #3a2c1c;
+  background: linear-gradient(180deg, rgba(48, 36, 22, 0.6), rgba(16, 12, 8, 0.7));
+  margin-bottom: 8px;
+}
+
+.npc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 14px 10px 12px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--c) 35%, #2a2016);
+  background:
+    radial-gradient(80% 60% at 50% 12%, color-mix(in srgb, var(--c) 26%, transparent), transparent),
+    linear-gradient(180deg, #241b12, #110c08);
+}
+
+.it {
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 14px color-mix(in srgb, var(--rc, #444) 38%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}

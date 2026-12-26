@@ -1,0 +1,18 @@
+/* entrada/login.3.css — separado de: janelas.css, ui2.css, v46.css */
+
+.dg.lk {
+  opacity: 0.55;
+}
+
+.forge {
+  margin-top: 10px;
+}
+
+.row.lk {
+  opacity: 0.55;
+}
+
+.nrec.lk {
+  opacity: 0.55;
+  filter: saturate(0.4);
+}

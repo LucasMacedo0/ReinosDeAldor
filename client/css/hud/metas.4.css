@@ -1,0 +1,25 @@
+/* hud/metas.4.css — separado de: cel103.css */
+
+body.cel :is(#dpsM, #mineL, #medH) {
+  left: auto;
+  right: calc(6px + var(--sar));
+  top: calc(var(--ct) + 44px) !important;
+  bottom: auto !important;
+  width: 128px;
+  padding: 5px 8px;
+  font-size: 11px;
+}
+
+body.cel #medH {
+  width: 170px;
+}
+
+body.cel #metaH {
+  left: calc(6px + var(--sal));
+  right: auto;
+  top: calc(var(--ct) + 4px) !important;
+  bottom: auto !important;
+  width: 150px;
+  padding: 5px 8px;
+  font-size: 11px;
+}

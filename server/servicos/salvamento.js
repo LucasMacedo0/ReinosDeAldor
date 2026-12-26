@@ -1,0 +1,380 @@
+/* SALVAMENTO: cada personagem é uma linha própria na tabela "chars".
+   · Um personagem só sai da conta se o jogador apagar (e mesmo assim fica guardado).
+   · A cada 30 minutos de jogo é feita uma cópia de segurança (tabela "backups").
+   · Se dois aparelhos salvarem o mesmo personagem, a versão que perdeu também vira cópia.
+   · O combate roda no jogo de cada um, então o servidor confere quanto ouro e nível subiram no tempo que passou e se os
+     itens cabem nas regras. Estranho = aviso para o ADM. Impossível = volta ao limite (com cópia guardada). */
+import { ARMA_Q, COS_Q, PET_LADO, PET_Q, TIT_Q, eventosConfere, torreConfere } from '../regras.js';
+import { BACKUP_KEEP, BACKUP_MS, CHAR_ID, MAX_SAVE } from '../config.js';
+import { clip } from '../comum/texto.js';
+import { dgEditada, eventoDe } from '../persistencia/mundo-db.js';
+import { confere } from './conferencia.js';
+import { metaOf } from './conta.js';
+import { somaGuilda } from './guilda.js';
+import { ofensa } from './moderacao.js';
+import { mundo } from './mundo-vivo.js';
+import { DGN, andarMax, confereJogo, proprio, srvDe } from './progresso.js';
+import { rankChar, rankTorre } from './ranks.js';
+
+const NASCE = {
+  lvl: 1,
+  xp: 0,
+  gold: 100,
+  fichas: 0,
+  inv: [],
+  eq: {},
+  mats: {},
+  gems: {},
+  wheel: {},
+  pets: { owned: {}, active: null },
+  buffs: [],
+  dung: {},
+  story: { c: 0, p: 0 },
+};
+
+/* resultados do cassino que este salvamento já conta (ou que têm mais de 2 minutos: aí contam de qualquer jeito) */
+function cassinoSoma(srv, b, c, now) {
+  let s = 0,
+    u = b.cn || 0;
+  const nx = +(srv.cas && srv.cas.n) || 0;
+  if (c.casino && +c.casino.sn > nx) c.casino.sn = nx;
+  const sn = +(c.casino && c.casino.sn) || 0;
+  for (const [n, d, t] of (srv.cas && srv.cas.q) || [])
+    if (n > (b.cn || 0) && (n <= sn || now - t > 120e3)) {
+      s += d;
+      u = Math.max(u, n);
+    }
+  b.cn = u;
+  return s;
+}
+
+/* x = { ed, ev, grant, gid, ajuda }. Devolve os avisos e a caixinha nova; muda o próprio c quando algo é impossível */
+function checkChar(c, r, now, x) {
+  const srv = srvDe(r),
+    b = srv.b || {};
+  let ant = null;
+  try {
+    ant = r ? JSON.parse(r.data) : null;
+  } catch (e) {}
+  if (!ant) ant = { ...structuredClone(NASCE), cls: c.cls, spec: c.spec };
+  if (!r) {
+    b.t = now - 300e3;
+    b.x = 0;
+    b.w = 20e3;
+    b.r4 = 3;
+    b.r5 = 0;
+    b.f = 6;
+    b.h = 8;
+  } // personagem novo: até 5 minutos de jogo antes do primeiro salvamento
+  const cas = cassinoSoma(srv, b, c, now),
+    tab = k => proprio(x.ed, k) || proprio(DGN, k),
+    q = confere(c, ant, b, now, {
+      tab,
+      ev: x.ev,
+      loc0: srv.run && srv.run.loc,
+      off: srv.off || 0,
+      run: srv.run,
+      doado: x.grant || 0,
+      exped: x.exped,
+      cassino: cas,
+      ajuda: x.ajuda,
+      andarMax: (k, l) => andarMax(k, l, x.ed),
+    }),
+    F = q.F;
+  if (q.invalido) return { F, invalido: 1 };
+  let hard = !!q.duro;
+  const num0 = v => (Number.isFinite(+v) ? +v : 0),
+    lvl = c.lvl;
+  /* roda e pets: nada pode passar do que o nível permite */
+  const pts = lvl <= 300 ? lvl - 1 : 299 + Math.floor((lvl - 300) / 10),
+    rodas = [c.wheel, ...Object.values(c.wheelBy && typeof c.wheelBy === 'object' ? c.wheelBy : {})];
+  for (const w of rodas)
+    if (w && typeof w === 'object') {
+      let t = 0;
+      for (const k in w) {
+        const v = Math.floor(num0(w[k]));
+        w[k] = v > 0 ? v : 0;
+        t += w[k];
+      }
+      if (t > pts + 5) {
+        for (const k in w) w[k] = Math.floor((w[k] * pts) / t);
+        F.push(['roda', `roda com ${t} pontos, mas o nível só dá ${pts}`]);
+        hard = true;
+      }
+    }
+  for (const k in (c.pets && c.pets.owned) || {}) {
+    const o = c.pets.owned[k];
+    if (!o || typeof o !== 'object') {
+      delete c.pets.owned[k];
+      continue;
+    }
+    o.lvl = Math.max(1, Math.min(1000, Math.floor(num0(o.lvl)) || 1));
+  }
+  for (const L of [
+    c.pets && c.pets.itens,
+    ...Object.values((c.pets && c.pets.owned) || {}).map(o => Object.values((o && o.eq) || {})),
+  ])
+    if (Array.isArray(L)) {
+      if (L.length > 200) L.length = 200;
+      for (const i of L)
+        if (i && typeof i === 'object') {
+          i.r = Math.max(0, Math.min(5, num0(i.r) | 0));
+          i.ref = Math.max(0, Math.min(10, num0(i.ref) | 0));
+        }
+    }
+  /* prêmios exclusivos das quests: só fica com quem venceu de verdade (chars.srv.qs) */
+  {
+    const qs = srv.qs || {},
+      tira = (L, Q) => (Array.isArray(L) ? L.filter(k => !Q[k] || qs[Q[k]]) : L);
+    if (c.cosm) {
+      c.cosm.owned = tira(c.cosm.owned, COS_Q);
+      for (const k in c.cosm.on || {}) if (COS_Q[c.cosm.on[k]] && !qs[COS_Q[c.cosm.on[k]]]) c.cosm.on[k] = null;
+    }
+    if (c.ward) c.ward.a = tira(c.ward.a, ARMA_Q);
+    if (c.look && ARMA_Q[c.look.arm] && !qs[ARMA_Q[c.look.arm]]) c.look.arm = null;
+    c.tits = tira(c.tits, TIT_Q);
+    if (c.look && TIT_Q[c.look.tt] && !qs[TIT_Q[c.look.tt]]) c.look.tt = '';
+    const pw = (c.pets && c.pets.owned) || {};
+    for (const k in PET_Q)
+      if (pw[k] && !qs[PET_Q[k]]) {
+        delete pw[k];
+        if (c.pets.active === k) c.pets.active = null;
+      }
+    for (const k in pw) if (pw[k] && pw[k].lado && (!PET_LADO[pw[k].lado] || pw[k].lvl < 1000)) delete pw[k].lado;
+  }
+  eventosConfere(c, srv.fe, ant); // selos, loja e títulos dos eventos: só o que o servidor entregou
+  if (ofensa(c.name)) c.name = 'Herói';
+  return { F, hard, toca: q.toca, b, loc: q.loc, k: q.k, ajuda: x.ajuda };
+}
+
+/* prêmios guardados: cada linha conta uma vez, para um personagem só. Presente de traje ou cosmético só libera aquele item */
+async function tomaPremio(env, G, c, r) {
+  let ant = {};
+  const L = G.filter(g => !g.foi && (!g.cid || g.cid === c.id));
+  if (!L.length) return 0;
+  try {
+    ant = r ? JSON.parse(r.data) : {};
+  } catch (e) {}
+  const tem = (q, i) =>
+      (q.ward && Array.isArray(q.ward.o) && q.ward.o.includes(i)) ||
+      (q.cosm && Array.isArray(q.cosm.owned) && q.cosm.owned.includes(i)),
+    P = L.filter(g => !g.item || (tem(c, g.item) && !tem(ant, g.item)));
+  let s = 0;
+  for (const g of P) {
+    g.foi = 1;
+    const u = await env.DB.prepare('UPDATE grants SET used = 1 WHERE id = ? AND used = 0').bind(g.id).run();
+    if (u.meta.changes) s += g.gold;
+  }
+  return s;
+}
+
+/* um salvamento por vez em cada conta */
+const FILA = new Map();
+
+export async function saveAccount(env, uid, ...a) {
+  const p = (FILA.get(uid) || Promise.resolve()).catch(() => {}).then(() => saveAccount1(env, uid, ...a));
+  FILA.set(uid, p);
+  try {
+    return await p;
+  } finally {
+    if (FILA.get(uid) === p) FILA.delete(uid);
+  }
+}
+
+/* b = { sid, meta, chars: [só os que mudaram], revs: {id: rev}, del: [ids apagados pelo jogador] } */
+async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
+  const sid = clip(b.sid, 24),
+    vi = new Set(),
+    list = (b.chars || [])
+      .filter(
+        c =>
+          c && typeof c === 'object' && typeof c.id === 'string' && CHAR_ID.test(c.id) && !vi.has(c.id) && vi.add(c.id),
+      )
+      .slice(0, 12),
+    ids = list.map(c => c.id),
+    out = {},
+    conflict = [],
+    q = [];
+  const cur = new Map();
+  if (ids.length)
+    for (const r of (
+      await env.DB.prepare(
+        `SELECT id, data, rev, sid, name, lvl, updated, deleted, srv, json_extract(data, '$.xp') AS xp0, json_extract(data, '$.kills') AS kills0, json_extract(data, '$.gold') AS gold0, json_extract(data, '$.casino.ganho') AS cas0, (SELECT MAX(created) FROM backups k WHERE k.user_id = chars.user_id AND k.char_id = chars.id) AS lastbk, (SELECT MAX(created) FROM backups k WHERE k.user_id = chars.user_id AND k.char_id = chars.id AND k.why = 'outro aparelho') AS ltab FROM chars WHERE user_id = ? AND id IN (${ids.map(() => '?').join(',')})`,
+      )
+        .bind(uid, ...ids)
+        .all()
+    ).results)
+      cur.set(r.id, r);
+  const bk = (id, name, lvl, data, why) =>
+    q.push(
+      env.DB.prepare(
+        'INSERT INTO backups (user_id, char_id, name, lvl, data, created, why) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      ).bind(uid, id, clip(name, 40), lvl | 0, data, now, why),
+    );
+  const nov = ids.filter(i => !cur.has(i)).length;
+  if (nov) {
+    const n = await env.DB.prepare('SELECT SUM(deleted = 0) AS n, COUNT(*) AS t FROM chars WHERE user_id = ?')
+      .bind(uid)
+      .first();
+    if ((n.n || 0) + nov > 12 || (n.t || 0) + nov > 80) return { error: 'Limite de personagens.' };
+  }
+  const ed = ids.length ? await dgEditada(env) : null;
+  let fix = null,
+    G = [],
+    ev = {},
+    junto = 0,
+    exped = 0;
+  if (!adm && ids.length) {
+    G = (
+      await env.DB.prepare('SELECT id, gold, cid, item FROM grants WHERE user_id = ? AND used = 0 AND ts > ? LIMIT 200')
+        .bind(uid, now - 30 * 864e5)
+        .all()
+    ).results;
+    if (
+      list.some(c => (c.loc && c.loc.id === 'guilda') || (c.idle && c.idle.id === 'guilda')) ||
+      [...cur.values()].some(r => (srvDe(r).run || {}).id === 'guilda')
+    ) {
+      const g = await env.DB.prepare('SELECT exp_i, exp_ms, exp_c FROM guild_mem WHERE user_id = ? AND guild_id > 0')
+        .bind(uid)
+        .first();
+      if (g && g.exp_i > 0 && g.exp_ms + now - g.exp_i < 2 * 3600e3 + 180e3) exped = g.exp_c || 1;
+    }
+    ev = await eventoDe(env);
+    if (list.some(c => c.loc && c.loc.g)) junto = (await mundo(env, { act: 'junto', uid })).ok ? 1 : 0;
+  }
+  for (const c of list) {
+    const r = cur.get(c.id);
+    let text = JSON.stringify(c);
+    const base = +(b.revs || {})[c.id] || 0;
+    if (text.length > MAX_SAVE) continue;
+    if (r && r.rev !== base && !(sid && r.sid === sid)) {
+      conflict.push(c.id);
+      if (!r.deleted && text !== r.data && text.length < 6e5 && now - (r.ltab || 0) > 600e3)
+        bk(c.id, c.name, c.lvl, text, 'outro aparelho');
+      continue;
+    } // a mesma aba nunca conflita com ela mesma
+    const antes = { torre: JSON.stringify(c.torre), fest: JSON.stringify(c.fest) };
+    let K = null;
+    if (!adm) {
+      K = checkChar(c, r, now, {
+        ed,
+        ev,
+        grant: await tomaPremio(env, G, c, r),
+        exped: exped === 1 || exped === c.id,
+        ajuda: junto ? 2 : (srvDe(r).ct || []).some(q => q.u > now) ? 1 : 0,
+      });
+      if (K.invalido) {
+        K = null;
+        conflict.push(c.id);
+        continue;
+      }
+      for (const [t, w] of K.F)
+        q.push(
+          env.DB.prepare(
+            'INSERT INTO flags (user_id, name, what, ts) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM flags WHERE user_id = ? AND done = 0 AND ts > ? AND substr(what, 1, 5) = ?)',
+          ).bind(
+            uid,
+            clip(c.name, 40),
+            clip(t.padEnd(5).slice(0, 5) + ': ' + w, 200),
+            now,
+            uid,
+            now - 1800e3,
+            t.padEnd(5).slice(0, 5),
+          ),
+        );
+      if (K.toca && !K.hard) fix = { id: c.id, tudo: c };
+      if (K.hard) {
+        if (!r || now - (r.lastbk || 0) > 60e3) bk(c.id, c.name, c.lvl, text, 'suspeito');
+        fix = { id: c.id, tudo: c };
+      }
+    } else {
+      let ant = null;
+      try {
+        ant = r ? JSON.parse(r.data) : null;
+      } catch (e) {}
+      torreConfere(c, ant, 1e5, 1);
+      const fe = srvDe(r).fe;
+      if (fe && fe.n) eventosConfere(c, fe, ant);
+    }
+    if (!fix && ['torre', 'fest'].some(k => JSON.stringify(c[k]) !== antes[k]))
+      fix = { id: c.id, torre: c.torre, fest: c.fest }; // o jogo mostra sempre o que está no banco
+    const J = confereJogo(
+      c,
+      r,
+      now,
+      adm
+        ? new Proxy(
+            {},
+            {
+              get: (_, k) => {
+                const q = (ed || {})[k] || DGN[k];
+                return q ? [q[0], q[1], true] : undefined;
+              },
+            },
+          )
+        : ed,
+      K ? Math.min(6, K.k + 1) : 6,
+      adm || exped === 1 || exped === c.id,
+    );
+    if (K) J.run.loc = K.loc;
+    if (J.solta || (K && K.hard && K.b.s >= 4)) {
+      if (K && K.b.s >= 4) q.push(env.DB.prepare('DELETE FROM rk WHERE user_id = ? AND id = ?').bind(uid, c.id));
+      else {
+        q.push(rankChar(env, uid, c, J.pw, J.pve));
+        if (c.torre && c.torre.f > 0) q.push(rankTorre(env, uid, c, now));
+      }
+      if (J.solta && J.solta.k + J.solta.e > 0) q.push(...somaGuilda(env, uid, J.solta.k, J.solta.e, now));
+    }
+    for (const [t, w] of J.F)
+      q.push(
+        env.DB.prepare(
+          'INSERT INTO flags (user_id, name, what, ts) SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM flags WHERE user_id = ? AND done = 0 AND ts > ? AND substr(what, 1, 5) = ?)',
+        ).bind(uid, clip(c.name, 40), clip(t + ': ' + w, 200), now, uid, now - 1800e3, t),
+      );
+    text = JSON.stringify(c);
+    if (r && now - (r.lastbk || 0) >= BACKUP_MS)
+      bk(c.id, r.name, r.lvl, r.data, r.lastbk ? 'a cada 30 min' : 'primeira cópia');
+    const rev = (r ? r.rev : 0) + 1;
+    out[c.id] = rev;
+    q.push(
+      env.DB.prepare(
+        `INSERT INTO chars (user_id, id, name, cls, lvl, data, rev, sid, updated, srv, deleted) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, json_set('{}', '$.run', json(?10), '$.b', json(?11)), 0) ON CONFLICT(user_id, id) DO UPDATE SET name = excluded.name, cls = excluded.cls, lvl = excluded.lvl, data = excluded.data, rev = excluded.rev, sid = excluded.sid, updated = excluded.updated, srv = json_remove(json_set(COALESCE(chars.srv, '{}'), '$.run', json(?10), '$.b', json(?11)), '$.off'), deleted = 0`,
+      ).bind(
+        uid,
+        c.id,
+        clip(c.name, 40),
+        clip(c.cls, 20),
+        c.lvl | 0 || 1,
+        text,
+        rev,
+        sid,
+        now,
+        JSON.stringify(J.run),
+        JSON.stringify(K ? K.b : {}),
+      ),
+    );
+  }
+  for (const id of (b.del || []).slice(0, 12))
+    if (CHAR_ID.test(String(id)))
+      q.push(
+        env.DB.prepare('UPDATE chars SET deleted = ?, rev = rev + 1 WHERE user_id = ? AND id = ?').bind(now, uid, id),
+        env.DB.prepare('DELETE FROM rk WHERE user_id = ? AND id = ?').bind(uid, id),
+        env.DB.prepare('DELETE FROM rk_t WHERE user_id = ? AND id = ?').bind(uid, id),
+      );
+  const mt = b.meta && typeof b.meta === 'object' ? JSON.stringify(metaOf(b.meta)) : '';
+  if (mt && mt.length <= 200000)
+    q.push(
+      env.DB.prepare(
+        'INSERT INTO metas (user_id, data, updated) VALUES (?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, updated = excluded.updated',
+      ).bind(uid, mt, now),
+    );
+  const bks = [...cur.values()].filter(r => now - (r.lastbk || 0) >= BACKUP_MS);
+  for (const r of bks)
+    q.push(
+      env.DB.prepare(
+        'DELETE FROM backups WHERE user_id = ? AND char_id = ? AND bid NOT IN (SELECT bid FROM backups WHERE user_id = ? AND char_id = ? ORDER BY bid DESC LIMIT ?) AND created < ?',
+      ).bind(uid, r.id, uid, r.id, BACKUP_KEEP, now - 3 * 864e5),
+    );
+  if (q.length) await env.DB.batch(q);
+  return { ok: true, revs: out, conflict, backup: bks.length, fix: fix || undefined };
+}

@@ -1,0 +1,63 @@
+/* base/pecas.4.css — separado de: janelas.css, adm.css, v46.css, combo79.css */
+
+.sel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--mut);
+  font-size: 13px;
+}
+
+.say {
+  font-style: italic;
+  color: var(--ink);
+}
+
+.igrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 5px;
+  margin: 6px 0;
+}
+
+.it {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 46px;
+  border-radius: 6px;
+  border: 2px solid var(--rc, #444);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--rc, #444) 30%, #15120e), #0b0a09 80%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--rc, #888);
+}
+
+.stats3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 2px 4px 2px 10px;
+  font-size: 12px;
+}
+
+.npc small {
+  color: var(--mut);
+  font-size: 11.5px;
+  margin-bottom: 6px;
+}
+
+#hud.luta79 #mm:not(.vivo79),
+#hud.luta79 #dpsM:not(.vivo79) {
+  opacity: 0.62;
+}

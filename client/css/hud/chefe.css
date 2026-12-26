@@ -1,0 +1,65 @@
+/* hud/chefe.css — separado de: hud.css, social.css, cel103.css */
+
+#bossbar {
+  position: absolute;
+  left: 50%;
+  top: 56px;
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 40px));
+  padding: 8px 14px;
+  text-align: center;
+  z-index: 4;
+  border-color: #8c3a7a;
+}
+
+#bbN {
+  font-family: Cinzel, serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ff9be0;
+}
+
+@media (max-width: 760px) {
+  .emPartida #bossbar {
+    top: 222px;
+    bottom: auto;
+  }
+}
+
+@media (max-height: 520px) and (min-width: 761px) {
+  .emPartida #bossbar {
+    left: 190px;
+    transform: none;
+    width: 360px;
+    padding: 5px 10px;
+  }
+
+  .emPartida #bbN {
+    font-size: 13px;
+  }
+
+  .emPartida #bossbar {
+    left: 250px;
+    width: 310px;
+  }
+}
+
+body.cel #bossbar {
+  width: min(400px, calc(100vw - 16px));
+  padding: 5px 12px;
+}
+
+body.cel #bbN {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.cel .emPartida #bossbar {
+  top: calc(var(--ct) + 80px) !important;
+}
+
+body.cel.deitado #bossbar {
+  width: min(330px, 38vw);
+}

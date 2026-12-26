@@ -1,0 +1,8 @@
+/* janelas/roda.4.css — separado de: v46.css */
+
+.wside {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid #4a3a26;
+  background: linear-gradient(180deg, rgba(48, 36, 22, 0.55), rgba(12, 9, 6, 0.75));
+}

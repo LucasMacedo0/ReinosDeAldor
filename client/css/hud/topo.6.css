@@ -1,0 +1,40 @@
+/* hud/topo.6.css — separado de: v48.css, menu110.css */
+
+@media (min-width: 761px) {
+  .tf1 {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 5px 3px 0;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(16, 11, 7, 0.86), rgba(16, 11, 7, 0.55));
+    border: 1px solid rgba(201, 162, 39, 0.28);
+    width: max-content;
+  }
+
+  .tfn {
+    width: 64px;
+    padding-left: 9px;
+    font:
+      800 11px Cinzel,
+      Georgia,
+      serif;
+    color: #f2d488;
+    letter-spacing: 0.2px;
+    border-left: 3px solid var(--fc, #c9a227);
+    line-height: 26px;
+    border-radius: 9px 0 0 9px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1180px) {
+  .tfn {
+    width: 54px;
+    font-size: 10px;
+  }
+}
+
+/* ===================== v110: menu em grupos e tempo dos efeitos ===================== */
+.tgs {
+  display: none;
+}

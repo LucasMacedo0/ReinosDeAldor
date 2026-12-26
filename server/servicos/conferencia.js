@@ -1,0 +1,471 @@
+/* CONFERÊNCIA DO PROGRESSO
+   A luta roda no aparelho de cada um, então o servidor não acredita no resultado: calcula o MÁXIMO possível e corta o que passar.
+   · Crédito: experiência e riqueza têm uma "caixinha" que enche com o tempo, no ritmo máximo do lugar onde o herói está.
+     O que ele ganhou sai da caixinha; o que não couber é cortado.
+   · Riqueza = ouro + fichas + itens + materiais + gemas + pets + refino. Trocar uma coisa por outra não muda a soma.
+   · Força: com as regras do jogo (regras.js) o servidor sabe quanto o herói bate e aguenta. Fraco demais = não ganha ali.
+   A folga é grande de propósito: jogador honesto não sente. */
+import { ARM_P, PRES_T, STORY, dgConverte, evoCusto, evoDegrau, ficha, torreConfere, xpFor } from '../regras.js';
+import { CHAVE, clampN, num, tem } from './conferencia/base.js';
+import { chave, fixItem, itemNovo, itensDe } from './conferencia/itens.js';
+import { limpa } from './conferencia/limpeza.js';
+import { nivelDe, xpTotal } from './conferencia/nivel.js';
+import { MINA, foraMax, matador, ritmo, xpMob } from './conferencia/ritmo.js';
+import { pic, profTot, riqueza, vCusto, vItem, vMat, vMit, vRef } from './conferencia/valor.js';
+
+/* v63: quatro trajes da arqueira saíram da loja e as fichas voltam uma vez só. Vale apenas para quem já tinha o traje guardado aqui; ninguém consegue colocá-lo de novo. */
+const TRAJE_SAIU = { arq_arconte: 15000, arq_astral: 15000, arq_abismo: 15000, arq_monarca: 12000 };
+
+function trajeDevolve(ant, c) {
+  const A = ant && ant.ward && Array.isArray(ant.ward.o) ? ant.ward.o : [],
+    W = c.ward;
+  let f = 0;
+  if (W && Array.isArray(W.o)) W.o = W.o.filter(v => !(v in TRAJE_SAIU) || A.includes(v));
+  const B = W && Array.isArray(W.o) ? W.o : [];
+  for (const v in TRAJE_SAIU) if (A.includes(v) && !B.includes(v)) f += TRAJE_SAIU[v] * 10;
+  return f;
+}
+
+/* compara o personagem c com o que estava guardado (ant) e corta o impossível.
+   b = caixinha guardada · dt em segundos · o = { tab, ev, loc0, off, doado, cassino, ajuda, andarMax } */
+export function confere(c, ant, b, now, o) {
+  dgConverte(ant);
+  dgConverte(c);
+  limpa(ant, now);
+  for (const k of ['x', 'w', 'xo', 'wo', 'r4', 'r5', 'f', 'h', 'p', 'tw', 'dv', 'gd'])
+    if (b[k] != null && !Number.isFinite(b[k])) b[k] = 0;
+  if (o.loc0 && o.loc0.id === 'guilda' && !o.exped) o.loc0 = null;
+  const F = [],
+    L0 = Math.max(1, num(ant.lvl)),
+    dr = clampN((now - (b.t || 0)) / 1000, 0, 6 * 3600),
+    dt = Math.min(dr, 600) + Math.max(0, dr - 600) * 0.6,
+    novo = b.t == null;
+  let duro = 0;
+  const N = limpa(c, now);
+  if (N) {
+    F.push(['item', `${N} item(ns) com atributos impossíveis`]);
+    duro = 1;
+  }
+  const fa = ficha(ant),
+    loc =
+      c.loc && typeof c.loc === 'object' ? { id: String(c.loc.id || '').slice(0, 30), f: c.loc.f, g: c.loc.g } : null,
+    ev = o.ev || {};
+  if (loc && (!CHAVE(loc.id) || (loc.id === 'guilda' && !o.exped))) loc.id = '';
+  /* andar declarado: precisa do nível e de já ter chegado perto dele */
+  if (loc && loc.id !== 'guilda' && !MINA(loc.id)) {
+    const m = o.andarMax(loc.id, Math.max(L0, 1) * 1.1 + 8),
+      best = num((ant.dung || {})[loc.id]) || 1;
+    loc.f = Math.min(Math.max(1, Math.floor(num(loc.f))), m, best + 2 + dt / 10);
+    if (loc.f < 1) loc.id = '';
+  }
+  const R = [ritmo(fa, L0, loc, o.tab, ev, o.ajuda), ritmo(fa, L0, o.loc0, o.tab, ev, o.ajuda)],
+    rx = Math.max(R[0].x, R[1].x),
+    P = c.prof || {},
+    wb = 150 + Math.min(60, num(P.pesca && P.pesca.l)) * 9 + 5 * (L0 + 10),
+    pr = P.min || {},
+    pl = Math.min(num(pr.l) || 1, (num(((ant.prof || {}).min || {}).l) || 1) + 10),
+    pk = pic(ant),
+    mina = MINA(loc ? loc.id : '') ? clampN(loc.f, 1, 10) : 0;
+  /* minério por segundo × preço de venda (pedreira da cidade ou camada da mina) */
+  const mo =
+      ((1.3 * 1000) / (2600 * Math.max(0.4, 1 - (pl - 1) * 0.01) * (1 - pk * 0.12))) *
+      (1 + Math.floor(pl / 15) + Math.floor(pk / 2)),
+    wm =
+      mo *
+      Math.max(
+        vMat('carvao', L0) +
+          vMat('cobre', L0) * 0.7 +
+          (pl >= 4 ? vMat('ferro', L0) * 0.55 : 0) +
+          (pl >= 12 ? vMat('prata', L0) * 0.18 : 0) +
+          (pl >= 25 ? vMat('ouro', L0) * 0.05 : 0),
+        mina ? 1.4 * (mina >= 9 ? vMat('adamantita', L0) : mina >= 6 ? vMat('mitril', L0) : vMat('ouro', L0)) : 0,
+      ),
+    rw = Math.max(R[0].w, R[1].w, wm) + wb;
+  /* v95: quem ficou sem internet manda depois, de uma vez, o que jogou: o limite cresce com o tempo que passou (até 6 horas) */
+  const maxX = Math.max(rx * Math.max(150, dt), xpMob(L0) * 260 + 1500),
+    maxW = Math.max(rw * Math.max(240, dt), 2500 * (L0 + 10) + 300e3);
+  if (novo) {
+    b.x = maxX;
+    b.w = maxW;
+    b.r4 = 14;
+    b.r5 = 2;
+    b.f = 5;
+    b.h = 10;
+  }
+  b.x = Math.min(maxX, num(b.x) + rx * dt);
+  b.w = Math.min(maxW, num(b.w) + rw * dt);
+  b.r4 = Math.min(Math.max(20, dt / 15), num(b.r4) + dt / 15);
+  b.r5 = Math.min(Math.max(3, dt / 90), num(b.r5) + dt / 90);
+  b.f = Math.min(Math.max(6, dt / 13), num(b.f) + dt / 13);
+  b.h = Math.min(Math.max(10, dt / 20), num(b.h) + dt / 20);
+  b.t = now;
+  /* tempo fora: 40% do ritmo, uma vez só (vem de /api/entrar) */
+  const of = clampN(o.off, 0, 12 * 3600),
+    fm = of ? foraMax(fa, L0, o.loc0, o.tab, ev, o.run) : null,
+    exX = (fm ? Math.min(fm.x, rx * 0.5) : o.run && !o.run.on ? 0 : rx * 0.5) * of + (b.xo || 0),
+    exW = (fm ? Math.min(fm.w, rw * 0.5) * of + fm.i : Math.max(rw * 0.5, 0) * of) + (b.wo || 0),
+    tf0 = num((ant.torre || {}).f),
+    tf1 = num((c.torre || {}).f);
+  b.tw = Math.min(Math.max(6, dt / 2), (b.tw == null ? 6 : num(b.tw)) + dt / 2);
+  const sobe =
+      tf1 > tf0 && (o.ajuda || matador(fa, Math.max(1, Math.min(tf1, tf0 + b.tw) * 0.6), 1, 0)) ? Math.floor(b.tw) : 0,
+    doa = num(b.gd) + num(o.doado) + trajeDevolve(ant, c) + torreConfere(c, ant, (sobe - 4) * 2, L0) * 10;
+  b.tw = Math.max(0, b.tw - Math.max(0, num((c.torre || {}).f) - tf0));
+  b.xo = b.wo = 0;
+  if (of) {
+    b.r4 = Math.min(30, b.r4 + 12);
+  }
+  /* andares vencidos */
+  if (!c.dung || typeof c.dung !== 'object') c.dung = {};
+  for (const k in c.dung) {
+    const m = o.andarMax(k, Math.max(1, num(c.lvl))),
+      v0 = num((ant.dung || {})[k]);
+    let v = Math.max(0, Math.floor(num(c.dung[k])));
+    if (MINA(k)) {
+      c.dung[k] = Math.max(1, Math.min(10, v));
+      continue;
+    }
+    if (v > v0) {
+      const q = ritmo(fa, L0, { id: k, f: v }, o.tab, ev, o.ajuda),
+        pode = Math.max(v0, q.ok ? Math.min(v, Math.floor(v0 + b.f)) : v0);
+      if (v > 1 || v0) {
+        if (pode < v && !(v0 === 0 && v === 1)) {
+          F.push(['andar', q.ok ? `andar ${v} de ${k} rápido demais` : `andar ${v} de ${k} sem força para vencer`]);
+          duro = 1;
+          v = Math.max(1, pode);
+        }
+        b.f = Math.max(0, b.f - (v - v0));
+      }
+    }
+    if (v > m) {
+      v = m;
+      duro = 1;
+      F.push(['andar', `andar de ${k} sem ter o nível`]);
+    }
+    if (v < 1) delete c.dung[k];
+    else c.dung[k] = v;
+  }
+  /* missões da história: o prêmio entra quando o passo é cumprido */
+  const st0 = ant.story || {},
+    st1 = c.story && typeof c.story === 'object' ? c.story : (c.story = { c: 0, p: 0, prog: 0 }),
+    pos = s => {
+      let n = 0;
+      for (let i = 0; i < Math.min(num(s.c), STORY.length); i++) n += STORY[i].passos.length;
+      return n + num(s.p);
+    };
+  let a0 = pos(st0),
+    a1 = pos(st1),
+    hist = 0;
+  const T9 = STORY.flatMap(q => q.passos.map(p => ({ ...p, L: q.lvl }))),
+    pago = Math.max(num(b.hs), a0);
+  /* v107: cada passo pede o nível do capítulo, o nível e o andar certos, e cada prêmio sai uma vez só */
+  if (a1 > a0)
+    for (let i = a0; i < Math.min(a1, T9.length); i++) {
+      const p = T9[i],
+        d = num((c.dung || {})[p.dungeon]),
+        nv = Math.max(num(p.L), p.t === 'nivel' ? num(p.qtd) : 0);
+      if (
+        num(c.lvl) < nv ||
+        L0 * 1.3 + 12 < nv ||
+        (p.t === 'andar' && d < num(p.qtd) - 2) ||
+        (p.t === 'chefe' && d < 8)
+      ) {
+        a1 = -1;
+        break;
+      }
+    }
+  if (a1 < a0) {
+    const volta = a1 < 0;
+    Object.assign(st1, { c: num(st0.c), p: num(st0.p), prog: num(st0.prog) });
+    a1 = a0;
+    duro = 1;
+    if (volta) F.push(['histo', 'passo da história sem ter o nível ou o andar']);
+  } else if (a1 - a0 > b.h) {
+    Object.assign(st1, { c: num(st0.c), p: num(st0.p), prog: 0 });
+    F.push(['histo', `pulou ${a1 - a0} passos da história`]);
+    duro = 1;
+  } else if (a1 > a0) {
+    b.h -= a1 - a0;
+    for (let i = Math.max(a0, pago); i < a1; i++) hist += num(((T9[i] || {}).recompensa || {}).ouro);
+    b.hs = Math.max(pago, a1);
+  }
+  /* experiência */
+  c.lvl = Math.max(1, Math.floor(num(c.lvl)));
+  c.xp = clampN(c.xp, 0, xpFor(c.lvl));
+  const t0 = xpTotal(ant.lvl, ant.xp),
+    g = xpTotal(c.lvl, c.xp) - t0;
+  if (g > 0) {
+    const pode = b.x + exX;
+    if (g > pode * 1.001 + 60) {
+      const [l, x] = nivelDe(t0 + pode);
+      if (g > pode * 1.15 + 300)
+        F.push(['nivel', `subiu do nível ${L0} para ${c.lvl} em ${Math.round(dt)} s (o possível era ${l})`]);
+      c.lvl = l;
+      c.xp = x;
+      b.x = 0;
+      duro = 1;
+    } else {
+      const s = Math.max(0, g - exX);
+      b.x = Math.max(0, b.x - s);
+      if (g < exX) b.xo = Math.min(exX - g, exX) * (of || exX ? 1 : 0);
+    }
+  } else b.xo = exX;
+  if (b.xo && !of) b.xo *= Math.exp(-dt / 600);
+  /* profissões: até 80 pontos por segundo, com folga para colher tudo de uma vez */
+  {
+    b.p = Math.min(Math.max(9000, 80 * dt), (b.p == null ? 9000 : num(b.p)) + 80 * dt + of / 3);
+    let mal = 0;
+    for (const k in c.prof || {}) {
+      const q = c.prof[k],
+        a = (ant.prof || {})[k] || { l: 1, x: 0 };
+      if (!q || typeof q !== 'object') {
+        c.prof[k] = a;
+        continue;
+      }
+      const g = profTot(q) - profTot(a);
+      if (g <= 0) continue;
+      if (g > b.p) {
+        q.l = clampN(a.l, 1, 200) | 0;
+        q.x = num(a.x);
+        mal++;
+      } else b.p -= g;
+    }
+    if (mal) {
+      F.push(['prof', 'profissão subiu rápido demais']);
+      duro = 1;
+    }
+  }
+  /* itens raros novos */
+  const tinha = new Map();
+  for (const i of itensDe(ant)) {
+    const k = chave(i);
+    tinha.set(k, (tinha.get(k) || 0) + 1);
+  }
+  const novos = [];
+  for (const i of itensDe(c)) {
+    const k = chave(i),
+      n = tinha.get(k) || 0;
+    if (n) tinha.set(k, n - 1);
+    else novos.push(i);
+  }
+  /* v109: Mítico que evoluiu. É o mesmo item (uid e lugar) num degrau que o nível permite: não gasta a cota de raros e vale só o que custou */
+  const evol = [];
+  {
+    const M = new Map();
+    for (const i of itensDe(ant))
+      if (i.r === 5) {
+        const k = i.uid + '|' + i.slot;
+        if (!M.has(k)) M.set(k, i);
+      }
+    for (let n = novos.length - 1; n >= 0; n--) {
+      const i = novos[n],
+        k = i.uid + '|' + i.slot,
+        a = i.r === 5 ? M.get(k) : null;
+      if (!a || !(num(i.ilvl) > num(a.ilvl))) continue;
+      M.delete(k);
+      novos.splice(n, 1);
+      if (i.ilvl === evoDegrau(i.ilvl) && i.ilvl <= num(c.lvl)) {
+        fixItem(i, num(c.lvl));
+        evol.push([i, a]);
+      } else {
+        for (const q in i) delete i[q];
+        Object.assign(i, structuredClone(a));
+        duro = 1;
+        F.push(['item', 'evolução de item sem ter o nível']);
+      }
+    }
+  }
+  const vTudo = i => vItem(i) + vRef(i) + vMit(i);
+  let evo = 0;
+  for (const [i, a] of evol)
+    evo += 0.95 * vCusto(evoCusto(a.ilvl, i.ilvl)) - vTudo({ ...i, ref: a.ref, sock: a.sock }) + vTudo(a);
+  let raro = 0;
+  for (const i of novos) {
+    if (i.r === 5) {
+      if (b.r5 >= 1) b.r5--;
+      else {
+        i.r = 3;
+        raro++;
+      }
+    }
+    if (i.r === 4) {
+      if (b.r4 >= 1) b.r4--;
+      else {
+        i.r = 3;
+        raro++;
+      }
+    }
+    fixItem(i, c.lvl);
+    if (itemNovo(i, Math.max(1, num(c.lvl)))) raro++;
+  }
+  if (raro) {
+    F.push(['item', `${raro} item(ns) raro(s) demais em pouco tempo`]);
+    duro = 1;
+  }
+  /* riqueza */
+  c.gold = Math.max(0, num(c.gold));
+  for (const k of ['ph', 'pm', 'fichas']) if (c[k] != null) c[k] = clampN(c[k], 0, 1e9);
+  for (const q of ['mats', 'gems']) {
+    if (!c[q] || typeof c[q] !== 'object') c[q] = {};
+    for (const k in c[q]) c[q][k] = clampN(c[q][k], 0, 1e7);
+  }
+  /* dívida: gasto que o jogo não descontou e não deu para cobrar na hora sai do ouro que entrar */
+  let toca = 0;
+  if (num(b.dv) > 0 && c.gold > 0) {
+    const p = Math.min(b.dv, c.gold);
+    c.gold -= p;
+    b.dv -= p;
+    toca = 1;
+  }
+  const w0 = riqueza(ant, L0),
+    rq = () => riqueza(c, L0),
+    cas = num(o.cassino),
+    ganho = rq() - w0 - cas + evo,
+    podeW = b.w + exW + doa + hist;
+  if (!Number.isFinite(ganho) || !Number.isFinite(podeW))
+    return { invalido: 1, F: [['ouro', 'valores inválidos no salvamento']], duro: 1, b };
+  if (ganho > podeW * 1.001 + 100) {
+    let ex = ganho - podeW;
+    F.push([
+      'ouro',
+      `ganhou ${Math.round(ganho).toLocaleString('pt-BR')} em ouro e bens em ${Math.round(dt)} s (o possível era ${Math.round(podeW).toLocaleString('pt-BR')})`,
+    ]);
+    duro = 1;
+    b.w = 0;
+    const corta = (v, m) => {
+      const x = Math.min(ex, Math.max(0, v));
+      ex -= x;
+      return x / m;
+    };
+    c.gold -= corta(c.gold - num(ant.gold), 1);
+    if (ex > 0) c.fichas = Math.floor(Math.max(0, num(c.fichas) - corta((num(c.fichas) - num(ant.fichas)) * 10, 10)));
+    if (ex > 0)
+      for (const q of ['mats', 'gems'])
+        for (const k in c[q])
+          if (c[q][k] > num((ant[q] || {})[k])) {
+            c[q][k] = num((ant[q] || {})[k]);
+          }
+    if (ex > 0 && c.pets && c.pets.owned)
+      for (const k in c.pets.owned) {
+        const v = (((ant.pets || {}).owned || {})[k] || {}).lvl;
+        if (c.pets.owned[k] && c.pets.owned[k].lvl > (v || 1)) c.pets.owned[k].lvl = v || 1;
+      }
+    ex = rq() - w0 - cas + evo - podeW;
+    if (ex > 0 && evol.length) {
+      for (const [i, a] of evol) {
+        for (const q in i) delete i[q];
+        Object.assign(i, structuredClone(a));
+      }
+      evo = 0;
+    }
+    ex = rq() - w0 - cas + evo - podeW;
+    if (ex > 0)
+      for (const k of ['ph', 'pm']) {
+        const m = num(ant[k]);
+        if (num(c[k]) > m) c[k] = m;
+      }
+    for (const k of ['o', 'a']) {
+      ex = rq() - w0 - cas + evo - podeW;
+      if (ex > 0 && c.ward && Array.isArray(c.ward[k])) {
+        const T = new Set((ant.ward && ant.ward[k]) || []),
+          pr = k === 'o' ? PRES_T : ARM_P;
+        c.ward[k] = c.ward[k].filter(i => T.has(i) || !Object.hasOwn(pr, i));
+      }
+    }
+    ex = rq() - w0 - cas + evo - podeW;
+    if (ex > 0 && c.house && num(c.house.lvl) > num((ant.house || {}).lvl))
+      c.house.lvl = num((ant.house || {}).lvl) || 1;
+    ex = rq() - w0 - cas + evo - podeW;
+    if (ex > 0) {
+      const ref = new Map(itensDe(ant).map(i => [chave(i), num(i.ref)]));
+      for (const i of itensDe(c)) {
+        const v = ref.get(chave(i)) || 0;
+        if (i.ref > v) i.ref = v;
+      }
+    }
+    ex = rq() - w0 - cas + evo - podeW;
+    if (ex > 0)
+      for (const i of novos.sort((p, q) => vItem(q) + vMit(q) - vItem(p) - vMit(p))) {
+        if (ex <= 0) break;
+        ex -= vItem(i) + vMit(i);
+        const tira = L => {
+          const n = L.indexOf(i);
+          if (n >= 0) L.splice(n, 1);
+        };
+        tira(c.inv);
+        if (c.house && c.house.chest) tira(c.house.chest);
+        for (const k in c.eq) if (c.eq[k] === i) delete c.eq[k];
+      }
+    if (ex > 0) {
+      const p = Math.min(ex, c.gold);
+      c.gold -= p;
+    }
+    /* v107: ainda sobrou? equipamento de pet, pets e cosméticos novos voltam ao que eram; por fim, tudo */
+    const sobra = () => rq() - w0 - cas + evo - podeW,
+      A = ant.pets || {};
+    if (sobra() > 1) {
+      const T = new Map();
+      for (const e of [
+        ...(A.itens || []),
+        ...Object.values(A.owned || {}).flatMap(o => Object.values((o && o.eq) || {})),
+      ])
+        if (e) {
+          const k = e.u + '|' + e.s + '|' + e.r;
+          T.set(k, Math.max(T.get(k) || 0, num(e.ref)));
+        }
+      const ok = e => {
+        const k = e.u + '|' + e.s + '|' + e.r;
+        if (!T.has(k)) return false;
+        e.ref = Math.min(num(e.ref), T.get(k));
+        return true;
+      };
+      c.pets.itens = c.pets.itens.filter(ok);
+      for (const k in c.pets.owned) {
+        const o = c.pets.owned[k];
+        for (const s in o.eq || {}) if (o.eq[s] && !ok(o.eq[s])) delete o.eq[s];
+      }
+    }
+    if (sobra() > 1)
+      for (const k in c.pets.owned)
+        if (!tem(A.owned, k)) {
+          delete c.pets.owned[k];
+          if (c.pets.active === k) c.pets.active = null;
+        }
+    if (sobra() > 1 && c.cosm) {
+      const T = new Set((ant.cosm && ant.cosm.owned) || []);
+      c.cosm.owned = c.cosm.owned.filter(k => T.has(k));
+    }
+    if (sobra() > 1 && pic(c) > pic(ant)) c.tools.picareta = pic(ant);
+    if (sobra() > 1) {
+      const deve = Math.min(sobra(), Math.max(0, -cas));
+      if (deve > 1) b.dv = num(b.dv) + deve;
+      if (sobra() - deve > 1)
+        for (const k of [
+          'gold',
+          'fichas',
+          'mats',
+          'gems',
+          'pets',
+          'cosm',
+          'inv',
+          'eq',
+          'house',
+          'ward',
+          'ph',
+          'pm',
+          'tools',
+        ])
+          if (k in ant) c[k] = structuredClone(ant[k]);
+    }
+    b.gd = 0;
+  } else {
+    const s = Math.max(0, ganho - exW - doa - hist);
+    b.w = Math.max(0, b.w - s);
+    b.gd = Math.max(0, Math.min(doa, doa + hist - Math.max(0, ganho))) * (o.doado ? 1 : Math.exp(-dt / 3600));
+    if (b.gd < 1) b.gd = 0;
+  }
+  if (duro && o.ajuda !== 2) b.s = Math.min(20, num(b.s) + 1);
+  else if (b.s) b.s = Math.max(0, b.s - dt / 86400); // uma correção some depois de um dia sem outra
+  const lf = loc && loc.id ? { id: loc.id, f: Math.floor(loc.f), g: loc.g } : null;
+  return { F, duro, toca, b, loc: lf, forte: R[0].ok, k: Math.max(R[0].k, R[1].k) };
+}

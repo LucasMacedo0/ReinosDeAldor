@@ -1,0 +1,14 @@
+/* hud/barra.3.css — separado de: ui2.css, social.css, combo79.css */
+
+.sl.empty {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.adst .hot {
+  border-color: #e5484d;
+}
+
+#hud #bar.passa79:not(.vivo79) {
+  opacity: 0.55;
+}

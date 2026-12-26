@@ -1,0 +1,51 @@
+/* hud/mapa-pequeno.css — separado de: hud.css, v46.css, cel103.css */
+
+#mm {
+  position: absolute;
+  right: 8px;
+  top: 56px;
+  padding: 5px;
+  z-index: 4;
+}
+
+#mini {
+  display: block;
+  width: 216px;
+  height: 150px;
+  border-radius: 3px;
+}
+
+@media (max-width: 760px) {
+  #mini {
+    width: 120px;
+    height: 84px;
+  }
+}
+
+@media (min-width: 761px) {
+  #mm {
+    top: var(--topb);
+  }
+}
+
+/* v58: Santuário e Forja de Gemas */
+.gig-p.mini {
+  width: 64px;
+  height: 62px;
+  margin: 0;
+  flex: none;
+}
+
+/* mapa e ouro */
+body.cel #mm {
+  left: auto;
+  right: calc(6px + var(--sar));
+  top: calc(6px + var(--sat));
+  padding: 3px;
+}
+
+body.cel #mm #mini {
+  width: 94px;
+  height: 65px;
+  display: block;
+}

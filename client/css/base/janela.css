@@ -1,0 +1,413 @@
+/* base/janela.css — separado de: janelas.css, ui2.css, v46.css, v48.css, cel103.css, menu110.css */
+
+.ov.wide .win {
+  width: min(1000px, 100%);
+}
+
+.win > h2 {
+  font-size: 23px;
+  color: var(--gold2);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: -18px;
+  background: inherit;
+  padding: 6px 0;
+  z-index: 2;
+}
+
+.win h4 {
+  color: var(--gold);
+  font-size: 15px;
+  margin: 16px 0 6px;
+}
+
+.win p {
+  margin: 8px 0;
+}
+
+/* =====================================================================
+   ACABAMENTO DAS TELAS — moldura com cantos dourados, abertura animada,
+   botões com brilho, rolagem fina, listas mais legíveis e telas
+   que viram "folha" de baixo para cima no celular.
+   ===================================================================== */
+.ov {
+  animation: ovIn 0.18s ease-out;
+}
+
+@keyframes ovIn {
+  from {
+    background: rgba(0, 0, 0, 0);
+  }
+}
+
+@keyframes winIn {
+  from {
+    transform: translateY(14px) scale(0.97);
+    opacity: 0;
+  }
+}
+
+.win::before,
+.win::after {
+  content: '';
+  position: sticky;
+  display: block;
+  height: 0;
+  pointer-events: none;
+}
+
+.win > h2 {
+  background: linear-gradient(180deg, #1d1812 70%, rgba(29, 24, 18, 0));
+  border-bottom: 1px solid rgba(201, 162, 39, 0.25);
+  margin: -4px -4px 12px;
+  padding: 8px 4px 10px;
+  font-family: Cinzel, serif;
+  letter-spacing: 0.3px;
+  text-shadow:
+    0 2px 0 #000,
+    0 0 18px rgba(242, 212, 136, 0.25);
+}
+
+.win > h2::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f2d488, transparent);
+  opacity: 0.55;
+}
+
+.win h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: Cinzel, serif;
+}
+
+.win h4::before {
+  content: '◆';
+  font-size: 9px;
+  color: #c9a227;
+  opacity: 0.8;
+}
+
+.win input:focus,
+.win select:focus,
+.win textarea:focus {
+  outline: none;
+  border-color: #c9a227;
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.25);
+}
+
+.win .igrid .it {
+  transition:
+    transform 0.12s,
+    box-shadow 0.15s;
+}
+
+.win .igrid .it:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--rc, #888) 60%, transparent);
+}
+
+.win ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.win ::-webkit-scrollbar-thumb {
+  background: #5a4630;
+  border-radius: 8px;
+}
+
+@media (max-width: 640px) {
+  .win::before {
+    content: '';
+    position: sticky;
+    top: -14px;
+    display: block;
+    width: 44px;
+    height: 4px;
+    border-radius: 4px;
+    background: #6a5232;
+    margin: -6px auto 8px;
+    z-index: 3;
+  }
+
+  .win > h2 {
+    font-size: 19px;
+    top: -14px;
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    transform: translateY(40%);
+    opacity: 0.4;
+  }
+}
+
+.win > h2 {
+  top: -4px;
+  margin: -4px -14px 14px;
+  padding: 10px 14px 11px;
+  font-size: 22px;
+  background: linear-gradient(180deg, #2e2317, #21190f 78%, #1c150d);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.4);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+  z-index: 5;
+}
+
+#winT {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.win h4 {
+  font-size: 16px;
+  letter-spacing: 0.2px;
+}
+
+.win h4::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: linear-gradient(135deg, #ffe9a8, #a67a24);
+  transform: rotate(45deg);
+  opacity: 1;
+  font-size: 0;
+  flex: none;
+}
+
+.win h4::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.45), transparent);
+}
+
+.win .tabs button,
+.win .chips button {
+  border-radius: 8px;
+}
+
+.nop > i {
+  flex: none;
+  position: relative;
+  width: 48px;
+  height: 26px;
+  border-radius: 13px;
+  background: #0a0705;
+  border: 1px solid #5a4630;
+  transition: 0.18s;
+}
+
+.nop > i::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #8a7a5c;
+  transition: 0.18s;
+}
+
+.nop[aria-checked='true'] > i {
+  background: linear-gradient(180deg, #3a9a58, #1f6a38);
+  border-color: #7ee0a8;
+}
+
+.nop[aria-checked='true'] > i::after {
+  left: 25px;
+  background: #fff;
+}
+
+.nlado > nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  position: sticky;
+  top: 62px;
+}
+
+.nlado > nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(255, 230, 170, 0.03);
+  font-weight: 800;
+  text-align: left;
+  color: #d8ccb0;
+}
+
+.nlado > nav button:hover {
+  background: rgba(255, 230, 170, 0.09);
+}
+
+.nlado > nav button[aria-pressed='true'] {
+  color: #ffe9a8;
+  border-color: #c9a227;
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.32), rgba(201, 162, 39, 0.05));
+  box-shadow: inset 3px 0 0 #f2d488;
+}
+
+.ncorpo > h4:first-child {
+  margin-top: 2px;
+}
+
+.nstat span {
+  font-weight: 800;
+}
+
+.ndica span {
+  flex: 1;
+}
+
+.nrt {
+  flex: 1;
+  min-width: 0;
+}
+
+.nrb em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--mut);
+  font-size: 13px;
+}
+
+.ndois input {
+  flex: 1;
+  min-width: 120px;
+}
+
+.nnl span {
+  flex: 1;
+  min-width: 0;
+}
+
+.nnl em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 12px;
+  color: #8fd8ff;
+}
+
+@media (max-width: 760px) {
+  .win > h2 {
+    margin: -4px -12px 12px;
+    padding: 6px 12px 9px;
+    top: -14px;
+    font-size: 18px;
+  }
+
+  .nlado > nav {
+    flex-direction: row;
+    overflow-x: auto;
+    position: static;
+  }
+
+  .nlado > nav button {
+    flex: none;
+  }
+
+  .nrb button {
+    flex: 1;
+  }
+}
+
+.win .row .chips button:not([style]) {
+  color: #e6dcc2;
+}
+
+.win .row .chips button[aria-pressed='true'] {
+  border-color: #f2d488 !important;
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.5), #2a1d0c) !important;
+  box-shadow: 0 0 10px rgba(242, 212, 136, 0.25);
+}
+
+.win .row .chips button[aria-pressed='true']:not([style]) {
+  color: #fff;
+}
+
+body.cel .ov .win {
+  width: 100% !important;
+  max-width: 720px;
+  max-height: calc(100dvh - 34px - var(--sat)) !important;
+  margin: 0 auto;
+  box-sizing: border-box;
+  border-radius: 18px 18px 0 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.cel.deitado .ov .win {
+  max-width: min(860px, calc(100vw - 24px));
+  max-height: calc(100dvh - 8px) !important;
+}
+
+body.cel .win > h2 {
+  font-size: 18px;
+}
+
+body.cel .win :is(.gbtn, .sbtn) {
+  min-height: 42px;
+}
+
+body.cel .win :is(input:not([type='checkbox']):not([type='range']):not([type='color']), select, textarea) {
+  font-size: 16px;
+}
+
+body.cel .win .row {
+  flex-wrap: wrap;
+}
+
+body.cel .win > h2 {
+  margin: -4px -12px 12px !important;
+  padding: 6px 12px 9px !important;
+  top: -14px !important;
+}
+
+/* opções: as cinco abas cabem na tela */
+body.cel .ov .nlado > nav:has([data-mt]) {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  overflow: visible;
+}
+
+body.cel .nlado > nav [data-mt] {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 5px 2px;
+  font-size: 11px;
+  text-align: center;
+}
+
+body.cel .nlado > nav [data-mt] span {
+  white-space: normal;
+  line-height: 1.1;
+}
+
+body.cel .nlado:has(> nav [data-mt]) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+body.cel .g110 kbd {
+  display: none;
+}

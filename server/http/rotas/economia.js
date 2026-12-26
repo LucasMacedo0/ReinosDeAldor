@@ -1,0 +1,95 @@
+/* Rotas de economia: cassino e contratos de aventureiros. O ouro é cobrado no servidor. */
+import { CHAR_ID, CONTRATO_CLS, CONTRATO_MS } from '../../config.js';
+import { body } from '../../comum/pedido.js';
+import { err, json } from '../../comum/resposta.js';
+import { clip } from '../../comum/texto.js';
+import { joga } from '../../servicos/cassino.js';
+import { cobra, junta } from '../../servicos/cobranca.js';
+import { CAS_T } from '../../servicos/limites.js';
+import { srvDe } from '../../servicos/progresso.js';
+
+async function cassino({ req, env, u }) {
+  let b;
+  try {
+    b = await body(req);
+  } catch (e) {
+    return err('Inválido.');
+  }
+  const id = String(b.id || ''),
+    now = Date.now();
+  if (!CHAR_ID.test(id)) return err('Inválido.');
+  const k = CAS_T.get(u.id) || 0;
+  if (now - k < 350) return err('Calma! Uma jogada por vez.', 429);
+  CAS_T.set(u.id, now);
+  if (CAS_T.size > 2000) CAS_T.delete(CAS_T.keys().next().value);
+  const r = await env.DB.prepare(
+    "SELECT srv, json_extract(data, '$.gold') AS g, json_extract(data, '$.fichas') AS f FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+  )
+    .bind(u.id, id)
+    .first();
+  if (!r) return err('Espere o personagem ser salvo e tente de novo.');
+  const s = srvDe(r),
+    cn = (s.b || {}).cn || 0,
+    C = s.cas || { n: 0, q: [] },
+    pend = C.q.filter(q => q[0] > cn),
+    tem =
+      (+r.f || 0) + (+r.g || 0) / 10 + pend.reduce((a, q) => a + q[1], 0) / 10 + Math.max(0, (s.b || {}).w || 0) / 10,
+    J = joga(b, s.bj, tem);
+  if (J.erro) return err(J.erro);
+  let n = C.n;
+  if (J.delta) {
+    n++;
+    pend.push([n, J.delta * 10, now]);
+  }
+  const up = await env.DB.prepare(
+    "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.cas', json(?), '$.bj', json(?)) WHERE user_id = ? AND id = ? AND COALESCE(json_extract(srv, '$.cas.n'), 0) = ?",
+  )
+    .bind(JSON.stringify({ n, q: junta(pend) }), JSON.stringify(J.bj || null), u.id, id, C.n)
+    .run();
+  if (!up.meta.changes) return err('Tente de novo.', 409);
+  return json({ ...J.r, delta: J.delta, n });
+}
+
+/* contratar ou dispensar um aventureiro */
+async function contrato({ req, env, u }) {
+  let b;
+  try {
+    b = await body(req);
+  } catch (e) {
+    return err('Inválido.');
+  }
+  const id = String(b.id || ''),
+    now = Date.now();
+  if (!CHAR_ID.test(id)) return err('Inválido.');
+  const r = await env.DB.prepare(
+    "SELECT srv, lvl, json_extract(data, '$.gold') AS g FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+  )
+    .bind(u.id, id)
+    .first();
+  if (!r) return err('Espere o personagem ser salvo e tente de novo.');
+  let ct = (srvDe(r).ct || []).filter(q => q.u > now),
+    ate = 0;
+  if (b.fora) ct = ct.filter(q => q.n !== String(b.fora));
+  else {
+    if (!CONTRATO_CLS.includes(b.cls)) return err('Escolha um aventureiro.');
+    const n = clip(String(b.name || '').replace(/[^\p{L} ]/gu, ''), 24).trim() || 'Aventureiro';
+    if (ct.length >= 4) return err('O grupo está completo.');
+    if (ct.some(q => q.n === n)) return err('Esse aventureiro já está com você.');
+    ate = now + CONTRATO_MS;
+    ct.push({ n, c: b.cls, u: ate });
+  }
+  let cn;
+  if (ate) {
+    cn = await cobra(env, u, id, Math.round(500 + (r.lvl || 1) * 60));
+    if (cn === -1) return err('Falta ouro.');
+  }
+  await env.DB.prepare(
+    "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.ct', json(?)) WHERE user_id = ? AND id = ?",
+  )
+    .bind(JSON.stringify(ct), u.id, id)
+    .run();
+  return json({ ok: true, ate, ct, cn });
+}
+
+/* com login: u é a conta */
+export const rotas = { 'POST /api/cassino': cassino, 'POST /api/contrato': contrato };

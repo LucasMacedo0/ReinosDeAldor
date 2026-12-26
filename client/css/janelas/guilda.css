@@ -1,0 +1,172 @@
+/* janelas/guilda.css — separado de: base.css, v46.css */
+
+.glsb button img {
+  width: 32px;
+  height: 32px;
+}
+
+.brs {
+  image-rendering: auto;
+}
+
+/* ---------- guilda e ranks (v54) ---------- */
+.brs {
+  flex: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+
+.gvd {
+  color: #6fe88a !important;
+}
+
+.glhd h3 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.glhd span {
+  color: var(--mut);
+  font-weight: 700;
+}
+
+.glpr button {
+  padding: 4px;
+  border-radius: 9px;
+  border: 1px solid #3a2c1c;
+  background: #0c0906;
+}
+
+.glpr button[aria-pressed='true'],
+.glsb button[aria-pressed='true'] {
+  border-color: #f2d488;
+  background: #3a2c18;
+}
+
+.glcr small {
+  width: 104px;
+  font-weight: 800;
+  color: var(--mut);
+}
+
+.glcr button {
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 7px;
+  border: 2px solid #000;
+}
+
+.glcr button[aria-pressed='true'] {
+  outline: 2px solid #f2d488;
+  outline-offset: 1px;
+}
+
+.glsb button {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid #3a2c1c;
+  background: #0c0906;
+}
+
+.glsb .pi {
+  font-size: 30px;
+}
+
+.glm .pi {
+  font-size: 30px;
+}
+
+.glm small {
+  display: block;
+  color: var(--mut);
+  font-size: 11.5px;
+}
+
+.glm em {
+  font-style: normal;
+  font-weight: 900;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: #0c0906;
+  border: 1px solid #4a3a26;
+}
+
+.glm.c4 em {
+  color: #ffd166;
+  border-color: #a67a24;
+}
+
+.glm.c2 em {
+  color: #7fd3ff;
+}
+
+.glm.c1 em {
+  color: #9ff0c8;
+}
+
+.glm span {
+  text-align: right;
+  font-weight: 900;
+}
+
+.glmt > div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #3a2c1c;
+  background: #120d09;
+  display: grid;
+  gap: 7px;
+}
+
+.gllg small {
+  color: var(--mut);
+}
+
+.glex h3 {
+  margin: 0 0 6px;
+}
+
+.gllj > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+  padding: 14px 10px;
+  border-radius: 13px;
+  border: 1px solid #3a2c1c;
+  background: linear-gradient(180deg, #241b12, #110c08);
+}
+
+.gllj .pi {
+  font-size: 46px;
+}
+
+.gllj b {
+  flex: 1;
+  font-size: 13.5px;
+}
+
+.gllj small {
+  color: var(--mut);
+}
+
+.gnm .brs {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.gnm.gr .brs {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+@media (max-width: 760px) {
+  .glm span {
+    display: none;
+  }
+}

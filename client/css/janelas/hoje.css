@@ -1,0 +1,72 @@
+/* janelas/hoje.css — separado de: hoje.css */
+
+.hojP b {
+  color: var(--gold2);
+  font-size: 22px;
+}
+
+.hojC .pi {
+  font-size: 28px;
+}
+
+.hojC small,
+.metL small {
+  display: block;
+  opacity: 0.85;
+}
+
+.hojC button {
+  min-width: 96px;
+}
+
+.metL > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.cmpT b {
+  display: block;
+  font-size: 20px;
+  color: var(--gold2);
+}
+
+.cmpT em {
+  font-style: normal;
+  font-weight: 900;
+  font-size: 26px;
+}
+
+.cmpR > b {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.cmpR > b:last-child {
+  text-align: right;
+}
+
+.cmpR span {
+  text-align: center;
+  font-weight: 700;
+}
+
+.cmpR i {
+  height: 9px;
+  margin: 0;
+}
+
+.cmpR u {
+  display: block;
+  height: 100%;
+  background: #5a8ae0;
+}
+
+.cmpR .e u {
+  margin-left: auto;
+  background: #d8a83a;
+}

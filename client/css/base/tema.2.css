@@ -1,0 +1,6 @@
+/* base/tema.2.css — separado de: ui2.css */
+
+button:disabled {
+  filter: grayscale(0.6) brightness(0.75);
+  cursor: not-allowed;
+}

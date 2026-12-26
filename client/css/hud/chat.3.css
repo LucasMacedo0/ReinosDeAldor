@@ -1,0 +1,20 @@
+/* hud/chat.3.css — separado de: social.css */
+
+.ond {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #666;
+  margin-right: 7px;
+}
+
+.ond.on {
+  background: #5bd06a;
+  box-shadow: 0 0 6px #5bd06a;
+}
+
+.sl-c.pes {
+  border-color: #b83a2a;
+  background: radial-gradient(circle at 50% 0, rgba(255, 70, 40, 0.24), rgba(0, 0, 0, 0.4));
+}

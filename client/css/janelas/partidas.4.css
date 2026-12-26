@@ -1,0 +1,62 @@
+/* janelas/partidas.4.css — separado de: v46.css, cel103.css */
+
+/* v56: raides */
+.gig-p {
+  display: block;
+  width: 150px;
+  height: 146px;
+  margin: -6px auto -4px;
+  background-size: 700% 200%;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+}
+
+.nvr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  margin: 8px 0;
+  border: 1px solid #6d5733;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.qs-i {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid var(--c);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.qs-h {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid var(--c);
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.qob {
+  margin: 4px 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255, 220, 140, 0.12);
+  color: #ffe9b0;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+body.cel #ptH {
+  left: calc(6px + var(--sal));
+  top: calc(55px + var(--sat));
+  width: min(230px, calc(100vw - 122px));
+}

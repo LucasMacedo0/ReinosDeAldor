@@ -1,0 +1,10 @@
+/* hud/grupo.3.css — separado de: cel103.css */
+
+/* direita, embaixo do mapa */
+body.cel #pty {
+  right: calc(6px + var(--sar));
+  top: calc(108px + var(--sat)) !important;
+  width: 112px;
+  padding: 5px 6px;
+  gap: 4px;
+}

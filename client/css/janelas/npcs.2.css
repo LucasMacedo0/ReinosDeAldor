@@ -1,0 +1,24 @@
+/* janelas/npcs.2.css — separado de: ui2.css */
+
+/* v36: mestre sombrio, pedras de viagem, mapa */
+.msl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 6px;
+  max-height: 46vh;
+  overflow: auto;
+}
+
+.msb {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: stretch;
+  text-align: center;
+}
+
+.viag {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+}

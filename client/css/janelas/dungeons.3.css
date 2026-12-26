@@ -1,0 +1,61 @@
+/* janelas/dungeons.3.css — separado de: recursos.css, ui2.css */
+
+.fl {
+  min-height: 46px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  padding: 2px;
+}
+
+.fl.boss {
+  border-color: #a8323a;
+}
+
+.fl.on {
+  border-color: var(--gold2);
+  background: rgba(242, 212, 136, 0.14);
+  box-shadow: 0 0 0 1px var(--gold2) inset;
+}
+
+.dged {
+  margin-left: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid #5a4630;
+  color: #c9bca0;
+  border-radius: 6px;
+  width: 28px;
+  height: 26px;
+  cursor: var(--cur-luz);
+}
+
+.fpick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+
+.finfo .boss {
+  color: #ff8a8a;
+}
+
+.finfo .bad {
+  color: #ff8f8f;
+  font-weight: 800;
+}
+
+.dglock {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #c9bca0;
+  font-weight: 800;
+  text-align: center;
+}

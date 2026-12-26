@@ -1,0 +1,11 @@
+/* janelas/npcs.3.css — separado de: v48.css */
+
+.liaS {
+  padding: 22px 24px;
+  margin: 12px 0;
+  border-radius: 14px;
+  border: 1px solid #9a4a78;
+  background: linear-gradient(180deg, rgba(190, 80, 140, 0.2), rgba(30, 16, 24, 0.5));
+  font-size: 17px;
+  text-align: center;
+}

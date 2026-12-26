@@ -1,0 +1,31 @@
+/* hud/efeitos.css — separado de: torre.css, v94.css, menu110.css */
+
+#torH.fim u {
+  background: #e0443a;
+}
+
+#arauto.fim {
+  animation: araS 0.45s ease-in both;
+}
+
+@keyframes araS {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -24px) scale(0.97);
+  }
+}
+
+#efH {
+  position: absolute;
+  z-index: 4;
+  left: max(8px, calc(50% - 430px));
+  bottom: calc(var(--barh, 150px) + 16px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-width: 420px;
+}
+
+#efH[hidden] {
+  display: none;
+}

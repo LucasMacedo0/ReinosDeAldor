@@ -1,0 +1,6 @@
+/* janelas/forja.css — separado de: v46.css */
+
+.gmf-c .pi {
+  font-size: 44px;
+  filter: drop-shadow(0 0 9px var(--c)) drop-shadow(0 0 3px #fff);
+}

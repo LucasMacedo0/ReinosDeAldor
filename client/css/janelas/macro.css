@@ -1,0 +1,62 @@
+/* janelas/macro.css — separado de: social.css, v46.css */
+
+.mcw {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.mci b {
+  flex: 1;
+}
+
+.mci button {
+  min-height: 32px;
+  padding: 0 10px;
+}
+
+.mci b small {
+  display: block;
+  font-weight: 600;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.mcr label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.mcr label > span:first-child {
+  color: var(--mut);
+}
+
+.mcr .du {
+  display: flex;
+  gap: 6px;
+}
+
+.mcr select {
+  flex: 1;
+  min-width: 0;
+}
+
+.mcr .acts {
+  grid-column: 1/-1;
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .mci {
+    flex-wrap: wrap;
+  }
+
+  .mci b {
+    min-width: 55%;
+  }
+}
+
+.mci:hover {
+  border-color: #8a6a2c !important;
+}

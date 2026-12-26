@@ -1,0 +1,83 @@
+/* janelas/mapa.2.css — separado de: ui2.css, v46.css */
+
+.mapw {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 10px;
+  align-items: start;
+}
+
+.mapn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.mapn button {
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid #3a2e20;
+  background: rgba(0, 0, 0, 0.3);
+  color: #eadfc6;
+  cursor: var(--cur-luz);
+}
+
+@media (max-width: 760px) {
+  .mapw {
+    grid-template-columns: 1fr;
+  }
+
+  .mapn {
+    max-height: 30vh;
+  }
+}
+
+.mapv {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.nvg button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid #3a5a7a;
+  background: linear-gradient(180deg, #16263a, #0c1520);
+  font:
+    800 12px/1.15 'Nunito Sans',
+    sans-serif;
+  text-align: left;
+}
+
+.ncat button {
+  min-width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  border: 1px solid #3a2c1c;
+  background: #140e09;
+  font:
+    800 12px 'Nunito Sans',
+    sans-serif;
+  padding: 0 7px;
+}
+
+.vnav button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 11px;
+  border: 1px solid #4a3a26;
+  background: linear-gradient(180deg, #2a2016, #150f0a);
+  font-weight: 800;
+}

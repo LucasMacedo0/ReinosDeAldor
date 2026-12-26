@@ -1,0 +1,25 @@
+/* hud/arranjo.2.css — separado de: layout.css */
+
+.lm-h button {
+  background: none;
+  border: 0;
+  color: #e6dcc2;
+  font-size: 16px;
+  min-width: 32px;
+  min-height: 32px;
+  cursor: var(--cur-luz);
+}
+
+.lm-g button {
+  min-height: 36px;
+  padding: 4px 10px;
+  text-align: left;
+  border-radius: 8px;
+  border: 1px solid #4a3a26;
+  background: #15110c;
+  color: #8f866f;
+  font:
+    800 13px 'Nunito Sans',
+    sans-serif;
+  cursor: var(--cur-luz);
+}

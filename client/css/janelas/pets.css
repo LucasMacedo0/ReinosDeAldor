@@ -1,0 +1,191 @@
+/* janelas/pets.css — separado de: janelas.css, recursos.css, v46.css */
+
+.pet img {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+
+.pet small {
+  display: block;
+  color: var(--mut);
+}
+
+@media (max-width: 560px) {
+  .pet img {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+.evof button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 84px;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.3);
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.evof button img {
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+}
+
+.evof button[aria-pressed='true'] {
+  border-color: var(--gold2);
+  box-shadow: 0 0 10px rgba(242, 212, 136, 0.4);
+}
+
+.evof button:disabled {
+  opacity: 0.4;
+}
+
+.evof small {
+  font-size: 10px;
+  color: var(--mut);
+}
+
+.npets aside {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.npl img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.npl span {
+  min-width: 0;
+}
+
+.npl b {
+  display: block;
+  font-size: 14px;
+}
+
+.npl small {
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.npl em {
+  position: absolute;
+  right: 7px;
+  top: 5px;
+  font:
+    800 9.5px 'Nunito Sans',
+    sans-serif;
+  color: #12240f;
+  background: #8af08a;
+  border-radius: 8px;
+  padding: 1px 6px;
+}
+
+.npl.nao img {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.npl.nao b {
+  color: #a89c84;
+}
+
+.npm h3 {
+  font-size: 20px;
+  color: #fff;
+  text-shadow: 0 0 14px var(--c);
+}
+
+.npm h3 i {
+  font-style: normal;
+  color: #ffd84a;
+  font-size: 16px;
+}
+
+.npm .acts {
+  justify-content: center;
+}
+
+.nps small {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--mut);
+}
+
+.nps .it {
+  width: 52px;
+  min-width: 52px;
+}
+
+.npt span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid #3a2c1c;
+  font-size: 12.5px;
+  color: #d8ccb0;
+  flex-wrap: wrap;
+}
+
+.npt b {
+  color: #fff;
+  font-size: 14px;
+}
+
+.npt .pi {
+  font-size: 22px;
+}
+
+.npe .nseg {
+  margin-top: 0;
+}
+
+.npg p {
+  grid-column: 1/-1;
+}
+
+.npf img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 760px) {
+  .npets aside {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+}
+
+.lado canvas {
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+}
+
+.lado ul {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  font-size: 12px;
+}
+
+.lado h4 {
+  color: var(--c);
+  margin: 2px 0;
+}

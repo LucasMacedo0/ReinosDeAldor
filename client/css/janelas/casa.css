@@ -1,0 +1,177 @@
+/* janelas/casa.css — separado de: hud.css, v46.css, estilo.css, cel103.css */
+
+#houseBar {
+  position: absolute;
+  right: 10px;
+  top: 228px;
+  z-index: 6;
+  width: 300px;
+  background: linear-gradient(#1c1610f2, #0f0c09f2);
+  border: 1px solid #6a5232;
+  border-radius: 12px;
+  padding: 8px 10px;
+  box-shadow: 0 8px 30px #000a;
+}
+
+#houseBar .hbh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#houseBar .hbh b {
+  font:
+    700 15px Cinzel,
+    serif;
+  color: #f2d488;
+}
+
+#houseBar .hbh span {
+  font-size: 12px;
+  color: #c9bca0;
+  flex: 1;
+  min-width: 160px;
+}
+
+#houseBar .hbl {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  max-height: 110px;
+  overflow: auto;
+}
+
+#houseBar .hbl button {
+  font:
+    700 12px 'Nunito Sans',
+    sans-serif;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #5a4630;
+  background: #241c14;
+  color: #eadfc6;
+  cursor: var(--cur-luz);
+}
+
+#houseBar .hbl button[aria-pressed='true'] {
+  background: #c9a227;
+  color: #1a1206;
+  border-color: #f2d488;
+}
+
+@media (max-width: 700px) {
+  #houseBar {
+    top: auto;
+    bottom: 150px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(94vw, 420px);
+  }
+}
+
+#houseBar .hbl {
+  max-height: 260px;
+}
+
+#houseBar {
+  width: 236px !important;
+}
+
+@media (min-width: 761px) {
+  #houseBar {
+    right: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  #houseBar {
+    left: 8px;
+    transform: none;
+    width: 168px !important;
+    bottom: 154px;
+    padding: 7px 9px;
+  }
+
+  #houseBar button {
+    min-height: 32px;
+    font-size: 12px;
+  }
+}
+
+/* v60: casa */
+#yardBar {
+  position: absolute;
+  left: 50%;
+  top: 142px;
+  transform: translateX(-50%);
+  z-index: 5;
+  max-width: min(720px, 94vw);
+  pointer-events: auto;
+  background: rgba(20, 14, 8, 0.86);
+  border: 1px solid #6d5733;
+  border-radius: 10px;
+  padding: 7px 12px;
+}
+
+#yardBar[hidden],
+#porB[hidden] {
+  display: none;
+}
+
+#yardBar .hbh {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+#yardBar .hbl {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+#yardBar .hbl button[aria-pressed='true'] {
+  outline: 2px solid #ffd166;
+}
+
+#porB {
+  position: absolute;
+  left: 8px;
+  top: 216px;
+  width: 236px;
+  z-index: 5;
+  padding: 10px 14px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+@media (max-width: 760px) {
+  #yardBar {
+    top: 120px;
+  }
+
+  #porB {
+    top: 150px;
+    width: 200px;
+    font-size: 12px;
+  }
+}
+
+.glhd .salB {
+  margin-left: auto;
+}
+
+body.cel #yardBar :is(.gbtn, .sbtn, button) {
+  flex: none;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 12px;
+}

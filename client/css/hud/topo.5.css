@@ -1,0 +1,41 @@
+/* hud/topo.5.css — separado de: v48.css, eventos.css */
+
+@media (min-width: 761px) {
+  .tlado {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .tfs {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 760px) {
+  .tfs,
+  .tf1,
+  .tlado {
+    display: contents;
+  }
+
+  .tfn {
+    display: none;
+  }
+}
+
+.evB {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  min-width: 170px;
+}
+
+@media (max-width: 640px) {
+  .evB {
+    grid-column: 1/-1;
+    width: 100%;
+  }
+}

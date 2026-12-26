@@ -1,0 +1,140 @@
+/* hud/controles.css — separado de: hud.css, cel103.css */
+
+#pad {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: none;
+  grid-template-columns: repeat(3, 50px);
+  grid-template-rows: repeat(3, 50px);
+  gap: 5px;
+  z-index: 4;
+}
+
+#pad button {
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(20, 18, 16, 0.72);
+  font-size: 20px;
+  color: var(--gold2);
+}
+
+#pad .x {
+  visibility: hidden;
+}
+
+.coarse #pad {
+  display: grid;
+}
+
+/* direcional */
+#pad {
+  display: none !important;
+}
+
+#joy {
+  position: absolute;
+  left: calc(14px + env(safe-area-inset-left, 0px));
+  bottom: calc(var(--barh, 150px) + 58px + env(safe-area-inset-bottom, 0px));
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  z-index: 4;
+  display: none;
+  touch-action: none;
+  background: radial-gradient(circle, rgba(20, 16, 12, 0.18) 40%, rgba(20, 16, 12, 0.5) 72%, rgba(20, 16, 12, 0.3));
+  border: 2px solid rgba(242, 212, 136, 0.35);
+}
+
+.coarse #joy {
+  display: block;
+}
+
+#joy i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin: -24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 32%, #f2d488, #9a6f24 72%);
+  border: 2px solid rgba(20, 14, 8, 0.8);
+  opacity: 0.75;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+#joy.usa {
+  border-color: rgba(242, 212, 136, 0.8);
+}
+
+#joy.usa i {
+  opacity: 1;
+}
+
+#hud.lay-ed #joy {
+  display: none;
+}
+
+body.cel.deitado #joy {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  width: 124px;
+  height: 124px;
+}
+
+.celG button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 74px;
+  padding: 7px 3px;
+  border-radius: 12px;
+  border: 1px solid #4a3a26;
+  background: linear-gradient(180deg, #2c2218, #17110b);
+  color: #f1ead8;
+  font:
+    800 12px/1.15 'Nunito Sans',
+    sans-serif;
+  text-align: center;
+}
+
+.celG button .pi {
+  font-size: 32px;
+}
+
+.celG button.on {
+  border-color: #7ee0a8;
+}
+
+.celG button.on::after {
+  content: 'ligado';
+  font-size: 10px;
+  color: #8af0b4;
+}
+
+.celG button .dot {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e5484d;
+}
+
+/* roda: grande o bastante para tocar; arrasta para ver o resto */
+body.cel .celR {
+  overflow: auto;
+  max-height: min(56vh, 480px);
+  border-radius: 14px;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+body.cel.deitado .celG {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}

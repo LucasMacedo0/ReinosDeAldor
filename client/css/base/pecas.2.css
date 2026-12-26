@@ -1,0 +1,125 @@
+/* base/pecas.2.css — separado de: base.css, telas.css, hud.css, janelas.css, recursos.css, adm.css, ui2.css, social.css, v46.css */
+
+.gbtn:disabled,
+.sbtn:disabled,
+.row button:disabled {
+  filter: grayscale(1) brightness(0.55);
+  cursor: var(--cur);
+}
+
+.big {
+  width: 100%;
+  min-height: 50px;
+  font-size: 18px;
+  font-family: Cinzel, serif;
+  margin-top: 18px;
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  align-items: center;
+}
+
+.sep {
+  width: 8px;
+}
+
+.it.saiu {
+  opacity: 0.3;
+}
+
+.it.empty {
+  --rc: #3a332a;
+  opacity: 0.6;
+}
+
+.it .st {
+  position: absolute;
+  left: 3px;
+  top: 0;
+  font-size: 10px;
+  color: #ffd166;
+}
+
+.dg.ev {
+  border-color: #ff6b6b;
+  box-shadow: 0 0 16px rgba(255, 80, 80, 0.2);
+}
+
+.it.pk {
+  outline: 2px solid #ffd166;
+  outline-offset: -2px;
+  box-shadow: 0 0 10px rgba(255, 209, 102, 0.5);
+}
+
+.pbar span {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 18px;
+}
+
+.chip button {
+  min-height: 24px;
+  min-width: 24px;
+  border-radius: 12px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.gbtn:hover:not(:disabled),
+.row button:hover:not(:disabled) {
+  filter: brightness(1.1);
+  box-shadow:
+    0 0 14px rgba(242, 212, 136, 0.35),
+    0 2px 0 #000;
+  transform: translateY(-1px);
+}
+
+.gbtn:active:not(:disabled),
+.row button:active:not(:disabled),
+.sbtn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.sbtn:hover:not(:disabled) {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.row.ms.ok {
+  border-color: rgba(127, 224, 168, 0.35);
+  background: rgba(40, 90, 60, 0.16);
+}
+
+.acts input:not([type='checkbox']),
+#frN,
+#adSay,
+#rpT {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: inherit;
+  font:
+    700 14px 'Nunito Sans',
+    sans-serif;
+}
+
+.acts input:focus,
+#rpT:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.npc b {
+  font:
+    800 16px Cinzel,
+    serif;
+}

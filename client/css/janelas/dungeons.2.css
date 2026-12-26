@@ -1,0 +1,57 @@
+/* janelas/dungeons.2.css — separado de: janelas.css, recursos.css, ui2.css */
+
+.dgl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 10px;
+}
+
+.dgh {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.minec {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.mcard {
+  border: 1px solid #5a4630;
+  border-radius: 10px;
+  padding: 12px;
+  background: linear-gradient(#2a2016, #17120d);
+}
+
+@media (max-width: 760px) {
+  .minec {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fl:disabled {
+  opacity: 0.35;
+  cursor: var(--cur);
+}
+
+.fq {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.fq button {
+  font:
+    800 11.5px 'Nunito Sans',
+    sans-serif;
+  padding: 4px 9px;
+  border-radius: 14px;
+  border: 1px solid #5a4630;
+  background: rgba(0, 0, 0, 0.3);
+  color: #eadfc6;
+  cursor: var(--cur-luz);
+}

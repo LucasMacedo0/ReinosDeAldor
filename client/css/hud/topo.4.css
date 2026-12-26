@@ -1,0 +1,25 @@
+/* hud/topo.4.css — separado de: adm.css, ui2.css, cel103.css */
+
+.af {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+/* HUD: botões do topo com brilho e o placar de recursos */
+.tb {
+  transition:
+    transform 0.12s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+body.cel #evB {
+  top: var(--ct);
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  font-size: 11px;
+  max-width: 92vw;
+}

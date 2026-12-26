@@ -1,0 +1,53 @@
+/* janelas/ranking.css — separado de: v46.css */
+
+.rkt {
+  flex-wrap: wrap;
+}
+
+.rkr.eu {
+  border-color: #f2d488;
+  background: linear-gradient(90deg, rgba(242, 212, 136, 0.2), rgba(16, 12, 8, 0.7));
+}
+
+.rkp {
+  font:
+    900 18px 'Nunito Sans',
+    sans-serif;
+  text-align: center;
+  color: #b8a888;
+}
+
+.rkp.p1 {
+  color: #ffd24a;
+  font-size: 23px;
+}
+
+.rkp.p2 {
+  color: #dfe6ee;
+  font-size: 21px;
+}
+
+.rkp.p3 {
+  color: #e59a5a;
+  font-size: 20px;
+}
+
+.rkn small,
+.rkv small {
+  display: block;
+  color: var(--mut);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.rkv {
+  text-align: right;
+  font-weight: 900;
+}
+
+.rkg span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+}

@@ -1,0 +1,18 @@
+/* hud/chat.4.css — separado de: social.css */
+
+.pmenu,
+.emo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.emo {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-width: 760px) {
+  .emo {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

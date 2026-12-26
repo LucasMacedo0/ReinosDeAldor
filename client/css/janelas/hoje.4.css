@@ -1,0 +1,29 @@
+/* janelas/hoje.4.css — separado de: hoje.css */
+
+.hojC {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(242, 212, 136, 0.12);
+}
+
+.cmpR {
+  display: grid;
+  grid-template-columns: 86px 1fr 150px 1fr 86px;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 7px;
+}
+
+@media (max-width: 760px) {
+  .cmpR {
+    grid-template-columns: 62px 1fr 92px 1fr 62px;
+    gap: 5px;
+    font-size: 13px;
+  }
+}

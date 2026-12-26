@@ -1,0 +1,83 @@
+/* janelas/visual.2.css — separado de: janelas.css, ui2.css, social.css, v46.css, eventos.css, estilo.css */
+
+.cos-w {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.cos-g {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cos-i {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.gr-f {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+}
+
+.gr-c.div {
+  background: radial-gradient(circle at 50% 30%, rgba(255, 232, 150, 0.3), rgba(60, 48, 20, 0.35));
+  border-color: #e8c860;
+}
+
+.gr-c.som {
+  background: radial-gradient(circle at 50% 30%, rgba(168, 92, 255, 0.32), rgba(24, 12, 40, 0.5));
+  border-color: #8a4ad8;
+}
+
+.gr-c:hover {
+  border-color: var(--br, #f2d488);
+}
+
+.gr-c.on {
+  border-color: var(--br, #f2d488);
+  box-shadow: 0 0 0 1px var(--br, #f2d488);
+}
+
+.gr-c.lend {
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--br) 34%, transparent), rgba(0, 0, 0, 0.4));
+}
+
+.ov.visual .win {
+  width: min(1240px, 100%);
+}
+
+.gnm.gr {
+  margin: 0;
+  font-size: 16px;
+  gap: 10px;
+}
+
+.evG .gr {
+  background: color-mix(in srgb, var(--c) 24%, rgba(0, 0, 0, 0.3));
+  font-weight: 800;
+}
+
+.estC button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 10px 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(242, 212, 136, 0.18);
+  background: rgba(0, 0, 0, 0.28);
+  color: inherit;
+  font: inherit;
+  cursor: inherit;
+}

@@ -1,0 +1,17 @@
+/* hud/arranjo.3.css — separado de: layout.css */
+
+.lm-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font:
+    700 16px Cinzel,
+    serif;
+  color: #f2d488;
+}
+
+.lm-g {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}

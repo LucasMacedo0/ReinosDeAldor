@@ -1,0 +1,65 @@
+/* adm/editores.4.css — separado de: adm.css, estilo.css */
+
+.val {
+  font-size: 13px;
+  margin: 8px 0;
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.val .ok {
+  color: #5bd06a;
+}
+
+.val .bad {
+  color: #ff8f8f;
+}
+
+.admh {
+  color: #ffb0b0;
+  font-size: 18px;
+  margin-right: auto;
+}
+
+.ftabs {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.ctabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+
+.selbox {
+  border: 1px solid #9fd0ff;
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(159, 208, 255, 0.06);
+}
+
+.fpal .er {
+  grid-column: span 4;
+  min-height: 32px;
+  font-weight: 800;
+  border-color: var(--line);
+}
+
+.grow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  align-items: center;
+  text-align: center;
+}
+
+.estC .orig {
+  background: conic-gradient(#d23a4a, #e8b440, #4aa058, #3a7ad0, #8a4ad0, #d23a4a);
+}

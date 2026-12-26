@@ -1,0 +1,7 @@
+/* janelas/menu.2.css — separado de: janelas.css */
+
+.ctl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+}

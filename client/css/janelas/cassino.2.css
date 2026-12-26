@@ -1,0 +1,35 @@
+/* janelas/cassino.2.css — separado de: janelas.css */
+
+.cas-bet {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+
+.cas-buy {
+  display: flex;
+  gap: 6px;
+}
+
+.bj {
+  background: radial-gradient(ellipse at center, #2a7a4a, #174a2c);
+  border: 4px solid #6a4426;
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+
+.hand {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 6px 0 10px;
+  min-height: 64px;
+}
+
+.cas-buy button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

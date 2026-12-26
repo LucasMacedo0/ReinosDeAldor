@@ -1,0 +1,43 @@
+/* janelas/roda.2.css — separado de: janelas.css, v46.css */
+
+.whw {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .whw {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wprev {
+  border: 1px solid #c9a227;
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: rgba(201, 162, 39, 0.1);
+  margin: 8px 0;
+}
+
+.wprev p {
+  margin: 4px 0;
+}
+
+.wsk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+.wside .pts {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #0b0806;
+  border: 1px solid #5a4630;
+}

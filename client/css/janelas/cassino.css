@@ -1,0 +1,87 @@
+/* janelas/cassino.css — separado de: janelas.css */
+
+.cas-h b {
+  color: #ffd166;
+}
+
+.cas-bet span {
+  font-weight: 800;
+  color: var(--mut);
+  margin-right: 4px;
+}
+
+.cas-bet button,
+.cas-buy button,
+.cas-opts button,
+.cas-num button {
+  font:
+    800 13px 'Nunito Sans',
+    sans-serif;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #1a1610;
+  color: var(--ink);
+  cursor: var(--cur-luz);
+  min-height: 36px;
+}
+
+.cas-bet button[aria-pressed='true'] {
+  border-color: var(--gold2);
+  background: #3a2e18;
+  color: var(--gold2);
+}
+
+.cas-opts button {
+  flex: 1 1 110px;
+}
+
+.cas-opts small,
+.cas-num small {
+  display: block;
+  font-weight: 600;
+  color: var(--mut);
+  font-size: 11px;
+}
+
+.cas-num input {
+  width: 80px;
+  font: inherit;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #0b0a09;
+  color: var(--ink);
+}
+
+.pcard i {
+  font-style: normal;
+  font-size: 18px;
+}
+
+.pcard.red {
+  color: #b02a2a;
+}
+
+.pcard.back {
+  background: repeating-linear-gradient(45deg, #7a2020 0 6px, #a83030 6px 12px);
+  border: 3px solid #f8f4ea;
+}
+
+.cas-buy {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.cas-buy button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.cas-buy button small {
+  font-weight: 600;
+  color: var(--mut);
+  font-size: 10px;
+}

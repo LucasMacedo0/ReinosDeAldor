@@ -1,0 +1,132 @@
+/* janelas/mapa.css — separado de: janelas.css, ui2.css, v46.css */
+
+#bm {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  cursor: var(--cur-luz);
+}
+
+.ov.wide .win:has(.mapw) {
+  width: min(1180px, 100%);
+}
+
+.mapw canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  cursor: var(--cur-luz);
+}
+
+.mapn h4 {
+  margin: 0 0 4px;
+}
+
+.mapn input {
+  font:
+    600 12px 'Nunito Sans',
+    sans-serif;
+  padding: 7px 8px;
+  border-radius: 6px;
+  border: 1px solid #5a4630;
+  background: #0b0a09;
+  color: #f1ead8;
+}
+
+.mapn button:hover {
+  border-color: #c9a227;
+  background: rgba(201, 162, 39, 0.12);
+}
+
+.mapn small {
+  display: block;
+  color: var(--mut);
+  font-size: 11px;
+}
+
+.nmc {
+  position: relative;
+}
+
+.nmapa #bm {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  border: 2px solid #7a5e2a;
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 0 40px #000;
+}
+
+.nleg span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.nleg i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #000;
+}
+
+.nmapa aside h4:first-child {
+  margin-top: 0;
+}
+
+.nvg .pi {
+  font-size: 23px;
+}
+
+.nvg button:hover {
+  border-color: #8fe8ff;
+}
+
+.nmapa #mapQ {
+  width: 100%;
+}
+
+.ncat .pi {
+  font-size: 24px;
+}
+
+.ncat button[aria-pressed='true'] {
+  border-color: #f2d488;
+  background: rgba(201, 162, 39, 0.28);
+}
+
+.vnav .pi {
+  font-size: 30px;
+}
+
+.vnav button:hover {
+  border-color: #c9a227;
+}
+
+.vnav button[aria-pressed='true'] {
+  border-color: #f2d488;
+  color: #ffe9a8;
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.42), #1d150c);
+}
+
+.vnav em {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-style: normal;
+  font-weight: 900;
+  color: #ffd84a;
+}
+
+.vnav em .pi {
+  font-size: 24px;
+}
+
+@media (max-width: 760px) {
+  .vnav button span {
+    display: none;
+  }
+}

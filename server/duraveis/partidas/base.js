@@ -1,0 +1,254 @@
+/* Partidas ao vivo (raide, 5×5 e quests): instâncias, envio, quedas de conexão e o passo de 200 ms. O resto da classe vem dos outros arquivos desta pasta. */
+import { semana } from '../../comum/numeros.js';
+import { BT, Batalha } from './batalha.js';
+import { ChefeGolpes } from './chefe-golpes.js';
+import { ChefeServos } from './chefe-servos.js';
+import { Chefe } from './chefe.js';
+import { Mensagens } from './mensagens.js';
+import { QuestSalas } from './quest-salas.js';
+import { Quest } from './quest.js';
+import { Salas } from './salas.js';
+import { TesteAdm } from './teste-adm.js';
+
+export class Partidas {
+  constructor(w) {
+    this.w = w;
+    this.rooms = new Map();
+    this.inst = new Map();
+    this.tk = null;
+    this.teste = w.env && w.env.TESTE === '1';
+  }
+
+  sock(uid) {
+    return this.w.all().find(([, a]) => a.uid === uid);
+  }
+
+  to(uid, o) {
+    const s = this.sock(uid);
+    if (s) this.w.send(s[0], o);
+  }
+
+  allIn(I, o) {
+    const t = JSON.stringify(o);
+    for (const [ws, a] of this.w.all())
+      if (I.P.has(a.uid) && a.inst === I.id)
+        try {
+          ws.send(t);
+        } catch (e) {}
+  }
+
+  start_() {
+    if (!this.tk)
+      this.tk = setInterval(() => {
+        try {
+          this.tick(Date.now());
+        } catch (e) {
+          console.log('partidas', e && e.stack);
+        }
+      }, 200);
+  }
+
+  /* posição (chega pela mensagem comum "pos") */
+  pos(a) {
+    const I = a.inst && this.inst.get(a.inst),
+      p = I && I.P.get(a.uid);
+    if (!p) return;
+    /* v107: anda no máximo 14 quadros por segundo (com folga para as habilidades de salto) e nunca sai do mapa */
+    const t = Date.now(),
+      W = I.k === 'batalha' ? BT.W : 80,
+      H = I.k === 'batalha' ? BT.H : 110;
+    if (a.x < 0 || a.y < 0 || a.x >= W || a.y >= H) return;
+    p.pb = Math.min(16, (p.pb ?? 16) + ((t - (p.pt0 || t)) / 1000) * 14);
+    p.pt0 = t;
+    const d = Math.max(Math.abs(a.x - p.x), Math.abs(a.y - p.y));
+    if (d > p.pb && t > I.t0) return;
+    p.pb -= d;
+    p.x = a.x;
+    p.y = a.y;
+  }
+
+  gente(I) {
+    let n = 0;
+    for (const u of I.P.keys()) if (u > 0) n++;
+    return n;
+  } // robôs do teste têm número negativo
+
+  leave(a, ws) {
+    const I = a.inst && this.inst.get(a.inst);
+    a.inst = '';
+    try {
+      ws.serializeAttachment(a);
+    } catch (e) {}
+    if (!I) return;
+    const p = I.P.get(a.uid);
+    if (I.k === 'batalha' && p && p.band) this.soltaBand(I, p);
+    if (p) p.fora = 1;
+    I.P.delete(a.uid);
+    I.saiu.push({ ...p });
+    this.allIn(I, { t: 'xo', k: 'saiu', id: a.uid, name: a.name });
+    if (!this.gente(I)) this.fecha(I);
+  }
+
+  /* caiu a conexão: a vaga fica guardada por 90 s */
+  gone(a, ws) {
+    if (this.w.all().some(([w, b]) => w !== ws && b.uid === a.uid && b.inst === a.inst)) return;
+    this.leaveRoom(a.uid);
+    const I = a.inst && this.inst.get(a.inst),
+      p = I && I.P.get(a.uid);
+    if (p && !I.over) {
+      p.off = Date.now();
+      if (p.band) this.soltaBand(I, p);
+      this.allIn(I, { t: 'note', text: `${a.name} perdeu a conexão. A vaga fica guardada por 90 segundos.` });
+    } else if (I) {
+      I.P.delete(a.uid);
+      if (!this.gente(I)) this.fecha(I);
+    }
+    this.push();
+  }
+
+  volta(a, ws) {
+    for (const I of this.inst.values()) {
+      const p = I.P.get(a.uid);
+      if (!p || p.fora || I.over) continue;
+      const dn = p.off;
+      p.off = 0;
+      if (dn) this.allIn(I, { t: 'note', text: `${a.name} voltou para a partida.` });
+      a.inst = I.id;
+      ws.serializeAttachment(a);
+      const t = Date.now(),
+        b = {
+          t: 'xi',
+          tst: I.tst,
+          id: I.id,
+          k: I.k,
+          n: I.n,
+          em: Math.max(0, I.t0 - t),
+          min: I.end - Math.max(t, I.t0),
+          at: [p.x, p.y],
+          de: 1,
+        };
+      this.w.send(
+        ws,
+        I.k !== 'batalha'
+          ? { ...this.entrada(I, t), at: [p.x, p.y], de: 1 }
+          : { ...b, time: p.time, S: this.lista(I), am: I.am, base: BT.base, torres: BT.torres, alvo: BT.alvo },
+      );
+      I.suja = 1;
+      p.suja = 1;
+      return true;
+    }
+  }
+
+  fecha(I) {
+    this.inst.delete(I.id);
+    if (!this.inst.size && this.tk) {
+      clearInterval(this.tk);
+      this.tk = null;
+    }
+  }
+
+  async premios(uid, t) {
+    const v = (await this.w.ctx.storage.get('rw' + uid)) || {},
+      s = semana(t);
+    return { 5: v[5] === s, 10: v[10] === s };
+  }
+
+  cria(r, t, k) {
+    const I = {
+      tst: r.tst ? 1 : 0,
+      id: 'r:' + t + '_' + r.mem[0],
+      k,
+      n: r.n,
+      am: r.am,
+      t0: t + 6000,
+      P: new Map(),
+      saiu: [],
+      over: 0,
+      suja: 1,
+    };
+    for (const u of r.mem) {
+      const s = this.sock(u);
+      if (!s) continue;
+      const [ws, a] = s,
+        sn = (this.w.info.get(u) || {}).snap || {};
+      a.inst = I.id;
+      a.q = 0;
+      a.xl = 0;
+      ws.serializeAttachment(a);
+      I.P.set(u, {
+        uid: u,
+        name: a.name,
+        cls: a.cls,
+        lvl: a.lvl,
+        hp: 1,
+        dmg: 0,
+        heal: 0,
+        tank: 0,
+        mortes: 0,
+        ab: 0,
+        x: 0,
+        y: 0,
+        dead: 0,
+        sn,
+      });
+    }
+    this.inst.set(I.id, I);
+    this.start_();
+    return I;
+  }
+
+  /* medidor do grupo: uma vez por segundo, só quando muda */
+  medidor(I, t) {
+    if (t - (I.mdT || 0) < 1000 || t < I.t0) return;
+    I.mdT = t;
+    const r = I.k !== 'batalha',
+      L = [...I.P.values()].map(p => [
+        p.uid,
+        Math.round(p.dmg),
+        Math.round(p.heal * (r ? 100 : 1)),
+        Math.round(p.tank),
+      ]),
+      k = L.join();
+    if (k === I.mdK) return;
+    I.mdK = k;
+    this.allIn(I, { t: 'xm', L });
+  }
+
+  tick(t) {
+    for (const I of [...this.inst.values()]) {
+      if (!I.over) this.medidor(I, t);
+      for (const [u, p] of I.P)
+        if (p.off && t - p.off > 90e3) {
+          I.P.delete(u);
+          I.saiu.push({ ...p, fora: 1 });
+          this.allIn(I, { t: 'xo', k: 'saiu', id: u, name: p.name });
+        }
+      if (!this.gente(I)) {
+        this.fecha(I);
+        continue;
+      }
+      if (I.over) {
+        if (t > I.over) this.fecha(I);
+        continue;
+      }
+      I.k === 'raide' ? this.raideTick(I, t) : I.k === 'quest' ? this.questTick(I, t) : this.batTick(I, t);
+    }
+    if (!this.inst.size && this.tk) {
+      clearInterval(this.tk);
+      this.tk = null;
+    }
+  }
+}
+
+Object.assign(
+  Partidas.prototype,
+  Salas,
+  Mensagens,
+  TesteAdm,
+  Batalha,
+  Chefe,
+  ChefeGolpes,
+  ChefeServos,
+  Quest,
+  QuestSalas,
+);

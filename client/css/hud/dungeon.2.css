@@ -1,0 +1,26 @@
+/* hud/dungeon.2.css — separado de: hud.css, cel103.css */
+
+.mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin: 8px 0;
+}
+
+.runB {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+body.cel.deitado :is(#dpsM, #medH, #mineL) {
+  top: calc(108px + var(--sat)) !important;
+  right: calc(6px + var(--sar));
+}
+
+body.cel #runBox .runB button {
+  white-space: nowrap;
+  font-size: 10.5px !important;
+  letter-spacing: -0.2px;
+}

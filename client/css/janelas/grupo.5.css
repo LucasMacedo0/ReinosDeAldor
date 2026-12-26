@@ -1,0 +1,20 @@
+/* janelas/grupo.5.css — separado de: v46.css */
+
+/* ---------- grupo ---------- */
+.ngp {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ngc {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+@media (max-width: 760px) {
+  .ngp {
+    grid-template-columns: 1fr 1fr;
+  }
+}

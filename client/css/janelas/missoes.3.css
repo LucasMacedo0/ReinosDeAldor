@@ -1,0 +1,7 @@
+/* janelas/missoes.3.css — separado de: v46.css */
+
+.nmis.ok {
+  border-color: #f2d488;
+  background: linear-gradient(90deg, rgba(242, 212, 136, 0.2), rgba(16, 12, 8, 0.7));
+  box-shadow: 0 0 14px rgba(242, 212, 136, 0.16);
+}

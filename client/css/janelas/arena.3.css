@@ -1,0 +1,15 @@
+/* janelas/arena.3.css — separado de: v46.css */
+
+/* ---------- escolha do tipo de luta (PvP) ---------- */
+.pvmodo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+@media (max-width: 560px) {
+  .pvmodo {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,16 @@
+/* entrada/novidades.3.css — separado de: nova66.css, cel103.css */
+
+.volL {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-weight: 700;
+  min-height: 44px;
+}
+
+/* telas de entrada */
+body.cel #volT {
+  right: 8px;
+  bottom: calc(8px + var(--sab));
+}

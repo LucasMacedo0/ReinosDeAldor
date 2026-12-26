@@ -1,0 +1,20 @@
+/* janelas/grupo.2.css — separado de: v46.css */
+
+.ngm.vazio .pi {
+  filter: grayscale(1) brightness(0.5);
+}
+
+.ngm.vazio {
+  cursor: var(--cur-luz);
+  font: inherit;
+}
+
+.ngm.vazio:hover {
+  border-color: #ffd166;
+  opacity: 1;
+}
+
+.ngm.vaga .pi {
+  filter: none;
+  opacity: 1;
+}

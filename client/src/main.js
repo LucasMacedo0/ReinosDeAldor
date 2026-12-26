@@ -1,0 +1,33 @@
+import './interface/hud/menu-grupos.js'; // ordem de carga
+import { $ } from './core/util.js';
+import { loadBase } from './motor/carregador.js';
+import { resize } from './motor/desenho/quadro.js';
+import { frame } from './core/laco.js';
+import { bootLogin } from './interface/entrada/login.js';
+/* ---------------- início ---------------- */
+async function boot() {
+  try {
+    await loadBase(p => {
+      $('lfill').style.width = p * 100 + '%';
+      $('ltxt').textContent = `Carregando o mundo… ${Math.round(p * 100)}%`;
+    });
+  } catch (e) {
+    $('ltxt').textContent = 'Não foi possível carregar o mundo. Recarregue a página.';
+    console.error(e);
+    return;
+  }
+  $('load').hidden = true;
+  resize();
+  bootLogin();
+  requestAnimationFrame(frame);
+}
+boot();
+/* app instalável (funciona quando o jogo está num site com https) */
+if (
+  'serviceWorker' in navigator &&
+  (location.protocol === 'https:' || (import.meta.env.PROD && location.hostname === 'localhost'))
+) {
+  try {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  } catch (e) {}
+}

@@ -1,0 +1,81 @@
+/* janelas/social.css — separado de: social.css, v46.css, cel103.css */
+
+.dmbox p {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  align-self: flex-start;
+  max-width: 80%;
+  overflow-wrap: anywhere;
+}
+
+.ins-i .it {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  pointer-events: none;
+}
+
+.ins-i b {
+  color: var(--c);
+  font-size: 14px;
+}
+
+.ins-i small,
+.ins-v small {
+  display: block;
+  color: var(--mut);
+  font-size: 12px;
+}
+
+.ins-v {
+  opacity: 0.55;
+}
+
+.ins-st span {
+  display: grid;
+  padding: 8px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.ins-st b {
+  font-size: 16px;
+  color: #fff;
+}
+
+#qk button.desl {
+  opacity: 0.6;
+  border-color: #8a4a3a;
+}
+
+#qk button.desl::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 2px;
+  background: #ff7a5a;
+  transform: rotate(-45deg);
+}
+
+#top .tb.desl .pi {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+#top .tb.desl .lb {
+  color: #d08a78;
+  text-decoration: line-through;
+}
+
+.celG button.desl::after {
+  content: 'desligado';
+  font-size: 10px;
+  color: #e09a88;
+}

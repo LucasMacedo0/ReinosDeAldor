@@ -1,0 +1,42 @@
+/* janelas/eventos.3.css — separado de: social.css, eventos.css */
+
+.iv1 {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.evA .evI {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.evG {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 6px;
+}
+
+.evP {
+  display: grid;
+  gap: 6px;
+}
+
+.evF {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  text-align: center;
+  padding: 10px;
+}
+
+.evL {
+  display: grid;
+  gap: 5px;
+}

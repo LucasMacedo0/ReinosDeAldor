@@ -1,0 +1,177 @@
+/* Presença: entrada no mundo, posição, golpes vistos, cura do grupo, inspeção e gestos. */
+import { APPV } from '../../config.js';
+import { clip, small } from '../../comum/texto.js';
+import { guildaDe } from '../../servicos/guilda.js';
+
+/* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
+export const mensagensPresenca = {
+  async hello({ ws, a, m, t, save }) {
+    const first = !a.name,
+      lv0 = a.lvl,
+      fan = a.adm && m.fan ? 1 : 0;
+    if (!first && fan && !a.fan) this.near(ws, a, { t: 'leave', id: a.uid });
+    const voltou = !first && a.fan && !fan;
+    if (fan) a.fan = 1;
+    else delete a.fan;
+    if (first) {
+      const g = await guildaDe(this.env, a.uid).catch(() => null);
+      if (g) a.g = g;
+    }
+    await this.quem(a, m, t);
+    save();
+    const inf = {
+      look: small(m.look, 1500),
+      cos: small(m.cos, 400),
+      pet: small(m.pet, 120),
+      spec: clip(m.spec, 16),
+      r: Math.max(0, Math.min(5, m.r | 0)),
+      w: Array.isArray(m.w) ? [5, 15, 15, 5].map((x, i) => Math.max(0, Math.min(x, m.w[i] | 0))) : undefined,
+    };
+    const o0 = this.info.get(a.uid) || {},
+      { snap: sn0, ...rest0 } = o0;
+    if (JSON.stringify(inf) !== JSON.stringify(rest0)) {
+      this.info.set(a.uid, { ...inf, snap: sn0 });
+      if (t - (a.it || 0) > 15e3) {
+        a.it = t;
+        save();
+        await this.ctx.storage.put('i' + a.uid, inf);
+      }
+      this.near(ws, a, { t: 'pos', p: this.pub(a) });
+    } else if (!first && lv0 !== a.lvl) this.near(ws, a, { t: 'lv', id: a.uid, lvl: a.lvl }); // subiu de nível: mensagem curtinha
+    if (!first && lv0 !== a.lvl && a.party)
+      for (const [w, b] of this.all())
+        if (w !== ws && b.party === a.party && b.map !== a.map) this.send(w, { t: 'lv', id: a.uid, lvl: a.lvl });
+    if (voltou) this.near(ws, a, { t: 'pos', p: this.pub(a) });
+    /* quem recarregou para atualizar volta para o mesmo grupo */
+    if (first && !a.party) {
+      const g = await this.ctx.storage.get('g' + a.uid);
+      if (g) {
+        if (t - g.t < (g.s ? 150e3 : 6 * 36e5) && (g.s || m.volta)) {
+          a.party = g.p;
+          save();
+          await this.ctx.storage.put('g' + a.uid, { p: g.p, t });
+          this.party(g.p);
+        } else await this.ctx.storage.delete('g' + a.uid);
+      }
+    }
+    if (first) {
+      this.send(ws, {
+        t: 'welcome',
+        v: APPV,
+        ...this.hora(),
+        id: a.uid,
+        online: this.vistos().length,
+        mudo: this.mudoAte(a.uid),
+      });
+      this.px.volta(a, ws);
+      this.visita(a);
+      this.send(ws, this.invProx());
+      if (this.inv) this.send(ws, { t: 'iv', k: 'ini' });
+      if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() });
+      if (this.evx && t < this.evx.fim) this.send(ws, { t: 'evx', e: this.evx });
+      const ev = await this.env.DB.prepare("SELECT v FROM world WHERE k = '_evento'").first();
+      if (ev && ev.v !== '{}' && (JSON.parse(ev.v).until || 0) > t)
+        this.send(ws, { t: 'ev', ev: JSON.parse(ev.v), quiet: 1 });
+      const fr = (
+        await this.env.DB.prepare('SELECT friend_id FROM friends WHERE user_id = ? AND st = 1').bind(a.uid).all()
+      ).results.map(x => x.friend_id);
+      if (fr.length && !a.fan)
+        for (const [w, b] of this.all()) if (fr.includes(b.uid)) this.send(w, { t: 'fon', id: a.uid, name: a.name });
+    }
+  },
+  pos({ ws, a, m, save }) {
+    const old = a.map;
+    a.map = clip(m.map, 60);
+    if (/^gs:/.test(a.map) && !(a.g && a.map === 'gs:' + a.g.i)) a.map = '';
+    a.x = m.x | 0;
+    a.y = m.y | 0;
+    a.dir = m.dir & 3;
+    a.rn = Array.isArray(m.r) ? [clip(m.r[0], 40), Math.max(1, m.r[1] | 0)] : undefined;
+    save();
+    this.px.pos(a);
+    const P = { t: 'pos', p: this.pub(a) },
+      S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
+    for (const [w, b] of this.all()) {
+      if (w === ws) continue;
+      if (a.fan) {
+        if (b.map === a.map && a.map && old !== a.map && !b.fan) this.send(ws, { t: 'pos', p: this.pub(b) });
+        continue;
+      }
+      if (b.map === a.map && a.map) {
+        this.send(w, old === a.map && !m.full ? S : old !== a.map ? { ...P, nv: 1 } : P);
+        if (old !== a.map && !b.fan) this.send(ws, { t: 'pos', p: this.pub(b) });
+      } else if (b.map === old && old && old !== a.map) this.send(w, { t: 'leave', id: a.uid });
+    }
+  },
+  // quem chegou pede o visual completo
+  who({ ws, a, m }) {
+    const b = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map && !b.fan);
+    if (b) this.send(ws, { t: 'pos', p: this.pub(b[1]) });
+  },
+  /* habilidade ou ataque: os outros veem o efeito */
+  act({ ws, a, m }) {
+    const ts = Array.isArray(m.ts)
+      ? m.ts
+          .slice(0, 8)
+          .filter(Array.isArray)
+          .map(q => [q[0] | 0, q[1] | 0])
+      : [];
+    this.near(ws, a, { t: 'act', id: a.uid, s: clip(m.s, 8), x: m.x | 0, y: m.y | 0, d: m.d & 3, ts });
+  },
+  /* cura da Sacerdotisa: chega a quem é do mesmo grupo, no mesmo mapa e perto */
+  cura({ a, m }) {
+    const v = Math.min(0.35, +m.v || 0),
+      n = Date.now();
+    if (
+      !(v > 0) ||
+      !a.party ||
+      a.cls !== 'sacerdotisa' ||
+      a.match ||
+      n - ((this.ctm = this.ctm || new Map()).get(a.uid) || 0) < 250
+    )
+      return;
+    this.ctm.set(a.uid, n);
+    for (const [w, b] of this.all())
+      if (
+        b.uid !== a.uid &&
+        b.party === a.party &&
+        b.map === a.map &&
+        a.map &&
+        Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= 9
+      )
+        this.send(w, { t: 'cura', v, de: a.uid });
+  },
+  /* inspecionar: pede e devolve o resumo do equipamento */
+  insp({ a, m, save }) {
+    const to = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map && !b.fan);
+    if (to) {
+      a.insp = to[1].uid;
+      save();
+      this.send(to[0], { t: 'insp', id: a.uid });
+    }
+  },
+  // enquanto a janela estiver aberta, cada troca de set chega na hora
+  inspr({ ws, a, m }) {
+    const to = this.all().find(([, b]) => b.uid === +m.to && b.insp === a.uid),
+      d = small(m.d, 5000);
+    if (to && d) this.send(to[0], { t: 'inspr', id: a.uid, lvl: a.lvl, d });
+    else if (!to) this.send(ws, { t: 'inspf', id: +m.to });
+  },
+  inspx({ a, save }) {
+    a.insp = 0;
+    save();
+  },
+  vt({ ws, a, t }) {
+    if (t - (this['vt' + a.uid] || 0) > 8000) {
+      this['vt' + a.uid] = t;
+      this.near(ws, a, { t: 'vt', id: a.uid });
+    }
+  },
+  emote({ ws, a, m }) {
+    const e = clip(m.e, 12);
+    if (/^[a-z]+$/.test(e)) this.near(ws, a, { t: 'emote', id: a.uid, e });
+  },
+  ping({ ws }) {
+    this.send(ws, { t: 'pong' });
+  },
+};

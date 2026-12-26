@@ -1,0 +1,268 @@
+/* janelas/arena.css — separado de: hud.css, janelas.css, ui2.css, v46.css, cel103.css */
+
+#arenaH {
+  position: absolute;
+  left: 50%;
+  top: 64px;
+  transform: translateX(-50%);
+  padding: 8px 12px;
+  z-index: 5;
+  min-width: 380px;
+  text-align: center;
+}
+
+#arenaH .art {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+#arenaH .art > div {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+
+#arenaH .vs {
+  font:
+    900 16px Cinzel,
+    serif;
+  color: #ffd166;
+}
+
+#arenaH .arb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font:
+    800 11px 'Nunito Sans',
+    sans-serif;
+}
+
+#arenaH .arb span {
+  width: 64px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#arenaH .arb i {
+  flex: 1;
+  height: 7px;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+#arenaH .arb b {
+  display: block;
+  height: 100%;
+}
+
+#arenaH .arc {
+  font:
+    900 40px Cinzel,
+    serif;
+  color: #ffd166;
+  text-shadow: 0 0 18px rgba(255, 200, 80, 0.6);
+}
+
+#arenaH button {
+  margin-top: 6px;
+  font:
+    800 11px 'Nunito Sans',
+    sans-serif;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(229, 72, 77, 0.5);
+  background: rgba(229, 72, 77, 0.15);
+  color: #ffd0d0;
+  cursor: var(--cur-luz);
+}
+
+@media (max-width: 760px) {
+  #arenaH {
+    min-width: 0;
+    width: 94vw;
+    top: 58px;
+  }
+}
+
+.ar-m {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.ar-m button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: linear-gradient(#2a2016, #16110c);
+  color: var(--ink);
+  cursor: var(--cur-luz);
+  text-align: left;
+}
+
+.ar-m button b {
+  font:
+    900 26px Cinzel,
+    serif;
+  color: var(--gold2);
+}
+
+.ar-m small {
+  color: var(--mut);
+}
+
+.arcfg .row {
+  flex-wrap: wrap;
+}
+
+.arbot span {
+  min-width: 70px;
+  font-weight: 800;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+
+.arbot select {
+  font:
+    700 13px 'Nunito Sans',
+    sans-serif;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid #5a4630;
+  background: #0b0a09;
+  color: #f1ead8;
+}
+
+.arcfg .row button {
+  background: rgba(0, 0, 0, 0.35) !important;
+  border: 1px solid #5a4630 !important;
+  color: #eadfc6;
+  box-shadow: none;
+  min-height: 34px;
+  padding: 0 10px;
+}
+
+.arcfg .row button[aria-pressed='true'] {
+  border-color: #ffd166 !important;
+  background: rgba(201, 162, 39, 0.22) !important;
+  color: #fff;
+}
+
+.arcfg .row .chips button[style] {
+  font-weight: 900;
+}
+
+.pvpbox .row button {
+  background: rgba(0, 0, 0, 0.35) !important;
+  border: 1px solid #5a4630 !important;
+  color: #eadfc6;
+}
+
+.pvpbox .row button[aria-pressed='true'] {
+  border-color: #ffd166 !important;
+  background: rgba(201, 162, 39, 0.22) !important;
+  color: #fff;
+}
+
+@media (min-width: 761px) {
+  #arenaH {
+    top: calc(var(--topb) + 4px);
+  }
+}
+
+.nb i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 9px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c, #b07cf7) 78%, #fff),
+    var(--c, #8a55d0) 45%,
+    color-mix(in srgb, var(--c, #6b3fa0) 60%, #000)
+  );
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c, #b07cf7) 50%, transparent);
+  transition: width 0.35s;
+}
+
+.nb span {
+  position: relative;
+  display: block;
+  text-align: center;
+  font:
+    900 11px/16px 'Nunito Sans',
+    sans-serif;
+  color: #fff;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 3px #000;
+}
+
+.npc .nb {
+  width: 100%;
+}
+
+.nmis .nb {
+  margin: 5px 0 2px;
+}
+
+.pvmodo button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  align-items: center;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: 1px solid #4a3a26;
+  background: linear-gradient(180deg, #2a2016, #150f0a);
+  color: var(--ink);
+}
+
+.pvmodo .pi {
+  font-size: 40px;
+  grid-row: 1/3;
+}
+
+.pvmodo b {
+  font:
+    800 16px Cinzel,
+    serif;
+}
+
+.pvmodo small {
+  color: var(--mut);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.pvmodo button[aria-pressed='true'] {
+  border-color: #f2d488;
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.34), #1d150c);
+  box-shadow: 0 0 14px rgba(242, 212, 136, 0.22);
+  opacity: 1;
+}
+
+.pvmodo button:only-child {
+  grid-column: 1/-1;
+  opacity: 1 !important;
+  filter: none;
+}
+
+body.cel #arenaH {
+  width: calc(100vw - 12px);
+  max-width: 520px;
+  min-width: 0;
+}
+
+body.cel.deitado #arenaH {
+  width: min(420px, 46vw);
+}

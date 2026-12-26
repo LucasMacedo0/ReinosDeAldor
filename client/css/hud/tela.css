@@ -1,0 +1,16 @@
+/* hud/tela.css — separado de: telas.css, cel103.css */
+
+#view {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body.cel #hud .frame {
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 3px 10px rgba(0, 0, 0, 0.35);
+}

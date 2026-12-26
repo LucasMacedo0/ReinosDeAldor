@@ -1,0 +1,19 @@
+/* janelas/missoes.4.css — separado de: v46.css */
+
+.nper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  border: 1px solid #5a4630;
+  background: radial-gradient(60% 120% at 12% 50%, rgba(242, 212, 136, 0.16), transparent), #120d09;
+}
+
+.ntit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 8px;
+}

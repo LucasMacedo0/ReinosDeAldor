@@ -1,0 +1,102 @@
+/* adm/painel.3.css — separado de: adm.css, social.css, v46.css, cel103.css */
+
+.cmds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+
+.cmd .go {
+  min-height: 34px;
+  border-radius: 5px;
+  border: 1px solid #ff9a9a;
+  background: linear-gradient(180deg, #c9454b, #7c1a1e);
+  color: #fff;
+  font-weight: 900;
+  padding: 0 12px;
+}
+
+.cmd.on {
+  border-color: #5bd06a;
+  box-shadow: 0 0 0 1px #5bd06a inset;
+}
+
+/* números */
+.numd {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  line-height: 1.45;
+}
+
+.numg {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 130px;
+}
+
+.numr {
+  display: grid;
+  grid-template-columns: 110px 1fr 100px;
+  gap: 10px;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 13px;
+}
+
+.numr .a,
+.numl .a {
+  background: #5b8fd6;
+}
+
+.numr .p,
+.numl .p {
+  background: #e0705a;
+}
+
+.numl .b {
+  background: #f2c94c;
+}
+
+.numl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--mut);
+  margin: 8px 0 0;
+}
+
+.adst {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.adst button {
+  cursor: var(--cur-luz);
+}
+
+.af3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.cmd .go {
+  border-radius: 8px;
+  min-height: 40px;
+  border-color: #d8776c;
+}
+
+.rkp.adm {
+  font-size: 12px;
+  color: #ff8a8a;
+}
+
+.celG .adm {
+  border-color: #c0605a;
+}

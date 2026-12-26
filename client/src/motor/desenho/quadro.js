@@ -1,0 +1,903 @@
+import '../../jogo/mundo/clima.js'; // ordem de carga
+import { T, fmt, pick, clamp, $ } from '../../core/util.js';
+import { STATS } from '../../regras/atributos.js';
+import { CH, ACCT, ADMF } from '../../servicos/conta.js';
+import { QUESTS } from '../../dados/chefes.js';
+import { GATHER, PETS } from '../../dados/itens.js';
+import {
+  now,
+  P,
+  ch_,
+  cw,
+  dpr,
+  vw,
+  camX,
+  TX,
+  $set_TX,
+  vh,
+  camY,
+  MAP,
+  RUN,
+  amb,
+  WX,
+  CORPSES,
+  $set_CORPSES,
+  CITIZ,
+  NPCE,
+  ALLY,
+  MONS,
+  goal,
+  A,
+  $set_camY,
+  $set_camX,
+  zoom,
+  $set_vh,
+  $set_vw,
+  $set_zoom,
+  $set_dpr,
+  $set_ch_,
+  $set_cw,
+} from '../../core/estado.js';
+import { brilhoTex, luzTex, txtQ, textoPronto, APPLE, CELULAR } from './carimbos.js';
+import { spriteTop, drawSprite } from '../personagem/sprites.js';
+import { luzesDe, fumacasDe, chamasDe, drawObj, drawObjAnim, objBox, objsVis } from './objetos.js';
+import { tex, drawGround } from './chao.js';
+import { FX, drawFX, rnd, part, ecen, drawDecals } from '../efeitos/particulas.js';
+import { drawAnims, animLights } from '../efeitos/animacoes.js';
+import { cityZone } from '../../jogo/mundo/cidades.js';
+import { pos } from '../../jogo/mundo/mapas.js';
+import { drawTarget, HOV } from '../../jogo/combate/macro.js';
+import { petName } from '../../jogo/pets/aliados.js';
+import { drawInteriorWindows } from '../../jogo/mundo/interiores.js';
+import { drawHouseOverlay, houseData } from '../../jogo/casa/casa.js';
+import { cosFront, cosBack } from '../../jogo/heroi/cosmeticos.js';
+import { drawCrops } from '../../jogo/profissoes/horta.js';
+import { drawFarmBubbles } from '../../jogo/profissoes/animais.js';
+import { drawClima, dayDark, gameHour } from '../../jogo/mundo/clima.js';
+import { uiArea, log, SCREEN } from '../../interface/base.js';
+import { admHud, admDraw } from '../../adm/desenho.js';
+import { drawBubbles } from '../../interface/hud/chat.js';
+import { OL, remotes } from '../../rede/online.js';
+import { drawEmote } from '../../rede/social.js';
+import { PT } from '../../rede/partidas.js';
+import { drawQPortal } from '../../rede/quests.js';
+import { VIS } from '../../jogo/casa/quintal-porao-visitas.js';
+import { zonaSombria } from '../../jogo/mundo/castelos.js';
+import { guildaNome, GL } from '../../interface/janelas/guilda.js';
+import { titCor } from '../../jogo/dungeon/torre.js';
+import { livre79 } from '../../interface/hud/tela-livre.js';
+/* =====================================================================
+   RENDERIZAÇÃO E LAÇO PRINCIPAL
+   ===================================================================== */
+const cv = $('cv'),
+  ctx = cv.getContext('2d', { alpha: false }),
+  lc = document.createElement('canvas'),
+  lx = lc.getContext('2d');
+const FLC = {};
+let area = '';
+/* ---------- qualidade gráfica: Automático baixa sozinho quando o FPS cai ---------- */
+const GFX_LV = {
+  alta: { mp: 3.2e6, dpr: 2, ld: 4, fog: 4, glow: 1, pskip: 0, wx: 1 },
+  media: { mp: 1.9e6, dpr: 1.25, ld: 4, fog: 2, glow: 1, pskip: 0.4, wx: 0.6 },
+  baixa: { mp: 1e6, dpr: 1, ld: 6, fog: 0, glow: 0, pskip: 0.7, wx: 0.3 },
+};
+/* celular em HD (v105): nitidez de tela de celular em todos os níveis */
+if (CELULAR) {
+  Object.assign(GFX_LV.alta, { mp: 2.6e6, dpr: 3, pskip: 0.25 });
+  Object.assign(GFX_LV.media, { mp: 1.7e6, dpr: 2, pskip: 0.5 });
+  Object.assign(GFX_LV.baixa, { mp: 1.1e6, dpr: 1.5, ld: 4 });
+}
+const GFX = {
+  mode: (() => {
+    try {
+      return localStorage.getItem('aldor-gfx') || 'auto';
+    } catch (e) {
+      return 'auto';
+    }
+  })(),
+  lvl: 'alta',
+  fps: 60,
+  n: 0,
+  t0: 0,
+  low: 0,
+  bom: 0,
+  res: 1,
+  sobe: 0,
+  preso: 0,
+  antes: null,
+  showFps: (() => {
+    try {
+      return localStorage.getItem('aldor-fps') === '1';
+    } catch (e) {
+      return false;
+    }
+  })(),
+};
+GFX.lvl =
+  GFX.mode !== 'auto' ? GFX.mode : !APPLE && (CELULAR || (navigator.hardwareConcurrency || 8) <= 4) ? 'media' : 'alta';
+const gq = () => GFX_LV[GFX.lvl] || GFX_LV.alta;
+function setGfx(mode) {
+  GFX.mode = mode;
+  try {
+    localStorage.setItem('aldor-gfx', mode);
+  } catch (e) {}
+  GFX.lvl = mode === 'auto' ? 'alta' : mode;
+  GFX.low = GFX.bom = 0;
+  GFX.res = 1;
+  GFX.sobe = GFX.preso = 0;
+  GFX.antes = null;
+  resize();
+}
+/* a nitidez nunca desce daqui: no celular continua mais fina que os pontos da tela de um computador comum */
+const nitidezMin = () => (CELULAR ? 1.8 : 1.25);
+/* mede o FPS a cada 3 s. No Automático (v110), primeiro mexe um pouco na nitidez e só depois na qualidade dos efeitos.
+   Se baixar não ajudou, o limite é do aparelho (tela de 30 quadros, economia de bateria): volta tudo para o máximo e para de mexer. */
+function gfxTick(t) {
+  GFX.n++;
+  if (!GFX.t0) GFX.t0 = t;
+  if (t - GFX.t0 < 3000) return;
+  GFX.fps = (GFX.n * 1000) / (t - GFX.t0);
+  GFX.n = 0;
+  GFX.t0 = t;
+  if (GFX.mode !== 'auto' || document.hidden || SCREEN !== 'game') {
+    GFX.low = GFX.bom = 0;
+    return;
+  }
+  if (GFX.preso) return;
+  if (GFX.fps >= 50) {
+    GFX.low = 0;
+    /* folga por 15 s: devolve um pouco da nitidez, sem voltar ao ponto que já não deu certo */
+    if (GFX.res < 1 && GFX.fps >= 57 && ++GFX.bom >= 5 && t > GFX.sobe) {
+      GFX.bom = 0;
+      GFX.res = Math.min(1, GFX.res + 0.1);
+      GFX.sobe = t + 60e3;
+      resize();
+    }
+    return;
+  }
+  GFX.bom = 0;
+  if (++GFX.low < 2) return;
+  GFX.low = 0;
+  const antes = GFX.antes;
+  const fundo = GFX.lvl === 'baixa' && !(dpr > nitidezMin() + 0.05 && GFX.res > 0.65);
+  if (antes && fundo && GFX.fps < antes.fps * 1.12) {
+    Object.assign(GFX, { preso: 1, res: 1, lvl: antes.lvl, antes: null });
+    resize();
+    return;
+  }
+  if (!antes) GFX.antes = { fps: GFX.fps, lvl: GFX.lvl };
+  GFX.sobe = t + 120e3;
+  if (dpr > nitidezMin() + 0.05 && GFX.res > 0.65) {
+    GFX.res -= 0.12;
+    resize();
+    return;
+  }
+  if (GFX.fps < 40 && GFX.lvl !== 'baixa') {
+    GFX.lvl = GFX.lvl === 'alta' ? 'media' : 'baixa';
+    resize();
+    log(
+      `Gráficos ajustados para ${GFX.lvl === 'media' ? 'Média' : 'Baixa'} para o jogo rodar mais liso (Menu → Gráficos).`,
+      'b',
+    );
+  }
+}
+let VIG = null;
+const LUZ9 = { m: 40, n: 9, x: 0, y: 0, vw: 0, M: null, lit: false };
+function resize() {
+  const r = cv.getBoundingClientRect();
+  $set_cw(r.width);
+  $set_ch_(r.height);
+  $set_dpr(Math.min(gq().dpr, window.devicePixelRatio || 1));
+  {
+    const mp = cw * ch_ * dpr * dpr,
+      lim = gq().mp;
+    if (mp > lim) $set_dpr(dpr * Math.sqrt(lim / mp));
+  }
+  $set_dpr(Math.max(Math.min(dpr, nitidezMin()), dpr * GFX.res));
+  VIG = null;
+  cv.width = Math.max(1, Math.round(cw * dpr));
+  cv.height = Math.max(1, Math.round(ch_ * dpr));
+  zoomTela();
+  {
+    let ld = gq().ld;
+    if (APPLE) ld = Math.min(ld, Math.sqrt((cw * ch_) / 70000));
+    lc.width = Math.ceil(cw / ld) || 1;
+    lc.height = Math.ceil(ch_ / ld) || 1;
+  } // no Safari o mapa de luz precisa de tamanho mínimo para usar a placa de vídeo
+}
+/* zoom do jogo (roda do mouse, pinça no celular): só muda a câmera, a interface fica do mesmo tamanho */
+const ZOOM = { z: 1, al: 1, min: 0.55, max: 1.6 };
+try {
+  ZOOM.z = ZOOM.al = Math.min(ZOOM.max, Math.max(ZOOM.min, +localStorage.getItem('aldor-zoom') || 1));
+} catch (e) {}
+function zoomTela() {
+  $set_zoom(cw < 700 ? clamp(cw / (11 * T), 1.15, 1.5) : ch_ < 521 && cw < 1000 ? 1.12 : clamp(cw / (24 * T), 1.35, 2));
+  $set_zoom(zoom * (ADMF.zoom * ZOOM.z * (ZOOM.chefe || 1)));
+  $set_vw(cw / zoom);
+  $set_vh(ch_ / zoom);
+}
+const ro = new ResizeObserver(resize);
+ro.observe(cv);
+function flames(kind) {
+  if (FLC[kind]) return FLC[kind];
+  const R = A.city.rects;
+  const col =
+    {
+      fire: null,
+      esgoto: '#8dff6a',
+      cripta: '#5dff9a',
+      pantano: '#b6ff4a',
+      abismo: '#c084fc',
+      gelo: '#7fd3ff',
+      natal: '#ff6b6b',
+      cristal: '#6ff0ff',
+      lava: '#ff7a2f',
+    }[kind] || null;
+  return (FLC[kind] = [0, 1, 2, 3].map(i => {
+    const r = R['flame' + i],
+      k = document.createElement('canvas');
+    k.width = r[2];
+    k.height = r[3];
+    const g = k.getContext('2d');
+    g.drawImage(A.cityAtlas, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    if (col) {
+      g.globalCompositeOperation = 'source-atop';
+      g.globalAlpha = 0.6;
+      g.fillStyle = col;
+      g.fillRect(0, 0, r[2], r[3]);
+    }
+    return k;
+  }));
+}
+/* bolhas que sobem e estouram nos líquidos (lava, esgoto, pântano…) */
+const BUB = {
+  lava: ['#ffb347', '#ff6a1f'],
+  esgoto: ['#9be37c', '#5a8a2a'],
+  pantano: ['#b6ff4a', '#6a8a20'],
+  abismo: ['#c084fc', '#5b21b6'],
+  gelo: ['#cfefff', '#7fd3ff'],
+  natal: ['#cfefff', '#7fd3ff'],
+};
+function liquidBubbles() {
+  const cols = BUB[MAP.theme] || ['#9fd0ff', '#4a7ab0'],
+    L = MAP.liquid,
+    n = MAP.theme === 'lava' ? 3 : 1;
+  for (let i = 0; i < n; i++) {
+    const [x, y] = L[(Math.random() * L.length) | 0];
+    if (x * T < camX - T || x * T > camX + vw || y * T < camY - T || y * T > camY + vh) continue;
+    if (Math.random() < 0.5)
+      part({
+        x: x * T + rnd(4, 28),
+        y: y * T + rnd(6, 28),
+        life: rnd(600, 1100),
+        s0: 1.5,
+        s1: rnd(4, 7),
+        col: cols[0],
+        col2: cols[1],
+        shape: 'bubble',
+        blend: 'source-over',
+        a: 0.9,
+        drag: 1,
+      });
+  }
+}
+function zoneName() {
+  if (!P || !MAP) return ['', '', 'castle'];
+  if (MAP.raide)
+    return PT && PT.k === 'quest'
+      ? [QUESTS[PT.m.ch].n, 'Santuário das Quests', 'portal']
+      : [PT && PT.B ? 'Santuário de ' + PT.B.n.split(',')[0] : 'Santuário', 'Raide', 'skull-crossed-bones'];
+  if (MAP.porao) return ['Porão secreto', `${houseData().por.n}º subsolo`, 'ore'];
+  if (MAP.torre) return ['Torre Infinita', RUN ? RUN.fi.nome : MAP.torre.n, 'castle'];
+  if (MAP.kind === 'dungeon')
+    return [MAP.d.nome, `Andar ${RUN ? RUN.floor : 1} · ${A.dthemes.themes[MAP.theme].n}`, 'skull-crossed-bones'];
+  const z = cityZone(MAP, P.x, P.y),
+    nm = MAP.id === 'casa' && !MAP.inside && VIS ? 'Casa de ' + VIS.ch.name : MAP.def.nome;
+  return z ? [z.n, nm + ' · ' + z.s, z.i] : [nm, MAP.def.sub || '', MAP.def.icone || 'castle'];
+}
+function label(t, x, y, c, font) {
+  const e = textoPronto(
+    t,
+    c,
+    font || '700 10px Cinzel, Georgia, serif',
+    ZOOM.al === ZOOM.z ? zoom * dpr : txtQ || zoom * dpr,
+  );
+  ctx.drawImage(e.c, x - e.ox, y - e.oy, e.w, e.h);
+}
+function hpbar(x, y, p, w = 30, col) {
+  ctx.fillStyle = 'rgba(0,0,0,.85)';
+  ctx.fillRect(x - w / 2 - 1, y, w + 2, 5);
+  ctx.fillStyle = col || (p > 0.5 ? '#5bd06a' : p > 0.25 ? '#f2c94c' : '#ef4444');
+  ctx.fillRect(x - w / 2, y + 1, Math.max(0, w * p), 3);
+}
+function nameCol(m) {
+  if (m.boss) return '#ff9be0';
+  const d = m.lvl - CH.lvl;
+  return d >= 5 ? '#ff7b7b' : d >= -2 ? '#ffd166' : '#c8f7b8';
+}
+function render() {
+  if (!MAP) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#07090b';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    return;
+  }
+  let [fx, fy] = P
+    ? pos(P)
+    : [MAP.start[0] * T + Math.sin(now / 16000) * 520, MAP.start[1] * T - 200 + Math.cos(now / 21000) * 260];
+  const W = MAP.W * T,
+    H = MAP.H * T;
+  /* v79: o herói fica no centro do espaço livre entre os painéis, e perto da borda a câmera continua andando para ele não entrar embaixo de nada */
+  const L9 = P && typeof livre79 === 'function' ? livre79() : { t: 0, b: 0, l: 0, r: 0 },
+    lt = L9.t / zoom,
+    lb = L9.b / zoom,
+    ll = L9.l / zoom,
+    lr = L9.r / zoom,
+    hv = vh - lt - lb;
+  $set_camX(vw >= W + ll + lr ? (W - vw) / 2 : clamp(fx + T / 2 - vw / 2, -ll, W - vw + lr));
+  $set_camY(hv >= H ? (H - hv) / 2 - lt : clamp(fy + T / 2 - lt - hv / 2, -lt, H - vh + lb));
+  if (MAP.inside && MAP.inside.own && vh < H + T * 3.4)
+    $set_camY(clamp(fy + T / 2 - vh / 2, -T * 1.7, Math.max(-T * 1.7, H - vh))); // sobra em cima para a placa com o nome do dono
+  if (MAP.raide) $set_camY(clamp(camY - vh * 0.16, -lt, H - vh + lb)); // na raide a câmera olha para cima, para o Colosso aparecer inteiro
+  if (FX.shake) {
+    $set_camX(camX + rnd(-FX.shake, FX.shake) / zoom);
+    $set_camY(camY + rnd(-FX.shake, FX.shake) / zoom);
+  }
+  const q = zoom * dpr;
+  $set_camX(Math.round(camX * q) / q);
+  $set_camY(Math.round(camY * q) / q);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (camX < 0 || camY < 0 || camX + vw > W || camY + vh > H || (!MAP.ground && !MAP._cheio)) {
+    ctx.fillStyle = '#050608';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+  }
+  ctx.setTransform(q, 0, 0, q, -camX * q, -camY * q);
+  ctx.imageSmoothingEnabled = false;
+  const sx = Math.max(0, Math.floor(camX)),
+    sy = Math.max(0, Math.floor(camY)),
+    sw = Math.min(W - sx, Math.ceil(vw) + 2),
+    sh = Math.min(H - sy, Math.ceil(vh) + 2);
+  drawGround(ctx, MAP);
+  // líquidos e água
+  if (MAP.kind === 'dungeon') {
+    const TI = A.theme[MAP.theme],
+      off = Math.floor(now / 90) % 256;
+    ctx.globalAlpha = 0.5 + 0.3 * Math.sin(now / 700);
+    for (const [x, y, l = 0, t = 0, r = 0, b = 0] of MAP.liquid) {
+      if (x * T < camX - T || x * T > camX + vw || y * T < camY - T || y * T > camY + vh) continue;
+      tex(
+        ctx,
+        TI,
+        ((x * T + off) % 224) + l,
+        576 + 256 + ((y * T) % 224) + t,
+        32 - l - r,
+        32 - t - b,
+        x * T + l,
+        y * T + t,
+      );
+    }
+    ctx.globalAlpha = 1;
+  } else {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(120,190,230,.16)';
+    for (const [wx, wy] of MAP.water) {
+      if (wx * T < camX - T || wx * T > camX + vw || wy * T < camY - T || wy * T > camY + vh) continue;
+      const o = (now / 45 + wx * 13 + wy * 7) % 40;
+      ctx.fillRect(wx * T + ((o * 1.3) % 28), wy * T + ((wx * 7 + wy * 3) % 26) + 3, 6, 1);
+      ctx.fillRect(wx * T + ((o * 2.1 + 11) % 26), wy * T + ((wx * 5 + wy * 11) % 24) + 6, 4, 1);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  if (MAP.inside) {
+    drawInteriorWindows(ctx);
+    drawHouseOverlay(ctx);
+  }
+  drawDecals(ctx);
+  if (typeof drawAnims === 'function') drawAnims(ctx, 'g');
+  drawCrops(ctx);
+  // lava pintada nas cidades: brilho pulsando
+  if (MAP.lava && MAP.lava.length) {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.12 + 0.08 * Math.sin(now / 400);
+    ctx.fillStyle = '#ff7a1a';
+    for (const [x, y] of MAP.lava)
+      if (x * T > camX - T && x * T < camX + vw && y * T > camY - T && y * T < camY + vh)
+        ctx.fillRect(x * T, y * T, T, T);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  if (MAP.exit) {
+    const x = MAP.exit[0] * T + 16,
+      y = MAP.exit[1] * T + 22;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, 0.5);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      ctx.strokeStyle = `rgba(150,200,255,${0.5 - i * 0.12})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14 + i * 5 + Math.sin(now / 300 + i) * 2, now / 600 + i, now / 600 + i + 4.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  if (goal && P && P.path && P.path.length) {
+    ctx.strokeStyle = 'rgba(242,212,136,.75)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(goal.x * T + 16, goal.y * T + 24, 10, 4, 0, 0, 7);
+    ctx.stroke();
+  }
+  if (HOV.m && HOV.m !== P.tgt && HOV.m.hp > 0 && MONS.includes(HOV.m)) drawTarget(ctx, HOV.m, 1);
+  if (P && P.tgt) drawTarget(ctx, P.tgt);
+  // objetos e entidades ordenados
+  const ox0 = camX - 220,
+    ox1 = camX + vw + 220,
+    oy0 = camY - 40,
+    oy1 = camY + vh + 360,
+    pp = P ? pos(P) : [0, 0],
+    list = [];
+  objsVis(MAP, ox0, oy0, ox1, oy1, list);
+  if (MAP.portals)
+    for (const p of MAP.portals) {
+      const o = { s: 'portal', x: p.x * T + 16 - 64, y: (p.y + 1) * T - 176, tint: '#46d9ff', ta: 0.75 };
+      list.push({ k: (p.y + 1) * T, o, b: objBox(o), portal: 1 });
+    }
+  for (const e of [
+    ...MONS,
+    ...ALLY,
+    ...NPCE.filter(n => !n.dentro),
+    ...CITIZ,
+    ...(typeof remotes === 'function' ? remotes() : []),
+    ...CORPSES,
+    ...(P && !P.dead ? [P] : P && P.dead ? [P] : []),
+  ]) {
+    const [x, y] = pos(e);
+    if (x > camX - 160 && x < camX + vw + 96 && y > camY - 160 && y < camY + vh + 160)
+      list.push({ k: y + T - (e.deadT ? 20 : 0), e, x, y });
+  }
+  list.sort((a, b) => a.k - b.k);
+  for (const it of list) {
+    if (it.qp) {
+      drawQPortal(ctx, it.qp);
+      continue;
+    }
+    if (it.fn) {
+      it.fn(ctx);
+      continue;
+    }
+    if (it.o) {
+      const o = it.o,
+        b = it.b;
+      let a = 1;
+      if (
+        P &&
+        (o.occ ||
+          /^(big|oak|pine|tall|maple|apple|cherry|house|temple|xtree|tent|portal|x:cas|x:sobrado|x:cabana|x:celeiro|x:capela|x:ferraria|x:iurta|x:barraca|x:moinho|x:torre|x:tenda|x:portao|x:arco|x:estatua|x:obelisco|x:cogumelo_g)/.test(
+            o.s,
+          ))
+      ) {
+        const px = pp[0] + 16,
+          py = pp[1] + 8,
+          by = it.k;
+        const hw = (b.lw || b.w) / 2 - 6;
+        if (px > b.cx - hw && px < b.cx + hw && py > b.foot - (b.lh || b.h) - 16 && py < by - 8 && pp[1] + T < by + 2)
+          a = 0.5;
+      }
+      o.anim ? drawObjAnim(ctx, o, a) : drawObj(ctx, o, a);
+    } else {
+      const e = it.e,
+        al =
+          e.deadT && e !== P
+            ? Math.max(0, 1 - Math.max(0, now - e.deadT - 700) / 800)
+            : e === P && ADMF.fan && ACCT && ACCT.adm
+              ? 0.5
+              : 1,
+        cs = e === P || e.cos;
+      if (cs) cosBack(ctx, e, it.x, it.y);
+      drawSprite(ctx, e, it.x, it.y, al);
+      if (cs) cosFront(ctx, e, it.x, it.y);
+    }
+  }
+  $set_CORPSES(CORPSES.filter(c => now - c.deadT < 1500));
+  const fi = Math.floor(now / 110) % 4;
+  for (const f of chamasDe(MAP)) {
+    if (f.x < camX - 40 || f.x > camX + vw + 40 || f.y < camY - 80 || f.y > camY + vh + 40) continue;
+    const F = flames(f.k || 'fire')[(fi + ((f.x / 32) | 0)) % 4],
+      s = (f.s || 1) * (1 + 0.07 * Math.sin(now / 70 + f.x) + 0.04 * Math.sin(now / 23 + f.y)),
+      sw = 1 + 0.05 * Math.sin(now / 50 + f.y);
+    ctx.drawImage(F, f.x - 12 * s * sw, f.y - 34 * s, 24 * s * sw, 48 * s);
+    if (Math.random() < 0.05)
+      part({
+        x: f.x + rnd(-4, 4),
+        y: f.y - 20 * s,
+        vx: rnd(-12, 12),
+        vy: rnd(-70, -40),
+        life: rnd(500, 900),
+        s0: 2.4,
+        s1: 0.5,
+        col: f.k === 'fire' || !f.k ? '#ffc062' : '#ffffff',
+        shape: 'spark',
+        drag: 0.99,
+      });
+  }
+  if (MAP.kind === 'dungeon' && MAP.liquid.length) liquidBubbles();
+  const FUM = fumacasDe(MAP);
+  if (FUM)
+    for (const s of FUM)
+      if (Math.random() < 0.02 && s.x > camX && s.x < camX + vw && s.y > camY - 40 && s.y < camY + vh)
+        part({
+          x: s.x,
+          y: s.y,
+          vx: rnd(4, 12),
+          vy: rnd(-22, -12),
+          life: 3200,
+          s0: 6,
+          s1: 22,
+          col: 'rgba(200,200,210,1)',
+          shape: 'smoke',
+          blend: 'source-over',
+          a: 0.25,
+          drag: 1,
+        });
+  // iluminação
+  let target;
+  if (MAP.kind === 'dungeon') target = MAP.amb;
+  else if (MAP.inside)
+    target = MAP.inside.castelo ? [22, 14, 16, MAP.inside.castelo > 1 ? 0.68 : 0.42] : [34, 18, 8, 0.5];
+  else {
+    const h = gameHour(),
+      d = dayDark(h) + (WX.type === 'rain' ? 0.12 : WX.type === 'snow' ? 0.05 : 0) + (MAP.def.escuro || 0);
+    const dusk = h >= 16 && h < 20 ? 1 - Math.abs(h - 18) / 2 : 0,
+      ab = MAP.amb || [14, 16, 40];
+    target = [ab[0] + dusk * 50, ab[1] + dusk * 10, ab[2] - dusk * 10, Math.min(0.75, d)];
+    const zs = P && MAP.zonas && typeof zonaSombria === 'function' && zonaSombria(P.x, P.y);
+    if (zs) target = [34, 12, 62, Math.max(target[3], zs.esc)];
+  }
+  for (let i = 0; i < 4; i++) amb[i] += (target[i] - amb[i]) * 0.05;
+  /* v105: no celular e no Safari o mapa de luz é um pouco maior que a tela, fica preso ao chão e só é refeito a cada 3 quadros */
+  const LM = LUZ9.m,
+    novaLuz =
+      !LM ||
+      LUZ9.M !== MAP ||
+      FX.lit ||
+      LUZ9.lit ||
+      ++LUZ9.n >= 3 ||
+      LUZ9.vw !== vw ||
+      Math.abs(camX - LM - LUZ9.x) > LM - 2 ||
+      Math.abs(camY - LM - LUZ9.y) > LM - 2;
+  if (novaLuz) {
+    LUZ9.n = 0;
+    LUZ9.M = MAP;
+    LUZ9.vw = vw;
+    LUZ9.lit = !!FX.lit;
+    LUZ9.x = camX - LM;
+    LUZ9.y = camY - LM;
+    const LX = LUZ9.x,
+      LY = LUZ9.y;
+    lx.setTransform(1, 0, 0, 1, 0, 0);
+    lx.globalCompositeOperation = 'source-over';
+    lx.clearRect(0, 0, lc.width, lc.height);
+    lx.fillStyle = `rgba(${amb[0] | 0},${amb[1] | 0},${amb[2] | 0},${amb[3]})`;
+    lx.fillRect(0, 0, lc.width, lc.height);
+    lx.globalCompositeOperation = 'destination-out';
+    const LT = luzTex(),
+      L2 = lc.width / (vw + LM * 2),
+      glows = [],
+      night = amb[3];
+    const hole = (x, y, r, s) => {
+      const X = (x - LX) * L2,
+        Y = (y - LY) * L2,
+        RR = r * L2;
+      if (X < -RR || Y < -RR || X > lc.width + RR || Y > lc.height + RR) return false;
+      lx.globalAlpha = Math.min(1, s);
+      lx.drawImage(LT, X - RR, Y - RR, RR * 2, RR * 2);
+      lx.globalAlpha = 1;
+      return true;
+    };
+    for (const l of luzesDe(MAP)) {
+      if (l.n && night < 0.2) continue;
+      const fl = l.f
+        ? 0.88 + Math.sin(now / 95 + l.x) * 0.06 + Math.sin(now / 37 + l.y) * 0.04 + (Math.random() < 0.03 ? -0.08 : 0)
+        : l.p !== undefined
+          ? 0.8 + 0.25 * Math.sin(now / 520 + l.p)
+          : 1;
+      if (hole(l.x, l.y, l.r * fl, 0.95) && !l.lq) glows.push([l, fl]);
+    }
+    for (const p of FX.projs) hole(p.x, p.y, 70, 0.7);
+    if (typeof animLights === 'function') animLights(hole);
+    if (MAP.portals)
+      for (const p of MAP.portals) {
+        if (hole(p.px, p.py - 50, 190, 0.9))
+          glows.push([{ x: p.px, y: p.py - 50, r: 190, c: [70, 210, 255], f: 1 }, 1]);
+      }
+    for (const r of FX.pillars) hole(r.x, r.y - 30, 110, 0.8 * (1 - r.t / r.life));
+    if (P) {
+      const [cx, cy] = ecen(P);
+      hole(cx, cy, MAP.kind === 'dungeon' ? 170 : 200, 0.8);
+    }
+    if (FX.lit) {
+      lx.globalAlpha = 0.85 * (1 - FX.lit.t / FX.lit.life);
+      lx.fillStyle = '#000';
+      lx.fillRect(0, 0, lc.width, lc.height);
+      lx.globalAlpha = 1;
+    }
+    // brilhos coloridos e vinheta entram no mesmo mapa de luz: uma única passada na tela inteira (era a parte mais pesada do quadro)
+    if (gq().glow) {
+      lx.globalCompositeOperation = 'lighter';
+      for (const [l, fl] of glows) {
+        const r = l.r * 0.75 * fl * L2,
+          X = (l.x - LX) * L2,
+          Y = (l.y - LY) * L2;
+        let c = l.c;
+        if (l.x2)
+          c = [
+            [255, 80, 80],
+            [80, 255, 120],
+            [255, 220, 80],
+            [120, 160, 255],
+          ][Math.floor(now / 500) % 4];
+        lx.globalAlpha = Math.min(1, (l.f ? 0.2 : 0.12) * (0.4 + night * 0.8) * (MAP.kind === 'dungeon' ? 0.8 : 1));
+        lx.drawImage(brilhoTex(c[0], c[1], c[2]), X - r, Y - r, r * 2, r * 2);
+      }
+    }
+    if (MAP.kind === 'dungeon') {
+      lx.globalCompositeOperation = 'lighter';
+      lx.globalAlpha = 0.08;
+      const f = MAP.fog;
+      for (let i = 0; i < gq().fog; i++) {
+        const x = lc.width * (0.5 + 0.55 * Math.sin(now / 9000 + i * 2.1)),
+          y = lc.height * (0.5 + 0.45 * Math.cos(now / 11000 + i * 1.7)),
+          r = 320 * L2;
+        lx.drawImage(brilhoTex(f[0], f[1], f[2]), x - r, y - r, r * 2, r * 2);
+      }
+    } // neblina
+    lx.globalCompositeOperation = 'source-over';
+    lx.globalAlpha = 1;
+    if (!VIG) {
+      VIG = document.createElement('canvas');
+      const w = lc.width,
+        h = lc.height;
+      VIG.width = w;
+      VIG.height = h;
+      const g = VIG.getContext('2d'),
+        vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.4, w / 2, h / 2, Math.max(w, h) * 0.78);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(0,0,0,.42)');
+      g.fillStyle = vg;
+      g.fillRect(0, 0, w, h);
+    }
+    lx.drawImage(VIG, 0, 0);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'low';
+  ctx.drawImage(lc, LUZ9.x, LUZ9.y, vw + LM * 2, vh + LM * 2);
+  ctx.setTransform(q, 0, 0, q, -camX * q, -camY * q);
+  if (MAP.portals)
+    for (const p of MAP.portals) {
+      if (Math.abs(p.px - camX - vw / 2) > vw || Math.abs(p.py - camY - vh / 2) > vh) continue;
+      for (let i = 0; i < 2; i++)
+        part({
+          x: p.px + rnd(-26, 26),
+          y: p.py + rnd(-70, 10),
+          vx: rnd(-10, 10),
+          vy: rnd(-40, -10),
+          life: 900,
+          s0: rnd(4, 8),
+          col: pick(['#46d9ff', '#9ff3ff', '#ffffff']),
+        });
+    }
+  if (MAP.portal) {
+    const p = MAP.portal;
+    for (let i = 0; i < 2; i++)
+      part({
+        x: p.x + rnd(-26, 26),
+        y: p.y + rnd(-10, 60),
+        vx: rnd(-10, 10),
+        vy: rnd(-40, -10),
+        life: 900,
+        s0: rnd(4, 8),
+        col: pick(['#c58cff', '#8f6bff', '#ffffff']),
+      });
+  }
+  if (MAP.kind === 'dungeon' && MAP.exit && Math.random() < 0.3) {
+    const x = MAP.exit[0] * T + 16,
+      y = MAP.exit[1] * T + 20;
+    part({ x: x + rnd(-12, 12), y, vy: rnd(-50, -20), life: 800, s0: 5, col: '#9fd0ff' });
+  }
+  drawFX(ctx);
+  if (typeof drawAnims === 'function') drawAnims(ctx, 't');
+  if (typeof admDraw === 'function') admDraw(ctx);
+  if (typeof drawBubbles === 'function') drawBubbles(ctx);
+  drawWalkTrail(ctx);
+  if (typeof drawFarmBubbles === 'function' && MAP.id === 'casa') drawFarmBubbles(ctx);
+  // nomes e barras
+  for (const it of list) {
+    const e = it.e;
+    if (!e || e.deadT) continue;
+    const cx = it.x + 16,
+      top = it.y + T - spriteTop(e) - 4 - (e.lift || 0);
+    if (e.emo) drawEmote(ctx, e, cx, top - 6);
+    if (e === P) {
+      if (CH.look.tt && !PT)
+        label(CH.look.tt, cx, top - 9, titCor(CH.look.tt), 'italic 800 8px "Nunito Sans", sans-serif');
+      if (GL.min && !PT) guildaNome(GL.min, cx, top - (CH.look.tt ? 19 : 9));
+      label(CH.name, cx, top + 2, '#ffffff');
+      hpbar(cx, top + 5, P.hp / STATS.mhp);
+      if (P.shield > 0) hpbar(cx, top + 11, Math.min(1, P.shield / STATS.mhp), 30, '#ffe08a');
+      if (P.gather) {
+        const k = (now - P.gather.t0) / P.gather.dur;
+        hpbar(cx, top - 10, k, 34, '#7fd3ff');
+      }
+    } else if (e.kind === 'n') {
+      label(e.n, cx, top + 2, e.id === 'lia' ? '#ff9ed2' : '#f2d488');
+      label(e.role, cx, top + 12, '#e6dcc2', 'italic 700 8px "Nunito Sans", sans-serif');
+    } else if (e.kind === 'm' && e.dummy) label('Fantoche', cx, top, '#e6dcc2');
+    else if (e.gig) {
+    } else if (e.bt) {
+      label(e.M.n, cx, top, '#ff8a8a');
+      hpbar(cx, top + 3, e.hp / e.mhp, 34, '#ef4444');
+    } else if (e.kind === 'm') {
+      label(
+        (e.boss ? '★ ' : '') + e.M.n + ' · ' + fmt(e.lvl),
+        cx,
+        top,
+        nameCol(e),
+        e.boss ? '800 11px Cinzel, serif' : undefined,
+      );
+      hpbar(cx, top + 3, e.hp / e.mhp, e.boss ? 46 : 30);
+    } else if (e.kind === 'r' && e.mhp && PT) {
+      label(e.name, cx, top, '#9fd4ff');
+      hpbar(cx, top + 3, e.hp / e.mhp, 34);
+    } else if (e.kind === 'r') {
+      if (e.look && e.look.tt)
+        label(
+          String(e.look.tt).slice(0, 24),
+          cx,
+          top - 9,
+          titCor(e.look.tt),
+          'italic 800 8px "Nunito Sans", sans-serif',
+        );
+      if (e.g) guildaNome(e.g, cx, top - (e.look && e.look.tt ? 19 : 9));
+      label(e.name, cx, top + 2, OL.party.some(q => q.id === e.rid) ? '#7fd3ff' : '#9ff0c8');
+      label('nv ' + fmt(e.lvl || 1), cx, top + 12, '#c9e8d8', '700 8px "Nunito Sans", sans-serif');
+    } else if (e.kind === 'm' && e.pvp) {
+      label(e.M.n, cx, top, '#ff9a9a', '800 11px Cinzel, serif');
+      hpbar(cx, top + 3, e.hp / e.mhp, 40);
+    } else if (e.kind === 'a' && e.pm) {
+      label(e.M.n.split(' · ')[0], cx, top, '#9fe3ff');
+      hpbar(cx, top + 3, e.hp / e.mhp, 30, '#5bc0eb');
+    } else if (e.kind === 'a' && e.ah) {
+      label(e.M.n.split(' · ')[0], cx, top, '#7fd3ff');
+      hpbar(cx, top + 3, e.hp / e.mhp, 30, '#5bc0eb');
+    } else if (e.kind === 'a' && e.pet) {
+      const p = PETS.find(x => x.id === CH.pets.active);
+      if (p)
+        label(
+          petName(p, CH.pets.owned[p.id]).split(',')[0],
+          cx,
+          top + 4,
+          '#a9d4ff',
+          '700 8px "Nunito Sans", sans-serif',
+        );
+    }
+  }
+  if (MAP.nodes && (MAP.kind === 'city' || (RUN && RUN.d.mina)))
+    for (const n of MAP.nodes) {
+      const x = n.x * T + 16,
+        y = n.y * T - 12;
+      if (x < camX || x > camX + vw || y < camY || y > camY + vh) continue;
+      const G = n.lbl ? { n: n.lbl } : GATHER[n.k];
+      if (!G) continue;
+      ctx.globalAlpha = 0.7 + 0.3 * Math.sin(now / 400 + n.x);
+      label(G.n, x, y - (n.k === 'pesca' ? -20 : 8), '#a9e8ff', '800 8px "Nunito Sans", sans-serif');
+      ctx.globalAlpha = 1;
+    }
+  $set_TX(TX.filter(t => now - t.t0 < 1100));
+  for (const t of TX) {
+    if (t.x < camX - 60 || t.x > camX + vw + 60) continue;
+    const k = (now - t.t0) / 1100;
+    ctx.globalAlpha = 1 - k * k;
+    label(
+      t.t,
+      t.x,
+      t.y - k * 30,
+      t.c,
+      (t.big ? '900 16px' : t.small ? '800 10px' : '900 13px') + ' "Nunito Sans", sans-serif',
+    );
+    ctx.globalAlpha = 1;
+  }
+  drawClima(ctx);
+  // tela: vinheta, flash
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (FX.flash) {
+    ctx.globalAlpha = FX.flash.a * (1 - FX.flash.t / FX.flash.life);
+    ctx.fillStyle = FX.flash.col;
+    ctx.fillRect(0, 0, cw, ch_);
+    ctx.globalAlpha = 1;
+  }
+  if (GFX.showFps) {
+    ctx.font = '800 11px "Nunito Sans", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = GFX.fps < 30 ? '#ff8a8a' : GFX.fps < 45 ? '#ffd166' : '#9ff0c8';
+    ctx.fillText(`${Math.round(GFX.fps)} FPS · ${GFX.lvl}`, 8, ch_ - 8);
+  }
+  if (typeof admHud === 'function') admHud(ctx);
+  const z = zoneName();
+  if (z[0] !== area) {
+    area = z[0];
+    uiArea(z);
+  }
+}
+
+/* trilha até o destino (NPC, ponto de coleta ou lugar clicado no mapa) */
+function drawWalkTrail(c) {
+  if (!P || !P.path || P.path.length < 2) return;
+  const L = P.path,
+    t = now / 120;
+  c.save();
+  for (let i = 0; i < L.length; i++) {
+    if (i % 2) continue;
+    const p = L[i],
+      a = Math.min(1, (L.length - i) / 6) * 0.85;
+    c.globalAlpha = a * (0.65 + 0.35 * Math.sin(t - i * 0.6));
+    c.fillStyle = '#ffe08a';
+    c.beginPath();
+    c.arc(p.x * T + 16, p.y * T + 22, 3.4, 0, 7);
+    c.fill();
+  }
+  const e = L[L.length - 1],
+    k = (now % 1200) / 1200;
+  c.globalAlpha = 1 - k;
+  c.strokeStyle = '#ffd166';
+  c.lineWidth = 2.5;
+  c.beginPath();
+  c.ellipse(e.x * T + 16, e.y * T + 26, 8 + k * 10, (8 + k * 10) * 0.45, 0, 0, 7);
+  c.stroke();
+  const n = P.talk && P.talk.kind === 'n' ? P.talk : null;
+  if (n) {
+    const [x, y] = pos(n);
+    c.globalAlpha = 0.8;
+    c.fillStyle = '#ffd166';
+    c.beginPath();
+    const by = y - 44 + Math.sin(now / 200) * 3;
+    c.moveTo(x + 16, by + 8);
+    c.lineTo(x + 10, by);
+    c.lineTo(x + 22, by);
+    c.fill();
+  }
+  c.restore();
+}
+
+export {
+  gq,
+  GFX,
+  cv,
+  label,
+  lx,
+  ctx,
+  render,
+  zoomTela,
+  ZOOM,
+  gfxTick,
+  nameCol,
+  setGfx,
+  resize,
+  drawWalkTrail,
+  flames,
+  zoneName,
+};
+export function $set_area(v) {
+  return (area = v);
+}
+export function $set_zoneName(v) {
+  return (zoneName = v);
+}
+export function $set_render(v) {
+  return (render = v);
+}
+export function $set_drawWalkTrail(v) {
+  return (drawWalkTrail = v);
+}

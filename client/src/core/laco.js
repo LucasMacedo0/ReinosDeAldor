@@ -1,0 +1,141 @@
+import '../motor/desenho/ajustes-safari.js'; // ordem de carga
+import { calcStats, STATS } from '../regras/atributos.js';
+import { saveAcct, CH, ADMF } from '../servicos/conta.js';
+import { CLOUD } from '../servicos/nuvem.js';
+import {
+  MAP,
+  dt,
+  TX,
+  $set_lastSave,
+  lastSave,
+  now,
+  RUN,
+  MONS,
+  $set_lastStat,
+  lastStat,
+  P,
+  $set_dt,
+  $set_now,
+} from './estado.js';
+import { updFX, FX } from '../motor/efeitos/particulas.js';
+import { maxMon } from '../jogo/dungeon/andares.js';
+import { updTele, updMonsters, spawnMon } from '../jogo/combate/monstros.js';
+import { updZones } from '../jogo/combate/habilidades.js';
+import { updPlayer } from '../jogo/heroi/movimento.js';
+import { autoTarget, macroTick } from '../jogo/combate/macro.js';
+import { updCitizens, updAllies } from '../jogo/pets/aliados.js';
+import { updArena } from '../jogo/combate/arena.js';
+import { updParty } from '../jogo/heroi/grupo.js';
+import { updFishing } from '../jogo/profissoes/pesca.js';
+import { updWeather } from '../jogo/mundo/clima.js';
+import { render, zoomTela, ZOOM, gfxTick } from '../motor/desenho/quadro.js';
+import { SCREEN } from '../interface/base.js';
+import { drawTitle } from '../interface/entrada/titulo.js';
+import { progParado } from '../servicos/progresso-offline.js';
+import { uiTick } from '../interface/hud/hud.js';
+import { drawFishUI } from '../interface/janelas/pesca.js';
+import { zoomChefe79 } from '../interface/hud/tela-livre.js';
+/* ---------------- laço ---------------- */
+let titT = 0,
+  last = performance.now(),
+  VT = performance.now();
+/* um passo do jogo, sem desenhar: usado com a janela aberta e também minimizada */
+function passo(t) {
+  const rd = Math.min(50, t - last);
+  last = t;
+  VT += rd * ADMF.ts;
+  $set_now(VT);
+  $set_dt(Math.min(250, rd * ADMF.ts));
+  if (ADMF.infmp && P && STATS) P.mp = STATS.mmp;
+  if (!(CH && P && MAP)) return;
+  if (now - lastStat > 1000) {
+    $set_lastStat(now);
+    calcStats(CH);
+  }
+  if (RUN) {
+    if (!RUN.bossAlive || MONS.length < 4) {
+      if (now > RUN.spawnT && MONS.length < maxMon()) {
+        RUN.spawnT = now + 550;
+        spawnMon();
+      }
+    }
+  }
+  macroTick();
+  autoTarget();
+  updMonsters();
+  updArena();
+  updPlayer();
+  updAllies();
+  if (typeof updParty === 'function') updParty();
+  updZones();
+  updTele();
+  updCitizens();
+  updFishing();
+  if (Date.now() - lastSave > 10000) {
+    $set_lastSave(Date.now());
+    saveAcct(1);
+  }
+}
+/* janela minimizada: recupera em passos de 50 ms o que passou desde a última batida */
+function fundoPasso(t) {
+  if (CLOUD.halt || SCREEN !== 'game') {
+    last = t;
+    return;
+  }
+  if (t - last > 20000) {
+    parado(t - last);
+    last = t - 50;
+  }
+  let n = 0;
+  while (t - last >= 50 && n++ < 40) {
+    passo(last + 50);
+    updFX(dt);
+  }
+  if (t - last > 2000) last = t;
+  FX.parts.length = 0;
+  if (FX.s3.length > 60) FX.s3.splice(0, FX.s3.length - 60);
+  if (TX.length > 40) TX.splice(0, TX.length - 40);
+}
+/* o aparelho parou o jogo de verdade (celular bloqueado, PC dormindo) */
+function parado(ms) {
+  if (ms > 60000 && typeof progParado === 'function') progParado(ms);
+}
+/* v107: um erro num quadro nunca para o jogo: o próximo quadro sempre vem */
+let FALHA = 0;
+function frame(t) {
+  try {
+    quadro(t);
+  } catch (e) {
+    if (FALHA++ < 5) console.error(e);
+    setTimeout(() => requestAnimationFrame(frame), FALHA > 50 ? 200 : 16);
+  }
+}
+function quadro(t) {
+  if (CLOUD.halt) return; // conta aberta em outro lugar: o jogo para aqui
+  if (t - last > 20000 && SCREEN === 'game') parado(t - last);
+  gfxTick(t);
+  if (ZOOM.z !== ZOOM.al) {
+    ZOOM.z += (ZOOM.al - ZOOM.z) * 0.22;
+    if (Math.abs(ZOOM.z - ZOOM.al) < 0.004) ZOOM.z = ZOOM.al;
+    zoomTela();
+  }
+  if (typeof zoomChefe79 === 'function') zoomChefe79();
+  passo(t);
+  drawTitle();
+  if (SCREEN === 'login' || SCREEN === 'chars') {
+    if (SCREEN === 'chars') uiTick();
+    setTimeout(() => requestAnimationFrame(frame), 90);
+    return;
+  } // imagem parada: quase nada para fazer
+  updFX(dt);
+  updWeather();
+  if (SCREEN === 'game' || t - titT >= 48) {
+    titT = t;
+    if (MAP) render();
+  }
+  drawFishUI();
+  uiTick();
+  requestAnimationFrame(frame);
+}
+
+export { fundoPasso, VT, frame };

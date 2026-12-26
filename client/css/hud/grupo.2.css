@@ -1,0 +1,8 @@
+/* hud/grupo.2.css — separado de: layout.css */
+
+.py small {
+  color: var(--mut);
+  font-weight: 800;
+  font-size: 11px;
+  flex: none;
+}

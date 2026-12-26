@@ -1,0 +1,23 @@
+/* janelas/social.2.css — separado de: social.css */
+
+.dmbox {
+  height: 260px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.dmbox .me {
+  align-self: flex-end;
+  background: rgba(201, 162, 39, 0.28);
+}
+
+.ins-v .pi {
+  font-size: 26px;
+  margin: 0 9px;
+}

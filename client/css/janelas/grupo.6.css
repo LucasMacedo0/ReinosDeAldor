@@ -1,0 +1,22 @@
+/* janelas/grupo.6.css — separado de: v46.css */
+
+.ngm {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 14px 8px 12px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--c, #666) 50%, #2a2016);
+  background:
+    radial-gradient(80% 60% at 50% 14%, color-mix(in srgb, var(--c, #666) 28%, transparent), transparent),
+    linear-gradient(180deg, #241b12, #110c08);
+  min-height: 168px;
+}
+
+@media (max-width: 760px) {
+  .ngm {
+    min-height: 0;
+  }
+}

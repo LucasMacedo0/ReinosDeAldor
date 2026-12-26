@@ -1,0 +1,569 @@
+/* hud/chat.css — separado de: hud.css, social.css, layout.css, v48.css, combo79.css, cel103.css */
+
+#chat {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 330px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.55));
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+#log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 150px;
+}
+
+#log li {
+  text-shadow:
+    0 1px 2px #000,
+    0 0 3px #000;
+}
+
+#log .g {
+  color: #9ee69e;
+}
+
+#log .y {
+  color: #f2d488;
+}
+
+#log .r {
+  color: #ff8f8f;
+}
+
+#log .b {
+  color: #a9d4ff;
+}
+
+#log .p {
+  color: #dcb6ff;
+}
+
+#log .w {
+  color: #f1ead8;
+}
+
+#log .loot {
+  font-weight: 900;
+}
+
+/* ---------- chat novo ---------- */
+#chat {
+  pointer-events: auto;
+  width: 340px;
+  padding: 0;
+  background: linear-gradient(180deg, rgba(10, 8, 6, 0.15), rgba(10, 8, 6, 0.72));
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+#chat .chtabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px 4px 0;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+#chat .chtabs button {
+  position: relative;
+  flex: 1;
+  font:
+    800 11px 'Nunito Sans',
+    sans-serif;
+  color: #c9bca0;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 5px 2px;
+  cursor: var(--cur-luz);
+}
+
+#chat .chtabs button[aria-pressed='true'] {
+  color: #f2d488;
+  border-bottom-color: #c9a227;
+}
+
+#chat .chtabs button i {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  font: 900 9px sans-serif;
+  color: #1a1206;
+  background: #ffd166;
+  border-radius: 8px;
+  padding: 0 4px;
+  font-style: normal;
+}
+
+#chat .chtabs button i:empty {
+  display: none;
+}
+
+#chat .chmin {
+  flex: 0 0 26px !important;
+}
+
+#chat #log {
+  min-height: 0;
+  height: 150px;
+  overflow-y: auto;
+  display: block;
+  padding: 6px 10px;
+  scrollbar-width: thin;
+}
+
+#chat #log li {
+  margin: 1px 0;
+  word-wrap: break-word;
+}
+
+#chat #log .cm {
+  color: #f1ead8;
+}
+
+#chat #log .chn {
+  font-size: 11px;
+}
+
+#chF {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: rgba(0, 0, 0, 0.45);
+  border-top: 1px solid rgba(201, 162, 39, 0.15);
+}
+
+#chF select {
+  font:
+    800 12px 'Nunito Sans',
+    sans-serif;
+  background: #1a140e;
+  color: #f2d488;
+  border: 1px solid #5a4630;
+  border-radius: 6px;
+  padding: 0 4px;
+}
+
+#chF input {
+  flex: 1;
+  min-width: 0;
+  font:
+    600 13px 'Nunito Sans',
+    sans-serif;
+  background: #0b0a09;
+  color: #f1ead8;
+  border: 1px solid #5a4630;
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+#chF input:focus {
+  outline: none;
+  border-color: #c9a227;
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.25);
+}
+
+#chF button {
+  background: #c9a227;
+  border: 0;
+  border-radius: 6px;
+  color: #1a1206;
+  font-weight: 900;
+  width: 32px;
+  cursor: var(--cur-luz);
+}
+
+#chat.min #log,
+#chat.min #chF {
+  display: none;
+}
+
+#admToast {
+  position: absolute;
+  left: 50%;
+  top: 70px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  pointer-events: none;
+}
+
+#admToast .at {
+  font:
+    800 12px 'Nunito Sans',
+    sans-serif;
+  background: rgba(40, 8, 8, 0.9);
+  color: #ffd0d0;
+  border: 1px solid #a33;
+  border-radius: 8px;
+  padding: 5px 12px;
+  transition:
+    opacity 0.5s,
+    transform 0.5s;
+}
+
+#admToast .at.p {
+  background: rgba(30, 10, 40, 0.9);
+  color: #e8d0ff;
+  border-color: #7a4aa8;
+}
+
+#admToast .at.out {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+@media (max-width: 1260px) {
+  #chat {
+    width: 280px;
+  }
+}
+
+@media (max-width: 1100px) {
+  #chat {
+    width: min(300px, 46vw);
+    bottom: auto;
+    top: auto;
+  }
+
+  #chat #log {
+    height: 96px;
+  }
+}
+
+@media (max-width: 760px) {
+  #chat {
+    left: 6px;
+    right: auto;
+    bottom: calc(150px + env(safe-area-inset-bottom));
+    width: min(320px, 70vw);
+  }
+
+  #chat:not(.focus) #log {
+    height: 70px;
+  }
+}
+
+@media (max-width: 1639px) and (min-width: 761px) {
+  /* chat acima da barra quando a tela não é larga; a coluna da esquerda encolhe para caber */
+  #chat {
+    bottom: 176px;
+    width: 300px;
+  }
+
+  #chat #log {
+    height: 112px;
+  }
+}
+
+@media (max-width: 760px) {
+  #chat {
+    left: 4px;
+    bottom: 8px;
+    width: calc(100vw - 236px);
+    min-width: 150px;
+  }
+
+  #chat .chtabs button {
+    font-size: 9px;
+    padding: 4px 0;
+  }
+
+  #chat #log {
+    height: 64px;
+    font-size: 11px;
+  }
+
+  #chF select {
+    display: none;
+  }
+}
+
+.pmenu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-start;
+  min-height: 46px;
+  font-size: 14px;
+}
+
+.pmenu .pi {
+  font-size: 22px;
+}
+
+.emo button:hover {
+  border-color: var(--gold);
+}
+
+.emo span {
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+@media (max-height: 520px) and (min-width: 761px) {
+  .emPartida #chat {
+    display: none;
+  }
+}
+
+#hud [data-lay]:not(#bar):not(#chat) {
+  touch-action: manipulation;
+}
+
+#chat.lay-h #log {
+  height: auto !important;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 1639px) and (min-width: 761px) {
+  #chat {
+    bottom: calc(var(--barh, 150px) + 34px);
+  }
+}
+
+/* chat: sem foco só o texto */
+#chat {
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+#chat .chtabs,
+#chat #chF {
+  transition: opacity 0.15s;
+}
+
+#chat:not(.foco):not(.min) {
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#chat:not(.foco) #log {
+  scrollbar-width: none;
+  overflow: hidden !important;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 3px #000,
+    0 0 5px rgba(0, 0, 0, 0.9);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 26%);
+  mask-image: linear-gradient(180deg, transparent, #000 26%);
+}
+
+#chat:not(.foco) #log li {
+  font-weight: 700;
+}
+
+#chat.foco {
+  background: linear-gradient(180deg, rgba(12, 9, 6, 0.86), rgba(8, 6, 4, 0.94)) !important;
+  border-color: rgba(201, 162, 39, 0.5) !important;
+}
+
+#cmbB .cm {
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 3px solid #f2d488;
+  box-shadow:
+    0 0 0 2px #2a1a08,
+    inset 0 0 0 2px #2a1a08,
+    0 0 16px var(--c2);
+  transition:
+    border-color 0.06s,
+    box-shadow 0.06s;
+}
+
+#cmbB .cm:before {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -2deg, #f2d488 0 4deg, transparent 4deg 45deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 41px, #000 42px);
+  mask: radial-gradient(circle, transparent 0 41px, #000 42px);
+}
+
+#cmbB.ja .cm {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 2px #2a1a08,
+    0 0 26px #fff,
+    0 0 40px var(--c2);
+}
+
+#hud.luta79 #chat:not(.vivo79):not(.focus) {
+  opacity: 0.34;
+  pointer-events: none !important;
+}
+
+#hud.luta79 #chat:not(.vivo79):not(.focus) * {
+  pointer-events: none !important;
+}
+
+@media (pointer: coarse) {
+  #hud.luta79 #chat:not(.vivo79):not(.focus),
+  #hud.luta79 #chat:not(.vivo79):not(.focus) * {
+    pointer-events: auto !important;
+  }
+}
+
+/* conversa: duas linhas; toque para abrir */
+body.cel #chat {
+  left: calc(6px + var(--sal)) !important;
+  right: auto;
+  bottom: var(--cb) !important;
+  top: auto;
+  width: min(66vw, 320px) !important;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+body.cel #chat:not(.aberto) :is(.chtabs, #chF) {
+  display: none !important;
+}
+
+body.cel #chat:not(.aberto) #log {
+  display: block !important;
+  height: 32px !important;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 4px 0 24px;
+  font-size: 11.5px;
+  line-height: 16px;
+  pointer-events: none;
+}
+
+body.cel #chat:not(.aberto) #log li {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.cel #chat:not(.aberto) #log .rep {
+  display: none;
+}
+
+body.cel #chat:not(.aberto)::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  width: 16px;
+  height: 14px;
+  opacity: 0.9;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M2 1h12v9H7l-3 3v-3H2z' fill='%23f2d488' stroke='%23140f0a'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+
+body.cel #chat.aberto {
+  z-index: 22;
+  right: calc(6px + var(--sar));
+  width: auto !important;
+  max-width: 560px;
+  bottom: calc(var(--cb) + var(--kb, 0px)) !important;
+  background: rgba(14, 11, 8, 0.96);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  opacity: 1 !important;
+}
+
+body.cel #chat.aberto .chtabs {
+  display: flex !important;
+}
+
+body.cel #chat.aberto .chtabs button {
+  min-height: 36px;
+  font-size: 12px;
+  padding: 0 4px;
+}
+
+body.cel #chat.aberto #log {
+  display: block !important;
+  height: min(38vh, 300px) !important;
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 8px 12px;
+}
+
+body.cel #chat.aberto #chF {
+  display: flex !important;
+  padding: 6px;
+}
+
+body.cel #chat.aberto #chF select {
+  display: block !important;
+}
+
+body.cel #chat.aberto :is(#chF input, #chF select, #chF button) {
+  min-height: 40px;
+  font-size: 16px;
+}
+
+body.cel #chat.aberto #chF button {
+  width: 44px;
+}
+
+body.cel.deitado #chat {
+  left: calc(6px + var(--sal)) !important;
+  width: min(250px, 30vw) !important;
+}
+
+body.cel.deitado.coarse #chat:not(.aberto) {
+  left: calc(150px + var(--sal)) !important;
+}
+
+body.cel.deitado #chat.aberto {
+  width: min(420px, 50vw) !important;
+  right: auto;
+}
+
+body.cel.deitado #chat.aberto #log {
+  height: min(46vh, 220px) !important;
+}
+
+body.cel #hud #chat.aberto {
+  background: rgba(14, 11, 8, 0.97) !important;
+  border-color: rgba(201, 162, 39, 0.5) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.cel #hud #chat.aberto :is(.chtabs, #chF) {
+  opacity: 1 !important;
+}
+
+body.cel #hud #chat.aberto #log {
+  overflow-y: auto !important;
+}
+
+body.cel #hud #chat #log {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+body.cel #hud.luta79 #chat.aberto,
+body.cel #hud.luta79 #chat.aberto * {
+  pointer-events: auto !important;
+}

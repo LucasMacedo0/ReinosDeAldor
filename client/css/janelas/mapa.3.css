@@ -1,0 +1,37 @@
+/* janelas/mapa.3.css — separado de: v46.css */
+
+/* ---------- mapa ---------- */
+.nmapa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  gap: 14px;
+  align-items: start;
+}
+
+.nvg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.ncat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 7px 0;
+}
+
+/* ---------- visual ---------- */
+.vnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 1100px) {
+  .nmapa {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+}

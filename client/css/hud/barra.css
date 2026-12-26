@@ -1,0 +1,301 @@
+/* hud/barra.css — separado de: base.css, hud.css, social.css, layout.css, combo79.css, cel103.css */
+
+.sl .pi {
+  font-size: 40px;
+  filter: drop-shadow(0 2px 2px #000);
+}
+
+.sl.off .pi,
+.sl.lock .pi {
+  opacity: 0.3;
+}
+
+@media (max-width: 760px) {
+  .sl .pi {
+    font-size: 24px;
+    image-rendering: auto;
+  }
+}
+
+#bar {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: min(860px, calc(100% - 16px));
+  padding: 8px 10px 10px;
+  z-index: 4;
+}
+
+#bhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+
+#bname {
+  font-family: Cinzel, serif;
+  font-size: 15px;
+}
+
+#bname small {
+  color: var(--gold);
+  font-family: 'Nunito Sans';
+  font-weight: 800;
+  font-size: 12.5px;
+  margin-left: 8px;
+}
+
+#blvl {
+  color: var(--gold2);
+  font-size: 14px;
+}
+
+#hpb {
+  background: linear-gradient(180deg, #e2534f, #a4171c 60%, #7c1014);
+}
+
+#mpb {
+  background: linear-gradient(180deg, #5b98f0, #1f4fb0);
+}
+
+#xpb {
+  background: linear-gradient(90deg, #8a6420, #f2c94c);
+}
+
+#slots {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.sl svg {
+  font-size: 32px;
+  filter: drop-shadow(0 2px 2px #000);
+}
+
+.sl .k {
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  font-weight: 900;
+  font-size: 12px;
+  text-shadow: 0 1px 2px #000;
+  z-index: 2;
+}
+
+.sl .n {
+  position: absolute;
+  right: 4px;
+  bottom: 1px;
+  font-weight: 900;
+  font-size: 12px;
+  text-shadow: 0 1px 2px #000;
+}
+
+.sl .cd {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 0;
+  background: rgba(0, 0, 0, 0.68);
+}
+
+.sl .cs {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 16px;
+  text-shadow: 0 1px 3px #000;
+}
+
+.sl.off svg,
+.sl.lock svg {
+  opacity: 0.3;
+}
+
+@media (max-width: 760px) {
+  #bar {
+    left: auto;
+    right: 6px;
+    transform: none;
+    width: min(360px, calc(100% - 180px));
+    padding: 6px;
+  }
+
+  #bhead {
+    display: none;
+  }
+
+  .sl svg {
+    font-size: 24px;
+  }
+
+  #slots {
+    gap: 3px;
+  }
+}
+
+.adst .hot b {
+  color: #ff8f8f;
+}
+
+.sl .k {
+  z-index: 3;
+}
+
+.sl .cd {
+  z-index: 2;
+}
+
+/* resumo da habilidade e regras do macro */
+#skT {
+  position: fixed;
+  z-index: 60;
+  width: 290px;
+  padding: 12px 14px;
+  pointer-events: none;
+  font-size: 13px;
+  line-height: 1.4;
+  background: linear-gradient(#1d1710fa, #0f0c09fa);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+#skT[hidden] {
+  display: none;
+}
+
+#skT .skh {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+#skT .skh b {
+  display: block;
+  font:
+    800 16px Cinzel,
+    serif;
+  color: #ffe08a;
+}
+
+#skT .skh small {
+  color: var(--mut);
+}
+
+#skT p {
+  margin: 8px 0 0;
+}
+
+#skT dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 12px;
+  margin: 8px 0 0;
+}
+
+#skT dt {
+  color: var(--mut);
+}
+
+#skT dd {
+  margin: 0;
+  font-weight: 800;
+  text-align: right;
+}
+
+#skT .skf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  color: #cfe0f5;
+}
+
+#skT .skm {
+  font-size: 12px;
+  color: #9ff0c8;
+}
+
+#skT .ht {
+  font-size: 11px;
+}
+
+@media (pointer: coarse) {
+  #skT .ht {
+    display: none;
+  }
+}
+
+#hud.lay-ed #bar {
+  cursor: var(--cur);
+  outline-style: solid;
+  outline-color: rgba(159, 208, 255, 0.7);
+}
+
+/* v79 — tela livre: ninguém muda de lugar, só fica transparente */
+#hud :is(#top, #loc, #side, #chat, #res, #mm, #dpsM, #pty, #evB, #qk, #bar) {
+  transition: opacity 0.22s;
+}
+
+/* barra de vida e habilidades */
+body.cel #bar {
+  left: calc(6px + var(--sal)) !important;
+  right: calc(6px + var(--sar)) !important;
+  bottom: calc(6px + var(--sab)) !important;
+  width: auto !important;
+  max-width: 560px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 12px;
+  box-sizing: border-box;
+  transform-origin: bottom center !important;
+}
+
+body.cel #slots {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 1px 0 0;
+}
+
+body.cel #slots .sl {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 9px;
+  touch-action: manipulation;
+}
+
+body.cel .sl .k {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+body.cel.coarse #slots .k {
+  display: none;
+}
+
+body.cel.deitado #bar {
+  left: auto !important;
+  width: min(372px, 46vw) !important;
+  margin: 0;
+}
+
+body.cel #slots .sl.pot .pi,
+body.cel #esqB .pi {
+  font-size: min(36px, 9vw) !important;
+}

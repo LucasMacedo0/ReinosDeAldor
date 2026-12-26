@@ -1,0 +1,153 @@
+/* hud/grupo.css — separado de: layout.css, v46.css, cel103.css */
+
+/* grupo */
+#pty {
+  position: absolute;
+  right: 8px;
+  top: calc(var(--mmb, 218px) + 4px);
+  width: 196px;
+  padding: 7px 9px;
+  z-index: 4;
+  display: grid;
+  gap: 6px;
+}
+
+#pty[hidden] {
+  display: none;
+}
+
+.py > div {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.py b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 900;
+}
+
+.py i {
+  margin-left: auto;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 11px;
+  color: #b9d7ea;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.py u {
+  position: relative;
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: #1a0607;
+  border: 1px solid #000;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.py s {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(#6fdc7c, #2f8a3c);
+  transition: width 0.2s;
+}
+
+.py em {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: #ffe08a;
+}
+
+.py span {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 11px;
+  color: #fff;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 3px #000;
+}
+
+.py.y s {
+  background: linear-gradient(#ffd766, #c08a1a);
+}
+
+.py.r s {
+  background: linear-gradient(#ff7a6a, #b01c1c);
+}
+
+.py.r u {
+  border-color: #ff6a5a;
+  box-shadow: 0 0 8px rgba(255, 80, 60, 0.75);
+  animation: pyr 0.8s infinite alternate;
+}
+
+.py.r b {
+  color: #ff9a8c !important;
+}
+
+.py.lg i {
+  color: #ffb08a;
+}
+
+@keyframes pyr {
+  to {
+    box-shadow: 0 0 2px rgba(255, 80, 60, 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .py.r u {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  #pty {
+    right: 8px;
+    width: 134px;
+    padding: 5px 7px;
+    gap: 4px;
+  }
+
+  .py > div {
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .py i {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) {
+  #pty {
+    top: calc(var(--topb) + 170px);
+  }
+}
+
+body.cel .py i {
+  display: none;
+}
+
+body.cel .py > div {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+body.cel.deitado #pty {
+  right: calc(116px + var(--sar));
+  top: calc(44px + var(--sat)) !important;
+}

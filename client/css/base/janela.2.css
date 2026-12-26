@@ -1,0 +1,136 @@
+/* base/janela.2.css — separado de: janelas.css, ui2.css, v46.css, v48.css, cel103.css, menu110.css */
+
+.ov {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 14px;
+  z-index: 40;
+}
+
+.win {
+  width: min(600px, 100%);
+  max-height: calc(100% - 16px);
+  overflow: auto;
+  padding: 18px 20px;
+}
+
+.win {
+  position: relative;
+  border: 1px solid #6a5232;
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(242, 212, 136, 0.1), transparent 60%),
+    linear-gradient(180deg, #1d1812f7, #0e0c0af7);
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 0 4px rgba(201, 162, 39, 0.1),
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 230, 170, 0.1);
+  animation: winIn 0.24s cubic-bezier(0.2, 1.2, 0.4, 1);
+  scrollbar-width: thin;
+  scrollbar-color: #6a5232 transparent;
+}
+
+@media (max-width: 640px) {
+  .win,
+  .ov.wide .win {
+    width: 100%;
+    max-height: 92%;
+    border-radius: 18px 18px 0 0;
+    padding: 14px 14px calc(18px + env(safe-area-inset-bottom));
+    animation: sheetIn 0.26s cubic-bezier(0.2, 1, 0.3, 1);
+  }
+}
+
+.ov.medio .win {
+  width: min(820px, 100%);
+}
+
+.ov.grande .win {
+  width: min(1040px, 100%);
+}
+
+.ov.enorme .win {
+  width: min(1320px, 100%);
+}
+
+.win input:not([type='checkbox']):not([type='range']):not([type='color']),
+.win select,
+.win textarea {
+  border-radius: 8px;
+  border: 1px solid #5a4630;
+  background: #0c0906;
+  color: var(--ink);
+  min-height: 40px;
+  padding: 0 12px;
+  font:
+    600 14px 'Nunito Sans',
+    sans-serif;
+}
+
+.win textarea {
+  padding: 10px 12px;
+}
+
+.nseg button:hover {
+  color: #fff;
+  background: rgba(255, 230, 170, 0.06);
+}
+
+.nseg button[aria-pressed='true'] {
+  color: #2a1a05;
+  background: linear-gradient(180deg, #f0cd72, #b08430);
+  border-color: #ffe9a8;
+}
+
+.nop b {
+  display: block;
+  font-size: 14.5px;
+}
+
+.ncard b {
+  font-size: 14px;
+}
+
+.ncard.verm:hover {
+  border-color: #ff8a7a;
+  box-shadow: 0 0 14px rgba(255, 90, 70, 0.25);
+}
+
+.nlado > nav .pi {
+  font-size: 27px;
+}
+
+.nstat b {
+  font:
+    900 38px/1 'Nunito Sans',
+    sans-serif;
+  color: #8af0a8;
+}
+
+.nrt b {
+  font-size: 15px;
+}
+
+.win .row .chips button {
+  background: linear-gradient(180deg, #2e2418, #1a130c) !important;
+  border: 1px solid #4a3a26 !important;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+/* janelas deitadas: sem a moldura grossa */
+body.cel .ov .win {
+  border-width: 0 !important;
+  border-image: none !important;
+  padding: 14px 12px calc(18px + var(--sab)) !important;
+  background: linear-gradient(180deg, #231b13, #0d0a08) !important;
+}
+
+.g110[aria-pressed='true'] small {
+  color: #a8f0c4;
+}

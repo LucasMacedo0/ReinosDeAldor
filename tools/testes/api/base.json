@@ -1,0 +1,3168 @@
+{
+ "url": "http://127.0.0.1:8924",
+ "quando": "2026-12-26T13:03:14.998Z",
+ "ok": 81,
+ "falhas": [],
+ "info": [
+  {
+   "nome": "corpo JSON null no login",
+   "valor": 500
+  },
+  {
+   "nome": "endereço com % quebrado em /api/world/",
+   "valor": 500
+  },
+  {
+   "nome": "erro 500 sai com cabeçalhos de segurança",
+   "valor": false
+  },
+  {
+   "nome": "mensagens WebSocket sem \"t\"",
+   "valor": "conexão continua"
+  },
+  {
+   "nome": "300 mensagens \"emote\" de uma vez: quantas o outro jogador recebeu (o limite escrito é 50/s)",
+   "valor": 300
+  },
+  {
+   "nome": "banido pela lista de contas (/api/admin/user) continua conectado e falando",
+   "valor": true
+  },
+  {
+   "nome": "conta nova que salvou o personagem sem \"meta\": o que /api/me devolve em data",
+   "valor": null
+  },
+  {
+   "nome": "personagens ativos depois de restaurar com a conta cheia (limite 12)",
+   "valor": 13
+  },
+  {
+   "nome": "personagem chamado \"ADM\": nome no tempo real",
+   "valor": "Herói <id>"
+  },
+  {
+   "nome": "... e nome no pedido de amizade",
+   "valor": "ADM"
+  }
+ ],
+ "casos": [
+  {
+   "nome": "GET /api/health responde ok, versão e hora",
+   "ok": 1,
+   "ms": 100
+  },
+  {
+   "nome": "texto de /api/health tem \"ok\":true sem espaço (boot.js procura assim)",
+   "ok": 1,
+   "ms": 25
+  },
+  {
+   "nome": "API: no-store e cabeçalhos de segurança",
+   "ok": 1,
+   "ms": 33
+  },
+  {
+   "nome": "página inicial e sw.js saem com os mesmos cabeçalhos",
+   "ok": 1,
+   "ms": 89
+  },
+  {
+   "nome": "sw.js não guarda /api/ e troca de cache por versão",
+   "ok": 1,
+   "ms": 32
+  },
+  {
+   "nome": "versão do servidor igual à do sw.js",
+   "ok": 1,
+   "ms": 40
+  },
+  {
+   "nome": "arquivo que não existe dá 404",
+   "ok": 1,
+   "ms": 18
+  },
+  {
+   "nome": "código do servidor não é servido",
+   "ok": 1,
+   "ms": 55
+  },
+  {
+   "nome": "primeira conta do banco vira ADM",
+   "ok": 1,
+   "ms": 42
+  },
+  {
+   "nome": "segunda conta não é ADM",
+   "ok": 1,
+   "ms": 157
+  },
+  {
+   "nome": "cookie da sessão é HttpOnly, SameSite=Lax e dura 30 dias",
+   "ok": 1,
+   "ms": 0
+  },
+  {
+   "nome": "cadastro inválido: login, e-mail e senha",
+   "ok": 1,
+   "ms": 92
+  },
+  {
+   "nome": "login repetido (sem diferenciar maiúsculas) dá 409",
+   "ok": 1,
+   "ms": 29
+  },
+  {
+   "nome": "login por nome e por e-mail; senha errada dá 401",
+   "ok": 1,
+   "ms": 168
+  },
+  {
+   "nome": "/api/me: sem sessão 401, com sessão devolve a conta",
+   "ok": 1,
+   "ms": 48
+  },
+  {
+   "nome": "cookie inventado não entra",
+   "ok": 1,
+   "ms": 60
+  },
+  {
+   "nome": "criar personagem e recarregar igual",
+   "ok": 1,
+   "ms": 107
+  },
+  {
+   "nome": "salvar progresso possível é aceito inteiro",
+   "ok": 1,
+   "ms": 50
+  },
+  {
+   "nome": "progresso impossível é cortado e devolvido em \"fix\"",
+   "ok": 1,
+   "ms": 72
+  },
+  {
+   "nome": "outra aba com versão velha recebe conflito e não sobrescreve",
+   "ok": 1,
+   "ms": 22
+  },
+  {
+   "nome": "os outros criam personagem; ADM salva nível 60 sem corte",
+   "ok": 1,
+   "ms": 184
+  },
+  {
+   "nome": "apagar vai para a lixeira e restaurar traz de volta",
+   "ok": 1,
+   "ms": 185
+  },
+  {
+   "nome": "cópias de segurança de outra conta: só ADM",
+   "ok": 1,
+   "ms": 80
+  },
+  {
+   "nome": "salvamento inválido: 400 e 413",
+   "ok": 1,
+   "ms": 109
+  },
+  {
+   "nome": "/api/entrar devolve tempo fora, contratos e guilda",
+   "ok": 1,
+   "ms": 44
+  },
+  {
+   "nome": "contrato: cobra ouro, limita e dispensa",
+   "ok": 1,
+   "ms": 71
+  },
+  {
+   "nome": "cassino: sorteio no servidor, aposta maior que o saldo é recusada",
+   "ok": 1,
+   "ms": 897
+  },
+  {
+   "nome": "WebSocket sem sessão é recusado",
+   "ok": 1,
+   "ms": 17
+  },
+  {
+   "nome": "GET /api/ws sem upgrade dá 426",
+   "ok": 1,
+   "ms": 34
+  },
+  {
+   "nome": "WebSocket de outra origem é recusado",
+   "ok": 1,
+   "ms": 19
+  },
+  {
+   "nome": "hello devolve welcome com id, versão e hora",
+   "ok": 1,
+   "ms": 126
+  },
+  {
+   "nome": "dois jogadores no mesmo mapa se veem (pos completo)",
+   "ok": 1,
+   "ms": 160
+  },
+  {
+   "nome": "andar manda só \"mv\" e quem está em outro mapa não recebe",
+   "ok": 1,
+   "ms": 307
+  },
+  {
+   "nome": "\"who\" devolve o visual completo; act, emote e vt chegam",
+   "ok": 1,
+   "ms": 11
+  },
+  {
+   "nome": "nome, classe e nível vêm do banco, não da mensagem",
+   "ok": 1,
+   "ms": 304
+  },
+  {
+   "nome": "chat local (perto) e global; quem está longe só recebe o global",
+   "ok": 1,
+   "ms": 307
+  },
+  {
+   "nome": "mensagem privada chega e confirma",
+   "ok": 1,
+   "ms": 4
+  },
+  {
+   "nome": "inspecionar: pedido, resposta e fim",
+   "ok": 1,
+   "ms": 6
+  },
+  {
+   "nome": "ping devolve pong; segunda conexão da mesma conta fecha a primeira com 4000",
+   "ok": 1,
+   "ms": 591
+  },
+  {
+   "nome": "convite, aceite e lista do grupo",
+   "ok": 1,
+   "ms": 21
+  },
+  {
+   "nome": "aceitar sem convite não entra",
+   "ok": 1,
+   "ms": 2
+  },
+  {
+   "nome": "chat do grupo e repasse \"pg\" só para o grupo",
+   "ok": 1,
+   "ms": 304
+  },
+  {
+   "nome": "vagas: líder abre, lista pública mostra e terceiro entra",
+   "ok": 1,
+   "ms": 211
+  },
+  {
+   "nome": "sair do grupo",
+   "ok": 1,
+   "ms": 206
+  },
+  {
+   "nome": "duelo: convite, início nos dois lados, golpes e fim",
+   "ok": 1,
+   "ms": 37
+  },
+  {
+   "nome": "recusar duelo avisa quem chamou",
+   "ok": 1,
+   "ms": 5108
+  },
+  {
+   "nome": "fila do ranking: espera, cancela e começa",
+   "ok": 1,
+   "ms": 176
+  },
+  {
+   "nome": "luta de ranking com mais de 23 s vale +15 e −10 e entra em /api/rank",
+   "ok": 1,
+   "ms": 25366
+  },
+  {
+   "nome": "oponente que cai perde a luta",
+   "ok": 1,
+   "ms": 689
+  },
+  {
+   "nome": "amizade: pedido, aviso, aceite e lista",
+   "ok": 1,
+   "ms": 152
+  },
+  {
+   "nome": "presentes: lista, preços e falta de fichas",
+   "ok": 1,
+   "ms": 116
+  },
+  {
+   "nome": "comparar atributos e visitar casa",
+   "ok": 1,
+   "ms": 102
+  },
+  {
+   "nome": "fofocas: ler, desligar e ligar",
+   "ok": 1,
+   "ms": 88
+  },
+  {
+   "nome": "8 ranks públicos respondem e o ADM não aparece",
+   "ok": 1,
+   "ms": 80
+  },
+  {
+   "nome": "nível baixo não cria guilda; nome e brasão são conferidos",
+   "ok": 1,
+   "ms": 50
+  },
+  {
+   "nome": "criar guilda (líder), pedido, aceite e cargo",
+   "ok": 1,
+   "ms": 215
+  },
+  {
+   "nome": "convite chega ao vivo e chat da guilda só para membros",
+   "ok": 1,
+   "ms": 400
+  },
+  {
+   "nome": "cargo baixo não mexe na guilda",
+   "ok": 1,
+   "ms": 149
+  },
+  {
+   "nome": "doação cobra ouro e enche o cofre",
+   "ok": 1,
+   "ms": 55
+  },
+  {
+   "nome": "salão, curta, busca, expedição, loja e aviso",
+   "ok": 1,
+   "ms": 132
+  },
+  {
+   "nome": "expulsar, sair e fechar a guilda",
+   "ok": 1,
+   "ms": 98
+  },
+  {
+   "nome": "todas as rotas de ADM negam jogador comum (403) e visitante (401)",
+   "ok": 1,
+   "ms": 648
+  },
+  {
+   "nome": "ADM lê: usuários, números, cópia, avisos, registro e estado",
+   "ok": 1,
+   "ms": 148
+  },
+  {
+   "nome": "mundo: ADM grava, todos leem, chave inválida é recusada, apagar volta",
+   "ok": 1,
+   "ms": 78
+  },
+  {
+   "nome": "hora, clima, aviso e evento chegam a todos",
+   "ok": 1,
+   "ms": 127
+  },
+  {
+   "nome": "código de presente: criar, usar uma vez, inexistente e apagar",
+   "ok": 1,
+   "ms": 137
+  },
+  {
+   "nome": "denúncia chega ao ADM com as mensagens",
+   "ok": 1,
+   "ms": 72
+  },
+  {
+   "nome": "silenciar e devolver a voz",
+   "ok": 1,
+   "ms": 402
+  },
+  {
+   "nome": "ofensa não chega a ninguém, silencia por 1 hora e avisa o ADM",
+   "ok": 1,
+   "ms": 370
+  },
+  {
+   "nome": "expulsar fecha com 4004; banir fecha com 4003, derruba a sessão e impede o login",
+   "ok": 1,
+   "ms": 830
+  },
+  {
+   "nome": "salas: listar, regra de nível e sala de teste só para ADM",
+   "ok": 1,
+   "ms": 9
+  },
+  {
+   "nome": "sala 5×5: criar, entrar, começar incompleta é negado, sair",
+   "ok": 1,
+   "ms": 213
+  },
+  {
+   "nome": "raide de teste do ADM: entra, roda e termina",
+   "ok": 1,
+   "ms": 6395
+  },
+  {
+   "nome": "batalha de teste do ADM: entra, roda e termina",
+   "ok": 1,
+   "ms": 14581
+  },
+  {
+   "nome": "quest de teste do ADM: entra, roda e termina",
+   "ok": 1,
+   "ms": 3340
+  },
+  {
+   "nome": "chefe da cidade: soltar, bater, vida compartilhada e tirar",
+   "ok": 1,
+   "ms": 122
+  },
+  {
+   "nome": "CSRF: POST sem x-aldor ou de outra origem dá 403",
+   "ok": 1,
+   "ms": 99
+  },
+  {
+   "nome": "rota desconhecida: 404 com sessão, 401 sem",
+   "ok": 1,
+   "ms": 32
+  },
+  {
+   "nome": "corpo quebrado dá 400",
+   "ok": 1,
+   "ms": 236
+  },
+  {
+   "nome": "injeção em consultas não muda o resultado",
+   "ok": 1,
+   "ms": 58
+  },
+  {
+   "nome": "tentativas demais por conta: 429",
+   "ok": 1,
+   "ms": 583
+  }
+ ],
+ "http": {
+  "GET /api/health 200": {
+   "st": 200,
+   "campos": {
+    "ok": "boolean",
+    "t": "number",
+    "v": "string"
+   }
+  },
+  "POST /api/register 200": {
+   "st": 200,
+   "campos": {
+    "adm": "boolean",
+    "data": "null",
+    "login": "string",
+    "revs": {}
+   }
+  },
+  "POST /api/register inválido 400": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/register 409": {
+   "st": 409,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/login 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/login 200": {
+   "st": 200,
+   "campos": {
+    "adm": "boolean",
+    "data": {
+     "chars": [
+      "objeto"
+     ],
+     "v": "number"
+    },
+    "login": "string",
+    "revs": {
+     "<id>": "number"
+    }
+   }
+  },
+  "POST /api/logout 200": {
+   "st": 200,
+   "campos": {
+    "ok": "boolean"
+   }
+  },
+  "GET /api/me 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/me 200": {
+   "st": 200,
+   "campos": {
+    "adm": "boolean",
+    "data": {
+     "chars": [
+      "objeto"
+     ],
+     "v": "number"
+    },
+    "login": "string",
+    "revs": {
+     "<id>": "number"
+    }
+   }
+  },
+  "PUT /api/save 200": {
+   "st": 200,
+   "campos": {
+    "backup": "number",
+    "conflict": [],
+    "ok": "boolean",
+    "revs": {
+     "<id>": "number"
+    },
+    "fix": {
+     "id": "string",
+     "tudo": {
+      "apr": "objeto",
+      "buffs": "lista",
+      "city": "string",
+      "cls": "string",
+      "dung": "objeto",
+      "dv": "number",
+      "eq": "objeto",
+      "farm": "objeto",
+      "gems": "objeto",
+      "gold": "number",
+      "id": "string",
+      "idle": "null",
+      "inv": "lista",
+      "kills": "number",
+      "look": "objeto",
+      "lvl": "number",
+      "mats": "objeto",
+      "name": "string",
+      "nv46": "number",
+      "pets": "objeto",
+      "ph": "number",
+      "pm": "number",
+      "prof": "objeto",
+      "seeds": "objeto",
+      "set": "objeto",
+      "spec": "string",
+      "story": "objeto",
+      "wheel": "objeto",
+      "wv": "number",
+      "xp": "number"
+     }
+    }
+   }
+  },
+  "GET /api/backups 200": {
+   "st": 200,
+   "campos": {
+    "backups": [],
+    "chars": [
+     {
+      "cls": "string",
+      "deleted": "number",
+      "id": "string",
+      "lvl": "number",
+      "name": "string",
+      "updated": "number"
+     }
+    ],
+    "old": []
+   }
+  },
+  "POST /api/restore 200": {
+   "st": 200,
+   "campos": {
+    "lvl": "number",
+    "name": "string",
+    "ok": "boolean"
+   }
+  },
+  "GET /api/backups?uid= 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/restore outra conta 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET backups adm 200": {
+   "st": 200,
+   "campos": {
+    "backups": [],
+    "chars": [],
+    "old": []
+   }
+  },
+  "POST /api/entrar 200": {
+   "st": 200,
+   "campos": {
+    "agora": "number",
+    "ct": [],
+    "el": "number",
+    "foi": "number",
+    "fz": "number",
+    "guild": "null",
+    "kps": "number",
+    "xps": "number"
+   }
+  },
+  "POST /api/contrato 200": {
+   "st": 200,
+   "campos": {
+    "ate": "number",
+    "cn": "number",
+    "ct": [],
+    "ok": "boolean"
+   }
+  },
+  "POST /api/contrato 400": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/cassino 200": {
+   "st": 200,
+   "campos": {
+    "a": "number",
+    "b": "number",
+    "delta": "number",
+    "n": "number",
+    "win": "boolean"
+   }
+  },
+  "POST /api/cassino 400": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/ws 426": {
+   "st": 426,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/rank 200": {
+   "st": 200,
+   "campos": {
+    "0": {
+     "l": "number",
+     "name": "string",
+     "pts": "number",
+     "w": "number"
+    }
+   }
+  },
+  "POST /api/friends add 200": {
+   "st": 200,
+   "campos": {
+    "ok": "boolean",
+    "st": "number"
+   }
+  },
+  "GET /api/friends 200": {
+   "st": 200,
+   "campos": {
+    "asks": [
+     {
+      "id": "number",
+      "name": "string"
+     }
+    ],
+    "friends": [
+     {
+      "cls": "string",
+      "id": "number",
+      "lvl": "number",
+      "name": "string",
+      "on": "objeto",
+      "st": "number"
+     }
+    ]
+   }
+  },
+  "GET /api/presentes 200": {
+   "st": 200,
+   "campos": {
+    "L": []
+   }
+  },
+  "GET /api/presentes?para= 200": {
+   "st": 200,
+   "campos": {
+    "cls": "string",
+    "nome": "string",
+    "precos": {
+     "cos": {
+      "asa_anjo": "number",
+      "asa_borboleta": "number",
+      "asa_celeste": "number",
+      "asa_corvo": "number",
+      "asa_demonio": "number",
+      "asa_diabo": "number",
+      "asa_dourada": "number",
+      "asa_dragao": "number",
+      "asa_fada": "number",
+      "asa_fenix": "number",
+      "asa_fogo": "number",
+      "asa_folhas": "number",
+      "asa_gelo": "number",
+      "asa_morcego": "number",
+      "asa_ossos": "number",
+      "asa_raio": "number",
+      "aura_abismo": "number",
+      "aura_arco": "number",
+      "aura_celestial": "number",
+      "aura_divina": "number",
+      "aura_eclipse": "number",
+      "aura_esmeralda": "number",
+      "aura_fogo": "number",
+      "aura_gelo": "number",
+      "aura_necro": "number",
+      "aura_ouro": "number",
+      "aura_rosa": "number",
+      "aura_sangue": "number",
+      "aura_sombra": "number",
+      "aura_tempestade": "number",
+      "ch_aureola": "number",
+      "ch_bruxa": "number",
+      "ch_cartola": "number",
+      "ch_chifres": "number",
+      "ch_cogumelo": "number",
+      "ch_coroa": "number",
+      "ch_cozinheiro": "number",
+      "ch_festa": "number",
+      "ch_flores": "number",
+      "ch_gato": "number",
+      "ch_pato": "number",
+      "ch_peixe": "number",
+      "ch_pirata": "number",
+      "ch_rena": "number",
+      "ch_tiara": "number",
+      "ch_viking": "number",
+      "r_almas": "number",
+      "r_arco": "number",
+      "r_bolhas": "number",
+      "r_coracoes": "number",
+      "r_estrelas": "number",
+      "r_fogo": "number",
+      "r_folhas": "number",
+      "r_moedas": "number",
+      "r_neve": "number",
+      "r_petalas": "number",
+      "r_raio": "number",
+      "r_sombra": "number"
+     },
+     "of": {
+      "mag_abissal": "number",
+      "mag_alquimista": "number",
+      "mag_carmesim": "number",
+      "mag_ceifador": "number",
+      "mag_cosmico": "number",
+      "mag_julgamento": "number",
+      "mag_pesadelo": "number",
+      "mag_peste": "number",
+      "mag_solar": "number",
+      "mag_trovao": "number",
+      "mag_vampiro": "number",
+      "mag_vazio": "number"
+     }
+    },
+    "tem": []
+   }
+  },
+  "POST /api/presentes manda 400": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST presentes não amigo": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/comparar?id=&eu= 200": {
+   "st": 200,
+   "campos": {
+    "ele": {
+     "as": "number",
+     "atk": "number",
+     "c": "string",
+     "cd": "number",
+     "cdr": "number",
+     "cr": "number",
+     "def": "number",
+     "hp": "number",
+     "l": "number",
+     "ls": "number",
+     "mf": "number",
+     "ms": "number",
+     "n": "string",
+     "ou": "number",
+     "pw": "number",
+     "s": "string",
+     "xp": "number"
+    },
+    "eu": {
+     "as": "number",
+     "atk": "number",
+     "c": "string",
+     "cd": "number",
+     "cdr": "number",
+     "cr": "number",
+     "def": "number",
+     "hp": "number",
+     "l": "number",
+     "ls": "number",
+     "mf": "number",
+     "ms": "number",
+     "n": "string",
+     "ou": "number",
+     "pw": "number",
+     "s": "string",
+     "xp": "number"
+    }
+   }
+  },
+  "GET /api/casa?u= 200": {
+   "st": 200,
+   "campos": {
+    "casa": {
+     "cls": "string",
+     "farm": {
+      "open": "number",
+      "plots": "lista"
+     },
+     "farmA": [],
+     "house": {
+      "chest": "lista",
+      "furn": "lista",
+      "init": "number",
+      "st": "objeto",
+      "stock": "objeto",
+      "v34": "number",
+      "vit": "objeto",
+      "yard": "objeto"
+     },
+     "id": "string",
+     "lvl": "number",
+     "name": "string",
+     "pets": {
+      "owned": "objeto"
+     }
+    },
+    "festa": "number"
+   }
+  },
+  "GET casa não amigo": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/fofocas 200": {
+   "st": 200,
+   "campos": {
+    "L": [
+     {
+      "k": "string",
+      "n": "string",
+      "v": "number"
+     }
+    ],
+    "off": "number"
+   }
+  },
+  "POST /api/fofocas 200": {
+   "st": 200,
+   "campos": {
+    "off": "number"
+   }
+  },
+  "GET /api/ranks poder": {
+   "st": 200,
+   "campos": {
+    "L": [
+     {
+      "c": "string",
+      "ge": "null",
+      "gn": "null",
+      "id": "string",
+      "l": "number",
+      "n": "string",
+      "p": "number",
+      "srv": "string",
+      "uid": "number",
+      "v": "number"
+     }
+    ],
+    "global": "boolean",
+    "srv": "string",
+    "t": "number",
+    "tipo": "string"
+   }
+  },
+  "GET /api/ranks nivel": {
+   "st": 200,
+   "campos": {
+    "L": [
+     {
+      "c": "string",
+      "ge": "null",
+      "gn": "null",
+      "id": "string",
+      "l": "number",
+      "n": "string",
+      "p": "number",
+      "srv": "string",
+      "uid": "number",
+      "v": "number"
+     }
+    ],
+    "global": "boolean",
+    "srv": "string",
+    "t": "number",
+    "tipo": "string"
+   }
+  },
+  "GET /api/ranks pvp": {
+   "st": 200,
+   "campos": {
+    "L": [
+     {
+      "d": "number",
+      "ge": "null",
+      "gn": "null",
+      "n": "string",
+      "p": "number",
+      "srv": "string",
+      "uid": "number",
+      "v": "number",
+      "w": "number"
+     }
+    ],
+    "global": "boolean",
+    "srv": "string",
+    "t": "number",
+    "tipo": "string"
+   }
+  },
+  "GET /api/ranks pve": {
+   "st": 200,
+   "campos": {
+    "L": [],
+    "global": "boolean",
+    "srv": "string",
+    "t": "number",
+    "tipo": "string"
+   }
+  },
+  "GET /api/ranks torre": {
+   "st": 200,
+   "campos": {
+    "L": [],
+    "global": "boolean",
+    "srv": "string",
+    "t": "number",
+    "tipo": "string"
+   }
+  },
+  "GET /api/ranks raide": {
+   "st": 200,
+   "campos": {
+    "L": [],
+    "global": "boolean",
+    "srv": "string",
+    "t": "number",
+    "tipo": "string"
+   }
+  },
+  "GET /api/ranks 5x5": {
+   "st": 200,
+   "campos": {
+    "L": [],
+    "global": "boolean",
+    "srv": "string",
+    "t": "number",
+    "tipo": "string"
+   }
+  },
+  "GET /api/ranks guilda": {
+   "st": 200,
+   "campos": {
+    "L": [],
+    "global": "boolean",
+    "srv": "string",
+    "t": "number",
+    "tipo": "string"
+   }
+  },
+  "GET /api/ranks inválido": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/guilda cria 400": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/guilda cria 200": {
+   "st": 200,
+   "campos": {
+    "agora": "number",
+    "cfg": {
+     "brasao": {
+      "cores": "number",
+      "div": "number",
+      "formas": "number",
+      "simb": "lista"
+     },
+     "cargos": [
+      "string"
+     ],
+     "criar": {
+      "lvl": "number",
+      "ouro": "number"
+     }
+    },
+    "cn": "number",
+    "custo": "number",
+    "eu": {
+     "cargo": "number",
+     "contrib": "number",
+     "doaMax": "number",
+     "doou": "number",
+     "exp": {
+      "ativa": "number",
+      "resta": "number"
+     },
+     "moedas": "number"
+    },
+    "g": {
+     "aviso": "string",
+     "ben": "null",
+     "benCusto": "number",
+     "bens": [
+      "objeto"
+     ],
+     "bonus": "number",
+     "custo": "number",
+     "icone": "string",
+     "id": "number",
+     "lvl": "number",
+     "max": "number",
+     "modo": "number",
+     "nome": "string",
+     "ouro": "number",
+     "prox": "number",
+     "sem": "number",
+     "sobe": "number",
+     "tempo": "number",
+     "tot": "number",
+     "vagas": "number",
+     "xp": "number"
+    },
+    "log": [
+     {
+      "ts": "number",
+      "txt": "string"
+     }
+    ],
+    "loja": [
+     {
+      "foi": "number",
+      "i": "string",
+      "id": "string",
+      "l": "number",
+      "n": "string",
+      "nv": "number",
+      "p": "number",
+      "q": "number"
+     }
+    ],
+    "mem": [
+     {
+      "c": "string",
+      "cargo": "number",
+      "contrib": "number",
+      "entrou": "number",
+      "id": "number",
+      "l": "number",
+      "n": "string",
+      "on": "number",
+      "sem": "number",
+      "v": "number"
+     }
+    ],
+    "metas": [
+     {
+      "ok": "boolean",
+      "p": "number",
+      "v": "number"
+     }
+    ],
+    "ped": []
+   }
+  },
+  "POST /api/guilda pede 200": {
+   "st": 200,
+   "campos": {
+    "agora": "number",
+    "cfg": {
+     "brasao": {
+      "cores": "number",
+      "div": "number",
+      "formas": "number",
+      "simb": "lista"
+     },
+     "cargos": [
+      "string"
+     ],
+     "criar": {
+      "lvl": "number",
+      "ouro": "number"
+     }
+    },
+    "conv": [],
+    "esp": "number",
+    "g": "null",
+    "ped": [
+     "number"
+    ]
+   }
+  },
+  "POST /api/guilda aceita 200": {
+   "st": 200,
+   "campos": {
+    "agora": "number",
+    "cfg": {
+     "brasao": {
+      "cores": "number",
+      "div": "number",
+      "formas": "number",
+      "simb": "lista"
+     },
+     "cargos": [
+      "string"
+     ],
+     "criar": {
+      "lvl": "number",
+      "ouro": "number"
+     }
+    },
+    "eu": {
+     "cargo": "number",
+     "contrib": "number",
+     "doaMax": "number",
+     "doou": "number",
+     "exp": {
+      "ativa": "number",
+      "resta": "number"
+     },
+     "moedas": "number"
+    },
+    "g": {
+     "aviso": "string",
+     "ben": "null",
+     "benCusto": "number",
+     "bens": [
+      "objeto"
+     ],
+     "bonus": "number",
+     "custo": "number",
+     "icone": "string",
+     "id": "number",
+     "lvl": "number",
+     "max": "number",
+     "modo": "number",
+     "nome": "string",
+     "ouro": "number",
+     "prox": "number",
+     "sem": "number",
+     "sobe": "number",
+     "tempo": "number",
+     "tot": "number",
+     "vagas": "number",
+     "xp": "number"
+    },
+    "log": [
+     {
+      "ts": "number",
+      "txt": "string"
+     }
+    ],
+    "loja": [
+     {
+      "foi": "number",
+      "i": "string",
+      "id": "string",
+      "l": "number",
+      "n": "string",
+      "nv": "number",
+      "p": "number",
+      "q": "number"
+     }
+    ],
+    "mem": [
+     {
+      "c": "string",
+      "cargo": "number",
+      "contrib": "number",
+      "entrou": "number",
+      "id": "number",
+      "l": "number",
+      "n": "string",
+      "on": "number",
+      "sem": "number",
+      "v": "number"
+     }
+    ],
+    "metas": [
+     {
+      "ok": "boolean",
+      "p": "number",
+      "v": "number"
+     }
+    ],
+    "ped": []
+   }
+  },
+  "POST /api/guilda cargo 200": {
+   "st": 200,
+   "campos": {
+    "agora": "number",
+    "cfg": {
+     "brasao": {
+      "cores": "number",
+      "div": "number",
+      "formas": "number",
+      "simb": "lista"
+     },
+     "cargos": [
+      "string"
+     ],
+     "criar": {
+      "lvl": "number",
+      "ouro": "number"
+     }
+    },
+    "eu": {
+     "cargo": "number",
+     "contrib": "number",
+     "doaMax": "number",
+     "doou": "number",
+     "exp": {
+      "ativa": "number",
+      "resta": "number"
+     },
+     "moedas": "number"
+    },
+    "g": {
+     "aviso": "string",
+     "ben": "null",
+     "benCusto": "number",
+     "bens": [
+      "objeto"
+     ],
+     "bonus": "number",
+     "custo": "number",
+     "icone": "string",
+     "id": "number",
+     "lvl": "number",
+     "max": "number",
+     "modo": "number",
+     "nome": "string",
+     "ouro": "number",
+     "prox": "number",
+     "sem": "number",
+     "sobe": "number",
+     "tempo": "number",
+     "tot": "number",
+     "vagas": "number",
+     "xp": "number"
+    },
+    "log": [
+     {
+      "ts": "number",
+      "txt": "string"
+     }
+    ],
+    "loja": [
+     {
+      "foi": "number",
+      "i": "string",
+      "id": "string",
+      "l": "number",
+      "n": "string",
+      "nv": "number",
+      "p": "number",
+      "q": "number"
+     }
+    ],
+    "mem": [
+     {
+      "c": "string",
+      "cargo": "number",
+      "contrib": "number",
+      "entrou": "number",
+      "id": "number",
+      "l": "number",
+      "n": "string",
+      "on": "number",
+      "sem": "number",
+      "v": "number"
+     }
+    ],
+    "metas": [
+     {
+      "ok": "boolean",
+      "p": "number",
+      "v": "number"
+     }
+    ],
+    "ped": []
+   }
+  },
+  "POST /api/guilda convida 200": {
+   "st": 200,
+   "campos": {
+    "agora": "number",
+    "cfg": {
+     "brasao": {
+      "cores": "number",
+      "div": "number",
+      "formas": "number",
+      "simb": "lista"
+     },
+     "cargos": [
+      "string"
+     ],
+     "criar": {
+      "lvl": "number",
+      "ouro": "number"
+     }
+    },
+    "eu": {
+     "cargo": "number",
+     "contrib": "number",
+     "doaMax": "number",
+     "doou": "number",
+     "exp": {
+      "ativa": "number",
+      "resta": "number"
+     },
+     "moedas": "number"
+    },
+    "g": {
+     "aviso": "string",
+     "ben": "null",
+     "benCusto": "number",
+     "bens": [
+      "objeto"
+     ],
+     "bonus": "number",
+     "custo": "number",
+     "icone": "string",
+     "id": "number",
+     "lvl": "number",
+     "max": "number",
+     "modo": "number",
+     "nome": "string",
+     "ouro": "number",
+     "prox": "number",
+     "sem": "number",
+     "sobe": "number",
+     "tempo": "number",
+     "tot": "number",
+     "vagas": "number",
+     "xp": "number"
+    },
+    "log": [
+     {
+      "ts": "number",
+      "txt": "string"
+     }
+    ],
+    "loja": [
+     {
+      "foi": "number",
+      "i": "string",
+      "id": "string",
+      "l": "number",
+      "n": "string",
+      "nv": "number",
+      "p": "number",
+      "q": "number"
+     }
+    ],
+    "mem": [
+     {
+      "c": "string",
+      "cargo": "number",
+      "contrib": "number",
+      "entrou": "number",
+      "id": "number",
+      "l": "number",
+      "n": "string",
+      "on": "number",
+      "sem": "number",
+      "v": "number"
+     }
+    ],
+    "metas": [
+     {
+      "ok": "boolean",
+      "p": "number",
+      "v": "number"
+     }
+    ],
+    "msg": "string",
+    "ped": []
+   }
+  },
+  "POST /api/guilda aceitaConv 200": {
+   "st": 200,
+   "campos": {
+    "agora": "number",
+    "cfg": {
+     "brasao": {
+      "cores": "number",
+      "div": "number",
+      "formas": "number",
+      "simb": "lista"
+     },
+     "cargos": [
+      "string"
+     ],
+     "criar": {
+      "lvl": "number",
+      "ouro": "number"
+     }
+    },
+    "eu": {
+     "cargo": "number",
+     "contrib": "number",
+     "doaMax": "number",
+     "doou": "number",
+     "exp": {
+      "ativa": "number",
+      "resta": "number"
+     },
+     "moedas": "number"
+    },
+    "g": {
+     "aviso": "string",
+     "ben": "null",
+     "benCusto": "number",
+     "bens": [
+      "objeto"
+     ],
+     "bonus": "number",
+     "custo": "number",
+     "icone": "string",
+     "id": "number",
+     "lvl": "number",
+     "max": "number",
+     "modo": "number",
+     "nome": "string",
+     "ouro": "number",
+     "prox": "number",
+     "sem": "number",
+     "sobe": "number",
+     "tempo": "number",
+     "tot": "number",
+     "vagas": "number",
+     "xp": "number"
+    },
+    "log": [
+     {
+      "ts": "number",
+      "txt": "string"
+     }
+    ],
+    "loja": [
+     {
+      "foi": "number",
+      "i": "string",
+      "id": "string",
+      "l": "number",
+      "n": "string",
+      "nv": "number",
+      "p": "number",
+      "q": "number"
+     }
+    ],
+    "mem": [
+     {
+      "c": "string",
+      "cargo": "number",
+      "contrib": "number",
+      "entrou": "number",
+      "id": "number",
+      "l": "number",
+      "n": "string",
+      "on": "number",
+      "sem": "number",
+      "v": "number"
+     }
+    ],
+    "metas": [
+     {
+      "ok": "boolean",
+      "p": "number",
+      "v": "number"
+     }
+    ],
+    "ped": []
+   }
+  },
+  "POST /api/guilda cargo 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/guilda edita 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/guilda expulsa 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/guilda lider 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/guilda bencao 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/guilda salao 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/guilda doa 200": {
+   "st": 200,
+   "campos": {
+    "agora": "number",
+    "cfg": {
+     "brasao": {
+      "cores": "number",
+      "div": "number",
+      "formas": "number",
+      "simb": "lista"
+     },
+     "cargos": [
+      "string"
+     ],
+     "criar": {
+      "lvl": "number",
+      "ouro": "number"
+     }
+    },
+    "cn": "number",
+    "custo": "number",
+    "eu": {
+     "cargo": "number",
+     "contrib": "number",
+     "doaMax": "number",
+     "doou": "number",
+     "exp": {
+      "ativa": "number",
+      "resta": "number"
+     },
+     "moedas": "number"
+    },
+    "g": {
+     "aviso": "string",
+     "ben": "null",
+     "benCusto": "number",
+     "bens": [
+      "objeto"
+     ],
+     "bonus": "number",
+     "custo": "number",
+     "icone": "string",
+     "id": "number",
+     "lvl": "number",
+     "max": "number",
+     "modo": "number",
+     "nome": "string",
+     "ouro": "number",
+     "prox": "number",
+     "sem": "number",
+     "sobe": "number",
+     "tempo": "number",
+     "tot": "number",
+     "vagas": "number",
+     "xp": "number"
+    },
+    "log": [
+     {
+      "ts": "number",
+      "txt": "string"
+     }
+    ],
+    "loja": [
+     {
+      "foi": "number",
+      "i": "string",
+      "id": "string",
+      "l": "number",
+      "n": "string",
+      "nv": "number",
+      "p": "number",
+      "q": "number"
+     }
+    ],
+    "mem": [
+     {
+      "c": "string",
+      "cargo": "number",
+      "contrib": "number",
+      "entrou": "number",
+      "id": "number",
+      "l": "number",
+      "n": "string",
+      "on": "number",
+      "sem": "number",
+      "v": "number"
+     }
+    ],
+    "metas": [
+     {
+      "ok": "boolean",
+      "p": "number",
+      "v": "number"
+     }
+    ],
+    "ped": []
+   }
+  },
+  "GET /api/guilda?salao= 200": {
+   "st": 200,
+   "campos": {
+    "d": {},
+    "g": {
+     "icone": "string",
+     "id": "number",
+     "lvl": "number",
+     "nome": "string"
+    },
+    "ouro": "number",
+    "pode": "number",
+    "tro": {
+     "r10": "number",
+     "r5": "number",
+     "tn": "string",
+     "torre": "number"
+    }
+   }
+  },
+  "GET /api/guilda?curta= 200": {
+   "st": 200,
+   "campos": {
+    "g": {
+     "ben": "null",
+     "e": "string",
+     "i": "number",
+     "l": "number",
+     "n": "string"
+    }
+   }
+  },
+  "GET /api/guildas?q= 200": {
+   "st": 200,
+   "campos": {
+    "0": {
+     "icone": "string",
+     "id": "number",
+     "lvl": "number",
+     "modo": "number",
+     "n": "number",
+     "nome": "string",
+     "vagas": "number"
+    }
+   }
+  },
+  "POST /api/guilda expIni 200": {
+   "st": 200,
+   "campos": {
+    "agora": "number",
+    "fim": "number"
+   }
+  },
+  "POST /api/guilda expFim 200": {
+   "st": 200,
+   "campos": {
+    "ok": "number"
+   }
+  },
+  "POST /api/guilda compra 400": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/guilda edita 200": {
+   "st": 200,
+   "campos": {
+    "agora": "number",
+    "cfg": {
+     "brasao": {
+      "cores": "number",
+      "div": "number",
+      "formas": "number",
+      "simb": "lista"
+     },
+     "cargos": [
+      "string"
+     ],
+     "criar": {
+      "lvl": "number",
+      "ouro": "number"
+     }
+    },
+    "eu": {
+     "cargo": "number",
+     "contrib": "number",
+     "doaMax": "number",
+     "doou": "number",
+     "exp": {
+      "ativa": "number",
+      "resta": "number"
+     },
+     "moedas": "number"
+    },
+    "g": {
+     "aviso": "string",
+     "ben": "null",
+     "benCusto": "number",
+     "bens": [
+      "objeto"
+     ],
+     "bonus": "number",
+     "custo": "number",
+     "icone": "string",
+     "id": "number",
+     "lvl": "number",
+     "max": "number",
+     "modo": "number",
+     "nome": "string",
+     "ouro": "number",
+     "prox": "number",
+     "sem": "number",
+     "sobe": "number",
+     "tempo": "number",
+     "tot": "number",
+     "vagas": "number",
+     "xp": "number"
+    },
+    "log": [
+     {
+      "ts": "number",
+      "txt": "string"
+     }
+    ],
+    "loja": [
+     {
+      "foi": "number",
+      "i": "string",
+      "id": "string",
+      "l": "number",
+      "n": "string",
+      "nv": "number",
+      "p": "number",
+      "q": "number"
+     }
+    ],
+    "mem": [
+     {
+      "c": "string",
+      "cargo": "number",
+      "contrib": "number",
+      "entrou": "number",
+      "id": "number",
+      "l": "number",
+      "n": "string",
+      "on": "number",
+      "sem": "number",
+      "v": "number"
+     }
+    ],
+    "metas": [
+     {
+      "ok": "boolean",
+      "p": "number",
+      "v": "number"
+     }
+    ],
+    "ped": []
+   }
+  },
+  "POST /api/guilda expulsa 200": {
+   "st": 200,
+   "campos": {
+    "agora": "number",
+    "cfg": {
+     "brasao": {
+      "cores": "number",
+      "div": "number",
+      "formas": "number",
+      "simb": "lista"
+     },
+     "cargos": [
+      "string"
+     ],
+     "criar": {
+      "lvl": "number",
+      "ouro": "number"
+     }
+    },
+    "eu": {
+     "cargo": "number",
+     "contrib": "number",
+     "doaMax": "number",
+     "doou": "number",
+     "exp": {
+      "ativa": "number",
+      "resta": "number"
+     },
+     "moedas": "number"
+    },
+    "g": {
+     "aviso": "string",
+     "ben": "null",
+     "benCusto": "number",
+     "bens": [
+      "objeto"
+     ],
+     "bonus": "number",
+     "custo": "number",
+     "icone": "string",
+     "id": "number",
+     "lvl": "number",
+     "max": "number",
+     "modo": "number",
+     "nome": "string",
+     "ouro": "number",
+     "prox": "number",
+     "sem": "number",
+     "sobe": "number",
+     "tempo": "number",
+     "tot": "number",
+     "vagas": "number",
+     "xp": "number"
+    },
+    "log": [
+     {
+      "ts": "number",
+      "txt": "string"
+     }
+    ],
+    "loja": [
+     {
+      "foi": "number",
+      "i": "string",
+      "id": "string",
+      "l": "number",
+      "n": "string",
+      "nv": "number",
+      "p": "number",
+      "q": "number"
+     }
+    ],
+    "mem": [
+     {
+      "c": "string",
+      "cargo": "number",
+      "contrib": "number",
+      "entrou": "number",
+      "id": "number",
+      "l": "number",
+      "n": "string",
+      "on": "number",
+      "sem": "number",
+      "v": "number"
+     }
+    ],
+    "metas": [
+     {
+      "ok": "boolean",
+      "p": "number",
+      "v": "number"
+     }
+    ],
+    "ped": []
+   }
+  },
+  "POST /api/guilda sai 200": {
+   "st": 200,
+   "campos": {
+    "agora": "number",
+    "cfg": {
+     "brasao": {
+      "cores": "number",
+      "div": "number",
+      "formas": "number",
+      "simb": "lista"
+     },
+     "cargos": [
+      "string"
+     ],
+     "criar": {
+      "lvl": "number",
+      "ouro": "number"
+     }
+    },
+    "conv": [],
+    "esp": "number",
+    "g": "null",
+    "ped": []
+   }
+  },
+  "POST /api/guilda pede 400": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/users 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/users 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/user 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/user 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/mundo 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/mundo 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/mod list 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/mod list 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/codes 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/codes 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/codes 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/codes 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/event 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/event 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/evento ja 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/evento ja 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/boss 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/boss 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/say 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/say 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/reports 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/reports 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/flags 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/flags 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/copia 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/copia 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/numeros 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/numeros 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/invasao 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/invasao 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/invasao ja 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/invasao ja 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/log 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/log 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/stats 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/stats 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "PUT /api/world/aldor-adm-teste 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "PUT /api/world/aldor-adm-teste 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "DELETE /api/world/aldor-adm-teste 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "DELETE /api/world/aldor-adm-teste 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/admin/users 200": {
+   "st": 200,
+   "campos": {
+    "0": {
+     "adm": "number",
+     "banned": "number",
+     "created": "number",
+     "email": "string",
+     "id": "number",
+     "login": "string"
+    }
+   }
+  },
+  "GET /api/admin/codes 200": {
+   "st": 200,
+   "campos": {}
+  },
+  "GET /api/admin/reports 200": {
+   "st": 200,
+   "campos": {
+    "0": {
+     "by_name": "string",
+     "by_user": "number",
+     "done": "number",
+     "id": "number",
+     "msgs": [
+      "objeto"
+     ],
+     "target": "number",
+     "target_name": "string",
+     "tlogin": "string",
+     "ts": "number",
+     "why": "string"
+    }
+   }
+  },
+  "GET /api/admin/flags 200": {
+   "st": 200,
+   "campos": {
+    "0": {
+     "done": "number",
+     "id": "number",
+     "login": "string",
+     "name": "string",
+     "ts": "number",
+     "user_id": "number",
+     "what": "string"
+    }
+   }
+  },
+  "GET /api/admin/copia 200": {
+   "st": 200,
+   "campos": {
+    "L": [
+     {
+      "data": "string",
+      "deleted": "number",
+      "id": "string",
+      "login": "string",
+      "lvl": "number",
+      "name": "string",
+      "r": "number",
+      "srv": "string",
+      "updated": "number",
+      "user_id": "number"
+     }
+    ],
+    "amigos": [
+     {
+      "created": "number",
+      "friend_id": "number",
+      "st": "number",
+      "user_id": "number"
+     }
+    ],
+    "guildas": [],
+    "membros": [
+     {
+      "cargo": "number",
+      "compras": "null",
+      "contrib": "number",
+      "doa": "number",
+      "doa_d": "number",
+      "entrou": "number",
+      "exp_c": "null",
+      "exp_d": "number",
+      "exp_i": "number",
+      "exp_ms": "number",
+      "guild_id": "number",
+      "moedas": "number",
+      "saiu": "number",
+      "sem": "number",
+      "semx": "number",
+      "user_id": "number"
+     }
+    ],
+    "metas": [
+     {
+      "data": "string",
+      "user_id": "number"
+     }
+    ],
+    "mundo": [],
+    "prox": "number"
+   }
+  },
+  "GET /api/admin/numeros 200": {
+   "st": 200,
+   "campos": {
+    "classes": [
+     {
+      "cls": "string",
+      "lvl": "number",
+      "n": "number"
+     }
+    ],
+    "dias": [
+     {
+      "dia": "number",
+      "n": "number",
+      "p": "number",
+      "v": "number"
+     }
+    ],
+    "niveis": [
+     {
+      "lvl": "number",
+      "n": "number",
+      "parou": "number"
+     }
+    ],
+    "placar": [
+     {
+      "cls": "string",
+      "d": "number",
+      "tipo": "string",
+      "v": "number"
+     }
+    ],
+    "volta": {
+     "novos": "number",
+     "volta": "number"
+    }
+   }
+  },
+  "GET /api/admin/invasao 200": {
+   "st": 200,
+   "campos": {
+    "horas": [
+     "string"
+    ],
+    "on": "boolean",
+    "prox": "number"
+   }
+  },
+  "GET /api/admin/log 200": {
+   "st": 200,
+   "campos": {}
+  },
+  "GET /api/admin/stats 200": {
+   "st": 200,
+   "campos": {
+    "boss": "null",
+    "chars": "number",
+    "day": "number",
+    "flags": "number",
+    "online": [
+     {
+      "cls": "string",
+      "fan": "number",
+      "login": "string",
+      "lvl": "number",
+      "map": "string",
+      "mudo": "number",
+      "name": "string",
+      "uid": "number",
+      "x": "number",
+      "y": "number"
+     }
+    ],
+    "reports": "number",
+    "top": "number",
+    "users": "number"
+   }
+  },
+  "PUT /api/world/aldor-adm-teste 200": {
+   "st": 200,
+   "campos": {
+    "n": "number",
+    "ok": "boolean"
+   }
+  },
+  "GET /api/world 200": {
+   "st": 200,
+   "campos": {
+    "aldor-adm-teste": "string"
+   }
+  },
+  "GET /api/world/aldor-adm-teste 200": {
+   "st": 200,
+   "campos": {
+    "k": "string",
+    "v": "null"
+   }
+  },
+  "PUT /api/world/outra 400": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "DELETE /api/world/aldor-adm-teste 200": {
+   "st": 200,
+   "campos": {
+    "ok": "boolean"
+   }
+  },
+  "POST /api/admin/mundo 200": {
+   "st": 200,
+   "campos": {
+    "ok": "number"
+   }
+  },
+  "POST /api/admin/mundo 400": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/say 200": {
+   "st": 200,
+   "campos": {
+    "n": "number",
+    "ok": "boolean"
+   }
+  },
+  "POST /api/admin/event 200": {
+   "st": 200,
+   "campos": {
+    "ev": {},
+    "ok": "boolean"
+   }
+  },
+  "POST /api/admin/codes 200": {
+   "st": 200,
+   "campos": {
+    "ok": "boolean"
+   }
+  },
+  "POST /api/gift 200": {
+   "st": 200,
+   "campos": {
+    "ok": "boolean",
+    "reward": {
+     "gold": "number",
+     "msg": "string"
+    }
+   }
+  },
+  "POST /api/gift 400": {
+   "st": 400,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/gift 404": {
+   "st": 404,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/codes del 200": {
+   "st": 200,
+   "campos": {
+    "ok": "boolean"
+   }
+  },
+  "POST /api/report 200": {
+   "st": 200,
+   "campos": {
+    "ok": "boolean"
+   }
+  },
+  "POST /api/admin/reports 200": {
+   "st": 200,
+   "campos": {
+    "ok": "boolean"
+   }
+  },
+  "POST /api/admin/mod mute 200": {
+   "st": 200,
+   "campos": {
+    "login": "string",
+    "min": "number",
+    "ok": "boolean",
+    "online": "boolean"
+   }
+  },
+  "POST /api/admin/mod unmute 200": {
+   "st": 200,
+   "campos": {
+    "login": "string",
+    "min": "number",
+    "ok": "boolean",
+    "online": "boolean"
+   }
+  },
+  "POST /api/admin/mod kick 200": {
+   "st": 200,
+   "campos": {
+    "login": "string",
+    "min": "number",
+    "ok": "boolean",
+    "online": "boolean"
+   }
+  },
+  "POST /api/admin/mod ban 200": {
+   "st": 200,
+   "campos": {
+    "login": "string",
+    "min": "number",
+    "ok": "boolean",
+    "online": "boolean"
+   }
+  },
+  "POST /api/login 403": {
+   "st": 403,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/mod unban 200": {
+   "st": 200,
+   "campos": {
+    "login": "string",
+    "min": "number",
+    "ok": "boolean",
+    "online": "boolean"
+   }
+  },
+  "POST /api/admin/boss del 200": {
+   "st": 200,
+   "campos": {
+    "ok": "boolean"
+   }
+  },
+  "POST /api/admin/boss 200": {
+   "st": 200,
+   "campos": {
+    "ok": "boolean"
+   }
+  },
+  "GET /api/nao/existe 404": {
+   "st": 404,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "GET /api/nao/existe 401": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST login injeção": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST login errado repetido": {
+   "st": 401,
+   "campos": {
+    "error": "string"
+   }
+  },
+  "POST /api/admin/user 200": {
+   "st": 200,
+   "campos": {
+    "ok": "boolean"
+   }
+  },
+  "PUT save sem meta": {
+   "st": 200,
+   "campos": {
+    "backup": "number",
+    "conflict": [],
+    "ok": "boolean",
+    "revs": {
+     "<id>": "number"
+    }
+   }
+  }
+ },
+ "ws": {
+  "welcome": {
+   "agora": "number",
+   "cl": "null",
+   "es": "string",
+   "id": "number",
+   "mudo": "number",
+   "off": "number",
+   "online": "number",
+   "t": "string",
+   "v": "string"
+  },
+  "iv:prox": {
+   "horas": [
+    "string"
+   ],
+   "k": "string",
+   "t": "string",
+   "t0": "number"
+  },
+  "pos": {
+   "nv": "number",
+   "p": {
+    "cls": "string",
+    "cos": {},
+    "dir": "number",
+    "id": "number",
+    "look": {
+     "cor": "string"
+    },
+    "lvl": "number",
+    "map": "string",
+    "name": "string",
+    "party": "string",
+    "pet": "null",
+    "r": "number",
+    "spec": "string",
+    "w": [
+     "number"
+    ],
+    "x": "number",
+    "y": "number"
+   },
+   "t": "string"
+  },
+  "mv": {
+   "d": "number",
+   "id": "number",
+   "t": "string",
+   "x": "number",
+   "y": "number"
+  },
+  "act": {
+   "d": "number",
+   "id": "number",
+   "s": "string",
+   "t": "string",
+   "ts": [
+    [
+     "number"
+    ]
+   ],
+   "x": "number",
+   "y": "number"
+  },
+  "emote": {
+   "e": "string",
+   "id": "number",
+   "t": "string"
+  },
+  "vt": {
+   "id": "number",
+   "t": "string"
+  },
+  "lv": {
+   "id": "number",
+   "lvl": "number",
+   "t": "string"
+  },
+  "chat": {
+   "ch": "string",
+   "from": "string",
+   "id": "number",
+   "t": "string",
+   "text": "string",
+   "x": "number",
+   "y": "number"
+  },
+  "dm": {
+   "from": "string",
+   "id": "number",
+   "t": "string",
+   "text": "string"
+  },
+  "dmok": {
+   "id": "number",
+   "t": "string",
+   "text": "string",
+   "to": "string"
+  },
+  "insp": {
+   "id": "number",
+   "t": "string"
+  },
+  "inspr": {
+   "d": {
+    "eq": {}
+   },
+   "id": "number",
+   "lvl": "number",
+   "t": "string"
+  },
+  "pong": {
+   "t": "string"
+  },
+  "pinv": {
+   "from": "string",
+   "id": "number",
+   "t": "string"
+  },
+  "note": {
+   "t": "string",
+   "text": "string"
+  },
+  "party": {
+   "l": "number",
+   "members": [],
+   "t": "string",
+   "v": [
+    "string"
+   ]
+  },
+  "pg": {
+   "d": {
+    "k": "string"
+   },
+   "from": "number",
+   "name": "string",
+   "t": "string"
+  },
+  "plist": {
+   "L": [
+    {
+     "id": "number",
+     "m": "lista",
+     "n": "string",
+     "v": "lista"
+    }
+   ],
+   "t": "string"
+  },
+  "dinv": {
+   "cls": "string",
+   "eq": "boolean",
+   "from": "string",
+   "id": "number",
+   "lvl": "number",
+   "t": "string"
+  },
+  "pm": {
+   "at": [
+    "number"
+   ],
+   "duel": "boolean",
+   "eq": "boolean",
+   "id": "string",
+   "opp": {
+    "atk": "number",
+    "cls": "string",
+    "cos": {},
+    "def": "number",
+    "dps": "number",
+    "id": "number",
+    "look": {},
+    "lvl": "number",
+    "mhp": "number",
+    "name": "string",
+    "ref": "number",
+    "spec": "string",
+    "wi": [
+     "number"
+    ]
+   },
+   "side": "number",
+   "t": "string"
+  },
+  "pa": {
+   "d": {
+    "dir": "number",
+    "hp": "number",
+    "mhp": "number",
+    "x": "number",
+    "y": "number"
+   },
+   "t": "string"
+  },
+  "pend": {
+   "duel": "boolean",
+   "pts": "number",
+   "t": "string",
+   "win": "boolean"
+  },
+  "pqok": {
+   "outra": "number",
+   "t": "string",
+   "waiting": "number"
+  },
+  "leave": {
+   "id": "number",
+   "t": "string"
+  },
+  "fnew": {
+   "from": "string",
+   "id": "number",
+   "t": "string",
+   "ok": "number"
+  },
+  "gmin": {
+   "g": "null",
+   "t": "string"
+  },
+  "gmuda": {
+   "t": "string"
+  },
+  "gconv": {
+   "de": "string",
+   "gid": "number",
+   "icone": "string",
+   "nome": "string",
+   "t": "string"
+  },
+  "world": {
+   "k": "string",
+   "t": "string"
+  },
+  "hora": {
+   "agora": "number",
+   "cl": "null",
+   "es": "string",
+   "off": "number",
+   "t": "string"
+  },
+  "say": {
+   "t": "string",
+   "text": "string"
+  },
+  "ev": {
+   "ev": {},
+   "t": "string"
+  },
+  "mudo": {
+   "adm": "number",
+   "ate": "number",
+   "t": "string",
+   "why": "string",
+   "falou": "number"
+  },
+  "xs": {
+   "premio": {
+    "<n>": "boolean"
+   },
+   "rooms": [
+    {
+     "am": "boolean",
+     "id": "string",
+     "k": "string",
+     "lead": "number",
+     "mem": "lista",
+     "n": "number",
+     "nv": "number",
+     "tst": "number"
+    }
+   ],
+   "t": "string"
+  },
+  "ql": {
+   "e": {
+    "m": {},
+    "s": {},
+    "v": {}
+   },
+   "t": "string"
+  },
+  "xn": {
+   "from": "string",
+   "gr": "number",
+   "id": "string",
+   "k": "string",
+   "n": "number",
+   "nv": "number",
+   "t": "string",
+   "tst": "number"
+  },
+  "xi:raide": {
+   "P": [
+    {
+     "cls": "string",
+     "id": "number",
+     "lvl": "number",
+     "name": "string"
+    }
+   ],
+   "at": [
+    "number"
+   ],
+   "ch": "string",
+   "em": "number",
+   "id": "string",
+   "k": "string",
+   "mhp": "number",
+   "min": "number",
+   "n": "number",
+   "nv": "number",
+   "rev": "number",
+   "selos": [
+    [
+     "number"
+    ]
+   ],
+   "sv": [],
+   "t": "string",
+   "tst": "number"
+  },
+  "xm": {
+   "L": [
+    [
+     "number"
+    ]
+   ],
+   "t": "string"
+  },
+  "xt": {
+   "P": [
+    [
+     "number"
+    ]
+   ],
+   "cura": "number",
+   "esc": "number",
+   "fim": "number",
+   "hp": "number",
+   "ph": "number",
+   "rev": "number",
+   "t": "string",
+   "tonto": "number",
+   "band": [
+    [
+     "number"
+    ]
+   ],
+   "pts": [
+    "number"
+   ],
+   "tor": [
+    [
+     "number"
+    ]
+   ],
+   "et": "number",
+   "ob": "string"
+  },
+  "xe": {
+   "e": {
+    "c": [
+     "lista"
+    ],
+    "dur": "number",
+    "id": "number",
+    "k": "string",
+    "r": "number"
+   },
+   "t": "string"
+  },
+  "xf:raide": {
+   "L": [
+    {
+     "cls": "string",
+     "dmg": "number",
+     "esq": "number",
+     "heal": "number",
+     "id": "number",
+     "mortes": "number",
+     "name": "string",
+     "tank": "number"
+    }
+   ],
+   "ch": "string",
+   "hp": "number",
+   "k": "string",
+   "n": "number",
+   "nv": "number",
+   "premio": "number",
+   "t": "string",
+   "tempo": "number",
+   "tst": "number",
+   "win": "boolean"
+  },
+  "xi:batalha": {
+   "S": [
+    {
+     "atk": "number",
+     "cls": "string",
+     "def": "number",
+     "id": "number",
+     "mhp": "number",
+     "name": "string",
+     "time": "number"
+    }
+   ],
+   "alvo": "number",
+   "am": "boolean",
+   "at": [
+    "number"
+   ],
+   "base": [
+    [
+     "number"
+    ]
+   ],
+   "em": "number",
+   "id": "string",
+   "k": "string",
+   "min": "number",
+   "t": "string",
+   "time": "number",
+   "torres": [
+    [
+     "number"
+    ]
+   ],
+   "tst": "number"
+  },
+  "xf:batalha": {
+   "L": [
+    {
+     "caps": "number",
+     "cls": "string",
+     "dmg": "number",
+     "heal": "number",
+     "id": "number",
+     "kills": "number",
+     "mortes": "number",
+     "name": "string",
+     "time": "number",
+     "tor": "number"
+    }
+   ],
+   "am": "boolean",
+   "emp": "boolean",
+   "k": "string",
+   "premio": "boolean",
+   "pts": [
+    "number"
+   ],
+   "t": "string",
+   "tempo": "number",
+   "tst": "number",
+   "w": "number",
+   "win": "boolean"
+  },
+  "xi:quest": {
+   "P": [
+    {
+     "cls": "string",
+     "id": "number",
+     "lvl": "number",
+     "name": "string"
+    }
+   ],
+   "at": [
+    "number"
+   ],
+   "ch": "string",
+   "em": "number",
+   "et": "number",
+   "id": "string",
+   "k": "string",
+   "mhp": "number",
+   "min": "number",
+   "n": "number",
+   "nv": "number",
+   "selos": [
+    [
+     "number"
+    ]
+   ],
+   "sv": [],
+   "t": "string",
+   "tst": "number"
+  },
+  "xf:quest": {
+   "L": [
+    {
+     "cls": "string",
+     "dmg": "number",
+     "esq": "number",
+     "heal": "number",
+     "id": "number",
+     "mortes": "number",
+     "name": "string",
+     "tank": "number"
+    }
+   ],
+   "falta": "number",
+   "k": "string",
+   "pr": {
+    "gold": "number"
+   },
+   "prox": "number",
+   "q": "string",
+   "qs": {
+    "m": {},
+    "s": {},
+    "v": {}
+   },
+   "t": "string",
+   "tempo": "number",
+   "tent": "number",
+   "tst": "number",
+   "win": "boolean"
+  },
+  "wb": {
+   "b": {
+    "city": "string",
+    "end": "number",
+    "hp": "number",
+    "id": "string",
+    "key": "string",
+    "mhp": "number",
+    "name": "string",
+    "spr": "string",
+    "x": "number",
+    "y": "number"
+   },
+   "novo": "number",
+   "t": "string"
+  },
+  "wbhp": {
+   "hp": "number",
+   "id": "string",
+   "t": "string"
+  },
+  "wbend": {
+   "id": "string",
+   "name": "string",
+   "pct": "number",
+   "pos": "number",
+   "t": "string",
+   "top": [
+    {
+     "n": "string",
+     "p": "number"
+    }
+   ],
+   "win": "boolean"
+  }
+ }
+}

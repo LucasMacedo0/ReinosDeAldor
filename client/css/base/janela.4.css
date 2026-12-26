@@ -1,0 +1,42 @@
+/* base/janela.4.css — separado de: v46.css */
+
+.ncard .pi {
+  font-size: 40px;
+  filter: drop-shadow(0 2px 3px #000);
+}
+
+.ncorpo {
+  min-height: 330px;
+}
+
+.ndica .pi {
+  font-size: 34px;
+}
+
+.nri .pi {
+  font-size: 42px;
+}
+
+.nlarga {
+  width: 100%;
+  margin-top: 10px;
+  min-height: 46px;
+  font-size: 16px;
+}
+
+.nnl b {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.15;
+}
+
+.nnl small {
+  color: var(--mut);
+  font-size: 11.5px;
+}
+
+@media (max-width: 760px) {
+  .ncorpo {
+    min-height: 0;
+  }
+}

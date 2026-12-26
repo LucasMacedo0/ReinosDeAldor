@@ -1,0 +1,65 @@
+/* janelas/habilidades.3.css — separado de: ui2.css, social.css */
+
+.sks .k {
+  position: absolute;
+  left: 4px;
+  top: 2px;
+  font:
+    900 11px 'Nunito Sans',
+    sans-serif;
+  color: #f2d488;
+}
+
+.sks.vaz {
+  border-style: dashed;
+  opacity: 0.7;
+}
+
+.sks.over,
+.sks:hover {
+  border-color: #ffd166;
+  box-shadow: 0 0 12px rgba(255, 209, 102, 0.35);
+}
+
+.skc {
+  border: 1px solid #4a3a26;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, rgba(40, 32, 22, 0.6), rgba(12, 10, 8, 0.7));
+  cursor: grab;
+  transition:
+    border-color 0.15s,
+    transform 0.12s;
+}
+
+.skc:hover {
+  border-color: #c9a227;
+  transform: translateY(-1px);
+}
+
+.skc.on {
+  border-color: #ffd166;
+  box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.3);
+}
+
+.skslot {
+  margin-left: auto;
+  font:
+    900 13px 'Nunito Sans',
+    sans-serif;
+  background: #c9a227;
+  color: #1a1206;
+  border-radius: 7px;
+  padding: 2px 8px;
+}
+
+.msp {
+  margin-top: 8px;
+  border: 1px solid rgba(180, 108, 255, 0.45);
+}
+
+.sl:has(.skp) {
+  border-color: transparent;
+  background: #0c090c;
+  overflow: visible;
+}

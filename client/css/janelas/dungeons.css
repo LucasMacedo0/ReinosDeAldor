@@ -1,0 +1,105 @@
+/* janelas/dungeons.css — separado de: janelas.css, recursos.css, ui2.css */
+
+.dgh b {
+  font-family: Cinzel, serif;
+  font-size: 16px;
+  color: var(--gold2);
+}
+
+.dgh span {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--tc);
+}
+
+.mcard.dark {
+  background: linear-gradient(#1a1626, #0d0b14);
+  border-color: #4a3a6a;
+}
+
+.mcard h4 {
+  margin: 0 0 6px;
+}
+
+.mcard p {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.mcard small {
+  display: block;
+  color: #c9bca0;
+  font-size: 12px;
+  margin: 3px 0;
+}
+
+#fishOv .finfo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: flex-end;
+  font-size: 13px;
+}
+
+.fls {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.fl b {
+  font-size: 14px;
+}
+
+.fl small {
+  font-size: 9px;
+  color: var(--mut);
+}
+
+@media (max-width: 600px) {
+  .fls {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* dungeons: seletor de andar */
+.dgh {
+  position: relative;
+}
+
+.fpick input {
+  width: 86px;
+  text-align: center;
+  font:
+    900 20px 'Nunito Sans',
+    sans-serif;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid #6a5232;
+  background: #0b0a09;
+  color: #ffe9a0;
+}
+
+.fpick input::-webkit-inner-spin-button {
+  opacity: 0;
+}
+
+.fpick .fm {
+  min-width: 44px;
+  font-size: 20px;
+  padding: 0;
+}
+
+.fq button:hover {
+  border-color: var(--tc, #c9a227);
+}
+
+.arcfg .fpick {
+  margin: 0;
+}
+
+.arcfg .fpick input {
+  width: 84px;
+  font-size: 17px;
+}

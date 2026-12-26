@@ -1,0 +1,18 @@
+/* janelas/macro.3.css — separado de: social.css */
+
+.mcr {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px 16px;
+  padding: 12px 14px;
+  margin: 0 0 8px 46px;
+  border: 1px solid #6a5232;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+@media (max-width: 760px) {
+  .mcr {
+    margin-left: 0;
+  }
+}

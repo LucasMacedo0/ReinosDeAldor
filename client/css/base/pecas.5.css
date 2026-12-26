@@ -1,0 +1,94 @@
+/* base/pecas.5.css — separado de: janelas.css, recursos.css, adm.css, ui2.css, v46.css, eventos.css */
+
+.up {
+  color: #5bd06a;
+  font-weight: 800;
+}
+
+.down {
+  color: #ff8f8f;
+  font-weight: 800;
+}
+
+.pts {
+  font-size: 15px;
+  margin: 10px 0;
+}
+
+.gbtn.red {
+  background: linear-gradient(#c94b45, #7d1d1d);
+  color: #fff;
+  border-color: #ff9a90;
+}
+
+.pbar {
+  position: relative;
+  height: 20px;
+  border-radius: 10px;
+  background: #0b0a09;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.kb {
+  min-width: 90px;
+  min-height: 34px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #0b0a09;
+  font-weight: 900;
+  font-family: ui-monospace, monospace;
+}
+
+.kb.wait {
+  border-color: var(--gold2);
+  color: var(--gold2);
+}
+
+.code {
+  width: 100%;
+  min-height: 220px;
+  font:
+    12px/1.4 ui-monospace,
+    monospace;
+  background: #050505;
+  color: #b8f5b8;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  white-space: pre;
+}
+
+.row {
+  border-radius: 8px;
+  padding: 9px 8px;
+  margin: 0 -8px;
+  border-bottom: 1px solid rgba(91, 74, 44, 0.35);
+  transition: background 0.15s;
+}
+
+.gbtn,
+.row button,
+.sbtn,
+.chips button,
+.tabs button {
+  transition:
+    transform 0.12s,
+    filter 0.12s,
+    box-shadow 0.15s,
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.npc[role='button'] {
+  cursor: var(--cur-luz);
+}
+
+/* v68 — Eventos */
+.selo {
+  color: #ffd45a;
+  font-style: normal;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}

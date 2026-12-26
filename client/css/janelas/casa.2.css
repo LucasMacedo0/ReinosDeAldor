@@ -1,0 +1,14 @@
+/* janelas/casa.2.css — separado de: estilo.css, cel103.css */
+
+.estG.pres canvas {
+  width: 96px;
+  height: 96px;
+}
+
+body.cel.deitado #yardBar {
+  top: calc(6px + var(--sat)) !important;
+  left: calc(256px + var(--sal)) !important;
+  right: calc(114px + var(--sar)) !important;
+  width: auto !important;
+  max-width: none;
+}

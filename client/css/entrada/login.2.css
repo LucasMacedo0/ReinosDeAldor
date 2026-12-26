@@ -1,0 +1,49 @@
+/* entrada/login.2.css — separado de: telas.css, janelas.css, ui2.css */
+
+.beta {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: rgba(61, 220, 132, 0.12);
+  border: 1px solid rgba(61, 220, 132, 0.4);
+  color: #8ff0b5;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+/* login online */
+.ltabs {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 10px;
+}
+
+.lerr {
+  color: #ff8f8f;
+  font-weight: 800;
+  font-size: 13px;
+  min-height: 18px;
+  margin: 4px 0;
+}
+
+.linst {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.it .lk {
+  position: absolute;
+  left: 1px;
+  top: 0;
+  font-size: 9px;
+}
+
+.dg.lk {
+  filter: grayscale(0.6) brightness(0.75);
+}
+
+.skc.lk {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

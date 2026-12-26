@@ -1,0 +1,71 @@
+/* janelas/missoes.css — separado de: janelas.css, v46.css */
+
+.mis > div {
+  flex: 1;
+}
+
+.mis small {
+  color: var(--mut);
+}
+
+.cal div {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px;
+  text-align: center;
+  font-size: 11px;
+}
+
+.cal b {
+  display: block;
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.cal .now {
+  border-color: var(--gold2);
+  background: rgba(242, 212, 136, 0.1);
+}
+
+.cal .now b {
+  color: var(--gold2);
+}
+
+.nper canvas {
+  width: 110px;
+  height: 110px;
+  image-rendering: pixelated;
+}
+
+.nper b {
+  display: block;
+  font:
+    800 22px Cinzel,
+    serif;
+  color: #f2d488;
+}
+
+.nper span {
+  font-weight: 800;
+}
+
+.nper small {
+  display: block;
+  color: #ffe9a0;
+  font-weight: 900;
+}
+
+.ntit h4 {
+  margin: 0;
+  flex: 1;
+}
+
+.ntit span {
+  color: var(--mut);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.nmis.ja .nrb em {
+  color: #7ee08a;
+}

@@ -1,0 +1,29 @@
+/* janelas/missoes.2.css — separado de: janelas.css, v46.css */
+
+.mis {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(91, 74, 44, 0.55);
+}
+
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.cal .done {
+  opacity: 0.5;
+}
+
+@media (max-width: 560px) {
+  .cal {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.nmis.ja {
+  opacity: 0.55;
+}

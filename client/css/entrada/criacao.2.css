@@ -1,0 +1,51 @@
+/* entrada/criacao.2.css — separado de: telas.css */
+
+.cr {
+  width: min(1100px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  gap: 14px;
+}
+
+@media (max-width: 860px) {
+  .cr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.grp {
+  margin-top: 12px;
+}
+
+.cpick {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px dashed var(--mut);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  color: var(--mut);
+  overflow: hidden;
+  cursor: var(--cur-luz);
+}
+
+/* v72: foco de cada especialização */
+.foS {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--fc);
+  border: 1px solid color-mix(in srgb, var(--fc) 55%, transparent);
+  border-radius: 20px;
+  padding: 1px 8px;
+  white-space: nowrap;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.foB {
+  font-size: 13px;
+}

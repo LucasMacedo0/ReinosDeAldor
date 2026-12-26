@@ -1,0 +1,29 @@
+/* base/pecas.8.css — separado de: v46.css */
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.it .pi {
+  font-size: 46px;
+}
+
+#body button.row,
+.win button.row,
+button.row {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #6d5733;
+  border-radius: 8px;
+  color: inherit;
+  margin: 0 0 6px;
+  padding: 10px 12px;
+  cursor: var(--cur-luz);
+}
+
+button.row:hover {
+  border-color: #ffd166;
+}

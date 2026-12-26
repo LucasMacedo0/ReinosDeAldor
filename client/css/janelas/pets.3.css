@@ -1,0 +1,27 @@
+/* janelas/pets.3.css — separado de: janelas.css, recursos.css, v46.css */
+
+@media (max-width: 560px) {
+  .pet {
+    grid-template-columns: 48px 1fr;
+  }
+}
+
+.evof {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.npl:hover {
+  border-color: #c9a227;
+}
+
+.npl.on {
+  border-color: #f2d488;
+  background: linear-gradient(90deg, rgba(201, 162, 39, 0.34), #1a130b);
+}
+
+.npf small {
+  color: #ffd84a;
+}

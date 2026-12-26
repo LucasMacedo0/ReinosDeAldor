@@ -1,0 +1,16 @@
+/* adm/painel.5.css — separado de: v94.css */
+
+.ie94 .af9 {
+  display: grid;
+  grid-template-columns: 1fr 92px 34px;
+  gap: 6px;
+  margin: 5px 0;
+  align-items: center;
+}
+
+.ie94 .ie-n {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0;
+}

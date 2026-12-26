@@ -1,0 +1,225 @@
+/* janelas/torre.css — separado de: torre.css, cel103.css */
+
+.torT .tabs {
+  margin: 0;
+}
+
+.torT em {
+  font-size: 17px;
+}
+
+.torA small {
+  opacity: 0.85;
+}
+
+.torA b {
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(40px, 9vw, 64px);
+  line-height: 1.05;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.torS dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.torS dl div {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.torS dt {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.torS dd {
+  margin: 2px 0 0;
+  font-weight: 800;
+  font-size: 17px;
+}
+
+.torP div {
+  display: grid;
+  grid-template-columns: 1.1fr 1.6fr 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.torI canvas {
+  width: 112px;
+  height: 112px;
+}
+
+.torI small {
+  min-height: 36px;
+  opacity: 0.85;
+}
+
+.torI button {
+  width: 100%;
+  margin-top: auto;
+}
+
+.torI.fec canvas {
+  filter: brightness(0.35);
+}
+
+.torI.fec {
+  opacity: 0.85;
+}
+
+.torF > b {
+  font-size: 24px;
+}
+
+#torH {
+  position: absolute;
+  left: 50%;
+  top: 128px;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: auto auto auto;
+  gap: 4px 14px;
+  align-items: center;
+  padding: 8px 14px;
+  z-index: 20;
+  min-width: 300px;
+}
+
+#torH[hidden] {
+  display: none;
+}
+
+#torH b {
+  font-size: 18px;
+  color: var(--gold2);
+}
+
+#torH .tq {
+  font-weight: 700;
+}
+
+#torH button {
+  grid-row: 1/3;
+  grid-column: 3;
+  min-height: 40px;
+}
+
+#torH i {
+  grid-column: 1/3;
+  position: relative;
+  height: 16px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  font-style: normal;
+}
+
+#torH i::after {
+  content: attr(data-s);
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+
+#torH u {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #2a7ab0, #6af0ff);
+}
+
+#torB {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 6, 18, 0.55);
+  z-index: 400;
+  padding: 16px;
+}
+
+#torB .frame {
+  padding: 20px;
+  text-align: center;
+  max-width: 640px;
+}
+
+#torB h3 {
+  margin: 0;
+  color: var(--gold2);
+  font-size: 22px;
+}
+
+#torB p {
+  margin: 4px 0 14px;
+}
+
+#torB .frame > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+#torB button {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 16px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(106, 240, 255, 0.4);
+  background: rgba(42, 52, 120, 0.55);
+  color: #fff;
+  font: inherit;
+  cursor: inherit;
+}
+
+#torB button:hover,
+#torB button:focus-visible {
+  background: rgba(70, 86, 180, 0.75);
+  border-color: #7af0ff;
+}
+
+#torB button b {
+  font-size: 18px;
+}
+
+.titL .fec {
+  opacity: 0.7;
+}
+
+@media (max-width: 640px) {
+  #torH {
+    top: auto;
+    bottom: 190px;
+    min-width: 260px;
+  }
+
+  .torP div {
+    grid-template-columns: 1fr 1.4fr auto;
+    font-size: 14px;
+  }
+}
+
+/* o que aparece no meio, em cima */
+body.cel :is(#tf, #bossbar, #arenaH, #evH, #torH) {
+  left: 50%;
+  right: auto;
+  bottom: auto !important;
+  top: var(--ct) !important;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+}

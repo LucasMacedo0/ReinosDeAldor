@@ -1,0 +1,48 @@
+/* janelas/pets.4.css — separado de: v46.css */
+
+/* ---------- pets ---------- */
+.npets {
+  display: grid;
+  grid-template-columns: 206px minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.nps {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.npt {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.npf button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #3a2c1c;
+  background: linear-gradient(180deg, #241b12, #110c08);
+}
+
+.npf .pi {
+  font-size: 60px;
+  opacity: 0.3;
+  margin: 12px 0;
+}
+
+/* v59: lados do pet */
+.lados {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 8px 0;
+}

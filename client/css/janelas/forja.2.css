@@ -1,0 +1,8 @@
+/* janelas/forja.2.css — separado de: v46.css */
+
+.gmf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}

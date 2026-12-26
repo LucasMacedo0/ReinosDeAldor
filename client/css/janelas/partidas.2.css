@@ -1,0 +1,50 @@
+/* janelas/partidas.2.css — separado de: social.css */
+
+.sl-c .up {
+  color: #7ee0a8;
+}
+
+.sl-p.vaz {
+  border-style: dashed;
+  color: var(--mut);
+  place-items: center;
+  min-height: 46px;
+}
+
+.sl-p button {
+  position: absolute;
+  right: 8px;
+  top: 10px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  cursor: var(--cur-luz);
+}
+
+.pt-b {
+  display: flex;
+  justify-content: space-between;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pt-a button {
+  font:
+    800 11px 'Nunito Sans',
+    sans-serif;
+  padding: 6px 2px;
+  border-radius: 6px;
+  border: 1px solid #5a4630;
+  background: #241c14;
+  color: #f1ead8;
+  cursor: var(--cur-luz);
+}
+
+@media (max-width: 760px), (max-height: 520px) {
+  .pt-a button {
+    padding: 5px 1px;
+    font-size: 10px;
+  }
+}

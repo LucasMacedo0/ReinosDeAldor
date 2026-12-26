@@ -1,0 +1,97 @@
+/* Ações sobre membros: convite, pedidos, cargos, liderança e saída. Cada uma confere o cargo com pode(n). */
+import { err } from '../../comum/resposta.js';
+import { CARGOS, SAIU_MS } from '../guilda.js';
+import { mundo } from '../mundo-vivo.js';
+
+async function convida({ env, b, now, one, run, ok, gid, g, eu, pode, nao }) {
+  if (!pode(1)) return nao;
+  const n = String(b.nome || '')
+      .trim()
+      .slice(0, 24),
+    f = await mundo(env, { act: 'find', name: n, nf: 1 });
+  if (!f.uid) return err(f.many ? 'Há mais de um jogador com esse nome.' : 'Esse jogador não está online.');
+  if (((await one('SELECT guild_id AS i FROM guild_mem WHERE user_id = ?', f.uid)) || {}).i)
+    return err('Esse jogador já está numa guilda.');
+  if ((await one('SELECT COUNT(*) AS n FROM guild_ped WHERE guild_id = ? AND conv = 1', gid)).n >= 30)
+    return err('Há convites demais esperando resposta.');
+  await run(
+    'INSERT INTO guild_ped (guild_id, user_id, conv, ts) VALUES (?, ?, 1, ?) ON CONFLICT(guild_id, user_id) DO UPDATE SET conv = 1',
+    gid,
+    f.uid,
+    now,
+  );
+  await mundo(env, { act: 'gconv', uid: f.uid, gid, nome: g.nome, icone: g.icone, de: eu });
+  return ok({ msg: `Convite enviado para ${f.name}.` });
+}
+
+async function aceita({ b, a, one, run, entra, ok, gid, pode, nao }) {
+  if (!pode(1)) return nao;
+  const id = +b.uid || 0;
+  if (!(await one('SELECT 1 AS x FROM guild_ped WHERE guild_id = ? AND user_id = ? AND conv = 0', gid, id)))
+    return err('Esse pedido não existe mais.');
+  if (a === 'aceita') {
+    const e = await entra(id, gid);
+    if (e) return err(e);
+  } else await run('DELETE FROM guild_ped WHERE guild_id = ? AND user_id = ?', gid, id);
+  return ok();
+}
+
+async function cargo({ b, m, DB, one, pp, diz, nome, toca, ok, gid, pode, nao, alvo }) {
+  if (!pode(3)) return nao;
+  const t = await alvo(),
+    c = +b.cargo;
+  if (!t || t.cargo >= m.cargo || !(c >= 0 && c <= 3) || c >= m.cargo || !Number.isInteger(c)) return nao;
+  if (c === 3 && (await one('SELECT COUNT(*) AS n FROM guild_mem WHERE guild_id = ? AND cargo = 3', gid)).n >= 2)
+    return err('A guilda pode ter até 2 sub-líderes.');
+  await DB.batch([
+    pp('UPDATE guild_mem SET cargo = ? WHERE user_id = ? AND guild_id = ?', c, t.user_id, gid),
+    ...diz(gid, `${await nome(t.user_id)} agora é ${CARGOS[c]}.`),
+  ]);
+  await toca(gid);
+  return ok();
+}
+
+async function lider({ u, DB, pp, diz, nome, toca, ok, gid, eu, pode, nao, alvo }) {
+  if (!pode(4)) return nao;
+  const t = await alvo();
+  if (!t) return err('Escolha um membro.');
+  await DB.batch([
+    pp('UPDATE guild_mem SET cargo = 3 WHERE user_id = ? AND guild_id = ?', u.id, gid),
+    pp('UPDATE guild_mem SET cargo = 4 WHERE user_id = ? AND guild_id = ?', t.user_id, gid),
+    ...diz(gid, `${eu} passou a liderança para ${await nome(t.user_id)}.`),
+  ]);
+  await toca(gid);
+  return ok();
+}
+
+async function expulsa({ m, nome, tira, ok, gid, eu, pode, nao, alvo }) {
+  if (!pode(2)) return nao;
+  const t = await alvo();
+  if (!t || t.cargo >= m.cargo) return nao;
+  await tira(t.user_id, gid, `${await nome(t.user_id)} foi retirado da guilda por ${eu}.`, 0);
+  return ok();
+}
+
+async function sai({ u, DB, now, one, pp, avisa, tira, ok, gid, eu, pode }) {
+  if (pode(4)) {
+    const n = (await one('SELECT COUNT(*) AS n FROM guild_mem WHERE guild_id = ?', gid)).n;
+    if (n > 1) return err('Passe a liderança para outro membro antes de sair.');
+    await DB.batch([
+      pp(
+        'UPDATE guild_mem SET guild_id = 0, cargo = 0, contrib = 0, semx = 0, saiu = ? WHERE guild_id = ?',
+        now + SAIU_MS,
+        gid,
+      ),
+      pp('DELETE FROM guilds WHERE id = ?', gid),
+      pp('DELETE FROM guild_ped WHERE guild_id = ?', gid),
+      pp('DELETE FROM guild_log WHERE guild_id = ?', gid),
+    ]);
+    await avisa(u.id, null);
+    return ok();
+  }
+  await tira(u.id, gid, `${eu} saiu da guilda.`, 1);
+  return ok();
+}
+
+/* ação (campo "a" do pedido) → função */
+export const acoesMembros = { convida, aceita, recusa: aceita, cargo, lider, expulsa, sai };

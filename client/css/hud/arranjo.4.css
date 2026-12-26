@@ -1,0 +1,10 @@
+/* hud/arranjo.4.css — separado de: cel103.css */
+
+body.cel #layM {
+  bottom: var(--cb);
+  left: 8px;
+  right: 8px;
+  width: auto;
+  transform: none;
+  max-height: 60vh;
+}

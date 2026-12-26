@@ -1,0 +1,239 @@
+/* QUESTS DO SANTUÁRIO: duas salas de desafio e um chefe. Sem limite de tempo, de vidas ou de poções.
+   Quem cai sozinho recomeça do início e o chefe volta inteiro; em grupo, um amigo levanta o outro ficando 4 segundos ao lado.
+   Se todos caem, recomeça. Prêmios decididos e registrados aqui (storage e chars.srv.qs). */
+import { CHEFES, GEMS, QUESTS, Q_DIAS, Q_MITICA, SALAS_Q, chefeMapa, questMescla } from '../../regras.js';
+import { dist, pick } from '../../comum/numeros.js';
+
+/* métodos de Partidas */
+export const Quest = {
+  chaveQ(p) {
+    return 'qs' + p.uid + ':' + (p.cid || '');
+  },
+  async questEstado(uid, cid) {
+    return (await this.w.ctx.storage.get('qs' + uid + ':' + cid)) || { m: {}, s: {}, v: {} };
+  },
+  /* pode entrar? devolve o motivo quando não */
+  questNao(a, q, lider) {
+    const Q = Object.hasOwn(QUESTS, q) ? QUESTS[q] : null;
+    if (!Q) return 'Esse portal não existe.';
+    if (a.inst || a.match) return 'Termine a partida em que você está.';
+    if (lider && !a.adm && a.lvl < Q.nv)
+      return `${Q.n} exige nível ${Q.nv.toLocaleString('pt-BR')}. Você pode ir com um amigo que já tenha esse nível.`;
+    if (a.lvl < 30 && !a.adm) return 'Junte pelo menos nível 30 antes de entrar no Santuário.';
+    return '';
+  },
+  async questStart(r, t) {
+    const ed = await this.w.mundoDe('aldor-adm-quests'),
+      Q = questMescla(r.q, ed) || QUESTS[r.q],
+      fo = Q.forca || 1,
+      B = { ...CHEFES[Q.chefe], d: CHEFES[Q.chefe].d * Math.sqrt(fo) },
+      F = await this.fichas(r.mem),
+      I = this.cria({ ...r, n: 5 }, t, 'quest');
+    I.t0 = t + 3000;
+    I.Q = Q;
+    I.tent = 0;
+    I.rows = chefeMapa(1, Q.forma);
+    let i = 0;
+    for (const p of I.P.values()) {
+      p.f = F.get(p.uid);
+      const s = this.sock(p.uid);
+      p.cid = s ? s[1].cid : '';
+    }
+    this.arma(I, B, Q.nv, 1 + 0.75 * (I.P.size - 1));
+    I.vv = I.nj;
+    I.mhp = I.hp = this.teste && +this.w.env.TESTE_HP ? +this.w.env.TESTE_HP : I.nj * I.R.u * (B.seg || 260) * fo;
+    I.fo = fo;
+    I.jun = 2.4;
+    this.questZera(I, I.t0);
+    if (r.deco) {
+      I.deco = 1;
+      I.et = 2;
+    }
+    for (const u of I.P.keys()) {
+      const p = I.P.get(u);
+      [p.x, p.y] = this.inicioQ(i++);
+      this.to(u, { ...this.entrada(I, t), at: [p.x, p.y] });
+    }
+  },
+  inicioQ: i => [16 + (i % 5), 69 + ((i / 5) | 0)],
+  questZera(I, t) {
+    I.et = 0;
+    I.q = null;
+    I.ev = [];
+    for (const s of [...I.sv.values()]) this.svMorre(I, s);
+    I.hp = I.mhp;
+    I.ph = 1;
+    I.cura = null;
+    I.escudo = 0;
+    I.tonto = 0;
+    I.luta = 0;
+    I.tm = {};
+    I.ob = '';
+    I.suja = 1;
+    I.comeca = t + 1200;
+  },
+  /* sala que está valendo agora (0, 1) ou o chefe (2) */
+  questTick(I, t) {
+    if (t < I.t0) return;
+    if (I.deco) return this.estado(I, t);
+    for (const p of I.P.values()) if (p.mt && t - p.mt > 1500 && !p.dead) p.hp <= 0 ? this.cai(I, p, t, 1) : (p.mt = 0);
+    let V = this.vivos(I);
+    if (!V.length) {
+      I.vazio = I.vazio || t;
+      if (t - I.vazio > 3000) {
+        I.vazio = 0;
+        I.tent++;
+        this.questZera(I, t);
+        let i = 0;
+        const A = {};
+        for (const p of I.P.values()) {
+          p.dead = 0;
+          p.hp = 1;
+          p.mt = 0;
+          p.bg = 1.2;
+          p.inv = t + 2500;
+          [p.x, p.y] = this.inicioQ(i++);
+          A[p.uid] = [p.x, p.y];
+        }
+        this.allIn(I, { t: 'xo', k: 'recomeca', at: A, n: I.tent });
+      }
+      return this.estado(I, t);
+    }
+    I.vazio = 0;
+    /* levantar um amigo: 4 s ao lado dele (cada queda deixa mais demorado) */
+    for (const p of I.P.values())
+      if (p.dead && !p.off) {
+        const a = V.some(q => dist(q, p.x, p.y) <= 1.6);
+        p.lev = a ? (p.lev || 0) + 200 : Math.max(0, (p.lev || 0) - 100);
+        if (p.lev) I.suja = 1;
+        if (p.lev >= 4000 + 2000 * Math.min(4, p.mortes - 1)) {
+          p.dead = 0;
+          p.lev = 0;
+          p.hp = 0.4;
+          p.bg = 0.6;
+          p.mt = 0;
+          p.inv = t + 1800;
+          this.allIn(I, { t: 'xo', k: 'volta', id: p.uid, hp: 0.4 });
+        }
+      }
+    this.eventos(I, V, t);
+    V = this.vivos(I);
+    if (I.et < 2) {
+      const S = SALAS_Q[I.et];
+      I.reg = { x0: 4, y0: S.y0, x1: 33, y1: S.y1 };
+      if (!I.q) {
+        if (t > (I.comeca || 0) && V.some(p => p.y <= S.y1 && p.y >= S.y0)) this.salaAbre(I, t);
+      } else this.salaTick(I, V, t);
+    } else {
+      I.reg = { x0: 3, y0: 10, x1: 34, y1: 30 };
+      if (!I.luta) {
+        if (V.some(p => p.y < 27)) {
+          this.allIn(I, { t: 'xo', k: 'acorda' });
+          this.acorda(I, t + 2600);
+          I.ob = '';
+        }
+      } else if (t >= I.luta) {
+        const D = V.filter(p => p.y < 33);
+        if (D.length) this.chefeTick(I, D, t);
+      }
+    }
+    this.svTick(I, V, t);
+    this.estado(I, t);
+  },
+  async questEnd(I, t) {
+    if (I.over) return;
+    I.over = t + 60e3;
+    const Q = I.Q,
+      S = this.w.ctx.storage,
+      L = [...I.P.values(), ...I.saiu].map(p => ({
+        id: p.uid,
+        name: p.name,
+        cls: p.cls,
+        dmg: Math.round(p.dmg),
+        heal: Math.round(p.heal * 100),
+        tank: Math.round(p.tank),
+        mortes: p.mortes,
+        esq: p.esq || 0,
+        fora: p.fora,
+      })),
+      herois = [];
+    for (const p of I.P.values()) {
+      const k = this.chaveQ(p),
+        v = (await S.get(k)) || { m: {}, s: {}, v: {} },
+        fez = p.dmg > 0 || p.heal > 0 || p.ab > 0 || (!p.off && !p.fora),
+        tem = p.lvl >= Q.nv,
+        o = { gold: 0 },
+        nv = Math.min(p.lvl, Q.nv);
+      if (fez && !I.tst) {
+        v.v[Q.id] = (v.v[Q.id] || 0) + 1;
+        o.gold = 500 + nv * 40;
+        if (t - (v.s[Q.id] || 0) >= Q_DIAS) {
+          v.s[Q.id] = t;
+          const i = Object.keys(QUESTS).indexOf(Q.id);
+          o.menor = 1;
+          o.gold += (4000 + nv * 220) * (Q.ouro ?? 1);
+          o.mats = [
+            ['cristal', 6 + i * 3],
+            ['mitril', 8 + i * 4],
+            ['adamantita', 2 + i * 2],
+          ];
+          o.gemas = Array.from({ length: 2 + (i >> 1) }, () => [
+            pick(GEMS).id,
+            Math.min(4, 1 + (i >> 1) + (Math.random() < 0.25 ? 1 : 0)),
+          ]);
+          if (Math.random() < Q_MITICA) o.gemas.push([pick(GEMS).id, 6]);
+        }
+        if (tem && !v.m[Q.id]) {
+          v.m[Q.id] = t;
+          o.maior = 1;
+          o.gold += (9000 + nv * 600) * (Q.ouro ?? 1);
+          const [g, n] = Q.premio.gemas;
+          o.gemasM = Array.from({ length: n }, () => [pick(GEMS).id, g]);
+          await this.w.qsMarca(p.uid, p.cid, v.m);
+          herois.push(p.name);
+        }
+        o.gold = Math.round(o.gold);
+        await S.put(k, v);
+        const G = [...(o.gemas || []), ...(o.gemasM || [])];
+        this.w.doa(
+          p.uid,
+          o.gold +
+            G.reduce((s, [, g]) => s + 400 * 3 ** (g - 1) * (g === 6 ? 2 : 1), 0) * 1.1 +
+            (o.mats || []).reduce((s, [, n]) => s + n * 450, 0) +
+            (o.maior ? 2e4 : 0),
+        );
+      }
+      this.to(p.uid, {
+        t: 'xf',
+        k: 'quest',
+        q: Q.id,
+        win: true,
+        tst: I.tst,
+        tempo: t - I.t0,
+        tent: I.tent,
+        L,
+        pr: o,
+        falta: tem ? 0 : 1,
+        prox: v.s[Q.id] ? v.s[Q.id] + Q_DIAS - t : 0,
+        qs: v,
+      });
+    }
+    if (herois.length && !I.tst)
+      for (const [ws, b] of this.w.all())
+        if (!I.P.has(b.uid))
+          this.w.send(
+            ws,
+            Q.id === 'q10'
+              ? {
+                  t: 'say',
+                  de: 'Santuário',
+                  big: 1,
+                  text: `${herois.join(' e ')} derrotou Aurélion, o Primeiro Rei, e virou LENDA VIVA DE ALDOR!`,
+                }
+              : {
+                  t: 'note',
+                  text: `${herois.join(' e ')} venceu ${Q.n} (nível ${Q.nv.toLocaleString('pt-BR')}) no Santuário!`,
+                },
+          );
+  },
+};

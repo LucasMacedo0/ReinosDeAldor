@@ -1,0 +1,23 @@
+/* janelas/torre.2.css — separado de: torre.css, cel103.css */
+
+/* v67 — Torre Infinita e Títulos */
+.frg {
+  color: #7af0ff;
+  font-style: normal;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.torP .ok {
+  background: rgba(60, 150, 90, 0.24);
+}
+
+.torI.tem {
+  border-color: #7af0ff;
+}
+
+body.cel :is(#evH, #torH) {
+  width: max-content;
+  max-width: calc(100vw - 12px);
+  min-width: 0;
+}
