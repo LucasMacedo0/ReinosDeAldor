@@ -1,11 +1,22 @@
 import { defineConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { expoeParaTeste } from './tools/testes/expoe.mjs';
 
 const versao = JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url))).version.split('.')[0];
 
-/* o service worker não passa pelo Vite: recebe só o número da versão */
+/* muda só quando alguma imagem ou som muda: aí o navegador joga fora as cópias antigas */
+const codigoDasImagens = pasta => {
+  const soma = createHash('sha256');
+  for (const f of fs.readdirSync(pasta, { recursive: true }).sort()) {
+    const inteiro = path.join(pasta, f);
+    if (fs.statSync(inteiro).isFile()) soma.update(f).update(fs.readFileSync(inteiro));
+  }
+  return soma.digest('hex').slice(0, 10);
+};
+
+/* o service worker não passa pelo Vite: recebe a versão e o código das imagens */
 const versaoNoSw = () => {
   let saida = 'dist';
   return {
@@ -16,7 +27,12 @@ const versaoNoSw = () => {
     },
     closeBundle() {
       const f = path.join(saida, 'sw.js');
-      if (fs.existsSync(f)) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replaceAll('__VERSAO__', versao));
+      if (!fs.existsSync(f)) return;
+      const texto = fs
+        .readFileSync(f, 'utf8')
+        .replaceAll('__VERSAO__', versao)
+        .replaceAll('__IMAGENS__', codigoDasImagens(path.join(saida, 'assets')));
+      fs.writeFileSync(f, texto);
     },
   };
 };

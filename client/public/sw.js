@@ -1,7 +1,7 @@
 /* Deixa o jogo instalável e abre mais rápido.
    Imagens e sons ficam guardados entre versões. Código e página buscam sempre a versão nova primeiro. */
 const CODIGO = 'aldor-codigo-v__VERSAO__';
-const IMAGENS = 'aldor-imagens-1';
+const IMAGENS = 'aldor-imagens-__IMAGENS__';
 
 self.addEventListener('install', () => self.skipWaiting());
 

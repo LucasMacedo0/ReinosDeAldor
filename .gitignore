@@ -6,3 +6,4 @@ dist-teste/
 *.zip
 .DS_Store
 __pycache__/
+wrangler.teste.jsonc
