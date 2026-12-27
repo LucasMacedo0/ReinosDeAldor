@@ -472,7 +472,11 @@ function render() {
     }
     if (it.o) {
       const o = it.o,
-        b = it.b;
+        b = it.b,
+        sobra = o.anim ? 96 : 4;
+      // fora da tela não se desenha (v139): era mais da metade dos desenhos de cada quadro
+      if (b.x > camX + vw + sobra || b.x + b.w < camX - sobra || b.y > camY + vh + sobra || b.y + b.h < camY - sobra)
+        continue;
       let a = 1;
       if (
         P &&

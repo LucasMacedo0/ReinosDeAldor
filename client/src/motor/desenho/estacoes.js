@@ -45,7 +45,7 @@ const estMundo = () => {
   if (EST_NOME[f]) return f;
   return EST_ORD[((Math.floor((RELOGIO.agora() - EST_T0) / EST_DUR) % 4) + 4) % 4];
 };
-const ESTC = { k: '', at: {}, ok: new Set(), fl: null };
+const ESTC = { k: '', at: {}, ok: new Set(), hd: new Map(), fl: null };
 const estFria = M => !!(M && M.def && M.def.clima === 'neve');
 const estVale = M => !!(M && M.kind === 'city' && !M.inside && !M.arena && M.def && M.id !== 'casa');
 const estDe = M => (estVale(M) ? estMundo() : '');
@@ -369,7 +369,7 @@ function estSprite(s, e, a, w, h, k0 = 1) {
           b = a[o + 2],
           l = r * 0.3 + g * 0.59 + b * 0.11;
         if (r > 215 && g > 180 && b < 170) continue;
-        const k = clamp(1.45 - (y / h) * 1.9 + (vruido(x / 17 + seed, y / 9) - 0.5) * 1.5, 0, 0.96),
+        const k = clamp(1.45 - (y / h) * 1.9 + (vruido(x / (17 * k0) + seed, y / (9 * k0)) - 0.5) * 1.5, 0, 0.96),
           z = 186 + Math.min(62, l * 0.5);
         eMix(r, g, b, z, z + 5, Math.min(255, z + 16), k);
         a[o] = E3[0];
@@ -396,6 +396,23 @@ function estSprite(s, e, a, w, h, k0 = 1) {
 }
 /* fora do inverno, as peças de neve de Valdória dão lugar a outras do mesmo tamanho */
 const EST_TROCA = { 'x:casa_nevada': 'x:casa_pedra', 'x:boneco_neve': 'x:vaso_girassol', 'x:iglu': 'x:iurta' };
+/* a versão HD leva o mesmo tratamento da estação, cada peça numa cópia própria */
+function estHD(s, hd) {
+  let q = ESTC.hd.get(s);
+  if (q) return q;
+  const [x, y, w, h] = hd.r,
+    c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(hd.im, x, y, w, h, 0, 0, w, h);
+  const D = g.getImageData(0, 0, w, h);
+  estSprite(s, ESTC.k, D.data, w, h, hd.k);
+  g.putImageData(D, 0, 0);
+  q = { im: c, r: [0, 0, w, h], k: hd.k };
+  ESTC.hd.set(s, q);
+  return q;
+}
 {
   const s0 = objSrc;
   $set_objSrc(function (s) {
@@ -403,13 +420,7 @@ const EST_TROCA = { 'x:casa_nevada': 'x:casa_pedra', 'x:boneco_neve': 'x:vaso_gi
     if (ESTC.k !== 'inverno' && EST_TROCA[s]) s = EST_TROCA[s];
     if (!ESTC.ok.has(s)) return s0(s);
     const S = s0(s);
-    return (
-      S && {
-        im: ESTC.at[S.r.at || (s[1] === ':' ? 1 : 0)],
-        r: S.r,
-        hd: S.hd && { im: ESTC.hd, r: S.hd.r, k: S.hd.k },
-      }
-    );
+    return S && { im: ESTC.at[S.r.at || (s[1] === ':' ? 1 : 0)], r: S.r, hd: S.hd && estHD(s, S.hd) };
   });
   /* prepara as peças que a cidade usa, antes de ela aparecer */
   ESTC.monta = function (M) {
@@ -418,7 +429,7 @@ const EST_TROCA = { 'x:casa_nevada': 'x:casa_pedra', 'x:boneco_neve': 'x:vaso_gi
       ESTC.k = e;
       ESTC.at = {};
       ESTC.ok = new Set();
-      ESTC.hd = null;
+      ESTC.hd = new Map();
       OBJC.clear();
     }
     if (!e) return;
@@ -454,20 +465,6 @@ const EST_TROCA = { 'x:casa_nevada': 'x:casa_pedra', 'x:boneco_neve': 'x:vaso_gi
       g.putImageData(D, 0, 0);
       q.clearRect(x, y, w, h);
       q.drawImage(t, x, y);
-      if (S.hd) {
-        // a versão HD leva o mesmo tratamento, numa cópia própria
-        if (!ESTC.hd) {
-          ESTC.hd = document.createElement('canvas');
-          ESTC.hd.width = S.hd.im.width;
-          ESTC.hd.height = S.hd.im.height;
-          ESTC.hd.getContext('2d').drawImage(S.hd.im, 0, 0);
-        }
-        const [hx, hy, hw, hh] = S.hd.r,
-          qh = ESTC.hd.getContext('2d', { willReadFrequently: true }),
-          Dh = qh.getImageData(hx, hy, hw, hh);
-        estSprite(s, e, Dh.data, hw, hh, S.hd.k);
-        qh.putImageData(Dh, hx, hy);
-      }
       ESTC.ok.add(s);
     }
   };
