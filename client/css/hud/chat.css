@@ -63,7 +63,7 @@
   pointer-events: auto;
   width: 340px;
   padding: 0;
-  background: linear-gradient(180deg, rgba(10, 8, 6, 0.15), rgba(10, 8, 6, 0.72));
+  background: linear-gradient(180deg, rgba(7, 9, 12, 0.15), rgba(7, 9, 12, 0.72));
   border: 1px solid rgba(201, 162, 39, 0.22);
   border-radius: 10px;
   overflow: hidden;
@@ -100,7 +100,7 @@
   top: 0;
   right: 2px;
   font: 900 9px sans-serif;
-  color: #1a1206;
+  color: #0d1117;
   background: #ffd166;
   border-radius: 8px;
   padding: 0 4px;
@@ -149,9 +149,9 @@
   font:
     800 12px 'Nunito Sans',
     sans-serif;
-  background: #1a140e;
+  background: #10151c;
   color: #f2d488;
-  border: 1px solid #5a4630;
+  border: 1px solid #36455e;
   border-radius: 6px;
   padding: 0 4px;
 }
@@ -162,9 +162,9 @@
   font:
     600 13px 'Nunito Sans',
     sans-serif;
-  background: #0b0a09;
+  background: #0a0b0d;
   color: #f1ead8;
-  border: 1px solid #5a4630;
+  border: 1px solid #36455e;
   border-radius: 6px;
   padding: 6px 8px;
 }
@@ -179,7 +179,7 @@
   background: #c9a227;
   border: 0;
   border-radius: 6px;
-  color: #1a1206;
+  color: #0d1117;
   font-weight: 900;
   width: 32px;
   cursor: var(--cur-luz);
@@ -372,7 +372,7 @@
 }
 
 #chat.foco {
-  background: linear-gradient(180deg, rgba(12, 9, 6, 0.86), rgba(8, 6, 4, 0.94)) !important;
+  background: linear-gradient(180deg, rgba(8, 10, 13, 0.86), rgba(5, 7, 9, 0.94)) !important;
   border-color: rgba(201, 162, 39, 0.5) !important;
 }
 
@@ -382,8 +382,8 @@
   border-radius: 50%;
   border: 3px solid #f2d488;
   box-shadow:
-    0 0 0 2px #2a1a08,
-    inset 0 0 0 2px #2a1a08,
+    0 0 0 2px #141a23,
+    inset 0 0 0 2px #141a23,
     0 0 16px var(--c2);
   transition:
     border-color 0.06s,
@@ -403,7 +403,7 @@
 #cmbB.ja .cm {
   border-color: #fff;
   box-shadow:
-    0 0 0 2px #2a1a08,
+    0 0 0 2px #141a23,
     0 0 26px #fff,
     0 0 40px var(--c2);
 }
@@ -483,7 +483,7 @@ body.cel #chat.aberto {
   width: auto !important;
   max-width: 560px;
   bottom: calc(var(--cb) + var(--kb, 0px)) !important;
-  background: rgba(14, 11, 8, 0.96);
+  background: rgba(9, 12, 16, 0.96);
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
@@ -545,7 +545,7 @@ body.cel.deitado #chat.aberto #log {
 }
 
 body.cel #hud #chat.aberto {
-  background: rgba(14, 11, 8, 0.97) !important;
+  background: rgba(9, 12, 16, 0.97) !important;
   border-color: rgba(201, 162, 39, 0.5) !important;
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6) !important;
 }

@@ -161,7 +161,7 @@ function inspRecv(m) {
             g.setTransform(1, 0, 0, 1, 0, 0);
             g.clearRect(0, 0, 256, 256);
             g.imageSmoothingEnabled = false;
-            const mk = 3.6,
+            const mk = 2.9,
               q = {
                 ...e,
                 kind: 'r',

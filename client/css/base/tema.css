@@ -3,14 +3,14 @@
 :root {
   color-scheme: dark;
   --bg: #07090b;
-  --line: #5b4a2c;
+  --line: #35435c;
   --gold: #d9b45a;
   --gold2: #f2d488;
   --ink: #f1ead8;
   --mut: #b9ad92;
   --hp: #c9353a;
   --mp: #2f6fd6;
-  --panel: #1a1714;
+  --panel: #16191d;
 }
 
 * {
@@ -113,7 +113,7 @@ label,
   --topb: 62px;
   --ouro: #c9a227;
   --ouro2: #f2d488;
-  --papel: #1b1510;
+  --papel: #12161e;
 }
 
 /* zoom só do jogo */

@@ -13,7 +13,7 @@ body.cel #mineL {
   padding: 0 6px;
   border-radius: 6px;
   border: 1px solid var(--gold2);
-  background: #17120d;
+  background: #0f131a;
   overflow: hidden;
   color: #fff;
   cursor: pointer;
@@ -25,6 +25,6 @@ body.cel #mineL {
   margin: 10px 0;
   border-radius: 6px;
   border: 1px solid var(--line);
-  background: #0b0a09;
+  background: #0a0b0d;
   overflow: hidden;
 }

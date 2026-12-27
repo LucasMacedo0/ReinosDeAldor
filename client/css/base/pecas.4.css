@@ -27,7 +27,7 @@
   min-width: 46px;
   border-radius: 6px;
   border: 2px solid var(--rc, #444);
-  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--rc, #444) 30%, #15120e), #0b0a09 80%);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--rc, #444) 30%, #101317), #0a0b0d 80%);
   display: grid;
   place-items: center;
   padding: 0;

@@ -29,8 +29,8 @@
     sans-serif;
   padding: 7px 8px;
   border-radius: 6px;
-  border: 1px solid #5a4630;
-  background: #0b0a09;
+  border: 1px solid #36455e;
+  background: #0a0b0d;
   color: #f1ead8;
 }
 
@@ -53,7 +53,7 @@
   display: block;
   width: 100%;
   border-radius: 10px;
-  border: 2px solid #7a5e2a;
+  border: 2px solid #405270;
   box-shadow:
     0 0 0 1px #000,
     inset 0 0 40px #000;
@@ -108,7 +108,7 @@
 .vnav button[aria-pressed='true'] {
   border-color: #f2d488;
   color: #ffe9a8;
-  background: linear-gradient(180deg, rgba(201, 162, 39, 0.42), #1d150c);
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.42), #11151d);
 }
 
 .vnav em {

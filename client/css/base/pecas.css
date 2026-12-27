@@ -30,7 +30,7 @@ svg.inl {
 .frame {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--panel, #1a1714) 93%, transparent),
+    color-mix(in srgb, var(--panel, #16191d) 93%, transparent),
     rgba(10, 10, 12, 0.93)
   );
   border: 1px solid var(--line);
@@ -51,7 +51,7 @@ svg.inl {
     color-mix(in srgb, var(--gold) 82%, #fff),
     color-mix(in srgb, var(--gold) 72%, #000)
   );
-  color: #2a1a05;
+  color: #131821;
   font-weight: 900;
   white-space: nowrap;
 }
@@ -103,7 +103,7 @@ svg.inl {
   padding: 16px;
   z-index: 30;
   overflow: auto;
-  background: radial-gradient(ellipse at 50% 40%, rgba(30, 24, 14, 0.55), rgba(4, 5, 7, 0.92) 75%);
+  background: radial-gradient(ellipse at 50% 40%, rgba(18, 23, 31, 0.55), rgba(4, 5, 7, 0.92) 75%);
 }
 
 /* cartão mais alto que a tela: o começo dele não pode sumir em cima */
@@ -137,7 +137,7 @@ svg.inl {
   padding: 10px 12px;
   border-radius: 6px;
   border: 1px solid var(--line);
-  background: #0b0a09;
+  background: #0a0b0d;
   color: var(--ink);
   min-height: 44px;
 }
@@ -153,7 +153,7 @@ svg.inl {
   padding: 8px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: radial-gradient(circle at 30% 50%, #2b241b, #0f0d0b 80%);
+  background: radial-gradient(circle at 30% 50%, #1d242f, #0d0e11 80%);
   text-align: left;
 }
 
@@ -339,7 +339,7 @@ svg.inl {
 .bigbar.x {
   height: 10px;
   margin-top: 4px;
-  background: #140f02;
+  background: #090c10;
 }
 
 .bigbar.x span {
@@ -376,7 +376,7 @@ svg.inl {
   border-radius: 6px;
   border: 1px solid #f2d488;
   background: linear-gradient(180deg, #e8c36a, #a8792a);
-  color: #2a1a05;
+  color: #131821;
   font-weight: 900;
   white-space: nowrap;
 }
@@ -386,7 +386,7 @@ svg.inl {
   font: inherit;
   min-height: 38px;
   border-radius: 6px;
-  background: #0b0a09;
+  background: #0a0b0d;
   color: var(--ink);
   border: 1px solid var(--line);
   padding: 0 8px;
@@ -510,7 +510,7 @@ svg.inl {
   min-height: 34px;
   border-radius: 5px;
   border: 1px solid var(--line);
-  background: #0b0a09;
+  background: #0a0b0d;
   color: var(--ink);
   padding: 0 8px;
   min-width: 0;
@@ -526,7 +526,7 @@ svg.inl {
   min-height: 32px;
   border-radius: 5px;
   border: 1px solid var(--line);
-  background: #0b0a09;
+  background: #0a0b0d;
   color: var(--ink);
   padding: 0 6px;
 }
@@ -584,7 +584,7 @@ svg.inl {
   height: 230px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: radial-gradient(circle at 50% 76%, #3a2f22, #14100c 78%);
+  background: radial-gradient(circle at 50% 76%, #252e3f, #0d1116 78%);
   image-rendering: pixelated;
 }
 

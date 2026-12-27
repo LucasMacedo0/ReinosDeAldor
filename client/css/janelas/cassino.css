@@ -20,7 +20,7 @@
   padding: 7px 12px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: #1a1610;
+  background: #12161d;
   color: var(--ink);
   cursor: var(--cur-luz);
   min-height: 36px;
@@ -28,7 +28,7 @@
 
 .cas-bet button[aria-pressed='true'] {
   border-color: var(--gold2);
-  background: #3a2e18;
+  background: #202938;
   color: var(--gold2);
 }
 
@@ -50,7 +50,7 @@
   padding: 6px;
   border-radius: 6px;
   border: 1px solid var(--line);
-  background: #0b0a09;
+  background: #0a0b0d;
   color: var(--ink);
 }
 

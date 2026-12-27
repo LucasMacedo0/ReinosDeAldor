@@ -32,14 +32,14 @@
 .glpr button {
   padding: 4px;
   border-radius: 9px;
-  border: 1px solid #3a2c1c;
-  background: #0c0906;
+  border: 1px solid #222b3b;
+  background: #080a0d;
 }
 
 .glpr button[aria-pressed='true'],
 .glsb button[aria-pressed='true'] {
   border-color: #f2d488;
-  background: #3a2c18;
+  background: #202938;
 }
 
 .glcr small {
@@ -67,8 +67,8 @@
   place-items: center;
   height: 42px;
   border-radius: 8px;
-  border: 1px solid #3a2c1c;
-  background: #0c0906;
+  border: 1px solid #222b3b;
+  background: #080a0d;
 }
 
 .glsb .pi {
@@ -91,8 +91,8 @@
   font-size: 12px;
   padding: 3px 10px;
   border-radius: 12px;
-  background: #0c0906;
-  border: 1px solid #4a3a26;
+  background: #080a0d;
+  border: 1px solid #2c384d;
 }
 
 .glm.c4 em {
@@ -116,8 +116,8 @@
 .glmt > div {
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid #3a2c1c;
-  background: #120d09;
+  border: 1px solid #222b3b;
+  background: #0b0e13;
   display: grid;
   gap: 7px;
 }
@@ -138,8 +138,8 @@
   text-align: center;
   padding: 14px 10px;
   border-radius: 13px;
-  border: 1px solid #3a2c1c;
-  background: linear-gradient(180deg, #241b12, #110c08);
+  border: 1px solid #222b3b;
+  background: linear-gradient(180deg, #161c26, #0a0d12);
 }
 
 .gllj .pi {

@@ -11,7 +11,7 @@
   place-items: center;
   border-radius: 17px;
   border: 2px solid var(--c);
-  background: #0c0906;
+  background: #080a0d;
   font:
     900 15px 'Nunito Sans',
     sans-serif;
@@ -24,8 +24,8 @@
   gap: 9px;
   padding: 5px 9px;
   border-radius: 12px;
-  border: 1px solid #3a2c1c;
-  background: linear-gradient(180deg, #241b12, #120d08);
+  border: 1px solid #222b3b;
+  background: linear-gradient(180deg, #161c26, #0b0e13);
   text-align: left;
   position: relative;
 }
@@ -33,8 +33,8 @@
 .npm {
   padding: 0 16px 14px;
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--c) 45%, #2a2016);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, #15100b), #0f0b08);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, #1a202c);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 14%, #0d1117), #0a0c11);
   text-align: center;
 }
 
@@ -44,8 +44,8 @@
   overflow: auto;
   padding: 8px;
   border-radius: 12px;
-  background: #0b0806;
-  border: 1px solid #3a2c1c;
+  background: #07090d;
+  border: 1px solid #222b3b;
   min-height: 78px;
 }
 

@@ -39,7 +39,7 @@
   display: flex;
   align-items: center;
   height: 22px;
-  background: #1c1610;
+  background: #12171f;
   border: 1px solid #c9a227;
   border-radius: 7px 7px 0 0;
   border-bottom: 0;
@@ -68,7 +68,7 @@
 
 #layG button {
   border: 0;
-  border-left: 1px solid #5a4630;
+  border-left: 1px solid #36455e;
   background: none;
   color: #e6dcc2;
   width: 24px;
@@ -80,7 +80,7 @@
 
 #layG button:hover {
   background: #c9a227;
-  color: #1a1206;
+  color: #0d1117;
 }
 
 #layB {
@@ -92,10 +92,10 @@
   gap: 6px;
   align-items: center;
   padding: 0 10px;
-  border: 1px solid #6d5733;
+  border: 1px solid #3f506d;
   border-bottom: 0;
   border-radius: 8px 8px 0 0;
-  background: rgba(20, 16, 11, 0.92);
+  background: rgba(13, 16, 22, 0.92);
   color: #d8c79a;
   font:
     800 11px 'Nunito Sans',
@@ -138,7 +138,7 @@
 .lm-g button[aria-pressed='true'] {
   color: #f6ecd0;
   border-color: #c9a227;
-  background: #2a2115;
+  background: #19202c;
 }
 
 .lm-g button[aria-pressed='true']::before {

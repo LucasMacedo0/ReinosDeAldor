@@ -72,7 +72,7 @@
   gap: 5px;
   padding: 2px 9px 2px 5px;
   border-radius: 14px;
-  background: #0c0906;
+  background: #080a0d;
   border: 1px solid #5a2c24;
   font-size: 12px;
   font-weight: 700;
@@ -94,8 +94,8 @@
   align-items: center;
   padding: 10px 6px;
   border-radius: 12px;
-  background: radial-gradient(80% 70% at 50% 20%, color-mix(in srgb, var(--c) 24%, transparent), #110c08);
-  border: 1px solid color-mix(in srgb, var(--c) 40%, #2a2016);
+  background: radial-gradient(80% 70% at 50% 20%, color-mix(in srgb, var(--c) 24%, transparent), #0a0d12);
+  border: 1px solid color-mix(in srgb, var(--c) 40%, #1a202c);
 }
 
 .nmats p {
@@ -113,8 +113,8 @@
   gap: 3px;
   padding: 10px 4px;
   border-radius: 12px;
-  border: 1px solid #3a2c1c;
-  background: linear-gradient(180deg, #241b12, #110c08);
+  border: 1px solid #222b3b;
+  background: linear-gradient(180deg, #161c26, #0a0d12);
   text-align: center;
 }
 

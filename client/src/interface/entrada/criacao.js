@@ -167,11 +167,10 @@ function drawPreview(cnv, im, dir, t, big, w57) {
     col = walking ? 1 + (Math.floor(t / 85) % 8) : 0,
     br = !walking && Math.sin(t / 420) > 0 ? s / 64 : 0;
   g.save();
-  if (w57) {
-    const z = (w57.r > 3 || w57.s) && !['arqueira', 'monge'].includes(w57.cls) ? 0.64 : 0.78;
-    g.translate((s * (1 - z)) / 2, s * (1 - z) * 0.91);
-    g.scale(z, z);
-  }
+  // o boneco fica um pouco menor que o quadro, para caber inteiro com a arma
+  const z = !w57 ? 0.88 : (w57.r > 3 || w57.s) && !['arqueira', 'monge'].includes(w57.cls) ? 0.57 : 0.68;
+  g.translate((s * (1 - z)) / 2, s * (1 - z) * 0.91);
+  g.scale(z, z);
   armaPrevia(g, w57, s, dir, 0, walking, col);
   g.imageSmoothingEnabled = false;
   const q = im.pronto && !im._ok ? null : sv93(im, row, col, 1),

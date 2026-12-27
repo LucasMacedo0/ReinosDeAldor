@@ -6,8 +6,8 @@
   top: 228px;
   z-index: 6;
   width: 300px;
-  background: linear-gradient(#1c1610f2, #0f0c09f2);
-  border: 1px solid #6a5232;
+  background: linear-gradient(#12171ff2, #0a0d11f2);
+  border: 1px solid #3d4e6a;
   border-radius: 12px;
   padding: 8px 10px;
   box-shadow: 0 8px 30px #000a;
@@ -50,8 +50,8 @@
     sans-serif;
   padding: 6px 10px;
   border-radius: 8px;
-  border: 1px solid #5a4630;
-  background: #241c14;
+  border: 1px solid #36455e;
+  background: #161c27;
   color: #eadfc6;
   cursor: var(--cur-luz);
 }
@@ -59,7 +59,7 @@
 #houseBar .hbl button[aria-pressed='true'],
 #yardBar .hbl button[aria-pressed='true'] {
   background: #c9a227;
-  color: #1a1206;
+  color: #0d1117;
   border-color: #f2d488;
 }
 
@@ -112,8 +112,8 @@
   z-index: 5;
   max-width: min(720px, 94vw);
   pointer-events: auto;
-  background: rgba(20, 14, 8, 0.86);
-  border: 1px solid #6d5733;
+  background: rgba(12, 15, 20, 0.86);
+  border: 1px solid #3f506d;
   border-radius: 10px;
   padding: 7px 12px;
 }

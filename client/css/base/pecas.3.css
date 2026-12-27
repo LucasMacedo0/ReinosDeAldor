@@ -26,7 +26,7 @@
   position: relative;
   height: 16px;
   border-radius: 4px;
-  background: #0b0a09;
+  background: #0a0b0d;
   border: 1px solid #000;
   overflow: hidden;
   margin: 6px 0;
@@ -69,7 +69,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(91, 74, 44, 0.55);
+  border-bottom: 1px solid rgba(53, 67, 92, 0.55);
 }
 
 .tabs {
@@ -104,8 +104,8 @@
 
 .xbtn {
   border-radius: 50%;
-  border-color: #7a5a2a;
-  background: #1a120b;
+  border-color: #405270;
+  background: #0f131a;
   width: 38px;
   height: 38px;
 }

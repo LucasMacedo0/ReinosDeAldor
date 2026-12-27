@@ -365,7 +365,7 @@ function grLoop(c) {
       lookPv: grLook(),
     };
   if (GR.anda) e.mt = now;
-  const mk = 3.6,
+  const mk = 2.9,
     fx = 256 / mk / 2 - 16,
     fy = 256 / mk - 7 - T;
   g.setTransform(mk, 0, 0, mk, 0, 0);

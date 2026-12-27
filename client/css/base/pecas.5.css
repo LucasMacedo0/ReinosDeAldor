@@ -25,7 +25,7 @@
   position: relative;
   height: 20px;
   border-radius: 10px;
-  background: #0b0a09;
+  background: #0a0b0d;
   border: 1px solid var(--line);
   overflow: hidden;
   margin: 8px 0;
@@ -36,7 +36,7 @@
   min-height: 34px;
   border-radius: 6px;
   border: 1px solid var(--line);
-  background: #0b0a09;
+  background: #0a0b0d;
   font-weight: 900;
   font-family: ui-monospace, monospace;
 }
@@ -64,7 +64,7 @@
   border-radius: 8px;
   padding: 9px 8px;
   margin: 0 -8px;
-  border-bottom: 1px solid rgba(91, 74, 44, 0.35);
+  border-bottom: 1px solid rgba(53, 67, 92, 0.35);
   transition: background 0.15s;
 }
 

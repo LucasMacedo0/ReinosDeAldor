@@ -9,15 +9,15 @@
   padding: 8px;
   border-radius: 12px;
   background: rgba(0, 0, 0, 0.35);
-  border: 1px solid #4a3a26;
+  border: 1px solid #2c384d;
 }
 
 .sks {
   position: relative;
   aspect-ratio: 1;
   border-radius: 9px;
-  border: 2px solid #6a5232;
-  background: radial-gradient(circle at 50% 35%, #2a2218, #0e0c09);
+  border: 2px solid #3d4e6a;
+  background: radial-gradient(circle at 50% 35%, #1a212e, #0a0c10);
   cursor: var(--cur-luz);
   display: flex;
   align-items: center;

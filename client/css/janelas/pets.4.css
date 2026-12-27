@@ -29,8 +29,8 @@
   align-items: center;
   padding: 10px;
   border-radius: 12px;
-  border: 1px solid #3a2c1c;
-  background: linear-gradient(180deg, #241b12, #110c08);
+  border: 1px solid #222b3b;
+  background: linear-gradient(180deg, #161c26, #0a0d12);
 }
 
 .npf .pi {

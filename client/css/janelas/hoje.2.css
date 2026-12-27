@@ -2,7 +2,7 @@
 
 .ncal .hoje {
   border-color: #f2d488;
-  background: radial-gradient(90% 80% at 50% 20%, rgba(242, 212, 136, 0.34), #1d150c);
+  background: radial-gradient(90% 80% at 50% 20%, rgba(242, 212, 136, 0.34), #11151d);
   box-shadow: 0 0 18px rgba(242, 212, 136, 0.35);
   transform: translateY(-3px);
 }

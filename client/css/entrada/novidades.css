@@ -72,7 +72,7 @@
   margin-top: -6px;
   border-radius: 50%;
   background: #fff3d0;
-  border: 2px solid #5a3a12;
+  border: 2px solid #2b364a;
 }
 
 .volL input::-moz-range-thumb {
@@ -80,7 +80,7 @@
   height: 18px;
   border-radius: 50%;
   background: #fff3d0;
-  border: 2px solid #5a3a12;
+  border: 2px solid #2b364a;
 }
 
 .nov66 section + section {
@@ -92,7 +92,7 @@
   padding: 2px 8px;
   border-radius: 6px;
   background: var(--gold2);
-  color: #2a1a08;
+  color: #141a23;
 }
 
 .nov66 ul {

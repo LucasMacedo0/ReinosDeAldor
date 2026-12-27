@@ -14,7 +14,7 @@
 #pad button {
   border-radius: 50%;
   border: 1px solid var(--line);
-  background: rgba(20, 18, 16, 0.72);
+  background: rgba(18, 20, 22, 0.72);
   font-size: 20px;
   color: var(--gold2);
 }
@@ -42,7 +42,7 @@
   z-index: 4;
   display: none;
   touch-action: none;
-  background: radial-gradient(circle, rgba(20, 16, 12, 0.18) 40%, rgba(20, 16, 12, 0.5) 72%, rgba(20, 16, 12, 0.3));
+  background: radial-gradient(circle, rgba(13, 17, 22, 0.18) 40%, rgba(13, 17, 22, 0.5) 72%, rgba(13, 17, 22, 0.3));
   border: 2px solid rgba(242, 212, 136, 0.35);
 }
 
@@ -59,7 +59,7 @@
   margin: -24px;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 32%, #f2d488, #9a6f24 72%);
-  border: 2px solid rgba(20, 14, 8, 0.8);
+  border: 2px solid rgba(12, 15, 20, 0.8);
   opacity: 0.75;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
 }
@@ -92,8 +92,8 @@ body.cel.deitado #joy {
   min-height: 74px;
   padding: 7px 3px;
   border-radius: 12px;
-  border: 1px solid #4a3a26;
-  background: linear-gradient(180deg, #2c2218, #17110b);
+  border: 1px solid #2c384d;
+  background: linear-gradient(180deg, #1b222f, #0e1218);
   color: #f1ead8;
   font:
     800 12px/1.15 'Nunito Sans',

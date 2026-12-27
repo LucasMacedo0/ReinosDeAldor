@@ -1,17 +1,17 @@
 /* adm/painel.7.css — separado de: v46.css */
 
 .cmd {
-  border-color: #3f2f26;
+  border-color: #293344;
   border-radius: 12px;
   padding: 12px;
-  background: linear-gradient(180deg, rgba(52, 36, 28, 0.55), rgba(16, 11, 9, 0.7));
+  background: linear-gradient(180deg, rgba(32, 40, 55, 0.55), rgba(10, 13, 18, 0.7));
   justify-content: space-between;
 }
 
 .adsec {
-  border: 1px solid #3f2f26;
+  border: 1px solid #293344;
   border-radius: 13px;
   padding: 12px 14px;
   margin-bottom: 12px;
-  background: linear-gradient(180deg, rgba(52, 36, 28, 0.4), rgba(16, 11, 9, 0.6));
+  background: linear-gradient(180deg, rgba(32, 40, 55, 0.4), rgba(10, 13, 18, 0.6));
 }

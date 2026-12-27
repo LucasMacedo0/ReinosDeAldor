@@ -20,11 +20,11 @@
 
 .win {
   position: relative;
-  border: 1px solid #6a5232;
+  border: 1px solid #3d4e6a;
   border-radius: 14px;
   background:
     radial-gradient(120% 60% at 50% -10%, rgba(242, 212, 136, 0.1), transparent 60%),
-    linear-gradient(180deg, #1d1812f7, #0e0c0af7);
+    linear-gradient(180deg, #141820f7, #0b0d10f7);
   box-shadow:
     0 0 0 1px #000,
     0 0 0 4px rgba(201, 162, 39, 0.1),
@@ -32,7 +32,7 @@
     inset 0 1px 0 rgba(255, 230, 170, 0.1);
   animation: winIn 0.24s cubic-bezier(0.2, 1.2, 0.4, 1);
   scrollbar-width: thin;
-  scrollbar-color: #6a5232 transparent;
+  scrollbar-color: #3d4e6a transparent;
 }
 
 @media (max-width: 640px) {
@@ -62,8 +62,8 @@
 .win select,
 .win textarea {
   border-radius: 8px;
-  border: 1px solid #5a4630;
-  background: #0c0906;
+  border: 1px solid #36455e;
+  background: #080a0d;
   color: var(--ink);
   min-height: 40px;
   padding: 0 12px;
@@ -82,7 +82,7 @@
 }
 
 .nseg button[aria-pressed='true'] {
-  color: #2a1a05;
+  color: #131821;
   background: linear-gradient(180deg, #f0cd72, #b08430);
   border-color: #ffe9a8;
 }
@@ -117,8 +117,8 @@
 }
 
 .win .row .chips button {
-  background: linear-gradient(180deg, #2e2418, #1a130c) !important;
-  border: 1px solid #4a3a26 !important;
+  background: linear-gradient(180deg, #1c2330, #0f141b) !important;
+  border: 1px solid #2c384d !important;
   text-shadow: none;
   box-shadow: none;
 }
@@ -128,7 +128,7 @@ body.cel .ov .win {
   border-width: 0 !important;
   border-image: none !important;
   padding: 14px 12px calc(18px + var(--sab)) !important;
-  background: linear-gradient(180deg, #231b13, #0d0a08) !important;
+  background: linear-gradient(180deg, #161c26, #090b0f) !important;
 }
 
 .g110[aria-pressed='true'] small {

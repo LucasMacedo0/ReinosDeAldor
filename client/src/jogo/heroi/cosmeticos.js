@@ -1684,7 +1684,7 @@ function cosPreviewLoop(cnv) {
     pv: 1,
     eu: 1,
   };
-  const mk = 2.4;
+  const mk = 2;
   g.setTransform(mk, 0, 0, mk, 0, 0);
   const fx = 168 / mk / 2 - 16,
     fy = 168 / mk - 6 - T;

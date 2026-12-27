@@ -4,13 +4,13 @@
   border-radius: 8px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 2px 0 #4a3208;
+    0 2px 0 #202938;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .sbtn {
   border-radius: 8px;
-  background: linear-gradient(180deg, #2e2418, #1a130c);
+  background: linear-gradient(180deg, #1c2330, #0f141b);
   box-shadow:
     inset 0 1px 0 rgba(255, 230, 170, 0.08),
     0 2px 0 rgba(0, 0, 0, 0.5);
@@ -23,8 +23,8 @@
   gap: 13px;
   padding: 10px 12px;
   border-radius: 13px;
-  border: 1px solid #3a2c1c;
-  background: linear-gradient(180deg, rgba(48, 36, 22, 0.6), rgba(16, 12, 8, 0.7));
+  border: 1px solid #222b3b;
+  background: linear-gradient(180deg, rgba(28, 35, 48, 0.6), rgba(10, 13, 17, 0.7));
   margin-bottom: 8px;
 }
 
@@ -36,10 +36,10 @@
   gap: 1px;
   padding: 14px 10px 12px;
   border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--c) 35%, #2a2016);
+  border: 1px solid color-mix(in srgb, var(--c) 35%, #1a202c);
   background:
     radial-gradient(80% 60% at 50% 12%, color-mix(in srgb, var(--c) 26%, transparent), transparent),
-    linear-gradient(180deg, #241b12, #110c08);
+    linear-gradient(180deg, #161c26, #0a0d12);
 }
 
 .it {

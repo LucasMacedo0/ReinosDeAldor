@@ -163,7 +163,7 @@ function desenhaHeroi(g, on, look, t, anda) {
     eu: 1,
     lookPv: look ? look.L : undefined,
   };
-  const mk = 2.5,
+  const mk = 2.1,
     fx = 192 / mk / 2 - 16,
     fy = 192 / mk - 7 - T;
   g.save();

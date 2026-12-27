@@ -36,7 +36,7 @@
   padding: 1px 7px;
   border-radius: 8px;
   background: #f2d488;
-  color: #2a1a05;
+  color: #131821;
 }
 
 .ngm .sbtn {
@@ -52,8 +52,8 @@
   gap: 2px;
   padding: 8px 2px;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--c) 45%, #2a2016);
-  background: linear-gradient(180deg, #241b12, #110c08);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, #1a202c);
+  background: linear-gradient(180deg, #161c26, #0a0d12);
   font:
     800 11.5px 'Nunito Sans',
     sans-serif;

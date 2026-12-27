@@ -8,8 +8,8 @@
   width: 320px;
   max-height: calc(100vh - 240px);
   overflow: auto;
-  background: linear-gradient(#1c1610f5, #0f0c09f5);
-  border: 1px solid #6a5232;
+  background: linear-gradient(#12171ff5, #0a0d11f5);
+  border: 1px solid #3d4e6a;
   border-radius: 12px;
   padding: 10px;
   box-shadow: 0 8px 30px #000a;
@@ -238,14 +238,14 @@
 }
 
 #cePal button[aria-pressed='true'] {
-  background: #33291a !important;
+  background: #1f2735 !important;
 }
 
 #cePal button {
   min-width: 0;
   border-radius: 5px;
   border: 1px solid var(--line);
-  background: #14110d;
+  background: #0f1116;
   padding: 2px;
 }
 
@@ -262,7 +262,7 @@
 .fpal button {
   border-radius: 6px;
   border: 2px solid transparent;
-  background: #14110d;
+  background: #0f1116;
   padding: 3px;
   display: flex;
   flex-direction: column;
@@ -347,7 +347,7 @@
   image-rendering: pixelated;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: repeating-conic-gradient(#1b1814 0 25%, #121010 0 50%) 0 0/16px 16px;
+  background: repeating-conic-gradient(#16191e 0 25%, #121010 0 50%) 0 0/16px 16px;
 }
 
 @media (max-width: 760px) {
@@ -365,13 +365,13 @@
   padding: 2px;
   border-radius: 7px;
   border: 2px solid transparent;
-  background: #14110d;
+  background: #0f1116;
   min-width: 0;
 }
 
 .epal button[aria-pressed='true'] {
   border-color: #f2d488;
-  background: #33291a;
+  background: #1f2735;
 }
 
 .epal canvas {
@@ -399,7 +399,7 @@
 
 .npgal button[aria-pressed='true'] {
   border-color: #ffd166;
-  background: #2e2515;
+  background: #1b222e;
 }
 
 .npgal canvas {
@@ -428,7 +428,7 @@
     sans-serif;
   min-height: 32px;
   border-radius: 6px;
-  background: #0b0a09;
+  background: #0a0b0d;
   color: var(--ink);
   border: 1px solid var(--line);
   padding: 0 8px;

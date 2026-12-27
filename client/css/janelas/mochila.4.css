@@ -13,7 +13,7 @@
     sans-serif;
   color: #f2d488;
   background: rgba(0, 0, 0, 0.35);
-  border: 1px solid #5a4630;
+  border: 1px solid #36455e;
   border-radius: 20px;
   padding: 4px 12px;
 }
@@ -41,7 +41,7 @@
   height: 16px;
   border-radius: 8px;
   background: rgba(0, 0, 0, 0.5);
-  border: 1px solid #3a2e20;
+  border: 1px solid #242d3e;
   overflow: hidden;
   margin: 6px 0;
 }
@@ -103,7 +103,7 @@
   column-gap: 8px;
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid #4a3a26;
+  border: 1px solid #2c384d;
   border-left: 3px solid var(--rc);
   background: rgba(0, 0, 0, 0.3);
 }

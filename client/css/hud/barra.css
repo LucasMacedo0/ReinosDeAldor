@@ -62,7 +62,7 @@
 }
 
 #xpb {
-  background: linear-gradient(90deg, #8a6420, #f2c94c);
+  background: linear-gradient(90deg, #435574, #f2c94c);
 }
 
 #slots {
@@ -162,7 +162,7 @@
   pointer-events: none;
   font-size: 13px;
   line-height: 1.4;
-  background: linear-gradient(#1d1710fa, #0f0c09fa);
+  background: linear-gradient(#121720fa, #0a0d11fa);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
 }
 

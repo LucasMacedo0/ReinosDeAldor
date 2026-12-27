@@ -8,7 +8,7 @@
   margin-bottom: 12px;
   border-radius: 14px;
   border: 1px solid #3f6a42;
-  background: radial-gradient(60% 140% at 8% 50%, rgba(95, 224, 122, 0.16), transparent), #120d09;
+  background: radial-gradient(60% 140% at 8% 50%, rgba(95, 224, 122, 0.16), transparent), #0b0e13;
 }
 
 .glm {
@@ -19,8 +19,8 @@
   padding: 7px 12px;
   margin: 5px 0;
   border-radius: 11px;
-  border: 1px solid #3a2c1c;
-  background: linear-gradient(90deg, rgba(48, 36, 22, 0.6), rgba(16, 12, 8, 0.7));
+  border: 1px solid #222b3b;
+  background: linear-gradient(90deg, rgba(28, 35, 48, 0.6), rgba(10, 13, 17, 0.7));
 }
 
 .gllg {
@@ -28,8 +28,8 @@
   overflow: auto;
   padding: 6px 12px;
   border-radius: 10px;
-  background: #0b0806;
-  border: 1px solid #3a2c1c;
+  background: #07090d;
+  border: 1px solid #222b3b;
 }
 
 .glex {

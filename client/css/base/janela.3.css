@@ -63,7 +63,7 @@
 
 .nrec.ok {
   border-color: #4f8a52;
-  background: linear-gradient(90deg, rgba(70, 140, 76, 0.16), rgba(16, 12, 8, 0.7));
+  background: linear-gradient(90deg, rgba(70, 140, 76, 0.16), rgba(10, 13, 17, 0.7));
 }
 
 .nnl button:hover {
@@ -82,7 +82,7 @@ body.cel .ov {
   left: 7px;
   top: 6px;
   padding: 0 5px;
-  border: 1px solid #5a4830;
+  border: 1px solid #36455e;
   border-radius: 5px;
   color: #cdbf9e;
   font:

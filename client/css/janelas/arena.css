@@ -103,7 +103,7 @@
   padding: 14px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: linear-gradient(#2a2016, #16110c);
+  background: linear-gradient(#1a202c, #0e1218);
   color: var(--ink);
   cursor: var(--cur-luz);
   text-align: left;
@@ -137,14 +137,14 @@
     sans-serif;
   padding: 6px 8px;
   border-radius: 7px;
-  border: 1px solid #5a4630;
-  background: #0b0a09;
+  border: 1px solid #36455e;
+  background: #0a0b0d;
   color: #f1ead8;
 }
 
 .arcfg .row button {
   background: rgba(0, 0, 0, 0.35) !important;
-  border: 1px solid #5a4630 !important;
+  border: 1px solid #36455e !important;
   color: #eadfc6;
   box-shadow: none;
   min-height: 34px;
@@ -163,7 +163,7 @@
 
 .pvpbox .row button {
   background: rgba(0, 0, 0, 0.35) !important;
-  border: 1px solid #5a4630 !important;
+  border: 1px solid #36455e !important;
   color: #eadfc6;
 }
 
@@ -222,8 +222,8 @@
   text-align: left;
   padding: 12px 14px;
   border-radius: 13px;
-  border: 1px solid #4a3a26;
-  background: linear-gradient(180deg, #2a2016, #150f0a);
+  border: 1px solid #2c384d;
+  background: linear-gradient(180deg, #1a202c, #0d1016);
   color: var(--ink);
 }
 
@@ -246,7 +246,7 @@
 
 .pvmodo button[aria-pressed='true'] {
   border-color: #f2d488;
-  background: linear-gradient(180deg, rgba(201, 162, 39, 0.34), #1d150c);
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.34), #11151d);
   box-shadow: 0 0 14px rgba(242, 212, 136, 0.22);
   opacity: 1;
 }

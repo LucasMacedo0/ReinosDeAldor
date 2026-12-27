@@ -21,10 +21,10 @@
 }
 
 .mcard {
-  border: 1px solid #5a4630;
+  border: 1px solid #36455e;
   border-radius: 10px;
   padding: 12px;
-  background: linear-gradient(#2a2016, #17120d);
+  background: linear-gradient(#1a202c, #0f131a);
 }
 
 @media (max-width: 760px) {
@@ -50,7 +50,7 @@
     sans-serif;
   padding: 4px 9px;
   border-radius: 14px;
-  border: 1px solid #5a4630;
+  border: 1px solid #36455e;
   background: rgba(0, 0, 0, 0.3);
   color: #eadfc6;
   cursor: var(--cur-luz);

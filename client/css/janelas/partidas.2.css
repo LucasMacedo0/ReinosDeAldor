@@ -18,9 +18,9 @@
   width: 26px;
   height: 26px;
   padding: 0;
-  border: 1px solid #5a4630;
+  border: 1px solid #36455e;
   border-radius: 6px;
-  background: #241c14;
+  background: #161c27;
   color: #eadfc6;
   cursor: var(--cur-luz);
 }
@@ -40,8 +40,8 @@
     sans-serif;
   padding: 6px 2px;
   border-radius: 6px;
-  border: 1px solid #5a4630;
-  background: #241c14;
+  border: 1px solid #36455e;
+  background: #161c27;
   color: #f1ead8;
   cursor: var(--cur-luz);
 }

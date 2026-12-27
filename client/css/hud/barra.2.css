@@ -5,8 +5,8 @@
   width: 54px;
   height: 54px;
   border-radius: 6px;
-  border: 1px solid #6d5733;
-  background: radial-gradient(circle at 50% 35%, #3a2f22, #120f0c 75%);
+  border: 1px solid #3f506d;
+  background: radial-gradient(circle at 50% 35%, #252e3f, #0e1014 75%);
   display: grid;
   place-items: center;
   padding: 0;

@@ -1,7 +1,7 @@
 /* entrada/login.css — separado de: telas.css, hud.css, janelas.css, v46.css, v48.css, cel103.css */
 
 #load {
-  background: radial-gradient(ellipse at center, #1b1712 0%, #07090b 70%);
+  background: radial-gradient(ellipse at center, #14181e 0%, #07090b 70%);
   z-index: 60;
 }
 
@@ -39,7 +39,7 @@
   display: block;
   height: 100%;
   width: 0;
-  background: linear-gradient(90deg, #8a6420, var(--gold2));
+  background: linear-gradient(90deg, #435574, var(--gold2));
 }
 
 .pvw {
@@ -184,7 +184,7 @@
   z-index: 99999;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 50% 40%, #2a1f14, #0a0705 70%);
+  background: radial-gradient(circle at 50% 40%, #191f2b, #07080b 70%);
   transition: opacity 0.45s;
 }
 

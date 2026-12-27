@@ -61,7 +61,7 @@
 }
 
 .win > h2 {
-  background: linear-gradient(180deg, #1d1812 70%, rgba(29, 24, 18, 0));
+  background: linear-gradient(180deg, #141820 70%, rgba(20, 24, 32, 0));
   border-bottom: 1px solid rgba(201, 162, 39, 0.25);
   margin: -4px -4px 12px;
   padding: 8px 4px 10px;
@@ -122,7 +122,7 @@
 }
 
 .win ::-webkit-scrollbar-thumb {
-  background: #5a4630;
+  background: #36455e;
   border-radius: 8px;
 }
 
@@ -135,7 +135,7 @@
     width: 44px;
     height: 4px;
     border-radius: 4px;
-    background: #6a5232;
+    background: #3d4e6a;
     margin: -6px auto 8px;
     z-index: 3;
   }
@@ -158,7 +158,7 @@
   margin: -4px -14px 14px;
   padding: 10px 14px 11px;
   font-size: 22px;
-  background: linear-gradient(180deg, #2e2317, #21190f 78%, #1c150d);
+  background: linear-gradient(180deg, #1b2330, #131922 78%, #11151d);
   border-bottom: 1px solid rgba(201, 162, 39, 0.4);
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
   z-index: 5;
@@ -204,8 +204,8 @@
   width: 48px;
   height: 26px;
   border-radius: 13px;
-  background: #0a0705;
-  border: 1px solid #5a4630;
+  background: #07080b;
+  border: 1px solid #36455e;
   transition: 0.18s;
 }
 
@@ -334,7 +334,7 @@
 
 .win .row .chips button[aria-pressed='true'] {
   border-color: #f2d488 !important;
-  background: linear-gradient(180deg, rgba(201, 162, 39, 0.5), #2a1d0c) !important;
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.5), #161c26) !important;
   box-shadow: 0 0 10px rgba(242, 212, 136, 0.25);
 }
 

@@ -317,6 +317,7 @@ function nameCol(m) {
   return d >= 5 ? '#ff7b7b' : d >= -2 ? '#ffd166' : '#c8f7b8';
 }
 function render() {
+  const noCel = document.body.classList.contains('cel');
   if (!MAP) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#07090b';
@@ -741,13 +742,15 @@ function render() {
       label(e.M.n, cx, top, '#ff8a8a');
       hpbar(cx, top + 3, e.hp / e.mhp, 34, '#ef4444');
     } else if (e.kind === 'm') {
-      label(
-        (e.nid && e.nid === MARCA.n ? '☠ ' : '') + (e.boss ? '★ ' : '') + e.M.n + ' · ' + fmt(e.lvl),
-        cx,
-        top,
-        e.nid && e.nid === MARCA.n ? '#ffffff' : nameCol(e),
-        e.boss || (e.nid && e.nid === MARCA.n) ? '800 11px Cinzel, serif' : undefined,
-      );
+      // no celular só o alvo, o chefe e o monstro marcado mostram o nome; os outros, só a vida
+      if (!noCel || e.boss || e === P.tgt || (e.nid && e.nid === MARCA.n))
+        label(
+          (e.nid && e.nid === MARCA.n ? '☠ ' : '') + (e.boss ? '★ ' : '') + e.M.n + ' · ' + fmt(e.lvl),
+          cx,
+          top,
+          e.nid && e.nid === MARCA.n ? '#ffffff' : nameCol(e),
+          e.boss || (e.nid && e.nid === MARCA.n) ? '800 11px Cinzel, serif' : undefined,
+        );
       hpbar(cx, top + 3, e.hp / e.mhp, e.boss ? 46 : 30);
     } else if (e.kind === 'r' && e.mhp && PT) {
       label(e.name, cx, top, '#9fd4ff');

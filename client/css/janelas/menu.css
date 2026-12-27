@@ -1,7 +1,7 @@
 /* janelas/menu.css — separado de: janelas.css, v46.css */
 
 .ctl kbd {
-  background: #0b0a09;
+  background: #0a0b0d;
   border: 1px solid var(--line);
   border-bottom-width: 3px;
   border-radius: 5px;
@@ -14,9 +14,9 @@
 .nkeys kbd {
   padding: 5px 12px;
   border-radius: 7px;
-  border: 1px solid #6a5232;
+  border: 1px solid #3d4e6a;
   border-bottom-width: 3px;
-  background: linear-gradient(180deg, #332819, #1a130c);
+  background: linear-gradient(180deg, #1e2634, #0f141b);
   font:
     900 13px 'Nunito Sans',
     sans-serif;

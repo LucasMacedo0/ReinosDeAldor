@@ -63,7 +63,7 @@
 #cmbC u {
   width: 11px;
   height: 6px;
-  background: rgba(8, 6, 5, 0.72);
+  background: rgba(6, 7, 10, 0.72);
   box-shadow: 0 0 0 1px rgba(255, 236, 190, 0.3);
   transition: background 0.12s;
 }
@@ -71,7 +71,7 @@
 #cmbC u.on {
   background: linear-gradient(#fff6d6, #f0b63c);
   box-shadow:
-    0 0 0 1px #6a4210,
+    0 0 0 1px #303d53,
     0 0 7px rgba(255, 190, 70, 0.75);
 }
 
@@ -82,7 +82,7 @@
 #cmbC[data-f='2'] b {
   color: #ffb347;
   text-shadow:
-    0 2px 0 #4a1c04,
+    0 2px 0 #1f2736,
     0 0 14px rgba(255, 140, 40, 0.7);
 }
 
@@ -154,7 +154,7 @@
   padding: 3px 8px;
   border-radius: 6px;
   border: 1px solid #f2d488;
-  background: #1c130a;
+  background: #0f141b;
   color: #fff1cf;
   font:
     900 14px/1.1 'Nunito Sans',
@@ -195,7 +195,7 @@
   font-size: 34px;
   color: #fff;
   text-shadow:
-    0 2px 0 #3a1604,
+    0 2px 0 #191f2b,
     0 0 12px var(--c2),
     0 0 30px var(--c1);
 }

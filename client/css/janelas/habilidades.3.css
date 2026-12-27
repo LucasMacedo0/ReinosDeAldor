@@ -22,10 +22,10 @@
 }
 
 .skc {
-  border: 1px solid #4a3a26;
+  border: 1px solid #2c384d;
   border-radius: 12px;
   padding: 10px 12px;
-  background: linear-gradient(180deg, rgba(40, 32, 22, 0.6), rgba(12, 10, 8, 0.7));
+  background: linear-gradient(180deg, rgba(25, 31, 43, 0.6), rgba(9, 11, 14, 0.7));
   cursor: grab;
   transition:
     border-color 0.15s,
@@ -48,7 +48,7 @@
     900 13px 'Nunito Sans',
     sans-serif;
   background: #c9a227;
-  color: #1a1206;
+  color: #0d1117;
   border-radius: 7px;
   padding: 2px 8px;
 }
