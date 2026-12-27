@@ -1,4 +1,5 @@
 import '../interface/hud/avisos.js'; // ordem de carga
+import { SORTE, sorteChega } from '../jogo/heroi/saque.js';
 import { puxado } from '../jogo/eventos/puxar.js';
 import { ARREDOR } from '../jogo/eventos/arredores-estado.js';
 import { esc, fmt, cheb } from '../core/util.js';
@@ -223,6 +224,12 @@ function olMuda() {
   inspAvisa();
 }
 /* erro pego pelo laço do jogo: vai para o servidor, para o ADM ver (no máximo 5 por visita) */
+/* sorteios no servidor: o saque usa isto para mandar os pedidos (devolve false se não deu para mandar) */
+SORTE.manda = o => {
+  const ok = !!(OL.on && OL.ws && OL.ws.readyState === 1 && CH && !ADMF.vg);
+  if (o && ok) olSend(o);
+  return ok;
+};
 window.olErro = e => {
   if (OL.ws && OL.ws.readyState === 1)
     olSend({
@@ -536,6 +543,10 @@ function olRecv(m) {
           curaVista(P, v);
         }
       }
+      break;
+    case 'kr':
+    case 'anr':
+      sorteChega(m);
       break;
     case 'mvs': // pacote de passos do mapa (5 por segundo)
       for (const [id, x, y, d] of m.L || []) {

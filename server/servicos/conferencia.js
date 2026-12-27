@@ -94,7 +94,14 @@ export function confere(c, ant, b, now, o) {
   }
   b.x = Math.min(maxX, num(b.x) + rx * dt);
   b.w = Math.min(maxW, num(b.w) + rw * dt);
-  b.r4 = Math.min(Math.max(20, dt / 15), num(b.r4) + dt / 15);
+  /* v127: o crédito de lendário vem dos sorteios feitos no servidor (o.dr4 = total já sorteado para este personagem).
+     A folga por tempo ficou 8 vezes menor: cobre só o que não passa pelo sorteio (lojas, missões, baús de NPC) */
+  {
+    const tot = Math.max(0, num(o.dr4)),
+      ja = b.d4 == null ? tot : num(b.d4);
+    b.d4 = tot;
+    b.r4 = Math.min(40, num(b.r4) + Math.max(0, tot - ja) + dt / 120);
+  }
   b.r5 = Math.min(Math.max(3, dt / 90), num(b.r5) + dt / 90);
   b.f = Math.min(Math.max(6, dt / 13), num(b.f) + dt / 13);
   b.h = Math.min(Math.max(10, dt / 20), num(b.h) + dt / 20);

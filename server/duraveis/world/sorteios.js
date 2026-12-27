@@ -1,0 +1,68 @@
+/* Sorteios (v127): o que antes o jogo de cada um sorteava agora sai daqui, com as mesmas chances.
+   · raridade do item que caiu (tabela DG_DROP: chance do degrau de cima, dobrada no chefe)
+   · monstro de elite (3% de cada monstro que nasce)
+   · totem do andar (60% dos andares comuns)
+   O jogo avisa em pacotes (não uma mensagem por monstro). Cada lendário sorteado é anotado no personagem
+   (chars.srv.dr4): é esse número que dá crédito para o item passar na conferência do salvamento. */
+import { DG_DROP, dgPorNivel, dgSorteia } from '../../regras.js';
+
+const ROLO_S = 0.6, // sorteios de item por segundo, em média
+  ROLO_MAX = 40, // folga para rajadas (chefe, baú, vários monstros de uma vez)
+  ELITE = 0.03,
+  TOTEM = 0.6,
+  ORDEM = Object.keys(DG_DROP);
+
+export const mensagensSorteios = {
+  /* m.L = [[dungeon, chefe?], ...] itens que caíram · m.s = monstros que nasceram desde o último pacote */
+  async kl({ ws, a, m, t, save }) {
+    if (!a.name || !a.cid) return;
+    const L = Array.isArray(m.L) ? m.L.slice(0, 24) : [],
+      c = Array.isArray(a.kr) ? a.kr : [ROLO_MAX, t],
+      teto = ORDEM.indexOf(dgPorNivel(a.lvl || 1)),
+      R = [];
+    c[0] = Math.min(ROLO_MAX, c[0] + (Math.max(0, t - c[1]) / 1000) * ROLO_S);
+    c[1] = t;
+    let l4 = 0;
+    for (const q of L) {
+      /* a dungeon pedida não pode ser melhor que a do nível do personagem (o nível vem do banco) */
+      const i = ORDEM.indexOf(String((q && q[0]) || '')),
+        dg = ORDEM[Math.max(0, Math.min(i < 0 ? teto : i, teto))];
+      if (c[0] < 1) {
+        R.push(DG_DROP[dg][0]); // sem crédito: cai a raridade de baixo, sem chance do degrau de cima
+        continue;
+      }
+      c[0]--;
+      const r = dgSorteia(dg, !!(q && q[1]));
+      if (r >= 4) l4++;
+      R.push(r);
+    }
+    const s = Math.max(0, Math.min(40, m.s | 0));
+    let el = 0;
+    for (let i = 0; i < s; i++) if (Math.random() < ELITE) el++;
+    a.kr = c;
+    save();
+    if (l4)
+      try {
+        await this.env.DB.prepare(
+          "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.dr4', COALESCE(json_extract(srv, '$.dr4'), 0) + ?) WHERE user_id = ? AND id = ? AND deleted = 0",
+        )
+          .bind(l4, a.uid, a.cid)
+          .run();
+      } catch (e) {
+        console.log('sorteio: lendário sem anotar', e && e.message);
+      }
+    this.send(ws, { t: 'kr', n: m.n | 0, L: R, el });
+  },
+  /* andar novo de uma dungeon comum: tem totem? qual? */
+  an({ ws, a, m, t, save }) {
+    if (!a.name || t - (a.ant || 0) < 1500) return;
+    a.ant = t;
+    save();
+    this.send(ws, {
+      t: 'anr',
+      d: String(m.d || '').slice(0, 24),
+      f: m.f | 0,
+      tt: Math.random() < TOTEM ? (Math.random() < 0.5 ? 'totem_f' : 'totem_v') : '',
+    });
+  },
+};

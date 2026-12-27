@@ -48,7 +48,48 @@ function handleLoot(it, quiet) {
 const lootPet = r => (CH.set.lootPet || (CH.set.lootPet = [0, 0, 0, 0, 0, 0]))[r] || 0,
   lootGem = t => (CH.set.lootGem || (CH.set.lootGem = [0, 0, 0, 0, 0]))[t - 1] || 0;
 const gemVenda = t => Math.round((400 + CH.lvl * 60) * 0.25 * Math.pow(3, t - 1));
-function dropItem(m, o) {
+/* ---------------------------------------------------------------------
+   v127: online, quem sorteia a raridade é o servidor. O item que caiu entra numa fila e os pedidos saem em
+   pacotes; quando a resposta chega, o item aparece. Sem resposta em 12 s (internet ruim), o jogo sorteia
+   aqui mesmo para ninguém ficar sem o item, e a conferência do servidor continua valendo.
+   --------------------------------------------------------------------- */
+const SORTE = { fila: [], n: 0, t: 0, manda: null, nasc: 0, elite: 0, totem: null };
+const noServidor = () => !!(window.ONLINE && SORTE.manda && SORTE.manda());
+function dropItem(m, o = {}) {
+  if (o.r != null || !noServidor()) return solta({ lvl: m.lvl, boss: m.boss, xy: efeet(m) }, o);
+  const dg = RUN && DG_DROP[RUN.d.id] ? RUN.d.id : dgPorNivel(CH.lvl);
+  SORTE.fila.push({ m: { lvl: m.lvl, boss: m.boss, xy: efeet(m) }, o, dg, t: Date.now(), run: RUN });
+  if (!SORTE.t) SORTE.t = setTimeout(sortePede, 500);
+}
+function sortePede() {
+  SORTE.t = 0;
+  const L = SORTE.fila.filter(q => !q.n).slice(0, 24);
+  if (!L.length && !SORTE.nasc) return;
+  const n = ++SORTE.n;
+  for (const q of L) q.n = n;
+  if (!SORTE.manda({ t: 'kl', n, L: L.map(q => [q.dg, q.m.boss ? 1 : 0]), s: SORTE.nasc })) for (const q of L) q.n = 0;
+  else SORTE.nasc = 0;
+}
+/* resposta do servidor */
+function sorteChega(m) {
+  if (m.t === 'anr') return SORTE.totem && SORTE.totem(m);
+  SORTE.elite = Math.min(6, SORTE.elite + (m.el | 0));
+  const L = SORTE.fila.filter(q => q.n === m.n);
+  SORTE.fila = SORTE.fila.filter(q => q.n !== m.n);
+  L.forEach((q, i) =>
+    solta(q.m, { ...q.o, r: Number.isInteger(m.L[i]) ? Math.max(0, Math.min(4, m.L[i])) : undefined }, q.run),
+  );
+}
+setInterval(() => {
+  const t = Date.now(),
+    velhos = SORTE.fila.filter(q => t - q.t > 12000);
+  if (velhos.length) {
+    SORTE.fila = SORTE.fila.filter(q => t - q.t <= 12000);
+    for (const q of velhos) solta(q.m, q.o, q.run);
+  }
+  if ((SORTE.nasc >= 8 || SORTE.fila.some(q => !q.n)) && !SORTE.t && noServidor()) sortePede();
+}, 2500);
+function solta(m, o, run) {
   const it = genItem(m.lvl, CH.cls, {
     dg: RUN && DG_DROP[RUN.d.id] ? RUN.d.id : dgPorNivel(CH.lvl),
     chefe: m.boss,
@@ -56,12 +97,12 @@ function dropItem(m, o) {
   });
   const R = RARITIES[it.r];
   if (it.r >= 2) {
-    const [x, y] = efeet(m);
+    const [x, y] = m.xy;
     FXP.loot(x, y, R.c);
     track('rare');
     if (it.r >= 3) sfx('loot');
   }
-  if (RUN) {
+  if (RUN && (!run || run === RUN)) {
     RUN.items++;
     /* os três melhores da visita, para o resumo da saída */
     const T3 = RUN.top || (RUN.top = []);
@@ -82,4 +123,17 @@ function giveGem(t = 1, auto) {
   log(`Gema obtida: ${G.n} ${GEM_TIERS[t - 1]}.`, 'p');
 }
 
-export { giveGem, dropItem, lootPet, handleLoot, dismantle, LOOT_ACTS, lootGem, gemVenda, FRAG_BY_RARITY, lootRule };
+export {
+  SORTE,
+  sorteChega,
+  giveGem,
+  dropItem,
+  lootPet,
+  handleLoot,
+  dismantle,
+  LOOT_ACTS,
+  lootGem,
+  gemVenda,
+  FRAG_BY_RARITY,
+  lootRule,
+};

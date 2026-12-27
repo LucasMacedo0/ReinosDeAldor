@@ -11,6 +11,7 @@ import './jogo/dungeon/secreta.js';
 import './jogo/dungeon/torre-dupla.js';
 import './jogo/dungeon/totens.js';
 import './jogo/eventos/viajante.js';
+import './jogo/heroi/bestiario.js';
 import './interface/olhar.js';
 import './jogo/mundo/reforma.js'; // ordem de carga: a última camada sobre as cidades
 /* ---------------- início ---------------- */

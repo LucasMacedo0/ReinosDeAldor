@@ -72,6 +72,7 @@ function checkChar(c, r, now, x) {
   const cas = cassinoSoma(srv, b, c, now),
     tab = k => proprio(x.ed, k) || proprio(DGN, k),
     q = confere(c, ant, b, now, {
+      dr4: srv.dr4 || 0,
       tab,
       ev: x.ev,
       loc0: srv.run && srv.run.loc,

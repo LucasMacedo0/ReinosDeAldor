@@ -11,6 +11,7 @@ import { objSrc } from '../../motor/desenho/objetos.js';
 import { log, banner } from '../../interface/base.js';
 import { OL } from '../../rede/online.js';
 import { sfx } from '../../motor/audio.js';
+import { SORTE } from '../heroi/saque.js';
 /* =====================================================================
    TOTENS (v123) — em alguns andares das dungeons comuns nasce um totem
    parado. Quem derruba ganha um bônus curto: Fúria (ataque) ou Vento
@@ -81,18 +82,26 @@ const podeTer = () =>
     RUN.floor % 10 &&
     !(OL.dg && OL.dg.role === 'guest')
   );
-const loadFloor0 = loadFloor;
-$set_loadFloor(function () {
-  loadFloor0();
-  if (!podeTer() || Math.random() > CHANCE) return;
+function poeTotem(k) {
   /* longe da entrada, para dar o que fazer no meio do andar */
   const L = MAP.spawns
     .filter(q => !blocked(q[0], q[1], null) && (!P || cheb({ x: q[0], y: q[1] }, P) >= 8))
     .sort((a, b) => cheb({ x: b[0], y: b[1] }, P) - cheb({ x: a[0], y: a[1] }, P));
-  if (!L.length) return;
+  if (!L.length || MONS.some(m => m.totem)) return;
   const [x, y] = pick(L.slice(0, Math.max(1, L.length >> 1)));
-  MONS.push(makeMon(pick(Object.keys(TOTENS)), x, y, false));
+  MONS.push(makeMon(k, x, y, false));
+}
+const loadFloor0 = loadFloor;
+$set_loadFloor(function () {
+  loadFloor0();
+  if (!podeTer()) return;
+  /* online quem sorteia é o servidor (60% dos andares); a resposta chega num instante */
+  if (SORTE.manda && SORTE.manda({ t: 'an', d: RUN.d.id, f: RUN.floor })) return;
+  if (Math.random() <= CHANCE) poeTotem(pick(Object.keys(TOTENS)));
 });
+SORTE.totem = m => {
+  if (RUN && RUN.d.id === m.d && RUN.floor === m.f && TOTENS[m.tt] && podeTer()) poeTotem(m.tt);
+};
 /* caiu o totem: bônus para quem está no andar (em grupo, todos veem o mesmo totem sumir) */
 let visto = null;
 setInterval(() => {

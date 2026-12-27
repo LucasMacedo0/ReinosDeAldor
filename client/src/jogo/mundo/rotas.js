@@ -841,6 +841,44 @@ function rotaGente() {
       );
   }
 }
+/* ---------- emboscada (v127): em 6 de cada 10 viagens a pé, um bando fecha a estrada num ponto qualquer ---------- */
+function emboscada() {
+  const R = MAP.rota;
+  if (!ROT.emb || ROT.emb.id !== MAP.id || ROT.emb.t0 !== ROT.t)
+    ROT.emb = { id: MAP.id, t0: ROT.t, t: now + rnd(12000, 34000), vai: Math.random() < 0.6 };
+  const E = ROT.emb;
+  if (!E.vai || E.feito || now < E.t || !ROT.ok || P.dead) return;
+  /* só com o herói na estrada mesmo, longe da parada e das pontas */
+  if (Math.abs(P.y - rotaY(R, P.x)) > 3 || Math.abs(P.x - ROT_MX) < 24 || P.x < 14 || P.x > MAP.W - 15) return;
+  const L = [];
+  for (let k = 0; k < 40 && L.length < 6; k++) {
+    const a = Math.random() * TAU,
+      q = rnd(5, 8),
+      x = Math.round(P.x + Math.cos(a) * q * 1.2),
+      y = Math.round(P.y + Math.sin(a) * q * 0.7);
+    if (blocked(x, y, null) || L.some(p => p[0] === x && p[1] === y)) continue;
+    L.push([x, y]);
+  }
+  if (L.length < 4) return;
+  E.feito = 1;
+  L.forEach(([x, y], i) => {
+    const m = makeMon(pick(R.mons), x, y, false);
+    m.emb = 1;
+    if (!i) {
+      /* o cabeça do bando: maior, aguenta mais e carrega mais ouro */
+      m.mhp = m.hp = m.mhp * 3;
+      m.atk *= 1.3;
+      m.gold *= 3;
+      m.scale = (m.scale || 1) * 1.25;
+      m.aura = '#ff6a3a';
+      m.M = { ...m.M, n: 'Cabeça do bando' };
+    }
+    MONS.push(m);
+  });
+  banner('Emboscada!', 'Um bando fechou a estrada');
+  log('Emboscada! Um bando saiu do mato e cercou você na estrada.', 'r');
+  sfx('boss');
+}
 /* ---------- monstros soltos fora da estrada ---------- */
 function rotaMons() {
   if (now - ROT.mon < 450) return;
@@ -892,6 +930,7 @@ function rotaMons() {
       if (CE.on) return;
       rotaGente();
       rotaMons();
+      emboscada();
       for (const n of MAP.nodes)
         if (n.lb)
           n.lbl = cheb(n, P) <= 7 ? (rotaDia().b[n.id] && n.k === 'bau' ? 'Vazio até amanhã' : n.lb) : undefined;

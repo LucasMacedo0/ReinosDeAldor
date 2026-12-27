@@ -1,4 +1,5 @@
 import '../mundo/viagem.js'; // ordem de carga
+import { SORTE } from '../heroi/saque.js';
 import { T, pick, ri, D4, cheb } from '../../core/util.js';
 import { OURO_DG, monStats } from '../../regras/atributos.js';
 import { ADMF, CH } from '../../servicos/conta.js';
@@ -97,7 +98,9 @@ function spawnMon() {
     if (x < 0) continue;
     const novo = makeMon(pick(RUN.fi.monstros), x, y, false);
     MONS.push(novo);
-    if (elitePode() && Math.random() < 0.03) {
+    SORTE.nasc++;
+    /* online o servidor diz quantos elites nascem (3% de cada monstro); sozinho no aparelho, sorteia aqui */
+    if (elitePode() && (SORTE.manda && SORTE.manda() ? SORTE.elite > 0 && SORTE.elite-- : Math.random() < 0.03)) {
       viraElite(novo);
       log('Um monstro de elite apareceu neste andar. Ele é bem mais forte e carrega mais ouro.', 'y');
     }
