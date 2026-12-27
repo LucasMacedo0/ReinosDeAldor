@@ -173,7 +173,7 @@ function blobDe(arq) {
   if (typeof PACOTE !== 'undefined' && PACOTE[arq]) return pedaco(arq);
   let b = OFI.blobs.get(arq);
   if (!b) {
-    b = fetch('assets/' + arq + '.webp?v=36').then(r => {
+    b = fetch('assets/' + arq + '.webp?v=142').then(r => {
       if (!r.ok) throw new Error('imagem');
       return r.blob();
     });

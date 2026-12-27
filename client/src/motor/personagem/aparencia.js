@@ -90,7 +90,7 @@ function faixa(arq, i) {
       ? blobDe(arq).then(bl => createImageBitmap(bl, 0, i * FOLH, FOLW, FOLH))
       : Promise.reject()
   ).catch(() =>
-    img('assets/' + arq + '.webp?v=36').then(im =>
+    img('assets/' + arq + '.webp?v=142').then(im =>
       typeof createImageBitmap === 'function'
         ? createImageBitmap(im, 0, i * FOLH, FOLW, FOLH).catch(() => ({ im, y: i * FOLH }))
         : { im, y: i * FOLH },

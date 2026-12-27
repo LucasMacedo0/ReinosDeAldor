@@ -22,7 +22,7 @@ async function poeCamada(g, t, l, dom) {
   const nome = l.f && l.f.replace('.png', '');
   let bm = null;
   if (nome && A.hdHeroi.has(nome)) {
-    const r = await fetch(`assets/chars/hd/${nome}.webp?v=141`);
+    const r = await fetch(`assets/chars/hd/${nome}.webp?v=142`);
     if (!r.ok) throw new Error('sem a camada ' + nome);
     bm = await createImageBitmap(await r.blob());
   }
