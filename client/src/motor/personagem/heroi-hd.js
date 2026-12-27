@@ -1,5 +1,5 @@
 import './suavizacao.js'; // ordem de carga
-import { A, now } from '../../core/estado.js';
+import { A, P, now } from '../../core/estado.js';
 import { GFX, gq } from '../desenho/quadro.js';
 import { FOLH, FOLW, camada, faixa, tinge, tingeTraje } from './aparencia.js';
 import { $set_sv93, sv93 } from './suavizacao.js';
@@ -22,7 +22,7 @@ async function poeCamada(g, t, l, dom) {
   const nome = l.f && l.f.replace('.png', '');
   let bm = null;
   if (nome && A.hdHeroi.has(nome)) {
-    const r = await fetch(`assets/chars/hd/${nome}.webp?v=142`);
+    const r = await fetch(`assets/chars/hd/${nome}.webp?v=143`);
     if (!r.ok) throw new Error('sem a camada ' + nome);
     bm = await createImageBitmap(await r.blob());
   }
@@ -73,21 +73,37 @@ function pede(im) {
     return im._hd;
   }
   if (VIVAS.has(im)) return null;
-  if (VIVAS.size >= MAX) {
+  if (VIVAS.size >= MAX && !(P && P.spr && P.spr.img === im)) {
     let velha = null;
     for (const v of VIVAS) if (v._hd && now - v._hd.u > 4000 && (!velha || v._hd.u < velha._hd.u)) velha = v;
     if (!velha) return null;
     solta(velha);
+  } else if (VIVAS.size >= MAX) {
+    /* o próprio herói sempre tem vaga: sai o que foi visto há mais tempo */
+    let velha = null;
+    for (const v of VIVAS) if (v._hd && (!velha || v._hd.u < velha._hd.u)) velha = v;
+    if (velha) solta(velha);
   }
   VIVAS.add(im);
   fila = fila.then(() => monta(im)).catch(e => console.warn('herói HD', e && e.message)); // se falhar, fica a folha antiga
   return null;
 }
+/* moradores com desenho pronto (um arquivo só): o navegador cuida da memória da imagem, sem ocupar vaga de herói */
+function pedeNpc(im) {
+  let h = im._hd;
+  if (!h) {
+    const c = new Image();
+    h = im._hd = { c, q: new Map(), ok: 0 };
+    c.onload = () => (h.ok = 1);
+    c.src = `assets/chars/hd/npc_${im._npc}.webp?v=143`;
+  }
+  return h.ok ? h : null;
+}
 const sv0 = sv93;
 $set_sv93((im, row, col, ja) => {
-  if (!im || !im._hdL || !im._ok || !A.hdHeroi || GFX.lvl === 'baixa' || (!ja && !gq().glow))
+  if (!im || (!im._npc && (!im._hdL || !im._ok || !A.hdHeroi)) || GFX.lvl === 'baixa' || (!ja && !gq().glow))
     return sv0(im, row, col, ja);
-  const h = pede(im);
+  const h = im._npc ? pedeNpc(im) : pede(im);
   if (!h) return sv0(im, row, col, ja);
   const k = row * 32 + col;
   let q = h.q.get(k);
