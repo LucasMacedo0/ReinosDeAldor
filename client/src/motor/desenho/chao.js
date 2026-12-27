@@ -470,6 +470,66 @@ function dirtyTiles(M, tiles) {
       for (let dx = -1; dx <= 1; dx++)
         M.chunks.delete(Math.floor((x + dx) / CHUNK) + ',' + Math.floor((y + dy) / CHUNK));
 }
+/* v149: nas dungeons, o chão do tamanho da tela (com uma sobra em volta) fica pronto na escala do zoom. Redimensionar o
+   chão em todo quadro era um quinto do trabalho da luta no computador, desde que a câmera abria para mostrar o chefe.
+   Agora só acontece ao andar uns 4 passos ou mudar o zoom. Os pontos caem no mesmo lugar: o desenho é igual. */
+const VISTA = { c: null, g: null, im: null, v: 0, q: 0, X: 0, Y: 0, q0: 0, t: 0, m: 128 };
+function vistaPronta(c, M, q, k) {
+  const V = VISTA,
+    im = M.ground,
+    v = im._gv | 0,
+    para = V.q0 === q; // com o zoom mexendo não vale a pena guardar
+  V.q0 = q;
+  if (CELULAR || APPLE || q === k || !para || c.canvas.id !== 'cv') return false;
+  const w = c.canvas.width,
+    h = c.canvas.height,
+    L = w + V.m * 2,
+    A2 = h + V.m * 2,
+    X = Math.round(camX * q),
+    Y = Math.round(camY * q),
+    agora = performance.now();
+  if (
+    V.im !== im ||
+    V.v !== v ||
+    V.q !== q ||
+    V.c.width !== L ||
+    V.c.height !== A2 ||
+    X < V.X ||
+    Y < V.Y ||
+    X > V.X + V.m * 2 ||
+    Y > V.Y + V.m * 2 ||
+    agora - V.t > 3000
+  ) {
+    if (!V.c) {
+      V.c = document.createElement('canvas');
+      V.g = V.c.getContext('2d');
+    }
+    const g = V.g;
+    if (V.c.width !== L || V.c.height !== A2) {
+      V.c.width = L;
+      V.c.height = A2;
+    } else {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, L, A2);
+    }
+    Object.assign(V, { im, v, q, X: X - V.m, Y: Y - V.m, t: agora });
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'low';
+    g.setTransform(q, 0, 0, q, -V.X, -V.Y);
+    /* só o pedaço que aparece, com um ponto de sobra para a borda não mudar */
+    const a = Math.max(0, Math.floor(V.X / q) - 1),
+      b = Math.max(0, Math.floor(V.Y / q) - 1),
+      l = Math.min(M.W * T, Math.ceil((V.X + L) / q) + 1) - a,
+      u = Math.min(M.H * T, Math.ceil((V.Y + A2) / q) + 1) - b;
+    if (l > 0 && u > 0) g.drawImage(im, a * k, b * k, l * k, u * k, a, b, l, u);
+  }
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.imageSmoothingEnabled = false;
+  c.drawImage(V.c, X - V.X, Y - V.Y, w, h, 0, 0, w, h);
+  c.restore();
+  return true;
+}
 function drawGround(c, M) {
   if (M.ground) {
     const W = M.W * T,
@@ -480,6 +540,7 @@ function drawGround(c, M) {
       sh = Math.min(H - sy, Math.ceil(vh) + 2);
     if (sw > 0 && sh > 0) {
       const k = M.ground._k || 1;
+      if (vistaPronta(c, M, zoom * dpr, k)) return;
       c.imageSmoothingEnabled = true;
       c.drawImage(M.ground, sx * k, sy * k, sw * k, sh * k, sx, sy, sw, sh);
       c.imageSmoothingEnabled = false;
@@ -674,6 +735,7 @@ async function aquecerChao(M, px, py) {
 }
 /* solta a memória do chão da cidade que ficou para trás */
 function soltaChao(M) {
+  if (M && VISTA.im === M.ground) VISTA.im = null;
   /* andar de dungeon: o chão é uma imagem só, de uns 30 MB. Sem soltar, subir andares empilhava uma em cima da outra (v144) */
   if (M && M.kind === 'dungeon' && !M.torre && !M.raide)
     for (const k of ['ground', '_limpo'])

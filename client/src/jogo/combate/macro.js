@@ -392,11 +392,13 @@ function drawTarget(c, m, hover) {
   ]) {
     c.strokeStyle = col;
     c.lineWidth = w;
+    c.beginPath();
     for (let i = 0; i < 4; i++) {
-      c.beginPath();
-      c.arc(0, 0, r + pop, (i * Math.PI) / 2 + 0.3, (i * Math.PI) / 2 + 1.27);
-      c.stroke();
+      const a = (i * Math.PI) / 2 + 0.3;
+      c.moveTo(Math.cos(a) * (r + pop), Math.sin(a) * (r + pop));
+      c.arc(0, 0, r + pop, a, a + 0.97);
     }
+    c.stroke(); // os quatro arcos de uma vez
   }
   c.restore();
 }

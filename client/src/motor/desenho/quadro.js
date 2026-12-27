@@ -107,6 +107,7 @@ const GFX = {
   preso: 0,
   antes: null,
   pior: 0,
+  desde: 0,
   soc: null,
   ult: 0,
   showFps: (() => {
@@ -199,8 +200,10 @@ function gfxTick(t) {
 function socorro(t) {
   if (document.hidden || SCREEN !== 'game') {
     GFX.pior = 0;
+    if (SCREEN !== 'game') GFX.desde = t;
     return !!GFX.soc;
   }
+  if (t - GFX.desde < 20e3) return false; // acabou de entrar: ainda está carregando
   const S = GFX.soc;
   if (S && S.on) {
     S.bom = GFX.fps >= 50 ? S.bom + 1 : 0;

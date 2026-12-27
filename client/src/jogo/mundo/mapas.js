@@ -246,6 +246,7 @@ function estDungeon(M, wall) {
         M._limpo = b;
       }
       const q = M.ground.getContext('2d');
+      M.ground._gv = (M.ground._gv | 0) + 1;
       q.save();
       q.setTransform(1, 0, 0, 1, 0, 0);
       q.globalCompositeOperation = 'copy';

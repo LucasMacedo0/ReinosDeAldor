@@ -94,6 +94,7 @@ function abre(deQuem) {
     dentro = (px, py) => px >= x0 * T && px < (x1 + 1) * T && py >= y0 * T && py < (y1 + 2) * T,
     k = M.ground._k || 1,
     g = M.ground.getContext('2d');
+  M.ground._gv = (M.ground._gv | 0) + 1;
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
   const [sx, sy, sw, sh] = [x0 * T * k, y0 * T * k, (x1 - x0 + 1) * T * k, (y1 - y0 + 1) * T * k];
