@@ -9,6 +9,7 @@ import './jogo/casa/assentos.js';
 import './jogo/mundo/covil.js';
 import './jogo/dungeon/secreta.js';
 import './jogo/dungeon/torre-dupla.js';
+import './jogo/dungeon/totens.js';
 import './interface/olhar.js';
 import './jogo/mundo/reforma.js'; // ordem de carga: a última camada sobre as cidades
 /* ---------------- início ---------------- */

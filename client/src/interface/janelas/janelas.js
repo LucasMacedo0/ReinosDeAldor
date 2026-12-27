@@ -1,5 +1,5 @@
 import '../../jogo/mundo/dona-lia.js'; // ordem de carga
-import { puxar } from '../../jogo/eventos/puxar.js';
+import { irAte, puxar } from '../../jogo/eventos/puxar.js';
 import { cheb, clamp, esc, fmt, isXmas, $ } from '../../core/util.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { calcStats, power } from '../../regras/atributos.js';
@@ -1011,7 +1011,7 @@ $set_openParty(function () {
           `nível ${fmt(m.lvl || 1)}`,
           m.id === OL.me
             ? ''
-            : `<button class="sbtn" data-px="${+m.id}">Puxar até mim</button>${OL.pl === OL.me ? `<button class="sbtn" data-pl="${+m.id}">Passar a liderança</button><button class="sbtn" data-pe="${+m.id}">Expulsar</button>` : ''}`,
+            : `<button class="sbtn" data-pi="${+m.id}" title="Os dois precisam estar na mesma cidade, do lado de fora. Uma vez por minuto.">Ir até ele</button><button class="sbtn" data-px="${+m.id}">Puxar até mim</button>${OL.pl === OL.me ? `<button class="sbtn" data-pl="${+m.id}">Passar a liderança</button><button class="sbtn" data-pe="${+m.id}">Expulsar</button>` : ''}`,
           m.id === OL.pl ? (m.id === OL.me ? 'você · líder' : 'líder') : m.id === OL.me ? 'você' : '',
         ),
       )
@@ -1095,6 +1095,7 @@ $set_openParty(function () {
             }),
         );
         b.querySelectorAll('[data-px]').forEach(x => (x.onclick = () => puxar(+x.dataset.px, x)));
+        b.querySelectorAll('[data-pi]').forEach(x => (x.onclick = () => irAte(+x.dataset.pi)));
         b.querySelectorAll('[data-pl]').forEach(x => (x.onclick = () => olSend({ t: 'plid', id: +x.dataset.pl })));
         b.querySelectorAll('[data-pe]').forEach(
           x =>

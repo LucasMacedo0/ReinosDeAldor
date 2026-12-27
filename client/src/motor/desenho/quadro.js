@@ -47,7 +47,7 @@ import { FX, drawFX, rnd, part, ecen, drawDecals } from '../efeitos/particulas.j
 import { drawAnims, animLights } from '../efeitos/animacoes.js';
 import { cityZone } from '../../jogo/mundo/cidades.js';
 import { pos } from '../../jogo/mundo/mapas.js';
-import { drawTarget, HOV } from '../../jogo/combate/macro.js';
+import { drawTarget, HOV, MARCA } from '../../jogo/combate/macro.js';
 import { petName } from '../../jogo/pets/aliados.js';
 import { drawInteriorWindows } from '../../jogo/mundo/interiores.js';
 import { drawHouseOverlay, houseData } from '../../jogo/casa/casa.js';
@@ -742,11 +742,11 @@ function render() {
       hpbar(cx, top + 3, e.hp / e.mhp, 34, '#ef4444');
     } else if (e.kind === 'm') {
       label(
-        (e.boss ? '★ ' : '') + e.M.n + ' · ' + fmt(e.lvl),
+        (e.nid && e.nid === MARCA.n ? '☠ ' : '') + (e.boss ? '★ ' : '') + e.M.n + ' · ' + fmt(e.lvl),
         cx,
         top,
-        nameCol(e),
-        e.boss ? '800 11px Cinzel, serif' : undefined,
+        e.nid && e.nid === MARCA.n ? '#ffffff' : nameCol(e),
+        e.boss || (e.nid && e.nid === MARCA.n) ? '800 11px Cinzel, serif' : undefined,
       );
       hpbar(cx, top + 3, e.hp / e.mhp, e.boss ? 46 : 30);
     } else if (e.kind === 'r' && e.mhp && PT) {

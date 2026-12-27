@@ -8,7 +8,7 @@ import { openMines } from '../jogo/dungeon/minas.js';
 import { setMode } from '../jogo/mundo/viagem.js';
 import { nextTarget, usePot, castSkill } from '../jogo/combate/habilidades.js';
 import { held, toggleSeguir, toggleAtk } from '../jogo/heroi/movimento.js';
-import { setTarget, monAt, toggleMacro, nearTarget } from '../jogo/combate/macro.js';
+import { MARCA, setTarget, monAt, toggleMacro, nearTarget } from '../jogo/combate/macro.js';
 import { startGather } from '../jogo/profissoes/coleta.js';
 import { walkToDoor, houseObjAt } from '../jogo/mundo/interiores.js';
 import { openStation } from '../jogo/casa/casa.js';
@@ -188,6 +188,7 @@ cv.addEventListener('pointerdown', e => {
   if (P.emo) P.emo = null;
   const m = monAt(wx, wy, e.pointerType === 'touch' ? 16 : 8);
   if (m) {
+    if (e.ctrlKey && MARCA.poe && MARCA.poe(m)) return; // Ctrl + clique: o líder marca o alvo do grupo
     P.gather = null;
     setTarget(m);
     return;

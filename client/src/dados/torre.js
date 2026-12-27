@@ -6,6 +6,14 @@ import './chefes.js'; // ordem de carga
    saldo = torre.g − preço do que comprou.
    ===================================================================== */
 /* v72: bem menos fragmentos e fichas por andar, e preços maiores. O que já foi comprado continua de quem comprou */
+/* modo desafio: [vida, ataque, fragmentos a mais por chefe novo] de cada peso */
+const TORRE_PESOS = [
+  [1, 1, 0],
+  [1.5, 1.25, 1],
+  [2, 1.5, 2],
+  [3, 2, 3],
+];
+const TORRE_PESO_MAX = 3;
 const TORRE_MAX = 1e9,
   TORRE_FG = 3,
   torreG0 = f => (f > 0 ? Math.floor(14 * Math.pow(f, 0.4)) : 0),
@@ -164,7 +172,10 @@ function torreConfere(c, ant, dt, lvl) {
       d0,
       Math.min(T ? Math.min(TORRE_MAX, N(T.d)) : 0, d0 + Math.min(6000, 4 + Math.floor(Math.max(0, dt) / 2))),
     );
-  const g = torreG(A) + torreGanho(a0, f),
+  /* modo desafio (v123): cada chefe novo vencido com peso dá até 3 fragmentos a mais. O que vier acima disso não conta */
+  const base = torreG(A) + torreGanho(a0, f),
+    extra = Math.min(Math.max(0, N(T && T.g) - base), (torreGanho(a0, f) / TORRE_FG) * TORRE_PESO_MAX),
+    g = base + extra,
     L = lojaConfere(TORRE_LOJA, T, A, g, q => f >= q.a);
   if (T || f) c.torre = { f, g, loja: L, ...(d ? { d } : {}) };
   lojaTira(TORRE_LOJA, L, c);
@@ -185,6 +196,8 @@ function torreConfere(c, ant, dt, lvl) {
 }
 
 export {
+  TORRE_PESOS,
+  TORRE_PESO_MAX,
   lojaTira,
   lojaConfere,
   TORRE_MARCOS,

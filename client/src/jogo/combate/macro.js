@@ -288,6 +288,8 @@ const foesNear = (d = 10) =>
     (a, b) =>
       (a.dummy ? 50 : 0) - (b.dummy ? 50 : 0) + Math.hypot(P.x - a.x, P.y - a.y) - Math.hypot(P.x - b.x, P.y - b.y),
   );
+/* alvo marcado pelo líder do grupo (caveira): n = número do monstro na dungeon do grupo */
+const MARCA = { n: 0, poe: null };
 function setTarget(m) {
   if (!m) return;
   P.tgt = m;
@@ -410,6 +412,7 @@ function autoTarget() {
 }
 
 export {
+  MARCA,
   MACRO,
   drawTarget,
   HOV,

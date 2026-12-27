@@ -1,5 +1,5 @@
 import './torre-cenario.js'; // ordem de carga
-import { esc, fmt, $ } from '../../core/util.js';
+import { clamp, esc, fmt, $ } from '../../core/util.js';
 import { calcStats, STATS } from '../../regras/atributos.js';
 import { CH, saveAcct, ACCT, salvaJa } from '../../servicos/conta.js';
 import { api } from '../../servicos/nuvem.js';
@@ -16,6 +16,7 @@ import {
   TORRE_FG,
   TORRE_MAX,
   torreG,
+  TORRE_PESOS,
 } from '../../dados/torre.js';
 import { TIT_EXTRA } from '../../dados/eventos.js';
 import { PETS } from '../../dados/itens.js';
@@ -129,8 +130,14 @@ async function torreEntra() {
     d = torreDg(f);
   uiCloseAll();
   $set_ALLY([]);
+  TORJ.pesoAtivo = clamp(CH.set.torrePeso | 0, 0, 3);
   await startRun0(d, f, 'manual');
   if (!naTorre()) return;
+  if (TORJ.pesoAtivo)
+    log(
+      `Modo desafio, peso ${TORJ.pesoAtivo}: monstros com ${TORRE_PESOS[TORJ.pesoAtivo][0]}× a vida. Cada chefe novo dá ${TORRE_PESOS[TORJ.pesoAtivo][2]} fragmentos a mais.`,
+      'p',
+    );
   torreRelogio();
   torreHud();
 }
@@ -234,7 +241,8 @@ function torreVence() {
     T = torreDe(),
     a0 = T.f,
     novo = Math.min(TORRE_MAX, f),
-    g = novo > a0 ? torreGanho(a0, novo) : 0,
+    gb = novo > a0 ? torreGanho(a0, novo) : 0,
+    g = gb + (gb / TORRE_FG) * TORRE_PESOS[TORJ.pesoAtivo || 0][2], // modo desafio: mais fragmentos por chefe novo
     g0 = torreG(T); // v95: um andar por vez
   T.g = g0 + g;
   if (novo > a0) T.f = novo;
@@ -377,7 +385,7 @@ async function openTorre(t) {
   const B = {
     subir: () => {
       const d = torreDg(pr);
-      return `<div class="tor2"><section class="torS"><h4>Solo</h4><div class="torA"><small>Próximo andar</small><b>${nAnd(pr)}</b><span>${esc(d.faixa)}${pr % 10 === 0 ? ' · chefe' : ''} · monstros nível ${nAnd(pr)}</span></div><button class="gbtn big" id="toV">${T.f ? 'Continuar subindo' : 'Entrar na Torre'}</button><dl><div><dt>Seu recorde</dt><dd>${T.f ? 'andar ' + nAnd(T.f) : 'nenhum ainda'}</dd></div><div><dt>Próximo título</dt><dd>${mk ? `${mk[1]} (andar ${nAnd(mk[0])})` : 'você tem todos'}</dd></div></dl><p class="mut">Você sobe sozinho. Cada chefe vencido pela primeira vez dá ${TORRE_FG} fragmentos. Se cair, continua depois de onde parou.</p></section>${DUPLA.botao ? DUPLA.botao() : ''}</div><p class="mut">Nos dois jeitos: derrote ${TORRE_KILLS} monstros em 4 minutos para passar de andar. A cada 10 andares há um chefe, com 6 minutos. A cada 25 vem um andar especial, com uma regra só dele. A Torre não dá ouro, experiência nem itens.</p>`;
+      return `<div class="tor2"><section class="torS"><h4>Solo</h4><div class="torA"><small>Próximo andar</small><b>${nAnd(pr)}</b><span>${esc(d.faixa)}${pr % 10 === 0 ? ' · chefe' : ''} · monstros nível ${nAnd(pr)}</span></div><div class="torP"><small>Modo desafio</small>${TORRE_PESOS.map((p, i) => `<button data-tp="${i}" class="${(CH.set.torrePeso | 0) === i ? 'on' : ''}" title="${i ? `Monstros com ${p[0]}× a vida e ${p[1]}× o ataque. Cada chefe novo dá ${p[2]} fragmento${p[2] > 1 ? 's' : ''} a mais.` : 'Sem peso'}">${i ? `Peso ${i}<em>+${p[2]} ◆</em>` : 'Normal'}</button>`).join('')}</div><button class="gbtn big" id="toV">${T.f ? 'Continuar subindo' : 'Entrar na Torre'}</button><dl><div><dt>Seu recorde</dt><dd>${T.f ? 'andar ' + nAnd(T.f) : 'nenhum ainda'}</dd></div><div><dt>Próximo título</dt><dd>${mk ? `${mk[1]} (andar ${nAnd(mk[0])})` : 'você tem todos'}</dd></div></dl><p class="mut">Você sobe sozinho. Cada chefe vencido pela primeira vez dá ${TORRE_FG} fragmentos, e mais com peso. Se cair, continua depois de onde parou.</p></section>${DUPLA.botao ? DUPLA.botao() : ''}</div><p class="mut">Nos dois jeitos: derrote ${TORRE_KILLS} monstros em 4 minutos para passar de andar. A cada 10 andares há um chefe, com 6 minutos. A cada 25 vem um andar especial, com uma regra só dele. A Torre não dá ouro, experiência nem itens.</p>`;
     },
     premios: () => {
       const c0 = torreF(T.f),
@@ -412,6 +420,14 @@ async function openTorre(t) {
         b.querySelectorAll('[data-to]').forEach(x => (x.onclick = () => openTorre(x.dataset.to)));
         const v = b.querySelector('#toV');
         if (v) v.onclick = torreEntra;
+        b.querySelectorAll('[data-tp]').forEach(
+          x =>
+            (x.onclick = () => {
+              CH.set.torrePeso = +x.dataset.tp;
+              saveAcct();
+              openTorre();
+            }),
+        );
         b.querySelectorAll('[data-tk]').forEach(
           x =>
             (x.onclick = () => {

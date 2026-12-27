@@ -1,7 +1,8 @@
 import './online.js'; // ordem de carga
+import { MARCA } from '../jogo/combate/macro.js';
 import { fmt, esc, clamp, cheb } from '../core/util.js';
 import { atkRef, STATS } from '../regras/atributos.js';
-import { livreNv, CH, ADMF } from '../servicos/conta.js';
+import { livreNv, CH, ADMF, saveAcct } from '../servicos/conta.js';
 import { MONSTERS } from '../dados/monstros.js';
 import { DUNGEONS } from '../dados/dungeons/dungeons.js';
 import { RUN, P, now, MONS, MAP, TX, $set_MONS } from '../core/estado.js';
@@ -422,6 +423,22 @@ setInterval(() => {
   GDG.gente = n;
 }, 1500);
 
+/* Ctrl + clique num monstro: o líder do grupo põe a caveira nele (ou tira, clicando de novo) */
+MARCA.poe = m => {
+  if (!OL.dg || !gOthers().length) return false;
+  if (OL.pl !== OL.me) {
+    log('Só o líder do grupo marca o alvo.', 'w');
+    return true;
+  }
+  if (!m.nid) return true; // ainda não foi contado para o grupo: tenta de novo num instante
+  MARCA.n = MARCA.n === m.nid ? 0 : m.nid;
+  gSend({ k: 'marca', n: MARCA.n });
+  if (MARCA.n) log(`Você marcou ${m.M.n} para o grupo.`, 'y');
+  return true;
+};
+setInterval(() => {
+  if (MARCA.n && (!RUN || !OL.dg || !MONS.some(q => q.nid === MARCA.n && q.hp > 0))) MARCA.n = 0;
+}, 1000);
 /* avisa o grupo quando alguém cai e quando volta */
 let caido = false;
 setInterval(() => {
@@ -434,6 +451,13 @@ setInterval(() => {
 function gRecv(m) {
   const d = m.d || {};
   switch (d.k) {
+    case 'marca':
+      if (OL.dg && m.from === OL.pl) {
+        MARCA.n = +d.n || 0;
+        const t = MARCA.n && MONS.find(q => q.nid === MARCA.n);
+        if (t) log(`O líder marcou ${t.M.n}. Todos nele!`, 'y');
+      }
+      break;
     case 'caiu':
     case 'voltou': {
       const q = gOthers().find(x => x.id === m.from);
@@ -476,7 +500,7 @@ function gRecv(m) {
           break;
         }
       }
-      gInvite();
+      gInvite(1);
       break;
     }
     case 'cade':
@@ -591,7 +615,7 @@ function gAndar(f) {
   sfx('door');
   banner(`${RUN.fi.nome}`, `Monstros nível ${fmt(monLevel())}${RUN.floor % FLOORS_PER === 0 ? ' · CHEFE!' : ''}`);
 }
-function gInvite() {
+function gInvite(chegou) {
   const o = GDG.lastOpen,
     d = o && (GDG.extra[o.d] ? GDG.extra[o.d](o) : DUNGEONS.find(q => q.id === o.d));
   if (!d) {
@@ -600,18 +624,32 @@ function gInvite() {
   }
   const fi = floorInfo(d, o.f),
     low = CH.lvl < fi.req && !livreNv();
+  const entra = () => {
+    uiCloseAll();
+    if (OL.dg) gClose(true);
+    GDG.joining = { key: o.key, host: o.host, hostName: o.hostName };
+    startRun(d, o.f, 'manual');
+  };
+  /* "entrar sempre junto": quem marcou não vê mais a janela, vai direto com quem abriu */
+  if (chegou && CH.set.dgJunto && !low && !GDG.extra[o.d] && !RUN) {
+    log(
+      `Entrando junto com ${o.hostName} em ${d.nome}. Para voltar a escolher, digite /grupo e desmarque "Entrar sempre junto".`,
+      'b',
+    );
+    return entra();
+  }
   openWin(
     'Dungeon do grupo',
-    `<p><b>${esc(o.hostName)}</b> entrou em <b>${esc(d.nome)}</b>, andar ${o.f}.</p>${low ? `<p class="mut">Esse andar exige nível ${fmt(fi.req)}. Você ainda não pode entrar.</p>` : '<p class="mut">Vocês lutam contra os mesmos monstros e cada um ganha a sua parte.</p>'}<div class="acts">${low ? '' : '<button class="gbtn" id="gdY">Entrar junto</button>'}<button class="sbtn" data-x>Agora não</button></div>`,
+    `<p><b>${esc(o.hostName)}</b> entrou em <b>${esc(d.nome)}</b>, andar ${o.f}.</p>${low ? `<p class="mut">Esse andar exige nível ${fmt(fi.req)}. Você ainda não pode entrar.</p>` : '<p class="mut">Vocês lutam contra os mesmos monstros e cada um ganha a sua parte.</p>'}${GDG.extra[o.d] ? '' : `<label class="gd-s"><input type="checkbox" id="gdS"${CH.set.dgJunto ? ' checked' : ''}> Entrar sempre junto, sem perguntar</label>`}<div class="acts">${low ? '' : '<button class="gbtn" id="gdY">Entrar junto</button>'}<button class="sbtn" data-x>Agora não</button></div>`,
     {
       after: b => {
         const y = b.querySelector('#gdY');
-        if (y)
-          y.onclick = () => {
-            uiCloseAll();
-            if (OL.dg) gClose(true);
-            GDG.joining = { key: o.key, host: o.host, hostName: o.hostName };
-            startRun(d, o.f, 'manual');
+        if (y) y.onclick = entra;
+        const sj = b.querySelector('#gdS');
+        if (sj)
+          sj.onchange = () => {
+            CH.set.dgJunto = sj.checked ? 1 : 0;
+            saveAcct();
           };
       },
     },

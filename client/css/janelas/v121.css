@@ -328,3 +328,43 @@
 .rsm b {
   font-size: 18px;
 }
+.gd-s {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  cursor: pointer;
+}
+.torP {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 8px 0;
+}
+.torP small {
+  grid-column: 1 / -1;
+  color: var(--mut, #a99f8a);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.torP button {
+  padding: 6px 2px;
+  border: 1px solid var(--line, #3a3122);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #ddd;
+  font-size: 12px;
+  font-weight: 700;
+}
+.torP button em {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: #7fe0ff;
+}
+.torP button.on {
+  border-color: #c9a227;
+  background: #3a2c10;
+  color: var(--gold2, #f2d488);
+}

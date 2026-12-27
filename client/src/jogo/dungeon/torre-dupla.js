@@ -9,7 +9,7 @@
 import { fmt, esc, $ } from '../../core/util.js';
 import { STATS } from '../../regras/atributos.js';
 import { CH, salvaJa } from '../../servicos/conta.js';
-import { TORRE_MAX, TORRE_MARCOS2 } from '../../dados/torre.js';
+import { TORRE_MAX, TORRE_MARCOS2, TORRE_PESOS } from '../../dados/torre.js';
 import { P, RUN, MONS, $set_MONS, $set_ALLY, now, camX, camY, vw, vh } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { FX, flash, ecen, efeet, rnd } from '../../motor/efeitos/particulas.js';
@@ -80,6 +80,11 @@ const regraDe = f => (f % 25 === 0 ? REGRAS[(f / 25 - 1) % REGRAS.length] : null
       m.atk *= 1.3;
       m.scale *= 1.55;
     }
+    const peso = RUN.dupla || RUN.espera2 ? 0 : TORJ.pesoAtivo || 0;
+    if (peso) {
+      m.mhp = m.hp = m.mhp * TORRE_PESOS[peso][0];
+      m.atk *= TORRE_PESOS[peso][1];
+    }
     if (RUN.dupla) {
       /* em dupla: bem mais fortes do que na subida sozinho */
       m.mhp = m.hp = m.mhp * 3.4;
@@ -139,6 +144,7 @@ async function duplaEntra() {
   const f = Math.min(TORRE_MAX, (torreDe().d || 0) + 1),
     d = torreDg(f);
   uiCloseAll();
+  TORJ.pesoAtivo = 0; // o modo desafio é só da subida sozinho
   $set_ALLY([]);
   await startRun0(d, f, 'manual');
   if (!RUN || !RUN.d.torre) return;
@@ -202,6 +208,7 @@ GDG.torreVai = async f => {
     await s0(d, f, m);
     if (d.torre && RUN && RUN.d === d && OL.dg && OL.dg.role === 'guest') {
       RUN.dupla = 1;
+      TORJ.pesoAtivo = 0;
       torreRelogio();
       RUN.tF += 4000;
       torreHud();

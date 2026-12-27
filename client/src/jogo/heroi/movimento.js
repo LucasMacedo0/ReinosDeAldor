@@ -12,7 +12,7 @@ import { mineTick } from '../dungeon/minas.js';
 import { leaveRun } from '../mundo/viagem.js';
 import { playerHit } from '../combate/dano.js';
 import { castSkill, skillList, emLuta, usePot, raioExtra, nearest } from '../combate/habilidades.js';
-import { MACRO } from '../combate/macro.js';
+import { MACRO, MARCA } from '../combate/macro.js';
 import { updGather } from '../profissoes/coleta.js';
 import { houseTick, enterHouse, doorAt } from '../mundo/interiores.js';
 import { ARN } from '../combate/arena.js';
@@ -243,7 +243,10 @@ function idleAI() {
   /* alvo: quem já está ao alcance vem primeiro; senão, o de caminho mais curto. Refaz a escolha o tempo todo. */
   const R = STATS.C.range,
     /* chefe em campo: é nele que o herói bate. Os monstros que voltam só entram se não der para chegar no chefe */
-    chefe = RUN && RUN.bossAlive && RUN.boss && RUN.boss.hp > 0 ? RUN.boss : null;
+    /* a caveira do líder vem antes de tudo */
+    chefe =
+      (MARCA.n && MONS.find(m => m.nid === MARCA.n && m.hp > 0)) ||
+      (RUN && RUN.bossAlive && RUN.boss && RUN.boss.hp > 0 ? RUN.boss : null);
   if (chefe && !(chefe.semRota > now)) {
     if (alcanca(P, chefe, R)) {
       P.tgt = chefe;
