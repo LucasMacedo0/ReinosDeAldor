@@ -47,6 +47,7 @@
  "client/src/motor/personagem/armas.js",
  "client/src/motor/personagem/trajes-hd.js",
  "client/src/motor/personagem/suavizacao.js",
+ "client/src/motor/personagem/heroi-hd.js",
  "client/src/motor/desenho/objetos.js",
  "client/src/motor/desenho/chao.js",
  "client/src/motor/desenho/estradas.js",

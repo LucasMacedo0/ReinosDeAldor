@@ -73,6 +73,7 @@
  "public/js/engine/armas.js": "client/src/motor/personagem/armas.js",
  "public/js/engine/traje88.js": "client/src/motor/personagem/trajes-hd.js",
  "public/js/engine/suave93.js": "client/src/motor/personagem/suavizacao.js",
+ "public/js/engine/heroi-hd.js": "client/src/motor/personagem/heroi-hd.js",
  "public/js/engine/fx.js": "client/src/motor/efeitos/particulas.js",
  "public/js/engine/fxanim.js": "client/src/motor/efeitos/animacoes.js",
  "public/js/engine/fx3.js": "client/src/motor/efeitos/pecas.js",

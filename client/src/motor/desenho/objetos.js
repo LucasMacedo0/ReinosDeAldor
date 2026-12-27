@@ -1,4 +1,4 @@
-import '../personagem/suavizacao.js'; // ordem de carga
+import '../personagem/heroi-hd.js'; // ordem de carga
 import { T, $ } from '../../core/util.js';
 import { A, now, MAP } from '../../core/estado.js';
 import { rnd, part, glowTex } from '../efeitos/particulas.js';

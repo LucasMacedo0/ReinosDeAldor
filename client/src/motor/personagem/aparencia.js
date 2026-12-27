@@ -305,6 +305,7 @@ function buildLook(cls, look, urgente) {
   const g = c.getContext('2d');
   const lend = tj && tj.lend;
   if (lend) c._lend = 1;
+  if (!tj) c._hdL = L; // camadas para a versão HD (heroi-hd.js); trajes já são desenhados em HD por cima
   /* as imagens só são pedidas quando chega a vez desta folha: pedir tudo antes fazia algumas serem descartadas na fila, e o herói sumia */
   const pega = () => {
     const q = L.map(l => (l.a ? faixa(l.a, l.i) : camada(l.f)));
@@ -621,6 +622,9 @@ export {
   prazo,
   pedaco,
   tingeTraje,
+  tinge,
+  camada,
+  faixa,
   miniLook,
   gearOn,
   TINTAS,

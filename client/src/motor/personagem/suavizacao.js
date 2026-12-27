@@ -109,4 +109,7 @@ function sv93(im, row, col, ja) {
   return e.c;
 }
 
+export function $set_sv93(v) {
+  sv93 = v;
+}
 export { sv93 };
