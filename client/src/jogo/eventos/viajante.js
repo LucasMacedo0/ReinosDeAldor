@@ -1,7 +1,10 @@
 import './arredores.js'; // ordem de carga
 import { fmt, esc } from '../../core/util.js';
-import { RELOGIO, sorteio } from '../../core/relogio.js';
-import { CH, saveAcct } from '../../servicos/conta.js';
+import { RELOGIO } from '../../core/relogio.js';
+import { VJ_VENDA, vjPreco, vjVisita } from '../../compartilhado/viajante-regras.js';
+import { api, cloudFlush } from '../../servicos/nuvem.js';
+import { gastoNo } from '../../servicos/progresso-offline.js';
+import { CH, ACCT, saveAcct } from '../../servicos/conta.js';
 import { P, MAP, RUN, NPCE, $set_NPCE } from '../../core/estado.js';
 import { INVS } from '../../compartilhado/invasao-motor.js';
 import { npcSprite, getCity } from '../mundo/cidades.js';
@@ -19,22 +22,9 @@ import { EVX } from './eventos.js';
    os jogadores). Vende visuais que não existem em outro lugar, por ouro,
    e o preço acompanha o nível de quem compra: é para ser caro.
    ===================================================================== */
-const CIDS = ['nevalia', 'aurora', 'porto'];
-/* [id do visual, ouro por nível, mínimo] */
-const VENDA = [
-  ['r_estradas', 300e3, 60e6],
-  ['aura_andarilho', 500e3, 100e6],
-  ['aura_ocaso', 800e3, 160e6],
-  ['asa_horizonte', 1500e3, 300e6],
-];
-const preco = q => Math.max(q[2], Math.round(q[1] * CH.lvl));
-/* visita do dia: começa numa hora cheia entre 9h e 22h (Brasília) */
-function visita(t = RELOGIO.agora()) {
-  const dia = Math.floor((t - 3 * 36e5) / 864e5),
-    h = 9 + Math.floor(sorteio('vjh', dia) * 14),
-    ini = dia * 864e5 + 3 * 36e5 + h * 36e5;
-  return { dia, h, ini, fim: ini + 36e5, c: CIDS[Math.floor(sorteio('vjc', dia) * 3)] };
-}
+const VENDA = VJ_VENDA,
+  preco = q => vjPreco(q, CH.lvl),
+  visita = (t = RELOGIO.agora()) => vjVisita(t);
 const aqui = v => RELOGIO.agora() >= v.ini && RELOGIO.agora() < v.fim;
 function openViajante() {
   const v = visita(),
@@ -65,17 +55,38 @@ function openViajante() {
                 x.textContent = 'Confirmar a compra';
                 return;
               }
-              CH.gold -= pr;
-              M.owned.push(q[0]);
-              equipCos(q[0]);
-              saveAcct();
-              sfx('tadaa');
-              log(`Você comprou ${COSM.find(c => c.id === q[0]).n} do Viajante.`, 'y');
-              openViajante();
+              compra(q, pr, x);
             }),
         ),
     },
   );
+}
+/* online a compra é do servidor: ele confere a hora, cobra o preço certo e guarda que o visual é seu */
+async function compra(q, pr, botao) {
+  const M = cosmOf(CH),
+    entrega = () => {
+      M.owned.push(q[0]);
+      equipCos(q[0]);
+      saveAcct();
+      sfx('tadaa');
+      log(`Você comprou ${COSM.find(c => c.id === q[0]).n} do Viajante.`, 'y');
+      openViajante();
+    };
+  if (!(window.ONLINE && ACCT && ACCT.online)) {
+    CH.gold -= pr;
+    return entrega();
+  }
+  botao.disabled = true;
+  try {
+    await cloudFlush(); // o servidor cobra do ouro que está salvo
+    const r = await api('viajante', { method: 'POST', body: { id: CH.id, k: q[0] } });
+    CH.gold = Math.max(0, CH.gold - r.custo);
+    gastoNo(r.cn);
+    entrega();
+  } catch (e) {
+    log(e.message || 'Não deu para comprar agora.', 'r');
+    openViajante();
+  }
 }
 NPC_FN.viajante = ['Ver o que ele trouxe', () => openViajante()];
 const DEF = {

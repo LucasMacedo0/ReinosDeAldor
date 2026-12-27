@@ -102,6 +102,11 @@ export const mensagensPresenca = {
     a.rn = Array.isArray(m.r) ? [clip(m.r[0], 40), Math.max(1, m.r[1] | 0)] : undefined;
     save();
     this.px.pos(a);
+    /* passo dentro do mesmo mapa: entra no pacote do mapa (rede.js), que sai 5 vezes por segundo */
+    if (old === a.map && !m.full) {
+      if (a.map && !a.fan) this.loteMv(a);
+      return;
+    }
     const P = { t: 'pos', p: this.pub(a) },
       S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
     for (const [w, b] of this.all()) {

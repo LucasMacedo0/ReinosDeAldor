@@ -246,6 +246,7 @@ async function estadoGeral({ env }) {
     online: Array.isArray(l) ? l : [],
     boss: (await mundo(env, { act: 'bossget' })).boss || null,
     errs: (await mundo(env, { act: 'errsget' })).errs || [],
+    net: (await mundo(env, { act: 'netget' })).net || null,
   });
 }
 

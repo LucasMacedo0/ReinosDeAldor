@@ -213,6 +213,21 @@ async function admLive(tab, b) {
           )
           .join('')}</div>
         ${sect(
+          'Rede (pacotes)',
+          s.net
+            ? `<div class="adst">${[
+                ['mensagens que chegaram', s.net.antes.chegam],
+                ['mensagens que saíram', s.net.antes.saem],
+                ['passos recebidos', s.net.antes.passos],
+                ['pacotes de passos', s.net.antes.pacotes],
+                ['envios poupados', s.net.antes.poupadas],
+              ]
+                .map(([n, v]) => `<div><b>${fmt(v || 0)}</b><span>${n}</span></div>`)
+                .join('')}</div>`
+            : '<p class="mut">Sem números ainda.</p>',
+          'Números do último minuto inteiro. Os passos de cada mapa saem juntos, 5 vezes por segundo.',
+        )}
+        ${sect(
           'Erros que o jogo pegou',
           (s.errs || []).length
             ? `<div style="max-height:220px;overflow:auto">${s.errs.map(q => `<div class="row"><div><b>${esc(q.n)}</b> <small class="mut">${new Date(q.t).toLocaleString('pt-BR')} · v${esc(q.v || '?')} · ${esc(q.o || '')}</small><br><small>${esc(q.e)}</small></div></div>`).join('')}</div>`

@@ -227,6 +227,9 @@ const comandos = {
     all({ t: 'evx', e: this.evx });
     return r({ ok: true });
   },
+  netget({ r }) {
+    return r({ net: this.netPub() });
+  },
   async errsget({ r }) {
     return r({ errs: (await this.ctx.storage.get('errs')) || [] });
   },

@@ -83,9 +83,6 @@ const PICARETA = [0, 800, 6000, 4e4, 25e4, 1.5e6];
 export const PIC_NV = [0, 0, 15, 40, 90, 200];
 export const pic = c => clampN(c.tools && c.tools.picareta, 0, 5) | 0;
 
-/* visuais do Viajante: contam como riqueza pelo preço mínimo (igual ao de client/src/jogo/eventos/viajante.js).
-   Quem compra troca ouro por eles; quem aparece com um sem ter gasto fica com riqueza a mais e a conferência tira */
-const VIAJANTE = { r_estradas: 60e6, aura_andarilho: 100e6, aura_ocaso: 160e6, asa_horizonte: 300e6 };
 export function riqueza(c, NV) {
   const LV = Math.max(1, num(NV || c.lvl));
   let v = Math.max(0, num(c.gold)) + 10 * Math.max(0, num(c.fichas));
@@ -104,7 +101,6 @@ export function riqueza(c, NV) {
   for (const e of pt.itens || []) if (e) v += petVenda(e);
   const cs = c.cosm && Array.isArray(c.cosm.owned) ? new Set(c.cosm.owned) : [];
   for (const k of cs) v += k === 'aura_colosso' || !tem(COS_P, k) ? 0 : COS_P[k] * 9;
-  for (const k of cs) if (Object.hasOwn(VIAJANTE, k)) v += VIAJANTE[k];
   const W = c.ward || {};
   for (const k of new Set(Array.isArray(W.o) ? W.o : [])) if (Object.hasOwn(PRES_T, k)) v += PRES_T[k][0] * 9;
   for (const k of new Set(Array.isArray(W.a) ? W.a : [])) if (Object.hasOwn(ARM_P, k)) v += ARM_P[k] * 9;

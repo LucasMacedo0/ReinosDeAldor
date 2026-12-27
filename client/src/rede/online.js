@@ -243,7 +243,11 @@ function olTick() {
   olMuda();
   const rr = ondeRun(),
     k = (rr || '') + '|' + olMap() + ':' + P.x + ':' + P.y + ':' + P.dir;
+  /* no mesmo mapa, no máximo 5 posições por segundo: o servidor junta em pacotes nesse ritmo */
+  const mapa = (rr || '') + '|' + olMap();
+  if (k !== OL.last && mapa === OL.lastM && now - OL.lastT < 190) return;
   if (k !== OL.last || now - OL.lastT > 25000) {
+    OL.lastM = mapa;
     OL.last = k;
     OL.lastT = now;
     olSend({ t: 'pos', map: olMap(), x: P.x, y: P.y, dir: P.dir, ...(rr ? { r: rr } : {}) });
@@ -531,6 +535,14 @@ function olRecv(m) {
           P.hp += v;
           curaVista(P, v);
         }
+      }
+      break;
+    case 'mvs': // pacote de passos do mapa (5 por segundo)
+      for (const [id, x, y, d] of m.L || []) {
+        if (id === OL.me) continue;
+        const e = OL.rp.get(id);
+        if (e) olMove(e, x, y, d);
+        else olSend({ t: 'who', id });
       }
       break;
     case 'mv': {

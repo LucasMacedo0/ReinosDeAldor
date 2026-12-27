@@ -10,6 +10,7 @@ import { Agenda } from './world/agenda.js';
 import { Chat, mensagensChat } from './world/chat.js';
 import { mensagensArredores } from './world/arredores.js';
 import { ChefeCidade, mensagensChefeCidade } from './world/chefe-cidade.js';
+import { Rede } from './world/rede.js';
 import { Comandos } from './world/comandos.js';
 import { Eventos, mensagensEventos } from './world/eventos.js';
 import { Ficha } from './world/ficha.js';
@@ -143,6 +144,7 @@ export class World extends DurableObject {
 
   send(ws, o) {
     try {
+      this.conta('saem');
       ws.send(JSON.stringify(o));
     } catch (e) {}
   }
@@ -202,6 +204,7 @@ export class World extends DurableObject {
     const a = ws.deserializeAttachment();
     if (!a) return;
     const t = Date.now();
+    this.conta('chegam');
     if (this.rapido(a, t)) return; // limite de mensagens por segundo
     /* v107: grava só o que ESTA mensagem mudou. Enquanto ela esperava o banco, outra pode ter mudado o resto (fim de luta, grupo…) */
     let base = structuredClone(a);
@@ -276,4 +279,17 @@ export class World extends DurableObject {
   }
 }
 
-Object.assign(World.prototype, Ficha, Chat, Grupo, Pvp, Eventos, InvasaoCidade, ChefeCidade, Agenda, Placar, Comandos);
+Object.assign(
+  World.prototype,
+  Ficha,
+  Chat,
+  Grupo,
+  Pvp,
+  Eventos,
+  InvasaoCidade,
+  ChefeCidade,
+  Agenda,
+  Placar,
+  Comandos,
+  Rede,
+);

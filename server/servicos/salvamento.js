@@ -14,6 +14,9 @@ import { somaGuilda } from './guilda.js';
 import { ofensa } from './moderacao.js';
 import { mundo } from './mundo-vivo.js';
 import { DGN, andarMax, confereJogo, proprio, srvDe } from './progresso.js';
+import { VJ_VENDA } from '../../client/src/compartilhado/viajante-regras.js';
+
+const VJ_ID = new Set(VJ_VENDA.map(q => q[0]));
 import { rankChar, rankTorre } from './ranks.js';
 
 const NASCE = {
@@ -129,6 +132,12 @@ function checkChar(c, r, now, x) {
     if (c.cosm) {
       c.cosm.owned = tira(c.cosm.owned, COS_Q);
       for (const k in c.cosm.on || {}) if (COS_Q[c.cosm.on[k]] && !qs[COS_Q[c.cosm.on[k]]]) c.cosm.on[k] = null;
+    }
+    /* visuais do Viajante: só os comprados na rota do servidor (srv.vj). Quem já tinha antes da v126 continua com eles */
+    if (c.cosm && Array.isArray(c.cosm.owned)) {
+      const pode = new Set([...(Array.isArray(srv.vj) ? srv.vj : []), ...((ant.cosm && ant.cosm.owned) || [])]);
+      c.cosm.owned = c.cosm.owned.filter(k => !VJ_ID.has(k) || pode.has(k));
+      for (const k in c.cosm.on || {}) if (VJ_ID.has(c.cosm.on[k]) && !pode.has(c.cosm.on[k])) c.cosm.on[k] = null;
     }
     if (c.ward) c.ward.a = tira(c.ward.a, ARMA_Q);
     if (c.look && ARMA_Q[c.look.arm] && !qs[ARMA_Q[c.look.arm]]) c.look.arm = null;

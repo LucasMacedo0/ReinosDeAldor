@@ -549,7 +549,7 @@ function drawGround(c, M) {
    HD e o resto da cidade vai sendo guardado no aparelho.
    --------------------------------------------------------------------- */
 const ULT = { x: 0, y: 0, t: 0, dx: 0, dy: 0 };
-const BAKE = { M: null, kk: 0, L: null, de_novo: [], n: 0 };
+const BAKE = { M: null, kk: 0, L: null, de_novo: [], n: 0, ult: 0, pausa: 100 };
 let PEDE = null,
   FOLGA_T = 0,
   SEM = 0;
@@ -623,7 +623,7 @@ function chaoFolga(ate, calmo) {
           }
         }
       if (BLOCO && BLOCO.M === M) calmo ? (alvo = [BLOCO.cx, BLOCO.cy, 3, 0, 1]) : $set_BLOCO(null);
-      else if (calmo && agora - ULT.t > 1500) {
+      else if (calmo && agora - ULT.t > 4000 && agora - BAKE.ult > BAKE.pausa) {
         const b = bakeProx(M, q);
         if (b) alvo = [b[0], b[1], 3, 0, 1];
       }
@@ -633,8 +633,18 @@ function chaoFolga(ate, calmo) {
   /* sem folga neste quadro: o que está na tela ganha um passo assim mesmo; o resto espera, mas não para sempre */
   if (agora > ate - 0.6 && alvo[2] > 0 && ++SEM < (alvo[2] > 2 ? 12 : 3)) return;
   SEM = 0;
-  /* guardar o resto da cidade não tem pressa: um passo por quadro */
-  blocoAte(M, alvo[0], alvo[1], alvo[4] ? agora : Math.max(ate - 0.5, agora), alvo[2], alvo[3], alvo[4]);
+  if (alvo[4]) {
+    /* guardar o resto da cidade não tem pressa nenhuma (v126): um passo de cada vez, com descanso entre eles.
+       O descanso é 12 vezes o tempo que o passo levou (no mínimo 100 ms), então isso nunca passa de 8% do tempo
+       e um passo pesado não puxa outro logo atrás */
+    if (agora - BAKE.ult < BAKE.pausa) return;
+    blocoAte(M, alvo[0], alvo[1], agora, alvo[2], alvo[3], alvo[4]);
+    const gasto = performance.now() - agora;
+    BAKE.ult = performance.now();
+    BAKE.pausa = Math.max(100, gasto * 12);
+    return;
+  }
+  blocoAte(M, alvo[0], alvo[1], Math.max(ate - 0.5, agora), alvo[2], alvo[3], alvo[4]);
 }
 /* v115: ao chegar numa cidade, pinta o chão atrás da tela "Viajando", para o jogo não engasgar pintando
    enquanto a pessoa já anda. O que aparece na tela vem primeiro e sempre; a volta dela só entra enquanto

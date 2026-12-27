@@ -7,6 +7,7 @@ import { joga } from '../../servicos/cassino.js';
 import { cobra, junta } from '../../servicos/cobranca.js';
 import { CAS_T } from '../../servicos/limites.js';
 import { srvDe } from '../../servicos/progresso.js';
+import { VJ_VENDA, vjAqui, vjPreco } from '../../../client/src/compartilhado/viajante-regras.js';
 
 async function cassino({ req, env, u }) {
   let b;
@@ -94,5 +95,38 @@ async function contrato({ req, env, u }) {
   return json({ ok: true, ate, ct, cn });
 }
 
+/* Viajante misterioso: o servidor confere a hora da visita, calcula o preço pelo nível salvo, cobra e anota o visual
+   em chars.srv.vj. Sem essa anotação o visual não fica no personagem (salvamento.js) */
+async function viajante({ req, env, u }) {
+  let b;
+  try {
+    b = await body(req);
+  } catch (e) {
+    return err('Inválido.');
+  }
+  const id = String(b.id || ''),
+    now = Date.now(),
+    q = VJ_VENDA.find(v => v[0] === b.k);
+  if (!CHAR_ID.test(id) || !q) return err('Inválido.');
+  if (!vjAqui(now)) return err('O Viajante já foi embora.');
+  const r = await env.DB.prepare('SELECT lvl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0')
+    .bind(u.id, id)
+    .first();
+  if (!r) return err('Espere o personagem ser salvo e tente de novo.');
+  const custo = vjPreco(q, r.lvl || 1);
+  const cn = await cobra(env, u, id, custo, s => {
+    const vj = Array.isArray(s.vj) ? s.vj : [];
+    if (vj.includes(q[0])) return 'Você já tem esse visual.';
+    return [
+      env.DB.prepare(
+        "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.vj', json(?)) WHERE user_id = ? AND id = ?",
+      ).bind(JSON.stringify([...vj, q[0]]), u.id, id),
+    ];
+  });
+  if (typeof cn === 'string') return err(cn);
+  if (cn === -1) return err('Falta ouro.');
+  return json({ ok: true, k: q[0], custo, cn });
+}
+
 /* com login: u é a conta */
-export const rotas = { 'POST /api/cassino': cassino, 'POST /api/contrato': contrato };
+export const rotas = { 'POST /api/cassino': cassino, 'POST /api/contrato': contrato, 'POST /api/viajante': viajante };
