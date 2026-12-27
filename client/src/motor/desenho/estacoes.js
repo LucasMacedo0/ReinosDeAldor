@@ -1,4 +1,4 @@
-import '../../jogo/mundo/obras-arredores.js'; // ordem de carga
+import './objetos-hd.js'; // ordem de carga
 import { pick, clamp, T } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
 import { FLOORS } from '../../dados/pisos.js';
@@ -302,7 +302,7 @@ const eHash = s => {
   for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return h;
 };
-function estSprite(s, e, a, w, h) {
+function estSprite(s, e, a, w, h, k0 = 1) {
   const folha = EST_FOLHA.test(s),
     teto = EST_TETO.test(s),
     pinho = /^(pine|xtree)/.test(s),
@@ -325,7 +325,7 @@ function estSprite(s, e, a, w, h) {
         if (cer && !v && r > g + 16 && b > g) v = 1; // rosa da cerejeira
         if (pinho && !v && g >= r && l < 90) v = 0.8;
         if (!v) continue;
-        const n = vruido(x / 7 + seed, y / 6);
+        const n = vruido(x / (7 * k0) + seed, y / (6 * k0));
         if (e === 'primavera') {
           if (cer) continue;
           if (fl) {
@@ -379,13 +379,13 @@ function estSprite(s, e, a, w, h) {
   const esp = teto ? 7 : folha ? (rasteira ? 2 : 4) : 5;
   for (let x = 0; x < w; x++) {
     // camada por cima do contorno
-    const lim = Math.min(h * 0.3, esp + 1.6 * Math.sin(x * 0.5 + seed) + 1.4 * Math.sin(x * 0.19));
+    const lim = Math.min(h * 0.3, k0 * (esp + 1.6 * Math.sin((x * 0.5) / k0 + seed) + 1.4 * Math.sin((x * 0.19) / k0)));
     let n = 0;
     for (let y = 0; y < h * 0.8 && n < lim; y++) {
       const o = (y * w + x) * 4;
       if (a[o + 3] > 150) {
         n++;
-        const f = n > lim - 1.4 ? 206 : 244,
+        const f = n > lim - 1.4 * k0 ? 206 : 244,
           k = folha ? 0.75 : 0.95;
         a[o] += (f - a[o]) * k;
         a[o + 1] += (f + 4 - a[o + 1]) * k;
@@ -403,7 +403,13 @@ const EST_TROCA = { 'x:casa_nevada': 'x:casa_pedra', 'x:boneco_neve': 'x:vaso_gi
     if (ESTC.k !== 'inverno' && EST_TROCA[s]) s = EST_TROCA[s];
     if (!ESTC.ok.has(s)) return s0(s);
     const S = s0(s);
-    return S && { im: ESTC.at[S.r.at || (s[1] === ':' ? 1 : 0)], r: S.r };
+    return (
+      S && {
+        im: ESTC.at[S.r.at || (s[1] === ':' ? 1 : 0)],
+        r: S.r,
+        hd: S.hd && { im: ESTC.hd, r: S.hd.r, k: S.hd.k },
+      }
+    );
   });
   /* prepara as peças que a cidade usa, antes de ela aparecer */
   ESTC.monta = function (M) {
@@ -412,6 +418,7 @@ const EST_TROCA = { 'x:casa_nevada': 'x:casa_pedra', 'x:boneco_neve': 'x:vaso_gi
       ESTC.k = e;
       ESTC.at = {};
       ESTC.ok = new Set();
+      ESTC.hd = null;
       OBJC.clear();
     }
     if (!e) return;
@@ -447,6 +454,20 @@ const EST_TROCA = { 'x:casa_nevada': 'x:casa_pedra', 'x:boneco_neve': 'x:vaso_gi
       g.putImageData(D, 0, 0);
       q.clearRect(x, y, w, h);
       q.drawImage(t, x, y);
+      if (S.hd) {
+        // a versão HD leva o mesmo tratamento, numa cópia própria
+        if (!ESTC.hd) {
+          ESTC.hd = document.createElement('canvas');
+          ESTC.hd.width = S.hd.im.width;
+          ESTC.hd.height = S.hd.im.height;
+          ESTC.hd.getContext('2d').drawImage(S.hd.im, 0, 0);
+        }
+        const [hx, hy, hw, hh] = S.hd.r,
+          qh = ESTC.hd.getContext('2d', { willReadFrequently: true }),
+          Dh = qh.getImageData(hx, hy, hw, hh);
+        estSprite(s, e, Dh.data, hw, hh, S.hd.k);
+        qh.putImageData(Dh, hx, hy);
+      }
       ESTC.ok.add(s);
     }
   };

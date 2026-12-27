@@ -140,18 +140,22 @@ function objCanvas(o) {
     sc = o.sc || 1,
     rot = V9 ? 0 : (((o.rot || 0) % 360) + 360) % 360,
     sw = rot % 180 ? rh : rw,
-    sh = rot % 180 ? rw : rh;
+    sh = rot % 180 ? rw : rh,
+    H = !V9 && S.hd,
+    k = H ? H.k : 1;
   c = document.createElement('canvas');
-  c.width = Math.max(1, Math.round(sw * sc));
-  c.height = Math.max(1, Math.round(sh * sc));
+  c.width = Math.max(1, Math.round(sw * sc * k));
+  c.height = Math.max(1, Math.round(sh * sc * k));
+  if (H) c.k = k;
   if (im === VAZIA9) return c;
   const g = c.getContext('2d');
-  g.imageSmoothingEnabled = false;
+  g.imageSmoothingEnabled = !!H;
   g.translate(c.width / 2, c.height / 2);
   g.rotate((rot * Math.PI) / 180);
   if (V9 ? V9.fl : o.fl) g.scale(-1, 1);
-  g.scale(sc, sc);
-  g.drawImage(im, rx, ry, rw, rh, -rw / 2, -rh / 2, rw, rh);
+  g.scale(sc * k, sc * k);
+  if (H) g.drawImage(H.im, H.r[0], H.r[1], H.r[2], H.r[3], -rw / 2, -rh / 2, rw, rh);
+  else g.drawImage(im, rx, ry, rw, rh, -rw / 2, -rh / 2, rw, rh);
   g.setTransform(1, 0, 0, 1, 0, 0);
   if (
     V9 &&
@@ -234,6 +238,14 @@ function objBox(o) {
     lh: Math.round(lh * sc),
   };
 }
+/* desenha um canvas de objeto; os HD (c.k) voltam ao tamanho do mapa */
+function poeCanvas(c, cv, x, y) {
+  if (!cv.k) return c.drawImage(cv, x, y);
+  const liso = c.imageSmoothingEnabled;
+  c.imageSmoothingEnabled = true;
+  c.drawImage(cv, x, y, cv.width / cv.k, cv.height / cv.k);
+  c.imageSmoothingEnabled = liso;
+}
 function drawObj(c, o, alpha = 1) {
   if (alpha < 1) c.globalAlpha = alpha;
   const b = o._b || objBox(o);
@@ -241,12 +253,18 @@ function drawObj(c, o, alpha = 1) {
     const S = objSrc(o.s);
     if (S) {
       const f = rFull(S.r);
-      c.drawImage(S.im, f[0], f[1], f[2], f[3], b.x, b.y, f[2], f[3]);
+      if (S.hd) {
+        const h = S.hd.r,
+          liso = c.imageSmoothingEnabled;
+        c.imageSmoothingEnabled = true;
+        c.drawImage(S.hd.im, h[0], h[1], h[2], h[3], b.x, b.y, f[2], f[3]);
+        c.imageSmoothingEnabled = liso;
+      } else c.drawImage(S.im, f[0], f[1], f[2], f[3], b.x, b.y, f[2], f[3]);
     }
   } // direto do atlas: a placa de vídeo junta tudo num desenho só
   else {
     const cv = objCanvas(o);
-    if (cv) c.drawImage(cv, b.x, b.y);
+    if (cv) poeCanvas(c, cv, b.x, b.y);
   }
   if (alpha < 1) c.globalAlpha = 1;
 }
@@ -261,7 +279,7 @@ function drawObjAnim(c, o, alpha = 1) {
     c.globalAlpha = alpha * 0.9;
     c.translate(b.x + b.w / 2, b.y);
     c.rotate(a);
-    c.drawImage(cv, -b.w / 2, 0);
+    poeCanvas(c, cv, -b.w / 2, 0);
     c.restore();
     return;
   }
@@ -272,7 +290,7 @@ function drawObjAnim(c, o, alpha = 1) {
     c.save();
     c.globalCompositeOperation = 'lighter';
     c.globalAlpha = 0.05 + 0.16 * k;
-    c.drawImage(cv, b.x, b.y);
+    poeCanvas(c, cv, b.x, b.y);
     c.globalAlpha = 0.12 + 0.18 * k;
     const R = Math.max(b.w, b.h) * (0.5 + 0.1 * k);
     c.drawImage(
