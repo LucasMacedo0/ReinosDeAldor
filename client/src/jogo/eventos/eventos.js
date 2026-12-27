@@ -914,7 +914,7 @@ function evHud() {
 }
 
 /* ---------- fim e prêmio ---------- */
-function evGanhou(fe) {
+export function evGanhou(fe) {
   const T = festaDe();
   T.s = fe.s;
   T.n = fe.n;
@@ -1033,6 +1033,7 @@ function openEventos(aba) {
   const B = {
     agenda:
       () => `<div class="evA" style="--c:${A.c}"><span class="evI">${ic(A.i)}</span><div><small>${viva ? 'Acontecendo agora' : 'Próximo evento, às ' + evRel(px.h)}</small><b>${A.n}</b><p>${A.d}${A.p ? ' ' + A.p : ''}</p></div><div class="evB"><i id="evTm">${viva ? 'termina em ' + evDur(e.fim - t) : 'começa em ' + evDur(px.ini - t)}</i>${viva ? `<button class="gbtn big" id="evGo">${EVT.on ? 'Voltar ao evento' : 'Participar'}</button>` : ''}</div></div>
+      <div class="evSv"><div><b>⚔ Arena de sobrevivência</b><span>Todo dia às 16:30 e 22:30. Dá XP, ouro e selos.</span></div><button class="gbtn" id="evSvB">Abrir</button></div>
       <p class="mut">Um evento rápido por hora, em Valdória. Às 12h, 19h e 21h vem um evento grande. Horário de Brasília.</p><h4>Agenda</h4><div class="evG">${P0.slice(
         viva ? 0 : 1,
         13,
@@ -1089,6 +1090,8 @@ function openEventos(aba) {
       cls: 'medio',
       after: b => {
         b.querySelectorAll('[data-to]').forEach(x => (x.onclick = () => openEventos(x.dataset.to)));
+        const sv = b.querySelector('#evSvB');
+        if (sv) sv.onclick = () => window.openSobrevivencia();
         const g = b.querySelector('#evGo');
         if (g) g.onclick = () => (e.g ? evGrande(e) : evEntra());
         b.querySelectorAll('[data-ev]').forEach(

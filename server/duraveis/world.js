@@ -18,6 +18,7 @@ import { Ficha } from './world/ficha.js';
 import { Grupo, mensagensGrupo } from './world/grupo.js';
 import { InvasaoCidade, mensagensInvasao } from './world/invasao.js';
 import { Temporada, mensagensTemporada } from './world/temporada.js';
+import { ArenaSobrevivencia, mensagensSobrevivencia } from './world/sobrevivencia.js';
 import { Placar } from './world/placar.js';
 import { mensagensPresenca } from './world/presenca.js';
 import { Pvp, mensagensPvp } from './world/pvp.js';
@@ -36,6 +37,7 @@ const MENSAGENS = tabela(
   mensagensArredores,
   mensagensSorteios,
   mensagensTemporada,
+  mensagensSobrevivencia,
 );
 
 export class World extends DurableObject {
@@ -58,6 +60,7 @@ export class World extends DurableObject {
         if (/^i\d+$/.test(k)) aqui.has(+k.slice(1)) ? this.info.set(+k.slice(1), v) : velhas.push(k);
       this.boss = (await ctx.storage.get('boss')) || null;
       this.evx = (await ctx.storage.get('evx')) || null;
+      this.svAb = (await ctx.storage.get('svab')) || 0;
       /* 'c' + número da conta: últimas falas. 'cv…' são convites de grupo: vencido não volta a valer */
       for (const [k, v] of await ctx.storage.list({ prefix: 'c' }))
         if (/^c\d+$/.test(k)) this.said.set(+k.slice(1), v);
@@ -136,6 +139,7 @@ export class World extends DurableObject {
       for (const [w, a] of this.all())
         if (a.name)
           this.send(w, { t: 'iv', k: 'aviso', c: invCidade(g), min: Math.max(1, Math.round((g - t) / 60e3)) });
+    await this.svHora(t);
     await this.agenda();
   }
 
@@ -297,4 +301,5 @@ Object.assign(
   Comandos,
   Rede,
   Temporada,
+  ArenaSobrevivencia,
 );

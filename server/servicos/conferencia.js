@@ -199,8 +199,16 @@ export function confere(c, ant, b, now, o) {
   /* experiência */
   c.lvl = Math.max(1, Math.floor(num(c.lvl)));
   c.xp = clampN(c.xp, 0, xpFor(c.lvl));
-  const t0 = xpTotal(ant.lvl, ant.xp),
+  let t0 = xpTotal(ant.lvl, ant.xp),
     g = xpTotal(c.lvl, c.xp) - t0;
+  /* experiência que o próprio servidor deu (arena de sobrevivência): não conta no limite; a sobra fica guardada */
+  {
+    const dada = num(b.xg) + num(o.xpDado),
+      usa = clampN(g, 0, dada);
+    b.xg = dada - usa;
+    t0 += usa;
+    g -= usa;
+  }
   if (g > 0) {
     const pode = b.x + exX;
     if (g > pode * 1.001 + 60) {

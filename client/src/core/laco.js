@@ -166,7 +166,7 @@ function quadro(t) {
   updWeather();
   if (SCREEN === 'game' || t - titT >= 48) {
     titT = t;
-    if (MAP) render();
+    if (MAP && !window.SV_ON) render();
   }
   drawFishUI();
   uiTick();

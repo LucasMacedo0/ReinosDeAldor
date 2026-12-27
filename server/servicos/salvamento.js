@@ -93,6 +93,7 @@ function checkChar(c, r, now, x) {
       off: srv.off || 0,
       run: srv.run,
       doado: x.grant || 0,
+      xpDado: x.xpDado || 0,
       exped: x.exped,
       cassino: cas,
       ajuda: x.ajuda,
@@ -212,13 +213,15 @@ function tomaPremio(env, G, c, r, q) {
       (q.ward && Array.isArray(q.ward.o) && q.ward.o.includes(i)) ||
       (q.cosm && Array.isArray(q.cosm.owned) && q.cosm.owned.includes(i)),
     P = L.filter(g => !g.item || (tem(c, g.item) && !tem(ant, g.item)));
-  let s = 0;
+  let s = 0,
+    x = 0;
   for (const g of P) {
     g.foi = 1;
     q.push(env.DB.prepare('UPDATE grants SET used = CASE WHEN used = 0 THEN 1 END WHERE id = ?').bind(g.id));
     s += g.gold;
+    x += g.xp || 0;
   }
-  return s;
+  return { ouro: s, xp: x };
 }
 
 /* um salvamento por vez em cada conta */
@@ -285,7 +288,7 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
     exped = 0;
   if (!adm && ids.length) {
     G = (
-      await env.DB.prepare('SELECT id, gold, cid, item FROM grants WHERE user_id = ? AND used = 0 AND ts > ? LIMIT 200')
+      await env.DB.prepare('SELECT id, gold, cid, item, xp FROM grants WHERE user_id = ? AND used = 0 AND ts > ? LIMIT 200')
         .bind(uid, now - 30 * 864e5)
         .all()
     ).results;
@@ -316,10 +319,12 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
     const antes = { torre: JSON.stringify(c.torre), fest: JSON.stringify(c.fest) };
     let K = null;
     if (!adm) {
+      const premio = tomaPremio(env, G, c, r, q);
       K = checkChar(c, r, now, {
         ed,
         ev,
-        grant: tomaPremio(env, G, c, r, q),
+        grant: premio.ouro,
+        xpDado: premio.xp,
         exped: exped === 1 || exped === c.id,
         ajuda: junto ? 2 : (srvDe(r).ct || []).some(q => q.u > now) ? 1 : 0,
       });

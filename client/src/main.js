@@ -16,6 +16,7 @@ import './interface/olhar.js';
 import './jogo/mundo/reforma.js'; // ordem de carga: a última camada sobre as cidades
 import './dados/trajes/temporada.js';
 import './interface/janelas/temporada.js';
+import './jogo/eventos/sobrevivencia.js';
 /* ---------------- início ---------------- */
 async function boot() {
   try {

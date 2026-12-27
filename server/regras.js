@@ -8688,13 +8688,21 @@ const EV_TITS = [
   ['Sabe-Tudo', '#c8a8ff', 'quiz', 3],
   ['Pé de Vento', '#8affc0', 'corrida', 3],
   ['Rei da Pescaria', '#7fd3ff', 'pesca', 3],
+  ['Sobrevivente', '#9fe870', 'sobre', 1],
+  ['Último de Pé', '#ffcf5a', 'sobre', 5],
+  ['Senhor da Arena', '#ff7a5a', 'sobre', 20],
 ];
 const evTem = (fe, q) => (q[2] === 'n' ? fe.n : (fe.w || {})[q[2]] || 0) >= q[3];
 const TIT_EXTRA = EV_TITS.map(q => ({
   n: q[0],
   c: q[1],
   g: 'Eventos',
-  d: q[2] === 'n' ? `Participe de ${q[3]} eventos` : `Fique em 1º em ${EV_TIPOS[q[2]].n} ${q[3]} vezes`,
+  d:
+    q[2] === 'n'
+      ? `Participe de ${q[3]} eventos`
+      : q[2] === 'sobre'
+        ? `Vença a Arena de sobrevivência ${q[3] > 1 ? q[3] + ' vezes' : '1 vez'}`
+        : `Fique em 1º em ${EV_TIPOS[q[2]].n} ${q[3]} vezes`,
 }));
 /* fe = o que o servidor já deu a este personagem: { s: selos, n: eventos, w: { tipo: vitórias } } */
 function eventosConfere(c, fe, ant) {

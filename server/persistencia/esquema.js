@@ -78,6 +78,9 @@ export async function schema(env) {
     try {
       await env.DB.prepare(`ALTER TABLE grants ADD COLUMN ${q} TEXT`).run();
     } catch (e) {}
+  try {
+    await env.DB.prepare('ALTER TABLE grants ADD COLUMN xp INTEGER NOT NULL DEFAULT 0').run();
+  } catch (e) {} // v135: experiência da arena de sobrevivência
   await escondeAdm(env);
   if (!(await env.DB.prepare('SELECT 1 AS x FROM rk LIMIT 1').first()))
     await env.DB.prepare(
