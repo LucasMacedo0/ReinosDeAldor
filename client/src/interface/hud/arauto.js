@@ -70,7 +70,7 @@ function araPasso() {
       s: I.d,
       i: I.i,
       c: I.c,
-      b: ['Participar', () => openEventos('agenda')],
+      b: ['Participar', () => openEventos('jogar')],
     });
   });
   const s0 = socRecv;

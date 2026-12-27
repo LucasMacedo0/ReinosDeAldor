@@ -65,7 +65,10 @@ export const ArenaSobrevivencia = {
     const vistos = new Set(),
       L = this.svInscritos()
         /* quem está numa expedição ou noutra luta não é puxado */
-        .filter(([, a]) => !this.coDe(a.uid) && !this.svDe(a.uid) && !vistos.has(a.uid) && vistos.add(a.uid))
+        .filter(
+          ([, a]) =>
+            !this.coDe(a.uid) && !this.svDe(a.uid) && !this.trDe(a.uid) && !vistos.has(a.uid) && vistos.add(a.uid),
+        )
         .slice(0, SV.vagas);
     this.svAb = 0;
     clearTimeout(this.svRel);
@@ -190,7 +193,8 @@ export const mensagensSobrevivencia = {
       return;
     }
     if (m.k === 'entrar') {
-      if (!S && a.cid && !this.coDe(a.uid)) {
+      if (!S && a.cid && !this.coDe(a.uid) && !this.trDe(a.uid)) {
+        delete a.tr;
         if ((this.svL || new Map()).size >= MAX_LUTAS)
           return this.svEnvia(ws, { k: 'no', erro: 'Todas as arenas estão ocupadas. Tente daqui a pouco.' });
         /* a cada entrada nova a fila espera por mais gente, sem passar do primeiro horário marcado */

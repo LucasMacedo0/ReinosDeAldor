@@ -18,6 +18,8 @@ import './dados/trajes/temporada.js';
 import './interface/janelas/temporada.js';
 import './jogo/eventos/sobrevivencia.js';
 import './jogo/eventos/comitiva.js';
+import './jogo/eventos/traidor-arte.js';
+import './jogo/eventos/traidor.js';
 /* ---------------- início ---------------- */
 async function boot() {
   try {

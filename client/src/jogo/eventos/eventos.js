@@ -90,7 +90,7 @@ const EVT = {
   d: {},
   fim: 0,
   avis: '',
-  aba: 'agenda',
+  aba: 'jogar',
 };
 const evT = () => RELOGIO.agora(),
   evWeb = () => !!(window.ONLINE && OL.on);
@@ -1030,22 +1030,66 @@ function openEventos(aba) {
     a = viva ? e : px,
     A = inf(a),
     adm = ACCT && ACCT.adm;
+  const carta = (id, cor, img, n, d, tags, bt) =>
+      `<button class="evC" id="${id}" style="--c:${cor}"><i>${img}</i><b>${n}</b><span>${d}</span><em>${tags.map(q => `<u>${q}</u>`).join('')}</em><strong>${bt}</strong></button>`,
+    secao = (n, d, h) => `<section class="evS"><header><h4>${n}</h4><small>${d}</small></header>${h}</section>`,
+    mundo = [
+      IV.on ? `<p>⚔ <b>${ivC().nome}</b> está sendo invadida agora!</p>` : '',
+      SOC.boss
+        ? `<p>☠ <b>${esc(SOC.boss.name)}</b> está em ${esc((getCity(SOC.boss.city) || {}).nome || 'uma cidade')} agora!</p>`
+        : '',
+      EVX.viajante ? `<p>🧳 ${EVX.viajante()}</p>` : '',
+    ].join('');
   const B = {
-    agenda:
-      () => `<div class="evA" style="--c:${A.c}"><span class="evI">${ic(A.i)}</span><div><small>${viva ? 'Acontecendo agora' : 'Próximo evento, às ' + evRel(px.h)}</small><b>${A.n}</b><p>${A.d}${A.p ? ' ' + A.p : ''}</p></div><div class="evB"><i id="evTm">${viva ? 'termina em ' + evDur(e.fim - t) : 'começa em ' + evDur(px.ini - t)}</i>${viva ? `<button class="gbtn big" id="evGo">${EVT.on ? 'Voltar ao evento' : 'Participar'}</button>` : ''}</div></div>
-      <div class="evSv"><div><b>⚔ Arena de sobrevivência</b><span>Aberta o dia todo. Dá XP, ouro e até 6 selos por dia.</span></div><button class="gbtn" id="evSvB">Abrir</button></div>
-      <div class="evSv evCo"><div><b>🔥 A Comitiva</b><span>Expedição da semana: leve a Coroa de Cinzas até o Monte Ardente.</span></div><button class="gbtn" id="evCoB">Abrir</button></div>
-      <p class="mut">Um evento rápido por hora, em Valdória. Às 12h, 19h e 21h vem um evento grande. Horário de Brasília.</p><h4>Agenda</h4><div class="evG">${P0.slice(
-        viva ? 0 : 1,
-        13,
-      )
-        .map(q => {
+    jogar: () =>
+      secao(
+        'Evento da hora',
+        'Um por hora, em Valdória',
+        `<div class="evA" style="--c:${A.c}"><span class="evI">${ic(A.i)}</span><div><small>${viva ? 'Acontecendo agora' : 'Próximo, às ' + evRel(px.h)}</small><b>${A.n}</b><p>${A.d}${A.p ? ' ' + A.p : ''}</p></div><div class="evB"><i id="evTm">${viva ? 'termina em ' + evDur(e.fim - t) : 'começa em ' + evDur(px.ini - t)}</i>${viva ? `<button class="gbtn big" id="evGo">${EVT.on ? 'Voltar ao evento' : 'Participar'}</button>` : ''}</div></div>`,
+      ) +
+      secao(
+        'A qualquer hora',
+        'Entre na fila quando quiser',
+        `<div class="evCs">${carta('evTrB', '#ff6a8a', '🎭', 'O Traidor', 'Um castelo no escuro e alguém mentindo. Conversem, votem e descubram quem é.', ['3 a 8 jogadores', '✦ até 6 por dia'], 'Abrir')}${carta('evSvB', '#ffb35a', '⚔', 'Arena de sobrevivência', 'Todos entram de mãos vazias. O último de pé vence.', ['1 a 10 jogadores', '✦ até 6 por dia', 'XP e ouro'], 'Abrir')}</div>`,
+      ) +
+      secao(
+        'Da semana',
+        'Recomeçam na segunda-feira',
+        `<div class="evCs">${carta('evCoB', '#ff8a4a', '🔥', 'A Comitiva', 'Cinco etapas para levar a Coroa de Cinzas até o Monte Ardente.', ['1 a 6 jogadores', '✦ 14 por jornada'], 'Abrir')}${carta('evSeB', '#ff6ae0', '☠', 'Chefe da semana', 'Sexta, sábado e domingo às 20h. O dano dos três dias soma.', ['Todo o servidor', 'Placar'], 'Ver placar')}</div>`,
+      ) +
+      (mundo ? secao('No mundo agora', 'Vale a visita', `<div class="evM">${mundo}</div>`) : '') +
+      (adm
+        ? secao(
+            'Começar agora',
+            'Só o ADM vê',
+            `<div class="acts">${EV_ORDEM.map(k => `<button class="sbtn" data-ev="${k}">${EV_TIPOS[k].n}</button>`).join('')}</div>`,
+          )
+        : ''),
+    agenda: () => {
+      const L = P0.slice(viva ? 0 : 1, 25),
+        linha = q => {
           const I = inf(q);
           return `<div class="${q.g ? 'gr' : ''}" style="--c:${I.c}"><b>${evRel(q.h)}</b>${ic(I.i, 'inl')}<span>${I.n}</span></div>`;
-        })
-        .join('')}</div>
-      <p>🧳 ${EVX.viajante ? EVX.viajante() : ''}</p>
-      ${IV.on ? `<p>⚔ ${ivC().nome} está sendo invadida agora!</p>` : ''}${SOC.boss ? `<p>☠ ${esc(SOC.boss.name)} está em ${esc((getCity(SOC.boss.city) || {}).nome || 'uma cidade')} agora!</p>` : ''}${adm ? `<h4>Começar agora (só o ADM vê)</h4><div class="acts">${EV_ORDEM.map(k => `<button class="sbtn" data-ev="${k}">${EV_TIPOS[k].n}</button>`).join('')}</div>` : ''}`,
+        };
+      return (
+        secao(
+          'Eventos grandes',
+          '12h, 19h e 21h, todo dia',
+          `<div class="evG">${L.filter(q => q.g)
+            .map(linha)
+            .join('')}</div>`,
+        ) +
+        secao(
+          'Eventos rápidos',
+          'De hora em hora, em Valdória',
+          `<div class="evG">${L.filter(q => !q.g)
+            .slice(0, 12)
+            .map(linha)
+            .join('')}</div>`,
+        ) +
+        '<p class="mut">Horário de Brasília.</p>'
+      );
+    },
     semana: () => {
       const S = SOC.sem,
         dia = q =>
@@ -1063,22 +1107,61 @@ function openEventos(aba) {
       }
       return `<div class="evSem"><p>Toda semana um chefe aparece três vezes, às 20h (horário de Brasília): sexta em Vila Aurora, sábado em Porto Coral e domingo em Valdória. Todo mundo bate no mesmo chefe, e o dano dos três dias soma num placar só.</p>${S.vivo ? `<p>☠ Ele está em ${esc((getCity(S.vivo) || {}).nome || 'uma cidade')} agora!</p>` : ''}<h4>Próximas aparições</h4><div class="evG">${S.prox.map(q => `<div class="gr" style="--c:#ff6ae0"><b>${esc(dia(q[0]))}</b><span>${esc(q[1])}</span></div>`).join('')}</div><h4>Placar desta semana</h4>${S.L.length ? S.L.map((q, i) => `<div class="row"><div><b>${i + 1}. ${esc(q[0])}</b></div><span>${fmt(q[1])} de dano</span></div>`).join('') : '<p class="mut">Ninguém bateu no chefe ainda nesta semana.</p>'}${S.pos ? `<p>Você está em <b>${S.pos}º</b> de ${S.n}, com ${fmt(S.eu)} de dano.</p>` : ''}${S.ant.length ? `<h4>Semana passada</h4>${S.ant.map((q, i) => `<div class="row"><div>${i + 1}. ${esc(q[0])}</div><span>${fmt(q[1])}</span></div>`).join('')}` : ''}<p class="mut">O dano conta igual para todos os níveis. Quem ajuda a derrubar ganha selos do Festival, como nos eventos grandes. Não dá ouro, experiência nem itens.</p></div>`;
     },
-    premios: () =>
-      `<div class="evP"><div><b>Participou</b><span class="selo">✦ 1 a 3 selos</span><span>${ic('ficha', 'inl')} 10 a 40 fichas</span></div><div><b>1º, 2º e 3º lugar</b><span class="selo">✦ +3, +2 e +1</span><span>${ic('ficha', 'inl')} +15, +10 e +5</span></div><div><b>Evento grande</b><span class="selo">✦ 4 selos</span><span>além do prêmio normal</span></div></div><p class="mut">Quanto mais pontos, maior o prêmio. O bônus de colocação vale com 3 pessoas ou mais. Eventos rápidos não dão ouro, experiência nem itens.</p><h4>Títulos</h4><div class="evP">${EV_TITS.map(
-        q => {
-          const v = q[2] === 'n' ? T.n : (T.w || {})[q[2]] || 0;
-          return `<div class="${v >= q[3] ? 'ok' : ''}"><b style="color:${q[1]}">${q[0]}</b><span>${TIT_EXTRA.find(z => z.n === q[0]).d}</span><span>${v >= q[3] ? '✓ seu' : `${v} de ${q[3]}`}</span></div>`;
-        },
-      ).join('')}</div>`,
-    loja: () =>
-      `<div class="torL">${EV_LOJA.map(q => {
+    premios: () => {
+      const tit = f =>
+        `<div class="evP">${EV_TITS.filter(q => f(q[2]))
+          .map(q => {
+            const v = q[2] === 'n' ? T.n : (T.w || {})[q[2]] || 0;
+            return `<div class="${v >= q[3] ? 'ok' : ''}"><b style="color:${q[1]}">${q[0]}</b><span>${TIT_EXTRA.find(z => z.n === q[0]).d}</span><span>${v >= q[3] ? '✓ seu' : `${v} de ${q[3]}`}</span></div>`;
+          })
+          .join('')}</div>`;
+      const linha = (n, x, y) => `<div><b>${n}</b><span class="selo">${x}</span><span>${y}</span></div>`;
+      return (
+        secao(
+          'Selos do Festival',
+          'Valem na loja de eventos',
+          `<div class="evP">${linha('Evento rápido', '✦ 1 a 3 por participar', 'e ' + ic('ficha', 'inl') + ' 10 a 40 fichas')}${linha('1º, 2º e 3º lugar', '✦ +3, +2 e +1', 'com 3 pessoas ou mais')}${linha('Evento grande', '✦ 4', 'além do prêmio normal')}${linha('O Traidor', '✦ 5 na vitória, 2 na derrota', 'até 6 por dia')}${linha('Arena de sobrevivência', '✦ 1 a 6 pela colocação', 'até 6 por dia')}${linha('A Comitiva', '✦ 2 por etapa, 6 na última', 'uma jornada por semana')}</div>`,
+        ) +
+        secao(
+          'Títulos dos eventos rápidos',
+          '',
+          tit(k => !/^(sobre|trg|trt)$/.test(k)),
+        ) +
+        secao(
+          'Títulos de O Traidor',
+          '',
+          tit(k => /^tr[gt]$/.test(k)),
+        ) +
+        secao(
+          'Títulos da Arena',
+          '',
+          tit(k => k === 'sobre'),
+        )
+      );
+    },
+    loja: () => {
+      const item = q => {
         const tem = T.loja[q.id];
         return `<div class="torI evIt${tem ? ' tem' : ''}"><canvas width="112" height="112" data-ti="${q.id}"></canvas><b>${q.n}</b><small>${q.d}</small>${tem ? `<button class="sbtn" data-us="${q.id}">${q.k === 'skin' && skinAtiva() === q.sk ? 'Tirar' : 'Usar'}</button>` : `<button class="gbtn" data-tc="${q.id}" ${s >= q.p ? '' : 'disabled'}>✦ ${q.p}</button>`}</div>`;
-      }).join('')}</div><p class="mut">Os Selos do Festival vêm só dos eventos. Tudo aqui é visual e não dá bônus.</p>`,
+      };
+      return (
+        [
+          ['Trajes', 'Um desenho para cada classe', q => q.k === 'of'],
+          ['Asas, auras e outros', 'Aparecem em volta do herói', q => q.k === 'cos'],
+          ['Visuais de pet', 'Trocam o desenho do pet que está com você', q => q.k === 'skin'],
+        ]
+          .map(([n, d, f]) => {
+            const L = EV_LOJA.filter(f);
+            return L.length ? secao(n, d, `<div class="torL">${L.map(item).join('')}</div>`) : '';
+          })
+          .join('') + '<p class="mut">Os Selos do Festival vêm só dos eventos. Tudo aqui é visual e não dá bônus.</p>'
+      );
+    },
   };
   openWin(
     'Eventos',
     `<div class="torT"><div class="tabs">${[
+      ['jogar', 'sparkles', 'Jogar'],
       ['agenda', 'sands-of-time', 'Agenda'],
       ['semana', 'death-skull', 'Chefe da semana'],
       ['premios', 'trophy-cup', 'Prêmios'],
@@ -1093,6 +1176,10 @@ function openEventos(aba) {
         b.querySelectorAll('[data-to]').forEach(x => (x.onclick = () => openEventos(x.dataset.to)));
         const sv = b.querySelector('#evSvB');
         if (sv) sv.onclick = () => window.openSobrevivencia();
+        const tr = b.querySelector('#evTrB');
+        if (tr) tr.onclick = () => window.openTraidor();
+        const se = b.querySelector('#evSeB');
+        if (se) se.onclick = () => openEventos('semana');
         const co = b.querySelector('#evCoB');
         if (co) co.onclick = () => window.openComitiva();
         const g = b.querySelector('#evGo');
@@ -1106,7 +1193,7 @@ function openEventos(aba) {
                 const i = evT() + 3000;
                 EVT.x = { id: 'x' + i, k: x.dataset.ev, g: 0, ini: i, fim: i + EV_TIPOS[x.dataset.ev].dur * 1000 };
               }
-              setTimeout(() => openEventos('agenda'), 3300);
+              setTimeout(() => openEventos('jogar'), 3300);
             }),
         );
         b.querySelectorAll('[data-ti]').forEach(c =>
@@ -1146,7 +1233,7 @@ function openEventos(aba) {
               );
             }),
         );
-        if (EVT.aba === 'agenda') {
+        if (EVT.aba === 'jogar') {
           const r = setInterval(() => {
             const m = b.querySelector('#evTm');
             if (!m || !m.isConnected) return clearInterval(r);
@@ -1211,7 +1298,7 @@ function festaUsa(id) {
   b.setAttribute('aria-label', 'Eventos');
   b.innerHTML = `<span data-i="sparkles">${ic('sparkles')}</span><span class="lb">Eventos</span><i class="dot" hidden></i>`;
   b.onclick = () => {
-    if (CH) openEventos('agenda');
+    if (CH) openEventos('jogar');
   };
   const m = F[2] && F[2].querySelector('.tb');
   if (m) m.before(b);

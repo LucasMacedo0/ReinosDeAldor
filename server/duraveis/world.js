@@ -20,6 +20,7 @@ import { InvasaoCidade, mensagensInvasao } from './world/invasao.js';
 import { Temporada, mensagensTemporada } from './world/temporada.js';
 import { ArenaSobrevivencia, mensagensSobrevivencia } from './world/sobrevivencia.js';
 import { ComitivaMundo, mensagensComitiva } from './world/comitiva.js';
+import { TraidorMundo, mensagensTraidor } from './world/traidor.js';
 import { Placar } from './world/placar.js';
 import { mensagensPresenca } from './world/presenca.js';
 import { Pvp, mensagensPvp } from './world/pvp.js';
@@ -40,6 +41,7 @@ const MENSAGENS = tabela(
   mensagensTemporada,
   mensagensSobrevivencia,
   mensagensComitiva,
+  mensagensTraidor,
 );
 
 export class World extends DurableObject {
@@ -267,6 +269,7 @@ export class World extends DurableObject {
       const o = this.all().find(([w, b]) => w !== ws && b.uid === a.vg);
       if (o) this.send(o[0], { t: 'vig', on: 0 });
     }
+    if (a.tr) await this.trMuda();
     if (a.map && !a.fan)
       for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, { t: 'leave', id: a.uid });
     if (a.ev && !a.ev[2] && a.ev[1] > 0)
@@ -305,4 +308,5 @@ Object.assign(
   Temporada,
   ArenaSobrevivencia,
   ComitivaMundo,
+  TraidorMundo,
 );

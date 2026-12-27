@@ -6,6 +6,7 @@ import { pisoIm } from '../../motor/desenho/chao.js';
 import { flames, gq } from '../../motor/desenho/quadro.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
 import { CENARIOS, sorteio } from '../../compartilhado/cenarios.js';
+import { PORTAS, SALAS } from '../../compartilhado/traidor-castelo.js';
 import { svCenario } from '../../compartilhado/sobrevivencia-motor.js';
 
 const T = 32,
@@ -45,6 +46,7 @@ const AR = {
   neve: { banho: 'rgba(60,90,150,.16)', fora: '24,36,58', po: ['neve', '#ffffff', 60] },
   ruinas: { banho: 'rgba(30,30,60,.26)', fora: '10,10,16', po: ['vagalume', '#b8ff9a', 22] },
   cinza: { banho: 'rgba(70,10,0,.24)', fora: '16,4,2', po: ['brasa', '#ff9a4a', 46] },
+  castelo: { po: ['poeira', '#ffe0a8', 14] },
 };
 /* pinta uma mancha de piso com a borda desmanchada */
 function mancha(g, lad, R, x, y, r, firme) {
@@ -236,6 +238,172 @@ function sombraPe(g, o) {
   g.restore();
 }
 
+/* ---------- o castelo ---------- */
+/* salas com piso próprio, tapetes, paredes de pedra com volume, portas e sombra no pé das paredes */
+function pintaCastelo(C, K) {
+  const W = C.W * T,
+    H = C.H * T,
+    c = tela((W + MX * 2) * K, (H + MY + MB) * K),
+    g = c.getContext('2d', { alpha: false }),
+    L = new Map(),
+    ch = (x, y) => x >= 0 && y >= 0 && x < C.W && y < C.H && C.chao[x + y * C.W];
+  g.imageSmoothingQuality = 'high';
+  g.setTransform(K, 0, 0, K, MX * K, MY * K);
+  g.fillStyle = '#07060b';
+  g.fillRect(-MX, -MY, W + MX * 2, H + MY + MB);
+  const piso = (id, x, y, w, h) => {
+    if (!L.has(id)) L.set(id, ladrilho(id));
+    const q = L.get(id);
+    if (q) {
+      const p = g.createPattern(q.c, 'repeat');
+      p.setTransform(new DOMMatrix([1 / q.k, 0, 0, 1 / q.k, 0, 0]));
+      g.fillStyle = p;
+    } else g.fillStyle = FLOORS[id].c;
+    g.fillRect(x, y, w, h);
+  };
+  for (let y = 0; y < C.H; y++) for (let x = 0; x < C.W; x++) if (ch(x, y)) piso('laje_escura', x * T, y * T, T, T);
+  /* passadeira nos corredores */
+  const passa = (x, y, w, h) => {
+    piso('tapete_real', x, y, w, h);
+    g.strokeStyle = '#b98a3c';
+    g.lineWidth = 2;
+    g.strokeRect(x + 3, y + 3, w - 6, h - 6);
+    g.strokeStyle = 'rgba(0,0,0,.45)';
+    g.lineWidth = 1.5;
+    g.strokeRect(x, y, w, h);
+  };
+  for (const y of [16, 31]) passa(3 * T + 8, y * T + 1, 58 * T - 16, T - 2);
+  for (const x of [21, 42]) {
+    passa(x * T + 1, 4 * T + 8, T - 2, 11 * T);
+    passa(x * T + 1, 18 * T, T - 2, 12 * T);
+    passa(x * T + 1, 33 * T, T - 2, 11 * T - 8);
+  }
+  for (const s of SALAS) {
+    const [x0, y0, x1, y1] = s.r;
+    piso(s.piso, x0 * T, y0 * T, (x1 - x0 + 1) * T, (y1 - y0 + 1) * T);
+    if (s.tap) {
+      const [id, a, b, d, e] = s.tap,
+        x = a * T + 4,
+        y = b * T + 4,
+        w = (d - a + 1) * T - 8,
+        h = (e - b + 1) * T - 8;
+      g.fillStyle = 'rgba(0,0,0,.4)';
+      g.fillRect(x + 3, y + 4, w, h);
+      piso(id, x, y, w, h);
+      g.strokeStyle = '#d2a552';
+      g.lineWidth = 2.5;
+      g.strokeRect(x + 5, y + 5, w - 10, h - 10);
+      g.strokeStyle = 'rgba(210,165,82,.5)';
+      g.lineWidth = 1;
+      g.strokeRect(x + 10, y + 10, w - 20, h - 20);
+    }
+    if (s.id === 'jardim') {
+      const R = sorteio(77);
+      for (let i = 0; i < 150; i++) {
+        const x = x0 * T + R() * (x1 - x0 + 1) * T,
+          y = y0 * T + R() * (y1 - y0 + 1) * T;
+        bola(g, x, y, 1.6, 1.4, ['#f2e6a0', '#e8a0b8', '#dfe8ff', '#7fae4a'][(R() * 4) | 0]);
+      }
+      g.save();
+      g.translate(53 * T, 24 * T);
+      g.scale(1, 0.62);
+      g.strokeStyle = '#8a8272';
+      g.lineWidth = 26;
+      g.beginPath();
+      g.arc(0, 0, 118, 0, 7);
+      g.stroke();
+      g.strokeStyle = '#a8a08c';
+      g.lineWidth = 20;
+      g.setLineDash([15, 3]);
+      g.stroke();
+      g.restore();
+    }
+  }
+  /* paredes */
+  for (let y = 0; y < C.H; y++)
+    for (let x = 0; x < C.W; x++) {
+      if (ch(x, y)) continue;
+      const X = x * T,
+        Y = y * T,
+        em = [-1, 0, 1].some(a => [-1, 0, 1, 2].some(b => ch(x + a, y + b)));
+      if (!em) continue;
+      const frente = ch(x, y + 1) || (ch(x, y + 2) && !ch(x, y - 1) && y < 4);
+      if (frente) {
+        piso('tijolo_cinza', X, Y, T, T);
+        const d = g.createLinearGradient(0, Y, 0, Y + T);
+        d.addColorStop(0, 'rgba(20,16,30,.15)');
+        d.addColorStop(1, 'rgba(8,6,16,.62)');
+        g.fillStyle = d;
+        g.fillRect(X, Y, T, T);
+        if (!ch(x, y + 2) || y >= 4 || !ch(x, y + 1)) {
+          /* beirada de cima */
+          if (y >= 4 || !ch(x, y + 1)) {
+            g.fillStyle = '#2b2734';
+            g.fillRect(X, Y, T, 9);
+            g.fillStyle = '#6a6278';
+            g.fillRect(X, Y + 7, T, 2.5);
+            g.fillStyle = 'rgba(0,0,0,.5)';
+            g.fillRect(X, Y + 9.5, T, 3);
+          }
+        }
+        if (ch(x, y + 1)) {
+          g.fillStyle = '#1a1622';
+          g.fillRect(X, Y + T - 4, T, 4);
+        }
+      } else {
+        piso('marmore_preto', X, Y, T, T);
+        g.fillStyle = 'rgba(30,24,44,.62)';
+        g.fillRect(X, Y, T, T);
+        g.fillStyle = '#6a6278';
+        if (ch(x + 1, y)) g.fillRect(X + T - 2.5, Y, 2.5, T);
+        if (ch(x - 1, y)) g.fillRect(X, Y, 2.5, T);
+        if (ch(x, y - 1)) g.fillRect(X, Y, T, 2.5);
+      }
+    }
+  /* portas: soleira e batentes de madeira */
+  for (const p of PORTAS) {
+    const [x, y] = p.q[0],
+      w = p.v ? T : T * 2,
+      h = p.v ? T * 2 : T;
+    piso('madeira_escura', x * T, y * T, w, h);
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(x * T, y * T, w, h);
+    for (const [a, b, e, f] of p.v
+      ? [
+          [0, -3, T, 7],
+          [0, h - 4, T, 7],
+        ]
+      : [
+          [-3, 0, 7, T],
+          [w - 4, 0, 7, T],
+        ]) {
+      g.fillStyle = '#3c2413';
+      g.fillRect(x * T + a, y * T + b, e, f);
+      g.fillStyle = '#8a5a2e';
+      g.fillRect(x * T + a + 1.5, y * T + b + 1.5, e - 3, f - 3);
+    }
+  }
+  /* sombra que a parede joga no chão */
+  for (let y = 0; y < C.H; y++)
+    for (let x = 0; x < C.W; x++) {
+      if (!ch(x, y)) continue;
+      const X = x * T,
+        Y = y * T,
+        faz = (x0, y0, x1, y1, a) => {
+          const d = g.createLinearGradient(x0, y0, x1, y1);
+          d.addColorStop(0, `rgba(0,0,0,${a})`);
+          d.addColorStop(1, 'rgba(0,0,0,0)');
+          g.fillStyle = d;
+          g.fillRect(X, Y, T, T);
+        };
+      if (!ch(x, y - 1)) faz(0, Y, 0, Y + 24, 0.6);
+      if (!ch(x - 1, y)) faz(X, 0, X + 13, 0, 0.42);
+      if (!ch(x + 1, y)) faz(X + T, 0, X + T - 9, 0, 0.3);
+    }
+  for (const o of C.O) if (o.w) sombraPe(g, o);
+  return c;
+}
+
 /* ---------- palco ---------- */
 /* peças da beirada: fecham a vista sem atrapalhar quem joga (embaixo só coisa baixa) */
 function beirada(C) {
@@ -262,8 +430,10 @@ function beirada(C) {
 }
 /* monta tudo uma vez. As peças entram na mesma fila de profundidade dos personagens: dá para passar por trás delas */
 export function svPalco(C) {
-  const K = gq().glow && gq().dpr > 1.3 ? 2 : 1.5,
-    P = [...C.O, ...beirada(C)]
+  const cas = C.tema === 'castelo',
+    K = cas ? 1.5 : gq().glow && gq().dpr > 1.3 ? 2 : 1.5,
+    pinta = cas ? pintaCastelo : pintaChao,
+    P = [...C.O, ...(cas ? [] : beirada(C))]
       .map(o => {
         const S = objSrc(o.s);
         if (!S) return null;
@@ -296,7 +466,7 @@ export function svPalco(C) {
     r: l.r * 0.8,
     c: '#' + l.c.map(v => (v | 0).toString(16).padStart(2, '0')).join(''),
   }));
-  const palco = { C, P, luzes: luz.length ? luz.concat(F) : F, chamas: M.fo, chao: pintaChao(C, K), ar: ares(C) };
+  const palco = { C, P, luzes: luz.length ? luz.concat(F) : F, chamas: M.fo, chao: pinta(C, K), ar: ares(C) };
   palco.mini = tela(C.W * 3, C.H * 3);
   const faz = () => {
     const m = palco.mini.getContext('2d'),
@@ -312,7 +482,7 @@ export function svPalco(C) {
     const t = setInterval(() => {
       if (!pisoIm(FLOORS.musgo)) return;
       clearInterval(t);
-      palco.chao = pintaChao(C, K);
+      palco.chao = pinta(C, K);
       faz();
     }, 150);
     setTimeout(() => clearInterval(t), 15000);

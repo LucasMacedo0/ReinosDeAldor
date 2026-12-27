@@ -300,3 +300,133 @@ body.cel #evH .ev1 button {
 body.cel.deitado :is(#tf, #bossbar, #arenaH, #evH, #torH, #evB, #ivH) {
   left: calc(50% + 65px);
 }
+
+/* v145: a janela separada por seções */
+.evS {
+  margin: 0 0 18px;
+}
+.evS > header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 9px;
+}
+.evS > header h4 {
+  margin: 0;
+  flex: none;
+}
+.evS > header small {
+  margin-left: auto;
+  text-align: right;
+}
+.evCs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.win .evC {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  grid-template-areas: 'i n b' 'i d b' 't t t';
+  align-items: center;
+  gap: 2px 13px;
+  padding: 14px 15px 12px;
+  text-align: left;
+  border: 1px solid color-mix(in srgb, var(--c) 48%, #2a2f3d);
+  border-radius: 8px;
+  background:
+    radial-gradient(130% 130% at 0 0, color-mix(in srgb, var(--c) 24%, transparent), transparent 62%),
+    rgba(0, 0, 0, 0.3);
+  color: #ece7da;
+  cursor: pointer;
+}
+.win .evC:hover {
+  border-color: var(--c);
+}
+.evC i {
+  grid-area: i;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  font-style: normal;
+  font-size: 27px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.42);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent);
+}
+.evC b {
+  grid-area: n;
+  font:
+    800 18px Cinzel,
+    serif;
+  color: #fff6e0;
+}
+.evC span {
+  grid-area: d;
+  align-self: start;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: #c3c0cc;
+}
+.evC em {
+  grid-area: t;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+  font-style: normal;
+}
+.evC u {
+  padding: 2px 9px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #e2dccb;
+}
+.evC strong {
+  grid-area: b;
+  padding: 9px 16px;
+  border: 1px solid #d8b366;
+  border-radius: 5px;
+  background: linear-gradient(#7a5d24, #46320f);
+  color: #fff0c6;
+  white-space: nowrap;
+}
+.evM p {
+  margin: 0 0 6px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28);
+}
+@media (max-width: 760px) {
+  .evCs {
+    grid-template-columns: 1fr;
+  }
+  .win .evC {
+    grid-template-columns: 44px 1fr;
+    grid-template-areas: 'i n' 'i d' 't t' 'b b';
+    padding: 11px 12px;
+  }
+  .evC i {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+  .evC strong {
+    margin-top: 9px;
+    text-align: center;
+  }
+  .evS > header {
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .evS > header small {
+    margin-left: 0;
+    width: 100%;
+    text-align: left;
+  }
+}

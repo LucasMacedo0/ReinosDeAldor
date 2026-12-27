@@ -16,6 +16,7 @@ import { MAP, P, MONS, $set_MONS, now, TX, ALLY, $set_ALLY } from '../core/estad
 import { sfx } from '../motor/audio.js';
 import { svRecv } from '../jogo/eventos/sobrevivencia.js';
 import { coRecv } from '../jogo/eventos/comitiva.js';
+import { trRecv } from '../jogo/eventos/traidor.js';
 import { spr, ensureSprites } from '../motor/carregador.js';
 import { effLook, defaultLook, buildLook, chLook, gearOn } from '../motor/personagem/aparencia.js';
 import { armaInfo } from '../motor/personagem/armas.js';
@@ -540,6 +541,9 @@ function olRecv(m) {
       break;
     case 'co':
       coRecv(m);
+      break;
+    case 'tr':
+      trRecv(m);
       break;
     case 'evt':
     case 'evx':

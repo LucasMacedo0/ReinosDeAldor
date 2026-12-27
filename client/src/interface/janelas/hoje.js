@@ -101,7 +101,7 @@ function hojeCartoes() {
       v,
       v ? `${n}: termina em ${curto(e.fim - t)}` : `${n} em ${curto(q.ini - t)}`,
       v ? 'Participar' : 'Agenda',
-      () => openEventos('agenda'),
+      () => openEventos('jogar'),
     );
   }
   {

@@ -104,7 +104,14 @@ const EV_LOJA = [
   { id: 'ch_bolo', k: 'cos', n: 'Bolo de Festa', p: 100, d: 'Com três velinhas acesas.' },
   { id: 'r_lanternas', k: 'cos', n: 'Rastro de Lanternas', p: 160, d: 'Luzes quentes que sobem devagar.' },
   { id: 'ch_bobo', k: 'cos', n: 'Chapéu do Bobo', p: 220, d: 'Três pontas e três guizos.' },
-  { id: 'sk_abobora', k: 'skin', sk: 'abobora', n: 'Abóbora Travessa', p: 300, d: 'Visual de pet: abóbora de chapéu que flutua.' },
+  {
+    id: 'sk_abobora',
+    k: 'skin',
+    sk: 'abobora',
+    n: 'Abóbora Travessa',
+    p: 300,
+    d: 'Visual de pet: abóbora de chapéu que flutua.',
+  },
   { id: 'aura_festa', k: 'cos', n: 'Aura do Festival', p: 350, d: 'Luzes de todas as cores em volta do herói.' },
   { id: 'r_serpentina', k: 'cos', n: 'Rastro de Serpentina', p: 420, d: 'Fitas de Carnaval pelo caminho.' },
   {
@@ -115,7 +122,14 @@ const EV_LOJA = [
     p: 600,
     d: 'Um desenho para cada classe. Você recebe o da sua.',
   },
-  { id: 'sk_neve', k: 'skin', sk: 'neve', n: 'Boneco de Neve', p: 500, d: 'Visual de pet: boneco de neve de gorro e cachecol.' },
+  {
+    id: 'sk_neve',
+    k: 'skin',
+    sk: 'neve',
+    n: 'Boneco de Neve',
+    p: 500,
+    d: 'Visual de pet: boneco de neve de gorro e cachecol.',
+  },
   { id: 'aura_doce', k: 'cos', n: 'Aura de Algodão-Doce', p: 750, d: 'Nuvem rosa e azul.' },
   { id: 'asa_festa', k: 'cos', n: 'Asas Arco-Íris', p: 950, d: 'Mudam de cor sem parar.' },
   {
@@ -157,6 +171,10 @@ const EV_TITS = [
   ['Sobrevivente', '#9fe870', 'sobre', 1],
   ['Último de Pé', '#ffcf5a', 'sobre', 5],
   ['Senhor da Arena', '#ff7a5a', 'sobre', 20],
+  ['Faro Fino', '#8ad8ff', 'trg', 3],
+  ['Olho de Coruja', '#ffe08a', 'trg', 15],
+  ['Duas Caras', '#ff6a8a', 'trt', 1],
+  ['Mestre da Mentira', '#c45cff', 'trt', 7],
 ];
 const evTem = (fe, q) => (q[2] === 'n' ? fe.n : (fe.w || {})[q[2]] || 0) >= q[3];
 const TIT_EXTRA = EV_TITS.map(q => ({
@@ -168,7 +186,11 @@ const TIT_EXTRA = EV_TITS.map(q => ({
       ? `Participe de ${q[3]} eventos`
       : q[2] === 'sobre'
         ? `Vença a Arena de sobrevivência ${q[3] > 1 ? q[3] + ' vezes' : '1 vez'}`
-        : `Fique em 1º em ${EV_TIPOS[q[2]].n} ${q[3]} vezes`,
+        : q[2] === 'trg'
+          ? `Vença O Traidor com o grupo ${q[3]} vezes`
+          : q[2] === 'trt'
+            ? `Vença sendo o traidor ${q[3] > 1 ? q[3] + ' vezes' : '1 vez'}`
+            : `Fique em 1º em ${EV_TIPOS[q[2]].n} ${q[3]} vezes`,
 }));
 /* fe = o que o servidor já deu a este personagem: { s: selos, n: eventos, w: { tipo: vitórias } } */
 function eventosConfere(c, fe, ant) {
