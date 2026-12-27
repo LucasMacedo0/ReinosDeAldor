@@ -6,6 +6,8 @@
    próprio aparelho roda (sem prêmio).
    Medidas em quadros. Tempo em milissegundos.
    ===================================================================== */
+import { bloqueados, cenario, sorteio as sorte } from './cenarios.js';
+
 export const SV = {
   W: 44,
   H: 32,
@@ -16,8 +18,7 @@ export const SV = {
   raio: 0.34,
   contagem: 5000,
   duracao: 4 * 60e3,
-  horas: ['16:30', '22:30'],
-  inscricao: 5 * 60e3,
+  selosDia: 6, // selos por dia, na conta toda
 };
 /* dano, alcance, intervalo entre golpes */
 export const SV_ARMAS = {
@@ -37,39 +38,24 @@ const POCAO = 60;
 const BOTS = ['Lobo Cinza', 'Corvo', 'Javali', 'Raposa', 'Víbora', 'Coruja', 'Texugo', 'Lince', 'Urutu', 'Carcará'];
 const CLASSES = ['guerreiro', 'guardiao', 'arqueira', 'mago', 'sacerdotisa', 'necromante', 'monge', 'invocador'];
 
-function sorte(semente) {
-  let s = semente | 0 || 1;
-  return () => {
-    s = (s * 1664525 + 1013904223) | 0;
-    return (s >>> 8) / 16777216;
-  };
-}
-
-/* obstáculos: mesmo desenho para o mesmo número */
-export function svMapa(semente) {
-  const R = sorte(semente),
-    O = [],
-    cabe = (x, y) =>
-      x > 2 && y > 2 && x < SV.W - 3 && y < SV.H - 3 && !O.some(o => Math.abs(o.x - x) < 3 && Math.abs(o.y - y) < 3);
-  for (let i = 0; i < 400 && O.length < 46; i++) {
-    const x = 3 + ((R() * (SV.W - 6)) | 0),
-      y = 3 + ((R() * (SV.H - 6)) | 0);
-    if (cabe(x, y)) O.push({ x: x + 0.5, y: y + 0.5, k: (R() * 6) | 0 });
-  }
-  return O;
-}
+/* o mapa: mesmo desenho para o mesmo número */
+export const svCenario = semente => cenario(semente, { tema: 'bosque', W: SV.W, H: SV.H, modo: 'arena' });
 
 export class Sobrevivencia {
   constructor(semente) {
     this.semente = semente;
     this.R = sorte(semente + 7);
-    this.O = svMapa(semente);
-    this.bloq = new Set(this.O.map(o => (o.x | 0) + (o.y | 0) * SV.W));
+    this.mapa();
     this.P = new Map();
     this.I = new Map();
     this.ni = 1;
     this.ev = [];
     this.fim = null;
+  }
+
+  mapa() {
+    this.C = svCenario(this.semente);
+    this.bloq = bloqueados(this.C.O, SV.W);
   }
 
   entra(id, nome, cls, bot) {

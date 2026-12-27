@@ -73,14 +73,14 @@ const HD88 = {
     't:gua:3': ['guardiao', 504936, 18676],
     't:gua:4': ['guardiao', 523612, 21234],
     't:gua:5': ['guardiao', 544846, 20828],
-    mare_gue: ["mare", 0, 22334],
-    mare_gua: ["mare", 22334, 22106],
-    mare_arq: ["mare", 44440, 23204],
-    mare_mag: ["mare", 67644, 23638],
-    mare_sac: ["mare", 91282, 27530],
-    mare_nec: ["mare", 118812, 21526],
-    mare_mon: ["mare", 140338, 17762],
-    mare_inv: ["mare", 158100, 21596],
+    mare_gue: ['mare', 0, 22334],
+    mare_gua: ['mare', 22334, 22106],
+    mare_arq: ['mare', 44440, 23204],
+    mare_mag: ['mare', 67644, 23638],
+    mare_sac: ['mare', 91282, 27530],
+    mare_nec: ['mare', 118812, 21526],
+    mare_mon: ['mare', 140338, 17762],
+    mare_inv: ['mare', 158100, 21596],
     mag_solar: ['mago', 0, 34162],
     mag_cosmico: ['mago', 34162, 27102],
     mag_julgamento: ['mago', 61264, 25608],
@@ -244,14 +244,14 @@ const HD88 = {
   },
   /* id: [cor, metal, brilho, enfeite, elmo, força, cor da capa] */
   X: {
-    mare_gue: ["#2a7a74", "#f0c040", "#6dffc0", "espinho", "tricornio", 5, "#153d3a"],
-    mare_gua: ["#35678a", "#e8dcc0", "#6dffc0", "espinho", "viking", 5, "#1a3345"],
-    mare_arq: ["#8a2a44", "#f0c040", "#6dffc0", "pena", "tricornio", 4, "#451522"],
-    mare_mag: ["#3a50a8", "#f0c040", "#6dffc0", "cristal", "tricornio", 5, "#1d2854"],
-    mare_sac: ["#e4f6ee", "#f0c040", "#6dffc0", "pena", "halo", 4, "#727b77"],
-    mare_nec: ["#3e3866", "#e8dcc0", "#6dffc0", "espinho", "capuz", 5, "#1f1c33"],
-    mare_mon: ["#2e8a72", "#e8dcc0", "#6dffc0", "dente", "faixa", 4, "#174539"],
-    mare_inv: ["#6a3884", "#e8dcc0", "#6dffc0", "espinho", "tricornio", 5, "#351c42"],
+    mare_gue: ['#2a7a74', '#f0c040', '#6dffc0', 'espinho', 'tricornio', 5, '#153d3a'],
+    mare_gua: ['#35678a', '#e8dcc0', '#6dffc0', 'espinho', 'viking', 5, '#1a3345'],
+    mare_arq: ['#8a2a44', '#f0c040', '#6dffc0', 'pena', 'tricornio', 4, '#451522'],
+    mare_mag: ['#3a50a8', '#f0c040', '#6dffc0', 'cristal', 'tricornio', 5, '#1d2854'],
+    mare_sac: ['#e4f6ee', '#f0c040', '#6dffc0', 'pena', 'halo', 4, '#727b77'],
+    mare_nec: ['#3e3866', '#e8dcc0', '#6dffc0', 'espinho', 'capuz', 5, '#1f1c33'],
+    mare_mon: ['#2e8a72', '#e8dcc0', '#6dffc0', 'dente', 'faixa', 4, '#174539'],
+    mare_inv: ['#6a3884', '#e8dcc0', '#6dffc0', 'espinho', 'tricornio', 5, '#351c42'],
     gue_recruta: ['#a86a34', '#c08a4a', '#7fe0ff', null, '', 1, '#54351a'],
     gue_viking: ['#5a4a3a', '#8a94a4', '#7fe0ff', 'espinho', 'viking', 2, '#2d251d'],
     gue_samurai: ['#a82030', '#f0c040', '#7fe0ff', 'espinho', 'kabuto', 2, '#541018'],
@@ -1007,4 +1007,4 @@ function traje88Previa(g, w, s, dir, frente, anda, col) {
   traje88(g, e, w, s / 2, (s * 62) / 64, s / 64, LROW[dir], col | 0, frente, 1);
 }
 
-export { hdTemElmo, traje88, hdInfo, traje88Previa, hdFolha, HD88 };
+export { hdDe, hdTemElmo, traje88, hdInfo, traje88Previa, hdFolha, HD88 };

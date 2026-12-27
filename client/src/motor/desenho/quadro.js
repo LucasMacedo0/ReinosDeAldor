@@ -341,15 +341,22 @@ function render() {
   if (MAP.inside && MAP.inside.own && vh < H + T * 3.4)
     $set_camY(clamp(fy + T / 2 - vh / 2, -T * 1.7, Math.max(-T * 1.7, H - vh))); // sobra em cima para a placa com o nome do dono
   if (MAP.raide) $set_camY(clamp(camY - vh * 0.16, -lt, H - vh + lb)); // na raide a câmera olha para cima, para o Colosso aparecer inteiro
-  if (FX.shake) {
-    $set_camX(camX + rnd(-FX.shake, FX.shake) / zoom);
-    $set_camY(camY + rnd(-FX.shake, FX.shake) / zoom);
-  }
   const q = zoom * dpr;
   $set_camX(Math.round(camX * q) / q);
   $set_camY(Math.round(camY * q) / q);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (camX < 0 || camY < 0 || camX + vw > W || camY + vh > H || (!MAP.ground && !MAP._cheio)) {
+  if (MAP._opaco && MAP.ground) {
+    /* só o que sobra para fora do mapa */
+    ctx.setTransform(q, 0, 0, q, -camX * q, -camY * q);
+    ctx.fillStyle = '#050608';
+    const f = (x0, y0, x1, y1) => x1 > x0 && y1 > y0 && ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+    const x1 = camX + vw + 2,
+      y1 = camY + vh + 2;
+    f(camX - 2, camY - 2, x1, 1);
+    f(camX - 2, H - 1, x1, y1);
+    f(camX - 2, camY - 2, 1, y1);
+    f(W - 1, camY - 2, x1, y1);
+  } else if (camX < 0 || camY < 0 || camX + vw > W || camY + vh > H || (!MAP.ground && !MAP._cheio)) {
     ctx.fillStyle = '#050608';
     ctx.fillRect(0, 0, cv.width, cv.height);
   }

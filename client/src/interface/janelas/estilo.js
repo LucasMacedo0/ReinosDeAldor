@@ -16,6 +16,7 @@ import { SCREEN, log, uiCloseAll, ic, openWin } from '../base.js';
 import { alertWin } from '../entrada/personagens.js';
 import { wardOf, openWardrobe } from './guarda-roupa.js';
 import { OL } from '../../rede/online.js';
+import { gastoNo } from '../../servicos/progresso-offline.js';
 import { SOC, $set_openFriends, openFriends, needNet } from '../../rede/social.js';
 import { PT } from '../../rede/partidas.js';
 import { balao } from '../../jogo/mundo/vida-na-cidade.js';

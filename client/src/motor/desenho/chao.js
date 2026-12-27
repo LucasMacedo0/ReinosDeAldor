@@ -674,6 +674,13 @@ async function aquecerChao(M, px, py) {
 }
 /* solta a memória do chão da cidade que ficou para trás */
 function soltaChao(M) {
+  /* andar de dungeon: o chão é uma imagem só, de uns 30 MB. Sem soltar, subir andares empilhava uma em cima da outra (v144) */
+  if (M && M.kind === 'dungeon' && !M.torre && !M.raide)
+    for (const k of ['ground', '_limpo'])
+      if (M[k] && M[k].getContext && !M._presa) {
+        M[k].width = M[k].height = 0;
+        M[k] = null;
+      }
   if (!M || !M.chunks) return;
   for (const c of M.chunks.values())
     if (c.close) c.close();
@@ -841,6 +848,7 @@ function chaoSalva(M, cx, cy, c) {
 }
 
 export {
+  pisoIm,
   chaoFolga,
   aquecerChao,
   soltaChao,

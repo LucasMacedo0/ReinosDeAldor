@@ -5,7 +5,9 @@ import { CH, salvaJa } from '../../servicos/conta.js';
 import { now, MAP, RUN } from '../../core/estado.js';
 import { openWin, uiCloseAll, log } from '../../interface/base.js';
 import { OL, olSend } from '../../rede/online.js';
-import { spr, ensureSprites } from '../../motor/carregador.js';
+import { ensureSprites } from '../../motor/carregador.js';
+import { MONSTERS } from '../../dados/monstros.js';
+import { monSprite } from '../combate/monstros.js';
 import { drawSprite } from '../../motor/personagem/sprites.js';
 import { objSrc, $set_objSrc } from '../../motor/desenho/objetos.js';
 import { sfx } from '../../motor/audio.js';
@@ -13,9 +15,9 @@ import { TIT_EXTRA } from '../../dados/eventos.js';
 import { FURN } from '../casa/casa.js';
 import { evGanhou } from './eventos.js';
 import { ganhaTitulo } from '../dungeon/torre.js';
-import { monta, pessoa, relogio, svLuta } from './sobrevivencia.js';
-import { svChao, svCoroa, svBraseiro } from './sobrevivencia-arte.js';
-import { CO, CO_ETAPAS, CO_PREMIOS, Comitiva, coPapel } from '../../compartilhado/comitiva-motor.js';
+import { monta, pessoa, svLuta } from './sobrevivencia.js';
+import { svCoroa, svBraseiro } from './sobrevivencia-arte.js';
+import { CO, CO_ETAPAS, CO_PREMIOS, coCenario, coPapel } from '../../compartilhado/comitiva-motor.js';
 
 const T = 32,
   EST = { s: null, cid: '', pedido: null };
@@ -140,16 +142,19 @@ function monstro(id, tipo) {
     hurtT: -9e9,
     ph: id % 7,
     vivo: 1,
+    kind: 'm',
+    M: MONSTERS[tipo],
+    scale: MONSTERS[tipo].scale || 1,
   };
 }
 function comeca(d) {
   const E = CO_ETAPAS[d.etapa],
-    molde = new Comitiva(d.s, d.etapa),
     M = new Map(d.M.map(([id, tipo]) => [id, monstro(id, tipo)])),
     nomes = [...new Set([...E.ondas.flat(), E.chefe].filter(Boolean))],
     R = { x: d.r[0], y: d.r[1], tx: d.r[0], ty: d.r[1] },
     fx = [];
-  ensureSprites(nomes);
+  /* o desenho do monstro tem nome próprio (m3:lobo), diferente do nome dele na lista */
+  ensureSprites([...new Set(nomes.map(k => MONSTERS[k].spr))]);
   uiCloseAll();
   let alvos = null;
   const co = {
@@ -176,8 +181,8 @@ function comeca(d) {
       }
       if (!e.mon) return false;
       if (e.tx == null) return true;
-      e.spr = e.spr || spr(e.tipo);
-      if (!e.spr) return true;
+      /* a imagem pode chegar depois do primeiro quadro: só guarda quando ela existe */
+      if (!e.spr || !e.spr.img) e.spr = monSprite(MONSTERS[e.tipo]);
       const X = e.x * T,
         Y = e.y * T;
       if (e.deadT && now - e.deadT > 600) {
@@ -306,7 +311,12 @@ function comeca(d) {
   const P = new Map(
     d.P.map(([id, nome, cls, bot, look, mhp]) => [
       id,
-      Object.assign(pessoa(id, nome, cls, bot, look), { mhp, hp: mhp }),
+      Object.assign(pessoa(id, nome, cls, bot, look), {
+        mhp,
+        hp: mhp,
+        /* na jornada cada um leva a arma da sua classe */
+        w57: { cls, r: 2, ref: 0, a: 0, ar: 0, look, s: (look && look.arm) || null },
+      }),
     ]),
   );
   monta({
@@ -315,7 +325,7 @@ function comeca(d) {
     semente: d.s,
     W: CO.W,
     H: CO.H,
-    chao: svChao(d.s, { W: CO.W, H: CO.H, O: molde.O, tema: E.tema }),
+    cenario: coCenario(d.s, d.etapa),
     ini: performance.now() + d.falta,
     z: null,
     P,

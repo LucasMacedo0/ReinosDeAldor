@@ -3,7 +3,7 @@
    roda as mesmas regras, sem prêmio. */
 import './eventos.js'; // ordem de carga
 import { esc, fmt, $ } from '../../core/util.js';
-import { CH, ACCT, salvaJa } from '../../servicos/conta.js';
+import { CH, salvaJa } from '../../servicos/conta.js';
 import { now, RUN } from '../../core/estado.js';
 import { openWin, uiCloseAll, log } from '../../interface/base.js';
 import { OL, olSend } from '../../rede/online.js';
@@ -13,9 +13,18 @@ import { xpFor } from '../../regras/atributos.js';
 import { gainXp } from '../heroi/experiencia.js';
 import { evGanhou } from './eventos.js';
 import { EV_TITS } from '../../dados/eventos.js';
+import { glowTex } from '../../motor/efeitos/particulas.js';
+import { textoPronto } from '../../motor/desenho/carimbos.js';
 import { sfx } from '../../motor/audio.js';
-import { Sobrevivencia, SV, SV_ARMAS, SV_ARMADURAS, svPremio } from '../../compartilhado/sobrevivencia-motor.js';
-import { svChao, svItem } from './sobrevivencia-arte.js';
+import {
+  Sobrevivencia,
+  svCenario,
+  SV,
+  SV_ARMAS,
+  SV_ARMADURAS,
+  svPremio,
+} from '../../compartilhado/sobrevivencia-motor.js';
+import { svPalco, svChao, svPecas, svPeca, svLuzes, svCartaz, svItem } from './sobrevivencia-arte.js';
 
 const T = 32,
   EST = { info: null, at: 0, pedido: null, luta: null };
@@ -30,15 +39,21 @@ function status() {
   const I = EST.info;
   if (!online()) return { t: 'A arena com outros jogadores só existe no jogo online.' };
   if (!I) return { t: 'Consultando a arena…' };
-  const agora = I.agora + (Date.now() - EST.at);
-  if (I.aberta && I.aberta > agora)
+  const agora = I.agora + (Date.now() - EST.at),
+    fila = I.aberta && I.aberta > agora;
+  if (I.dentro && fila)
     return {
       aberta: 1,
-      t: `<b>Fila aberta!</b> Começa em <i class="sv-conta">${relogio(I.aberta - agora)}</i> · ${I.n} na fila`,
-      btn: I.dentro ? ['sair', 'Sair da fila', 'sbtn'] : ['entrar', 'Entrar na fila', 'gbtn'],
+      t: `<b>Você está na fila!</b> Começa em <i class="sv-conta">${relogio(I.aberta - agora)}</i> · ${I.n} de ${SV.vagas}`,
+      btn: ['sair', 'Sair da fila', 'sbtn'],
     };
-  if (I.luta) return { t: 'Há uma luta acontecendo agora. A próxima fila abre no próximo horário.' };
-  return { t: `Próxima luta em <i class="sv-conta">${relogio(I.prox - agora)}</i>` };
+  return {
+    aberta: 1,
+    t: fila
+      ? `<b>Fila aberta!</b> Começa em <i class="sv-conta">${relogio(I.aberta - agora)}</i> · ${I.n} na fila`
+      : '<b>Arena livre.</b> Entre quando quiser.',
+    btn: ['entrar', 'Lutar agora', 'gbtn'],
+  };
 }
 
 export function openSobrevivencia() {
@@ -55,8 +70,9 @@ export function openSobrevivencia() {
       <div class="sv-col">
         <div class="sv-capa"><canvas width="360" height="150" id="svCapa"></canvas><p>Todos entram de mãos vazias. Pegue o que achar no chão e sobreviva enquanto a mata se fecha.</p></div>
         <div class="sv-est${s.aberta ? ' on' : ''}"><span>${s.t}</span>${s.btn ? `<button class="${s.btn[2]} big" data-sv="${s.btn[0]}">${s.btn[1]}</button>` : ''}</div>
-        <div class="acts"><button class="sbtn" data-sv="treino">Treinar contra bots (sem prêmio)</button>${ACCT && ACCT.adm && online() ? '<button class="sbtn" data-sv="abre">Abrir fila agora (só o ADM vê)</button>' : ''}</div>
-        <p class="mut">Todo dia às ${SV.horas.join(' e ')} (Brasília). A fila abre 5 minutos antes. Faltou gente, bots completam as ${SV.vagas} vagas.</p>
+        <div class="acts"><button class="sbtn" data-sv="treino">Treinar contra bots (sem prêmio)</button></div>
+        <p class="sv-dia">✦ Selos de hoje: <b>${Math.min(SV.selosDia, (EST.info && EST.info.hoje) || 0)} de ${SV.selosDia}</b></p>
+        <p class="mut">Aberta o dia todo. A luta começa em 15 segundos; faltou gente, bots completam as ${SV.vagas} vagas. Depois dos ${SV.selosDia} selos do dia você ainda ganha XP e ouro.</p>
       </div>
       <div class="sv-col">
         <h4>Prêmios no seu nível</h4>
@@ -90,12 +106,10 @@ export function openSobrevivencia() {
   );
 }
 /* cartaz da janela: um pedaço da arena com as armas no chão */
-let CAPA = null;
 function capa(c) {
   if (!c) return;
-  if (!CAPA) CAPA = svChao(7);
   const g = c.getContext('2d');
-  g.drawImage(CAPA, CAPA.width / 2 - 270, CAPA.height / 2 - 112, 540, 225, 0, 0, 360, 150);
+  svCartaz(g, 360, 150);
   ['adaga', 'espada', 'machado', 'arco', 'lanca', 'pocao'].forEach((k, i) => {
     g.save();
     g.translate(52 + i * 51, 96 + (i % 2) * 14);
@@ -107,12 +121,10 @@ function capa(c) {
   });
 }
 function brilho(g, k) {
-  const cor = k === 'pocao' ? '255,90,120' : SV_ARMAS[k] ? '255,214,110' : '130,190,255',
-    d = g.createRadialGradient(0, 0, 2, 0, 0, 20);
-  d.addColorStop(0, `rgba(${cor},.55)`);
-  d.addColorStop(1, `rgba(${cor},0)`);
-  g.fillStyle = d;
-  g.fillRect(-20, -20, 40, 40);
+  const cor = k === 'pocao' ? '#ff5a78' : SV_ARMAS[k] ? '#ffd66e' : '#82beff';
+  g.globalAlpha = 0.55;
+  g.drawImage(glowTex(cor), -20, -20, 40, 40);
+  g.globalAlpha = 1;
 }
 const naJanela = () => !$('win').hidden && $('win').dataset.t === 'arena' && $('winB').querySelector('.sv-jan');
 setInterval(() => {
@@ -121,7 +133,7 @@ setInterval(() => {
       I = EST.info;
     if (i && I) {
       const agora = I.agora + (Date.now() - EST.at),
-        alvo = I.aberta > agora ? I.aberta : I.prox;
+        alvo = I.aberta;
       i.textContent = relogio(alvo - agora);
       if (alvo <= agora) olSend({ t: 'sv', k: 'quero' });
     }
@@ -133,30 +145,10 @@ setInterval(() => {
   }
 }, 1000);
 
-/* aviso de fila aberta */
-function aviso(t0, agora) {
-  let a = document.getElementById('svAviso');
-  if (a) a.remove();
-  a = document.createElement('div');
-  a.id = 'svAviso';
-  a.className = 'frame';
-  a.innerHTML = `<span>⚔ <b>Arena de sobrevivência</b> abre em ${relogio(t0 - agora)}</span><button class="gbtn">Ver</button><button class="sbtn" aria-label="Fechar">✕</button>`;
-  const [ver, x] = a.querySelectorAll('button');
-  ver.onclick = () => {
-    a.remove();
-    openSobrevivencia();
-  };
-  x.onclick = () => a.remove();
-  document.body.append(a);
-  setTimeout(() => a.remove(), Math.min(45e3, t0 - agora));
-  log('A fila da Arena de sobrevivência abriu (menu Eventos).', 'y');
-}
-
 /* ---------- a luta ---------- */
 export function monta(d) {
   fecha();
   uiCloseAll();
-  document.getElementById('svAviso')?.remove();
   const el = document.createElement('div');
   el.id = 'sv';
   el.innerHTML = `<canvas id="svC"></canvas>
@@ -176,7 +168,7 @@ export function monta(d) {
     el,
     c: el.querySelector('#svC'),
     g: null,
-    chao: d.chao || svChao(d.semente),
+    palco: svPalco(d.cenario || svCenario(d.semente)),
     W: d.W || SV.W,
     H: d.H || SV.H,
     teclas: new Set(),
@@ -198,7 +190,10 @@ export function monta(d) {
         L.co.sai();
         fecha();
       }
-    } else if (L.caiu || confirm('Sair da luta? Você continua lá parado e perde.')) fecha();
+    } else if (L.caiu || confirm('Sair da luta? Você perde o prêmio.')) {
+      if (!L.caiu) olSend({ t: 'sv', k: 'larga' });
+      fecha();
+    }
   };
   const atk = el.querySelector('#svAtk'),
     liga = v => e => {
@@ -375,7 +370,10 @@ function icone(id, k) {
 }
 const muda = (id, v) => {
   const e = document.getElementById(id);
-  if (e && e.innerHTML !== v) e.innerHTML = v;
+  if (e && e._v !== v) {
+    e._v = v;
+    e.innerHTML = v;
+  }
 };
 
 function painel(L, eu, vivos) {
@@ -466,7 +464,7 @@ function desenha() {
   g.fillRect(0, 0, c.width, c.height);
   g.setTransform(dpr * z, 0, 0, dpr * z, -ox * dpr * z, -oy * dpr * z);
   g.imageSmoothingEnabled = false;
-  g.drawImage(L.chao, 0, 0);
+  svChao(g, L.palco, ox, oy, vw, vh);
   for (const it of L.I.values()) {
     g.save();
     g.translate(it.x * T, it.y * T + Math.sin(now / 300 + it.x * 3) * 2);
@@ -475,8 +473,17 @@ function desenha() {
     svItem(g, it.k);
     g.restore();
   }
-  const ordem = [...L.P.values(), ...(L.co ? L.co.outros(k) : [])].sort((a, b) => a.y - b.y);
+  const ordem = [...L.P.values(), ...(L.co ? L.co.outros(k) : [])];
+  for (const e of ordem) e.k = e.y * T + (e.vivo === 0 ? -14 : 8);
+  ordem.push(...svPecas(L.palco, ox, oy, vw, vh));
+  ordem.sort((a, b) => a.k - b.k);
+  const nomes = [];
   for (const e of ordem) {
+    if (e.peca) {
+      svPeca(g, e, eu);
+      g.imageSmoothingEnabled = false;
+      continue;
+    }
     if (L.co && L.co.desenha(g, e)) continue;
     if (!e.vivo && (!e.deadT || now - e.deadT > 2500)) continue;
     const X = e.x * T,
@@ -505,13 +512,13 @@ function desenha() {
     drawSprite(g, e, X - T / 2, Y + 9 - T);
     if (e.dir !== 1) arma();
     if (!e.vivo) continue;
-    g.font = '600 9px system-ui,sans-serif';
-    g.textAlign = 'center';
-    g.lineWidth = 3;
-    g.strokeStyle = 'rgba(0,0,0,.75)';
-    g.strokeText(e.nome, X, Y - 56);
-    g.fillStyle = e.id === L.eu ? '#ffe07a' : '#f0ece0';
-    g.fillText(e.nome, X, Y - 56);
+    nomes.push([e, X, Y]);
+  }
+  svLuzes(g, L.palco, ox, oy, vw, vh);
+  /* nomes e vida por cima das árvores e das luzes */
+  for (const [e, X, Y] of nomes) {
+    const n = textoPronto(e.nome, e.id === L.eu ? '#ffe07a' : '#f0ece0', '700 9px "Nunito Sans",sans-serif', dpr * z);
+    g.drawImage(n.c, X - n.ox, Y - 55 - n.oy, n.w, n.h);
     g.fillStyle = 'rgba(0,0,0,.7)';
     g.fillRect(X - 17, Y - 52, 34, 5);
     g.fillStyle = e.id === L.eu ? '#62d86a' : L.co ? '#5aa8e0' : '#e0525a';
@@ -544,7 +551,7 @@ function desenha() {
     g.stroke();
   }
   const mini = document.getElementById('svMini').getContext('2d');
-  mini.drawImage(L.chao, 0, 0, L.W * 3, L.H * 3);
+  mini.drawImage(L.palco.mini, 0, 0);
   if (L.co) L.co.mini(mini);
   if (L.z) {
     mini.strokeStyle = '#ff6a8a';
@@ -602,7 +609,7 @@ function resultado(r) {
     ([pos, nome, abates, id]) =>
       `<li class="${id === r.eu ? 'eu' : ''}"><b>${pos}º</b><span>${esc(nome)}</span><em>${abates} ⚔</em></li>`,
   ).join('');
-  return `<div class="sv-res"><div><small>${r.treino ? 'Treino' : 'Arena de sobrevivência'}</small><h3>${r.pos === 1 ? '🏆 Você venceu!' : `${r.pos}º lugar`}</h3><p>${r.abates} derrubado${r.abates === 1 ? '' : 's'}</p>${r.treino ? '<p class="mut">No treino não há prêmio.</p>' : r.xp ? `<div class="sv-ganho"><span>+${fmt(r.xp)} XP</span><span>+${fmt(r.ouro)} ouro</span><span>✦ +${r.selos} selo${r.selos > 1 ? 's' : ''}</span></div>` : '<p class="mut">Sem prêmio desta vez: é preciso jogar a luta.</p>'}<button class="gbtn big" id="svOk">Continuar</button></div><ol>${lista}</ol></div>`;
+  return `<div class="sv-res"><div><small>${r.treino ? 'Treino' : 'Arena de sobrevivência'}</small><h3>${r.pos === 1 ? '🏆 Você venceu!' : `${r.pos}º lugar`}</h3><p>${r.abates} derrubado${r.abates === 1 ? '' : 's'}</p>${r.treino ? '<p class="mut">No treino não há prêmio.</p>' : r.xp ? `<div class="sv-ganho"><span>+${fmt(r.xp)} XP</span><span>+${fmt(r.ouro)} ouro</span>${r.selos ? `<span>✦ +${r.selos} selo${r.selos > 1 ? 's' : ''}</span>` : ''}</div>${r.selos ? '' : '<p class="mut">Você já pegou os selos de hoje.</p>'}` : '<p class="mut">Sem prêmio desta vez: é preciso jogar a luta.</p>'}<button class="gbtn big" id="svOk">Continuar</button></div><ol>${lista}</ol></div>`;
 }
 function mostraFim(r) {
   const L = EST.luta;
@@ -639,9 +646,8 @@ export function svRecv(m) {
     EST.info = m;
     EST.at = Date.now();
     if (naJanela()) openSobrevivencia();
-  } else if (m.k === 'abriu') {
-    aviso(m.t0, m.agora);
-    olSend({ t: 'sv', k: 'quero' });
+  } else if (m.k === 'no') {
+    log(m.erro, 'b');
   } else if (m.k === 'ini') {
     if (RUN) return log('A arena começou, mas você estava numa dungeon.', 'b');
     if (EST.luta && !EST.luta.treino && !EST.luta.fim) return;
@@ -653,7 +659,10 @@ export function svRecv(m) {
       evGanhou(m.fe);
       CH.gold = (CH.gold || 0) + m.ouro;
       gainXp(m.xp);
-      log(`Arena: ${m.pos}º lugar. +${fmt(m.xp)} XP, +${fmt(m.ouro)} ouro, +${m.selos} selos.`, 'y');
+      log(
+        `Arena: ${m.pos}º lugar. +${fmt(m.xp)} XP, +${fmt(m.ouro)} ouro${m.selos ? `, +${m.selos} selos` : ''}.`,
+        'y',
+      );
       salvaJa();
     }
     mostraFim(m);

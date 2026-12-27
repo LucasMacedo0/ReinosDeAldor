@@ -19,7 +19,7 @@ import { startRun, loadFloor, $set_loadFloor, leaveRun, $set_leaveRun, enterCity
 import { genDungeonMap } from '../dungeon/andares.js';
 import { makeMon, spawnBoss } from '../combate/monstros.js';
 import { killMon, $set_killMon, playerDie, $set_playerDie } from '../combate/dano.js';
-import { giveGem, dropItem } from '../heroi/saque.js';
+import { giveGem } from '../heroi/saque.js';
 import { openWin, log, banner, uiCloseAll } from '../../interface/base.js';
 import { OL } from '../../rede/online.js';
 import { GDG, gGuest, gSend } from '../../rede/dungeon-grupo.js';
@@ -215,7 +215,6 @@ setInterval(() => {
     if (m.boss) {
       banner('O uivo parou', 'A Matriarca caiu');
       sfx('tadaa');
-      dropItem(m, { set: true });
       giveGem(2, 1);
       giveGem(2, 1);
       saveAcct();

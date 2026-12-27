@@ -42,7 +42,7 @@ export const Eventos = {
     );
   },
   /* soma os selos no banco (chars.srv.fe). k = tipo do evento; vazio nos eventos grandes */
-  async festaDa(b, s, k, venceu, ev) {
+  async festaDa(b, s, k, venceu, ev, diaSv) {
     if (!b.cid) return null;
     try {
       const r = await this.env.DB.prepare(
@@ -60,6 +60,8 @@ export const Eventos = {
         fe.u = [...(fe.u || []), ev].slice(-6);
       }
       fe.s += s;
+      /* arena de sobrevivência: selos do dia, para o limite diário */
+      if (diaSv) fe.sv = [diaSv, (Array.isArray(fe.sv) && fe.sv[0] === diaSv ? +fe.sv[1] || 0 : 0) + s];
       fe.n++;
       if (k && venceu) fe.w[k] = (fe.w[k] || 0) + 1;
       await this.env.DB.prepare(

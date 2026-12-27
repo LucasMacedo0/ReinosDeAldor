@@ -10,13 +10,16 @@ const ROLO_S = 0.6, // sorteios de item por segundo, em média
   ROLO_MAX = 40, // folga para rajadas (chefe, baú, vários monstros de uma vez)
   ELITE = 0.03,
   TOTEM = 0.6,
-  ORDEM = Object.keys(DG_DROP);
+  ORDEM = Object.keys(DG_DROP),
+  SEM_ITEM = /^(guilda|portal|caca|fora|estrada|torre|arena|casa|dentro|minas_|mina[^s])/;
 
 export const mensagensSorteios = {
   /* m.L = [[dungeon, chefe?], ...] itens que caíram · m.s = monstros que nasceram desde o último pacote */
   async kl({ ws, a, m, t, save }) {
     if (!a.name || !a.cid) return;
-    const L = Array.isArray(m.L) ? m.L.slice(0, 24) : [],
+    /* v144: equipamento só cai nas dungeons. Lugar informado pelo jogo em "pos"; expedição, covil, portal e o resto não sorteiam */
+    const onde = Array.isArray(a.rn) ? String(a.rn[0]) : '';
+    const L = Array.isArray(m.L) && onde && !SEM_ITEM.test(onde) ? m.L.slice(0, 24) : [],
       c = Array.isArray(a.kr) ? a.kr : [ROLO_MAX, t],
       teto = ORDEM.indexOf(dgPorNivel(a.lvl || 1)),
       R = [];

@@ -41,7 +41,7 @@ export const ComitivaMundo = {
     const E = CO_ETAPAS[s.p];
     if (a.map !== 'c:' + E.cidade) return this.coEnvia(ws, { k: 'no', erro: `Esta etapa parte de ${E.onde}.` });
     this.coR = this.coR || new Map();
-    const naArena = uid => !!(this.svm && this.svm.jogam.has(uid) && (this.svm.m.P.get(uid) || {}).vivo);
+    const naArena = uid => !!this.svDe(uid);
     if (this.coDe(a.uid) || naArena(a.uid)) return;
     if (this.coR.size >= MAX_JUNTAS)
       return this.coEnvia(ws, { k: 'no', erro: 'Há comitivas demais na estrada agora. Tente daqui a pouco.' });

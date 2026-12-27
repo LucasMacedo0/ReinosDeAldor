@@ -5,7 +5,7 @@ import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
 import { MONSTERS } from '../../dados/monstros.js';
 import { INVS, invCidade } from '../../compartilhado/invasao-motor.js';
-import { rarAte } from '../../dados/dungeons/niveis.js';
+import '../../dados/dungeons/niveis.js';
 import { P, now, CORPSES, MONS, $set_MONS, TX, RUN, MAP } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { ensureSprites } from '../../motor/carregador.js';
@@ -254,7 +254,6 @@ function ivFim(m) {
       gold: Math.round((400 + CH.lvl * 60) * bom),
       fichas: Math.round((60 + Math.min(120, eu.d * 3)) * bom),
       ph: m.win ? 10 : 3,
-      ...(m.win && i < 3 ? { item: rarAte(i === 0 ? 3 : 2, CH.lvl) } : {}),
     });
   CH.inv_ = (CH.inv_ || 0) + (m.win ? 1 : 0);
   setTimeout(

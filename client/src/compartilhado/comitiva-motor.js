@@ -6,6 +6,7 @@
    ajudantes completam a comitiva de quatro.
    Medidas em quadros. Tempo em milissegundos.
    ===================================================================== */
+import { bloqueados, cenario } from './cenarios.js';
 import { Sobrevivencia } from './sobrevivencia-motor.js';
 
 export const CO = { W: 40, H: 24, time: 4, max: 6, contagem: 4000, limite: 6 * 60e3, pocoes: 3, parado: 20e3 };
@@ -141,24 +142,18 @@ export const CO_PREMIOS = [
 ];
 export const coSelos = (etapa, ultima) => (ultima ? 6 : 2);
 
+/* o mapa da etapa: o jogo desenha, o servidor usa os quadros bloqueados */
+export const coCenario = (semente, etapa) => cenario(semente, { tema: CO_ETAPAS[etapa].tema, W: CO.W, H: CO.H });
+
 export class Comitiva extends Sobrevivencia {
   constructor(semente, etapa) {
     super(semente);
     this.etapa = etapa;
     this.E = CO_ETAPAS[etapa];
+    this.C = coCenario(semente, etapa);
+    this.bloq = bloqueados(this.C.O, CO.W);
     this.M = new Map();
     this.nm = 1;
-    /* menos obstáculos e um corredor livre no meio */
-    const R = this.R;
-    this.O = [];
-    for (let i = 0; i < 300 && this.O.length < 26; i++) {
-      const x = 3 + ((R() * (CO.W - 6)) | 0),
-        y = 2 + ((R() * (CO.H - 4)) | 0);
-      if (Math.abs(y + 0.5 - CO.H / 2) < 3) continue;
-      if (!this.O.some(o => Math.abs(o.x - x) < 3 && Math.abs(o.y - y) < 3))
-        this.O.push({ x: x + 0.5, y: y + 0.5, k: (R() * 6) | 0 });
-    }
-    this.bloq = new Set(this.O.map(o => (o.x | 0) + (o.y | 0) * CO.W));
     this.humanos = 0;
   }
 
@@ -303,6 +298,28 @@ export class Comitiva extends Sobrevivencia {
     this.vira(a, { x: a.x + Math.cos(ang), y: a.y + Math.sin(ang) });
   }
 
+  afasta(L, dt) {
+    for (let i = 0; i < L.length; i++)
+      for (let j = i + 1; j < L.length; j++) {
+        const a = L[i],
+          b = L[j],
+          dx = b.x - a.x,
+          dy = b.y - a.y,
+          d = Math.hypot(dx, dy);
+        if (d >= 0.8) continue;
+        const f = (0.8 - d) * 3 * dt,
+          ux = d > 0.01 ? dx / d : i % 2 ? 1 : -1,
+          uy = d > 0.01 ? dy / d : 0.5;
+        const vai = (q, s) => {
+          if (q.id > 0 && this.P.get(q.id) === q && !q.bot) return;
+          if (this.cabe(q.x + ux * f * s, q.y)) q.x += ux * f * s;
+          if (this.cabe(q.x, q.y + uy * f * s)) q.y += uy * f * s;
+        };
+        vai(a, -1);
+        vai(b, 1);
+      }
+  }
+
   feri(q, v, de) {
     q.hp -= v;
     if (q.hp > 0) return;
@@ -372,9 +389,14 @@ export class Comitiva extends Sobrevivencia {
         } else if (caca && !alvo) {
           tx = caca.x;
           ty = caca.y;
-        } else if (!caca && Math.hypot(p.x - ref.x, p.y - ref.y) > 2) {
-          tx = ref.x;
-          ty = ref.y;
+        } else if (!caca) {
+          const a = ((-p.id % 6) * 6.2832) / 4 + 0.8,
+            lx = ref.x + Math.cos(a) * 1.7,
+            ly = ref.y + Math.sin(a) * 1.3;
+          if (Math.hypot(p.x - lx, p.y - ly) > 0.5) {
+            tx = lx;
+            ty = ly;
+          }
         }
         if (tx != null) {
           this.vaiAte(p, tx, ty, 3.6, dt);
@@ -405,6 +427,9 @@ export class Comitiva extends Sobrevivencia {
         }
       }
     }
+
+    /* ninguém fica em cima de ninguém: quem está colado se afasta um pouco (o jogador nunca é empurrado) */
+    this.afasta([...vivos, ...this.M.values()], dt);
 
     /* monstros: vão no herói mais perto (ou na Coroa, na vigília) */
     for (const m of this.M.values()) {

@@ -5,7 +5,7 @@ import { CH, ADMF } from '../../servicos/conta.js';
 import { ALLIES, CLASSES } from '../../dados/classes/base.js';
 import { SPEC_SKILLS } from '../../dados/classes/habilidades.js';
 import { PVP_POT, PVP_CURA, pvpConta, pvpDano, PVP_CD_CURA, PVP_MP } from '../../dados/balanceamento-pvp.js';
-import { $set_goal, P, MONS, now, TX, ZONES, $set_ZONES, dt, ALLY, MAP } from '../../core/estado.js';
+import { $set_goal, P, MONS, now, TX, ZONES, $set_ZONES, dt, ALLY, MAP, RUN } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { spr, ensureSprites } from '../../motor/carregador.js';
 import { ecen, ring, efeet, FXP } from '../../motor/efeitos/particulas.js';

@@ -191,6 +191,12 @@ function buildDungeon(d) {
           addObj('web', x, y, 0, wall(x - 1, y) ? -10 : 10, -12);
           decoAnim(M, 'web', x * T, y * T);
         }
+  /* o fundo escuro já fica pintado no chão: não precisa cobrir a tela inteira de novo a cada quadro (v144) */
+  c.globalCompositeOperation = 'destination-over';
+  c.fillStyle = '#050608';
+  c.fillRect(0, 0, W * T, H * T);
+  c.globalCompositeOperation = 'source-over';
+  M._opaco = 1;
   M.ground = g;
   if (!M.start) M.start = M.spawns[0];
   if (!M.boss) M.boss = M.spawns[M.spawns.length - 1];
@@ -218,6 +224,7 @@ function estDungeon(M, wall) {
     H = M.H * T,
     k = M.ground._k || 1,
     faz = () => {
+      if (!M.ground) return; // já saiu deste andar
       const [c, g] = telaChao(W, H, k);
       for (let y = 0; y < M.H; y += CHUNK)
         for (let x = 0; x < M.W; x += CHUNK) {

@@ -207,7 +207,17 @@ for (const c in A87.mao) {
 }
 ARM.f = {};
 /* armas da temporada: folha à parte, para não mexer na ordem das folhas de cada classe */
-const MARE_COL = ['guerreiro', 'mago', 'guardiao', 'sacerdotisa', 'necromante', 'monge', 'invocador', 'escudo', 'arqueira'],
+const MARE_COL = [
+    'guerreiro',
+    'mago',
+    'guardiao',
+    'sacerdotisa',
+    'necromante',
+    'monge',
+    'invocador',
+    'escudo',
+    'arqueira',
+  ],
   mareIm = () => armaFolhaIm('mare');
 function armaFolhaIm(cls) {
   if (cls === 'escudo') cls = 'guardiao';
@@ -305,7 +315,9 @@ function armaFolha(cls, t, cor, halo, id) {
   if (q) return q;
   const mare = id === 'mare',
     im = mare ? mareIm() : ARM.ai,
-    m = mare ? { w: A87.W, h: A87.H, col: MARE_COL.length, mao: 146, L: MARE_COL, geo: { arqueira: [50, 110, '#6dffc0'] } } : ARM.am,
+    m = mare
+      ? { w: A87.W, h: A87.H, col: MARE_COL.length, mao: 146, L: MARE_COL, geo: { arqueira: [50, 110, '#6dffc0'] } }
+      : ARM.am,
     i = m ? (mare ? MARE_COL.indexOf('arqueira') : m.L.indexOf(id || 't' + t)) : -1;
   if (i < 0 || !im) return null;
   const mk = (w, h) => {
@@ -450,8 +462,9 @@ function armaDe(e) {
       cls: e.cls || CH.cls,
       r: w ? w.r : 0,
       ref: w ? w.ref | 0 : 0,
-      a: armaduraRef(E),
-      ar: armaduraR(E),
+      /* v144: "Armadura aparece no visual" desligado: fica só a roupa da classe */
+      a: gearOn() ? armaduraRef(E) : 0,
+      ar: gearOn() ? armaduraR(E) : 0,
       look: L,
       s: L.arm || (tj && tj.arma) || null,
     };

@@ -26,7 +26,7 @@ export const Agenda = {
       await this.ctx.storage.put('invt', g);
       L.push(g - t > 5 * 60e3 + 5000 ? g - 5 * 60e3 : g);
     } else await this.ctx.storage.delete('invt');
-    await this.svAgenda(t, L);
+    this.svAgenda(t, L);
     if (L.length) await this.ctx.storage.setAlarm(Math.max(t + 1000, Math.min(...L)));
     else await this.ctx.storage.deleteAlarm();
   },

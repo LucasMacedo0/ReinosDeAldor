@@ -1,11 +1,11 @@
 import '../heroi/grupo.js'; // ordem de carga
 import { fmt, ri, clamp } from '../../core/util.js';
-import { genItem } from '../../regras/itens.js';
+import '../../regras/itens.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
 import { RARITIES, profXp } from '../../dados/itens.js';
 import { FISH, RODS, BAITS } from '../../dados/peixes.js';
-import { rarAte } from '../../dados/dungeons/niveis.js';
+import '../../dados/dungeons/niveis.js';
 import { now, TX, P, MAP, dt } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { FXP, ecen } from '../../motor/efeitos/particulas.js';
@@ -144,11 +144,6 @@ function catchFish() {
     const gold = Math.floor((500 + CH.lvl * 120) * (1 + Math.random()));
     CH.gold += gold;
     giveGem(ri(1, 3));
-    if (Math.random() < 0.4) {
-      const it = genItem(CH.lvl, CH.cls, { r: rarAte(3, CH.lvl) });
-      CH.inv.push(it);
-      log('No baú: ' + it.name, 'loot', RARITIES[it.r].c);
-    }
     g.extra = `+${fmt(gold)} ouro e uma gema`;
     sfx('coins');
   } else if (!f.lixo) {

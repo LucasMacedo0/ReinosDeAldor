@@ -76,12 +76,14 @@ async function mudaSalao({ env, b, m, DB, pp, toca, gid, g, pode, nao }) {
 async function doa({ env, u, b, m, now, one, pp, diz, ok, gid, eu }) {
   const v = Math.floor(+b.v || 0),
     d = diaBR(now),
-    c = await one(
-      "SELECT lvl, json_extract(data, '$.gold') AS g FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
-      u.id,
-      String(b.id || ''),
-    ),
-    ch = await one('SELECT MAX(lvl) AS l FROM chars WHERE user_id = ? AND deleted = 0', u.id),
+    [c, ch] = await Promise.all([
+      one(
+        "SELECT lvl, json_extract(data, '$.gold') AS g FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+        u.id,
+        String(b.id || ''),
+      ),
+      one('SELECT MAX(lvl) AS l FROM chars WHERE user_id = ? AND deleted = 0', u.id),
+    ]),
     mx = doaMax((ch && ch.l) || 1),
     ja = m.doa_d === d ? m.doa : 0;
   if (!(v >= 1000)) return err('O mínimo é 1.000 de ouro.');

@@ -290,7 +290,9 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
     exped = 0;
   if (!adm && ids.length) {
     G = (
-      await env.DB.prepare('SELECT id, gold, cid, item, xp FROM grants WHERE user_id = ? AND used = 0 AND ts > ? LIMIT 200')
+      await env.DB.prepare(
+        'SELECT id, gold, cid, item, xp FROM grants WHERE user_id = ? AND used = 0 AND ts > ? LIMIT 200',
+      )
         .bind(uid, now - 30 * 864e5)
         .all()
     ).results;

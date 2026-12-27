@@ -1,0 +1,44 @@
+/* hud/rapido.css — Macro, Ataque e Seguir na tela (v144) */
+#rapido {
+  display: flex;
+  gap: 6px;
+  margin-left: 6px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(224, 189, 106, 0.35);
+}
+#rapido .tb {
+  position: relative;
+}
+#rapido .tb .luz {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4a5262;
+  box-shadow: 0 0 0 1px #000;
+}
+body #top #rapido .tb.on,
+body #rapido .tb.on {
+  border-color: #7ee0a8;
+  border-bottom-color: #7ee0a8;
+  background: linear-gradient(#1d4a38, #0e251c);
+}
+#rapido .tb.on .luz {
+  background: #7ef0b0;
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 7px #7ef0b0;
+}
+/* no celular o Macro e o Ataque já têm botão redondo e o Seguir fica na barra */
+body.cel #rapido {
+  display: none;
+}
+
+/* pedido da guilda a caminho: o clique responde na hora */
+#glW.ocup .gbtn,
+#glW.ocup .sbtn {
+  opacity: 0.6;
+  cursor: progress;
+}

@@ -12,7 +12,7 @@ import { txtQ, textoPronto } from '../../motor/desenho/carimbos.js';
 import { genDungeonMap } from '../../jogo/dungeon/andares.js';
 import { leaveRun, startRun } from '../../jogo/mundo/viagem.js';
 import { ctx, ZOOM } from '../../motor/desenho/quadro.js';
-import { banner, log, uiCloseAll, openWin } from '../base.js';
+import { banner, log, uiCloseAll, openWin, SCREEN } from '../base.js';
 import { alertWin } from '../entrada/personagens.js';
 import { durTxt, gastoNo } from '../../servicos/progresso-offline.js';
 import { isAdm } from '../../adm/base.js';
@@ -261,11 +261,19 @@ function guildaBonus(B) {
   if (g.ben && g.ben.ate > RELOGIO.agora()) for (const k in g.ben.b) B[k] = (B[k] || 0) + g.ben.b[k];
 }
 const guildaOn = () => !!(window.ONLINE && ACCT && ACCT.online);
+/* deixa a janela pronta antes do clique */
+async function guildaAdianta() {
+  if (!guildaOn() || !GL.min || GL.oc) return;
+  try {
+    GL.d = await api('guilda');
+  } catch (e) {}
+}
 async function guildaCurta() {
   if (!guildaOn()) return;
   try {
     GL.min = (await api('guilda?curta=1')).g;
     if (CH) calcStats(CH);
+    if (GL.min && !GL.d) guildaAdianta();
   } catch (e) {}
 }
 function guildaRecv(m) {
@@ -375,6 +383,8 @@ function metaSalao() {
 async function gFaz(o, dep) {
   if (GL.oc) return;
   GL.oc = 1;
+  const W = document.querySelector('#glW');
+  if (W) W.classList.add('ocup');
   try {
     const d = await api('guilda', { method: 'POST', body: ADMF.guildacd ? { ...o, livre: 1 } : o });
     if (d.custo) {
@@ -394,6 +404,41 @@ async function gFaz(o, dep) {
   } catch (e) {
     alertWin(esc(e.message));
     return null;
+  } finally {
+    GL.oc = 0;
+    document.querySelectorAll('#glW.ocup').forEach(x => x.classList.remove('ocup'));
+  }
+}
+/* doação: aparece na hora; o servidor confirma em seguida. Se ele ainda não sabia do ouro novo, salva e tenta outra vez */
+async function doaJa(v) {
+  if (GL.oc) return;
+  const d = GL.d,
+    volta = [d.g.ouro, d.eu.doou];
+  d.g.ouro += v;
+  d.eu.doou += v;
+  guildaTela();
+  sfx('coins');
+  GL.oc = 1;
+  const manda = () => api('guilda', { method: 'POST', body: { a: 'doa', v, id: CH.id } });
+  try {
+    let r;
+    try {
+      r = await manda();
+    } catch (e) {
+      if (!/não tem esse ouro/.test(e.message)) throw e;
+      saveAcct();
+      await cloudFlush();
+      r = await manda();
+    }
+    CH.gold = Math.max(0, CH.gold - r.custo);
+    gastoNo(r.cn);
+    saveAcct();
+    GL.d = r;
+    if (guildaAberta()) guildaTela();
+  } catch (e) {
+    [d.g.ouro, d.eu.doou] = volta;
+    if (guildaAberta()) guildaTela();
+    alertWin(esc(e.message));
   } finally {
     GL.oc = 0;
   }
@@ -585,7 +630,7 @@ function guildaTela() {
       <h4>${d.mem.length} de ${g.vagas} membros</h4>${d.mem.map(m => `<div class="glm c${m.cargo}"><i class="ond${m.on ? ' on' : ''}"></i>${icHD(CLS_I[m.c] || 'male')}<div><b>${esc(m.n || '?')}</b><small>nível ${fmt(m.l || 1)} · ${m.on ? 'online' : m.v ? 'visto há ' + durTxt(t - m.v) : 'offline'}</small></div><em>${C[m.cargo]}</em><span>${fmt(m.contrib)}<small>${fmt(m.sem)} na semana</small></span>${m.id !== OL.me && e.cargo > m.cargo && pode(2) ? `<button class="sbtn" data-gmm="${m.id}">Opções</button>` : '<u></u>'}</div>`).join('')}<div class="acts"><button class="sbtn" id="glSa">${pode(4) && d.mem.length === 1 ? 'Desfazer a guilda' : 'Sair da guilda'}</button></div>`,
     exp: () => {
       const r = e.exp.resta;
-      return `<div class="glex"><h3>Expedição da Guilda</h3><p>Um portal só para membros. Lá dentro o herói luta sozinho, os monstros têm <b>o seu nível</b> e dão <b>2,5 vezes mais experiência</b>. Cada um vale <b>3 pontos</b> para a guilda, e a cada 100 surge um guardião.</p>${barra(EXP_DIA - r, EXP_DIA, `usou ${r >= EXP_DIA ? '0 min' : durTxt(EXP_DIA - r)} de 2 h`, '#8a5cff')}<p class="mut">São 2 horas por dia para cada jogador, contadas pelo servidor. Volta à meia-noite. Sair guarda o tempo que sobrou.</p><div class="acts"><button class="gbtn big" id="glEx" ${r > 30000 || ADMF.guildacd ? '' : 'disabled'}>${ADMF.guildacd ? 'Entrar sem limite (ADM)' : r > 30000 ? `Entrar · restam ${durTxt(r)}` : 'Acabou por hoje'}</button></div>${gAdm()}</div>`;
+      return `<div class="glex"><h3>Expedição da Guilda</h3><p>Um portal só para membros. Lá dentro o herói luta sozinho, os monstros têm <b>o seu nível</b> e dão <b>2,5 vezes mais experiência</b>. Cada um vale <b>3 pontos</b> para a guilda, e a cada 100 surge um guardião. Ali só se ganha ouro e experiência.</p>${barra(EXP_DIA - r, EXP_DIA, `usou ${r >= EXP_DIA ? '0 min' : durTxt(EXP_DIA - r)} de 2 h`, '#8a5cff')}<p class="mut">São 2 horas por dia para cada jogador, contadas pelo servidor. Volta à meia-noite. Sair guarda o tempo que sobrou.</p><div class="acts"><button class="gbtn big" id="glEx" ${r > 30000 || ADMF.guildacd ? '' : 'disabled'}>${ADMF.guildacd ? 'Entrar sem limite (ADM)' : r > 30000 ? `Entrar · restam ${durTxt(r)}` : 'Acabou por hoje'}</button></div>${gAdm()}</div>`;
     },
     loja: () =>
       `<p class="nstat"><b>${fmt(e.moedas)}</b><span>moedas da guilda<small>1 moeda a cada 100 pontos que você faz para a guilda, mais doações e metas</small></span></p><div class="gllj">${d.loja
@@ -627,13 +672,12 @@ function guildaTela() {
           guildaTela();
         });
         q('#glUp', () => gFaz({ a: 'sobe' }, () => sfx('hammer')));
-        q('#glDg', async () => {
+        q('#glDg', () => {
           const v = Math.floor(+b.querySelector('#glDo').value || 0);
           if (v < 1000) return alertWin('O mínimo é 1.000 de ouro.');
           if (v > CH.gold) return alertWin('Você não tem esse ouro.');
-          saveAcct();
-          await cloudFlush();
-          gFaz({ a: 'doa', v, id: CH.id }, () => sfx('coins'));
+          if (e.doou + v > e.doaMax) return alertWin('Passou do limite de doação de hoje.');
+          doaJa(v);
         });
         L('gbn', k => gFaz({ a: 'bencao', k }, () => sfx('magic')));
         L('gme', i =>
@@ -781,12 +825,17 @@ async function expEntra() {
   }
 }
 setInterval(() => {
+  if (GL.min && !GL.d && !GL.pre && CH && SCREEN === 'game') {
+    GL.pre = 1;
+    setTimeout(guildaAdianta, 4000);
+  }
   if (!GL.exp || GL.ei) return;
   if (!RUN || RUN.d !== GDUN) {
     GL.exp = null;
     saveAcct();
-    api('guilda', { method: 'POST', body: { a: 'expFim' } }).catch(() => {});
-    GL.d = null;
+    api('guilda', { method: 'POST', body: { a: 'expFim' } })
+      .catch(() => {})
+      .then(guildaAdianta);
     return;
   }
   if (RELOGIO.agora() >= GL.exp.fim) {

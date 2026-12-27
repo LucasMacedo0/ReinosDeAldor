@@ -32,7 +32,7 @@ import {
   nextFloor,
   $set_nextFloor,
 } from '../combate/dano.js';
-import { giveGem, dropItem } from '../heroi/saque.js';
+import { giveGem } from '../heroi/saque.js';
 import { cosItem, cosmOf, equipCos } from '../heroi/cosmeticos.js';
 import { useNode } from '../../motor/controles.js';
 import { OL, olSend } from '../../rede/online.js';
@@ -561,21 +561,17 @@ const DROPS = {
     else if (r < 0.18) mat('couro_noturno', 1);
     else if (r < 0.6) mat('po_lunar', 1);
   },
-  neve(m) {
+  neve() {
     mat('coracao_gelo', 1 + (Math.random() < 0.3 ? 1 : 0));
     giveGem(2, 1);
-    dropItem(m, {});
   },
-  trovao(m) {
+  trovao() {
     mat('pena_trovao', 1 + (Math.random() < 0.3 ? 1 : 0));
     giveGem(2, 1);
-    dropItem(m, {});
   },
-  heroi(m) {
+  heroi() {
     banner('Descanse, herói', 'O fantasma finalmente encontrou paz');
     giveGem(2, 1);
-    dropItem(m, { set: Math.random() < 0.35 });
-    dropItem(m, {});
     mat('po_lunar', 4);
   },
 };
@@ -626,8 +622,6 @@ function premioBau() {
   log(`Baú: ${fmt(ouro)} de ouro e 5 poções de cada.`, 'y');
   const M = ['mitril', 'cristal', 'raiz'];
   mat(M[Math.floor(Math.random() * 3)], 2 + Math.floor(Math.random() * 4));
-  const eu = { lvl: L, x: P.x, y: P.y, boss: false, scale: 1 };
-  if (Math.random() < 0.45) dropItem(eu, {});
   if (Math.random() < 0.3) giveGem(2, 1);
   if (Math.random() < 0.05) petDrop(1, 0, 1);
   sfx('loot');
@@ -682,8 +676,6 @@ function portalMorte(m) {
     flash('#c58cff', 0.3);
     sfx('tadaa');
     giveGem(3, 1);
-    dropItem(m, { set: true });
-    dropItem(m, {});
     mat(Math.random() < 0.5 ? 'coracao_gelo' : 'pena_trovao', 2);
     mat('presa_sombria', 2);
     saveAcct();

@@ -5,7 +5,7 @@ import { CH, ADMF } from '../servicos/conta.js';
 import { CLASSES } from '../dados/classes/base.js';
 import { lsPvp } from '../dados/balanceamento-pvp.js';
 import { RAIDES, RD_MIT, QUESTS, CHEFES } from '../dados/chefes.js';
-import { rarAte } from '../dados/dungeons/niveis.js';
+import '../dados/dungeons/niveis.js';
 import {
   P,
   now,
@@ -140,7 +140,7 @@ function openPartidas(tab) {
     const card = n => {
       const R = RAIDES[n],
         B = CHEFES[R.chefe];
-      return `<div class="sl-c rd${n === 10 ? ' pes' : ''}"><i class="gig-p" style="background-image:url('${B.art}')"></i><b>${B.n}</b><span>${R.nome} · ${n} jogadores</span><small>${n === 10 ? '2.500 fichas, item Lendário, arma Relíquia do Colosso e título' : '800 fichas, item Épico e a Aura do Colosso'}</small>${pr(n)}<button class="gbtn" data-c="${n}">Criar sala</button></div>`;
+      return `<div class="sl-c rd${n === 10 ? ' pes' : ''}"><i class="gig-p" style="background-image:url('${B.art}')"></i><b>${B.n}</b><span>${R.nome} · ${n} jogadores</span><small>${n === 10 ? '2.500 fichas, 5 gemas, arma Relíquia do Colosso e título' : '800 fichas, 3 gemas e a Aura do Colosso'}</small>${pr(n)}<button class="gbtn" data-c="${n}">Criar sala</button></div>`;
     };
     h =
       `<div class="tabs"><button data-t="raide" aria-pressed="${k === 'raide'}">Raides</button><button data-t="batalha" aria-pressed="${k === 'batalha'}">Batalha 5×5</button></div>` +
@@ -1241,7 +1241,6 @@ function ptFim(m) {
       const dez = m.n === 10,
         w = wardOf();
       rw.fichas += dez ? 2500 : 800;
-      rw.item = rarAte(dez ? 4 : 3, CH.lvl);
       rw.gemas = dez ? 5 : 3;
       CH.tits = CH.tits || [];
       const ti = dez ? 'Domador do Vazio' : 'Quebra-Colosso';

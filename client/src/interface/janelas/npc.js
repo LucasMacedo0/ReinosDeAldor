@@ -1,5 +1,5 @@
 import './guarda-roupa.js'; // ordem de carga
-import { fmt, esc, pick } from '../../core/util.js';
+import { fmt, esc, pick, clamp } from '../../core/util.js';
 import { calcStats } from '../../regras/atributos.js';
 import { statLine, genItem } from '../../regras/itens.js';
 import { CH, saveAcct } from '../../servicos/conta.js';

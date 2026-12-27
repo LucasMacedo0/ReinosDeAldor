@@ -10,7 +10,7 @@ import { gq, GFX } from '../desenho/quadro.js';
    ondas de choque, marcas no chão, tremor de tela.
    Para criar um efeito novo, adicione uma entrada em FXP no fim do arquivo.
    ===================================================================== */
-const FX = { parts: [], projs: [], rings: [], beams: [], pillars: [], decals: [], tele: [], shake: 0, flash: null };
+const FX = { parts: [], projs: [], rings: [], beams: [], pillars: [], decals: [], tele: [], flash: null };
 const GLOW = {};
 function glowTex(col) {
   if (GLOW[col]) return GLOW[col];
@@ -124,9 +124,8 @@ function decal(x, y, o = {}) {
     seed: Math.random() * 1e4,
   });
 }
-function shake(m) {
-  FX.shake = Math.max(FX.shake, m);
-}
+/* v144: a tela não treme mais. Quem chama continua igual; aqui não acontece nada */
+function shake() {}
 function flash(col, a = 0.35) {
   FX.flash = { col, a, t: 0, life: 260 };
 }
@@ -219,8 +218,6 @@ function updFX(dt) {
   }
   FX.projs = FX.projs.filter(p => !p.dead && p.t < 4000);
   for (const t of FX.tele) t.t += dt;
-  FX.shake *= Math.pow(0.02, s);
-  if (FX.shake < 0.2) FX.shake = 0;
   if (FX.lit) {
     FX.lit.t += dt;
     if (FX.lit.t > FX.lit.life) FX.lit = null;

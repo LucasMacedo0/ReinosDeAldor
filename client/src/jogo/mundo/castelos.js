@@ -856,7 +856,6 @@ function saltaPara(v) {
   const [x, y] = efeet(P);
   ring(x, y, { r: 60, col: '#7fe8ff', life: 700, fill: 1 });
   $set_area('');
-  if (typeof olPos === 'function') olPos(1);
 }
 /* ---------- o rei ---------- */
 const favorDe = id => (CH.favor = CH.favor || {})[id] || 0;

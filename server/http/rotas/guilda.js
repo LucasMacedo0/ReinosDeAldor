@@ -45,7 +45,16 @@ async function guilda({ req, env, url, u }) {
   } catch (e) {
     return err('Inválido.');
   }
-  const m = await one('SELECT * FROM guild_mem WHERE user_id = ?', u.id),
+  const [[m, g0], eu] = await Promise.all([
+      DB.batch([
+        base.pp('SELECT * FROM guild_mem WHERE user_id = ?', u.id),
+        base.pp(
+          'SELECT * FROM guilds WHERE id = (SELECT guild_id FROM guild_mem WHERE user_id = ? AND guild_id > 0)',
+          u.id,
+        ),
+      ]).then(L => L.map(r => r.results[0])),
+      nome(u.id),
+    ]),
     dentro = m && m.guild_id > 0,
     a = String(b.a || ''),
     livre = !!b.livre && (await isAdmin(env, u)),
@@ -54,23 +63,28 @@ async function guilda({ req, env, url, u }) {
       !livre && falta > 0 && falta <= SAIU_MS
         ? `Você saiu de uma guilda há pouco. Espere ${Math.max(1, Math.ceil(falta / 60e3))} min.`
         : '',
-    ok = async x => json({ ...(x || {}), ...(await estado()) });
+    ok = async x => json({ ...(x || {}), ...(await estado()) }),
+    /* espera os avisos do mundo, que correm ao mesmo tempo que a resposta é montada */
+    fim = async r => {
+      const q = await r;
+      await Promise.all(base.avisos);
+      return q;
+    };
   const c = { ...base, env, u, b, a, m, livre, espera, ok };
   if (!dentro) {
     const acao = SEM_GUILDA.get(a);
-    if (acao) return acao(c);
+    if (acao) return fim(acao(c));
     return err('Você não está numa guilda.');
   }
   const gid = m.guild_id,
-    g = await fecha(await one('SELECT * FROM guilds WHERE id = ?', gid));
+    g = await fecha(g0);
   if (!g) return err('Guilda não encontrada.');
-  const eu = await nome(u.id),
-    pode = c => m.cargo >= c,
+  const pode = c => m.cargo >= c,
     nao = err('Seu cargo não permite isso.', 403),
     alvo = async () =>
       +b.uid === u.id ? null : one('SELECT * FROM guild_mem WHERE user_id = ? AND guild_id = ?', +b.uid || 0, gid);
   const acao = COM_GUILDA.get(a);
-  if (acao) return acao({ ...c, gid, g, eu, pode, nao, alvo });
+  if (acao) return fim(acao({ ...c, gid, g, eu, pode, nao, alvo }));
   return err('Ação desconhecida.');
 }
 

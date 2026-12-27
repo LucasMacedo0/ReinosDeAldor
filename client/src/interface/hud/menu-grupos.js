@@ -10,6 +10,7 @@ import { ic, SCREEN, uiCloseAll, openWin } from '../base.js';
 import { openBag } from '../janelas/mochila.js';
 import { LAY } from './arranjo.js';
 import { celOn } from './celular.js';
+import { MACRO, toggleMacro } from '../../jogo/combate/macro.js';
 /* =====================================================================
    MENU EM GRUPOS (v110) — a barra de cima ficou com poucos botões. Cada
    grupo abre uma janela com o que tem a ver com ele. Os botões antigos
@@ -44,9 +45,7 @@ const GRUPOS = [
       raide: 'chefes e times',
       wheel: 'gastar seus pontos',
       skills: 'magias e barra',
-      macro: 'lutar sozinho',
-      atk: 'ataque automático',
-      seguir: 'ir atrás do alvo',
+      macro: 'escolher as habilidades',
     },
   },
   {
@@ -77,6 +76,12 @@ const GRUPOS = [
       gift: 'usar um código',
     },
   },
+];
+/* v144: o que se liga e desliga toda hora fica na tela, ao lado do Social (o celular já tem os botões redondos) */
+const RAPIDOS = [
+  ['macro', 'Macro'],
+  ['atk', 'Ataque'],
+  ['seguir', 'Seguir'],
 ];
 const LIGA_DESLIGA = /^(atk|seguir)$/;
 const TECLA_DE = {
@@ -111,6 +116,8 @@ const temPonto = b => {
     f.className = 'tf1';
     f.innerHTML = `<span class="tfn">${g.n}</span>`;
     for (const k in g.L) if (todos.has(k)) f.append(todos.get(k));
+    /* os botões antigos de ligar continuam aqui, escondidos: guardam o estado e o atalho */
+    if (g.id === 'combate') for (const k of ['atk', 'seguir']) if (todos.has(k)) f.append(todos.get(k));
     filas.append(f);
   }
   /* a barra que aparece no computador */
@@ -122,11 +129,42 @@ const temPonto = b => {
       g => `<button class="tb frame" data-tg="${g.id}" style="--c:${g.c}" aria-label="${g.n}" aria-haspopup="dialog">
         <span>${ic(g.i)}</span><span class="lb">${g.n}</span><i class="dot" hidden></i></button>`,
     ).join('');
+  const rap = document.createElement('div');
+  rap.id = 'rapido';
+  rap.innerHTML = RAPIDOS.map(
+    ([k, n]) =>
+      `<button class="tb frame" data-rp="${k}" aria-pressed="false" aria-label="${n}"><span>${todos.get(k).querySelector('[data-i]').innerHTML || ic(k === 'macro' ? 'sands-of-time' : k === 'atk' ? 'crossed-swords' : 'boot-prints')}</span><span class="lb">${n}</span><i class="luz"></i></button>`,
+  ).join('');
+  rap.querySelectorAll('[data-rp]').forEach(b => {
+    b.onclick = () => {
+      if (!CH) return;
+      b.dataset.rp === 'macro' ? toggleMacro() : todos.get(b.dataset.rp).click();
+      rapEstado();
+    };
+  });
+  barra110.append(rap);
   $('top').append(barra110);
   barra110.querySelectorAll('[data-tg]').forEach(b => {
     b.onclick = () => (b.dataset.tg === 'bag' ? openBag() : openGrupo(b.dataset.tg));
   });
 })();
+
+/* acende o que está ligado */
+function rapEstado() {
+  const r = $('rapido');
+  if (!r || !CH || celOn()) return;
+  r.querySelectorAll('[data-rp]').forEach(b => {
+    const k = b.dataset.rp,
+      on = k === 'macro' ? !!MACRO.on : botaoDe(k).classList.contains('on');
+    if (b.classList.contains('on') === on && b.dataset.v) return;
+    b.dataset.v = 1;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+    const t = TECLA_DE[k] && keyOf(TECLA_DE[k]) ? ` (${keyLabel(keyOf(TECLA_DE[k]))})` : '';
+    b.title = `${b.querySelector('.lb').textContent}: ${on ? 'ligado' : 'desligado'}${t}`;
+  });
+}
+setInterval(() => SCREEN === 'game' && rapEstado(), 300);
 
 function openGrupo(id) {
   const g = GRUPOS.find(q => q.id === id);

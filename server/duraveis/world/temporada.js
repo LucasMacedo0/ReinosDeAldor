@@ -1,11 +1,6 @@
 /* TEMPORADA: o jogo manda os avisos em pacote ('tp') e o começo de cada encontro ('tpi'). Quem conta é
    servicos/temporada.js. Invasão e chefes do mundo são contados direto daqui (tpDe). */
-import {
-  tpAtiva,
-  tpEncontro,
-  tpEstado,
-  tpPodeComecar,
-} from '../../../client/src/compartilhado/temporada-regras.js';
+import { tpAtiva, tpEncontro, tpEstado, tpPodeComecar } from '../../../client/src/compartilhado/temporada-regras.js';
 import { srvDe } from '../../servicos/progresso.js';
 import { tpAvisos, tpMexe, tpServidor } from '../../servicos/temporada.js';
 

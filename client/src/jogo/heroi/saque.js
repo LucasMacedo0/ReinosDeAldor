@@ -5,6 +5,7 @@ import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
 import { GEM_TIERS, GEMS, RARITIES } from '../../dados/itens.js';
 import { dgPorNivel, DG_DROP } from '../../dados/dungeons/niveis.js';
+import { DUNGEONS } from '../../dados/dungeons/dungeons.js';
 import { RUN } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { FXP, efeet } from '../../motor/efeitos/particulas.js';
@@ -55,7 +56,10 @@ const gemVenda = t => Math.round((400 + CH.lvl * 60) * 0.25 * Math.pow(3, t - 1)
    --------------------------------------------------------------------- */
 const SORTE = { fila: [], n: 0, t: 0, manda: null, nasc: 0, elite: 0, totem: null };
 const noServidor = () => !!(window.ONLINE && SORTE.manda && SORTE.manda());
+/* v144: equipamento só cai nas dungeons da lista. Expedição da guilda, covil, portal, arredores e o resto do mundo não dão item */
+const dungeonDeItens = () => !!(RUN && !RUN.d.guilda && DUNGEONS.some(d => d.id === RUN.d.id));
 function dropItem(m, o = {}) {
+  if (!dungeonDeItens()) return;
   if (o.r != null || !noServidor()) return solta({ lvl: m.lvl, boss: m.boss, xy: efeet(m) }, o);
   const dg = RUN && DG_DROP[RUN.d.id] ? RUN.d.id : dgPorNivel(CH.lvl);
   SORTE.fila.push({ m: { lvl: m.lvl, boss: m.boss, xy: efeet(m) }, o, dg, t: Date.now(), run: RUN });
@@ -128,6 +132,7 @@ export {
   sorteChega,
   giveGem,
   dropItem,
+  dungeonDeItens,
   lootPet,
   handleLoot,
   dismantle,

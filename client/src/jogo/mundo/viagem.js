@@ -270,6 +270,7 @@ function runMonSpr(d, k) {
 function loadFloor() {
   const d = RUN.d,
     fi = (RUN.fi = floorInfo(d, RUN.floor));
+  soltaChao(MAP);
   $set_MAP(buildDungeon({ ...d, mapa: fi.mapa, deco: fi.a.deco }));
   $set_MONS([]);
   $set_ALLY([]);

@@ -220,7 +220,6 @@ async function cloudFlush() {
       cloudStatus('ok');
       if (r.backup) {
         CLOUD.bk = Date.now();
-        if (CH) log('Cópia de segurança do seu progresso guardada no servidor.', 'b');
       }
     } catch (e) {
       CLOUD.dirty = true;

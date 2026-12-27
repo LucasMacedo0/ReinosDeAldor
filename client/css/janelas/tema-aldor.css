@@ -13,7 +13,9 @@
 
 /* ---------- a janela ---------- */
 .win {
-  border: 15px solid transparent;
+  /* a borda tem a largura da linha dourada: o fundo azul encosta nela, sem vão */
+  border: 7px solid transparent;
+  padding: 12px 20px 20px;
   border-radius: 0;
   background:
     radial-gradient(90% 40% at 50% 0, rgba(99, 180, 230, 0.09), transparent 70%) padding-box,
@@ -143,7 +145,8 @@
 }
 @media (max-width: 640px) {
   .win {
-    border-width: 11px;
+    border-width: 5px;
+    padding: 10px 14px 16px;
     border-image-width: 20px;
   }
   .win > h2 {
@@ -190,7 +193,7 @@ body.cel #runBox .runB {
 #login .card,
 #chars .card,
 #create .cr > .frame {
-  border: 14px solid transparent;
+  border: 6px solid transparent;
   border-radius: 0;
   background:
     radial-gradient(90% 40% at 50% 0, rgba(99, 180, 230, 0.09), transparent 70%) padding-box,

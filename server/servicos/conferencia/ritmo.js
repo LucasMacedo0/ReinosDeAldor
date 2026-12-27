@@ -50,7 +50,8 @@ export function ritmo(f, lvl, loc, tab, ev, ajuda) {
     k * dif * xpMob(L) * 1.75 * pen * (1 + (f.xp + 115) / 100) * (ev.xp || 1) * (loc.id === 'guilda' ? 2.5 : 1) * 1.3;
   o.w +=
     k * dif * OURO_DG * (4 + L * 1.1) * 2.4 * (1 + (f.ouro + 100) / 100) * (ev.gold || 1) +
-    k * (10 + 2.2 * L) * 6 * (1 + f.mf / 150) * (ev.drop || 1);
+    /* expedição da guilda não dá item: ali só entra ouro */
+    (loc.id === 'guilda' ? 0 : k * (10 + 2.2 * L) * 6 * (1 + f.mf / 150) * (ev.drop || 1));
   return o;
 }
 

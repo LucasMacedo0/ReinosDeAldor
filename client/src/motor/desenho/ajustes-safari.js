@@ -1,5 +1,5 @@
 import './quadro.js'; // ordem de carga
-import { APPLE } from './carimbos.js';
+import { APPLE, CELULAR } from './carimbos.js';
 import { lx, ctx } from './quadro.js';
 /* =====================================================================
    IPHONE, IPAD E SAFARI (v105)
@@ -12,7 +12,77 @@ import { lx, ctx } from './quadro.js';
    · Quem muda depois de guardado é copiado de novo; quem muda sempre
      continua como antes.
    ===================================================================== */
-const ALB = { N: 2048, MIN: 257 * 256, MAXP: 3, pgs: [], ger: 1, cop: 0, dir: 0, alb: 0 };
+const ALB = { N: 2048, MIN: 257 * 256, MAXP: 4, pgs: [], ger: 1, vez: 0, cop: 0, dir: 0, alb: 0 };
+/* ---------------------------------------------------------------------
+   v144, celular: as folhas grandes (cidade em HD, magias, armas) somavam
+   mais de 500 MB abertas. O aparelho jogava fora e abria a mesma folha de
+   novo no meio da luta. Agora cada pedaço usado vira um recorte pequeno e a
+   folha grande pode ser solta. O desenho é o mesmo, ponto por ponto.
+   --------------------------------------------------------------------- */
+const REC = { m: new WeakMap(), L: [], px: 0, max: 13e6, t: 0, vistos: 0 };
+const desenhaCru = CanvasRenderingContext2D.prototype.drawImage;
+function recorte(im, a, b, c, d) {
+  if (!(im instanceof HTMLImageElement)) return null;
+  let F = REC.m.get(im);
+  if (!F) {
+    const area = im.naturalWidth * im.naturalHeight;
+    if (!area) return null;
+    REC.m.set(im, (F = { area, q: area < 1.4e6 ? null : new Map() }));
+  }
+  if (!F.q) return null;
+  if (
+    !(a >= 0 && b >= 0 && c > 0 && d > 0) ||
+    c * d > 1.2e6 ||
+    (a | 0) !== a ||
+    (b | 0) !== b ||
+    (c | 0) !== c ||
+    (d | 0) !== d
+  )
+    return null;
+  const k = ((a * 8192 + b) * 8192 + c) * 8192 + d;
+  let e = F.q.get(k);
+  if (e && e.c) {
+    e.u = ++REC.t;
+    return e.c;
+  }
+  /* só guarda o que se repete */
+  if (!e) {
+    if (F.q.size > 3000) F.q.clear();
+    F.q.set(k, (e = { n: 0, c: null, u: 0 }));
+  }
+  if (++e.n < 3) return null;
+  const t = document.createElement('canvas');
+  t.width = c;
+  t.height = d;
+  desenhaCru.call(t.getContext('2d'), im, a, b, c, d, 0, 0, c, d);
+  e.c = t;
+  e.u = ++REC.t;
+  e.F = F;
+  e.k = k;
+  REC.L.push(e);
+  REC.px += c * d;
+  if (REC.px > REC.max) {
+    REC.L.sort((p, q) => q.u - p.u);
+    while (REC.px > REC.max * 0.7 && REC.L.length > 8) {
+      const v = REC.L.pop();
+      REC.px -= v.c.width * v.c.height;
+      v.F.q.delete(v.k);
+      v.c.width = v.c.height = 0;
+    }
+  }
+  return t;
+}
+if (CELULAR && !APPLE)
+  ctx.drawImage = function (im, a, b, c, d) {
+    if (arguments.length > 5) {
+      const r = recorte(im, a, b, c, d);
+      if (r) {
+        const [, , , , , x, y, w, h] = arguments;
+        return desenhaCru.call(this, r, 0, 0, c, d, x, y, w, h);
+      }
+    }
+    return desenhaCru.apply(this, arguments);
+  };
 if (APPLE)
   (function () {
     /* conta as mudanças de cada tela de desenho */
@@ -70,7 +140,7 @@ if (APPLE)
       c.height = h;
       const g = c.getContext('2d');
       g.imageSmoothingEnabled = false;
-      return { c, g, x: 0, y: 0, h: 0 };
+      return { c, g, x: 0, y: 0, h: 0, ger: 0 };
     };
     const lugar = (w, h) => {
       // prateleiras: enche uma linha, depois a de baixo
@@ -92,12 +162,12 @@ if (APPLE)
         ALB.pgs.push(nova(N, N));
         return lugar(w, h);
       }
-      for (const p of ALB.pgs) {
-        p.g.clearRect(0, 0, N, N);
-        p.x = p.y = p.h = 0;
-      }
-      ALB.ger++;
-      return lugar(w, h); // cheio: recomeça (só acontece de vez em quando)
+      /* cheio: limpa só a folha mais antiga. Antes limpava todas, e tudo o que estava na tela era copiado de novo no mesmo quadro */
+      const p = ALB.pgs[ALB.vez++ % ALB.pgs.length];
+      p.g.clearRect(0, 0, N, N);
+      p.x = p.y = p.h = 0;
+      p.ger++;
+      return lugar(w, h);
     };
     const INF = new WeakMap(),
       bmp = window.ImageBitmap;
@@ -114,7 +184,7 @@ if (APPLE)
       let e = INF.get(im);
       if (!e) INF.set(im, (e = { v: -1, n: 0, tr: 0, ger: 0 }));
       const v = im._mv | 0;
-      if (e.ok && e.v === v && (e.g || e.ger === ALB.ger)) return e;
+      if (e.ok && e.v === v && (e.g || e.ger === e.p.ger)) return e;
       if (e.v !== v) {
         if (e.ok && ++e.tr > 12) e.fora = 1;
         e.v = v;
@@ -131,7 +201,8 @@ if (APPLE)
         e.x = x + 1;
         e.y = y + 1;
         e.g = 0;
-        e.ger = ALB.ger;
+        e.p = p;
+        e.ger = p.ger;
       } else {
         const p = e.c && e.g && e.c.width === w && e.c.height === h ? { c: e.c, g: e.c.getContext('2d') } : nova(w, h);
         p.g.clearRect(0, 0, w, h);
@@ -146,6 +217,13 @@ if (APPLE)
     }
     function liga(g) {
       g.drawImage = function (im, a, b, c, d, x, y, w, h) {
+        if (arguments.length > 5) {
+          const r = recorte(im, a, b, c, d);
+          if (r) {
+            im = r;
+            a = b = 0;
+          }
+        }
         const e = acha(im);
         if (!e) {
           ALB.dir++;

@@ -95,7 +95,7 @@ function pedeNpc(im) {
     const c = new Image();
     h = im._hd = { c, q: new Map(), ok: 0 };
     c.onload = () => (h.ok = 1);
-    c.src = `assets/chars/hd/npc_${im._npc}.webp?v=143`;
+    c.src = `assets/chars/hd/npc_${im._npc}.webp?v=144`;
   }
   return h.ok ? h : null;
 }
@@ -103,6 +103,8 @@ const sv0 = sv93;
 $set_sv93((im, row, col, ja) => {
   if (!im || (!im._npc && (!im._hdL || !im._ok || !A.hdHeroi)) || GFX.lvl === 'baixa' || (!ja && !gq().glow))
     return sv0(im, row, col, ja);
+  /* morador: o arquivo HD traz só parado e andando (4 linhas); o resto usa a folha comum */
+  if (im._npc && row > 3) return sv0(im, row, col, ja);
   const h = im._npc ? pedeNpc(im) : pede(im);
   if (!h) return sv0(im, row, col, ja);
   const k = row * 32 + col;
@@ -112,7 +114,7 @@ $set_sv93((im, row, col, ja) => {
     const g = q.getContext('2d');
     g.imageSmoothingQuality = 'high';
     g.drawImage(h.c, col * 128, row * 128, 128, 128, 0, 0, 192, 192);
-    if (h.q.size > 48) h.q.delete(h.q.keys().next().value);
+    if (h.q.size > (im._npc && MAX < 3 ? 20 : 48)) h.q.delete(h.q.keys().next().value);
     h.q.set(k, q);
   }
   return q;

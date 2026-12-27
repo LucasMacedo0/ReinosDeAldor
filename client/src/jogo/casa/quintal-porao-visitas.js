@@ -2,13 +2,13 @@ import '../pets/lados.js'; // ordem de carga
 import { esc, pick, T, fmt, $, D4, cheb, ri, clamp } from '../../core/util.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { calcStats, STATS, monStats } from '../../regras/atributos.js';
-import { genItem } from '../../regras/itens.js';
+import '../../regras/itens.js';
 import { CH, saveAcct, ACCT } from '../../servicos/conta.js';
 import { cloudSave, api } from '../../servicos/nuvem.js';
 import { MONSTERS } from '../../dados/monstros.js';
 import { RARITIES, MATS, GEM_TIERS, GEMS, PETS } from '../../dados/itens.js';
 import { SHOPS_BASE } from '../../dados/lojas.js';
-import { rarAte } from '../../dados/dungeons/niveis.js';
+import '../../dados/dungeons/niveis.js';
 import {
   P,
   CITIZ,
@@ -1021,11 +1021,6 @@ function porCava(x, y) {
     const v = porPremio() * 14;
     CH.gold += v;
     giveGem(p.n > 2 ? 2 : 1);
-    if (Math.random() < 0.3) {
-      const it = genItem(CH.lvl, CH.cls, { r: rarAte(3, CH.lvl) });
-      CH.inv.push(it);
-      log(`O baú tinha: ${it.name}!`, 'loot', RARITIES[it.r].c);
-    }
     txt(`Baú! +${fmt(v)} ouro`);
     sfx('tadaa');
   }
@@ -1117,9 +1112,7 @@ function porChefe(x, y) {
     const v = porPremio() * 40;
     CH.gold += v;
     giveGem(3);
-    const it = genItem(CH.lvl, CH.cls, { r: rarAte(Math.random() < 0.2 ? 4 : 3, CH.lvl) });
-    CH.inv.push(it);
-    log(`${m.M.n} caiu! Você ganhou ${fmt(v)} ouro, uma gema e ${it.name}.`, 'loot', RARITIES[it.r].c);
+    log(`${m.M.n} caiu! Você ganhou ${fmt(v)} ouro e uma gema.`, 'loot', '#ffd166');
     sfx('tadaa');
     flash('#ffe08a', 0.3);
     saveAcct();

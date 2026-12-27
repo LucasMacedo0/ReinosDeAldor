@@ -42,8 +42,10 @@ export function contextoGuilda(env, u) {
     ),
   ];
   const nome = id => apelido(env, id);
-  const avisa = (uid, g) => mundo(env, { act: 'guild', uid, g }),
-    toca = gid => mundo(env, { act: 'gmuda', gid });
+  /* avisos para o mundo: saem junto com o resto, sem segurar a resposta. A rota espera todos antes de terminar */
+  const avisos = [],
+    avisa = (uid, g) => void avisos.push(mundo(env, { act: 'guild', uid, g })),
+    toca = gid => void avisos.push(mundo(env, { act: 'gmuda', gid }));
   /* o tempo de subir de nível acabou? */
   const fecha = async g => {
     if (g && g.sobe && now >= g.sobe) {
@@ -76,70 +78,68 @@ export function contextoGuilda(env, u) {
     await run('UPDATE guild_mem SET exp_i = 0, exp_ms = ? WHERE user_id = ? AND exp_i = ?', us, u.id, m.exp_i);
     return { ms: m.exp_d === d ? us : 0, ativa: 0 };
   };
+  /* v144: tudo o que a janela mostra sai numa ida só ao banco (eram treze, uma esperando a outra) */
   const estado = async () => {
-    const m = await one('SELECT * FROM guild_mem WHERE user_id = ?', u.id),
+    const sm = semBR(now),
+      MG = '(SELECT guild_id FROM guild_mem WHERE user_id = ?1 AND guild_id > 0)',
+      ult = (campo, de) =>
+        `(SELECT ${campo} FROM chars c WHERE c.user_id = ${de}.user_id AND deleted = 0 ORDER BY updated DESC LIMIT 1)`;
+    const [rm, rg, rM, rp, rl, rmu, rch, rc, rpd] = (
+      await DB.batch([
+        pp('SELECT * FROM guild_mem WHERE user_id = ?1', u.id),
+        pp(`SELECT * FROM guilds WHERE id = ${MG}`, u.id),
+        pp(
+          `SELECT m.user_id AS id, m.cargo, m.contrib, CASE WHEN m.sem = ?2 THEN m.semx ELSE 0 END AS sem, m.entrou, ${ult('name', 'm')} AS n, ${ult('cls', 'm')} AS c, ${ult('lvl', 'm')} AS l, (SELECT MAX(updated) FROM chars c WHERE c.user_id = m.user_id) AS v FROM guild_mem m WHERE m.guild_id = ${MG} ORDER BY m.cargo DESC, m.contrib DESC`,
+          u.id,
+          sm,
+        ),
+        pp(
+          `SELECT p.user_id AS id, p.ts, ${ult('name', 'p')} AS n, ${ult('lvl', 'p')} AS l FROM guild_ped p WHERE p.guild_id = ${MG} AND p.conv = 0 ORDER BY p.ts LIMIT 40`,
+          u.id,
+        ),
+        pp(`SELECT txt, ts FROM guild_log WHERE guild_id = ${MG} ORDER BY id DESC LIMIT 25`, u.id),
+        pp(
+          `SELECT id, user_id AS u, nome AS n, txt, ts FROM guild_mural WHERE guild_id = ${MG} ORDER BY id DESC LIMIT 30`,
+          u.id,
+        ),
+        pp('SELECT MAX(lvl) AS l FROM chars WHERE user_id = ?1 AND deleted = 0', u.id),
+        pp(
+          'SELECT g.id, g.nome, g.icone, g.lvl FROM guild_ped p JOIN guilds g ON g.id = p.guild_id WHERE p.user_id = ?1 AND p.conv = 1',
+          u.id,
+        ),
+        pp('SELECT guild_id FROM guild_ped WHERE user_id = ?1 AND conv = 0', u.id),
+      ])
+    ).map(r => r.results);
+    const m = rm[0],
+      ch = rch[0],
       cfg = { criar: CRIA, brasao: BRASAO, cargos: CARGOS };
-    if (!m || !m.guild_id) {
-      const c = (
-          await DB.prepare(
-            'SELECT g.id, g.nome, g.icone, g.lvl FROM guild_ped p JOIN guilds g ON g.id = p.guild_id WHERE p.user_id = ? AND p.conv = 1',
-          )
-            .bind(u.id)
-            .all()
-        ).results,
-        pd = (
-          await DB.prepare('SELECT guild_id FROM guild_ped WHERE user_id = ? AND conv = 0').bind(u.id).all()
-        ).results.map(x => x.guild_id);
+    if (!m || !m.guild_id)
       return {
         g: null,
-        conv: c,
-        ped: pd,
+        conv: rc,
+        ped: rpd.map(x => x.guild_id),
         cfg,
         agora: now,
         esp: m && m.saiu > now && m.saiu - now <= SAIU_MS ? m.saiu : 0,
       };
-    }
-    const g = await fecha(await one('SELECT * FROM guilds WHERE id = ?', m.guild_id));
+    const M = rM,
+      ped = m.cargo >= 1 ? rp : [],
+      lg = rl,
+      mural = rmu;
+    const [g, on, e] = await Promise.all([
+      fecha(rg[0]),
+      mundo(env, { act: 'online', ids: M.map(x => x.id) }).then(r => (r || {}).on || {}),
+      exped(m),
+    ]);
     if (!g) return { g: null, cfg, agora: now, conv: [], ped: [] };
-    const M = (
-      await DB.prepare(
-        `SELECT m.user_id AS id, m.cargo, m.contrib, CASE WHEN m.sem = ? THEN m.semx ELSE 0 END AS sem, m.entrou, (SELECT name FROM chars c WHERE c.user_id = m.user_id AND deleted = 0 ORDER BY updated DESC LIMIT 1) AS n, (SELECT cls FROM chars c WHERE c.user_id = m.user_id AND deleted = 0 ORDER BY updated DESC LIMIT 1) AS c, (SELECT lvl FROM chars c WHERE c.user_id = m.user_id AND deleted = 0 ORDER BY updated DESC LIMIT 1) AS l, (SELECT MAX(updated) FROM chars c WHERE c.user_id = m.user_id) AS v FROM guild_mem m WHERE m.guild_id = ? ORDER BY m.cargo DESC, m.contrib DESC`,
-      )
-        .bind(semBR(now), g.id)
-        .all()
-    ).results;
-    const on = ((await mundo(env, { act: 'online', ids: M.map(x => x.id) })) || {}).on || {};
     for (const x of M) {
       x.on = on[x.id] ? 1 : 0;
       if (x.n) x.n = nomeOk(x.n, x.id);
     }
-    const ped =
-      m.cargo >= 1
-        ? (
-            await DB.prepare(
-              'SELECT p.user_id AS id, p.ts, (SELECT name FROM chars c WHERE c.user_id = p.user_id AND deleted = 0 ORDER BY updated DESC LIMIT 1) AS n, (SELECT lvl FROM chars c WHERE c.user_id = p.user_id AND deleted = 0 ORDER BY updated DESC LIMIT 1) AS l FROM guild_ped p WHERE p.guild_id = ? AND p.conv = 0 ORDER BY p.ts LIMIT 40',
-            )
-              .bind(g.id)
-              .all()
-          ).results
-        : [];
     for (const x of ped) if (x.n) x.n = nomeOk(x.n, x.id);
-    const lg = (
-        await DB.prepare('SELECT txt, ts FROM guild_log WHERE guild_id = ? ORDER BY id DESC LIMIT 25').bind(g.id).all()
-      ).results,
-      mural = (
-        await DB.prepare(
-          'SELECT id, user_id AS u, nome AS n, txt, ts FROM guild_mural WHERE guild_id = ? ORDER BY id DESC LIMIT 30',
-        )
-          .bind(g.id)
-          .all()
-      ).results,
-      e = await exped(m),
-      sm = semBR(now),
-      cp = JSON.parse(m.compras || '{}'),
+    const cp = JSON.parse(m.compras || '{}'),
       mine = cp.s === sm ? cp : { s: sm },
-      ben = JSON.parse(g.ben || 'null'),
-      ch = await one('SELECT MAX(lvl) AS l FROM chars WHERE user_id = ? AND deleted = 0', u.id);
+      ben = JSON.parse(g.ben || 'null');
     return {
       agora: now,
       cfg,
@@ -224,7 +224,7 @@ export function contextoGuilda(env, u) {
     await toca(gid);
   };
 
-  return { DB, now, one, run, pp, diz, nome, avisa, toca, fecha, exped, estado, entra, entrou, tira };
+  return { avisos, DB, now, one, run, pp, diz, nome, avisa, toca, fecha, exped, estado, entra, entrou, tira };
 }
 
 /* compras e metas já usadas nesta semana. cp0 é o texto guardado, para a gravação falhar se outra mudou no meio */

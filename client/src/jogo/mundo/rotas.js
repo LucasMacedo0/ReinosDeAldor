@@ -1,13 +1,13 @@
 import '../combate/golpe-final.js'; // ordem de carga
 import { $, T, cheb, pick, fmt, esc, ri, today, D4, clamp } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
-import { genItem } from '../../regras/itens.js';
+import '../../regras/itens.js';
 import { CH, ACCT, salvaJa } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
 import { MONSTERS } from '../../dados/monstros.js';
 import { MATS } from '../../dados/itens.js';
 import { ESTRADAS } from '../../dados/estradas.js';
-import { rarAte } from '../../dados/dungeons/niveis.js';
+import '../../dados/dungeons/niveis.js';
 import { DUNGEONS } from '../../dados/dungeons/dungeons.js';
 import {
   MAP,
@@ -57,7 +57,7 @@ import { floorInfo } from '../dungeon/andares.js';
 import { enterCity, makePlayer, $set_monLevel, monLevel, $set_enterCity } from './viagem.js';
 import { makeMon, findFree } from '../combate/monstros.js';
 import { $set_killMon, killMon } from '../combate/dano.js';
-import { giveGem, handleLoot } from '../heroi/saque.js';
+import { giveGem } from '../heroi/saque.js';
 import { $set_updCitizens, updCitizens, spawnPet } from '../pets/aliados.js';
 import { $set_zoneName, zoneName, label, $set_area } from '../../motor/desenho/quadro.js';
 import { $set_useNode, useNode } from '../../motor/controles.js';
@@ -524,27 +524,20 @@ function rotaPremio(x, y, grande) {
     pr = [`${fmt(ouro)} ouro`];
   CH.gold += ouro;
   sfx('tadaa');
-  const it = r => {
-      const i = genItem(L, CH.cls, r ? { r: rarAte(3, L) } : {});
-      handleLoot(i);
-      pr.push(i.name);
-    },
-    mat = (k, n) => {
-      CH.mats[k] = (CH.mats[k] || 0) + n;
-      pr.push(`${n}× ${MATS[k].n}`);
-    };
+  const mat = (k, n) => {
+    CH.mats[k] = (CH.mats[k] || 0) + n;
+    pr.push(`${n}× ${MATS[k].n}`);
+  };
   if (grande) {
-    it(1);
     giveGem(2);
     pr.push('1 gema');
     mat('cristal', ri(1, 2));
   } else {
     const q = Math.random();
-    if (q < 0.4) it(0);
-    else if (q < 0.6) {
+    if (q < 0.25) {
       giveGem(1);
       pr.push('1 gema');
-    } else if (q < 0.85) mat(pick(['ferro', 'prata', 'ouro']), ri(3, 7));
+    } else if (q < 0.75) mat(pick(['ferro', 'prata', 'ouro']), ri(3, 7));
     else {
       CH.ph += 3;
       CH.pm += 3;

@@ -5,6 +5,7 @@ import { CLOUD } from '../servicos/nuvem.js';
 import {
   MAP,
   dt,
+  dpr,
   TX,
   $set_lastSave,
   lastSave,
@@ -28,7 +29,7 @@ import { updArena } from '../jogo/combate/arena.js';
 import { updParty } from '../jogo/heroi/grupo.js';
 import { updFishing } from '../jogo/profissoes/pesca.js';
 import { updWeather } from '../jogo/mundo/clima.js';
-import { render, zoomTela, ZOOM, gfxTick } from '../motor/desenho/quadro.js';
+import { render, zoomTela, ZOOM, gfxTick, GFX } from '../motor/desenho/quadro.js';
 import { chaoFolga } from '../motor/desenho/chao.js';
 import { SCREEN, log } from '../interface/base.js';
 import { drawTitle } from '../interface/entrada/titulo.js';
@@ -37,6 +38,7 @@ import { uiTick } from '../interface/hud/hud.js';
 import { drawFishUI } from '../interface/janelas/pesca.js';
 import { zoomChefe79 } from '../interface/hud/tela-livre.js';
 /* ---------------- laço ---------------- */
+const VOLTA_MON = 4500; // v144: era 3 s
 let titT = 0,
   last = performance.now(),
   VT = performance.now();
@@ -55,10 +57,10 @@ function passo(t) {
   }
   if (RUN && !RUN.espera2) {
     if (!RUN.bossAlive || MONS.length < 4) {
-      // cada monstro volta 3 s depois de cair
+      // cada monstro volta 4,5 s depois de cair
       const F = RUN.volta || (RUN.volta = []),
         falta = maxMon() - MONS.length;
-      while (F.length < falta) F.push(now + 3000);
+      while (F.length < falta) F.push(now + VOLTA_MON);
       if (falta <= 0) F.length = 0;
       else if (F.length && now >= F[0]) {
         F.shift();
@@ -107,7 +109,8 @@ function parado(ms) {
   if (ms > 60000 && typeof progParado === 'function') progParado(ms);
 }
 /* v107: um erro num quadro nunca para o jogo: o próximo quadro sempre vem */
-let FALHA = 0;
+let FALHA = 0,
+  BOM = 0;
 /* erro dentro do jogo: fica guardado e aparece no chat, para dar para contar o que foi */
 const ERROS = new Set();
 function erroVisto(e) {
@@ -139,14 +142,18 @@ function erroVisto(e) {
 function frame(t) {
   try {
     quadro(t);
+    /* v144: dois segundos sem tropeço zeram a conta. Antes ela só crescia, e o jogo ficava em 5 quadros por segundo */
+    if (FALHA && ++BOM > 120) FALHA = BOM = 0;
   } catch (e) {
+    BOM = 0;
     if (FALHA++ < 5) console.error(e);
     erroVisto(e);
-    setTimeout(() => requestAnimationFrame(frame), FALHA > 50 ? 200 : 16);
+    setTimeout(() => requestAnimationFrame(frame), FALHA > 50 ? 100 : 16);
   }
 }
 function quadro(t) {
   if (CLOUD.halt) return; // conta aberta em outro lugar: o jogo para aqui
+  const ini = performance.now();
   if (t - last > 20000 && SCREEN === 'game') parado(t - last);
   gfxTick(t);
   if (ZOOM.z !== ZOOM.al) {
@@ -155,7 +162,14 @@ function quadro(t) {
     zoomTela();
   }
   if (typeof zoomChefe79 === 'function') zoomChefe79();
-  passo(t);
+  try {
+    passo(t);
+  } catch (e) {
+    /* um erro nas regras não impede a tela de ser desenhada */
+    if (FALHA++ < 5) console.error(e);
+    BOM = 0;
+    erroVisto(e);
+  }
   drawTitle();
   if (SCREEN === 'login' || SCREEN === 'chars') {
     if (SCREEN === 'chars') uiTick();
@@ -171,11 +185,38 @@ function quadro(t) {
   drawFishUI();
   uiTick();
   requestAnimationFrame(frame);
+  medeQuadro(t, performance.now() - ini);
   /* o tempo que sobrou até o próximo quadro vai para montar o chão que ainda falta */
   const d = t - tAnt;
   tAnt = t;
   if (d > 3 && d < 50) PERIODO = Math.min(d, PERIODO * 0.9 + d * 0.1);
   if (SCREEN === 'game' && MAP && MAP.chunks) chaoFolga(t + PERIODO - 1, !RUN && !MONS.length);
+}
+/* FPS baixo por meio minuto seguido: manda uma linha com o que gastou o tempo (uma vez por visita), para dar para achar a causa */
+const MED = { n: 0, js: 0, t0: 0, ruim: 0, foi: 0 };
+function medeQuadro(t, js) {
+  MED.n++;
+  MED.js += js;
+  if (!MED.t0) MED.t0 = t;
+  if (t - MED.t0 < 5000) return;
+  const fps = (MED.n * 1000) / (t - MED.t0),
+    conta = MED.js / MED.n;
+  MED.t0 = t;
+  MED.n = MED.js = 0;
+  if (SCREEN !== 'game' || document.hidden || MED.foi) return;
+  MED.ruim = fps < 30 ? MED.ruim + 1 : 0;
+  if (MED.ruim < 6) return;
+  MED.foi = 1;
+  try {
+    if (window.ONLINE && window.olErro)
+      window.olErro(
+        `FPS baixo: ${fps.toFixed(0)} · contas ${conta.toFixed(1)} ms por quadro · qualidade ${GFX.lvl} ${dpr.toFixed(2)}x · tela ${innerWidth}x${innerHeight} · monstros ${MONS.length} · ${String(
+          navigator.userAgent,
+        )
+          .replace(/^.*?\(/, '')
+          .slice(0, 60)}`,
+      );
+  } catch (e) {}
 }
 let tAnt = 0,
   PERIODO = 16.7;

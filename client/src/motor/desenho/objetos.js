@@ -491,8 +491,8 @@ function objsVis(M, x0, y0, x1, y1, list) {
 }
 
 export {
-  objBox,
   luzesObj,
+  objBox,
   objSrc,
   objFoot,
   visObj,

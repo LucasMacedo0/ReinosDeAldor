@@ -155,6 +155,7 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
       dy += (em.dy || 0) * sc;
       dx += em.dx || 0;
     }
+    if (row > 3 && S.img.height === 256) row &= 3; // folha curta de morador: mesma direção, parado
     const q93 = SI === S.img && !(S.img.pronto && !S.img._ok) ? sv93(SI, row, col) : null,
       ptf = (sx, sy, sw, sh, X, Y, W2, H2) => {
         if (!q93) return pinta(col * 64 + sx, row * 64 + sy, sw, sh, X, Y, W2, H2);

@@ -126,7 +126,8 @@ export function tpAvisos(s, r, L, a, t) {
 export function temporadaConfere(c, own) {
   const tem = id => own.includes(id);
   if (c.cosm) {
-    if (Array.isArray(c.cosm.owned)) c.cosm.owned = c.cosm.owned.filter(k => !TP_PREMIOS.some(q => q[0] === k) || tem(k));
+    if (Array.isArray(c.cosm.owned))
+      c.cosm.owned = c.cosm.owned.filter(k => !TP_PREMIOS.some(q => q[0] === k) || tem(k));
     for (const k in c.cosm.on || {})
       if (TP_PREMIOS.some(q => q[0] === c.cosm.on[k]) && !tem(c.cosm.on[k])) c.cosm.on[k] = null;
   }

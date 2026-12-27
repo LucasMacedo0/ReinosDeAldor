@@ -4,10 +4,10 @@ import { CH, saveAcct } from '../../servicos/conta.js';
 import { now, P } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { TRAJE, ARMAS_V, TRAJES } from '../../dados/trajes/base.js';
-import { effLook, miniLook, chLook, MINIS, folhaDe } from '../../motor/personagem/aparencia.js';
+import { effLook, miniLook, chLook, MINIS, folhaDe, gearOn } from '../../motor/personagem/aparencia.js';
 import { drawSprite } from '../../motor/personagem/sprites.js';
-import { armaCarta, armaPrevia, arcoSkin, ARM } from '../../motor/personagem/armas.js';
-import { hdFolha, HD88, traje88Previa } from '../../motor/personagem/trajes-hd.js';
+import { armaCarta, armaPrevia, arcoSkin, armaduraR, ARM } from '../../motor/personagem/armas.js';
+import { hdDe, hdFolha, HD88, traje88Previa } from '../../motor/personagem/trajes-hd.js';
 import { sv93 } from '../../motor/personagem/suavizacao.js';
 import { refreshLook } from '../../jogo/mundo/viagem.js';
 import { cosFront, cosBack, cosmOf, openCosmetics } from '../../jogo/heroi/cosmeticos.js';
@@ -284,7 +284,8 @@ function openWardrobe(tab) {
               ar = tj && CH.cls === 'arqueira' && ARM.am && arcoSkin(tj.arma) && tj.arma;
             g.imageSmoothingEnabled = false;
             const aq = CH.cls === 'arqueira',
-              hid = tj ? tj.id : aq && c.dataset.m === '' ? 't:arq:1' : '',
+              arV = gearOn() ? armaduraR(CH.eq || {}) : 0,
+              hid = tj ? tj.id : c.dataset.m === '' ? hdDe(CH.cls, { ...CH.look, of: null }, arV) || '' : '',
               pv = aq ? armaPrevia : traje88Previa;
             if (HD88.X[hid]) {
               const S = 288,
@@ -292,7 +293,7 @@ function openWardrobe(tab) {
                   cls: CH.cls,
                   r: ar ? 5 : 0,
                   ref: 0,
-                  ar: 0,
+                  ar: tj ? 0 : arV,
                   s: ar || null,
                   look: { ...CH.look, of: tj ? tj.id : null, tin: 0 },
                 },

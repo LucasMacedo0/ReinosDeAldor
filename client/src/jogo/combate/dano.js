@@ -269,8 +269,11 @@ function killMon(m) {
         1,
         0.055 * (1 + (B.mf + (typeof partyMf === 'function' ? partyMf() : 0)) / 200) * ADMF.drop * evMul('drop'),
       );
+  const guilda = !!(RUN && RUN.d.guilda); // expedição da guilda: só ouro e experiência
   if (Math.random() < chance) dropItem(m, {});
-  if (m.boss) {
+  if (guilda) {
+    if (m.boss) track('boss');
+  } else if (m.boss) {
     dropItem(m, { set: Math.random() < 0.35 });
     if (Math.random() < 0.5 * evMul('drop')) dropItem(m, {});
     giveGem(ri(1, 2), 1);

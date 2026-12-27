@@ -1,10 +1,13 @@
 /* Arena de sobrevivência (v135). A luta inteira roda aqui: o jogo só manda para onde quer andar e se está
    atacando. Posição, golpe, item e prêmio são decididos pelo servidor. */
 import { Sobrevivencia, SV, svPremio } from '../../../client/src/compartilhado/sobrevivencia-motor.js';
-import { proxInvasao } from '../../../client/src/compartilhado/invasao-motor.js';
+import { diaBR } from '../../comum/numeros.js';
 import { xpFor } from '../../regras.js';
 
-const MAX_INSCRITOS = 16;
+/* v144: a arena é livre, a qualquer hora. Quem entra abre uma fila curta; encheu ou acabou o tempo, a luta começa.
+   Várias lutas podem correr ao mesmo tempo. Os selos têm limite por dia, por conta */
+const FILA_MS = 15e3,
+  MAX_LUTAS = 8;
 
 /* métodos do World */
 export const ArenaSobrevivencia = {
@@ -14,50 +17,58 @@ export const ArenaSobrevivencia = {
   svInscritos() {
     return this.svAb ? this.all().filter(([, a]) => a.sv === this.svAb && a.name) : [];
   },
-  svInfo(ws, a) {
+  /* a luta em que a pessoa está, se ainda estiver acontecendo */
+  svDe(uid) {
+    for (const S of (this.svL || new Map()).values()) if (S.jogam.has(uid)) return S;
+    return null;
+  },
+  async svInfo(ws, a) {
     this.svEnvia(ws, {
       k: 'info',
       aberta: this.svAb || 0,
-      prox: proxInvasao(SV.horas),
       n: this.svInscritos().length,
       dentro: !!(this.svAb && a.sv === this.svAb),
-      luta: !!this.svm,
+      lutas: (this.svL || new Map()).size,
+      hoje: await this.svHoje(a.uid),
       agora: Date.now(),
     });
   },
+  /* selos que a conta já ganhou hoje na arena (soma de todos os personagens, até os apagados) */
+  async svHoje(uid) {
+    const r = await this.env.DB.prepare(
+      "SELECT SUM(json_extract(srv, '$.fe.sv[1]')) AS n FROM chars WHERE user_id = ? AND json_extract(srv, '$.fe.sv[0]') = ?",
+    )
+      .bind(uid, diaBR(Date.now()))
+      .first();
+    return (r && +r.n) || 0;
+  },
   async svAbre(t0) {
-    if (this.svm || this.svAb) return;
+    if (this.svAb) return;
     this.svAb = t0;
     await this.ctx.storage.put('svab', t0);
-    for (const [w, a] of this.all()) if (a.name) this.svEnvia(w, { k: 'abriu', t0, agora: Date.now() });
+    clearTimeout(this.svRel);
+    this.svRel = setTimeout(
+      () => this.svHora(Date.now() + 1500).catch(e => console.log('sobrevivencia fila', e && e.stack)),
+      Math.max(0, t0 - Date.now()),
+    );
   },
-  /* chamado pelo despertador */
+  /* chamado pelo relógio da fila e pelo despertador (se o servidor reiniciou no meio) */
   async svHora(t) {
-    if (this.svAb) {
-      if (t >= this.svAb - 1500) await this.svComeca(t);
-      return;
-    }
-    const p = await this.ctx.storage.get('svpr');
-    if (p && t >= p - SV.inscricao - 1500) {
-      await this.ctx.storage.delete('svpr');
-      /* servidor vazio: não abre */
-      if (t < p - 30e3 && this.all().some(([, a]) => a.name)) await this.svAbre(p);
-    }
+    if (this.svAb && t >= this.svAb - 1500) await this.svComeca(Date.now());
   },
-  async svAgenda(t, L) {
-    if (this.svAb) return L.push(this.svAb);
-    const p = proxInvasao(SV.horas, t + SV.inscricao + 2000);
-    await this.ctx.storage.put('svpr', p);
-    L.push(p - SV.inscricao);
+  svAgenda(t, L) {
+    if (this.svAb) L.push(this.svAb);
   },
   async svComeca(t) {
-    const t0 = this.svAb,
-      vistos = new Set(),
+    const t0 = this.svAb;
+    if (!t0) return;
+    const vistos = new Set(),
       L = this.svInscritos()
-        /* quem está numa expedição não é puxado para a arena */
-        .filter(([, a]) => !this.coDe(a.uid) && !vistos.has(a.uid) && vistos.add(a.uid))
-        .slice(0, MAX_INSCRITOS);
+        /* quem está numa expedição ou noutra luta não é puxado */
+        .filter(([, a]) => !this.coDe(a.uid) && !this.svDe(a.uid) && !vistos.has(a.uid) && vistos.add(a.uid))
+        .slice(0, SV.vagas);
     this.svAb = 0;
+    clearTimeout(this.svRel);
     await this.ctx.storage.delete('svab');
     if (!L.length) return;
     const semente = 1 + Math.floor(Math.random() * 1e9),
@@ -70,21 +81,15 @@ export const ArenaSobrevivencia = {
       looks[a.uid] = (this.info.get(a.uid) || {}).look || null;
     }
     m.inicia(t);
-    this.svm = { m, t0, jogam, looks, semente };
-    for (const [w, a] of L) this.svEnvia(w, this.svIni(a.uid));
-    clearInterval(this.svT);
-    this.svT = setInterval(() => {
-      try {
-        this.svPasso();
-      } catch (e) {
-        console.log('sobrevivencia', e && e.stack);
-      }
-    }, 100);
+    this.svL = this.svL || new Map();
+    const S = { id: 'sv' + semente, m, t0, jogam, looks, semente };
+    this.svL.set(S.id, S);
+    for (const [w, a] of L) this.svEnvia(w, this.svIni(S, a.uid));
+    if (!this.svT) this.svT = setInterval(() => this.svPasso(), 100);
   },
   /* tudo o que o jogo precisa para montar a arena (no começo e se a pessoa voltar) */
-  svIni(uid) {
-    const S = this.svm,
-      m = S.m,
+  svIni(S, uid) {
+    const m = S.m,
       t = Date.now();
     return {
       k: 'ini',
@@ -98,21 +103,35 @@ export const ArenaSobrevivencia = {
     };
   },
   svPasso() {
-    const S = this.svm;
-    if (!S) return clearInterval(this.svT);
-    const m = S.m;
-    m.passo(Date.now());
-    const s = JSON.stringify({ t: 'sv', k: 'f', ...m.foto() });
-    for (const [w, a] of this.all())
-      if (S.jogam.has(a.uid) && a.name)
-        try {
-          this.conta('saem');
-          w.send(s);
-        } catch (e) {}
-    if (m.fim) {
+    const socks = this.all(),
+      t = Date.now();
+    for (const S of this.svL.values()) {
+      try {
+        S.m.passo(t);
+        const s = JSON.stringify({ t: 'sv', k: 'f', ...S.m.foto() });
+        let gente = 0;
+        for (const [w, a] of socks)
+          if (S.jogam.has(a.uid) && a.name) {
+            gente++;
+            try {
+              this.conta('saem');
+              w.send(s);
+            } catch (e) {}
+          }
+        /* todo mundo saiu: a luta acaba sem prêmio */
+        S.vazio = gente ? 0 : S.vazio || t;
+        if (S.m.fim) {
+          this.svL.delete(S.id);
+          this.svFim(S).catch(e => console.log('sobrevivencia fim', e && e.stack));
+        } else if (S.vazio && t - S.vazio > 30e3) this.svL.delete(S.id);
+      } catch (e) {
+        console.log('sobrevivencia', e && e.stack);
+        this.svL.delete(S.id);
+      }
+    }
+    if (!this.svL.size) {
       clearInterval(this.svT);
-      this.svm = null;
-      this.svFim(S).catch(e => console.log('sobrevivencia fim', e && e.stack));
+      this.svT = null;
     }
   },
   async svFim(S) {
@@ -132,11 +151,14 @@ export const ArenaSobrevivencia = {
         if (c) {
           const pr = svPremio(q.pos),
             lvl = Math.max(1, c.lvl | 0),
-            fe = await this.festaDa({ uid: q.id, cid: j.cid }, pr.selos, 'sobre', q.pos === 1, 'sv' + S.t0);
+            /* selos: até SV.selosDia por dia somando a conta toda; depois disso a luta ainda dá experiência e ouro */
+            selos = Math.max(0, Math.min(pr.selos, SV.selosDia - (await this.svHoje(q.id)))),
+            fe = await this.festaDa({ uid: q.id, cid: j.cid }, selos, 'sobre', q.pos === 1, S.id, diaBR(Date.now()));
           if (fe) {
             r.xp = Math.floor(xpFor(lvl) * pr.xp);
             r.ouro = pr.ouro * (50 + 10 * lvl);
-            r.selos = pr.selos;
+            r.selos = selos;
+            r.hoje = await this.svHoje(q.id);
             r.fe = fe;
             r.cid = j.cid;
             await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts, cid, xp) VALUES (?, ?, ?, ?, ?)')
@@ -162,33 +184,46 @@ export const ArenaSobrevivencia = {
 export const mensagensSobrevivencia = {
   async sv({ ws, a, m, t, save }) {
     if (!a.name) return;
-    const S = this.svm;
+    const S = this.svDe(a.uid);
     if (m.k === 'in') {
-      if (S && S.jogam.has(a.uid)) S.m.comando(a.uid, m);
+      if (S) S.m.comando(a.uid, m);
       return;
     }
     if (m.k === 'entrar') {
-      if (this.svAb && a.cid && this.svInscritos().length < MAX_INSCRITOS) {
+      if (!S && a.cid && !this.coDe(a.uid)) {
+        if ((this.svL || new Map()).size >= MAX_LUTAS)
+          return this.svEnvia(ws, { k: 'no', erro: 'Todas as arenas estão ocupadas. Tente daqui a pouco.' });
+        /* a cada entrada nova a fila espera por mais gente, sem passar do primeiro horário marcado */
+        if (!this.svAb) await this.svAbre(t + FILA_MS);
         a.sv = this.svAb;
         save();
+        const L = this.svInscritos();
+        if (L.length >= SV.vagas) return this.svComeca(t);
+        for (const [w, b] of L) if (w !== ws) await this.svInfo(w, b);
+        await this.agenda();
       }
     } else if (m.k === 'sair') {
       delete a.sv;
       save();
-    } else if (m.k === 'abre' && a.adm && !S && !this.svAb) {
-      await this.svAbre(t + 30e3);
-      await this.agenda();
+    } else if (m.k === 'larga') {
+      /* saiu no meio da luta: vira bot e não recebe prêmio */
+      if (S) {
+        const p = S.m.P.get(a.uid);
+        S.jogam.delete(a.uid);
+        if (p) p.bot = 1;
+        if (!S.jogam.size) this.svL.delete(S.id);
+      }
+      return;
     }
-    this.svInfo(ws, a);
+    await this.svInfo(ws, a);
     if (m.k === 'quero') {
       const r = await this.ctx.storage.get('svr' + a.uid);
       if (r && r.cid === a.cid) {
         await this.ctx.storage.delete('svr' + a.uid);
         this.svEnvia(ws, r);
       }
+      /* caiu e voltou no meio da luta */
+      if (S && (S.m.P.get(a.uid) || {}).vivo) this.svEnvia(ws, this.svIni(S, a.uid));
     }
-    /* caiu e voltou no meio da luta */
-    if (m.k === 'quero' && S && S.jogam.has(a.uid) && (S.m.P.get(a.uid) || {}).vivo)
-      this.svEnvia(ws, this.svIni(a.uid));
   },
 };

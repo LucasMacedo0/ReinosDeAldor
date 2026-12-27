@@ -7,7 +7,7 @@ import { img } from '../carregador.js';
 import { ARMAS_V, TRAJE } from '../../dados/trajes/base.js';
 import { PACOTE } from '../../dados/trajes/classicos.js';
 import { montaOfi, oficina, blobDe } from './oficina.js';
-import { TINGIDA } from '../desenho/carimbos.js';
+import { CELULAR, TINGIDA } from '../desenho/carimbos.js';
 import { hdTemElmo } from './trajes-hd.js';
 import { rnd, part, ecen } from '../efeitos/particulas.js';
 import { SCREEN } from '../../interface/base.js';
@@ -406,6 +406,18 @@ function buildLook(cls, look, urgente) {
       }),
     feito = antes.then(tenta);
   c.pronto = feito;
+  /* celular: morador e gente da rua só andam. Guardar as 17 linhas de cada um somava uns 70 MB (v144) */
+  if (look.npcArma && CELULAR)
+    feito.then(() => {
+      if (!c._ok || c.height !== FOLH) return;
+      const t = document.createElement('canvas');
+      t.width = FOLW;
+      t.height = 256;
+      t.getContext('2d').drawImage(c, 0, 0);
+      c.height = 256;
+      c.getContext('2d').drawImage(t, 0, 0);
+      t.width = t.height = 0;
+    });
   if (!urgente) LKF = feito;
   return c;
 }
