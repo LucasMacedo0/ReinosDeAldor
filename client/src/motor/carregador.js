@@ -49,7 +49,7 @@ async function loadBase(progress) {
     ['cityImg', () => img('assets/city.webp?v=35')],
     ['cityAtlas', () => img('assets/city_atlas.webp?v=31')],
     ['cityMini', () => img('assets/city_mini.jpg?v=35')],
-    ['hdPecas', () => json('assets/hd/pecas.json?v=139').catch(() => null)],
+    ['hdPecas', () => json('assets/hd/pecas.json?v=140').catch(() => null)],
     ['dthemes', () => json('assets/dungeon/themes.json?v=31')],
     ['decor', () => img('assets/dungeon/decor.webp?v=31')],
     ['pack', () => json('assets/chars/pacote.json?v=31')],

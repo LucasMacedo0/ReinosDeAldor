@@ -1,5 +1,5 @@
 """Refaz em HD (2×) as peças da cidade a partir dos mesmos modelos 3D do desenho normal.
-Uso: python3 pecas_hd.py <assets> <fonte: 35|36|99|cid|est> [filtro]  → /tmp/hd/<fonte>.pkl
+Uso: python3 pecas_hd.py <assets> <fonte: 35|36|99|cid|dec> [filtro]  → /tmp/hd/<fonte>.pkl
 Cada peça é recortada exatamente na caixa da peça atual e conferida contra ela (reduzida a 1×)."""
 import sys, os, json, re, pickle, time
 import numpy as np, cv2
@@ -89,12 +89,12 @@ if FONTE in ('35', '36', '99'):
                 if W < r[2] - 2: raise ValueError('sem versão 2×')
                 i2, canto = novo(im, foot, r[2], r[3]); return cortar(k, r, i2, canto)
             if k in rects: JOBS[k] = f
-elif FONTE == 'cid':
+elif FONTE in ('cid', 'dec'):
     # peças de pedra, madeira e pano da praça (árvores e plantas pintadas ficam com cidade_hd.py)
     import casas
     from casas import *
     import props3d as P3
-    OLD = json.load(open(ASSETS + '/city.json'))['rects']
+    OLD = json.load(open(ASSETS + ('/city.json' if FONTE == 'cid' else '/dungeon/themes.json')))['rects']
     def do_modelo(fn, W, H, extra=None, m=10, somb=True, pal=None, base=None, **kw):
         o = P3.render_prop(base or fn, W, H, extra, crop=False).getbbox(); sc = Scene(); fn(sc); im = casas.pinta(sc, W + 2 * m, H + 2 * m, 4 + m, pal, **kw)
         if somb: im = sombra_chao(im, 4 + m)

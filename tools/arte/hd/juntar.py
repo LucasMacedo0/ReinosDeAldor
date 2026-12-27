@@ -1,6 +1,6 @@
 """Junta as peças HD em folhas (assets/hd/p<n>.webp + pecas.json). Usa as de /tmp/hd/*.pkl que batem com o desenho atual
 e, para árvores e plantas pintadas do atlas da cidade, as de cidade_hd.py.
-Ordem: cidade_hd.py <assets>; pecas_hd.py <assets> cid|35|36|99; juntar.py <assets> [usados.json] (compile pintura/sdf2.c antes)."""
+Ordem: cidade_hd.py <assets>; pecas_hd.py <assets> cid|35|36|99|dec; juntar.py <assets> [usados.json] (compile pintura/sdf2.c antes)."""
 import sys, json, glob, os, pickle, re
 import numpy as np, cv2
 from PIL import Image
@@ -18,7 +18,7 @@ def diferenca(o, a):
 
 folhas = {}
 def atual(fonte, r):
-    nome = {'cid': 'city_atlas', '35': 'extra2', '36': 'extra3'}.get(fonte) or f'peca9_{r[8]}'
+    nome = {'cid': 'city_atlas', '35': 'extra2', '36': 'extra3', 'dec': 'dungeon/decor'}.get(fonte) or f'peca9_{r[8]}'
     if nome not in folhas: folhas[nome] = np.array(Image.open(f'{A}/{nome}.webp').convert('RGBA'), np.float32)
     x, y, w, h = inteiro(r); return folhas[nome][y:y + h, x:x + w]
 
@@ -28,12 +28,12 @@ assert os.path.exists(velho), 'rode cidade_hd.py antes'
 if True:   # árvores, arbustos e capim
     j = json.load(open(velho)); im = np.array(Image.open(f'{A}/hd/cidade.webp').convert('RGBA'))
     for n, (x, y, w, h) in j['rects'].items(): pecas[n] = im[y:y + h, x:x + w]
-for fonte, atl in (('cid', 'city'), ('35', 'extra2'), ('36', 'extra3'), ('99', 'extra5')):
+for fonte, atl in (('cid', 'city'), ('35', 'extra2'), ('36', 'extra3'), ('99', 'extra5'), ('dec', 'dungeon/themes')):
     R = json.load(open(f'{A}/{atl}.json'))['rects']; D = pickle.load(open(f'/tmp/hd/{fonte}.pkl', 'rb')); bons = 0
     for k, a in D.items():
         r = R[k]; o = atual(fonte, r)
         if o.shape[0] * K != a.shape[0] or o.shape[1] * K != a.shape[1] or diferenca(o, a) >= 12: continue
-        pecas[k if fonte == 'cid' else 'x:' + k] = a; bons += 1
+        pecas[k if fonte == 'cid' else 'd:' + k if fonte == 'dec' else 'x:' + k] = a; bons += 1
     print(fonte, bons, 'de', len(D))
 
 # primeiro o que a cidade principal usa (assim ela baixa poucas folhas), depois por grupo de altura

@@ -84,7 +84,7 @@ const GFX_LV = {
 };
 /* celular em HD (v105): nitidez de tela de celular em todos os níveis */
 if (CELULAR) {
-  Object.assign(GFX_LV.alta, { mp: 2.6e6, dpr: 3, pskip: 0.25 });
+  Object.assign(GFX_LV.alta, { mp: 2.1e6, dpr: 3, pskip: 0.35 }); // v140: ~19% menos pontos para pintar por quadro, mais FPS
   Object.assign(GFX_LV.media, { mp: 1.7e6, dpr: 2, pskip: 0.5 });
   Object.assign(GFX_LV.baixa, { mp: 1.1e6, dpr: 1.5, ld: 4 });
 }

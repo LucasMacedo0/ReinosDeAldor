@@ -16,14 +16,14 @@ function folhaHD(i) {
     OBJC.clear();
   };
   p.im.onload = () => (p.im.decode ? p.im.decode().then(pronta, pronta) : pronta());
-  p.im.src = `assets/hd/p${i}.webp?v=139`;
+  p.im.src = `assets/hd/p${i}.webp?v=140`;
   return null;
 }
 {
   const s0 = objSrc;
   $set_objSrc(function (s) {
     const S = s0(s);
-    if (!S || !A.hdPecas || s.startsWith('d:')) return S;
+    if (!S || !A.hdPecas) return S;
     if (GFX.lvl === 'baixa') return S; // aparelho fraco fica com o desenho leve
     let H = HD.get(s);
     if (H && H.r === S.r && H.im === S.im) return H;
