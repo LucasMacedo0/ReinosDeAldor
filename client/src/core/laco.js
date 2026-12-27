@@ -130,6 +130,9 @@ function erroVisto(e) {
     localStorage.setItem('aldor-erros', JSON.stringify(L.slice(0, 8)));
   } catch (x) {}
   try {
+    if (window.ONLINE && window.olErro) window.olErro(txt);
+  } catch (x) {}
+  try {
     log(`O jogo tropeçou num erro e continuou. Mande esta linha para quem cuida do jogo: ${txt}`, 'r');
   } catch (x) {}
 }

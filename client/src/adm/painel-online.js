@@ -212,6 +212,13 @@ async function admLive(tab, b) {
               `<${t ? `button data-go="${t}"` : 'div'} class="${t && v ? 'hot' : ''}"><b>${fmt(v || 0)}</b><span>${n}</span></${t ? 'button' : 'div'}>`,
           )
           .join('')}</div>
+        ${sect(
+          'Erros que o jogo pegou',
+          (s.errs || []).length
+            ? `<div style="max-height:220px;overflow:auto">${s.errs.map(q => `<div class="row"><div><b>${esc(q.n)}</b> <small class="mut">${new Date(q.t).toLocaleString('pt-BR')} · v${esc(q.v || '?')} · ${esc(q.o || '')}</small><br><small>${esc(q.e)}</small></div></div>`).join('')}</div>`
+            : '<p class="mut">Nenhum erro guardado.</p>',
+          'Quando o jogo de alguém tropeça num erro e continua, a linha vem para cá. Ficam os 80 mais novos.',
+        )}
         ${sect('Aviso para todos', `<div class="acts"><input id="adSay" maxlength="200" placeholder="Ex.: chefe na Vila Aurora em 5 minutos!" style="flex:1"><button class="gbtn" id="adSayG">Enviar</button></div>`)}
         ${sect(
           'Atualização e hora do servidor',

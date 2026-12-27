@@ -227,6 +227,9 @@ const comandos = {
     all({ t: 'evx', e: this.evx });
     return r({ ok: true });
   },
+  async errsget({ r }) {
+    return r({ errs: (await this.ctx.storage.get('errs')) || [] });
+  },
   bossget({ r }) {
     return r({ boss: this.boss && { ...this.boss, dmg: undefined } });
   },

@@ -222,6 +222,16 @@ function olMuda() {
   }
   inspAvisa();
 }
+/* erro pego pelo laço do jogo: vai para o servidor, para o ADM ver (no máximo 5 por visita) */
+window.olErro = e => {
+  if (OL.ws && OL.ws.readyState === 1)
+    olSend({
+      t: 'erro',
+      e,
+      v: String(typeof __VERSAO__ !== 'undefined' ? __VERSAO__ : ''),
+      o: (MAP && (MAP.id || MAP.kind)) || '',
+    });
+};
 function olMap() {
   return MAP && MAP.kind === 'city' && !MAP.arena && (!MAP.inside || MAP.inside.castelo)
     ? 'c:' + (MAP.id || CH.city)

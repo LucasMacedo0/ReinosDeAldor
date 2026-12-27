@@ -12,6 +12,8 @@ import { uiSkills, uiMode } from '../interface/hud/hud.js';
 import { admMsg } from '../adm/base.js';
 import { OL, onlineStop } from '../rede/online.js';
 import { telaSalva, TELA } from '../interface/hud/tela-livre.js';
+import { setGfx, GFX, ZOOM } from '../motor/desenho/quadro.js';
+import { CELULAR } from '../motor/desenho/carimbos.js';
 /* =====================================================================
    CONTA NA NUVEM — login, criar conta e salvamento no banco de dados.
    · Cada personagem é salvo separado no servidor (só vai o que mudou).
@@ -129,6 +131,10 @@ function cloudJa() {
 }
 /* preferências do jogador (som, teclas, avisos) também ficam na conta */
 const PREFS = ['aldor-cfg', 'aldor-tela', 'aldor-nov'];
+/* gráficos, zoom e contador de FPS (v124): também vão para a conta, mas separados por tipo de aparelho,
+   porque o que serve no computador não serve no celular */
+const PREFS_AP = ['aldor-gfx', 'aldor-zoom', 'aldor-fps'],
+  doAparelho = k => k + (CELULAR ? '@cel' : '@pc');
 function prefsLe() {
   const o = {};
   for (const k of PREFS)
@@ -136,10 +142,29 @@ function prefsLe() {
       const v = localStorage.getItem(k);
       if (v != null) o[k] = v;
     } catch (e) {}
+  for (const k of PREFS_AP)
+    try {
+      const v = localStorage.getItem(k);
+      if (v != null) o[doAparelho(k)] = v;
+    } catch (e) {}
+  /* o que veio do outro tipo de aparelho continua guardado na conta */
+  for (const k in ACCT.prefs || {})
+    if (/@(cel|pc)$/.test(k) && !(k in o) && !k.endsWith(CELULAR ? '@cel' : '@pc')) o[k] = ACCT.prefs[k];
   return o;
 }
 function prefsPoe(o) {
   if (!o || typeof o !== 'object') return;
+  for (const k of PREFS_AP) {
+    const v = o[doAparelho(k)];
+    if (typeof v !== 'string' || v.length > 20) continue;
+    try {
+      if (localStorage.getItem(k) === v) continue;
+      localStorage.setItem(k, v);
+      if (k === 'aldor-gfx' && /^(auto|alta|media|baixa)$/.test(v)) setGfx(v);
+      if (k === 'aldor-fps') GFX.showFps = v === '1';
+      if (k === 'aldor-zoom' && +v > 0) ZOOM.al = Math.min(ZOOM.max, Math.max(ZOOM.min, +v));
+    } catch (e) {}
+  }
   for (const k of PREFS)
     if (typeof o[k] === 'string' && o[k].length < 5000)
       try {

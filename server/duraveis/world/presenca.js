@@ -5,6 +5,20 @@ import { guildaDe } from '../../servicos/guilda.js';
 
 /* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
 export const mensagensPresenca = {
+  /* erro que o jogo de alguém pegou e seguiu em frente (v124): os 80 mais novos ficam guardados para o ADM ver */
+  async erro({ a, m, t, save }) {
+    if (!a.name || (a.er || 0) >= 5) return;
+    a.er = (a.er || 0) + 1;
+    save();
+    const e = String(m.e || '')
+      .replace(/[\u0000-\u001f]/g, ' ')
+      .slice(0, 300);
+    if (e.length < 4) return;
+    const L = (await this.ctx.storage.get('errs')) || [];
+    L.unshift({ t, n: a.name, v: String(m.v || '').slice(0, 12), o: String(m.o || '').slice(0, 40), e });
+    await this.ctx.storage.put('errs', L.slice(0, 80));
+    console.log('jogo tropeçou:', a.name, e);
+  },
   async hello({ ws, a, m, t, save }) {
     const first = !a.name,
       lv0 = a.lvl,
