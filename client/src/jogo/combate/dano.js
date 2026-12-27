@@ -178,7 +178,10 @@ function renasce() {
     de = RUN.floor;
   RUN.deaths++;
   RUN.kills = 0;
-  if (grupo && OL.dg.role === 'guest') {
+  /* em grupo ninguém recomeça o andar ao cair: volta para a entrada e a luta continua para todos.
+     Antes, quando caía quem abriu a dungeon, o andar inteiro era montado de novo (chefe com a vida cheia
+     e uma travada para o grupo todo) */
+  if (grupo && (OL.dg.role === 'guest' || (OL.dg.guests && OL.dg.guests.size))) {
     const f = MAP.start;
     Object.assign(P, {
       dead: false,

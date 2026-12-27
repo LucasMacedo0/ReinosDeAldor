@@ -69,6 +69,8 @@ function doorOfObj(o) {
 }
 /* qual é a taverna: a casa mais perto do NPC da culinária */
 function isTavern(door) {
+  /* a cidade tem uma casa de taverna: é ela, e só ela */
+  if (MAP.objs.some(o => o.s === 'x:casa_taverna')) return door.o.s === 'x:casa_taverna';
   const h = NPCE.find(n => n.id === 'hiro' || n.fn === 'culinaria');
   if (!h) return false;
   const best = cityDoors(MAP)

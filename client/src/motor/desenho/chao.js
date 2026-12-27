@@ -194,22 +194,39 @@ function terminaBloco() {
   BLOCO = null;
   if (b.M.chunks) b.M.chunks.set(b.k, prontoChao(r.value));
 }
+/* escala do próximo bloco: 0 = a da qualidade gráfica; 1 = rascunho leve, feito enquanto a pessoa anda */
+let K_PROX = 0;
 function blocoAosPoucos(M, cx, cy, ms) {
+  blocoAte(M, cx, cy, performance.now() + ms, 0, 0);
+}
+/* trabalha num bloco até a hora "ate". "pri" menor passa na frente; "disco" = só guardar, sem ficar na memória */
+function blocoAte(M, cx, cy, ate, pri, kq, disco) {
   const k = cx + ',' + cy;
-  if (BLOCO && BLOCO.M !== M) BLOCO = null;
-  if (!BLOCO) BLOCO = { M, k, g: blocoPassos(M, cx, cy) };
-  const t = performance.now();
+  if (BLOCO && (BLOCO.M !== M || (BLOCO.k !== k && pri < (BLOCO.pri || 0)))) BLOCO = null;
+  if (!BLOCO) BLOCO = { M, k, pri, kq, disco, cx, cy, g: blocoPassos(M, cx, cy) };
   do {
-    const r = BLOCO.g.next();
+    K_PROX = BLOCO.kq || 0;
+    let r;
+    try {
+      r = BLOCO.g.next();
+    } finally {
+      K_PROX = 0;
+    }
     if (r.done) {
-      M.chunks.set(BLOCO.k, prontoChao(r.value));
+      const b = BLOCO;
       BLOCO = null;
+      if (b.disco && !M.chunks.has(b.k)) {
+        const c = r.value;
+        if (c._falta) BAKE.de_novo.push([b.cx, b.cy]);
+        else if (c._pos) chaoSalva(...c._pos, c);
+        c.width = c.height = 0;
+      } else M.chunks.set(b.k, prontoChao(r.value));
       return;
     }
-  } while (performance.now() - t < ms);
+  } while (performance.now() < ate);
 }
 function* blocoPassos(M, cx, cy) {
-  const [c, g] = telaChao(CPX, CPX, chaoK(), 1),
+  const [c, g] = telaChao(CPX, CPX, K_PROX || chaoK(), 1),
     masks = edgeMasks(),
     d = M.def;
   g.fillStyle = '#050608';
@@ -348,7 +365,7 @@ function* blocoPassos(M, cx, cy) {
   tufosChao(g, M, x0, y0);
   yield;
   yield* estradaPassos(g, M, x0, y0, CHUNK, c._k);
-  c._pos = [M, cx, cy];
+  if (c._k >= chaoK()) c._pos = [M, cx, cy]; // rascunho não vai para o disco
   return c;
 }
 /* manchas grandes de luz e cor, para o piso repetido não parecer um azulejo */
@@ -475,57 +492,149 @@ function drawGround(c, M) {
     cy1 = Math.min(Math.ceil(M.H / CHUNK) - 1, Math.floor((camY + vh) / CPX));
   let built = 0,
     velho = null;
-  const lim = M.chunks.size ? 1 : 2,
+  /* só a primeira pintura do mapa (e o editor) monta bloco na hora; depois disso quem falta aparece
+     borrado por um instante e é montado na folga do quadro, para andar não dar tranco (v121) */
+  const lim = !M.chunks.size || (typeof CE !== 'undefined' && CE.on) || !M.mini ? 2 : 0,
     kk = chaoK(),
     q = zoom * dpr,
     ox = Math.round(camX * q),
     oy = Math.round(camY * q),
-    L = [];
+    L = [],
+    F = [];
+  const agora = performance.now();
+  if (camX !== ULT.x || camY !== ULT.y) {
+    if (Math.abs(camX - ULT.x) + Math.abs(camY - ULT.y) < 400) {
+      ULT.dx = Math.sign(camX - ULT.x);
+      ULT.dy = Math.sign(camY - ULT.y);
+    }
+    ULT.x = camX;
+    ULT.y = camY;
+    ULT.t = agora;
+  }
   for (let cy = cy0; cy <= cy1; cy++)
     for (let cx = cx0; cx <= cx1; cx++) {
       const k = cx + ',' + cy,
         v = M.chunks.get(k);
-      if (v && (v._k !== kk || v._velho)) {
-        if (!chaoVem(M, cx, cy)) velho = velho || [cx, cy];
-      } else if (!v && (chaoVem(M, cx, cy) || built++ >= lim)) continue; // poucos blocos novos por quadro
-      L.push([chunkOf(M, cx, cy), cx, cy]);
+      if (v) {
+        if ((v._k !== kk || v._velho) && !chaoVem(M, cx, cy)) velho = velho || [cx, cy];
+        L.push([v, cx, cy]);
+      } else if (chaoVem(M, cx, cy)) F.push([cx, cy, 1]);
+      else if (built++ < lim) L.push([chunkOf(M, cx, cy), cx, cy]);
+      else F.push([cx, cy, 0]);
     }
-  M._cheio = L.length === (cx1 - cx0 + 1) * (cy1 - cy0 + 1); // tudo coberto: não precisa limpar a tela antes
+  M._cheio = L.length === (cx1 - cx0 + 1) * (cy1 - cy0 + 1) || !!M.mini; // tudo coberto: não precisa limpar a tela antes
   c.save();
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.imageSmoothingEnabled = true;
   c.imageSmoothingQuality = 'low';
-  for (const [im, cx, cy] of L) {
+  const em = (cx, cy) => {
     const x = Math.round(cx * CPX * q) - ox,
       y = Math.round(cy * CPX * q) - oy;
-    c.drawImage(im, x, y, Math.round((cx + 1) * CPX * q) - ox - x, Math.round((cy + 1) * CPX * q) - oy - y);
-  }
+    return [x, y, Math.round((cx + 1) * CPX * q) - ox - x, Math.round((cy + 1) * CPX * q) - oy - y];
+  };
+  for (const [im, cx, cy] of L) c.drawImage(im, ...em(cx, cy));
+  if (M.mini)
+    for (const [cx, cy] of F) c.drawImage(M.mini, cx * CHUNK * 4, cy * CHUNK * 4, CHUNK * 4, CHUNK * 4, ...em(cx, cy));
   c.restore();
   c.imageSmoothingEnabled = false;
-  if (!built && (velho || BLOCO)) blocoAosPoucos(M, ...(velho || [0, 0]), 4);
-  else adianta(M, cx0 - 1, cy0 - 1, cx1 + 1, cy1 + 1, built);
+  PEDE = { M, t: agora, velho, x0: cx0, y0: cy0, x1: cx1, y1: cy1, faltam: F.filter(f => !f[2]) };
+  if (FOLGA_T < agora - 400) chaoFolga(agora + 3); // ninguém chamou a folga (tela fora do laço do jogo): trabalha aqui mesmo
 }
-/* prepara os blocos vizinhos aos poucos, antes de aparecerem na tela (nada de travadinha ao andar) e solta os distantes */
-let adiN = 0;
-function adianta(M, x0, y0, x1, y1, built) {
-  if (built || (++adiN & 1 && CELULAR)) return;
-  const mx = Math.ceil(M.W / CHUNK) - 1,
-    my = Math.ceil(M.H / CHUNK) - 1;
-  for (let cy = Math.max(0, y0); cy <= Math.min(my, y1); cy++)
-    for (let cx = Math.max(0, x0); cx <= Math.min(mx, x1); cx++)
-      if (!M.chunks.has(cx + ',' + cy) && !chaoVem(M, cx, cy)) {
-        blocoAosPoucos(M, cx, cy, 3);
-        return;
+/* ---------------------------------------------------------------------
+   FOLGA DO QUADRO (v121) — montar chão é o que pesava ao andar. Agora nada
+   é montado no meio do desenho: o laço do jogo chama chaoFolga no fim de
+   cada quadro, com a hora em que o próximo começa, e o trabalho usa só o
+   tempo que sobrou. Ordem: o que está na tela; a volta da tela, primeiro
+   para o lado em que a pessoa anda; com a pessoa parada, o rascunho vira
+   HD e o resto da cidade vai sendo guardado no aparelho.
+   --------------------------------------------------------------------- */
+const ULT = { x: 0, y: 0, t: 0, dx: 0, dy: 0 };
+const BAKE = { M: null, kk: 0, L: null, de_novo: [], n: 0 };
+let PEDE = null,
+  FOLGA_T = 0,
+  SEM = 0;
+const imagensProntas = () => (!PISO9.im || PISO9.ok) && Object.values(ESTIM).every(q => q.ok);
+function bakeProx(M, q) {
+  if (CELULAR || !chaoGuarda(M) || CHAOG.gravando > 1 || CHAOG.tem.size >= CHAOG.max - 4 || !imagensProntas())
+    return null;
+  const kk = chaoK();
+  if (BAKE.M !== M || BAKE.kk !== kk) {
+    const mx = Math.ceil(M.W / CHUNK),
+      my = Math.ceil(M.H / CHUNK),
+      mxc = (q.x0 + q.x1) / 2,
+      myc = (q.y0 + q.y1) / 2,
+      L = [];
+    for (let cy = 0; cy < my; cy++) for (let cx = 0; cx < mx; cx++) L.push([cx, cy]);
+    L.sort((a, b) => Math.hypot(b[0] - mxc, b[1] - myc) - Math.hypot(a[0] - mxc, a[1] - myc)); // o mais perto fica no fim
+    Object.assign(BAKE, { M, kk, L, de_novo: [], n: 0 });
+  }
+  for (let i = 0; i < 12 && BAKE.L.length; i++) {
+    const [cx, cy] = BAKE.L.pop();
+    if (!M.chunks.has(cx + ',' + cy) && !CHAOG.tem.has(chaoChave(M, cx, cy))) return [cx, cy];
+  }
+  if (!BAKE.L.length && BAKE.de_novo.length && BAKE.n++ < 2) BAKE.L = BAKE.de_novo.splice(0);
+  return null;
+}
+function chaoFolga(ate, calmo) {
+  const agora = performance.now();
+  FOLGA_T = agora;
+  const q = PEDE;
+  if (!q || q.M !== MAP || !q.M.chunks || agora - q.t > 300) return;
+  const M = q.M,
+    parado = agora - ULT.t > 350,
+    rasc = !parado && chaoK() > 1 ? 1 : 0,
+    tem = (x, y) => M.chunks.has(x + ',' + y);
+  let alvo = null;
+  const f = q.faltam.find(([x, y]) => !tem(x, y));
+  if (f) alvo = [f[0], f[1], 0, rasc];
+  else if (BLOCO && BLOCO.M === M && !BLOCO.disco) alvo = [BLOCO.cx ?? 0, BLOCO.cy ?? 0, BLOCO.pri || 0, BLOCO.kq];
+  else if (q.velho && parado) alvo = [q.velho[0], q.velho[1], 1, 0];
+  else {
+    /* a volta da tela: uma fileira para cada lado, duas para onde a pessoa vai */
+    const mx = Math.ceil(M.W / CHUNK) - 1,
+      my = Math.ceil(M.H / CHUNK) - 1,
+      ax = q.x0 - (ULT.dx < 0 && !parado ? 2 : 1),
+      bx = q.x1 + (ULT.dx > 0 && !parado ? 2 : 1),
+      ay = q.y0 - (ULT.dy < 0 && !parado ? 2 : 1),
+      by = q.y1 + (ULT.dy > 0 && !parado ? 2 : 1);
+    let melhor = 1e9;
+    for (let cy = Math.max(0, ay); cy <= Math.min(my, by); cy++)
+      for (let cx = Math.max(0, ax); cx <= Math.min(mx, bx); cx++) {
+        if (tem(cx, cy)) continue;
+        const fx = cx < q.x0 ? q.x0 - cx : cx > q.x1 ? cx - q.x1 : 0,
+          fy = cy < q.y0 ? q.y0 - cy : cy > q.y1 ? cy - q.y1 : 0,
+          frente = (fx && Math.sign(cx - q.x0) === ULT.dx) || (fy && Math.sign(cy - q.y0) === ULT.dy) ? 0 : 4,
+          nota = Math.max(fx, fy) + frente;
+        if (nota >= melhor) continue;
+        if (chaoVem(M, cx, cy)) continue;
+        melhor = nota;
+        alvo = [cx, cy, 2, rasc];
       }
-  const cheio = CELULAR ? 22 : 30;
-  if (M.chunks.size > cheio)
-    for (const k of M.chunks.keys()) {
-      const [cx, cy] = k.split(',').map(Number);
-      if (cx < x0 - 1 || cx > x1 + 1 || cy < y0 - 1 || cy > y1 + 1) {
-        M.chunks.delete(k);
-        if (M.chunks.size <= cheio - 8) break;
+    if (!alvo) {
+      const cheio = CELULAR ? 22 : 40;
+      if (M.chunks.size > cheio)
+        for (const k of M.chunks.keys()) {
+          const [cx, cy] = k.split(',').map(Number);
+          if (cx < ax - 1 || cx > bx + 1 || cy < ay - 1 || cy > by + 1) {
+            const v = M.chunks.get(k);
+            if (v && v.close) v.close();
+            M.chunks.delete(k);
+            if (M.chunks.size <= cheio - 8) break;
+          }
+        }
+      if (BLOCO && BLOCO.M === M) calmo ? (alvo = [BLOCO.cx, BLOCO.cy, 3, 0, 1]) : $set_BLOCO(null);
+      else if (calmo && agora - ULT.t > 1500) {
+        const b = bakeProx(M, q);
+        if (b) alvo = [b[0], b[1], 3, 0, 1];
       }
     }
+  }
+  if (!alvo) return;
+  /* sem folga neste quadro: o que está na tela ganha um passo assim mesmo; o resto espera, mas não para sempre */
+  if (agora > ate - 0.6 && alvo[2] > 0 && ++SEM < (alvo[2] > 2 ? 12 : 3)) return;
+  SEM = 0;
+  /* guardar o resto da cidade não tem pressa: um passo por quadro */
+  blocoAte(M, alvo[0], alvo[1], alvo[4] ? agora : Math.max(ate - 0.5, agora), alvo[2], alvo[3], alvo[4]);
 }
 /* v115: ao chegar numa cidade, pinta o chão atrás da tela "Viajando", para o jogo não engasgar pintando
    enquanto a pessoa já anda. O que aparece na tela vem primeiro e sempre; a volta dela só entra enquanto
@@ -604,7 +713,8 @@ function buildCityMini(M) {
    A chave leva um resumo do pedaço do mapa. Se o chão mudar no editor, se
    a estação virar ou se sair versão nova, o bloco é montado de novo.
    ===================================================================== */
-const CHAOG = { db: null, tem: new Set(), abrindo: new Map(), fila: [], gravando: 0, max: 260 };
+/* no computador cabem as três cidades inteiras; no celular, menos */
+const CHAOG = { db: null, tem: new Set(), abrindo: new Map(), fila: [], gravando: 0, max: CELULAR ? 260 : 640 };
 (function () {
   let abre;
   try {
@@ -717,10 +827,11 @@ function chaoSalva(M, cx, cy, c) {
       .catch(() => CHAOG.gravando--);
   };
   /* o Safari não grava WebP: lá vai JPEG, que o chão não tem parte transparente */
-  c.toBlob(grava, APPLE ? 'image/jpeg' : 'image/webp', 0.95);
+  c.toBlob(grava, APPLE ? 'image/jpeg' : 'image/webp', 0.93);
 }
 
 export {
+  chaoFolga,
   aquecerChao,
   soltaChao,
   dirtyTiles,

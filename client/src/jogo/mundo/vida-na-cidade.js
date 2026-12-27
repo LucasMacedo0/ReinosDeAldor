@@ -349,7 +349,15 @@ function drawVida(c) {
   {
     const d = !MAP.inside && MAP.kind === 'city' && !MAP.arena && portaTaverna();
     if (d && Math.abs(d.x * T - camX - vw / 2) < vw && Math.abs(d.y * T - camY - vh / 2) < vh)
-      label('Taverna do Hiro', d.x * T + 16, d.y * T - 74, '#ffcf7a', '800 11px Cinzel, Georgia, serif');
+      label(
+        (d.o.s === 'x:casa_taverna' &&
+          { nevalia: 'Taverna do Lago', aurora: 'Taverna do Palco', porto: 'Taverna dos Piratas' }[MAP.id]) ||
+          'Taverna do Hiro',
+        d.x * T + 16,
+        d.y * T - 74,
+        '#ffcf7a',
+        '800 11px Cinzel, Georgia, serif',
+      );
   }
   for (const n of NPCE)
     if (n.id === 'lia' && !n.dentro && CH && liaNova()) {

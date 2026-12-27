@@ -262,11 +262,22 @@ function shopBuy(s, k = 1) {
   saveAcct();
   return true;
 }
+const LOJA_COR = {
+  buff: '#c8a8ff',
+  gem: '#7fd3ff',
+  mat: '#b9c2cc',
+  pot: '#ff7a8a',
+  chips: '#ffd166',
+  tool: '#e0a060',
+  furn: '#9bd08a',
+};
 function openShop(id, n) {
   const S = getShop(id);
   if (!S) return alertWin('Loja não encontrada: ' + id);
   n = n || { n: S.n };
   const owned = s => s.t === 'tool' && (CH.tools || {})[s.id] >= (+s.nv || 1);
+  const tipos = new Set((S.itens || []).map(s => s.t)).size;
+  let ult = '';
   const rows =
     (S.itens || [])
       .map((s, i) => {
@@ -282,13 +293,16 @@ function openShop(id, n) {
             : s.t === 'equip'
               ? `${RARITIES[+s.r || 0].n} · nível ${fmt(CH.lvl)}`
               : s.d || SHOP_T[s.t] || '';
-        return `<div class="row shoprow${lk ? ' lk' : ''}"><div>${ic(s.i || 'shop', 'inl')} ${esc(s.n)}<small>${esc(sub)}${lk ? ` · libera no nível ${fmt(shopNivel(s))}` : ''}${s.t === 'buff' ? `<span data-ef="${esc(s.n)}"></span>` : ''}</small></div><div class="chips">${own ? '<span class="mut">Já tem</span>' : `<button data-sb="${i}" ${lk || CH.gold < pr ? 'disabled' : ''}>${fmt(pr)} ouro</button>${multi && s.t !== 'buff' ? `<button data-sb="${i}" data-k="10" ${lk || CH.gold < pr * 10 ? 'disabled' : ''}>×10</button>` : ''}`}</div></div>`;
+        const cor = s.t === 'equip' ? RARITIES[+s.r || 0].c : LOJA_COR[s.t] || '#c9a227',
+          falta = !own && !lk && CH.gold < pr;
+        return `${tipos > 1 && s.t !== ult ? ((ult = s.t), `<h4 class="lj-t">${SHOP_T[s.t] || 'Outros'}</h4>`) : ''}<div class="lj-c${lk ? ' lk' : ''}${own ? ' tem' : ''}" style="--c:${cor}"><i class="lj-i">${ic(s.i || 'shop')}</i><div class="lj-n"><b>${esc(s.n)}</b><small>${esc(sub)}${lk ? ` · libera no nível ${fmt(shopNivel(s))}` : ''}</small>${s.t === 'buff' ? `<span class="lj-u" data-ef="${esc(s.n)}"></span>` : ''}</div><div class="lj-b">${own ? '<span class="lj-ok">Você já tem</span>' : `<button class="lj-p${falta ? ' caro' : ''}" data-sb="${i}" ${lk || falta ? 'disabled' : ''}>${ic('coins', 'inl')}${fmt(pr)}</button>${multi && s.t !== 'buff' ? `<button class="lj-x" data-sb="${i}" data-k="10" ${lk || CH.gold < pr * 10 ? 'disabled' : ''} title="Compra 10 de uma vez por ${fmt(pr * 10)} de ouro">×10</button>` : ''}`}</div></div>`;
       })
       .join('') || '<p class="mut">Esta loja está sem produtos agora.</p>';
   openWin(
     n.n || S.n,
-    `<p class="say">“${esc(S.fala || 'Dê uma olhada!')}”</p><p>Você tem <b class="gold">${fmt(CH.gold)} ouro</b>.</p>${rows}<div class="acts"><button class="sbtn" data-x>Até logo</button></div>`,
+    `<div class="lj-h"><p class="say">“${esc(S.fala || 'Dê uma olhada!')}”</p><span class="lj-o">${ic('coins', 'inl')}<b>${fmt(CH.gold)}</b><small>seu ouro</small></span></div><div class="lj-g">${rows}</div><div class="acts"><button class="sbtn" data-x>Até logo</button></div>`,
     {
+      cls: 'medio',
       after: b => {
         b.querySelectorAll('[data-sb]').forEach(
           x =>

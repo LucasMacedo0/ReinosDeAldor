@@ -29,7 +29,8 @@ import { updParty } from '../jogo/heroi/grupo.js';
 import { updFishing } from '../jogo/profissoes/pesca.js';
 import { updWeather } from '../jogo/mundo/clima.js';
 import { render, zoomTela, ZOOM, gfxTick } from '../motor/desenho/quadro.js';
-import { SCREEN } from '../interface/base.js';
+import { chaoFolga } from '../motor/desenho/chao.js';
+import { SCREEN, log } from '../interface/base.js';
 import { drawTitle } from '../interface/entrada/titulo.js';
 import { progParado } from '../servicos/progresso-offline.js';
 import { uiTick } from '../interface/hud/hud.js';
@@ -52,7 +53,7 @@ function passo(t) {
     $set_lastStat(now);
     calcStats(CH);
   }
-  if (RUN) {
+  if (RUN && !RUN.espera2) {
     if (!RUN.bossAlive || MONS.length < 4) {
       // cada monstro volta 3 s depois de cair
       const F = RUN.volta || (RUN.volta = []),
@@ -107,11 +108,37 @@ function parado(ms) {
 }
 /* v107: um erro num quadro nunca para o jogo: o próximo quadro sempre vem */
 let FALHA = 0;
+/* erro dentro do jogo: fica guardado e aparece no chat, para dar para contar o que foi */
+const ERROS = new Set();
+function erroVisto(e) {
+  const onde = String((e && e.stack) || '')
+      .split('\n')
+      .slice(1, 4)
+      .map(l =>
+        l
+          .trim()
+          .replace(/^at /, '')
+          .replace(/https?:\/\/[^/]+\//, ''),
+      )
+      .join(' < '),
+    txt = `${(e && e.message) || e} · ${onde}`.slice(0, 300);
+  if (ERROS.has(txt) || ERROS.size > 4) return;
+  ERROS.add(txt);
+  try {
+    const L = JSON.parse(localStorage.getItem('aldor-erros') || '[]');
+    L.unshift({ t: new Date().toISOString(), e: txt });
+    localStorage.setItem('aldor-erros', JSON.stringify(L.slice(0, 8)));
+  } catch (x) {}
+  try {
+    log(`O jogo tropeçou num erro e continuou. Mande esta linha para quem cuida do jogo: ${txt}`, 'r');
+  } catch (x) {}
+}
 function frame(t) {
   try {
     quadro(t);
   } catch (e) {
     if (FALHA++ < 5) console.error(e);
+    erroVisto(e);
     setTimeout(() => requestAnimationFrame(frame), FALHA > 50 ? 200 : 16);
   }
 }
@@ -141,6 +168,13 @@ function quadro(t) {
   drawFishUI();
   uiTick();
   requestAnimationFrame(frame);
+  /* o tempo que sobrou até o próximo quadro vai para montar o chão que ainda falta */
+  const d = t - tAnt;
+  tAnt = t;
+  if (d > 3 && d < 50) PERIODO = Math.min(d, PERIODO * 0.9 + d * 0.1);
+  if (SCREEN === 'game' && MAP && MAP.chunks) chaoFolga(t + PERIODO - 1, !RUN && !MONS.length);
 }
+let tAnt = 0,
+  PERIODO = 16.7;
 
 export { fundoPasso, VT, frame };

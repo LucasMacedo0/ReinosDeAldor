@@ -6,7 +6,7 @@
    mais fortes. O recorde fica em torre.d e tem ranking próprio. Não dá
    fragmentos nem fichas: vale o ranking e três títulos.
    ===================================================================== */
-import { fmt } from '../../core/util.js';
+import { fmt, esc, $ } from '../../core/util.js';
 import { STATS } from '../../regras/atributos.js';
 import { CH, salvaJa } from '../../servicos/conta.js';
 import { TORRE_MAX, TORRE_MARCOS2 } from '../../dados/torre.js';
@@ -31,6 +31,7 @@ import {
   torreRelogio,
   torreHud,
   torreFim,
+  torreSai,
   ganhaTitulo,
   nAnd,
   openTorre,
@@ -147,8 +148,27 @@ async function duplaEntra() {
   $set_MONS([]);
   OL.dg = { role: 'host', key: 'g:' + OL.me, d: 'torre2', guests: new Set() };
   gSend({ k: 'open', d: 'torre2', f, key: OL.dg.key });
-  banner('Torre em dupla', `Esperando ${parceiro()[0] ? parceiro()[0].name : 'o parceiro'} entrar…`);
-  torreHud();
+  torreHud(1);
+  espera(true);
+}
+/* tela de espera: nada acontece na Torre até o parceiro aceitar */
+function espera(on) {
+  let el = $('torEsp');
+  if (!on) {
+    if (el) el.remove();
+    return;
+  }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'torEsp';
+    el.className = 'frame';
+    el.setAttribute('role', 'status');
+    $('hud').append(el);
+    el.addEventListener('click', e => e.target.closest('button') && torreSai());
+  }
+  const s = Math.max(0, Math.ceil((ESPERA - (now - RUN.espera2)) / 1000)),
+    nome = parceiro()[0] ? parceiro()[0].name : 'o parceiro';
+  el.innerHTML = `<b>Torre em dupla</b><span>Esperando ${esc(nome)} aceitar o convite…</span><small>A subida começa quando ele entrar. ${s} s</small><button class="sbtn">Cancelar</button>`;
 }
 GDG.extra.torre2 = o => torreDg(Math.max(1, Math.min(TORRE_MAX, Math.floor(+(o && o.f) || 1))));
 GDG.aoEntrar = d => (d.torre ? { td: torreDe().d || 0 } : {});
@@ -156,6 +176,7 @@ GDG.aoEntrar = d => (d.torre ? { td: torreDe().d || 0 } : {});
 GDG.entrou = (de, d) => {
   if (!RUN || !RUN.dupla || !RUN.espera2) return;
   RUN.espera2 = 0;
+  espera(false);
   vai(Math.max(1, Math.min(RUN.floor, Math.floor(+d.td || 0) + 1)));
 };
 /* quem entrou segue o andar de quem abriu */
@@ -208,13 +229,21 @@ DUPLA.vence = () => {
   const run = RUN;
   setTimeout(() => RUN === run && P && !P.dead && vai(Math.min(TORRE_MAX, f + 1)), 1300);
 };
+const ESPERA = 60000;
 setInterval(() => {
-  if (!RUN || !RUN.dupla || !RUN.d.torre) return;
+  if (!RUN || !RUN.dupla || !RUN.d.torre) return espera(false);
   if (RUN.espera2) {
     if (MONS.length) $set_MONS([]);
-    if (now - RUN.espera2 > 90000) {
+    espera(true);
+    if (now - RUN.espera2 > ESPERA) {
+      const nome = parceiro()[0] ? parceiro()[0].name : 'O parceiro';
       RUN.espera2 = 0;
-      torreFim('O parceiro não entrou');
+      espera(false);
+      torreSai(1);
+      log(
+        `${nome} não aceitou o convite da Torre em dupla. Se ele estiver com o jogo aberto há muito tempo, peça para atualizar a página.`,
+        'w',
+      );
     }
     return;
   }
@@ -224,8 +253,9 @@ setInterval(() => {
 /* ---------- janela ---------- */
 DUPLA.botao = () => {
   const d = torreDe().d || 0,
-    px = TORRE_MARCOS2.find(q => q[0] > d);
-  return `<div class="torS" style="margin-top:14px"><div class="torA"><small>Em dupla</small><b>${nAnd(d + 1)}</b><span>recorde: ${d ? 'andar ' + nAnd(d) : 'nenhum ainda'}${px ? ` · título ${px[1]} no andar ${fmt(px[0])}` : ''}</span></div><button class="gbtn big" id="toD" ${podeDupla() ? '' : 'disabled'}>Subir em dupla</button><p class="mut">${podeDupla() ? `Você e ${parceiro()[0].name} sobem juntos.` : 'Monte um grupo com exatamente 2 jogadores.'} Os monstros são muito mais fortes que na subida sozinho, e se um dos dois cair a subida acaba. Vale o ranking da dupla e três títulos.</p></div>`;
+    px = TORRE_MARCOS2.find(q => q[0] > d),
+    ok = podeDupla();
+  return `<section class="torS"><h4>Dupla</h4><div class="torA"><small>Próximo andar</small><b>${nAnd(d + 1)}</b><span>${ok ? `com ${esc(parceiro()[0].name)}` : 'precisa de um grupo de 2'} · monstros muito mais fortes</span></div><button class="gbtn big" id="toD" ${ok ? '' : 'disabled'}>Subir em dupla</button><dl><div><dt>Recorde da dupla</dt><dd>${d ? 'andar ' + nAnd(d) : 'nenhum ainda'}</dd></div><div><dt>Próximo título</dt><dd>${px ? `${px[1]} (andar ${fmt(px[0])})` : 'você tem todos'}</dd></div></dl><p class="mut">${ok ? 'A subida só começa quando o parceiro aceitar o convite.' : 'Monte um grupo com exatamente 2 jogadores (Social, Grupo).'} Se um dos dois cair, acaba para a dupla. Vale o ranking da dupla e três títulos.</p></section>`;
 };
 DUPLA.liga = b => {
   const v = b.querySelector('#toD');

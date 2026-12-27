@@ -229,11 +229,14 @@ function* estradaPassos(g, M, x0, y0, nq = CHUNK, k = chaoK()) {
     q.putImageData(im, 0, 0);
     return c;
   };
-  const pinta = (tx, m, al) => {
+  /* em três tempos (textura, recorte, colagem): cada um mexe no bloco inteiro e junto pesava num quadro só */
+  const pinta = function* (tx, m, al) {
     const [c, q] = estCv('t', L, L, k);
     for (let y = 0; y < L; y += 256) for (let x = 0; x < L; x += 256) tx(q, x, y);
+    yield;
     q.globalCompositeOperation = 'destination-in';
     q.drawImage(m, -EST_MG, -EST_MG, n * EST_S, n * EST_S);
+    yield;
     g.globalAlpha = al;
     g.drawImage(c, 0, 0, L, L);
     g.globalAlpha = 1;
@@ -249,7 +252,11 @@ function* estradaPassos(g, M, x0, y0, nq = CHUNK, k = chaoK()) {
       s = campo(v => ESTRADA_LIST[v - 1].halo === h),
       m = masc(i => suave(s[i] + ru[i] * 1.1 + rf[i] * 0.1, 0.16, 0.42) * 0.9);
     yield;
-    pinta((q, x, y) => tex(q, A.floors, (f.i % 8) * 256, Math.floor(f.i / 8) * 256, 256, 256, x - du, y - dv), m, 1);
+    yield* pinta(
+      (q, x, y) => tex(q, A.floors, (f.i % 8) * 256, Math.floor(f.i / 8) * 256, 256, 256, x - du, y - dv),
+      m,
+      1,
+    );
     yield;
   }
   for (const [z, e] of tipos.entries()) {
@@ -276,7 +283,7 @@ function* estradaPassos(g, M, x0, y0, nq = CHUNK, k = chaoK()) {
         g.restore();
         yield;
       }
-      pinta((q, x, y) => q.drawImage(im, 0, 0, 512, 512, x - du, y - dv, 256, 256), m, e.junta);
+      yield* pinta((q, x, y) => q.drawImage(im, 0, 0, 512, 512, x - du, y - dv, 256, 256), m, e.junta);
       yield;
     }
     if (!e.p.length) continue;
@@ -306,7 +313,7 @@ function* estradaPassos(g, M, x0, y0, nq = CHUNK, k = chaoK()) {
     let nP = 0;
     for (const [p, x, y] of P_) {
       pg.drawImage(im, p[2], p[3], p[4], p[5], x + p[6], y + p[7], p[4] / 2, p[5] / 2);
-      if (++nP % 70 === 0) yield;
+      if (++nP % 30 === 0) yield;
     }
     yield;
     const [sc, sg] = estCv('q', L, L, 1);
@@ -322,8 +329,9 @@ function* estradaPassos(g, M, x0, y0, nq = CHUNK, k = chaoK()) {
     ]) {
       g.globalAlpha = al;
       g.drawImage(sc, a, b, L, L);
+      g.globalAlpha = 1;
+      yield;
     }
-    g.globalAlpha = 1;
     g.drawImage(pc, 0, 0, L, L);
     yield;
   }

@@ -37,12 +37,16 @@ import { cosItem, cosmOf, equipCos } from '../heroi/cosmeticos.js';
 import { useNode } from '../../motor/controles.js';
 import { OL, olSend } from '../../rede/online.js';
 import { petDrop } from '../pets/equipamento.js';
-import { log, banner, openWin, uiCloseAll, SCREEN } from '../../interface/base.js';
+import { log, banner, openWin, uiCloseAll, SCREEN, ic } from '../../interface/base.js';
+import { LAY } from '../../interface/hud/arranjo.js';
 import { GDG } from '../../rede/dungeon-grupo.js';
 import { PT } from '../../rede/partidas.js';
 import { ARREDOR } from './arredores-estado.js';
 
-const aoAr = () => !!(CH && P && MAP && MAP.kind === 'city' && !MAP.inside && !MAP.arena && !RUN && !PT);
+/* só nas três cidades: nada de quintal, Santuário, estrada ou outro mapa */
+const CIDADES = ['nevalia', 'aurora', 'porto'];
+const aoAr = () =>
+  !!(CH && P && MAP && MAP.kind === 'city' && CIDADES.includes(MAP.id) && !MAP.inside && !MAP.arena && !RUN && !PT);
 const minutos = () => RELOGIO.agora() / 60000;
 const ehNoite = () => {
   const h = gameHour();
@@ -146,15 +150,21 @@ function cria(g, i, em) {
 const GRUPOS = new Map();
 function grupo(id, onde, ondas, extra = {}) {
   let g = GRUPOS.get(id);
-  if (!g) GRUPOS.set(id, (g = { id, ...onde, ondas, onda: 0, giro: 0, dentro: false, host: 0, ...extra }));
+  if (!g)
+    GRUPOS.set(id, (g = { id, ...onde, ondas, onda: 0, giro: 0, dentro: false, host: 0, mortos: new Set(), ...extra }));
   g.vivo = true;
   return g;
 }
+/* só nasce quem ainda não foi derrotado: sair do mapa e voltar não traz ninguém de volta */
 function povoa(g) {
-  g.giro++;
-  lista(g).forEach((_, i) => cria(g, i));
+  if (!g.mortos.size) g.giro++;
+  lista(g).forEach((_, i) => g.mortos.has(i) || cria(g, i));
   g.dentro = true;
 }
+const caiu = m => {
+  const g = m.fora && GRUPOS.get(m.fora);
+  if (g) g.mortos.add(m.ni);
+};
 function tira(g) {
   if (MONS.some(m => m.fora === g.id)) $set_MONS(MONS.filter(m => m.fora !== g.id));
   g.dentro = false;
@@ -184,6 +194,7 @@ setInterval(() => {
   }
 }, 300);
 function some(m) {
+  caiu(m);
   $set_MONS(MONS.filter(q => q !== m));
   CORPSES.push({ ...m, deadT: now, moving: false });
   if (P && P.tgt === m) P.tgt = null;
@@ -220,6 +231,7 @@ function acompanha(g, d) {
       move(m, x, y, 280);
     }
   }
+  for (const m of MONS) if (m.fora === g.id && !vivos.has(m.nf)) g.mortos.add(m.ni);
   $set_MONS(MONS.filter(m => m.fora !== g.id || vivos.has(m.nf)));
 }
 function arRecv(q) {
@@ -468,10 +480,15 @@ function conclui(g) {
   if (g.fim) g.fim();
   saveAcct();
 }
+let MAPA = null;
 /* ---------- passo (duas vezes por segundo) ---------- */
 function passo() {
+  if (MAP !== MAPA) {
+    /* trocou de mapa: os monstros sumiram da tela, mas o que já foi feito continua valendo */
+    MAPA = MAP;
+    for (const g of GRUPOS.values()) Object.assign(g, { dentro: false, host: 0, espera: 0 });
+  }
   if (SCREEN !== 'game' || !aoAr()) {
-    if (GRUPOS.size) GRUPOS.clear();
     ARREDOR.bau = ARREDOR.portal = ARREDOR.cemiterio = null;
     painel(false);
     return;
@@ -497,6 +514,7 @@ function passo() {
     if (g.volta) {
       if (now < g.volta) continue;
       g.volta = 0;
+      g.mortos.clear();
       povoa(g);
       continue;
     }
@@ -514,6 +532,7 @@ function passo() {
     if (MONS.some(m => m.fora === g.id)) continue;
     if (g.onda + 1 < g.ondas.length) {
       g.onda++;
+      g.mortos.clear();
       banner('Mais mortos se levantam', g.onda + 1 === g.ondas.length ? 'E alguém antigo vem junto…' : '');
       sfx('evil');
       povoa(g);
@@ -568,6 +587,7 @@ const DROPS = {
     }
     const r = antes(m);
     if (MONS.includes(m)) return r;
+    caiu(m);
     if (m.fora && DROPS[m.drop]) DROPS[m.drop](m);
     if (RUN && RUN.d.portal) portalMorte(m);
     return r;
@@ -739,6 +759,16 @@ function openTrocas() {
 }
 
 /* ---------- painel: o que está acontecendo e o botão de ir ---------- */
+Object.assign(LAY.P, { arrH: { n: 'Arredores', m: 'esc' } });
+const ICONE = [
+  [/^Noite/, 'moon', '#b9a6ff'],
+  [/Gelo/, 'snowflake-2', '#9fe4ff'],
+  [/Trovão/, 'lightning-arc', '#ffe066'],
+  [/Acampamento|Baú/, 'campfire', '#ffb35a'],
+  [/Cemitério/, 'ghost', '#9fd8ff'],
+  [/Covil/, 'wolf-howl', '#8affc0'],
+  [/Portal/, 'magic-portal', '#e08aff'],
+];
 let ultimo = '';
 function seta(q) {
   const dx = q.x - P.x,
@@ -752,17 +782,16 @@ function painel(on) {
     el = document.createElement('div');
     el.id = 'arrH';
     el.className = 'frame';
-    el.style.cssText =
-      'position:absolute;right:8px;top:36%;z-index:5;padding:6px 8px;font-size:12px;max-width:230px;pointer-events:auto';
     if (window.innerWidth < 900) el.dataset.f = '1'; // em tela pequena começa fechado
     $('hud').appendChild(el);
     el.addEventListener('click', clique);
   }
-  el.hidden = !on || !AGORA.length;
+  el.hidden = !on || (!AGORA.length && !LAY.on);
   if (el.hidden) return;
   const linhas = AGORA.map((e, i) => {
     const d = cheb(P, e.q),
       perto = d <= 3,
+      [, ico, cor] = ICONE.find(k => k[0].test(e.n)) || [0, 'sparkles', '#f2d488'],
       acao =
         perto && e.q === ARREDOR.portal
           ? 'Entrar'
@@ -773,10 +802,10 @@ function painel(on) {
               : d > 6
                 ? 'Ir'
                 : '';
-    return `<div style="display:flex;gap:6px;align-items:center;justify-content:space-between;margin:2px 0"><span>${esc(e.n)} <small>${d > 6 ? seta(e.q) + ' ' + d + ' m' : 'aqui'}</small></span>${acao ? `<button class="sbtn" data-a="${i}" style="padding:2px 8px;font-size:11px">${acao}</button>` : ''}</div>`;
+    return `<div class="arr-l" style="--c:${cor}"><i>${ic(ico)}</i><span><b>${esc(e.n)}</b><small>${d > 6 ? seta(e.q) + ' ' + d + ' passos' : 'você está aqui'}</small></span>${acao ? `<button class="${acao === 'Ir' ? 'sbtn' : 'gbtn'}" data-a="${i}">${acao}</button>` : ''}</div>`;
   }).join('');
   const aberto = !el.dataset.f,
-    html = `<b data-dobra style="cursor:pointer">Arredores ${aberto ? '▾' : '▸ ' + AGORA.length}</b>${aberto ? linhas + '<button class="sbtn" data-troca style="width:100%;margin-top:4px;padding:3px 8px;font-size:11px">Trocar materiais</button>' : ''}`;
+    html = `<button class="arr-t" data-dobra aria-expanded="${aberto}"><b>Arredores</b><em>${AGORA.length}</em><u>${aberto ? '▾' : '▸'}</u></button>${aberto ? linhas + '<button class="sbtn arr-m" data-troca>Trocar materiais</button>' : ''}`;
   if (html !== ultimo) el.innerHTML = ultimo = html;
 }
 function clique(ev) {
