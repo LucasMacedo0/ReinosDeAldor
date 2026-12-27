@@ -133,11 +133,13 @@ export function confere(c, ant, b, now, o) {
       continue;
     }
     if (v > v0) {
-      const q = ritmo(fa, L0, { id: k, f: v }, o.tab, ev, o.ajuda),
+      /* v148: chegar ao andar v prova que venceu o v - 1. Antes cobrava a força do andar que ele ainda nem tinha lutado,
+         e quem ganhava do chefe no limite era devolvido para ele sem parar */
+      const q = ritmo(fa, L0, { id: k, f: Math.max(1, v - 1) }, o.tab, ev, o.ajuda),
         pode = Math.max(v0, q.ok ? Math.min(v, Math.floor(v0 + b.f)) : v0);
       if (v > 1 || v0) {
         if (pode < v && !(v0 === 0 && v === 1)) {
-          F.push(['andar', q.ok ? `andar ${v} de ${k} rápido demais` : `andar ${v} de ${k} sem força para vencer`]);
+          F.push(['andar', q.ok ? `andar ${v} de ${k} rápido demais` : `andar ${v - 1} de ${k} sem força para vencer`]);
           duro = 1;
           v = Math.max(1, pode);
         }

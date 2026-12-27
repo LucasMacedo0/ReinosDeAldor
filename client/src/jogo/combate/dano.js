@@ -155,7 +155,11 @@ function playerDie(m) {
   /* quem cai várias vezes seguidas (descendo os andares) só perde experiência na primeira */
   const seg = now - (P0DIE.t || -1e9) < 300000;
   P0DIE.t = now;
-  const lost = seg || (m && (m.iv || m.wb)) ? 0 : Math.min(CH.xp, Math.floor(xpFor(CH.lvl) * 0.1));
+  /* tentar de novo o andar em que já caiu não cobra experiência outra vez */
+  const lost =
+    seg || (RUN && RUN.caiuEm === RUN.floor) || (m && (m.iv || m.wb))
+      ? 0
+      : Math.min(CH.xp, Math.floor(xpFor(CH.lvl) * 0.1));
   CH.xp -= lost;
   log(`Você caiu${m ? ' diante de ' + m.M.n : ''}.${lost ? ` Perdeu ${fmt(lost)} de experiência.` : ''}`, 'r');
   const run = RUN;
@@ -199,17 +203,21 @@ function renasce() {
   }
   if (!grupo && !RUN.d.mina) {
     RUN.floor = Math.max(1, de - 1);
-    RUN.segura = 1;
+    /* v148: repete o andar de baixo 1, 2, 4 e no máximo 8 vezes, e tenta subir de novo sozinho.
+       Antes ficava preso para sempre, até a pessoa achar o botão */
+    RUN.quedas = RUN.caiuEm === de ? RUN.quedas + 1 : 1;
+    RUN.caiuEm = de;
+    RUN.segura = Math.min(8, 2 ** (RUN.quedas - 1));
   }
   if (CH.idle) CH.idle.floor = RUN.floor;
   loadFloor();
-  if (typeof uiTrava === 'function') uiTrava();
+  uiTrava();
   if (RUN.d.guilda) return;
   if (!grupo && !RUN.d.mina)
     log(
       de > 1
-        ? `Você renasceu no andar ${RUN.floor}, o último que venceu, e vai repetir ele. Para tentar subir de novo, aperte "Subir andares".`
-        : 'Você renasceu no andar 1 e vai repetir ele até ficar mais forte.',
+        ? `Você renasceu no andar ${RUN.floor}, o último que venceu. ${CH.set.trava ? 'Ele está travado por você.' : `Vença ele ${RUN.segura === 1 ? 'mais uma vez' : `mais ${RUN.segura} vezes`} e a subida continua sozinha.`}`
+        : 'Você renasceu no andar 1.',
       'b',
     );
 }
@@ -297,6 +305,7 @@ function killMon(m) {
     log(`${m.M.n} foi derrotado!`, 'p');
     storyEvent('boss', RUN.d.id);
     audioScene();
+    RUN.venceuChefe = 1;
     nextFloor();
   } else if (!RUN.bossAlive) {
     RUN.kills++;
@@ -304,9 +313,22 @@ function killMon(m) {
   }
 }
 function nextFloor() {
+  const chefe = RUN.venceuChefe;
+  RUN.venceuChefe = 0;
   if (andarPreso() && !(typeof gHost === 'function' && gHost())) {
-    repeteAndar();
-    return;
+    /* no andar do chefe, só a vitória sobre ele conta */
+    if (RUN.segura && (chefe || RUN.floor % FLOORS_PER !== 0)) RUN.segura--;
+    if (andarPreso()) {
+      repeteAndar();
+      uiTrava();
+      if (chefe && CH.set.trava && !RUN.d.guilda && !(now - RUN.avisoT < 60000)) {
+        RUN.avisoT = now;
+        banner('Andar travado', 'Toque no cadeado para voltar a subir');
+        log(`Você travou o andar ${RUN.floor}, por isso ele se repete. Toque em "Andar travado" para subir.`, 'w');
+      }
+      return;
+    }
+    log('Você venceu e volta a subir de andar.', 'b');
   }
   const next = floorInfo(RUN.d, RUN.floor + 1);
   if (CH.lvl < next.req && !livreNv()) {
@@ -324,6 +346,7 @@ function nextFloor() {
   track('floor');
   const best = CH.dung[RUN.d.id] || 0;
   if (RUN.floor > best) CH.dung[RUN.d.id] = RUN.floor;
+  if (RUN.floor > RUN.caiuEm) RUN.caiuEm = RUN.quedas = 0;
   if (CH.idle) CH.idle.floor = RUN.floor;
   flash('#000000', 0.6);
   loadFloor();

@@ -8,7 +8,7 @@ import { ecen, FXP } from '../../motor/efeitos/particulas.js';
 import { specSkills } from '../combate/habilidades.js';
 import { storyEvent } from './historia.js';
 import { log } from '../../interface/base.js';
-import { uiSkills } from '../../interface/hud/hud.js';
+import { uiSkills, uiTrava } from '../../interface/hud/hud.js';
 import { sabeSk } from './mestres.js';
 function gainXp(n) {
   CH.xp += n;
@@ -27,6 +27,7 @@ function gainXp(n) {
     log(`Você alcançou o nível ${fmt(CH.lvl)}!`, 'y');
     sfx('levelup');
     storyEvent('check');
+    uiTrava();
     {
       const nv = specSkills().filter(s => s.lvl > CH.lvl - up && s.lvl <= CH.lvl);
       nv.forEach(s =>

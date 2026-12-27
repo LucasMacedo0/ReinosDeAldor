@@ -2,12 +2,13 @@ import '../entrada/entrar.js'; // ordem de carga
 import { clamp, $, cheb, fmt, esc } from '../../core/util.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { wheelPoints, xpFor, STATS } from '../../regras/atributos.js';
-import { CH, saveAcct } from '../../servicos/conta.js';
+import { CH, livreNv, saveAcct } from '../../servicos/conta.js';
 import { CLASSES } from '../../dados/classes/base.js';
 import { skIc } from '../../dados/icones/habilidades.js';
 import { P, MAP, MONS, NPCE, A, now, WX, RUN } from '../../core/estado.js';
 import { poeH, poe, larg } from '../../motor/desenho/carimbos.js';
 import { armaDe } from '../../motor/personagem/armas.js';
+import { floorInfo } from '../../jogo/dungeon/andares.js';
 import { openMines, mineHud, MINE_LAYERS } from '../../jogo/dungeon/minas.js';
 import { monLevel, leaveRun, setMode } from '../../jogo/mundo/viagem.js';
 import { andarPreso } from '../../jogo/combate/dano.js';
@@ -99,17 +100,29 @@ function uiMapChanged() {
   buildMini();
   $('bossbar').hidden = true;
 }
+/* sem nível para o próximo andar: devolve o nível que falta */
+function nivelQueFalta() {
+  const d = RUN.d;
+  if (d.mina || d.guilda || d.torre || d.portal || d.caca || d.prova || livreNv()) return 0;
+  const r = floorInfo(d, RUN.floor + 1).req;
+  return CH.lvl < r ? r : 0;
+}
 function uiTrava() {
   const b = $('mTrava');
   if (!b || !RUN) return;
   const cai = RUN.segura && !CH.set.trava,
-    on = andarPreso();
+    on = andarPreso(),
+    falta = on ? 0 : nivelQueFalta();
   b.hidden = !!(RUN.d.mina || RUN.d.guilda || RUN.d.torre || RUN.d.portal || RUN.d.caca);
   b.setAttribute('aria-pressed', on);
   b.title = on ? 'Fica repetindo este andar' : 'Sobe de andar sozinho';
   b.innerHTML = on
-    ? `🔒 Andar travado<small>${cai ? 'você caiu aqui perto · toque para subir andares' : 'toque para subir andares'}</small>`
-    : '🔓 Subir andares<small>toque para travar neste andar</small>';
+    ? cai
+      ? `⏳ Sobe após ${RUN.segura === 1 ? '1 vitória' : `${RUN.segura} vitórias`}<small>você caiu no andar de cima · toque para subir já</small>`
+      : '🔒 Andar travado<small>toque para subir andares</small>'
+    : falta
+      ? `⛔ Próximo andar: nível ${fmt(falta)}<small>suba de nível para continuar</small>`
+      : '🔓 Subir andares<small>toque para travar neste andar</small>';
 }
 function uiMode() {
   if (!RUN) return;
@@ -131,6 +144,8 @@ $('mTrava').addEventListener('click', () => {
     CH.set.trava = 0;
     RUN.segura = 0;
     log('Você volta a subir de andar.', 'b');
+  } else if (nivelQueFalta()) {
+    return log(`Para o andar ${RUN.floor + 1} você precisa do nível ${fmt(nivelQueFalta())}.`, 'w');
   } else {
     CH.set.trava = 1;
     log(`Andar ${RUN.floor} travado: ele se repete até você destravar.`, 'b');
