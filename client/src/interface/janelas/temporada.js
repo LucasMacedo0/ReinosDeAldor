@@ -3,6 +3,7 @@ import '../../jogo/temporada/encontros.js'; // ordem de carga
    JANELA DA TEMPORADA MARÉ NEGRA (v128): banner do navio, tempo que falta,
    moedas, as missões (com o botão Finalizar) e a loja com a prévia no herói.
    ===================================================================== */
+import { skinAtiva, skinUsa } from '../../jogo/pets/visual-loja.js';
 import { T, esc } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { now, P } from '../../core/estado.js';
@@ -24,7 +25,7 @@ import {
   TP_PEDACOS,
   tpMissoes,
 } from '../../compartilhado/temporada-regras.js';
-import { TP, estado, acao, ativa, agora, atualiza, peca, petVisual, prontas } from '../../jogo/temporada/temporada.js';
+import { TP, estado, acao, ativa, agora, atualiza, peca, prontas } from '../../jogo/temporada/temporada.js';
 
 const VIS = { aba: 'missoes', msg: '', certo: '', ocupado: false };
 const ONDE = {
@@ -96,12 +97,12 @@ const emUso = (id, tipo, nome) =>
             : tipo === 'titulo'
               ? CH.look.tt === nome
               : tipo === 'pet'
-                ? Object.values((CH.pets && CH.pets.owned) || {}).some(o => o && o.sk === 'papagaio')
+                ? skinAtiva() === id.slice(4)
                 : false;
 function usa(id, tipo, nome) {
   if (tipo === 'asas' || tipo === 'aura' || tipo === 'rastro') equipCos(id);
   else if (tipo === 'pet') {
-    if (!petVisual(!emUso(id, tipo))) return 'Escolha um pet para acompanhar você e tente de novo.';
+    if (!skinUsa(id.slice(4))) return 'Escolha um pet para acompanhar você e tente de novo.';
   } else {
     if (tipo === 'traje') {
       CH.look.of = emUso(id, tipo) ? null : trajeId();
@@ -144,7 +145,7 @@ function abaLoja(s) {
 }
 
 /* ---------- prévias ---------- */
-const pet = new Image();
+const PETIMG = {};
 function desenhaHeroi(g, on, look, t, anda) {
   const e = {
     kind: 'p',
@@ -198,9 +199,13 @@ function pintaPrevia(c, t) {
       k = Math.min(2, 172 / w, 172 / h);
     g.drawImage(q.im, x, y, w, h, (192 - w * k) / 2, (192 - h * k) / 2, w * k, h * k);
   } else if (tipo === 'pet') {
-    if (!pet.src) pet.src = 'assets/mon/pet_papagaio.webp?v=128';
-    const f = Math.floor(t / 140) % 6;
-    if (pet.complete && pet.naturalWidth) g.drawImage(pet, f * 136, 0, 136, 136, 10, 20, 172, 172);
+    const k = id.slice(4),
+      im = (PETIMG[k] ||= Object.assign(new Image(), { src: `assets/mon/pet_${k}.webp` }));
+    if (im.complete && im.naturalWidth) {
+      const fw = im.naturalWidth / 7,
+        f = 1 + (Math.floor(t / 140) % 6);
+      g.drawImage(im, f * fw, 2 * fw, fw, fw, -34, -62, 260, 260);
+    }
   } else if (tipo === 'asas') desenhaHeroi(g, { ...on, asas: id }, null, t);
   else if (tipo === 'aura') desenhaHeroi(g, { ...on, aura: id }, null, t);
   else if (tipo === 'traje') desenhaHeroi(g, { ...on, asas: null }, folhaTraje(), t);
@@ -305,7 +310,7 @@ function openTemporada() {
           return usa(q[0], q[1], q[2]);
         }),
       );
-      ensureSprites(['m3:pet_papagaio']);
+      ensureSprites(['m3:pet_papagaio', 'm3:pet_caranguejo']);
       visiveis = [...b.querySelectorAll('canvas[data-pv]')];
       visiveis.forEach(c => {
         if (c.dataset.tipo === 'arma') armaCarta(c, CH.cls, 5, 'mare');

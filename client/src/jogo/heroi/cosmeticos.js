@@ -1,7 +1,7 @@
 import '../casa/casa.js'; // ordem de carga
 import { T, fmt, pick, clamp } from '../../core/util.js';
 import { TAU } from '../../motor/efeitos/pecas.js';
-import { CH, saveAcct } from '../../servicos/conta.js';
+import { CH, ACCT, saveAcct } from '../../servicos/conta.js';
 import { now, P } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { effLook, buildLook, gearFx, TINTAS, tintSheet } from '../../motor/personagem/aparencia.js';
@@ -10,7 +10,11 @@ import { drawSprite } from '../../motor/personagem/sprites.js';
 import { part, rnd, efeet, glowTex } from '../../motor/efeitos/particulas.js';
 import { refreshLook } from '../mundo/viagem.js';
 import { GFX } from '../../motor/desenho/quadro.js';
-import { openWin } from '../../interface/base.js';
+import { openWin, log } from '../../interface/base.js';
+import { PET_SKINS, skinDona } from '../../compartilhado/pet-skins.js';
+import { DONO, skinAtiva, skinUsa, skinPrevia } from '../pets/visual-loja.js';
+import { api, cloudFlush } from '../../servicos/nuvem.js';
+import { gastoNo } from '../../servicos/progresso-offline.js';
 import { olHello } from '../../rede/online.js';
 import { torreDe } from '../dungeon/torre.js';
 import { QUESTS, CHEFES } from '../../dados/chefes.js';
@@ -559,7 +563,7 @@ Object.keys(QUESTS).forEach((id, i) => {
     dark: 1,
   });
 });
-const COSM_T = { asas: 'Asas', aura: 'Auras', chapeu: 'Chapéus', rastro: 'Rastros' };
+const COSM_T = { asas: 'Asas', aura: 'Auras', chapeu: 'Chapéus', rastro: 'Rastros', pet: 'Pets' };
 function cosmOf(ch) {
   ch.cosm = ch.cosm || { owned: [], on: {} };
   return ch.cosm;
@@ -1532,7 +1536,7 @@ function openCosmetics() {
     )
       .map(([k, n]) => `<button data-ct="${k}" aria-pressed="${cosTab === k}">${n}</button>`)
       .join('')}</div>
-    <div class="cos-g">${COSM.filter(c => c.t === cosTab)
+    <div class="cos-g">${cosTab === 'pet' ? cartasPet() : ''}${COSM.filter(c => c.t === cosTab)
       .map(c => {
         const own = M.owned.includes(c.id),
           on = M.on[c.t] === c.id;
@@ -1576,6 +1580,7 @@ function openCosmetics() {
             }),
         );
         cosFiguras(b);
+        ligaPets(b);
         COS_PV.try = null;
         cosPreviewLoop(b.querySelector('#cosPv'));
       },
@@ -1583,6 +1588,62 @@ function openCosmetics() {
   );
 }
 const COS_PV = { try: null };
+/* visuais de pet: os dois das fichas são comprados aqui; os das outras lojas aparecem para você saber onde ficam */
+const ONDE = { temporada: 'Loja da Temporada', torre: 'Loja da Torre', eventos: 'Loja dos Eventos' };
+function temSkin(k) {
+  return skinDona(k, {
+    tp: DONO.tp,
+    ps: CH.ps || [],
+    torre: (CH.torre && CH.torre.loja) || {},
+    fest: (CH.fest && CH.fest.loja) || {},
+  });
+}
+function cartasPet() {
+  return Object.entries(PET_SKINS)
+    .sort((a, b) => (a[1].loja === 'fichas' ? 0 : 1) - (b[1].loja === 'fichas' ? 0 : 1))
+    .map(([k, q]) => {
+      const on = skinAtiva() === k;
+      return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-sk="${k}" role="img" aria-label="${q.n}"></canvas><b>${q.n}</b>${temSkin(k) ? `<button data-sku="${k}">${on ? 'Tirar' : 'Usar'}</button>` : q.loja === 'fichas' ? `<button data-skc="${k}" ${(CH.fichas || 0) >= q.p ? '' : 'disabled'}>${fmt(q.p)} fichas</button>` : `<span class="mut">${ONDE[q.loja]}</span>`}</div>`;
+    })
+    .join('');
+}
+function ligaPets(b) {
+  const usar = k => {
+    if (!skinUsa(k)) log('Escolha um pet para acompanhar você e tente de novo.', 'w');
+    openCosmetics();
+  };
+  b.querySelectorAll('[data-sk]').forEach(c => skinPrevia(c, c.dataset.sk));
+  b.querySelectorAll('[data-sku]').forEach(x => (x.onclick = () => usar(x.dataset.sku)));
+  b.querySelectorAll('[data-skc]').forEach(x => (x.onclick = () => compraSkin(x, x.dataset.skc)));
+}
+/* online a compra é do servidor: ele cobra as fichas e guarda que o visual é seu */
+async function compraSkin(botao, k) {
+  const q = PET_SKINS[k],
+    entrega = () => {
+      CH.ps = [...(CH.ps || []), k];
+      sfx('tadaa');
+      log(`${q.n} é seu!`, 'p');
+      saveAcct();
+      if (skinAtiva() !== k) skinUsa(k);
+      openCosmetics();
+    };
+  if ((CH.fichas || 0) < q.p) return;
+  botao.disabled = true;
+  if (!(window.ONLINE && ACCT && ACCT.online)) {
+    CH.fichas -= q.p;
+    return entrega();
+  }
+  try {
+    await cloudFlush();
+    const r = await api('petskin', { method: 'POST', body: { id: CH.id, k } });
+    CH.fichas = Math.max(0, CH.fichas - q.p);
+    gastoNo(r.cn);
+    entrega();
+  } catch (e) {
+    log(e.message || 'Não deu para comprar agora.', 'r');
+    openCosmetics();
+  }
+}
 /* figuras da loja (v95): o próprio herói com cada item, animado, só as que estão à vista */
 function cosFiguras(b) {
   const L = [...b.querySelectorAll('[data-cf]')],

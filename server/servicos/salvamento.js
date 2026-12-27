@@ -19,6 +19,7 @@ import { VJ_VENDA } from '../../client/src/compartilhado/viajante-regras.js';
 const VJ_ID = new Set(VJ_VENDA.map(q => q[0]));
 import { rankChar, rankTorre } from './ranks.js';
 import { temporadaConfere } from './temporada.js';
+import { skinDona } from '../../client/src/compartilhado/pet-skins.js';
 
 const NASCE = {
   lvl: 1,
@@ -53,6 +54,18 @@ function cassinoSoma(srv, b, c, now) {
 }
 
 /* x = { ed, ev, grant, gid, ajuda }. Devolve os avisos e a caixinha nova; muda o próprio c quando algo é impossível */
+/* os comprados com fichas ficam em chars.srv.ps; os das outras lojas, na lista de cada uma */
+function skinsConfere(c, srv) {
+  const ps = Array.isArray(srv.ps) ? srv.ps : [];
+  if (ps.length || c.ps) c.ps = [...ps];
+  const dono = {
+    tp: (srv.tp && srv.tp.own) || [],
+    ps,
+    torre: (c.torre && c.torre.loja) || {},
+    fest: (c.fest && c.fest.loja) || {},
+  };
+  for (const o of Object.values((c.pets && c.pets.owned) || {})) if (o && o.sk && !skinDona(o.sk, dono)) delete o.sk;
+}
 function checkChar(c, r, now, x) {
   const srv = srvDe(r),
     b = srv.b || {};
@@ -180,6 +193,7 @@ function checkChar(c, r, now, x) {
   }
   temporadaConfere(c, (srv.tp && srv.tp.own) || []);
   eventosConfere(c, srv.fe, ant); // selos, loja e títulos dos eventos: só o que o servidor entregou
+  skinsConfere(c, srv); // visual de pet: só o que foi comprado (depois das lojas, que já foram conferidas)
   if (ofensa(c.name)) c.name = 'Herói';
   return { F, hard, toca: q.toca, b, loc: q.loc, k: q.k, ajuda: x.ajuda };
 }

@@ -7509,9 +7509,9 @@ function petDrop(min, quieto, auto) {
 /* ---------- desenho: pet + armadura + arma numa folha só ---------- */
 const PETC = new Map();
 function petSprite(p, o) {
-  /* visual da temporada: o pet continua o mesmo, só muda o desenho */
-  if (o && o.sk === 'papagaio') {
-    const E = spr('m3:pet_papagaio');
+  /* visual de loja: o pet continua o mesmo, só muda o desenho */
+  if (o && skinDe(o.sk)) {
+    const E = spr('m3:pet_' + o.sk);
     if (E.img) return E;
   }
   if (o && o.lado && +o.lvl >= PET_NV) {
@@ -7551,7 +7551,7 @@ function petSprite(p, o) {
 /* imagens que este pet precisa */
 const petKeys = (p, o) => [
   p.spr,
-  ...(o && o.sk === 'papagaio' ? ['m3:pet_papagaio'] : []),
+  ...(o && skinDe(o.sk) ? ['m3:pet_' + o.sk] : []),
   ...(o && o.lado && +o.lvl >= PET_NV ? [p.spr + '_' + o.lado] : []),
   ...(o && (o.a || (o.eq && o.eq.armadura)) ? [p.spr + '_ar'] : []),
   ...(o && (o.w || (o.eq && o.eq.arma)) ? [p.spr + '_wp'] : []),
@@ -8360,6 +8360,7 @@ const TORRE_MAX = 1e9,
 const TORRE_LOJA = [
   { id: 'r_infinito', k: 'cos', n: 'Rastro do Infinito', a: 10, p: 30, d: 'Poeira de estrelas atrás de você.' },
   { id: 'ch_relogio', k: 'cos', n: 'Cartola do Relojoeiro', a: 25, p: 60, d: 'O relógio da cartola anda de verdade.' },
+  { id: 'sk_livro', k: 'skin', sk: 'livro', n: 'Livro Vivo', a: 30, p: 70, d: 'Visual de pet: um livro que voa e folheia sozinho.' },
   { id: 'aura_infinito', k: 'cos', n: 'Aura do Infinito', a: 50, p: 90, d: 'Raios e estrelas em volta do herói.' },
   { id: 'r_tempo', k: 'cos', n: 'Rastro das Horas', a: 75, p: 120, d: 'Mostradores de relógio pelo caminho.' },
   {
@@ -8379,6 +8380,7 @@ const TORRE_LOJA = [
     p: 220,
     d: 'Muda a aparência da arma de qualquer classe.',
   },
+  { id: 'sk_polvo', k: 'skin', sk: 'polvo', n: 'Polvo Astral', a: 150, p: 180, d: 'Visual de pet: um polvo com estrelas em volta.' },
   { id: 'aura_tempo', k: 'cos', n: 'Aura do Tempo Parado', a: 300, p: 280, d: 'Bronze antigo e luz verde-água.' },
   {
     id: 'asa_infinito',
@@ -8636,6 +8638,7 @@ const EV_LOJA = [
   { id: 'ch_bolo', k: 'cos', n: 'Bolo de Festa', p: 100, d: 'Com três velinhas acesas.' },
   { id: 'r_lanternas', k: 'cos', n: 'Rastro de Lanternas', p: 160, d: 'Luzes quentes que sobem devagar.' },
   { id: 'ch_bobo', k: 'cos', n: 'Chapéu do Bobo', p: 220, d: 'Três pontas e três guizos.' },
+  { id: 'sk_abobora', k: 'skin', sk: 'abobora', n: 'Abóbora Travessa', p: 300, d: 'Visual de pet: abóbora de chapéu que flutua.' },
   { id: 'aura_festa', k: 'cos', n: 'Aura do Festival', p: 350, d: 'Luzes de todas as cores em volta do herói.' },
   { id: 'r_serpentina', k: 'cos', n: 'Rastro de Serpentina', p: 420, d: 'Fitas de Carnaval pelo caminho.' },
   {
@@ -8646,6 +8649,7 @@ const EV_LOJA = [
     p: 600,
     d: 'Um desenho para cada classe. Você recebe o da sua.',
   },
+  { id: 'sk_neve', k: 'skin', sk: 'neve', n: 'Boneco de Neve', p: 500, d: 'Visual de pet: boneco de neve de gorro e cachecol.' },
   { id: 'aura_doce', k: 'cos', n: 'Aura de Algodão-Doce', p: 750, d: 'Nuvem rosa e azul.' },
   { id: 'asa_festa', k: 'cos', n: 'Asas Arco-Íris', p: 950, d: 'Mudam de cor sem parar.' },
   {

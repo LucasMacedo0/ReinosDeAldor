@@ -157,5 +157,4 @@ export function temporadaConfere(c, own) {
       }
     }
   }
-  if (!tem('pet_papagaio')) for (const o of Object.values((c.pets && c.pets.owned) || {})) if (o) delete o.sk;
 }

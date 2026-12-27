@@ -1,4 +1,5 @@
 import '../dungeon/torre.js'; // ordem de carga
+import { skinAtiva, skinUsa } from '../pets/visual-loja.js';
 import { fmt, esc, $, T, cheb, pick, D4 } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
 import { calcStats } from '../../regras/atributos.js';
@@ -1070,7 +1071,7 @@ function openEventos(aba) {
     loja: () =>
       `<div class="torL">${EV_LOJA.map(q => {
         const tem = T.loja[q.id];
-        return `<div class="torI evIt${tem ? ' tem' : ''}"><canvas width="112" height="112" data-ti="${q.id}"></canvas><b>${q.n}</b><small>${q.d}</small>${tem ? `<button class="sbtn" data-us="${q.id}">Usar</button>` : `<button class="gbtn" data-tc="${q.id}" ${s >= q.p ? '' : 'disabled'}>✦ ${q.p}</button>`}</div>`;
+        return `<div class="torI evIt${tem ? ' tem' : ''}"><canvas width="112" height="112" data-ti="${q.id}"></canvas><b>${q.n}</b><small>${q.d}</small>${tem ? `<button class="sbtn" data-us="${q.id}">${q.k === 'skin' && skinAtiva() === q.sk ? 'Tirar' : 'Usar'}</button>` : `<button class="gbtn" data-tc="${q.id}" ${s >= q.p ? '' : 'disabled'}>✦ ${q.p}</button>`}</div>`;
       }).join('')}</div><p class="mut">Os Selos do Festival vêm só dos eventos. Tudo aqui é visual e não dá bônus.</p>`,
   };
   openWin(
@@ -1179,6 +1180,8 @@ function festaEntrega() {
 }
 function festaUsa(id) {
   const q = EV_LOJA.find(z => z.id === id);
+  if (q.k === 'skin')
+    return log(skinUsa(q.sk) ? (skinAtiva() === q.sk ? `${q.n} em uso.` : `${q.n} guardado.`) : 'Escolha um pet para acompanhar você e tente de novo.', 'b');
   if (q.k === 'cos') cosmOf(CH).on[cosItem(id).t] = id;
   else CH.look.of = trajeLoja(q, CH.cls);
   calcStats(CH);

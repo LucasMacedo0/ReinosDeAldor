@@ -104,6 +104,7 @@ const EV_LOJA = [
   { id: 'ch_bolo', k: 'cos', n: 'Bolo de Festa', p: 100, d: 'Com três velinhas acesas.' },
   { id: 'r_lanternas', k: 'cos', n: 'Rastro de Lanternas', p: 160, d: 'Luzes quentes que sobem devagar.' },
   { id: 'ch_bobo', k: 'cos', n: 'Chapéu do Bobo', p: 220, d: 'Três pontas e três guizos.' },
+  { id: 'sk_abobora', k: 'skin', sk: 'abobora', n: 'Abóbora Travessa', p: 300, d: 'Visual de pet: abóbora de chapéu que flutua.' },
   { id: 'aura_festa', k: 'cos', n: 'Aura do Festival', p: 350, d: 'Luzes de todas as cores em volta do herói.' },
   { id: 'r_serpentina', k: 'cos', n: 'Rastro de Serpentina', p: 420, d: 'Fitas de Carnaval pelo caminho.' },
   {
@@ -114,6 +115,7 @@ const EV_LOJA = [
     p: 600,
     d: 'Um desenho para cada classe. Você recebe o da sua.',
   },
+  { id: 'sk_neve', k: 'skin', sk: 'neve', n: 'Boneco de Neve', p: 500, d: 'Visual de pet: boneco de neve de gorro e cachecol.' },
   { id: 'aura_doce', k: 'cos', n: 'Aura de Algodão-Doce', p: 750, d: 'Nuvem rosa e azul.' },
   { id: 'asa_festa', k: 'cos', n: 'Asas Arco-Íris', p: 950, d: 'Mudam de cor sem parar.' },
   {

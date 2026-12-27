@@ -106,6 +106,7 @@ export const TP_LOJA = [
   ['arma_mare', 'arma', 'Arma da Maré Negra (da sua classe)', 28],
   ['pet_papagaio', 'pet', 'Papagaio do Além (visual de pet)', 20],
   ['aura_mare', 'aura', 'Aura do Redemoinho', 16],
+  ['pet_caranguejo', 'pet', 'Caranguejo Pirata (visual de pet)', 6],
   ['r_mare', 'rastro', 'Rastro de Espuma Fantasma', 12],
   ['mv_leme', 'movel', 'Leme do Capitão', 5],
   ['mv_canhao', 'movel', 'Canhão do Galeão', 5],

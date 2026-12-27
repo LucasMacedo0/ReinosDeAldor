@@ -1,4 +1,5 @@
 import './torre-cenario.js'; // ordem de carga
+import { skinAtiva, skinUsa, skinPrevia } from '../pets/visual-loja.js';
 import { clamp, esc, fmt, $ } from '../../core/util.js';
 import { calcStats, STATS } from '../../regras/atributos.js';
 import { CH, saveAcct, ACCT, salvaJa } from '../../servicos/conta.js';
@@ -405,7 +406,7 @@ async function openTorre(t) {
       `<div class="torL">${TORRE_LOJA.map(q => {
         const tem = T.loja[q.id],
           ab = T.f >= q.a;
-        return `<div class="torI${tem ? ' tem' : ab ? '' : ' fec'}"><canvas width="112" height="112" data-ti="${q.id}"></canvas><b>${q.n}</b><small>${q.d}</small>${tem ? `<button class="sbtn" data-us="${q.id}">Usar</button>` : ab ? `<button class="gbtn" data-tc="${q.id}" ${s >= q.p ? '' : 'disabled'}>◆ ${fmt(q.p)}</button>` : `<span class="mut">Abre no andar ${nAnd(q.a)}</span>`}</div>`;
+        return `<div class="torI${tem ? ' tem' : ab ? '' : ' fec'}"><canvas width="112" height="112" data-ti="${q.id}"></canvas><b>${q.n}</b><small>${q.d}</small>${tem ? `<button class="sbtn" data-us="${q.id}">${q.k === 'skin' && skinAtiva() === q.sk ? 'Tirar' : 'Usar'}</button>` : ab ? `<button class="gbtn" data-tc="${q.id}" ${s >= q.p ? '' : 'disabled'}>◆ ${fmt(q.p)}</button>` : `<span class="mut">Abre no andar ${nAnd(q.a)}</span>`}</div>`;
       }).join(
         '',
       )}</div><p class="mut">Os Fragmentos do Infinito vêm só dos andares vencidos pela primeira vez. Os itens daqui só mudam o visual. O pet ajuda na luta como os outros.</p>`,
@@ -492,6 +493,7 @@ async function torreRank(el) {
 function torreFig(c, q) {
   const g = c.getContext('2d'),
     t0 = performance.now();
+  if (q.k === 'skin') return skinPrevia(c, q.sk);
   if (q.k === 'pet') {
     const p = PETS.find(z => z.id === 'astro');
     ensureSprites([p.spr]).then(() => {
@@ -604,6 +606,8 @@ function torreEntrega() {
 function torreUsa(id) {
   const q = TORRE_LOJA.find(z => z.id === id),
     M = cosmOf(CH);
+  if (q.k === 'skin')
+    return log(skinUsa(q.sk) ? (skinAtiva() === q.sk ? `${q.n} em uso.` : `${q.n} guardado.`) : 'Escolha um pet para acompanhar você e tente de novo.', 'b');
   if (q.k === 'cos') M.on[cosItem(id).t] = id;
   if (q.k === 'of') CH.look.of = trajeLoja(q, CH.cls);
   if (q.k === 'arma') CH.look.arm = 'infinito';

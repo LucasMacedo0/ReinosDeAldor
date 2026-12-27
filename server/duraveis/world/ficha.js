@@ -1,5 +1,6 @@
 /* Ficha do jogador no mundo: nome, classe, nível e força saem do banco, nunca do que o jogo diz. */
 import { TP_LOJA, TP_TITULOS } from '../../../client/src/compartilhado/temporada-regras.js';
+import { skinDona } from '../../../client/src/compartilhado/pet-skins.js';
 import { ARMA_Q, COS_Q, EV_TITS, PET_Q, TIT_Q, TORRE_MARCOS, ficha, pvpLimite } from '../../regras.js';
 import { tem } from '../../comum/tabela.js';
 import { clip, small } from '../../comum/texto.js';
@@ -26,10 +27,10 @@ const TP_DE = {
 };
 const tpFalta = (id, own) => !!id && !own.includes(id);
 const tpCos = v => (TP_LOJA.some(q => q[0] === v) ? v : '');
-function tpTira(m, own) {
+function tpTira(m, own, skins = {}) {
   for (const k in TP_DE.look) if (m.look && m.look[k] && tpFalta(TP_DE.look[k](m.look[k]), own)) delete m.look[k];
   if (m.cos) for (const k in m.cos) if (tpFalta(tpCos(m.cos[k]), own)) delete m.cos[k];
-  if (m.pet && m.pet.sk && !own.includes('pet_papagaio')) delete m.pet.sk;
+  if (m.pet && m.pet.sk && !skinDona(m.pet.sk, { ...skins, tp: own })) delete m.pet.sk;
 }
 
 /* quests que o visual enviado mostra: arma, título, cosméticos e pet exclusivos do Santuário */
@@ -49,7 +50,7 @@ export const Ficha = {
   /* o visual que os outros veem: título só da lista do jogo, e prêmio exclusivo de quest só para quem venceu (chars.srv.qs) */
   visual(a, m) {
     if (a.adm) return m;
-    tpTira(m, a.tpo || []);
+    tpTira(m, a.tpo || [], a.sks);
     const S = new Set(a.qs || []),
       tira = (T, k) => tem(T, k) && !S.has(T[k]);
     if (m.look) {
@@ -73,14 +74,14 @@ export const Ficha = {
     }
     const novo = { look: { ...(m.look || {}) }, cos: { ...(m.cos || {}) }, pet: m.pet ? { ...m.pet } : null },
       antes = JSON.stringify(novo);
-    tpTira(novo, a.tpo || []);
+    tpTira(novo, a.tpo || [], a.sks);
     const falta =
       t - (a.lt || 0) > 3000 && (questsDe(m).some(q => !(a.qs || []).includes(q)) || JSON.stringify(novo) !== antes); // ganhou algo agora há pouco?
     if (a.cid !== cid || !a.name || falta || (L > (a.lm || 0) && t - (a.lt || 0) > 10e3)) {
       a.lt = t;
       const r = cid
         ? await this.env.DB.prepare(
-            "SELECT name, cls, lvl, json_extract(srv, '$.qs') AS qs, json_extract(srv, '$.tp.own') AS tpo FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+            "SELECT name, cls, lvl, json_extract(srv, '$.qs') AS qs, json_extract(srv, '$.tp.own') AS tpo, json_extract(srv, '$.ps') AS ps, json_extract(data, '$.torre.loja') AS tl, json_extract(data, '$.fest.loja') AS fl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
           )
             .bind(a.uid, cid)
             .first()
@@ -90,6 +91,7 @@ export const Ficha = {
         a.name = nomeOk(r.name, a.uid);
         a.qs = Object.keys(JSON.parse(r.qs || '{}'));
         a.tpo = JSON.parse(r.tpo || '[]');
+        a.sks = { ps: JSON.parse(r.ps || '[]'), torre: JSON.parse(r.tl || '{}'), fest: JSON.parse(r.fl || '{}') };
         const dn = await this.env.DB.prepare(
           'SELECT 1 AS x FROM chars WHERE name = ? COLLATE NOCASE AND user_id <> ? AND deleted = 0 AND rowid < (SELECT rowid FROM chars WHERE user_id = ? AND id = ?) LIMIT 1',
         )

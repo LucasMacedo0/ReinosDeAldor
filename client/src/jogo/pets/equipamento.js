@@ -8,6 +8,7 @@ import { tintSheet } from '../../motor/personagem/aparencia.js';
 import { lootPet } from '../heroi/saque.js';
 import { petForm } from './aliados.js';
 import { log } from '../../interface/base.js';
+import { skinDe } from '../../compartilhado/pet-skins.js';
 /* =====================================================================
    EQUIPAMENTO DE PET (v46) — arma, armadura e amuleto.
    CH.pets.itens = [{ u, s, r, ref }]  (mochila dos pets)   ·   pet.eq = { arma, armadura, amuleto }
@@ -195,9 +196,9 @@ function petDrop(min, quieto, auto) {
 /* ---------- desenho: pet + armadura + arma numa folha só ---------- */
 const PETC = new Map();
 function petSprite(p, o) {
-  /* visual da temporada: o pet continua o mesmo, só muda o desenho */
-  if (o && o.sk === 'papagaio') {
-    const E = spr('m3:pet_papagaio');
+  /* visual de loja: o pet continua o mesmo, só muda o desenho */
+  if (o && skinDe(o.sk)) {
+    const E = spr('m3:pet_' + o.sk);
     if (E.img) return E;
   }
   if (o && o.lado && +o.lvl >= PET_NV) {
@@ -237,7 +238,7 @@ function petSprite(p, o) {
 /* imagens que este pet precisa */
 const petKeys = (p, o) => [
   p.spr,
-  ...(o && o.sk === 'papagaio' ? ['m3:pet_papagaio'] : []),
+  ...(o && skinDe(o.sk) ? ['m3:pet_' + o.sk] : []),
   ...(o && o.lado && +o.lvl >= PET_NV ? [p.spr + '_' + o.lado] : []),
   ...(o && (o.a || (o.eq && o.eq.armadura)) ? [p.spr + '_ar'] : []),
   ...(o && (o.w || (o.eq && o.eq.arma)) ? [p.spr + '_wp'] : []),

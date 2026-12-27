@@ -9,6 +9,7 @@ import { CAS_T } from '../../servicos/limites.js';
 import { srvDe } from '../../servicos/progresso.js';
 import { tpAtiva, tpCompra, tpFinaliza, tpTroca } from '../../../client/src/compartilhado/temporada-regras.js';
 import { tpMexe } from '../../servicos/temporada.js';
+import { skinDe } from '../../../client/src/compartilhado/pet-skins.js';
 import { VJ_VENDA, vjAqui, vjPreco } from '../../../client/src/compartilhado/viajante-regras.js';
 
 async function cassino({ req, env, u }) {
@@ -130,6 +131,39 @@ async function viajante({ req, env, u }) {
   return json({ ok: true, k: q[0], custo, cn });
 }
 
+/* visual de pet vendido por fichas: o servidor cobra e anota em chars.srv.ps */
+async function petVisual({ req, env, u }) {
+  let b;
+  try {
+    b = await body(req);
+  } catch (e) {
+    return err('Inválido.');
+  }
+  const id = String(b.id || ''),
+    k = String(b.k || ''),
+    q = skinDe(k);
+  if (!CHAR_ID.test(id) || !q || q.loja !== 'fichas') return err('Inválido.');
+  const cn = await cobra(
+    env,
+    u,
+    id,
+    q.p * 10,
+    s => {
+      const ps = Array.isArray(s.ps) ? s.ps : [];
+      if (ps.includes(k)) return 'Você já tem esse visual.';
+      return [
+        env.DB.prepare(
+          "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.ps', json(?)) WHERE user_id = ? AND id = ?",
+        ).bind(JSON.stringify([...ps, k]), u.id, id),
+      ];
+    },
+    { fichas: true },
+  );
+  if (typeof cn === 'string') return err(cn);
+  if (cn === -1) return err('Faltam fichas. Se acabou de ganhar, espere o jogo salvar.');
+  return json({ ok: true, k, cn });
+}
+
 /* temporada: ver, finalizar missão, trocar a de dupla e comprar na loja. Tudo decidido aqui */
 async function temporada({ req, env, u }) {
   let b;
@@ -160,5 +194,6 @@ export const rotas = {
   'POST /api/cassino': cassino,
   'POST /api/contrato': contrato,
   'POST /api/viajante': viajante,
+  'POST /api/petskin': petVisual,
   'POST /api/temporada': temporada,
 };

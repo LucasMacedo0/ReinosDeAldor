@@ -1,4 +1,5 @@
 import '../interface/hud/avisos.js'; // ordem de carga
+import { skinDe } from '../compartilhado/pet-skins.js';
 import { SORTE, sorteChega } from '../jogo/heroi/saque.js';
 import { puxado } from '../jogo/eventos/puxar.js';
 import { ARREDOR } from '../jogo/eventos/arredores-estado.js';
@@ -373,7 +374,7 @@ function olRemote(p) {
           a: p.pet.a | 0,
           w: p.pet.w | 0,
           lado: ['som', 'div'].includes(p.pet.d) ? p.pet.d : '',
-          sk: p.pet.sk === 'papagaio' ? 'papagaio' : '',
+          sk: skinDe(p.pet.sk) ? p.pet.sk : '',
         },
         ev = petForm(d, o);
       ensureSprites(petKeys(d, o)).then(() => {

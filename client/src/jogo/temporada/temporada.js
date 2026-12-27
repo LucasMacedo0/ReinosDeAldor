@@ -4,6 +4,7 @@ import '../mundo/reforma.js'; // ordem de carga
    Conta nada sozinho quando há internet: manda avisos ao servidor e mostra o
    estado que ele devolve. Sem internet, usa as mesmas regras no próprio save.
    ===================================================================== */
+import { DONO } from '../pets/visual-loja.js';
 import { CH, saveAcct, salvaJa } from '../../servicos/conta.js';
 import { api, cloudOn, cloudFlush } from '../../servicos/nuvem.js';
 import { OL, olSend, olHello } from '../../rede/online.js';
@@ -133,6 +134,7 @@ function entrega(s) {
 
 function recebe(s) {
   const antes = TP.s && TP.cid === CH.id ? prontas(TP.s) : null;
+  DONO.tp = s.own || [];
   TP.s = s;
   TP.cid = CH.id;
   entrega(s);
@@ -287,16 +289,5 @@ setInterval(() => {
   } else if (ativa()) estado();
 }, 4000);
 
-/* visual de pet da temporada: liga e desliga no pet que está com o herói */
-function petVisual(liga) {
-  const id = CH.pets && CH.pets.active,
-    o = id && CH.pets.owned[id];
-  if (!o) return false;
-  for (const q of Object.values(CH.pets.owned)) if (q) delete q.sk;
-  if (liga) o.sk = 'papagaio';
-  saveAcct();
-  if (typeof olHello === 'function') olHello();
-  return true;
-}
 
-export { TP, estado, acao, ativa, agora, atualiza, aviso, registraPecas, peca, petVisual, prontas };
+export { TP, estado, acao, ativa, agora, atualiza, aviso, registraPecas, peca, prontas };
