@@ -743,7 +743,7 @@ const QUESTS = {
       tit: 'Lenda Viva de Aldor',
       coss: ['asa_rei', 'aura_rei'],
       gemas: [6, 2],
-      txt: 'Asas e Aura do Primeiro Rei, título “Lenda Viva de Aldor” e 2 gemas Míticas, com aviso para o servidor inteiro',
+      txt: 'Asas do Vitral Real, Aura do Primeiro Rei, título “Lenda Viva de Aldor” e 2 gemas Míticas, com aviso para o servidor inteiro',
     },
   },
 };

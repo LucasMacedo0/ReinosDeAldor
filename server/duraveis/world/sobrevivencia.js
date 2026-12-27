@@ -54,7 +54,8 @@ export const ArenaSobrevivencia = {
     const t0 = this.svAb,
       vistos = new Set(),
       L = this.svInscritos()
-        .filter(([, a]) => !vistos.has(a.uid) && vistos.add(a.uid))
+        /* quem está numa expedição não é puxado para a arena */
+        .filter(([, a]) => !this.coDe(a.uid) && !vistos.has(a.uid) && vistos.add(a.uid))
         .slice(0, MAX_INSCRITOS);
     this.svAb = 0;
     await this.ctx.storage.delete('svab');
@@ -150,7 +151,7 @@ export const ArenaSobrevivencia = {
       for (const [w, a] of this.all())
         if (a.uid === q.id && a.name) {
           this.svEnvia(w, r);
-          entregue = 1;
+          if (!r.cid || a.cid === r.cid) entregue = 1; // trocou de personagem: o prêmio espera o dono
         }
       if (!entregue && r.fe) await this.ctx.storage.put('svr' + q.id, r); // caiu a conexão: recebe quando voltar
     }

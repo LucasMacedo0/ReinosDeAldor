@@ -8,7 +8,7 @@
    ===================================================================== */
 import { Sobrevivencia } from './sobrevivencia-motor.js';
 
-export const CO = { W: 40, H: 24, time: 4, max: 6, contagem: 4000, limite: 6 * 60e3, pocoes: 3 };
+export const CO = { W: 40, H: 24, time: 4, max: 6, contagem: 4000, limite: 6 * 60e3, pocoes: 3, parado: 20e3 };
 
 export const CO_ETAPAS = [
   {
@@ -101,7 +101,7 @@ const MON = {
   gargula: [110, 12, 1.2, 1000, 2.8],
   elemental_fogo: [100, 12, 5, 1500, 2],
   draconiano: [150, 16, 1.4, 1100, 2.5],
-  balrog: [2200, 30, 1.8, 1300, 1.9],
+  balrog: [2200, 25, 1.8, 1300, 1.9],
 };
 /* aperto de cada etapa: quanto os monstros aguentam e batem */
 export const FORCA = { vida: [3.4, 3.6, 2.7, 3.2, 3.1], dano: [6.5, 6.6, 4, 5.4, 4.3] };
@@ -194,7 +194,13 @@ export class Comitiva extends Sobrevivencia {
       feito: 0,
       abates: 0,
       mexeu: 0,
+      mudou: 0,
     });
+  }
+
+  /* 20 s sem mudar nada no comando: o personagem para de lutar e de escoltar */
+  parado(p) {
+    return !p.bot && !this.sozinhos && this.t - Math.max(p.mudou, this.t0) > CO.parado;
   }
 
   inicia(t) {
@@ -346,6 +352,7 @@ export class Comitiva extends Sobrevivencia {
         if (vivos.length && t - p.cai > 8000) {
           p.vivo = 1;
           p.hp = p.mhp * 0.5;
+          p.mudou = t;
           this.ev.push(['levanta', p.id]);
         }
         continue;
@@ -378,7 +385,7 @@ export class Comitiva extends Sobrevivencia {
         p.dir = Math.abs(p.dx) > Math.abs(p.dy) ? (p.dx < 0 ? 2 : 3) : p.dy < 0 ? 1 : 0;
         p.andou = 1;
       } else p.andou = 0;
-      if (p.at && t >= p.cd) {
+      if (p.at && t >= p.cd && !this.parado(p)) {
         const q = this.perto(p, [...this.M.values()], p.alc + 0.35, p.alc > 2);
         const ferido =
           p.cura && vivos.filter(z => z !== p && z.hp < z.mhp * 0.8 && Math.hypot(z.x - p.x, z.y - p.y) < 6)[0];
@@ -394,7 +401,7 @@ export class Comitiva extends Sobrevivencia {
           p.feito++;
           this.feri(q, p.dano, p);
           /* quem luta de perto recupera um pouco a cada golpe */
-          if (p.alc <= 2) p.hp = Math.min(p.mhp, p.hp + p.mhp * 0.018);
+          if (p.alc <= 2) p.hp = Math.min(p.mhp, p.hp + p.mhp * 0.026);
         }
       }
     }
@@ -414,7 +421,7 @@ export class Comitiva extends Sobrevivencia {
           m.cd = t + m.cadencia;
           this.ev.push(['bate', m.id, h.id, m.alc > 2 ? 1 : 0]);
           /* armadura: quem luta de perto apanha menos */
-          h.hp -= m.dano * (h.bot ? 0.7 : 1) * (h.alc <= 2 ? (h.cls === 'guardiao' ? 0.42 : 0.52) : 1);
+          h.hp -= m.dano * (h.bot ? 0.7 : 1) * (h.alc <= 2 ? (h.cls === 'guardiao' ? 0.4 : 0.44) : 1);
           if (h.hp <= 0) {
             h.hp = 0;
             h.vivo = 0;
@@ -428,7 +435,11 @@ export class Comitiva extends Sobrevivencia {
     /* a Coroa */
     if (E.obj === 'leva') {
       const ajuda = herois.some(
-          p => (!p.bot || this.sozinhos) && p.vivo && Math.hypot(p.x - this.rel.x, p.y - this.rel.y) < 5,
+          p =>
+            (!p.bot || this.sozinhos) &&
+            p.vivo &&
+            !this.parado(p) &&
+            Math.hypot(p.x - this.rel.x, p.y - this.rel.y) < 5,
         ),
         inimigo = [...this.M.values()].some(m => Math.hypot(m.x - this.rel.x, m.y - this.rel.y) < 2.6),
         barrada = E.chefe && this.rel.x >= this.fimX - 6 && (!this.chefe || this.temChefe());
@@ -459,7 +470,7 @@ export class Comitiva extends Sobrevivencia {
         nome: p.nome,
         abates: p.abates,
         bot: p.bot,
-        mexeu: p.mexeu,
+        mexeu: p.vivo && this.parado(p) ? 0 : p.mexeu,
         feito: p.feito,
       })),
     };

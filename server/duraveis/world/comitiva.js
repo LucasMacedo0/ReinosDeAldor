@@ -41,7 +41,8 @@ export const ComitivaMundo = {
     const E = CO_ETAPAS[s.p];
     if (a.map !== 'c:' + E.cidade) return this.coEnvia(ws, { k: 'no', erro: `Esta etapa parte de ${E.onde}.` });
     this.coR = this.coR || new Map();
-    if (this.coDe(a.uid) || (this.svm && this.svm.jogam.has(a.uid))) return;
+    const naArena = uid => !!(this.svm && this.svm.jogam.has(uid) && (this.svm.m.P.get(uid) || {}).vivo);
+    if (this.coDe(a.uid) || naArena(a.uid)) return;
     if (this.coR.size >= MAX_JUNTAS)
       return this.coEnvia(ws, { k: 'no', erro: 'Há comitivas demais na estrada agora. Tente daqui a pouco.' });
     /* vai junto quem é do grupo e está na mesma cidade */
@@ -57,6 +58,7 @@ export const ComitivaMundo = {
           !b.fan &&
           !vistos.has(b.uid) &&
           !this.coDe(b.uid) &&
+          !naArena(b.uid) &&
           L.length < CO.max
         ) {
           vistos.add(b.uid);
@@ -142,10 +144,10 @@ export const ComitivaMundo = {
         if (r.venceu && r.lutou) {
           const a = await this.coAvanca(q.id, cid, R.etapa, R.id);
           if (a) {
-            Object.assign(r, { andou: a.andou, ultima: a.ultima, s: a.s });
+            Object.assign(r, { andou: a.andou, ultima: a.ultima, s: a.s, cid });
             if (a.andou) {
               const fe = await this.festaDa({ uid: q.id, cid }, coSelos(R.etapa, a.ultima), '', false, R.id);
-              if (fe) Object.assign(r, { fe, selos: coSelos(R.etapa, a.ultima), cid });
+              if (fe) Object.assign(r, { fe, selos: coSelos(R.etapa, a.ultima) });
             }
           }
         }
@@ -174,6 +176,7 @@ export const mensagensComitiva = {
         R.jogam.delete(a.uid);
         if (p) {
           p.bot = 1;
+          p.dano *= 0.55;
           R.m.humanos--;
         }
         if (!R.jogam.size) this.coR.delete(R.id);

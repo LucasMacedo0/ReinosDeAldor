@@ -49,7 +49,7 @@ const TORRE_LOJA = [
   {
     id: 'asa_infinito',
     k: 'cos',
-    n: 'Asas do Infinito',
+    n: 'Asas dos Mil Anéis',
     a: 500,
     p: 350,
     d: 'Mudam de cor a cada 100 andares vencidos.',

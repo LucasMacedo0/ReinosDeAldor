@@ -206,7 +206,23 @@ function comeca(d) {
         time = [...L.P.values()];
       muda('svVivos', `<b>${time.filter(q => q.vivo).length}</b> de ${time.length} de pé`);
       muda('svTempo', passou < 0 ? E.n : alvos || E.n);
-      muda('svZona', eu && !eu.vivo && !L.fim ? 'Você caiu. Levanta já já.' : '');
+      if (L.atk !== L.atkVisto || L.stick + '' !== L.stickVisto || [...L.teclas].join() !== L.teclasVisto) {
+        L.atkVisto = L.atk;
+        L.stickVisto = L.stick + '';
+        L.teclasVisto = [...L.teclas].join();
+        L.mexi = performance.now();
+      }
+      const parado = passou > CO.parado && performance.now() - L.mexi > CO.parado;
+      muda(
+        'svZona',
+        !eu || L.fim
+          ? ''
+          : !eu.vivo
+            ? 'Você caiu. Levanta já já.'
+            : parado
+              ? 'Você está parado. Mexa-se para voltar a lutar.'
+              : '',
+      );
       muda('svCentro', passou < 0 ? `<div class="sv-num">${Math.ceil(-passou / 1000)}</div>` : '');
       if (eu) {
         document.getElementById('svHp').style.width = (100 * eu.hp) / eu.mhp + '%';
@@ -310,13 +326,14 @@ function comeca(d) {
 }
 function fim(m) {
   const L = svLuta();
-  if (m.s && CH.id === EST.cid) EST.s = m.s;
+  const meu = !!m.cid && m.cid === CH.id;
+  if (meu && m.s) EST.s = m.s;
   if (m.fe && m.cid === CH.id) {
     evGanhou(m.fe);
     log(`Comitiva: etapa vencida. +${m.selos} selos.`, 'y');
     salvaJa();
   }
-  if (m.s) entrega(m.s);
+  if (meu && m.s) entrega(m.s);
   if (!L || !L.co) return;
   L.fim = 1;
   const E = CO_ETAPAS[m.etapa],
@@ -336,7 +353,7 @@ export function coRecv(m) {
   if (m.k === 'info') {
     EST.s = m.s;
     EST.cid = m.cid;
-    entrega(m.s);
+    if (m.cid === CH.id) entrega(m.s);
     if (naJanela()) desenhaJanela();
   } else if (m.k === 'ini') {
     if (svLuta() && !svLuta().fim && !svLuta().treino) return;

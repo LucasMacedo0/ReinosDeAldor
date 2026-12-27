@@ -11,6 +11,7 @@ export const SV = {
   H: 32,
   vagas: 10,
   vida: 160,
+  andarMin: 4,
   vel: 4.2,
   raio: 0.34,
   contagem: 5000,
@@ -181,17 +182,19 @@ export class Sobrevivencia {
   comando(id, c) {
     const p = this.P.get(id);
     if (!p || !p.vivo) return;
-    let x = +c.x || 0,
-      y = +c.y || 0;
+    let x = Number.isFinite(+c.x) ? Math.max(-1, Math.min(1, +c.x)) : 0,
+      y = Number.isFinite(+c.y) ? Math.max(-1, Math.min(1, +c.y)) : 0;
     const n = Math.hypot(x, y);
     if (n > 1) {
       x /= n;
       y /= n;
     }
+    const at = c.a ? 1 : 0;
+    /* quando foi a última vez que a pessoa fez algo diferente (o jogo repete o mesmo comando sozinho) */
+    if (x !== p.dx || y !== p.dy || at !== p.at || c.p) p.mudou = this.t;
     p.dx = x;
     p.dy = y;
-    p.at = c.a ? 1 : 0;
-    if (n > 0.2 || c.a) p.mexeu = 1;
+    p.at = at;
     if (c.p) this.bebe(p);
   }
   bebe(p) {
@@ -203,8 +206,13 @@ export class Sobrevivencia {
   }
 
   anda(p, x, y) {
+    const ax = p.x,
+      ay = p.y;
     if (this.cabe(x, p.y)) p.x = x;
     if (this.cabe(p.x, y)) p.y = y;
+    p.andado = (p.andado || 0) + Math.hypot(p.x - ax, p.y - ay);
+    /* só conta como quem jogou quem andou de verdade */
+    if (p.andado >= SV.andarMin) p.mexeu = 1;
   }
 
   ve(a, b) {

@@ -12,7 +12,7 @@ export function comitivaConfere(c, n) {
       for (const k in c.cosm.on || {}) if (c.cosm.on[k] === q.id) c.cosm.on[k] = null;
     } else if (q.t === 'movel' && c.house) {
       const H = c.house;
-      if (Array.isArray(H.furn)) H.furn = H.furn.filter(f => !f || f.st || f.id !== q.id);
+      if (Array.isArray(H.furn)) H.furn = H.furn.filter(f => !f || f.id !== q.id);
       if (H.stock) delete H.stock[q.id];
     }
   }

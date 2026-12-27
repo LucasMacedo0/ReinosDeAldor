@@ -8302,7 +8302,7 @@ const QUESTS = {
       tit: 'Lenda Viva de Aldor',
       coss: ['asa_rei', 'aura_rei'],
       gemas: [6, 2],
-      txt: 'Asas e Aura do Primeiro Rei, título “Lenda Viva de Aldor” e 2 gemas Míticas, com aviso para o servidor inteiro',
+      txt: 'Asas do Vitral Real, Aura do Primeiro Rei, título “Lenda Viva de Aldor” e 2 gemas Míticas, com aviso para o servidor inteiro',
     },
   },
 };
@@ -8385,7 +8385,7 @@ const TORRE_LOJA = [
   {
     id: 'asa_infinito',
     k: 'cos',
-    n: 'Asas do Infinito',
+    n: 'Asas dos Mil Anéis',
     a: 500,
     p: 350,
     d: 'Mudam de cor a cada 100 andares vencidos.',

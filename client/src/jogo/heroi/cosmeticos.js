@@ -29,14 +29,14 @@ const COSM = [
   { id: 'asa_dourada', t: 'asas', n: 'Asas Douradas', p: 1800, c: ['#ffe9a0', '#ffd166'], sp: '#ffe08a' },
   { id: 'asa_corvo', t: 'asas', n: 'Asas de Corvo', p: 1200, c: ['#3a3a44'], sp: '#8a8a9a' },
   { id: 'asa_demonio', t: 'asas', n: 'Asas de Demônio', p: 1500, c: ['#c8343c'], sp: '#ff5a5a' },
-  { id: 'asa_diabo', t: 'asas', n: 'Asas do Diabo', p: 1500, c: ['#d23030'], sp: '#ff7a3a' },
+  { id: 'asa_diabo', t: 'asas', n: 'Asas de Correntes', p: 1500, c: ['#d23030'], sp: '#ff7a3a' },
   { id: 'asa_ossos', t: 'asas', n: 'Asas de Ossos', p: 1300, c: ['#e4dccb'], sp: '#9be37c' },
   { id: 'asa_fogo', t: 'asas', n: 'Asas de Fogo', p: 2000, c: ['#ff7a2f', '#ffd166'], sp: '#ffb347', fire: 1 },
   { id: 'asa_raio', t: 'asas', n: 'Asas de Raio', p: 2000, c: ['#5ac0ff', '#f6ff7a'], sp: '#f6ff7a', zap: 1 },
   { id: 'asa_gelo', t: 'asas', n: 'Asas de Cristal de Gelo', p: 1400, c: ['#9fe3ff'], sp: '#dff6ff' },
   { id: 'asa_borboleta', t: 'asas', n: 'Asas de Borboleta', p: 1000, c: ['#ff4aa0'], sp: '#ffc0e0' },
   { id: 'asa_folhas', t: 'asas', n: 'Asas da Floresta', p: 1300, c: ['#7ad04a'], sp: '#b6ff8a' },
-  { id: 'asa_anjo', t: 'asas', n: 'Asas de Anjo', p: 400, c: ['#ffffff', '#dfe8f4', '#b8c8dc'] },
+  { id: 'asa_anjo', t: 'asas', n: 'Asas de Origami', p: 400, c: ['#ffffff', '#dfe8f4', '#b8c8dc'] },
   { id: 'asa_morcego', t: 'asas', n: 'Asas de Morcego', p: 400, c: ['#3a2a44', '#5a3a64', '#a02a3a'] },
   { id: 'asa_fada', t: 'asas', n: 'Asas de Fada', p: 600, c: ['#9ff3ff', '#d0b8ff', '#ffffff'], glow: 1 },
   { id: 'asa_dragao', t: 'asas', n: 'Asas de Dragão', p: 900, c: ['#2e7a3e', '#4aa058', '#d0a040'] },
@@ -93,12 +93,10 @@ const COSM = [
   {
     id: 'asa_trovoada',
     t: 'asas',
-    n: 'Asas da Trovoada',
+    n: 'Asas da Nuvem Carregada',
     p: 0,
     raide: 1,
     fora: 1,
-    base: 'asa_celeste',
-    cor: '#4a55c8',
     c: ['#4a55c8', '#f6ff9a'],
     sp: '#f6ff9a',
     raio: 1,
@@ -140,12 +138,10 @@ const COSM = [
   {
     id: 'asa_horizonte',
     t: 'asas',
-    n: 'Asas do Horizonte',
+    n: 'Asas de Vela Errante',
     p: 0,
     raide: 1,
     viaj: 1,
-    base: 'asa_celeste',
-    cor: '#e07a3a',
     c: ['#e07a3a', '#ffd9a0'],
     sp: '#fff0c0',
   },
@@ -230,7 +226,7 @@ const COSM = [
   {
     id: 'asa_rei',
     t: 'asas',
-    n: 'Asas do Primeiro Rei',
+    n: 'Asas do Vitral Real',
     p: 0,
     raide: 1,
     quest: 'q10',
@@ -254,7 +250,7 @@ const COSM = [
   {
     id: 'asa_infinito',
     t: 'asas',
-    n: 'Asas do Infinito',
+    n: 'Asas dos Mil Anéis',
     p: 0,
     raide: 1,
     torre: 1,
@@ -696,7 +692,7 @@ const COSIMG = {};
 function cosImg(n) {
   if (COSIMG[n] !== undefined) return COSIMG[n] && COSIMG[n].complete && COSIMG[n].naturalWidth ? COSIMG[n] : null;
   const im = new Image();
-  im.src = 'assets/cos/' + n + '.webp?v=92';
+  im.src = 'assets/cos/' + n + '.webp?v=137';
   COSIMG[n] = im;
   return null;
 }
