@@ -24,6 +24,7 @@ import { move, ent, face } from '../jogo/mundo/mapas.js';
 import { $set_playerDie, playerDie, $set_dmgMon, dmgMon, escudoSegura } from '../jogo/combate/dano.js';
 import { pvpGolpe, pvpMul, curaVista, emLuta, castVisual } from '../jogo/combate/habilidades.js';
 import { petForm } from '../jogo/pets/aliados.js';
+import { TPEV } from '../jogo/temporada/avisos.js';
 import { PET_LADO, petSprite, petKeys } from '../jogo/pets/equipamento.js';
 import { entrada } from '../jogo/mundo/entradas.js';
 import {
@@ -188,6 +189,7 @@ function olHello() {
           a: o.eq && o.eq.armadura ? o.eq.armadura.r + 1 : 0,
           w: o.eq && o.eq.arma ? o.eq.arma.r + 1 : 0,
           d: o.lado || 0,
+          sk: o.sk,
         }
       : null,
     r,
@@ -359,7 +361,7 @@ function olRemote(p) {
   e.g = p.g || null;
   e.anim = (CLASSES[p.cls] || {}).anim || 'slash';
   if (img) e.spr = { type: 'lpc', img };
-  const pk = p.pet ? [p.pet.id, p.pet.l, p.pet.f, p.pet.a, p.pet.w, p.pet.d].join(':') : '';
+  const pk = p.pet ? [p.pet.id, p.pet.l, p.pet.f, p.pet.a, p.pet.w, p.pet.d, p.pet.sk].join(':') : '';
   if (e.petK !== pk) {
     e.petK = pk;
     e.petE = null;
@@ -371,6 +373,7 @@ function olRemote(p) {
           a: p.pet.a | 0,
           w: p.pet.w | 0,
           lado: ['som', 'div'].includes(p.pet.d) ? p.pet.d : '',
+          sk: p.pet.sk === 'papagaio' ? 'papagaio' : '',
         },
         ev = petForm(d, o);
       ensureSprites(petKeys(d, o)).then(() => {
@@ -543,6 +546,10 @@ function olRecv(m) {
           curaVista(P, v);
         }
       }
+      break;
+    case 'tp':
+    case 'tpno':
+      if (TPEV.msg) TPEV.msg(m);
       break;
     case 'kr':
     case 'anr':

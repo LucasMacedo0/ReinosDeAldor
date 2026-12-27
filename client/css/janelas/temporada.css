@@ -1,0 +1,214 @@
+/* v128: janela da Temporada Maré Negra */
+.tp {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tp-capa {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 190px;
+  padding: 12px 14px;
+  border: 1px solid #2f6b58;
+  border-radius: 10px;
+  background:
+    linear-gradient(transparent 45%, rgba(3, 14, 14, 0.92)),
+    url('../../assets/temporada/capa.webp') center / cover #07171a;
+}
+.tp-ct h3 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.1;
+  color: #d8fff0;
+  text-shadow: 0 2px 8px #000;
+}
+.tp-ct span {
+  font-size: 13px;
+  color: #9fe8cd;
+}
+.tp-saldo {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 6px;
+  padding: 6px 12px;
+  border: 1px solid #2f6b58;
+  border-radius: 8px;
+  background: rgba(2, 12, 12, 0.8);
+}
+.tp-saldo b {
+  font-size: 22px;
+  color: #d8fff0;
+}
+.tp-saldo small {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  color: var(--mut, #a99f8a);
+}
+.tp-moeda {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 4px;
+  vertical-align: -2px;
+  border-radius: 50%;
+  border: 2px solid #c8fff0;
+  background: radial-gradient(circle at 35% 30%, #d8fff0, #2fbf9a 55%, #0f5a48);
+  box-shadow: 0 0 6px rgba(109, 255, 192, 0.6);
+}
+.tp-abas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.tp-abas button {
+  padding: 9px;
+  border: 1px solid #3a4a45;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #cfc6b0;
+  font: 800 14px inherit;
+  cursor: pointer;
+}
+.tp-abas button[aria-selected='true'] {
+  border-color: #6dffc0;
+  background: rgba(47, 191, 154, 0.18);
+  color: #d8fff0;
+}
+.tp-abas i {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 6px;
+  border-radius: 9px;
+  background: #e2564a;
+  color: #fff;
+  font: 800 11px/18px sans-serif;
+}
+.tp-sec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-top: 6px;
+}
+.tp-sec h4 {
+  margin: 0;
+  color: var(--gold2, #f2d488);
+}
+.tp-sec small,
+.tp-m small {
+  font-size: 11px;
+  color: var(--mut, #a99f8a);
+}
+.tp-m {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #3a4a45;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+}
+.tp-m.pronta {
+  border-color: #6dffc0;
+  box-shadow: 0 0 10px rgba(109, 255, 192, 0.25);
+}
+.tp-m.feita {
+  opacity: 0.6;
+}
+.tp-mt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tp-barra {
+  position: relative;
+  height: 15px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0b1716;
+  border: 1px solid #24403a;
+}
+.tp-barra i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, #1b7a63, #4fe0ac);
+}
+.tp-barra span {
+  position: relative;
+  display: block;
+  text-align: center;
+  font: 800 10px/13px sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+.tp-mp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 88px;
+}
+.tp-val {
+  font-weight: 800;
+  color: #d8fff0;
+}
+.tp-ok {
+  font: 800 12px sans-serif;
+  color: #6dffc0;
+  text-align: center;
+}
+.tp-g {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+.tp-i {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #3a4a45;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 35%, rgba(47, 191, 154, 0.16), rgba(0, 0, 0, 0.4));
+  text-align: center;
+}
+.tp-i.tem {
+  border-color: #6dffc0;
+}
+.tp-i canvas {
+  width: 100%;
+  max-width: 120px;
+  aspect-ratio: 1;
+}
+.tp-i b {
+  font-size: 12px;
+  line-height: 1.25;
+}
+.tp-tit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  font:
+    italic 800 15px 'Nunito Sans',
+    sans-serif;
+  color: #6dffc0;
+}
+.tp-msg {
+  margin: 0;
+  color: #ffb0a0;
+  text-align: center;
+}
+.tp-vazio {
+  text-align: center;
+  color: var(--mut, #a99f8a);
+}

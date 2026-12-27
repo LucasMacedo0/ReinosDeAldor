@@ -23,6 +23,7 @@ import { olSend, OL, olSummon, olAct, lutaValendo } from '../../rede/online.js';
 import { gGuest } from '../../rede/dungeon-grupo.js';
 import { PT, inBat } from '../../rede/partidas.js';
 import { SKDEMO, skOk } from '../heroi/mestres.js';
+import { tpEv } from '../temporada/avisos.js';
 /* ---------------- habilidades ---------------- */
 function specSkills() {
   return (typeof SPEC_SKILLS !== 'undefined' && SPEC_SKILLS[CH.spec]) || CLASSES[CH.cls].skills;
@@ -743,6 +744,7 @@ function usePot(k, auto) {
     L[k]--;
   } else if (k === 'h') CH.ph--;
   else CH.pm--;
+  tpEv('pocao_usada');
   if (k === 'h') {
     potCura();
     FXP.heal(P);

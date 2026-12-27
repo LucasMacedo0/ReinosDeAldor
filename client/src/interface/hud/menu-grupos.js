@@ -56,6 +56,7 @@ const GRUPOS = [
     c: '#4fa8d8',
     L: {
       hoje: 'o que fazer agora',
+      temporada: 'missões e prêmios',
       quest: 'prêmios do dia',
       eventos: 'horários e loja',
       map: 'ir até um lugar',

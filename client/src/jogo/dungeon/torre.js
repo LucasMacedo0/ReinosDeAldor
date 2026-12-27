@@ -53,6 +53,7 @@ import { PT } from '../../rede/partidas.js';
 import { brasaoEl } from '../../interface/janelas/guilda.js';
 import { RK, rkLinha } from '../../interface/janelas/ranking.js';
 import { torreMapa, TORRE_CEU } from './torre-cenario.js';
+import { tpEv } from '../temporada/avisos.js';
 /* =====================================================================
    TORRE INFINITA (v67) — sempre sozinho, sem ouro, xp nem itens.
    Vence o andar e sobe para o próximo, um por vez.
@@ -245,7 +246,10 @@ function torreVence() {
     g = gb + (gb / TORRE_FG) * TORRE_PESOS[TORJ.pesoAtivo || 0][2], // modo desafio: mais fragmentos por chefe novo
     g0 = torreG(T); // v95: um andar por vez
   T.g = g0 + g;
-  if (novo > a0) T.f = novo;
+  if (novo > a0) {
+    T.f = novo;
+    tpEv('torre');
+  }
   const fi = torreF(T.f) - torreF(a0);
   if (fi > 0) CH.fichas = (CH.fichas || 0) + fi;
   RUN.ganhoG = (RUN.ganhoG || 0) + g;

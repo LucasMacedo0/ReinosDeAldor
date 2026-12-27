@@ -40,6 +40,7 @@ export const mensagensSorteios = {
     let el = 0;
     for (let i = 0; i < s; i++) if (Math.random() < ELITE) el++;
     a.kr = c;
+    if (el) a.tel = Math.min(12, (a.tel || 0) + el); // crédito para a missão de elite da temporada
     save();
     if (l4)
       try {

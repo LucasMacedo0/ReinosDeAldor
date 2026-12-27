@@ -25,6 +25,7 @@ import { TUTS } from '../../interface/entrada/tutorial.js';
 import { OL } from '../../rede/online.js';
 import { gHost } from '../../rede/dungeon-grupo.js';
 import { evMul } from '../../rede/social.js';
+import { tpEv } from '../temporada/avisos.js';
 /* ---------------- combate ---------------- */
 function rollDmg(mult, o = {}) {
   const S = STATS,
@@ -274,6 +275,7 @@ function killMon(m) {
     if (Math.random() < 0.5 * evMul('drop')) dropItem(m, {});
     giveGem(ri(1, 2), 1);
     track('boss');
+    if (RUN && !RUN.d.torre) tpEv('chefe', { tag: RUN.d.id });
     if (Math.random() < 0.4 * evMul('drop')) petDrop(m.lvl > 500 ? 2 : 1, 0, 1);
   } else if (RUN && Math.random() < 0.004 * evMul('drop')) petDrop(0, 0, 1);
   if (RUN && RUN.d.id === 'natal' && Math.random() < 0.12) {

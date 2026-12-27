@@ -198,18 +198,23 @@ const A87 = {
     l_monarca: 'espinho',
   },
 };
+A87.cor.mare = '#6dffc0';
+A87.orn.mare = 'onda';
 A87.L = {};
 for (const c in A87.mao) {
   const l = A87.com.concat((A87.ex[c] || []).map(k => 'l_' + k));
   A87.L[c] = c === 'guardiao' ? l.concat(l.map(k => 'e:' + k)) : l;
 }
 ARM.f = {};
+/* armas da temporada: folha à parte, para não mexer na ordem das folhas de cada classe */
+const MARE_COL = ['guerreiro', 'mago', 'guardiao', 'sacerdotisa', 'necromante', 'monge', 'invocador', 'escudo', 'arqueira'],
+  mareIm = () => armaFolhaIm('mare');
 function armaFolhaIm(cls) {
   if (cls === 'escudo') cls = 'guardiao';
   const f = ARM.f;
   if (!(cls in f)) {
     f[cls] = null;
-    img(`assets/armas/arm_${cls}.webp?v=87`)
+    img(cls === 'mare' ? 'assets/armas/mare.webp?v=128' : `assets/armas/arm_${cls}.webp?v=87`)
       .then(i => (f[cls] = i))
       .catch(() =>
         setTimeout(() => {
@@ -234,13 +239,14 @@ const armaTier = r => (r >= 5 ? 3 : r >= 4 ? 2 : r >= 2 ? 1 : 0),
   REF_COR = ['#c8b090', '#7ae08a', '#6ab0ff', '#c88aff', '#ffc23a', '#ff4a66'];
 /* aparência comprada de arma: usa a forma de uma arma melhor com as cores dela */
 const armaSkin = (id, cls) => {
-    if (!id || !A87.L[cls] || !A87.L[cls].includes(id)) return null;
+    if (!id || !A87.L[cls] || !(id === 'mare' || A87.L[cls].includes(id))) return null;
     const a = ARMAS_V.find(q => q.id === id);
     return { t: 5, cor: a ? a.br : A87.cor[id], id };
   },
   armaNivel = (cls, r) => (cls === 'arqueira' ? armaTier(r) : clamp(r | 0, 0, 5));
 /* arqueira (v63): cada aparência é um arco com desenho próprio (assets/armas/arcos63, arte em ferramentas_arte/pintura/arcos63.py), inclusive os arcos dos trajes */
 const arcoSkin = id => {
+    if (id === 'mare') return { t: 3, cor: '#6dffc0', id };
     if (!id || !ARM.am || !ARM.am.L.includes(id)) return null;
     const a = ARMAS_V.find(q => q.id === id);
     return { t: 3, cor: a ? a.br : ARM.am.geo[id][2], id };
@@ -272,6 +278,7 @@ const ARCO_PO = {
   l_celestial: ['leaf', ['#ffffff', '#ffe9a0'], 16],
   l_alfa: ['shard', ['#ffffff', '#cfe4ff'], 20],
 };
+ARCO_PO.mare = ['bubble', ['#6dffc0', '#e8fff4'], -22];
 /* a corda: reta, ou puxada k para trás */
 function arcoCorda(c, q, k, cor) {
   const [cx, ch, cg] = q.geo;
@@ -296,9 +303,11 @@ function armaFolha(cls, t, cor, halo, id) {
   const k = cls + (id || t) + '|' + (halo || '');
   let q = ARM.C.get(k);
   if (q) return q;
-  const m = ARM.am,
-    i = m ? m.L.indexOf(id || 't' + t) : -1;
-  if (i < 0) return null;
+  const mare = id === 'mare',
+    im = mare ? mareIm() : ARM.ai,
+    m = mare ? { w: A87.W, h: A87.H, col: MARE_COL.length, mao: 146, L: MARE_COL, geo: { arqueira: [50, 110, '#6dffc0'] } } : ARM.am,
+    i = m ? (mare ? MARE_COL.indexOf('arqueira') : m.L.indexOf(id || 't' + t)) : -1;
+  if (i < 0 || !im) return null;
   const mk = (w, h) => {
       const c = document.createElement('canvas');
       c.width = w;
@@ -308,7 +317,7 @@ function armaFolha(cls, t, cor, halo, id) {
     W = m.w,
     H = m.h,
     a = mk(W, H);
-  a.getContext('2d').drawImage(ARM.ai, (i % m.col) * W, ((i / m.col) | 0) * H, W, H, 0, 0, W, H);
+  a.getContext('2d').drawImage(im, (i % m.col) * W, ((i / m.col) | 0) * H, W, H, 0, 0, W, H);
   q = { im: a, W, H, mao: H - m.mao, px: 0.208 * (id ? 1.04 : [0.9, 0.95, 1, 1.05][t]), geo: m.geo[m.L[i]] };
   if (halo) {
     const M = 24,
@@ -340,15 +349,17 @@ function armaFolha87(cls, t, halo, id) {
   const esc = cls === 'escudo',
     L = A87.L[esc ? 'guardiao' : cls];
   if (!L) return null;
+  const mare = id === 'mare';
   let nm = (esc ? 'e:' : '') + (id || 't' + t),
-    i = L.indexOf(nm);
+    i = mare ? MARE_COL.indexOf(cls) : L.indexOf(nm);
   if (i < 0) i = L.indexOf((nm = (esc ? 'e:t' : 't') + t));
   const k = cls + nm + '|' + (halo || '');
   let q = ARM.C.get(k);
   if (q) return q;
-  const im = armaFolhaIm(cls);
+  const im = mare ? mareIm() : armaFolhaIm(cls);
   if (!im || i < 0) return null;
-  const { W, H, col } = A87,
+  const { W, H } = A87,
+    col = mare ? MARE_COL.length : A87.col,
     ln = Math.ceil(L.length / col),
     mk = (w, h) => {
       const c = document.createElement('canvas');
@@ -361,8 +372,8 @@ function armaFolha87(cls, t, halo, id) {
   a.getContext('2d').drawImage(im, (i % col) * W, ((i / col) | 0) * H, W, H, 0, 0, W, H);
   l.getContext('2d').drawImage(
     im,
-    (i % 20) * (W >> 1),
-    ln * H + ((i / 20) | 0) * (H >> 1),
+    (mare ? i : i % 20) * (W >> 1),
+    ln * H + (mare ? 0 : (i / 20) | 0) * (H >> 1),
     W >> 1,
     H >> 1,
     0,

@@ -15,6 +15,7 @@ import { storyEvent } from '../heroi/historia.js';
 import { gameHour } from '../mundo/clima.js';
 import { log } from '../../interface/base.js';
 import { uiFishing } from '../../interface/janelas/pesca.js';
+import { tpEv } from '../temporada/avisos.js';
 /* =====================================================================
    PESCARIA — escolhe o peixe e roda o minigame (a tela fica em ui/fishing.js).
    Minigame: segure (clique, toque ou Espaço) para subir a barra verde e
@@ -162,6 +163,10 @@ function catchFish() {
     log(`Pesca subiu para o nível ${pr.l}!`, 'y');
   }
   track('pesca');
+  if (!f.lixo && !f.tesouro) {
+    tpEv('peixe', { c: MAP.id });
+    if (f.r >= 3) tpEv('peixeraro');
+  }
   storyEvent('pescar', MAP.id);
   sfx(f.r >= 3 ? 'tadaa' : 'catch');
   const R = RARITIES[f.r];

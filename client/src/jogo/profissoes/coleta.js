@@ -12,6 +12,7 @@ import { mineHit } from '../dungeon/minas.js';
 import { giveGem } from '../heroi/saque.js';
 import { storyEvent } from '../heroi/historia.js';
 import { log } from '../../interface/base.js';
+import { tpEv } from '../temporada/avisos.js';
 const PICKS = [
   null,
   { n: 'Picareta de Cobre', p: 800 },
@@ -64,6 +65,7 @@ function updGather() {
         log(`${G.n} subiu para o nível ${pr.l}!`, 'y');
       }
       track('min');
+      tpEv('minerio');
       sfx('mine');
       g.t0 = now;
       return;
@@ -83,6 +85,7 @@ function updGather() {
       log(`${G.n} subiu para o nível ${pr.l}!`, 'y');
     }
     track(g.n.k);
+    if (g.n.k === 'min') tpEv('minerio');
     storyEvent('coletar', g.n.k);
     sfx(g.n.k === 'min' ? 'mine' : 'harvest');
     const [x, y] = [g.n.x * T + 16, g.n.y * T + 20];

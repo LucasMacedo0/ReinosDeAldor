@@ -58,7 +58,7 @@ function openWardrobe(tab) {
     fi = CH.fichas || 0,
     prova = Object.keys(GR.try).length > 0;
   const card = (id, n, own, on, preco, sub, mini, br) =>
-    `<div class="gr-c${on ? ' on' : ''}${sub === 'Lendário' ? ' lend' : /^Divin/.test(sub) ? ' lend div' : /^Sombri/.test(sub) ? ' lend som' : sub === 'Sangue' ? ' lend' : ''}" data-v="${id}" style="--br:${br || '#f2d488'}">${mini}<b>${n}</b><small>${sub}</small>${own ? `<button class="${on && !prova ? 'sbtn' : 'gbtn'}" data-u="${id}">${on && !prova ? 'Em uso' : 'Usar'}</button>` : preco == null ? `<span class="mut">${sub === 'Eventos' ? 'Loja dos Eventos' : sub === 'Torre' || id === 'infinito' ? 'Loja da Torre' : 'Prêmio da raide'}</span>` : `<button class="gbtn" data-b="${id}" ${fi >= preco ? '' : 'disabled'}>${fmt(preco)} fichas</button>`}</div>`;
+    `<div class="gr-c${on ? ' on' : ''}${sub === 'Lendário' ? ' lend' : /^Divin/.test(sub) ? ' lend div' : /^Sombri/.test(sub) ? ' lend som' : sub === 'Sangue' ? ' lend' : ''}" data-v="${id}" style="--br:${br || '#f2d488'}">${mini}<b>${n}</b><small>${sub}</small>${own ? `<button class="${on && !prova ? 'sbtn' : 'gbtn'}" data-u="${id}">${on && !prova ? 'Em uso' : 'Usar'}</button>` : preco == null ? `<span class="mut">${sub === 'Eventos' ? 'Loja dos Eventos' : sub === 'Torre' || id === 'infinito' ? 'Loja da Torre' : sub === 'Temporada' ? 'Loja da Temporada' : 'Prêmio da raide'}</span>` : `<button class="gbtn" data-b="${id}" ${fi >= preco ? '' : 'disabled'}>${fmt(preco)} fichas</button>`}</div>`;
   let body = '';
   if (GR.tab === 'trajes')
     body = `<div class="gr-f">${[['', 'Todos'], ['meus', 'Meus'], ['lend', 'Lendários'], ['div', 'Divino'], ['som', 'Sombrio'], ...(TRAJES.some(t => t.cls === CH.cls && t.tipo === 'san') ? [['san', 'Sangue']] : [])].map(([k, n]) => `<button data-f="${k}" aria-pressed="${(GR.f || '') === k}">${n}</button>`).join('')}</div>${GR.f === 'div' ? '<p class="mut">O rei de qualquer cidade dá um traje divino com 10 favores.</p>' : GR.f === 'som' ? '<p class="mut">O mestre sombrio dá um traje sombrio a quem aprende as 10 habilidades e vence a prova.</p>' : ''}<div class="gr-g">${card('', 'Roupa da classe', 1, !L.of, 0, 'Padrão', '<canvas width="96" height="96" data-m=""></canvas>')}${TRAJES.filter(
@@ -74,28 +74,30 @@ function openWardrobe(tab) {
           w.o.includes(t.id),
           L.of === t.id,
           t.p,
-          t.tipo === 'torre'
-            ? 'Torre'
-            : t.tipo === 'festa'
-              ? 'Eventos'
-              : t.tipo === 'div'
-                ? 'Divino'
-                : t.tipo === 'som'
-                  ? 'Sombrio'
-                  : t.tipo === 'san'
-                    ? 'Sangue'
-                    : t.lend
-                      ? 'Lendário'
-                      : t.p
-                        ? 'Traje'
-                        : 'Grátis',
+          t.tipo === 'temporada'
+            ? 'Temporada'
+            : t.tipo === 'torre'
+              ? 'Torre'
+              : t.tipo === 'festa'
+                ? 'Eventos'
+                : t.tipo === 'div'
+                  ? 'Divino'
+                  : t.tipo === 'som'
+                    ? 'Sombrio'
+                    : t.tipo === 'san'
+                      ? 'Sangue'
+                      : t.lend
+                        ? 'Lendário'
+                        : t.p
+                          ? 'Traje'
+                          : 'Grátis',
           `<canvas width="96" height="96" data-m="${t.id}"></canvas>`,
           t.br,
         ),
       )
       .join('')}</div>`;
   else if (GR.tab === 'armas')
-    body = `<div class="gr-g">${card('', L.of && TRAJE[L.of] && TRAJE[L.of].arma ? 'Arma do traje' : 'Arma normal', 1, !L.arm, 0, 'Padrão', '<canvas width="96" height="96" data-a=""></canvas>')}${ARMAS_V.map(t => card(t.id, t.n, w.a.includes(t.id), L.arm === t.id, t.raide ? null : t.p, t.raide ? 'Exclusiva' : t.tipo === 'div' ? 'Divina' : t.tipo === 'som' ? 'Sombria' : 'Visual', `<canvas width="96" height="96" data-a="${t.id}"></canvas>`, t.br)).join('')}</div><p class="mut">O dano não muda.</p>`;
+    body = `<div class="gr-g">${card('', L.of && TRAJE[L.of] && TRAJE[L.of].arma ? 'Arma do traje' : 'Arma normal', 1, !L.arm, 0, 'Padrão', '<canvas width="96" height="96" data-a=""></canvas>')}${ARMAS_V.map(t => card(t.id, t.n, w.a.includes(t.id), L.arm === t.id, t.raide ? null : t.p, t.temporada ? 'Temporada' : t.raide ? 'Exclusiva' : t.tipo === 'div' ? 'Divina' : t.tipo === 'som' ? 'Sombria' : 'Visual', `<canvas width="96" height="96" data-a="${t.id}"></canvas>`, t.br)).join('')}</div><p class="mut">O dano não muda.</p>`;
   else if (GR.tab === 'entradas')
     body = `<div class="gr-g">${ENTRADAS.map(t => card(t.id, t.n, w.e.includes(t.id), (L.en || 'raio') === t.id, t.p, 'Entrada na cidade', `<i class="gr-e" style="--br:${t.c}"></i>`, t.c)).join('')}</div><p class="mut">Aparece para todos quando você chega numa cidade.</p>`;
   else

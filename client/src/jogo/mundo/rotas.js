@@ -68,6 +68,7 @@ import { CE } from '../../adm/editores/cidade.js';
 import { $set_drawBubbles, drawBubbles } from '../../interface/hud/chat.js';
 import { rngFrom } from '../../rede/dungeon-grupo.js';
 import { bolhaNpc } from './vida-na-cidade.js';
+import { tpEv } from '../temporada/avisos.js';
 /* =====================================================================
    ESTRADAS ENTRE AS CIDADES (v96) — a viagem a pé
    Três mapas compridos ligam as três cidades. Cada um tem estrada, rio com
@@ -130,6 +131,7 @@ const SAIDAS = {
     ['r_na', 'a', 226, 77],
   ],
 };
+export const rotaYde = (R, x) => rotaY(R, x);
 const rotaY0 = (R, x) => 42 + 13 * Math.sin(x / 34 + R.sem) + 6 * Math.sin(x / 13 + R.sem * 2.3),
   rotaY = (R, x) => {
     const c = R.sem % 2 ? 128 : 300,
@@ -577,6 +579,7 @@ function rotaBau(n) {
   rotaAbre();
   rotaPremio(n.x, n.y);
   track('floor', 0);
+  tpEv('bau', { tag: MAP.id });
 }
 function rotaAbre() {
   if (!naRota()) return;
@@ -690,6 +693,7 @@ async function grutaSai() {
     if (g && g.chefe === m) {
       rotaDia().b[g.id + 'g'] = 1;
       rotaPremio(m.x, m.y, 1);
+      tpEv('gruta', { tag: g.id });
       audioScene();
     }
   });
@@ -723,6 +727,7 @@ async function rotaChega(lado) {
   CH.city = c;
   await enterCity(S ? [S.x + (S.x < 120 ? 4 : -4), S.y] : null, c);
   banner(def.nome, 'Você chegou a pé');
+  tpEv('viagem', { c, tag: c });
   sfx('bell');
 }
 /* ---------- carroça e guardas: posição sai do relógio do servidor ---------- */

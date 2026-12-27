@@ -195,6 +195,11 @@ function petDrop(min, quieto, auto) {
 /* ---------- desenho: pet + armadura + arma numa folha só ---------- */
 const PETC = new Map();
 function petSprite(p, o) {
+  /* visual da temporada: o pet continua o mesmo, só muda o desenho */
+  if (o && o.sk === 'papagaio') {
+    const E = spr('m3:pet_papagaio');
+    if (E.img) return E;
+  }
   if (o && o.lado && +o.lvl >= PET_NV) {
     const E = spr(p.spr + '_' + o.lado);
     if (E.img) return E;
@@ -232,6 +237,7 @@ function petSprite(p, o) {
 /* imagens que este pet precisa */
 const petKeys = (p, o) => [
   p.spr,
+  ...(o && o.sk === 'papagaio' ? ['m3:pet_papagaio'] : []),
   ...(o && o.lado && +o.lvl >= PET_NV ? [p.spr + '_' + o.lado] : []),
   ...(o && (o.a || (o.eq && o.eq.armadura)) ? [p.spr + '_ar'] : []),
   ...(o && (o.w || (o.eq && o.eq.arma)) ? [p.spr + '_wp'] : []),

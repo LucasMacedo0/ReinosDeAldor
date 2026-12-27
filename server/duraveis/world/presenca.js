@@ -4,6 +4,8 @@ import { clip, small } from '../../comum/texto.js';
 import { guildaDe } from '../../servicos/guilda.js';
 
 /* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
+const CIDADES = /^c:(nevalia|aurora|porto)$/;
+
 export const mensagensPresenca = {
   /* erro que o jogo de alguém pegou e seguiu em frente (v124): os 80 mais novos ficam guardados para o ADM ver */
   async erro({ a, m, t, save }) {
@@ -95,6 +97,8 @@ export const mensagensPresenca = {
   pos({ ws, a, m, save }) {
     const old = a.map;
     a.map = clip(m.map, 60);
+    /* temporada: ir de uma cidade direto para outra é portal, e a encomenda se perde */
+    if (a.tpc && old !== a.map && CIDADES.test(old) && CIDADES.test(a.map)) a.tpc = null;
     if (/^gs:/.test(a.map) && !(a.g && a.map === 'gs:' + a.g.i)) a.map = '';
     a.x = m.x | 0;
     a.y = m.y | 0;

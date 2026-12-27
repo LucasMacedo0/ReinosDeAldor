@@ -18,6 +18,7 @@ import { VJ_VENDA } from '../../client/src/compartilhado/viajante-regras.js';
 
 const VJ_ID = new Set(VJ_VENDA.map(q => q[0]));
 import { rankChar, rankTorre } from './ranks.js';
+import { temporadaConfere } from './temporada.js';
 
 const NASCE = {
   lvl: 1,
@@ -177,6 +178,7 @@ function checkChar(c, r, now, x) {
     tira(c, ant, 'tits', 'Domador do Vazio', p10);
     tira(c, ant, 'tits', 'Quebra-Colosso', srv.rp5);
   }
+  temporadaConfere(c, (srv.tp && srv.tp.own) || []);
   eventosConfere(c, srv.fe, ant); // selos, loja e títulos dos eventos: só o que o servidor entregou
   if (ofensa(c.name)) c.name = 'Herói';
   return { F, hard, toca: q.toca, b, loc: q.loc, k: q.k, ajuda: x.ajuda };
@@ -366,7 +368,8 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
       else {
         q.push(rankChar(env, uid, c, J.pw, J.pve));
         if (c.torre && c.torre.f > 0) q.push(rankTorre(env, uid, c, now));
-        if (c.torre && c.torre.d > 0) q.push(rankTorre(env, uid, { ...c, id: c.id + ':d', torre: { f: c.torre.d } }, now));
+        if (c.torre && c.torre.d > 0)
+          q.push(rankTorre(env, uid, { ...c, id: c.id + ':d', torre: { f: c.torre.d } }, now));
       }
       if (J.solta && J.solta.k + J.solta.e > 0) q.push(...somaGuilda(env, uid, J.solta.k, J.solta.e, now));
     }

@@ -69,6 +69,7 @@ import { IV, ivC } from './invasao.js';
 import { bolhaNpc } from '../mundo/vida-na-cidade.js';
 import { torreFig, ganhaTitulo, torreSai } from '../dungeon/torre.js';
 import { dgPreso } from '../../adm/poderes.js';
+import { tpEv } from '../temporada/avisos.js';
 /* =====================================================================
    EVENTOS (v68) — o que acontece na tela
    Tudo sai do relógio do servidor e do número do evento, então todos veem
@@ -983,6 +984,7 @@ function evRecv(m) {
   }
   if (m.t === 'evg') {
     evGanhou(m.fe);
+    tpEv('evento', { tag: (EVT.e && EVT.e.id) || 'ajuda' });
     log(`Você ganhou ${m.s} Selos do Festival por ajudar.`, 'p');
     return salvaJa();
   }
@@ -992,6 +994,7 @@ function evRecv(m) {
   } catch (e) {}
   CH.fichas = (CH.fichas || 0) + m.f;
   evGanhou(m.fe);
+  tpEv('evento', { tag: String(m.k) });
   salvaJa();
   sfx('tadaa');
   const T0 = EV_TIPOS[m.k];

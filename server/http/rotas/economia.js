@@ -7,6 +7,8 @@ import { joga } from '../../servicos/cassino.js';
 import { cobra, junta } from '../../servicos/cobranca.js';
 import { CAS_T } from '../../servicos/limites.js';
 import { srvDe } from '../../servicos/progresso.js';
+import { tpAtiva, tpCompra, tpFinaliza, tpTroca } from '../../../client/src/compartilhado/temporada-regras.js';
+import { tpMexe } from '../../servicos/temporada.js';
 import { VJ_VENDA, vjAqui, vjPreco } from '../../../client/src/compartilhado/viajante-regras.js';
 
 async function cassino({ req, env, u }) {
@@ -128,5 +130,35 @@ async function viajante({ req, env, u }) {
   return json({ ok: true, k: q[0], custo, cn });
 }
 
+/* temporada: ver, finalizar missão, trocar a de dupla e comprar na loja. Tudo decidido aqui */
+async function temporada({ req, env, u }) {
+  let b;
+  try {
+    b = await body(req);
+  } catch (e) {
+    return err('Inválido.');
+  }
+  const id = String(b.id || ''),
+    now = Date.now();
+  if (!CHAR_ID.test(id)) return err('Inválido.');
+  const act = String(b.act || 'ver'),
+    i = Math.floor(+b.i);
+  if (act !== 'ver' && act !== 'comprar' && !tpAtiva(now)) return err('A temporada acabou.');
+  const out = await tpMexe(env, u.id, id, s => {
+    if (act === 'pegar') return Number.isInteger(i) && i >= -1 && i <= 4 ? tpFinaliza(s, i) : 'Missão inválida.';
+    if (act === 'trocar') return tpTroca(s, i);
+    if (act === 'comprar') return tpCompra(s, String(b.k || ''));
+    return 0;
+  });
+  if (!out) return err('Espere o personagem ser salvo e tente de novo.');
+  if (typeof out.r === 'string') return err(out.r);
+  return json({ s: out.s, agora: now });
+}
+
 /* com login: u é a conta */
-export const rotas = { 'POST /api/cassino': cassino, 'POST /api/contrato': contrato, 'POST /api/viajante': viajante };
+export const rotas = {
+  'POST /api/cassino': cassino,
+  'POST /api/contrato': contrato,
+  'POST /api/viajante': viajante,
+  'POST /api/temporada': temporada,
+};

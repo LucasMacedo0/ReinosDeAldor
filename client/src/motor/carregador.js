@@ -53,7 +53,7 @@ async function loadBase(progress) {
     ['decor', () => img('assets/dungeon/decor.webp?v=31')],
     ['pack', () => json('assets/chars/pacote.json?v=31')],
     ['meta', () => json('assets/chars/meta.json')],
-    ['monMeta', () => json('assets/mon/meta.json?v=90')],
+    ['monMeta', () => json('assets/mon/meta.json?v=128')],
     ['floors', () => img('assets/floors/floors.webp?v=34')],
     ['extra', () => json('assets/extra.json?v=35')],
     ['extraAtlas', () => img('assets/extra.webp?v=35')],

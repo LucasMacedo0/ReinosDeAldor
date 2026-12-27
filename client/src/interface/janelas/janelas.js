@@ -86,6 +86,7 @@ import { layPadrao, layEdita, layGet, LAY, ehCel } from '../hud/arranjo.js';
 import { icHD } from './brasoes.js';
 import { openGuilda } from './guilda.js';
 import { openRanks } from './ranking.js';
+import { tpEv } from '../../jogo/temporada/avisos.js';
 /* =====================================================================
    JANELAS NOVAS (v46) — moldura com medalhão, barra de cima com todos os
    botões, e as telas de Menu, Visual, Profissões, Missões, Pets, Grupo e
@@ -548,6 +549,7 @@ $set_openProf(function (kind) {
                 sfx('tadaa', 0.5);
               }
               track('craft', n);
+              for (let k = 0; k < Math.min(n, 30); k++) tpEv(profTab === 'alquimia' ? 'pocao' : 'prato');
               calcStats(CH);
               sfx('eat', 0.7);
               log(`Você criou: ${r.n}${n > 1 ? ' ×' + n : ''}.`, 'y');

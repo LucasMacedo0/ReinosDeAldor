@@ -1,5 +1,6 @@
 import '../casa/casa.js'; // ordem de carga
 import { T, fmt, pick, clamp } from '../../core/util.js';
+import { TAU } from '../../motor/efeitos/pecas.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { now, P } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
@@ -525,6 +526,10 @@ const COSM = [
     sh: 'glow',
   },
   { id: 'r_almas', t: 'rastro', n: 'Rastro de Almas', p: 600, c: ['#9be37c', '#c8ffd8'], sh: 'skull' },
+  /* temporada Maré Negra: só pela loja da temporada */
+  { id: 'asa_fantasma', t: 'asas', n: 'Asas do Galeão Fantasma', p: 0, raide: 1, temp: 1, c: ['#6dffc0'], sp: '#d8fff0' },
+  { id: 'aura_mare', t: 'aura', n: 'Aura do Redemoinho', p: 0, raide: 1, temp: 1, mare: 1, c: ['#2fbf9a', '#d8fff0'] },
+  { id: 'r_mare', t: 'rastro', n: 'Rastro de Espuma Fantasma', p: 0, raide: 1, temp: 1, sh: 'mare', c: ['#6dffc0', '#d8fff0'] },
 ];
 /* Santuário em Pesadelo (v120): uma aura com a cor de cada chefe. Só sai da primeira vitória em Pesadelo */
 const PES_AURA = [
@@ -998,9 +1003,62 @@ function auraFaz(id, cam) {
   AURTX.set(ch, k);
   return k;
 }
+/* redemoinho no chão: três braços de espuma girando, ondas que se abrem e bolhas subindo */
+function auraMare(c, e, x, by, sc) {
+  const t = now / 1000 + (e.ph || 0) * 2,
+    r = 26 * sc;
+  c.save();
+  c.translate(x, by - 2 * sc);
+  c.scale(1, 0.44);
+  c.globalCompositeOperation = 'lighter';
+  c.globalAlpha = 0.2;
+  c.drawImage(glowTex('#2fbf9a'), -r * 1.3, -r * 1.3, r * 2.6, r * 2.6);
+  c.lineCap = 'round';
+  for (let k = 0; k < 3; k++) {
+    const a0 = t * 1.6 + (k * TAU) / 3;
+    for (const [w, al, cor] of [
+      [4.6, 0.28, '#2fbf9a'],
+      [1.6, 0.75, '#d8fff0'],
+    ]) {
+      c.globalAlpha = al;
+      c.strokeStyle = cor;
+      c.lineWidth = w * sc;
+      c.beginPath();
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14,
+          a = a0 + u * 2.7,
+          rr = r * (0.28 + 0.82 * u);
+        c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      c.stroke();
+    }
+  }
+  for (let k = 0; k < 2; k++) {
+    const u = (t * 0.55 + k * 0.5) % 1;
+    c.globalAlpha = (1 - u) * 0.5;
+    c.strokeStyle = '#6dffc0';
+    c.lineWidth = 1.4 * sc;
+    c.beginPath();
+    c.arc(0, 0, r * (0.5 + u * 0.95), 0, TAU);
+    c.stroke();
+  }
+  c.scale(1, 1 / 0.44);
+  c.fillStyle = '#d8fff0';
+  for (let i = 0; i < 6; i++) {
+    const u = (t * 0.45 + i * 0.167) % 1,
+      a = i * 2.4 + t * 0.7;
+    c.globalAlpha = Math.sin(u * Math.PI) * 0.8;
+    c.beginPath();
+    c.arc(Math.cos(a) * r * 0.82, Math.sin(a) * r * 0.36 - u * 30 * sc, (1 + (i % 2)) * sc, 0, TAU);
+    c.fill();
+  }
+  c.restore();
+  c.globalAlpha = 1;
+}
 function drawAura(c, e, a, x, by, sc) {
   const C = cosItem(a);
   if (!C) return;
+  if (C.mare) return auraMare(c, e, x, by, sc);
   const t = now / 1000 + (e.ph || 0) * 2,
     r = 25 * sc,
     u = 0.5 + 0.5 * Math.sin(t * 1.5),
@@ -1385,6 +1443,13 @@ function cosTrail(e, r) {
       a: 0.8,
       rot: Math.random() * 6,
     };
+  if (C.sh === 'mare') {
+    /* a espuma fica no chão e solta bolhas */
+    part({ ...o, col: '#6dffc0', shape: 'smoke', s0: 3.6, s1: 8, a: 0.24, life: 1300 });
+    part({ ...o, col: '#d8fff0', col2: 'rgba(109,255,192,.3)', shape: 'bubble', s0: 1.4, s1: 3, vy: rnd(-14, -7), vx: rnd(-4, 4) });
+    part({ ...o, x: o.x + rnd(-6, 6), col: '#d8fff0', shape: 'spark', s0: 2.6, life: 700 });
+    return;
+  }
   if (C.so) o.blend = 'source-over';
   const leve = () => {
     o.vy = rnd(-10, -5);
@@ -1471,7 +1536,7 @@ function openCosmetics() {
       .map(c => {
         const own = M.owned.includes(c.id),
           on = M.on[c.t] === c.id;
-        return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-cf="${c.id}" role="img" aria-label="${c.n}"></canvas><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.viaj ? 'Só com o Viajante' : c.fora ? 'Troca nos Arredores' : c.pes ? 'Santuário em Pesadelo' : c.torre ? 'Loja da Torre' : c.festa ? 'Loja dos Eventos' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">Provar</button></div>`;
+        return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-cf="${c.id}" role="img" aria-label="${c.n}"></canvas><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.temp ? 'Loja da Temporada' : c.viaj ? 'Só com o Viajante' : c.fora ? 'Troca nos Arredores' : c.pes ? 'Santuário em Pesadelo' : c.torre ? 'Loja da Torre' : c.festa ? 'Loja dos Eventos' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">Provar</button></div>`;
       })
       .join('')}</div></div></div>`,
     {

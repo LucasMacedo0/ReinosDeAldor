@@ -126,6 +126,12 @@ export const ChefeCidade = {
         pct: i >= 0 ? rank[i].d / tot : 0,
       });
     }
+    /* missões da temporada: quem lutou de verdade, vencendo ou não */
+    if (b.ev || b.sem != null)
+      await this.tpDe(
+        rank.map(x => x.id),
+        b.sem != null ? 'chefesem' : 'chefe19',
+      ).catch(() => {});
     if (b.ev) {
       if (win) {
         for (const x of rank.slice(0, 60)) this.doa(x.id, 2000);

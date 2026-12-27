@@ -10,6 +10,7 @@ import { glowTex, burst } from '../../motor/efeitos/particulas.js';
 import { storyEvent } from '../heroi/historia.js';
 import { label } from '../../motor/desenho/quadro.js';
 import { log } from '../../interface/base.js';
+import { tpEv } from '../temporada/avisos.js';
 /* =====================================================================
    FAZENDA — canteiros da horta em "Sua Casa". O crescimento usa o relógio
    real (Date.now), então continua com o jogo fechado.
@@ -70,6 +71,7 @@ function harvestPlot(i) {
     log(`Herbalismo subiu para o nível ${pr.l}!`, 'y');
   }
   track('colher');
+  tpEv('colheita');
   storyEvent('colher');
   sfx('harvest');
   const nd = MAP && MAP.nodes.find(q => q.k === 'horta' && q.i === i);

@@ -7,6 +7,7 @@ import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
 import { profXp, RECIPES, MATS } from '../../dados/itens.js';
 import { log, openWin, ic } from '../base.js';
+import { tpEv } from '../../jogo/temporada/avisos.js';
 /* ---------------- profissões ---------------- */
 function openProf(kind) {
   const P2 = CH.prof,
@@ -66,6 +67,7 @@ function openProf(kind) {
                 p.l++;
               }
               track('craft');
+              tpEv(cat === 'alquimia' ? 'pocao' : 'prato');
               calcStats(CH);
               log(`Você criou: ${r.n}.`, 'y');
               openProf(kind);

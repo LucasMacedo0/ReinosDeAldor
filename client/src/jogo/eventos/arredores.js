@@ -42,6 +42,7 @@ import { LAY } from '../../interface/hud/arranjo.js';
 import { GDG } from '../../rede/dungeon-grupo.js';
 import { PT } from '../../rede/partidas.js';
 import { ARREDOR } from './arredores-estado.js';
+import { tpEv } from '../temporada/avisos.js';
 
 /* só nas três cidades: nada de quintal, Santuário, estrada ou outro mapa */
 const CIDADES = ['nevalia', 'aurora', 'porto'];
@@ -597,6 +598,7 @@ function abreBau(b) {
   const g = GRUPOS.get(b.id);
   if (!g || !g.limpo || feito().campo === b.id) return;
   feito().campo = b.id;
+  tpEv('acampamento', { tag: MAP.id });
   GRUPOS.delete(b.id);
   ARREDOR.bau = null;
   if (Math.random() < 0.08) {
@@ -676,6 +678,7 @@ function portalMorte(m) {
     RUN.fim = 1;
     feito().portal = `p${janela(30)}`;
     banner('Portal vencido!', 'Ele vai fechar em instantes');
+    tpEv('portal');
     flash('#c58cff', 0.3);
     sfx('tadaa');
     giveGem(3, 1);
