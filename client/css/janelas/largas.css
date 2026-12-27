@@ -1,0 +1,163 @@
+/* v131: no computador (e no celular deitado) as janelas usam a largura: as coisas vão lado a lado.
+   Cada janela é achada pelo nome (data-t, posto pelo openWin). Celular em pé continua em uma coluna. */
+@media (min-width: 760px) {
+  #win[data-t='melhorias'] .win,
+  #win[data-t='habilidades'] .win,
+  #win[data-t='temporada'] .win,
+  #win[data-t='titulos'] .win,
+  #win[data-t='dungeons'] .win {
+    width: min(1180px, 96vw);
+    max-width: 96vw;
+  }
+  #win[data-t='macro'] .win,
+  #win[data-t='menu'] .win,
+  #win[data-t='missoes'] .win,
+  #win[data-t='dona'] .win,
+  #win .win:has(#winB > p.say ~ div.row ~ div.row) {
+    width: min(1040px, 96vw);
+    max-width: 96vw;
+  }
+
+  /* casa, lojas de NPC e Dona Lia: lista em duas colunas */
+  #win[data-t='melhorias'] #winB,
+  #win[data-t='dona'] #winB,
+  #winB:has(> p.say ~ div.row ~ div.row) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    align-content: start;
+  }
+  #win[data-t='melhorias'] #winB > :not(.row),
+  #win[data-t='melhorias'] #winB > .row:first-child,
+  #win[data-t='dona'] #winB > :not(.nrec),
+  #winB:has(> p.say ~ div.row ~ div.row) > :not(.row) {
+    grid-column: 1 / -1;
+  }
+
+  /* títulos: três por linha */
+  #win[data-t='titulos'] .titL {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #win[data-t='dungeons'] .dgl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* temporada: missões duas a duas */
+  #win[data-t='temporada'] .tp-capa {
+    height: 150px;
+    min-height: 0;
+  }
+  #win[data-t='temporada'] .tp {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    align-content: start;
+  }
+  #win[data-t='temporada'] .tp > :not(.tp-m) {
+    grid-column: 1 / -1;
+  }
+
+  /* missões: as do dia de um lado, as da semana do outro */
+  #win[data-t='missoes'] #winB {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    align-content: start;
+  }
+  #win[data-t='missoes'] #winB > * {
+    grid-column: 1 / -1;
+  }
+  #win[data-t='missoes'] #winB > .ntit:nth-child(5) { grid-column: 1; grid-row: 5; }
+  #win[data-t='missoes'] #winB > .nmg:nth-child(6) { grid-column: 1; grid-row: 6; }
+  #win[data-t='missoes'] #winB > .ntit:nth-child(7) { grid-column: 2; grid-row: 5; }
+  #win[data-t='missoes'] #winB > .nmg:nth-child(8) { grid-column: 2; grid-row: 6; }
+  #win[data-t='missoes'] #winB > .nmg:nth-child(6),
+  #win[data-t='missoes'] #winB > .nmg:nth-child(8) {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+
+  /* habilidades: explicação à esquerda, barra e lista à direita */
+  #win[data-t='habilidades'] #winB {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    column-gap: 16px;
+    align-content: start;
+  }
+  #win[data-t='habilidades'] #winB > * { grid-column: 2; }
+  #win[data-t='habilidades'] #winB > .foco { grid-column: 1; grid-row: 1 / span 3; align-self: start; }
+  #win[data-t='habilidades'] #winB > p.mut { grid-column: 1; grid-row: 4; align-self: start; }
+  #win[data-t='habilidades'] #winB > .msp { grid-row: 1; }
+  #win[data-t='habilidades'] #winB > .skbar { grid-row: 2; }
+  #win[data-t='habilidades'] #winB > .skbar + .acts { grid-row: 3; }
+  #win[data-t='habilidades'] #winB > .skgrid {
+    grid-row: 4 / span 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* macro: ordem das habilidades de um lado, opções do outro */
+  #win[data-t='macro'] #winB {
+    columns: 2;
+    column-gap: 22px;
+  }
+  #win[data-t='macro'] #winB > p.mut,
+  #win[data-t='macro'] #winB > .acts {
+    column-span: all;
+  }
+  #win[data-t='macro'] #winB > * { break-inside: avoid; }
+  #win[data-t='macro'] #winB > h4:nth-of-type(2) { break-before: column; margin-top: 0; }
+
+  /* menu: as chaves de liga e desliga em duas colunas */
+  #win[data-t='menu'] .ncorpo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    align-content: start;
+  }
+  #win[data-t='menu'] .ncorpo > :not(.nop) {
+    grid-column: 1 / -1;
+  }
+
+  /* treino da arena: regras de um lado, inimigos do outro */
+  #win[data-t='arena'] .arcfg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+    align-content: start;
+  }
+  #win[data-t='arena'] .arcfg > * { grid-column: 1; }
+  #win[data-t='arena'] .arcfg > h4 { grid-column: 2; grid-row: 1; }
+  #win[data-t='arena'] .arcfg > .arbot { grid-column: 2; grid-row: 2 / span 3; align-self: start; }
+  #win[data-t='arena'] .arcfg > p.mut,
+  #win[data-t='arena'] .arcfg > .acts { grid-column: 1 / -1; }
+
+  /* forja: o item de um lado, custo e botão do outro */
+  #win[data-t='forja'] .win {
+    width: min(1180px, 96vw);
+    max-width: 96vw;
+  }
+  #win[data-t='forja'] .bag > .invw:has(> .iinfo) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: min-content;
+    column-gap: 14px;
+    align-content: start;
+  }
+  #win[data-t='forja'] .bag > .invw:has(> .iinfo) > * {
+    grid-column: 2;
+  }
+  #win[data-t='forja'] .bag > .invw:has(> .iinfo) > .iinfo {
+    grid-column: 1;
+    grid-row: 1 / span 14;
+    align-self: start;
+  }
+}
+
+/* celular deitado: a capa da temporada fica baixa para sobrar lugar para as missões */
+@media (min-width: 760px) and (max-height: 500px) {
+  #win[data-t='temporada'] .tp-capa {
+    height: 84px;
+  }
+}

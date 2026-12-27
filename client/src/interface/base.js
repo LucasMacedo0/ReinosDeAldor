@@ -157,6 +157,11 @@ function openWin(title, html, o = {}) {
   const w = $('win');
   w.hidden = false;
   w.className = 'ov' + (o.wide ? ' wide' : '');
+  // nome da janela, para o desenho de cada uma (css/janelas/largas.css)
+  w.dataset.t = (TUTS.win.match(/[A-Za-zÀ-ÿ]+/) || [''])[0]
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
   $('winT').innerHTML = title;
   $('winB').innerHTML = html;
   WINSTACK = [o.id || 'w'];
