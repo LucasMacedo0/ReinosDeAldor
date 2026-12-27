@@ -180,7 +180,7 @@ function updMonsters() {
       if (rng > 1) (FXP[M.shot] || FXP.shadowShot)(m, P, null, () => hurtPlayer(m, m.atk));
       else setTimeout(() => hurtPlayer(m, m.atk), 160);
     }
-    if (m.boss) bossAI(m);
+    if (m.boss || m.chefeIv) bossAI(m);
   }
 }
 function bossAI(m) {
@@ -191,10 +191,10 @@ function bossAI(m) {
     const [px, py] = efeet(P),
       [bx, by] = efeet(m),
       R = (b.rad || 2) * T;
-    if (b.k === 'circle') tele(px, py, R, 1300, m.atk * b.mult);
-    if (b.k === 'ring') tele(bx, by, R, 1100, m.atk * b.mult);
+    if (b.k === 'circle') tele(px, py, R, 1300, m.atk * b.mult, m);
+    if (b.k === 'ring') tele(bx, by, R, 1100, m.atk * b.mult, m);
     if (b.k === 'rain')
-      for (let k = 0; k < b.n; k++) tele(px + rnd(-110, 110), py + rnd(-70, 70), R, 1200 + k * 90, m.atk * b.mult);
+      for (let k = 0; k < b.n; k++) tele(px + rnd(-110, 110), py + rnd(-70, 70), R, 1200 + k * 90, m.atk * b.mult, m);
     if (b.k === 'summon' && RUN) {
       for (let k = 0; k < b.n && MONS.length < 14; k++) {
         const f = findFree(m.x + ri(-2, 2), m.y + ri(-2, 2));
@@ -208,8 +208,8 @@ function bossAI(m) {
     }
   });
 }
-function tele(x, y, r, dur, dmg) {
-  FX.tele.push({ x, y, r, t: 0, dur, dmg });
+function tele(x, y, r, dur, dmg, m) {
+  FX.tele.push({ x, y, r, t: 0, dur, dmg, m: m && m.dez ? m : null });
 }
 function updTele() {
   for (const t of FX.tele)
@@ -220,7 +220,7 @@ function updTele() {
         const [px, py] = efeet(P);
         const dx = px - t.x,
           dy = (py - t.y) / 0.55;
-        if (dx * dx + dy * dy <= t.r * t.r) hurtPlayer(null, t.dmg, true);
+        if (dx * dx + dy * dy <= t.r * t.r) hurtPlayer(t.m, t.dmg, true);
       }
     }
   FX.tele = FX.tele.filter(t => !t.done);

@@ -16,7 +16,6 @@ import { openDunEd } from '../../adm/editores/dungeons.js';
 /* =====================================================================
    JANELA DE DUNGEONS — 10 andares por dungeon, cada um com nível mínimo
    ===================================================================== */
-let dunOpen = null;
 /* faixa de níveis: vai até a porta da próxima dungeon */
 const dgNum = v => (v >= 1e6 ? (v / 1e6).toLocaleString('pt-BR') + ' mi' : v.toLocaleString('pt-BR'));
 function dgFaixa(d) {

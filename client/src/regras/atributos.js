@@ -318,6 +318,9 @@ const pvpForca = S =>
   (1 + S.B.sk / 200) *
   (1 + ((S.crit / 100) * S.critDmg) / 100) *
   ((0.35 * S.C.aspd) / RITMO.vel / S.aspd + 0.65 / (1 - S.cdr / 100));
+/* v150, vida dos chefes de evento: conta o golpe pela força inteira do herói (ataque, crítico, velocidade e recarga). Pelo
+   ataque sozinho, quem tem nível alto derrubava em 1 minuto o mesmo chefe que levava 9 no nível 50 */
+const chefeRef = () => Math.max(1, pvpForca(STATS));
 const pvpFicha = S => ({ atk: S.atk, def: S.def, mhp: S.mhp, ref: atkRef(S), dps: pvpForca(S) });
 /* PODER (v72): um número só que diz quem tende a ganhar. Conta tudo que entra na luta: ataque, área, sangramento, invocação, crítico, velocidade, recarga,
    vida e defesa, com o ajuste de cada especialização no PvP. Antes ficavam de fora recarga, dano de habilidade, área e bônus gerais, e a velocidade contava demais:
@@ -333,6 +336,7 @@ function power(ch) {
 }
 
 export {
+  chefeRef,
   itemStats,
   calcStats,
   STATS,

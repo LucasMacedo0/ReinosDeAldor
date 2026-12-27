@@ -102,11 +102,6 @@
   padding: 6px;
 }
 
-.adm-b {
-  border-color: #ff8a8a !important;
-  color: #ffb0b0;
-}
-
 .numg > div {
   flex: 1;
   display: grid;

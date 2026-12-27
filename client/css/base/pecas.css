@@ -682,7 +682,6 @@ button.row {
 }
 
 @media (max-width: 760px) {
-  #top #admBtn,
   #top [data-m='adm'] {
     order: 6;
   }

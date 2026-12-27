@@ -27,7 +27,7 @@ export const Placar = {
   },
   rankG(tipo, mem, o) {
     const S = rankGrupo(this.env, tipo, mem, o);
-    if (S.length) this.env.DB.batch(S).catch(e => console.log('rank', e && e.message));
+    if (S.length) this.env.DB.batch(S).catch(e => this.falha('rank', e));
   },
   placar(tipo, L) {
     const S = L.filter(q => q[0]).map(([c, v]) =>

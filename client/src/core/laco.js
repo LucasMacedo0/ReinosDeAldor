@@ -111,8 +111,11 @@ function parado(ms) {
 /* v107: um erro num quadro nunca para o jogo: o próximo quadro sempre vem */
 let FALHA = 0,
   BOM = 0;
-/* erro dentro do jogo: fica guardado e aparece no chat, para dar para contar o que foi */
+/* erro dentro do jogo: vai para o servidor e aparece no chat, para dar para contar o que foi */
 const ERROS = new Set();
+try {
+  localStorage.removeItem('aldor-erros'); // v150: a lista fica só no servidor
+} catch (e) {}
 function erroVisto(e) {
   const onde = String((e && e.stack) || '')
       .split('\n')
@@ -127,11 +130,6 @@ function erroVisto(e) {
     txt = `${(e && e.message) || e} · ${onde}`.slice(0, 300);
   if (ERROS.has(txt) || ERROS.size > 4) return;
   ERROS.add(txt);
-  try {
-    const L = JSON.parse(localStorage.getItem('aldor-erros') || '[]');
-    L.unshift({ t: new Date().toISOString(), e: txt });
-    localStorage.setItem('aldor-erros', JSON.stringify(L.slice(0, 8)));
-  } catch (x) {}
   try {
     if (window.ONLINE && window.olErro) window.olErro(txt);
   } catch (x) {}

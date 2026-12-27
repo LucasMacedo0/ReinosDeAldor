@@ -80,19 +80,6 @@
   margin: 0;
   padding-left: 18px;
 }
-#svAviso {
-  position: fixed;
-  left: 50%;
-  top: calc(64px + env(safe-area-inset-top));
-  transform: translateX(-50%);
-  z-index: 60;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 10px;
-  width: max-content;
-  max-width: 94vw;
-}
 
 /* a luta, tela inteira */
 #sv {

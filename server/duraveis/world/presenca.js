@@ -7,8 +7,8 @@ import { guildaDe } from '../../servicos/guilda.js';
 const CIDADES = /^c:(nevalia|aurora|porto)$/;
 
 export const mensagensPresenca = {
-  /* erro que o jogo de alguém pegou e seguiu em frente (v124): os 80 mais novos ficam guardados para o ADM ver */
-  async erro({ a, m, t, save }) {
+  /* erro que o jogo de alguém pegou e seguiu em frente (v124): fica guardado para o ADM ver */
+  async erro({ a, m, save }) {
     if (!a.name || (a.er || 0) >= 5) return;
     a.er = (a.er || 0) + 1;
     save();
@@ -16,9 +16,7 @@ export const mensagensPresenca = {
       .replace(/[\u0000-\u001f]/g, ' ')
       .slice(0, 300);
     if (e.length < 4) return;
-    const L = (await this.ctx.storage.get('errs')) || [];
-    L.unshift({ t, n: a.name, v: String(m.v || '').slice(0, 12), o: String(m.o || '').slice(0, 40), e });
-    await this.ctx.storage.put('errs', L.slice(0, 80));
+    await this.anotaErro({ n: a.name, v: String(m.v || '').slice(0, 12), o: String(m.o || '').slice(0, 40), e });
     console.log('jogo tropeçou:', a.name, e);
   },
   async hello({ ws, a, m, t, save }) {

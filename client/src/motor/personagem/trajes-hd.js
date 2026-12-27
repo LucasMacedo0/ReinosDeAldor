@@ -700,11 +700,6 @@ const PRE88 = {
     arqueira: 'arq',
   },
   CAPA88 = { t: 0 };
-const claro88 = (h, k) => {
-  const [r, g, b] = hexRGB(h),
-    f = c => Math.max(0, Math.min(255, k <= 1 ? c * k : 255 - (255 - c) / k)) | 0;
-  return `rgb(${f(r)},${f(g)},${f(b)})`;
-};
 /* pano da capa: a cor escura do traje, mais viva; se ela for cinza, puxa a cor do metal */
 const pano88 = (h, m) => {
   const sat = c => (Math.max(...c) - Math.min(...c)) / (Math.max(...c) + 1);

@@ -43,7 +43,6 @@ const lsSet = (k, v) => {
   }
 };
 const isAdm = () => !!(ACCT && ACCT.adm);
-const LPC_SPR = []; // (as folhas LPC antigas foram trocadas pela arte própria em assets/mon)
 /* ---------- aplica edições salvas (monstros, dungeons, cidade) ---------- */
 const DUN_ORIG = JSON.parse(JSON.stringify(DUNGEONS)),
   MON_ORIG = JSON.parse(JSON.stringify(MONSTERS)); // originais, para voltar atrás ao vivo

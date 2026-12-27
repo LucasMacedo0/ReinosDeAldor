@@ -50,10 +50,7 @@ export const TraidorMundo = {
         this.trLim = t + FILA_MAX;
       } else this.trT0 = Math.min(this.trLim, Math.max(this.trT0, t + 15e3)); // chegou mais um: dá tempo de vir outro
       clearTimeout(this.trRel);
-      this.trRel = setTimeout(
-        () => this.trComeca().catch(e => console.log('traidor começo', e && e.stack)),
-        this.trT0 - t,
-      );
+      this.trRel = setTimeout(() => this.trComeca().catch(e => this.falha('traidor começo', e)), this.trT0 - t);
     } else {
       clearTimeout(this.trRel);
       this.trT0 = 0;
@@ -111,10 +108,10 @@ export const TraidorMundo = {
         }
         if (S.m.fim) {
           this.trL.delete(S.id);
-          this.trFim(S).catch(e => console.log('traidor fim', e && e.stack));
+          this.trFim(S).catch(e => this.falha('traidor fim', e));
         } else if (!S.jogam.size) this.trL.delete(S.id);
       } catch (e) {
-        console.log('traidor', e && e.stack);
+        this.falha('traidor', e);
         this.trL.delete(S.id);
       }
     }
@@ -152,7 +149,7 @@ export const TraidorMundo = {
           if (fe) Object.assign(r, { fe, selos: s, cid, hoje: await this.trHoje(q.id) });
         } else r.curta = curta ? 1 : 0;
       } catch (e) {
-        console.log('traidor premio', e && e.message);
+        this.falha('traidor premio', e);
       }
       for (const [w, a] of this.all()) if (a.uid === q.id && a.name) this.trEnvia(w, r);
     }

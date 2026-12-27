@@ -443,4 +443,3 @@ setInterval(() => {
 }, 150);
 
 /* para os testes: o que está no mapa agora */
-export const tpCena = () => ({ A, MARCAS, VIVOS, CARGA });

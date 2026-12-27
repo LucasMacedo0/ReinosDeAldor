@@ -48,7 +48,7 @@ export const ArenaSobrevivencia = {
     await this.ctx.storage.put('svab', t0);
     clearTimeout(this.svRel);
     this.svRel = setTimeout(
-      () => this.svHora(Date.now() + 1500).catch(e => console.log('sobrevivencia fila', e && e.stack)),
+      () => this.svHora(Date.now() + 1500).catch(e => this.falha('sobrevivencia fila', e)),
       Math.max(0, t0 - Date.now()),
     );
   },
@@ -125,10 +125,10 @@ export const ArenaSobrevivencia = {
         S.vazio = gente ? 0 : S.vazio || t;
         if (S.m.fim) {
           this.svL.delete(S.id);
-          this.svFim(S).catch(e => console.log('sobrevivencia fim', e && e.stack));
+          this.svFim(S).catch(e => this.falha('sobrevivencia fim', e));
         } else if (S.vazio && t - S.vazio > 30e3) this.svL.delete(S.id);
       } catch (e) {
-        console.log('sobrevivencia', e && e.stack);
+        this.falha('sobrevivencia', e);
         this.svL.delete(S.id);
       }
     }
@@ -170,7 +170,7 @@ export const ArenaSobrevivencia = {
           }
         }
       } catch (e) {
-        console.log('sobrevivencia premio', e && e.message);
+        this.falha('sobrevivencia premio', e);
       }
       let entregue = 0;
       for (const [w, a] of this.all())

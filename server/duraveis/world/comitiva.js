@@ -97,10 +97,10 @@ export const ComitivaMundo = {
         R.vazio = gente ? 0 : R.vazio || t;
         if (R.m.fim) {
           this.coR.delete(R.id);
-          this.coFim(R).catch(e => console.log('comitiva fim', e && e.stack));
+          this.coFim(R).catch(e => this.falha('comitiva fim', e));
         } else if (R.vazio && t - R.vazio > 30e3) this.coR.delete(R.id);
       } catch (e) {
-        console.log('comitiva', e && e.stack);
+        this.falha('comitiva', e);
         this.coR.delete(R.id);
       }
     }
@@ -152,7 +152,7 @@ export const ComitivaMundo = {
           }
         }
       } catch (e) {
-        console.log('comitiva premio', e && e.message);
+        this.falha('comitiva premio', e);
       }
       for (const [w, a] of this.all()) if (a.uid === q.id && a.name) this.coEnvia(w, r);
     }

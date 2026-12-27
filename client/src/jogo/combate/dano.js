@@ -113,11 +113,31 @@ function escudoSegura(e, v, pvp) {
   e.shield -= a;
   return a;
 }
+/* v150, chefes de evento (cidade, semana e general da invasão): atacam com 10 vezes o ataque de quem está lutando, em
+   qualquer nível e com qualquer equipamento. O golpe vira uma parte da vida: o comum tira de 22% a 40% e o círculo
+   marcado no chão, de 55% a 95%. Tirar a arma para enfraquecer o chefe não adianta, porque há um mínimo. */
+const CHEFE_X = 10;
+function chefeDez(m) {
+  m.dez = 1;
+  Object.defineProperty(m, 'atk', { get: () => CHEFE_X * STATS.atk, enumerable: true, configurable: true });
+  return m;
+}
+function golpeChefe(atk, marcado) {
+  const S = STATS,
+    r = Math.max(0.8, (atk - S.def * (marcado ? 0.4 : 0.85)) / Math.max(1, S.mhp)),
+    k = marcado ? (0.95 * r) / (r + 0.5) : (0.5 * r) / (r + 1);
+  return S.mhp * Math.min(marcado ? 0.95 : 0.42, k * (0.92 + Math.random() * 0.16));
+}
 function hurtPlayer(m, atk, pierce) {
   if (!P || P.dead || ADMF.god) return;
   const S = STATS;
   const sorte = 0.85 + Math.random() * 0.3;
-  let v = m && m.bs ? atk * sorte : Math.max(atk * MON_MIN, atk * sorte - S.def * (pierce ? 0.4 : 0.85)); // robôs da arena já mandam o golpe com a defesa descontada (pvpGolpe)
+  let v =
+    m && m.dez
+      ? golpeChefe(atk, pierce)
+      : m && m.bs
+        ? atk * sorte
+        : Math.max(atk * MON_MIN, atk * sorte - S.def * (pierce ? 0.4 : 0.85)); // robôs da arena já mandam o golpe com a defesa descontada (pvpGolpe)
   {
     const a = escudoSegura(P, v, emLuta());
     v -= a;
@@ -357,7 +377,7 @@ function nextFloor() {
   );
 }
 
-export { hurtPlayer, dmgMon, playerHit, rollDmg, escudoSegura, andarPreso, killMon, playerDie, nextFloor };
+export { chefeDez, hurtPlayer, dmgMon, playerHit, rollDmg, escudoSegura, andarPreso, killMon, playerDie, nextFloor };
 export function $set_dmgMon(v) {
   return (dmgMon = v);
 }

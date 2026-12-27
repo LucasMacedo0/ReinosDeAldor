@@ -40,18 +40,6 @@
   }
 }
 
-.atabs {
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-  position: sticky;
-  top: 26px;
-  background: inherit;
-  z-index: 2;
-  padding-bottom: 6px;
-}
-
 .atabs button {
   min-height: 36px;
   padding: 0 12px;
@@ -60,12 +48,6 @@
   background: rgba(0, 0, 0, 0.3);
   font-weight: 800;
   font-size: 13px;
-}
-
-.atabs button[aria-pressed='true'] {
-  border-color: #ff8a8a;
-  color: #ffb0b0;
-  background: rgba(185, 52, 58, 0.15);
 }
 
 #dunEd {

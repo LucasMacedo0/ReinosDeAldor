@@ -29,16 +29,6 @@ const WEAPON_NAMES = {
   monge: 'Manopla',
   invocador: 'Grimório',
 };
-const WEAPON_ICONS = {
-  guerreiro: 'broadsword',
-  mago: 'wizard-staff',
-  arqueira: 'bow-arrow',
-  guardiao: 'thor-hammer',
-  sacerdotisa: 'holy-grail',
-  necromante: 'scythe',
-  monge: 'fist',
-  invocador: 'spell-book',
-};
 const BASE_NAMES = {
   elmo: ['Capuz', 'Elmo', 'Coroa'],
   peito: ['Gibão', 'Couraça', 'Peitoral'],

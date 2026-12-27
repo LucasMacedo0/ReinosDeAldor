@@ -571,8 +571,7 @@ setInterval(() => {
   }
 }, 220);
 /* a estação virou com o jogo aberto : refaz o chão aos poucos */
-let estVi = '',
-  estViE = '';
+let estViE = '';
 setInterval(() => {
   if (SCREEN !== 'game' || !MAP || MAP.kind !== 'city' || MAP.inside || MAP.arena || !MAP.chunks) return;
   const m = estMundo(),

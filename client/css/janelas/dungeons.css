@@ -57,12 +57,6 @@
   color: var(--mut);
 }
 
-@media (max-width: 600px) {
-  .fls {
-    grid-template-columns: repeat(5, 1fr);
-  }
-}
-
 /* dungeons: seletor de andar */
 .dgh {
   position: relative;

@@ -218,7 +218,6 @@ function openNpc(n) {
 }
 
 /* loja genérica: usa SHOPS (configurável no ADM) */
-let shopQty = 1;
 /* equipamento da loja: só até a raridade que já cai no nível do herói */
 const shopNivel = s => Math.max(+s.lvl || 0, s.t === 'equip' ? [0, 0, 500, 1500, 5000][Math.min(4, +s.r || 0)] : 0);
 function shopBuy(s, k = 1) {

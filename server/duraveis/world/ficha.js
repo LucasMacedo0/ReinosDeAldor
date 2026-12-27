@@ -132,7 +132,7 @@ export const Ficha = {
         .first();
       return r ? ficha(JSON.parse(r.data), 0) : null;
     } catch (e) {
-      console.log('ficha', e && e.message);
+      this.falha('ficha', e);
       return null;
     }
   },
@@ -158,7 +158,7 @@ export const Ficha = {
         .bind(JSON.stringify(m), uid, cid)
         .run();
     } catch (e) {
-      console.log('qs', e && e.message);
+      this.falha('qs', e);
     }
   },
   /* vitória na raide: conta no personagem, e o prêmio da semana libera a arma, a aura e o título */
@@ -171,7 +171,7 @@ export const Ficha = {
         .bind(uid, cid)
         .run();
     } catch (e) {
-      console.log('rd', e && e.message);
+      this.falha('rd', e);
     }
   },
   /* prêmio dado pelo servidor: a conferência passa a aceitar esse valor */
@@ -192,7 +192,7 @@ export const Ficha = {
           .first();
         if (r) f = ficha(JSON.parse(r.data), eq ? 1 : 2);
       } catch (e) {
-        console.log('ficha', e && e.message);
+        this.falha('ficha', e);
       }
       if (!f || ![f.atk, f.def, f.mhp].every(Number.isFinite)) return false;
     }

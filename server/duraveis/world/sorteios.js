@@ -53,7 +53,7 @@ export const mensagensSorteios = {
           .bind(l4, a.uid, a.cid)
           .run();
       } catch (e) {
-        console.log('sorteio: lendário sem anotar', e && e.message);
+        this.falha('sorteio: lendário sem anotar', e);
       }
     this.send(ws, { t: 'kr', n: m.n | 0, L: R, el });
   },

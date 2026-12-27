@@ -43,7 +43,7 @@ export class Partidas {
         try {
           this.tick(Date.now());
         } catch (e) {
-          console.log('partidas', e && e.stack);
+          this.w.falha('partidas', e);
         }
       }, 200);
   }

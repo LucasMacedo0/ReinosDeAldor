@@ -11,7 +11,6 @@ import { alertWin } from '../entrada/personagens.js';
    segundo plano (melhor com o jogo instalado como app). Com o jogo
    totalmente fechado seria preciso um servidor de avisos (push).
    ===================================================================== */
-const NOTIF = { sent: {} };
 async function notifToggle() {
   if (!('Notification' in window)) {
     alertWin(

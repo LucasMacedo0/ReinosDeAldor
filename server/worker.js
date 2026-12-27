@@ -6,11 +6,12 @@
    origem), limite de tentativas, validação e limite de tamanho em tudo que entra. */
 import { comSeguranca, err } from './comum/resposta.js';
 import { api } from './http/roteador.js';
+import { mundo } from './servicos/mundo-vivo.js';
 
 export { World } from './duraveis/world.js';
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/api/')) {
       try {
@@ -18,7 +19,10 @@ export default {
         if (r.status === 101) return r;
         return comSeguranca(r);
       } catch (e) {
-        console.log('erro', url.pathname, e && e.stack);
+        console.error('erro', url.pathname, e && e.stack);
+        ctx.waitUntil(
+          mundo(env, { act: 'errsv', onde: url.pathname.slice(0, 60), e: String((e && e.stack) || e).slice(0, 600) }),
+        );
         return comSeguranca(err('Erro no servidor.', 500));
       }
     }

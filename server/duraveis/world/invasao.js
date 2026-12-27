@@ -50,7 +50,7 @@ export const InvasaoCidade = {
       try {
         this.inv && this.inv.passo();
       } catch (e) {
-        console.log('invasao', e && e.stack);
+        this.falha('invasao', e);
       }
     }, 500);
   },

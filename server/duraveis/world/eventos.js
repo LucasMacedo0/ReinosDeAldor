@@ -71,7 +71,7 @@ export const Eventos = {
         .run();
       return fe;
     } catch (e) {
-      console.log('festa', e && e.message);
+      this.falha('festa', e);
       return null;
     }
   },

@@ -1,6 +1,6 @@
 import '../casa/quintal-porao-visitas.js'; // ordem de carga
 import { esc, $, fmt, cheb } from '../../core/util.js';
-import { STATS, atkRef, monStats } from '../../regras/atributos.js';
+import { STATS, atkRef, chefeRef, monStats } from '../../regras/atributos.js';
 import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
 import { MONSTERS } from '../../dados/monstros.js';
@@ -15,7 +15,7 @@ import { ePuffs, eShock } from '../../motor/efeitos/pecas.js';
 import { isBlk, move, ent } from '../mundo/mapas.js';
 import { enterCity } from '../mundo/viagem.js';
 import { monSprite, findFree } from '../combate/monstros.js';
-import { $set_dmgMon, dmgMon } from '../combate/dano.js';
+import { $set_dmgMon, chefeDez, dmgMon } from '../combate/dano.js';
 import { gainXp } from '../heroi/experiencia.js';
 import { ARN } from '../combate/arena.js';
 import { SCREEN, openWin, log, banner } from '../../interface/base.js';
@@ -32,7 +32,6 @@ const IV = { on: 0, c: 'aurora', pc: '', est: null, acc: {}, loc: null, prox: 0,
 /* a cidade atacada desta vez (nome, praça e general) */
 const ivC = () => INVS[IV.c] || INVS.aurora;
 const ivAqui = () => MAP && MAP.kind === 'city' && !MAP.inside && !MAP.arena && MAP.id === IV.c && !PT && !RUN;
-const ivNome = { goblin: 1 };
 function ivRecv(m) {
   switch (m.k) {
     case 'prox':
@@ -128,7 +127,7 @@ function ivMonstros(L) {
         chefeIv: b,
         hp: s.mhp,
         mhp: s.mhp,
-        atk: s.atk * (b ? 0.6 : 0.55),
+        atk: s.atk * 0.55,
         def: 0,
         gold: 0,
         xp: s.xp || 0,
@@ -144,7 +143,7 @@ function ivMonstros(L) {
         dots: [],
         dir: 0,
       });
-      if (b) m.bossT = m.M.boss.map((q, i) => now + 2500 + i * 1500);
+      if (b) chefeDez(m).bossT = m.M.boss.map((q, i) => now + 2500 + i * 1500);
       MONS.push(m);
       const [px, py] = efeet(m);
       eShock(px, py, 26, 'vinganca');
@@ -185,7 +184,7 @@ function ivMorre(m, meu) {
     if (!m || !m.iv) return d0(m, amount, o);
     if (m.hp <= 0) return 0;
     const v = amount;
-    IV.acc[m.iv] = (IV.acc[m.iv] || 0) + v / atkRef();
+    IV.acc[m.iv] = (IV.acc[m.iv] || 0) + v / (m.chefeIv ? chefeRef() : atkRef());
     m.meu = (m.meu || 0) + v;
     m.hurtT = now;
     const [x, y] = ecen(m);

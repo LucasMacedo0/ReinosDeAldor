@@ -250,6 +250,12 @@ async function estadoGeral({ env }) {
   });
 }
 
+/* apaga os erros guardados: um só (k) ou todos */
+async function apagaErros({ env, b }) {
+  const r = await mundo(env, { act: 'errsdel', k: b.k ? clip(String(b.k), 200) : '' });
+  return json({ ok: true, n: r.n || 0 });
+}
+
 /* com login: u é a conta */
 export const rotas = { 'POST /api/admin/mundo': mudaTempo };
 
@@ -261,6 +267,7 @@ export const rotasAdm = {
   'POST /api/admin/natal': ligaNatal,
   'POST /api/admin/boss': soltaChefe,
   'POST /api/admin/say': avisaTodos,
+  'POST /api/admin/errs': apagaErros,
   'GET /api/admin/flags': listaSuspeitos,
   'GET /api/admin/copia': copiaJogadores,
   'POST /api/admin/flags': fechaSuspeito,

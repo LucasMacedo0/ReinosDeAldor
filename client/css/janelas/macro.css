@@ -1,11 +1,5 @@
 /* janelas/macro.css — separado de: social.css, v46.css */
 
-.mcw {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
 .mci b {
   flex: 1;
 }

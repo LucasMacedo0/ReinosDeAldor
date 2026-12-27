@@ -231,7 +231,14 @@ const comandos = {
     return r({ net: this.netPub() });
   },
   async errsget({ r }) {
-    return r({ errs: (await this.ctx.storage.get('errs')) || [] });
+    return r({ errs: await this.listaErros() });
+  },
+  async errsdel({ o, r }) {
+    return r({ n: await this.apagaErros(o.k) });
+  },
+  async errsv({ o, r }) {
+    await this.falha(o.onde, o.e);
+    return r({ ok: 1 });
   },
   bossget({ r }) {
     return r({ boss: this.boss && { ...this.boss, dmg: undefined } });

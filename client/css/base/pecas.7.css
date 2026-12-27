@@ -1,8 +1,7 @@
 /* base/pecas.7.css — separado de: social.css */
 
 @media (max-width: 760px) {
-  .pmenu,
-  .mcw {
+  .pmenu {
     grid-template-columns: 1fr;
   }
 }

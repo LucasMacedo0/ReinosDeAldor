@@ -50,7 +50,7 @@ export const ChefeCidade = {
     if (this.boss || !n) return;
     const L = CHEFES_HORA,
       key = L[Math.floor(t / 864e5) % L.length],
-      hp = Math.round(2250 * Math.pow(n, 0.85));
+      hp = Math.round(4500 * Math.pow(n, 0.85));
     this.boss = {
       id: 'b' + t,
       ev: 1,
@@ -61,7 +61,7 @@ export const ChefeCidade = {
       y: 118,
       hp,
       mhp: hp,
-      end: t + 15 * 60e3,
+      end: t + 20 * 60e3,
       dmg: {},
     };
     await this.ctx.storage.put('boss', this.boss);
@@ -72,7 +72,7 @@ export const ChefeCidade = {
     if (this.boss || !n) return;
     const w = semanaDe(t),
       key = CHEFES_HORA[(w * 3 + 1) % CHEFES_HORA.length],
-      hp = Math.round(7000 * Math.pow(n, 0.85));
+      hp = Math.round(8000 * Math.pow(n, 0.85));
     this.boss = {
       id: 's' + t,
       ev: 1,
@@ -84,7 +84,7 @@ export const ChefeCidade = {
       y: xy[1],
       hp,
       mhp: hp,
-      end: t + 20 * 60e3,
+      end: t + 30 * 60e3,
       dmg: {},
     };
     await this.ctx.storage.put('boss', this.boss);
@@ -155,7 +155,7 @@ export const ChefeCidade = {
 
 /* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
 export const mensagensChefeCidade = {
-  /* golpe no chefe da cidade: "d" vem em múltiplos do ataque do jogador, então todo nível ajuda igual */
+  /* golpe no chefe da cidade: "d" vem em múltiplos da força do jogador, então todo nível ajuda igual (uns 8 por segundo) */
   async wbh({ a, m, t, save }) {
     const b = this.boss;
     if (!b || a.map !== 'c:' + b.city || b.hp <= 0 || Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) > 24) return;

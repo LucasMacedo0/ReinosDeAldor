@@ -8,7 +8,7 @@ const ONDAS = (a, b, c, d, chefe) => [
   { n: a[0], L: a.slice(1), q: 7, hp: 7 },
   { n: b[0], L: b.slice(1), q: 9, hp: 10 },
   { n: c[0], L: c.slice(1), q: 10, hp: 14 },
-  { n: d[0], L: d.slice(1), q: 6, hp: 14, chefe, chp: 150 },
+  { n: d[0], L: d.slice(1), q: 6, hp: 14, chefe, chp: 600 },
 ];
 /* cada cidade tem a sua praça, os seus monstros e o seu general (gn = nome dele) */
 export const INVS = {
@@ -91,7 +91,6 @@ export const INVS = {
     ),
   },
 };
-export const INV = INVS.aurora;
 /* qual cidade é atacada: muda a cada invasão, na ordem, pelo dia e pela hora (Brasília). Igual para todos */
 export function invCidade(t = Date.now()) {
   const d = new Date(t - 3 * 36e5),

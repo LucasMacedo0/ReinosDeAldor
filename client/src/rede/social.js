@@ -2,7 +2,7 @@ import './dungeon-grupo.js'; // ordem de carga
 import { SEGUE, segue } from '../jogo/heroi/seguir.js';
 import { $, cheb, fmt, esc, T } from '../core/util.js';
 import { RELOGIO } from '../core/relogio.js';
-import { STATS, atkRef, monStats, calcStats } from '../regras/atributos.js';
+import { STATS, chefeRef, calcStats } from '../regras/atributos.js';
 import { genItem } from '../regras/itens.js';
 import { CH, saveAcct } from '../servicos/conta.js';
 import { api, cloudSave } from '../servicos/nuvem.js';
@@ -22,7 +22,7 @@ import { ent, isBlk, pos } from '../jogo/mundo/mapas.js';
 import { AUTO_MAPS } from '../jogo/dungeon/andares.js';
 import { enterCity, $set_enterCity } from '../jogo/mundo/viagem.js';
 import { monSprite, findFree } from '../jogo/combate/monstros.js';
-import { $set_dmgMon, dmgMon } from '../jogo/combate/dano.js';
+import { $set_dmgMon, chefeDez, dmgMon } from '../jogo/combate/dano.js';
 import { giveGem } from '../jogo/heroi/saque.js';
 import { toggleAtk } from '../jogo/heroi/movimento.js';
 import { MACRO, openMacro } from '../jogo/combate/macro.js';
@@ -438,14 +438,15 @@ function emotePose(e) {
   return { row: 2, col: 0, dy: 0 };
 }
 /* ---------- chefe da cidade ---------- */
+/* quem luta de longe também precisa sair do lugar */
+const CHUVA_EV = { k: 'rain', every: 9000, rad: 1.4, mult: 1.1, n: 4 };
 function wbSpawn(b, novo) {
   SOC.boss = b;
   $set_MONS(MONS.filter(m => !m.wb));
   if (!b || !MAP || MAP.kind !== 'city' || MAP.inside || MAP.arena || (MAP.id || CH.city) !== b.city || !CH) return;
   const M = MONSTERS[b.key];
   if (!M) return;
-  const s = monStats(b.key, CH.lvl, true),
-    f = isBlk(b.x, b.y) ? findFree(b.x, b.y) || [b.x, b.y] : [b.x, b.y];
+  const f = isBlk(b.x, b.y) ? findFree(b.x, b.y) || [b.x, b.y] : [b.x, b.y];
   const m = ent({
     kind: 'm',
     key: b.key,
@@ -458,8 +459,8 @@ function wbSpawn(b, novo) {
       range: 2,
       boss:
         M.boss && M.boss.length
-          ? M.boss.filter(q => q.k !== 'summon')
-          : [{ k: 'circle', every: 5000, rad: 2.4, mult: 2 }],
+          ? [...M.boss.filter(q => q.k !== 'summon'), CHUVA_EV]
+          : [{ k: 'circle', every: 5000, rad: 2.4, mult: 2 }, CHUVA_EV],
     },
     x: f[0],
     y: f[1],
@@ -467,7 +468,7 @@ function wbSpawn(b, novo) {
     boss: true,
     hp: b.hp,
     mhp: b.mhp,
-    atk: s.atk * 0.55,
+    atk: 1,
     def: 0,
     gold: 0,
     xp: 0,
@@ -482,6 +483,7 @@ function wbSpawn(b, novo) {
     dots: [],
     dir: 0,
   });
+  chefeDez(m);
   m.bossT = m.M.boss.map((q, i) => now + 2500 + i * 1500);
   MONS.push(m);
   ensureSprites([M.spr]).then(() => (m.spr = monSprite(M)));
@@ -538,7 +540,7 @@ setInterval(() => {
   $set_dmgMon(function (m, amount, o = {}) {
     if (!m || !m.wb) return d0(m, amount, o);
     const v = amount;
-    SOC.wbAcc += amount / atkRef();
+    SOC.wbAcc += amount / chefeRef();
     m.hurtT = now;
     const [x, y] = ecen(m);
     TX.push({

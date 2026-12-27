@@ -974,11 +974,6 @@ Object.assign(SKFX, {
     }, sk.espera || 380);
   },
 });
-function pontoE(x, y) {
-  const X = x / T - 0.5,
-    Y = (y + 14) / T - 0.5;
-  return { x: X, y: Y, fx: X, fy: Y, hp: 1 };
-}
 /* ---------- ataque básico: a corda puxa luz, cada caminho tem o seu rastro e a flecha fica cravada ---------- */
 const RASTRO49 = {
   precisao: (g, tr, p, t) => {

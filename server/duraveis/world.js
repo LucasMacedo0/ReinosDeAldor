@@ -11,6 +11,7 @@ import { Chat, mensagensChat } from './world/chat.js';
 import { mensagensArredores } from './world/arredores.js';
 import { mensagensSorteios } from './world/sorteios.js';
 import { ChefeCidade, mensagensChefeCidade } from './world/chefe-cidade.js';
+import { Registro } from './world/registro.js';
 import { Rede } from './world/rede.js';
 import { Comandos } from './world/comandos.js';
 import { Eventos, mensagensEventos } from './world/eventos.js';
@@ -145,6 +146,7 @@ export class World extends DurableObject {
           this.send(w, { t: 'iv', k: 'aviso', c: invCidade(g), min: Math.max(1, Math.round((g - t) / 60e3)) });
     await this.svHora(t);
     await this.agenda();
+    await this.faxina(t).catch(e => this.falha('faxina', e));
   }
 
   all() {
@@ -237,7 +239,12 @@ export class World extends DurableObject {
     };
     if (await this.px.msg(ws, a, m, t, save)) return;
     const trata = MENSAGENS.get(m.t);
-    if (trata) await trata.call(this, { ws, a, m, t, save });
+    if (trata)
+      try {
+        await trata.call(this, { ws, a, m, t, save });
+      } catch (e) {
+        this.falha('mensagem ' + m.t, e);
+      }
   }
 
   async webSocketClose(ws, code) {
@@ -305,6 +312,7 @@ Object.assign(
   Placar,
   Comandos,
   Rede,
+  Registro,
   Temporada,
   ArenaSobrevivencia,
   ComitivaMundo,
