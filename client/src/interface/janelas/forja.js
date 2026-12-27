@@ -33,14 +33,44 @@ const forjaTem = k => (k === 'gold' ? CH.gold : CH.mats[k] || 0),
   forjaPaga = c => {
     for (const k in c) k === 'gold' ? (CH.gold -= c[k]) : (CH.mats[k] = (CH.mats[k] || 0) - c[k]);
   };
+/* onde conseguir cada coisa: aparece embaixo de tudo o que está faltando */
+const ONDE = {
+  gold: 'dungeons, eventos dos arredores e venda de itens',
+  fragmento: 'desmonte equipamentos na Mochila; o Edrin também vende',
+  cristal: 'Minas, nas camadas mais fundas; a Nara vende em Valdória',
+  adamantita: 'só nas Minas, camadas 9 e 10',
+  mitril: 'só nas Minas, camadas 9 e 10',
+  ferro: 'Minas; a Nara vende',
+  cobre: 'Minas, primeiras camadas; a Nara vende',
+  carvao: 'Minas, primeiras camadas; a Nara vende',
+  prata: 'Minas, camadas do meio; a Nara vende',
+  ouro: 'Minas, camadas do meio; a Nara vende',
+  erva: 'colha nos canteiros das cidades',
+  flor: 'colha nos canteiros das cidades',
+  raiz: 'colha nos canteiros das cidades',
+  po_lunar: 'monstros da Noite perigosa, nos arredores das cidades',
+  couro_noturno: 'monstros da Noite perigosa, nos arredores das cidades',
+  presa_sombria: 'Noite perigosa (raro) e guardião do Portal instável',
+  coracao_gelo: 'Besta de Gelo, quando neva',
+  pena_trovao: 'Fera do Trovão, quando chove',
+  pedaco_chave: 'altares do Covil dos Uivos, em Valdória',
+};
+const ondeDe = k => ONDE[k] || (/^(tilapia|truta|salmao)/.test(k) ? 'pescaria' : '');
+const nomeMat = k => (FORJA_N[k] || (MATS[k] && MATS[k].n) || k).replace(/ \(.*\)$/, '');
+const forjaFalta = c => {
+  const falta = Object.keys(c).filter(k => c[k] > 0 && forjaTem(k) < c[k]);
+  return falta.length
+    ? `<div class="fj-falta"><b>O que falta</b>${falta.map(k => `<p><span>${fmt(c[k] - forjaTem(k))}× ${nomeMat(k)}</span>${ondeDe(k) ? `<small>Onde: ${ondeDe(k)}.</small>` : ''}</p>`).join('')}</div>`
+    : '';
+};
 const forjaCusto = c =>
   Object.keys(c)
     .filter(k => c[k] > 0)
     .map(
       k =>
-        `<div class="row"><div>${FORJA_N[k]}</div><b class="${forjaTem(k) >= c[k] ? 'up' : 'down'}">${fmt(forjaTem(k))} / ${fmt(c[k])}</b></div>`,
+        `<div class="row"><div>${FORJA_N[k] || (MATS[k] && MATS[k].n) || k}</div><b class="${forjaTem(k) >= c[k] ? 'up' : 'down'}">${fmt(forjaTem(k))} / ${fmt(c[k])}</b></div>`,
     )
-    .join('');
+    .join('') + forjaFalta(c);
 const forjaItens = f =>
     [...Object.values(CH.eq).filter(Boolean), ...CH.inv].filter(f).sort((a, b) => b.r - a.r || b.ilvl - a.ilvl),
   forjaGrade = (L, sel, det, vazio) =>
@@ -222,7 +252,7 @@ function openGemForge() {
       return `<div class="gmf-c" style="--c:${G.c}">${ic(gemIcon(G.id, 6))}<b>${G.n} Mítica</b><small>${statLine(G.stat, GEM_VALUES[G.stat][5], 1)}<br>Imperial dá ${statLine(G.stat, GEM_VALUES[G.stat][4], 1)}</small><span class="${n >= 5 ? 'up' : 'down'}">${n} / 5 Imperiais</span>${m ? `<small>Você tem ${m}</small>` : ''}<button class="gbtn" data-gm="${G.id}" ${n >= 5 && mats ? '' : 'disabled'}>Forjar</button></div>`;
     },
   ).join('')}</div>
-    <h4>Custo de cada uma</h4>${row('Ouro', CH.gold, c.gold)}${['fragmento', 'cristal', 'adamantita'].map(k => row(MATS[k].n, CH.mats[k] || 0, c[k])).join('')}`;
+    <h4>Custo de cada uma</h4>${row('Ouro', CH.gold, c.gold)}${['fragmento', 'cristal', 'adamantita'].map(k => row(MATS[k].n, CH.mats[k] || 0, c[k])).join('')}${forjaFalta(c)}`;
 }
 function doGema(id) {
   const c = gemaCusto(),
@@ -338,7 +368,7 @@ function openForge(it) {
       `<div class="forge"><h4>Refino +${sel.ref} → +${sel.ref + 1}</h4>${
         sel.ref >= 15
           ? '<p class="rew">Refino máximo!</p>'
-          : `<p>Chance de sucesso: <b>${ch}%</b>${sel.ref >= 7 ? ' · se falhar, pode cair 1 nível' : ''}</p><p>Custo: <b class="gold">${fmt(c.gold)} ouro</b> + <b>${c.oreN}× ${MATS[c.ore].n}</b> (você tem ${fmt(CH.mats[c.ore] || 0)})</p>${(() => {
+          : `<p>Chance de sucesso: <b>${ch}%</b>${sel.ref >= 7 ? ' · se falhar, pode cair 1 nível' : ''}</p><p>Custo: <b class="gold">${fmt(c.gold)} ouro</b> + <b>${c.oreN}× ${MATS[c.ore].n}</b> (você tem ${fmt(CH.mats[c.ore] || 0)})</p>${forjaFalta({ gold: c.gold, [c.ore]: c.oreN })}${(() => {
               const fc = 5 * (sel.ref + 1),
                 hv = CH.mats.fragmento || 0;
               return `<label class="sel"><input type="checkbox" id="fFrag" ${forgeFrag && hv >= fc ? 'checked' : ''} ${hv >= fc ? '' : 'disabled'}> Usar ${fc} Fragmentos Arcanos (+15% de chance) · você tem ${fmt(hv)}</label>`;

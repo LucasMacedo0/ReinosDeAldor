@@ -242,9 +242,33 @@ function idleAI() {
   }
   /* alvo: quem já está ao alcance vem primeiro; senão, o de caminho mais curto. Refaz a escolha o tempo todo. */
   const R = STATS.C.range,
-    near = MONS.filter(m => m.hp > 0 && !m.dummy && alcanca(P, m, R)).sort(
-      (a, b) => Math.hypot(P.x - a.x, P.y - a.y) - Math.hypot(P.x - b.x, P.y - b.y) || a.hp - b.hp,
-    )[0];
+    /* chefe em campo: é nele que o herói bate. Os monstros que voltam só entram se não der para chegar no chefe */
+    chefe = RUN && RUN.bossAlive && RUN.boss && RUN.boss.hp > 0 ? RUN.boss : null;
+  if (chefe && !(chefe.semRota > now)) {
+    if (alcanca(P, chefe, R)) {
+      P.tgt = chefe;
+      P.follow = true;
+      P.path = null;
+      return false;
+    }
+    const p = findPath(
+      P.x,
+      P.y,
+      (x, y) => Math.max(Math.abs(x - chefe.x), Math.abs(y - chefe.y)) <= R && vendo({ x, y }, chefe),
+      48000,
+    );
+    if (p && p.length) {
+      P.tgt = chefe;
+      P.follow = true;
+      P.path = null;
+      move(P, p[0].x, p[0].y, stepDur());
+      return true;
+    }
+    chefe.semRota = now + 2000; // sem caminho agora: tenta de novo daqui a pouco
+  }
+  const near = MONS.filter(m => m.hp > 0 && !m.dummy && alcanca(P, m, R)).sort(
+    (a, b) => Math.hypot(P.x - a.x, P.y - a.y) - Math.hypot(P.x - b.x, P.y - b.y) || a.hp - b.hp,
+  )[0];
   if (near) {
     if (!P.tgt || !alcanca(P, P.tgt, R)) P.tgt = near;
     P.follow = true;

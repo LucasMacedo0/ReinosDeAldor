@@ -36,7 +36,7 @@ import { gameHour } from './clima.js';
 import { $set_drawWalkTrail, drawWalkTrail, label } from '../../motor/desenho/quadro.js';
 import { walkToNpc } from '../../motor/controles.js';
 import { log } from '../../interface/base.js';
-import { setNpcList } from '../../interface/hud/hud.js';
+import { setNpcList, MINIX } from '../../interface/hud/hud.js';
 import { CE } from '../../adm/editores/cidade.js';
 import { PT } from '../../rede/partidas.js';
 import { liaNova, FALA_LIA } from './dona-lia.js';
@@ -72,8 +72,8 @@ function portaTaverna() {
   if (!MAP || MAP.kind !== 'city' || MAP.inside) return null;
   if (VIDA.tav && VIDA.tav.m === MAP) return VIDA.tav.d;
   const h = NPCE.find(n => n.id === 'hiro' || n.fn === 'culinaria');
-  let d = null;
-  if (h)
+  let d = cityDoors(MAP).find(q => q.o.s === 'x:casa_taverna') || null; // a cidade tem casa de taverna: é ela
+  if (h && !d)
     d =
       cityDoors(MAP)
         .filter(q => cheb(q, h) < 26 && !/castelo|capela/.test(q.o.s))
@@ -345,6 +345,38 @@ function vaiTaverna(n) {
 function bolhaNpc(n, t) {
   n.fala_ = { t, t0: now };
 }
+/* taverna e banco no minimapa e no mapa grande */
+const portaBanco = () => {
+  if (!MAP || MAP.kind !== 'city' || MAP.inside) return null;
+  if (VIDA.bco && VIDA.bco.m === MAP) return VIDA.bco.d;
+  const d = cityDoors(MAP).find(q => q.o.s === 'x:casa_banco') || null;
+  VIDA.bco = { m: MAP, d };
+  return d;
+};
+MINIX.push((dot, g, grande) => {
+  for (const [d, letra, cor, nome] of [
+    [portaTaverna(), 'T', '#ffb35a', 'Taverna'],
+    [portaBanco(), 'B', '#8fd3ff', 'Banco'],
+  ]) {
+    if (!d) continue;
+    const r = dot(d.x, d.y, cor, 5, 0);
+    if (!r) continue;
+    g.fillStyle = '#1a1206';
+    g.font = '900 8px "Nunito Sans", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(letra, r[0], r[1] + 0.5);
+    g.textBaseline = 'alphabetic';
+    if (grande) {
+      g.font = '700 12px Cinzel, serif';
+      g.lineWidth = 3;
+      g.strokeStyle = '#000';
+      g.strokeText(nome, r[0], r[1] - 9);
+      g.fillStyle = cor;
+      g.fillText(nome, r[0], r[1] - 9);
+    }
+  }
+});
 function drawVida(c) {
   {
     const d = !MAP.inside && MAP.kind === 'city' && !MAP.arena && portaTaverna();

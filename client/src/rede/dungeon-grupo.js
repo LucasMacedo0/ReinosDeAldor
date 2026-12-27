@@ -30,6 +30,7 @@ import {
   updMonsters,
   spawnBoss,
   spawnMon,
+  viraElite,
 } from '../jogo/combate/monstros.js';
 import {
   hurtPlayer,
@@ -276,7 +277,16 @@ setInterval(() => {
   for (const m of MONS) {
     if (m.dummy || m.hp <= 0) continue;
     if (!m.nid) m.nid = ++GDG.seq;
-    L.push([m.nid, m.key, m.x, m.y, Math.round(m.hp), Math.round(m.mhp), m.boss ? 1 : 0, m.atkT > now - 250 ? 1 : 0]);
+    L.push([
+      m.nid,
+      m.key,
+      m.x,
+      m.y,
+      Math.round(m.hp),
+      Math.round(m.mhp),
+      m.boss ? 1 : m.elite ? 2 : 0,
+      m.atkT > now - 250 ? 1 : 0,
+    ]);
     if (L.length >= 40) break;
   }
   gSend({ k: 'ms', f: RUN.floor, kk: RUN.kills, m: L });
@@ -304,14 +314,15 @@ function gSync(d) {
     if (!m) {
       if (!MONSTERS[key]) continue;
       try {
-        m = makeMon(key, x, y, !!boss);
+        m = makeMon(key, x, y, boss === 1);
+        if (boss === 2) viraElite(m);
       } catch (e) {
         continue;
       }
       m.nid = n;
       m.nasc = now;
       MONS.push(m);
-      if (boss) {
+      if (boss === 1) {
         RUN.bossAlive = true;
         RUN.boss = m;
       }
@@ -411,10 +422,28 @@ setInterval(() => {
   GDG.gente = n;
 }, 1500);
 
+/* avisa o grupo quando alguém cai e quando volta */
+let caido = false;
+setInterval(() => {
+  const m = !!(P && P.dead && CH);
+  if (m === caido) return;
+  caido = m;
+  if (gOthers().length && OL.ws && OL.ws.readyState === 1) gSend({ k: m ? 'caiu' : 'voltou', r: RUN ? 1 : 0 });
+}, 400);
 /* ---------- mensagens do grupo ---------- */
 function gRecv(m) {
   const d = m.d || {};
   switch (d.k) {
+    case 'caiu':
+    case 'voltou': {
+      const q = gOthers().find(x => x.id === m.from);
+      if (q)
+        log(
+          d.k === 'caiu' ? `${q.name} caiu${d.r ? ' na dungeon' : ''}.` : `${q.name} voltou para a luta.`,
+          d.k === 'caiu' ? 'r' : 'b',
+        );
+      break;
+    }
     case 'v':
       PTY.v.set(m.from, {
         h: clamp(+d.h || 0, 0, 100),
@@ -501,7 +530,8 @@ function gRecv(m) {
           GDG.allowKill = true;
           t.hp = 0;
           try {
-            if (RUN.d.torre) $set_MONS(MONS.filter(q => q !== t)); // na Torre o monstro some sem deixar nada
+            if (RUN.d.torre)
+              $set_MONS(MONS.filter(q => q !== t)); // na Torre o monstro some sem deixar nada
             else killMon0(t);
           } finally {
             GDG.allowKill = false;

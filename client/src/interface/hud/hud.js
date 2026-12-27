@@ -345,6 +345,8 @@ function questSpot() {
   return null;
 }
 /* jogadores (azul = seu grupo), chefe da cidade e o objetivo da missão. O que está fora do quadro aparece na borda */
+/* marcas a mais no minimapa, postas por outros módulos: f(ponto, tela, mapaGrande) */
+const MINIX = [];
 function miniMarks(g, to, w, h) {
   const dot = (x, y, c, r, edge) => {
     let [a, b] = to(x, y);
@@ -366,6 +368,7 @@ function miniMarks(g, to, w, h) {
     const gp = OL.party.some(q => q.id === e.rid);
     if (!gp) dot(e.x, e.y, '#7ee0a8', 2.5, 0);
   }
+  if (MAP.kind === 'city') for (const f of MINIX) f(dot, g, w > 320);
   ptyMini(g, to, w, h);
   for (const m of MONS) if (m.wb) dot(m.x, m.y, '#ff6ae0', 5, 1);
   const q = questSpot();
@@ -512,7 +515,7 @@ function openMore() {
   }
 })();
 
-export { uiSkills, uiMode, uiMapChanged, uiTrava, uiTick, setNpcList, miniMarks, miniCnv, buildMini, openMore };
+export { MINIX, uiSkills, uiMode, uiMapChanged, uiTrava, uiTick, setNpcList, miniMarks, miniCnv, buildMini, openMore };
 export function $set_uiMapChanged(v) {
   return (uiMapChanged = v);
 }

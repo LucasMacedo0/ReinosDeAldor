@@ -61,7 +61,14 @@ function dropItem(m, o) {
     track('rare');
     if (it.r >= 3) sfx('loot');
   }
-  if (RUN) RUN.items++;
+  if (RUN) {
+    RUN.items++;
+    /* os três melhores da visita, para o resumo da saída */
+    const T3 = RUN.top || (RUN.top = []);
+    T3.push({ n: it.name, r: it.r, l: it.ilvl });
+    T3.sort((a, b) => b.r - a.r || b.l - a.l);
+    T3.length = Math.min(T3.length, 3);
+  }
   handleLoot(it);
 }
 function giveGem(t = 1, auto) {

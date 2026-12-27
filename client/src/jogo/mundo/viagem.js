@@ -1,5 +1,6 @@
 import '../dungeon/minas.js'; // ordem de carga
-import { fmt, ri } from '../../core/util.js';
+import { fmt, ri, esc } from '../../core/util.js';
+import { RARITIES } from '../../dados/itens.js';
 import { STATS, calcStats } from '../../regras/atributos.js';
 import { CH, saveAcct, livreNv, ACCT } from '../../servicos/conta.js';
 import { CLASSES } from '../../dados/classes/base.js';
@@ -38,7 +39,7 @@ import { entrada } from './entradas.js';
 import { farmSpawn } from '../profissoes/animais.js';
 import { storyEvent } from '../heroi/historia.js';
 import { $set_area } from '../../motor/desenho/quadro.js';
-import { log, banner, uiLoading, uiCloseAll } from '../../interface/base.js';
+import { log, banner, uiLoading, uiCloseAll, openWin } from '../../interface/base.js';
 import { uiMapChanged } from '../../interface/hud/hud.js';
 import { olHello } from '../../rede/online.js';
 /* ---------------- entrar na cidade / dungeon ---------------- */
@@ -242,6 +243,21 @@ async function startRun(d, floor, mode) {
     d.nome,
     `${fi.nome} · monstros nível ${fmt(monLevel())} · modo ${mode === 'idle' ? 'Idle (automático)' : 'Manual'}`,
   );
+  /* mochila cheia: avisa antes da primeira luta, porque o que cair vai ser vendido na hora */
+  if (!d.torre && !d.mina && !d.guilda && CH.inv.length >= 97) {
+    const cheia = CH.inv.length >= 100;
+    log(
+      cheia
+        ? 'Sua mochila está cheia. Os equipamentos que caírem aqui serão vendidos na hora. Venda ou desmonte antes, se quiser guardar algum.'
+        : `Sua mochila está quase cheia (${CH.inv.length} de 100). Quando encher, o que cair será vendido na hora.`,
+      'r',
+    );
+    const run = RUN;
+    setTimeout(
+      () => RUN === run && banner(cheia ? 'Mochila cheia' : 'Mochila quase cheia', 'O que cair será vendido na hora'),
+      2600,
+    );
+  }
 }
 /* sprites que a dungeon pode usar (inclui trocas de desenho por dungeon/andar) */
 function runMonSpr(d, k) {
@@ -284,7 +300,22 @@ function leaveRun() {
   log(`Você saiu de ${r.d.nome}. Ganhos: ${fmt(r.gold)} ouro, ${fmt(r.xp)} xp, ${r.items} itens.`, 'y');
   const def = getCity(CH.city || CIDADE_INICIAL),
     dp = def && def.dportal;
-  enterCity(dp ? [dp.tx - 2, dp.ty + 1] : null);
+  const fim = enterCity(dp ? [dp.tx - 2, dp.ty + 1] : null);
+  /* resumo da visita (a Torre e a expedição já têm o delas) */
+  const seg = Math.round((Date.now() - r.t0) / 1000);
+  if (r.d.torre || r.d.guilda || seg < 30 || !r.killsTotal) return;
+  const tempo =
+      seg >= 3600
+        ? `${Math.floor(seg / 3600)}h ${Math.floor((seg % 3600) / 60)}min`
+        : `${Math.floor(seg / 60)}min ${seg % 60}s`,
+    mostra = () => {
+      if (RUN || document.querySelector('#win:not([hidden]) #winB *')) return;
+      openWin(
+        `Resumo: ${esc(r.d.nome)}`,
+        `<div class="rsm"><div><small>Tempo</small><b>${tempo}</b></div><div><small>Monstros</small><b>${fmt(r.killsTotal)}</b></div><div><small>Ouro</small><b class="gold">${fmt(r.gold)}</b></div><div><small>Experiência</small><b class="xp">${fmt(r.xp)}</b></div><div><small>Itens</small><b>${fmt(r.items)}</b></div><div><small>Quedas</small><b>${fmt(r.deaths || 0)}</b></div></div>${r.top && r.top.length ? `<h4>Melhores itens</h4>${r.top.map(t => `<div class="row"><div style="color:${RARITIES[t.r].c}">${esc(t.n)}</div><small class="mut">${RARITIES[t.r].n} · nível ${fmt(t.l)}</small></div>`).join('')}` : ''}<p class="mut">Você parou no andar ${fmt(r.floor)}.</p><div class="acts"><button class="gbtn" data-x>Fechar</button></div>`,
+      );
+    };
+  Promise.resolve(fim).then(() => setTimeout(mostra, 400));
 }
 function setMode(m) {
   if (!RUN) return;

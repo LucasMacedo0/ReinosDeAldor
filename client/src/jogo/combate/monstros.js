@@ -60,6 +60,33 @@ function makeMon(key, x, y, boss) {
     dir: 0,
   });
 }
+/* monstro de elite (v122): de vez em quando um nasce maior, com aura, bem mais forte e com mais ouro.
+   Só nas dungeons comuns, um por vez, e nunca junto com o chefe */
+const elitePode = () =>
+  !!(
+    RUN &&
+    !RUN.bossAlive &&
+    !RUN.d.torre &&
+    !RUN.d.mina &&
+    !RUN.d.portal &&
+    !RUN.d.caca &&
+    !RUN.d.guilda &&
+    !RUN.d.evento &&
+    RUN.floor % 10 &&
+    !MONS.some(m => m.elite)
+  );
+function viraElite(m) {
+  if (m.elite || m.boss) return m;
+  m.elite = 1;
+  m.mhp *= 6;
+  m.hp = m.mhp;
+  m.atk *= 1.6;
+  m.gold *= 4;
+  m.scale = (m.scale || 1) * 1.35;
+  m.aura = '#ffd24a';
+  m.M = { ...m.M, n: 'Elite · ' + m.M.n };
+  return m;
+}
 function spawnMon() {
   if (!RUN || (RUN.bossAlive && MONS.length >= 4)) return;
   for (let t = 0; t < 12; t++) {
@@ -68,7 +95,12 @@ function spawnMon() {
       .sort((a, b) => (P ? cheb({ x: a[0], y: a[1] }, P) - cheb({ x: b[0], y: b[1] }, P) : 0))
       .find(q => !blocked(q[0], q[1], null) && (!P || cheb({ x: q[0], y: q[1] }, P) >= 4)) || [-1, -1];
     if (x < 0) continue;
-    MONS.push(makeMon(pick(RUN.fi.monstros), x, y, false));
+    const novo = makeMon(pick(RUN.fi.monstros), x, y, false);
+    MONS.push(novo);
+    if (elitePode() && Math.random() < 0.03) {
+      viraElite(novo);
+      log('Um monstro de elite apareceu neste andar. Ele é bem mais forte e carrega mais ouro.', 'y');
+    }
     return;
   }
 }
@@ -191,7 +223,7 @@ function updTele() {
   FX.tele = FX.tele.filter(t => !t.done);
 }
 
-export { spawnBoss, spawnMon, stepToward, findFree, makeMon, updTele, updMonsters, monSprite, bossAI };
+export { viraElite, spawnBoss, spawnMon, stepToward, findFree, makeMon, updTele, updMonsters, monSprite, bossAI };
 export function $set_makeMon(v) {
   return (makeMon = v);
 }

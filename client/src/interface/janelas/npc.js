@@ -271,11 +271,14 @@ const LOJA_COR = {
   tool: '#e0a060',
   furn: '#9bd08a',
 };
+const LOJA_Q = { id: '', q: {} };
 function openShop(id, n) {
   const S = getShop(id);
   if (!S) return alertWin('Loja não encontrada: ' + id);
   n = n || { n: S.n };
   const owned = s => s.t === 'tool' && (CH.tools || {})[s.id] >= (+s.nv || 1);
+  if (LOJA_Q.id !== id) Object.assign(LOJA_Q, { id, q: {} });
+  const qtd = i => LOJA_Q.q[i] || 1;
   const tipos = new Set((S.itens || []).map(s => s.t)).size;
   let ult = '';
   const rows =
@@ -295,7 +298,7 @@ function openShop(id, n) {
               : s.d || SHOP_T[s.t] || '';
         const cor = s.t === 'equip' ? RARITIES[+s.r || 0].c : LOJA_COR[s.t] || '#c9a227',
           falta = !own && !lk && CH.gold < pr;
-        return `${tipos > 1 && s.t !== ult ? ((ult = s.t), `<h4 class="lj-t">${SHOP_T[s.t] || 'Outros'}</h4>`) : ''}<div class="lj-c${lk ? ' lk' : ''}${own ? ' tem' : ''}" style="--c:${cor}"><i class="lj-i">${ic(s.i || 'shop')}</i><div class="lj-n"><b>${esc(s.n)}</b><small>${esc(sub)}${lk ? ` · libera no nível ${fmt(shopNivel(s))}` : ''}</small>${s.t === 'buff' ? `<span class="lj-u" data-ef="${esc(s.n)}"></span>` : ''}</div><div class="lj-b">${own ? '<span class="lj-ok">Você já tem</span>' : `<button class="lj-p${falta ? ' caro' : ''}" data-sb="${i}" ${lk || falta ? 'disabled' : ''}>${ic('coins', 'inl')}${fmt(pr)}</button>${multi && s.t !== 'buff' ? `<button class="lj-x" data-sb="${i}" data-k="10" ${lk || CH.gold < pr * 10 ? 'disabled' : ''} title="Compra 10 de uma vez por ${fmt(pr * 10)} de ouro">×10</button>` : ''}`}</div></div>`;
+        return `${tipos > 1 && s.t !== ult ? ((ult = s.t), `<h4 class="lj-t">${SHOP_T[s.t] || 'Outros'}</h4>`) : ''}<div class="lj-c${lk ? ' lk' : ''}${own ? ' tem' : ''}" style="--c:${cor}"><i class="lj-i">${ic(s.i || 'shop')}</i><div class="lj-n"><b>${esc(s.n)}</b><small>${esc(sub)}${lk ? ` · libera no nível ${fmt(shopNivel(s))}` : ''}</small>${s.t === 'buff' ? `<span class="lj-u" data-ef="${esc(s.n)}"></span>` : ''}</div><div class="lj-b">${own ? '<span class="lj-ok">Você já tem</span>' : `<button class="lj-p${falta ? ' caro' : ''}" data-sb="${i}" data-pr="${pr}" ${lk || CH.gold < pr * (multi && s.t !== 'buff' ? qtd(i) : 1) ? 'disabled' : ''}>${ic('coins', 'inl')}<span>${fmt(pr * (multi && s.t !== 'buff' ? qtd(i) : 1))}</span></button>${multi && s.t !== 'buff' ? `<span class="lj-q" data-qi="${i}"><button data-q="-1" aria-label="Menos">−</button><input value="${qtd(i)}" inputmode="numeric" maxlength="4" aria-label="Quantidade"><button data-q="1" aria-label="Mais">+</button></span>` : ''}`}</div></div>`;
       })
       .join('') || '<p class="mut">Esta loja está sem produtos agora.</p>';
   openWin(
@@ -307,9 +310,31 @@ function openShop(id, n) {
         b.querySelectorAll('[data-sb]').forEach(
           x =>
             (x.onclick = () => {
-              if (shopBuy(S.itens[+x.dataset.sb], +x.dataset.k || 1)) openShop(id, n);
+              if (shopBuy(S.itens[+x.dataset.sb], LOJA_Q.q[+x.dataset.sb] || 1)) openShop(id, n);
             }),
         );
+        /* quantidade: − e +, ou digitar. Com Shift, de 10 em 10 */
+        b.querySelectorAll('.lj-q').forEach(q => {
+          const i = +q.dataset.qi,
+            inp = q.querySelector('input'),
+            bt = b.querySelector(`.lj-p[data-sb="${i}"]`),
+            poe = v => {
+              v = clamp(Math.floor(+v) || 1, 1, 9999);
+              LOJA_Q.q[i] = v;
+              if (document.activeElement !== inp || +inp.value !== v) inp.value = v;
+              if (!bt) return;
+              const tot = +bt.dataset.pr * v;
+              bt.querySelector('span').textContent = fmt(tot);
+              bt.disabled = CH.gold < tot || CH.lvl < shopNivel(S.itens[i]);
+              bt.classList.toggle('caro', CH.gold < tot);
+            };
+          q.querySelectorAll('button').forEach(
+            x => (x.onclick = e => poe((LOJA_Q.q[i] || 1) + +x.dataset.q * (e.shiftKey ? 10 : 1))),
+          );
+          inp.oninput = () => inp.value && poe(inp.value);
+          inp.onblur = () => poe(inp.value);
+          inp.onkeydown = e => e.stopPropagation();
+        });
         if (S.topo) S.topo(b);
       },
     },

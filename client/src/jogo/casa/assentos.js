@@ -12,7 +12,13 @@ import { openArruma } from './salao-guilda.js';
 import { openGuilda } from '../../interface/janelas/guilda.js';
 import { leaveHouse } from '../mundo/interiores.js';
 
-const BANCOS = { 'x:cadeira': 0, 'x:banco_longo': 2, 'x:banco_pedra': 1, 'x:en_banco_ferro': 1, 'x:en_banco_tronco': 1 };
+const BANCOS = {
+  'x:cadeira': 0,
+  'x:banco_longo': 2,
+  'x:banco_pedra': 1,
+  'x:en_banco_ferro': 1,
+  'x:en_banco_tronco': 1,
+};
 /* o banco comprido fica na frente da mesa; no salão, os de baixo olham para o fogo */
 const virado = (o, y) => (o.s === 'x:banco_longo' || (MAP.inside && MAP.inside.salao && y > 20) ? 1 : 0);
 /* quadros em que dá para sentar no mapa atual */
