@@ -20,9 +20,11 @@ import { svChao, svLuzes, svPalco, svPeca, svPecas } from './sobrevivencia-arte.
 import { COR, trEscuro, trGrade, trItem, trRuna, trSelo, trSombra, trVela } from './traidor-arte.js';
 import { ESPELHOS, PORTAS, SALAS, SELOS, SINO, VELAS, castelo, salaDe } from '../../compartilhado/traidor-castelo.js';
 import { PODERES, TR, Traidor } from '../../compartilhado/traidor-motor.js';
+import { Bonecos, NOMES_TESTE, escolhePapel } from '../../compartilhado/traidor-bonecos.js';
+import { isAdm } from '../../adm/base.js';
 
 const T = 32,
-  EST = { info: null, at: 0, jogo: null, pedido: null },
+  EST = { info: null, at: 0, jogo: null, pedido: null, tn: 6 },
   online = () => !!(window.ONLINE && OL.on),
   relogio = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`,
   PK = Object.keys(PODERES),
@@ -59,6 +61,13 @@ export function openTraidor() {
         <div class="sv-capa"><canvas width="720" height="300" id="trCapa"></canvas><p>Um castelo no escuro, selos para acender e alguém mentindo. Descubra quem é antes que ele acabe com o grupo.</p></div>
         <div class="sv-est on tr-est">${st}</div>
         <div class="acts"><button class="sbtn" id="trPas">Passear pelo castelo sozinho</button></div>
+        ${
+          isAdm()
+            ? `<div class="tr-adm"><h4>Partida de teste <small>só o ADM vê</small></h4><p>Roda no seu aparelho, com bonecos. Ninguém é avisado e não vale prêmio.</p>
+          <div class="tr-seg" role="group" aria-label="Quantos no castelo">${[3, 5, 6, 7, 8].map(n => `<button data-tn="${n}" aria-pressed="${n === EST.tn}">${n}</button>`).join('')}<span>no castelo</span></div>
+          <div class="acts"><button class="gbtn" data-tp="0">Jogar com o grupo</button><button class="gbtn mau" data-tp="1">Jogar como traidor</button><button class="sbtn" data-tp="">Sortear</button></div></div>`
+            : ''
+        }
         ${I && I.hoje != null ? `<p class="sv-dia">✦ Selos de hoje: <b>${Math.min(TR.selosDia, I.hoje)} de ${TR.selosDia}</b></p>` : ''}
       </div>
       <div class="sv-col">
@@ -79,6 +88,16 @@ export function openTraidor() {
       after: b => {
         capa(b.querySelector('#trCapa'));
         b.querySelector('#trPas').onclick = passeio;
+        b.querySelectorAll('[data-tn]').forEach(
+          x =>
+            (x.onclick = () => {
+              EST.tn = +x.dataset.tn;
+              b.querySelectorAll('[data-tn]').forEach(y => y.setAttribute('aria-pressed', y === x));
+            }),
+        );
+        b.querySelectorAll('[data-tp]').forEach(
+          x => (x.onclick = () => teste(EST.tn, x.dataset.tp === '' ? null : +x.dataset.tp)),
+        );
         const i = b.querySelector('#trIn');
         if (i)
           i.onclick = () => {
@@ -181,7 +200,7 @@ function monta(d) {
   });
   L.g = L.c.getContext('2d');
   el.querySelector('#trSair').onclick = () => {
-    if (L.fim || L.so) return fecha();
+    if (L.fim || L.m) return fecha();
     if (confirm('Sair da partida? Você perde o prêmio.')) {
       manda({ k: 'larga' });
       fecha();
@@ -246,6 +265,7 @@ function monta(d) {
   };
   EST.jogo = L;
   L.quadro = performance.now();
+  if (L.B) barraTeste(L);
   papel(L);
   requestAnimationFrame(desenha);
 }
@@ -259,8 +279,12 @@ function fecha() {
 function manda(o) {
   const L = EST.jogo;
   if (!L || L.fim) return;
-  if (L.so) {
-    if (o.k !== 'larga' && o.k !== 'fala') L.m.comando(L.eu, o);
+  if (L.m) {
+    if (o.k === 'fala') {
+      if (!L.B) return;
+      falou(L, { de: L.eu, x: o.x, m: L.vivoEu ? 0 : 1 });
+      if (L.vivoEu) L.B.ouve(L.eu, o.x);
+    } else if (o.k !== 'larga') L.m.comando(L.eu, o);
   } else olSend({ t: 'tr', ...o });
 }
 function usa() {
@@ -564,7 +588,7 @@ function fim(m) {
     },
     f = document.createElement('div');
   f.className = 'sv-fim tr-fim' + (m.quem === 'traidor' ? ' mau' : '');
-  f.innerHTML = `<div class="sv-res"><div><small>${POR[m.por]}</small><h3>${L.so ? 'Passeio completo' : m.venceu ? '🏆 Você venceu!' : 'Você perdeu'}</h3><p>${L.so ? 'Agora você conhece o castelo.' : m.quem === 'traidor' ? 'Vitória do traidor' : 'Vitória do grupo'}</p>${L.so ? '' : m.selos ? `<div class="sv-ganho"><span>✦ +${m.selos} selos</span></div>` : `<p class="mut">${m.fe ? 'Você já pegou os selos de hoje.' : m.curta ? 'Partida curta demais: sem prêmio.' : 'Sem prêmio: é preciso jogar a partida.'}</p>`}<button class="gbtn big" id="trOk">Continuar</button></div>
+  f.innerHTML = `<div class="sv-res"><div><small>${POR[m.por]}</small><h3>${L.so ? 'Passeio completo' : m.venceu ? '🏆 Você venceu!' : 'Você perdeu'}</h3><p>${L.so ? 'Agora você conhece o castelo.' : m.quem === 'traidor' ? 'Vitória do traidor' : 'Vitória do grupo'}</p>${L.so ? '' : m.selos ? `<div class="sv-ganho"><span>✦ +${m.selos} selos</span></div>` : `<p class="mut">${L.B ? 'Partida de teste: não vale prêmio.' : m.fe ? 'Você já pegou os selos de hoje.' : m.curta ? 'Partida curta demais: sem prêmio.' : 'Sem prêmio: é preciso jogar a partida.'}</p>`}<button class="gbtn big" id="trOk">Continuar</button></div>
     <ol>${m.L.map(([id, n, pa, vivo, ex, feito, der]) => `<li class="${id === L.eu ? 'eu' : ''}${pa ? ' mau' : ''}"><canvas width="48" height="48" data-i="${id}"></canvas><span><b>${esc(n)}</b><small>${pa ? `traidor${der ? ` · derrubou ${der}` : ''}` : `${feito} tarefa${feito === 1 ? '' : 's'}`}${ex ? ' · expulso' : vivo ? '' : ' · caiu'}</small></span></li>`).join('')}</ol></div>`;
   L.el.append(f);
   f.querySelectorAll('[data-i]').forEach(c => L.P.get(+c.dataset.i) && retrato(c, L.P.get(+c.dataset.i)));
@@ -634,6 +658,7 @@ function painel(L) {
     u.classList.toggle('forte', f.u === 'caido');
   }
   L.el.querySelector('#trBate').hidden = !L.vivoEu;
+  if (L.B) L.el.querySelector('#trTeste').hidden = L.fase !== 'jogo';
   const P = L.el.querySelector('#trPod');
   P.hidden = !(f.pw && L.fase === 'jogo');
   if (f.pw)
@@ -660,14 +685,24 @@ function desenha() {
   const t = performance.now(),
     dt = Math.min(0.1, (t - L.quadro) / 1000);
   L.quadro = t;
-  if (L.so && !L.fim && t - (L.passoT || 0) >= 100) {
+  if (L.m && !L.fim && t - (L.passoT || 0) >= 100) {
     L.passoT = t;
     L.m.passo(t);
-    aplica(L, L.m.foto(L.eu));
-    for (const [, o] of L.m.limpaPasso()) avisou(L, { ...o, q: o.k });
+    if (L.B) L.B.passo();
+    aplica(L, L.B ? fotoTeste(L) : L.m.foto(L.eu));
+    for (const [para, o] of L.m.limpaPasso()) {
+      if (L.B && o.k === 'reuniao') L.B.caiu(o.caido, L.m.P.get(o.caido));
+      if (!para || para === L.eu) avisou(L, { ...o, q: o.k });
+    }
+    if (L.B && L.fase === 'reuniao') for (const [, de, x] of L.B.falas(L.m.t)) falou(L, { de, x, m: 0 });
     if (L.m.fim) {
       const F = L.m.fim;
-      fim({ quem: F.quem, por: F.por, venceu: 1, L: F.L.map(p => [p.id, p.nome, 0, 1, 0, p.feito, 0]) });
+      fim({
+        quem: F.quem,
+        por: F.por,
+        venceu: F.L.find(p => p.id === L.eu).venceu,
+        L: F.L.map(p => [p.id, p.nome, p.papel, p.vivo, p.expulso, p.feito, p.derrubou]),
+      });
     }
   }
   if (!L.fim) comando(L);
@@ -806,14 +841,24 @@ function desenha() {
     const i = (x | 0) + (y | 0) * L.C.W;
     return L.C.parede.has(i) || tr.has(i);
   };
-  if (L.vivoEu) trEscuro(g, eu, L.raio, reu ? () => false : tapa, ox, oy, vw, vh, L.f.z && !L.papel ? 0.97 : 0.86);
-  else {
+  if (L.vivoEu && !L.tudo)
+    trEscuro(g, eu, L.raio, reu ? () => false : tapa, ox, oy, vw, vh, L.f.z && !L.papel ? 0.97 : 0.86);
+  else if (!L.tudo) {
     g.fillStyle = 'rgba(20,40,80,.28)';
     g.fillRect(ox, oy, vw, vh);
   }
   for (const id of L.vis.keys()) {
     const e = L.P.get(id),
-      cor = id === L.eu ? '#ffe07a' : L.papel && L.aliados.includes(id) ? '#ff8aa0' : e.vivo ? '#f0ece0' : '#a8d8ff',
+      cor =
+        L.tudo && L.m.P.get(id).papel
+          ? '#ff5a78'
+          : id === L.eu
+            ? '#ffe07a'
+            : L.papel && L.aliados.includes(id)
+              ? '#ff8aa0'
+              : e.vivo
+                ? '#f0ece0'
+                : '#a8d8ff',
       n = textoPronto(e.nome, cor, '700 9px "Nunito Sans",sans-serif', dpr * z);
     g.drawImage(n.c, e.x * T - n.ox, e.y * T - 50 - n.oy, n.w, n.h);
   }
@@ -848,6 +893,70 @@ function passeio() {
   m.inicia(t - TR.papel + 3500, 1);
   monta({ ...m.comeco(1), falta: 3500, m, eu: 1, P: povo([[1, CH.name, CH.cls, effLook()]]), expulsos: new Set() });
 }
+/* partida de teste do ADM: as mesmas regras, no próprio aparelho, com bonecos no lugar dos outros. O servidor nem
+   fica sabendo, então não há prêmio nem aviso para ninguém. */
+function teste(n, quero) {
+  if (!isAdm()) return;
+  if (RUN) return log('Saia da dungeon para testar.', 'b');
+  const m = new Traidor(1 + Math.floor(Math.random() * 1e9)),
+    C = ['guerreiro', 'arqueira', 'mago', 'sacerdotisa', 'monge', 'necromante', 'guardiao', 'invocador'].filter(
+      c => c !== CH.cls,
+    ),
+    t = performance.now(),
+    P = [[1, CH.name, CH.cls, effLook()]];
+  for (let i = 0; i < n - 1; i++) P.push([i + 2, NOMES_TESTE[i], C[i % C.length], null]);
+  for (const [id, nome, cls] of P) m.entra(id, nome, cls);
+  m.inicia(t - TR.papel + 4500);
+  escolhePapel(m, 1, quero);
+  monta({ ...m.comeco(1), falta: 4500, m, B: new Bonecos(m, 1), eu: 1, P: povo(P), expulsos: new Set() });
+}
+function barraTeste(L) {
+  const m = L.m,
+    b = document.createElement('details'),
+    A = {
+      ver: ['Ver tudo', () => (L.tudo = !L.tudo)],
+      para: ['Parar bonecos', () => (L.B.parados = !L.B.parados)],
+      livre: ['Sem espera', () => (L.livre = !L.livre)],
+      reu: ['Reunião agora', () => m.fase === 'jogo' && m.reune(m.P.get(L.eu), null)],
+      selo: [
+        'Abrir selos',
+        () => {
+          while (m.fase === 'jogo' && m.falta.length) m.abreSelo(m.t);
+        },
+      ],
+      cai: ['Me derrubar', () => m.fase === 'jogo' && m.P.get(L.eu).vivo && m.cai(m.P.get(L.eu))],
+    };
+  if (L.papel) delete A.cai; // traidor caído encerra a partida
+  b.id = 'trTeste';
+  b.innerHTML = `<summary>Teste</summary>${Object.entries(A)
+    .map(([k, a]) => `<button data-k="${k}" aria-pressed="false">${a[0]}</button>`)
+    .join('')}`;
+  b.querySelectorAll('[data-k]').forEach(
+    x =>
+      (x.onclick = () => {
+        const r = A[x.dataset.k][1]();
+        if (typeof r === 'boolean' && ['ver', 'para', 'livre'].includes(x.dataset.k)) x.setAttribute('aria-pressed', r);
+      }),
+  );
+  L.el.append(b);
+}
+/* foto da partida de teste: com "Ver tudo" ligado, o ADM enxerga o castelo inteiro e o papel de cada um */
+function fotoTeste(L) {
+  const m = L.m,
+    eu = m.P.get(L.eu);
+  if (L.livre) {
+    for (const k in eu.cd) eu.cd[k] = Math.min(eu.cd[k], m.t);
+    eu.sinos = 1;
+    if (m.fase === 'jogo') m.sinoT = Math.min(m.sinoT, m.t);
+  }
+  if (L.tudo) {
+    m.raioDe = () => 99;
+    const f = m.foto(L.eu);
+    delete m.raioDe; // volta a valer a regra da classe
+    return f;
+  }
+  return m.foto(L.eu);
+}
 function chama(de) {
   if (EST.jogo || svLuta() || RUN || document.getElementById('trAviso')) return;
   const a = document.createElement('div');
@@ -877,10 +986,10 @@ export function trRecv(m) {
       olSend({ t: 'tr', k: 'larga' });
       return log('O Traidor começou, mas você estava numa dungeon.', 'b');
     }
-    if (L && !L.so && !L.fim) return;
+    if (L && !L.m && !L.fim) return;
     if (EST.info) EST.info.dentro = false;
     monta({ ...m, P: povo(m.P), expulsos: new Set() });
-  } else if (!L || L.so) return void (m.k === 'fim' && fim(m));
+  } else if (!L || L.m) return void (m.k === 'fim' && fim(m));
   else if (m.k === 'f') aplica(L, m);
   else if (m.k === 'av') avisou(L, m);
   else if (m.k === 'fala') falou(L, m);
