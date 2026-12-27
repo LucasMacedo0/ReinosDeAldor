@@ -109,6 +109,51 @@ const COSM = [
     sh: 'spark',
     noite: 1,
   },
+  /* vendidos só pelo Viajante, por ouro (v124) */
+  {
+    id: 'aura_andarilho',
+    t: 'aura',
+    n: 'Aura do Andarilho',
+    p: 0,
+    raide: 1,
+    viaj: 1,
+    c: ['#ffcf6b', '#7a4ae0', '#ffffff'],
+    rays: 1,
+    stars: 1,
+  },
+  {
+    id: 'aura_ocaso',
+    t: 'aura',
+    n: 'Aura do Ocaso',
+    p: 0,
+    raide: 1,
+    viaj: 1,
+    c: ['#ff7a4a', '#3a1a5a', '#ffd166'],
+    rays: 1,
+    dark: 1,
+  },
+  {
+    id: 'asa_horizonte',
+    t: 'asas',
+    n: 'Asas do Horizonte',
+    p: 0,
+    raide: 1,
+    viaj: 1,
+    base: 'asa_celeste',
+    cor: '#e07a3a',
+    c: ['#e07a3a', '#ffd9a0'],
+    sp: '#fff0c0',
+  },
+  {
+    id: 'r_estradas',
+    t: 'rastro',
+    n: 'Rastro das Mil Estradas',
+    p: 0,
+    raide: 1,
+    viaj: 1,
+    c: ['#ffcf6b', '#e07a3a', '#7a4ae0'],
+    sh: 'spark',
+  },
   /* prêmios principais das quests do Santuário (v58): não se compram */
   {
     id: 'aura_areia',
@@ -1426,7 +1471,7 @@ function openCosmetics() {
       .map(c => {
         const own = M.owned.includes(c.id),
           on = M.on[c.t] === c.id;
-        return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-cf="${c.id}" role="img" aria-label="${c.n}"></canvas><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.fora ? 'Troca nos Arredores' : c.pes ? 'Santuário em Pesadelo' : c.torre ? 'Loja da Torre' : c.festa ? 'Loja dos Eventos' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">Provar</button></div>`;
+        return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-cf="${c.id}" role="img" aria-label="${c.n}"></canvas><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.viaj ? 'Só com o Viajante' : c.fora ? 'Troca nos Arredores' : c.pes ? 'Santuário em Pesadelo' : c.torre ? 'Loja da Torre' : c.festa ? 'Loja dos Eventos' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">Provar</button></div>`;
       })
       .join('')}</div></div></div>`,
     {

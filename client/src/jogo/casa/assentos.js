@@ -9,7 +9,7 @@ import { doEmote, openPlayer } from '../../rede/social.js';
 import { OL } from '../../rede/online.js';
 import { CLASSES } from '../../dados/classes/base.js';
 import { openArruma } from './salao-guilda.js';
-import { openGuilda } from '../../interface/janelas/guilda.js';
+import { openMural, metaSalao, openGuilda } from '../../interface/janelas/guilda.js';
 import { leaveHouse } from '../mundo/interiores.js';
 
 const BANCOS = {
@@ -111,20 +111,24 @@ setInterval(() => {
     el.className = 'frame';
     el.style.cssText =
       'position:absolute;right:8px;top:36%;z-index:5;display:flex;flex-direction:column;gap:4px;padding:6px;pointer-events:auto';
-    el.innerHTML = [
-      ['fogo', 'Sentar no fogo'],
-      ['gente', 'Quem está aqui'],
-      ['guilda', 'Guilda e cofre'],
-      ['arruma', 'Arrumar o salão'],
-      ['sair', 'Sair do salão'],
-    ]
-      .map(([k, n]) => `<button class="sbtn" data-s="${k}" style="padding:4px 10px;font-size:12px">${n}</button>`)
-      .join('');
+    el.innerHTML =
+      '<div id="salM"></div>' +
+      [
+        ['mural', 'Mural de recados'],
+        ['fogo', 'Sentar no fogo'],
+        ['gente', 'Quem está aqui'],
+        ['guilda', 'Guilda e cofre'],
+        ['arruma', 'Arrumar o salão'],
+        ['sair', 'Sair do salão'],
+      ]
+        .map(([k, n]) => `<button class="sbtn" data-s="${k}" style="padding:4px 10px;font-size:12px">${n}</button>`)
+        .join('');
     el.onclick = ev => {
       const k = ev.target.closest('[data-s]')?.dataset.s;
       if (!k || !P || P.dead) return;
       if (k === 'fogo') sentaNoFogo();
       if (k === 'guilda') openGuilda();
+      if (k === 'mural') openMural();
       if (k === 'arruma') openArruma();
       if (k === 'gente') quemEsta();
       if (k === 'sair') leaveHouse();
@@ -132,5 +136,13 @@ setInterval(() => {
     $('hud').appendChild(el);
   }
   el.hidden = !no;
+  if (no) {
+    const h = metaSalao(),
+      m = el.querySelector('#salM');
+    if (m && m.dataset.h !== h) {
+      m.dataset.h = h;
+      m.innerHTML = h;
+    }
+  }
 }, 500);
 export { assentos, vaiSentar };

@@ -1010,6 +1010,8 @@ const evRel = h => String(h).padStart(2, '0') + ':00',
       m = Math.floor((s % 3600) / 60);
     return h ? `${h} h ${m} min` : m ? `${m} min ${s % 60} s` : `${s} s`;
   };
+/* ganchos de outros módulos para a agenda (o Viajante entra por aqui) */
+const EVX = { viajante: null };
 function openEventos(aba) {
   if (typeof aba === 'string') EVT.aba = aba;
   const t = evT(),
@@ -1036,7 +1038,25 @@ function openEventos(aba) {
           return `<div class="${q.g ? 'gr' : ''}" style="--c:${I.c}"><b>${evRel(q.h)}</b>${ic(I.i, 'inl')}<span>${I.n}</span></div>`;
         })
         .join('')}</div>
+      <p>🧳 ${EVX.viajante ? EVX.viajante() : ''}</p>
       ${IV.on ? `<p>⚔ ${ivC().nome} está sendo invadida agora!</p>` : ''}${SOC.boss ? `<p>☠ ${esc(SOC.boss.name)} está em ${esc((getCity(SOC.boss.city) || {}).nome || 'uma cidade')} agora!</p>` : ''}${adm ? `<h4>Começar agora (só o ADM vê)</h4><div class="acts">${EV_ORDEM.map(k => `<button class="sbtn" data-ev="${k}">${EV_TIPOS[k].n}</button>`).join('')}</div>` : ''}`,
+    semana: () => {
+      const S = SOC.sem,
+        dia = q =>
+          new Date(q).toLocaleString('pt-BR', {
+            weekday: 'long',
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'America/Sao_Paulo',
+          });
+      if (!(window.ONLINE && OL.on)) return '<p class="mut">O chefe da semana só existe no jogo online.</p>';
+      if (!S || Date.now() - S.em > 20000) {
+        SOC.semVe = () => EVT.aba === 'semana' && document.querySelector('.evSem') && openEventos();
+        olSend({ t: 'semr' });
+        if (!S) return '<div class="evSem"><p class="mut">Buscando o placar…</p></div>';
+      }
+      return `<div class="evSem"><p>Toda semana um chefe aparece três vezes, às 20h (horário de Brasília): sexta em Vila Aurora, sábado em Porto Coral e domingo em Valdória. Todo mundo bate no mesmo chefe, e o dano dos três dias soma num placar só.</p>${S.vivo ? `<p>☠ Ele está em ${esc((getCity(S.vivo) || {}).nome || 'uma cidade')} agora!</p>` : ''}<h4>Próximas aparições</h4><div class="evG">${S.prox.map(q => `<div class="gr" style="--c:#ff6ae0"><b>${esc(dia(q[0]))}</b><span>${esc(q[1])}</span></div>`).join('')}</div><h4>Placar desta semana</h4>${S.L.length ? S.L.map((q, i) => `<div class="row"><div><b>${i + 1}. ${esc(q[0])}</b></div><span>${fmt(q[1])} de dano</span></div>`).join('') : '<p class="mut">Ninguém bateu no chefe ainda nesta semana.</p>'}${S.pos ? `<p>Você está em <b>${S.pos}º</b> de ${S.n}, com ${fmt(S.eu)} de dano.</p>` : ''}${S.ant.length ? `<h4>Semana passada</h4>${S.ant.map((q, i) => `<div class="row"><div>${i + 1}. ${esc(q[0])}</div><span>${fmt(q[1])}</span></div>`).join('')}` : ''}<p class="mut">O dano conta igual para todos os níveis. Quem ajuda a derrubar ganha selos do Festival, como nos eventos grandes. Não dá ouro, experiência nem itens.</p></div>`;
+    },
     premios: () =>
       `<div class="evP"><div><b>Participou</b><span class="selo">✦ 1 a 3 selos</span><span>${ic('ficha', 'inl')} 10 a 40 fichas</span></div><div><b>1º, 2º e 3º lugar</b><span class="selo">✦ +3, +2 e +1</span><span>${ic('ficha', 'inl')} +15, +10 e +5</span></div><div><b>Evento grande</b><span class="selo">✦ 4 selos</span><span>além do prêmio normal</span></div></div><p class="mut">Quanto mais pontos, maior o prêmio. O bônus de colocação vale com 3 pessoas ou mais. Eventos rápidos não dão ouro, experiência nem itens.</p><h4>Títulos</h4><div class="evP">${EV_TITS.map(
         q => {
@@ -1054,6 +1074,7 @@ function openEventos(aba) {
     'Eventos',
     `<div class="torT"><div class="tabs">${[
       ['agenda', 'sands-of-time', 'Agenda'],
+      ['semana', 'death-skull', 'Chefe da semana'],
       ['premios', 'trophy-cup', 'Prêmios'],
       ['loja', 'present', 'Loja'],
     ]
@@ -1187,7 +1208,7 @@ function festaUsa(id) {
   }, 1500);
 }
 
-export { evRecv, festaSaldo, festaDe, evWeb, openEventos, evAgora, evT, EVT };
+export { EVX, evRecv, festaSaldo, festaDe, evWeb, openEventos, evAgora, evT, EVT };
 export function $set_evRecv(v) {
   return (evRecv = v);
 }

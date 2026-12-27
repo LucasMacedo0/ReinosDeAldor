@@ -127,6 +127,13 @@ export function contextoGuilda(env, u) {
     const lg = (
         await DB.prepare('SELECT txt, ts FROM guild_log WHERE guild_id = ? ORDER BY id DESC LIMIT 25').bind(g.id).all()
       ).results,
+      mural = (
+        await DB.prepare(
+          'SELECT id, user_id AS u, nome AS n, txt, ts FROM guild_mural WHERE guild_id = ? ORDER BY id DESC LIMIT 30',
+        )
+          .bind(g.id)
+          .all()
+      ).results,
       e = await exped(m),
       sm = semBR(now),
       cp = JSON.parse(m.compras || '{}'),
@@ -169,6 +176,7 @@ export function contextoGuilda(env, u) {
       mem: M,
       ped,
       log: lg,
+      mural,
       metas: METAS.map(([v, p], i) => ({ v, p, ok: !!mine['m' + i] })),
       loja: LOJA.map(([id, n, i, p, l, q, , nv]) => ({ id, n, i, p, l, q, nv: nv || 0, foi: mine[id] || 0 })),
     };

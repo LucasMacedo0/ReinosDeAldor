@@ -115,6 +115,13 @@ export class World extends DurableObject {
         await this.ctx.storage.delete('cht');
       }
     }
+    {
+      const q = await this.ctx.storage.get('semt');
+      if (q && t >= q.t - 1500) {
+        if (t < q.t + 10 * 60e3) await this.chefeSemana(t, q.c, q.xy);
+        await this.ctx.storage.delete('semt');
+      }
+    }
     const g = (await this.ctx.storage.get('invt')) || 0;
     if (g && t >= g - 1500) {
       if (t < g + 10 * 60e3 && !this.inv && this.all().some(([, a]) => a.name)) this.invIni();

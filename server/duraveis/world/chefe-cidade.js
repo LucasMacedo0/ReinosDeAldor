@@ -2,6 +2,29 @@
 import { EV_CIDADE, MONSTERS } from '../../regras.js';
 import { CHEFES_HORA } from '../../config.js';
 
+/* Chefe da semana (v124): sexta, sábado e domingo às 20h (Brasília), um em cada cidade.
+   O dano dos três soma num placar que dura a semana. Dá selos do Festival, como os eventos grandes. */
+const SEM_AGENDA = [
+  [5, 20, 'aurora', [120, 117]],
+  [6, 20, 'porto', [120, 123]],
+  [0, 20, 'nevalia', [121, 118]],
+];
+const SEM_NOME = { aurora: 'Vila Aurora', porto: 'Porto Coral', nevalia: 'Valdória' };
+/* número da semana, virando na segunda-feira à meia-noite de Brasília */
+export const semanaDe = t => Math.floor((t - 3 * 36e5 - 4 * 864e5) / (7 * 864e5));
+/* as próximas aparições, em ordem */
+export function semProx(t) {
+  const d = new Date(t - 3 * 36e5),
+    hoje = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) + 3 * 36e5,
+    L = [];
+  for (let i = 0; i < 8; i++)
+    for (const [dia, h, c, xy] of SEM_AGENDA) {
+      const q = hoje + i * 864e5 + h * 36e5;
+      if (new Date(q - 3 * 36e5).getUTCDay() === dia && q > t + 500) L.push({ t: q, c, xy });
+    }
+  return L.sort((a, b) => a.t - b.t).slice(0, 3);
+}
+
 /* métodos do World */
 export const ChefeCidade = {
   bpub() {
@@ -44,11 +67,47 @@ export const ChefeCidade = {
     await this.ctx.storage.put('boss', this.boss);
     for (const [w, a] of this.all()) if (a.name) this.send(w, { t: 'wb', b: this.bpub(), novo: 1 });
   },
+  async chefeSemana(t, c, xy) {
+    const n = this.all().filter(([, a]) => a.name).length;
+    if (this.boss || !n) return;
+    const w = semanaDe(t),
+      key = CHEFES_HORA[(w * 3 + 1) % CHEFES_HORA.length],
+      hp = Math.round(7000 * Math.pow(n, 0.85));
+    this.boss = {
+      id: 's' + t,
+      ev: 1,
+      sem: w,
+      key,
+      name: MONSTERS[key].n + ', Chefe da Semana',
+      city: c,
+      x: xy[0],
+      y: xy[1],
+      hp,
+      mhp: hp,
+      end: t + 20 * 60e3,
+      dmg: {},
+    };
+    await this.ctx.storage.put('boss', this.boss);
+    for (const [ws, a] of this.all()) if (a.name) this.send(ws, { t: 'wb', b: this.bpub(), novo: 1 });
+  },
+  /* junta o dano deste chefe no placar da semana (vencendo ou não) */
+  async semSoma(b) {
+    const k = 'sem' + b.sem,
+      P = (await this.ctx.storage.get(k)) || {};
+    for (const [id, d] of Object.entries(b.dmg)) {
+      const e = P[id] || (P[id] = { n: d.n, d: 0 });
+      e.n = d.n;
+      e.d += Math.round(d.d);
+    }
+    await this.ctx.storage.put(k, P);
+    await this.ctx.storage.delete('sem' + (b.sem - 3)); // placar velho não fica guardado para sempre
+  },
   async bossEnd(win) {
     const b = this.boss;
     this.boss = null;
     await this.ctx.storage.delete('boss');
     if (!b) return;
+    if (b.sem != null) await this.semSoma(b);
     const rank = Object.entries(b.dmg)
         .map(([id, d]) => ({ id: +id, n: d.n, d: d.d }))
         .filter(x => x.d >= Math.max(20, b.mhp * 0.005))
@@ -116,5 +175,26 @@ export const mensagensChefeCidade = {
       this.bs = t;
       await this.ctx.storage.put('boss', b);
     }
+  },
+  /* placar e agenda do chefe da semana */
+  async semr({ ws, a, t }) {
+    const w = semanaDe(t),
+      lista = P =>
+        Object.entries(P || {})
+          .map(([id, e]) => ({ id: +id, n: e.n, d: e.d }))
+          .sort((x, y) => y.d - x.d),
+      A = lista(await this.ctx.storage.get('sem' + w)),
+      B = lista(await this.ctx.storage.get('sem' + (w - 1))),
+      i = A.findIndex(x => x.id === a.uid);
+    this.send(ws, {
+      t: 'semr',
+      L: A.slice(0, 20).map(x => [x.n, x.d]),
+      pos: i + 1,
+      eu: i >= 0 ? A[i].d : 0,
+      n: A.length,
+      ant: B.slice(0, 3).map(x => [x.n, x.d]),
+      prox: semProx(t).map(q => [q.t, SEM_NOME[q.c]]),
+      vivo: this.boss && this.boss.sem != null ? this.boss.city : '',
+    });
   },
 };

@@ -697,6 +697,10 @@ function socRecv(m) {
     case 'wbend':
       wbEnd(m);
       break;
+    case 'semr':
+      SOC.sem = { ...m, em: Date.now() };
+      if (SOC.semVe) SOC.semVe();
+      break;
   }
 }
 /* o Natal foi ligado ou desligado para todos: a cidade é remontada para o Noel e a neve entrarem ou saírem */

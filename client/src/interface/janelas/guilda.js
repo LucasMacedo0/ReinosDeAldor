@@ -306,6 +306,71 @@ function openGuildaConv(m) {
     },
   );
 }
+/* ---------- mural de recados e meta da semana, no salão (v124) ---------- */
+const MURAL = { d: null, t: 0 };
+async function muralBusca(forca) {
+  if (!forca && MURAL.d && Date.now() - MURAL.t < 60000) return MURAL.d;
+  const d = await api('guilda');
+  if (d && d.g) {
+    MURAL.d = d;
+    MURAL.t = Date.now();
+  }
+  return d;
+}
+async function openMural(d) {
+  try {
+    d = d || (await muralBusca(1));
+  } catch (e) {
+    return alertWin(esc(e.message));
+  }
+  if (!d || !d.g) return alertWin('Você não está numa guilda.');
+  const quando = t =>
+    new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  openWin(
+    'Mural da guilda',
+    `<div class="mur-e"><input id="murT" maxlength="140" placeholder="Escreva um recado para a guilda…"><button class="gbtn" id="murG">Pregar</button></div><div class="mur-l">${
+      (d.mural || [])
+        .map(
+          r =>
+            `<div class="mur-r"><p>${esc(r.txt)}</p><small><b>${esc(r.n)}</b> · ${quando(r.ts)}</small>${r.u === OL.me || d.eu.cargo >= 3 ? `<button class="sbtn" data-mr="${r.id}" title="Tirar este recado" aria-label="Tirar este recado">✕</button>` : ''}</div>`,
+        )
+        .join('') || '<p class="mut">O mural está vazio. Deixe o primeiro recado.</p>'
+    }</div><p class="mut">Ficam os 30 recados mais novos. Quem escreveu e a liderança podem tirar.</p>`,
+    {
+      ico: 'scroll-unfurled',
+      after: b => {
+        const manda = async o => {
+          try {
+            const r = await api('guilda', { method: 'POST', body: o });
+            MURAL.d = r;
+            MURAL.t = Date.now();
+            openMural(r);
+          } catch (e) {
+            log(e.message, 'r');
+          }
+        };
+        const i = b.querySelector('#murT');
+        i.onkeydown = e => {
+          e.stopPropagation();
+          if (e.key === 'Enter') b.querySelector('#murG').click();
+        };
+        b.querySelector('#murG').onclick = () => i.value.trim() && manda({ a: 'recado', txt: i.value });
+        b.querySelectorAll('[data-mr]').forEach(x => (x.onclick = () => manda({ a: 'recadoTira', id: +x.dataset.mr })));
+      },
+    },
+  );
+}
+/* barra da meta da semana, para o painel do salão */
+function metaSalao() {
+  muralBusca().catch(() => {});
+  const d = MURAL.d;
+  if (!d || !d.g) return '';
+  const feito = d.g.sem || 0,
+    prox = d.metas.find(q => q.v > feito) || d.metas[d.metas.length - 1],
+    pct = Math.min(100, (100 * feito) / prox.v),
+    pegar = d.metas.filter(q => feito >= q.v && !q.ok).length;
+  return `<div class="sal-m" title="Experiência que a guilda juntou nesta semana. Os prêmios se pegam em Guilda e cofre."><small>Meta da semana${pegar ? ` · ${pegar} prêmio${pegar > 1 ? 's' : ''} para pegar` : ''}</small><i><u style="width:${pct.toFixed(1)}%"></u></i><b>${fmt(feito)} / ${fmt(prox.v)}</b></div>`;
+}
 /* manda um pedido e redesenha com a resposta */
 async function gFaz(o, dep) {
   if (GL.oc) return;
@@ -731,7 +796,21 @@ setInterval(() => {
   }
 }, 1000);
 
-export { guildaBonus, guildaNome, GL, openGuilda, guildaRecv, brasaoEl, expEntra, guildaOn, guildaTela, GIMG, brasao };
+export {
+  openMural,
+  metaSalao,
+  guildaBonus,
+  guildaNome,
+  GL,
+  openGuilda,
+  guildaRecv,
+  brasaoEl,
+  expEntra,
+  guildaOn,
+  guildaTela,
+  GIMG,
+  brasao,
+};
 export function $set_guildaRecv(v) {
   return (guildaRecv = v);
 }

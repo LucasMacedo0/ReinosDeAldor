@@ -2,6 +2,7 @@
 import { err } from '../../comum/resposta.js';
 import { CARGOS, SAIU_MS } from '../guilda.js';
 import { mundo } from '../mundo-vivo.js';
+import { ofensa } from '../moderacao.js';
 
 async function convida({ env, b, now, one, run, ok, gid, g, eu, pode, nao }) {
   if (!pode(1)) return nao;
@@ -94,4 +95,31 @@ async function sai({ u, DB, now, one, pp, avisa, tira, ok, gid, eu, pode }) {
 }
 
 /* ação (campo "a" do pedido) → função */
-export const acoesMembros = { convida, aceita, recusa: aceita, cargo, lider, expulsa, sai };
+/* mural de recados do salão (v124): qualquer membro escreve; o autor e os cargos altos apagam */
+async function recado({ u, b, now, one, DB, pp, ok, gid, eu }) {
+  const txt = String(b.txt || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 140);
+  if (txt.length < 2) return err('Escreva o recado.');
+  if (ofensa(txt)) return err('Esse recado tem palavras que não são aceitas aqui.');
+  const ult = await one('SELECT MAX(ts) AS t FROM guild_mural WHERE guild_id = ? AND user_id = ?', gid, u.id);
+  if (ult && ult.t && now - ult.t < 30e3) return err('Espere um pouco antes de escrever outro recado.');
+  await DB.batch([
+    pp('INSERT INTO guild_mural (guild_id, user_id, nome, txt, ts) VALUES (?, ?, ?, ?, ?)', gid, u.id, eu, txt, now),
+    pp(
+      'DELETE FROM guild_mural WHERE guild_id = ?1 AND id NOT IN (SELECT id FROM guild_mural WHERE guild_id = ?1 ORDER BY id DESC LIMIT 30)',
+      gid,
+    ),
+  ]);
+  return ok();
+}
+async function recadoTira({ u, b, run, ok, gid, pode }) {
+  const id = +b.id || 0;
+  const r = pode(3)
+    ? await run('DELETE FROM guild_mural WHERE id = ? AND guild_id = ?', id, gid)
+    : await run('DELETE FROM guild_mural WHERE id = ? AND guild_id = ? AND user_id = ?', id, gid, u.id);
+  return r.meta.changes ? ok() : err('Só quem escreveu ou a liderança apaga esse recado.');
+}
+
+export const acoesMembros = { recado, recadoTira, convida, aceita, recusa: aceita, cargo, lider, expulsa, sai };
