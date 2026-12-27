@@ -1,5 +1,6 @@
 /* Ficha do jogador no mundo: nome, classe, nível e força saem do banco, nunca do que o jogo diz. */
 import { TP_PREMIOS, TP_TITULOS } from '../../../client/src/compartilhado/temporada-regras.js';
+import { CO_PREMIOS } from '../../../client/src/compartilhado/comitiva-motor.js';
 import { skinDona } from '../../../client/src/compartilhado/pet-skins.js';
 import { ARMA_Q, COS_Q, EV_TITS, PET_Q, TIT_Q, TORRE_MARCOS, ficha, pvpLimite } from '../../regras.js';
 import { tem } from '../../comum/tabela.js';
@@ -13,6 +14,7 @@ const TITULOS = new Set([
   ...EV_TITS.map(q => q[0]),
   ...Object.keys(TIT_Q),
   ...TP_TITULOS,
+  ...CO_PREMIOS.filter(q => q.t === 'titulo').map(q => q.id),
   'Quebra-Colosso',
   'Domador do Vazio',
 ]);
@@ -27,6 +29,14 @@ const TP_DE = {
 };
 const tpFalta = (id, own) => !!id && !own.includes(id);
 const tpCos = v => (TP_PREMIOS.some(q => q[0] === v) ? v : '');
+/* prêmios da Comitiva no visual: só com jornadas completas */
+function coTira(m, n) {
+  for (const q of CO_PREMIOS) {
+    if (n >= q.n) continue;
+    if (m.look && m.look.tt === q.id) delete m.look.tt;
+    if (m.cos) for (const k in m.cos) if (m.cos[k] === q.id) delete m.cos[k];
+  }
+}
 function tpTira(m, own, skins = {}) {
   for (const k in TP_DE.look) if (m.look && m.look[k] && tpFalta(TP_DE.look[k](m.look[k]), own)) delete m.look[k];
   if (m.cos) for (const k in m.cos) if (tpFalta(tpCos(m.cos[k]), own)) delete m.cos[k];
@@ -51,6 +61,7 @@ export const Ficha = {
   visual(a, m) {
     if (a.adm) return m;
     tpTira(m, a.tpo || [], a.sks);
+    coTira(m, a.con || 0);
     const S = new Set(a.qs || []),
       tira = (T, k) => tem(T, k) && !S.has(T[k]);
     if (m.look) {
@@ -75,13 +86,14 @@ export const Ficha = {
     const novo = { look: { ...(m.look || {}) }, cos: { ...(m.cos || {}) }, pet: m.pet ? { ...m.pet } : null },
       antes = JSON.stringify(novo);
     tpTira(novo, a.tpo || [], a.sks);
+    coTira(novo, a.con || 0);
     const falta =
       t - (a.lt || 0) > 3000 && (questsDe(m).some(q => !(a.qs || []).includes(q)) || JSON.stringify(novo) !== antes); // ganhou algo agora há pouco?
     if (a.cid !== cid || !a.name || falta || (L > (a.lm || 0) && t - (a.lt || 0) > 10e3)) {
       a.lt = t;
       const r = cid
         ? await this.env.DB.prepare(
-            "SELECT name, cls, lvl, json_extract(srv, '$.qs') AS qs, json_extract(srv, '$.tp.own') AS tpo, json_extract(srv, '$.ps') AS ps, json_extract(data, '$.torre.loja') AS tl, json_extract(data, '$.fest.loja') AS fl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+            "SELECT name, cls, lvl, json_extract(srv, '$.qs') AS qs, json_extract(srv, '$.tp.own') AS tpo, json_extract(srv, '$.co.n') AS con, json_extract(srv, '$.ps') AS ps, json_extract(data, '$.torre.loja') AS tl, json_extract(data, '$.fest.loja') AS fl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
           )
             .bind(a.uid, cid)
             .first()
@@ -91,6 +103,7 @@ export const Ficha = {
         a.name = nomeOk(r.name, a.uid);
         a.qs = Object.keys(JSON.parse(r.qs || '{}'));
         a.tpo = JSON.parse(r.tpo || '[]');
+        a.con = r.con | 0;
         a.sks = { ps: JSON.parse(r.ps || '[]'), torre: JSON.parse(r.tl || '{}'), fest: JSON.parse(r.fl || '{}') };
         const dn = await this.env.DB.prepare(
           'SELECT 1 AS x FROM chars WHERE name = ? COLLATE NOCASE AND user_id <> ? AND deleted = 0 AND rowid < (SELECT rowid FROM chars WHERE user_id = ? AND id = ?) LIMIT 1',

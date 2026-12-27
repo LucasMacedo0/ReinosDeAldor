@@ -19,6 +19,7 @@ import { Grupo, mensagensGrupo } from './world/grupo.js';
 import { InvasaoCidade, mensagensInvasao } from './world/invasao.js';
 import { Temporada, mensagensTemporada } from './world/temporada.js';
 import { ArenaSobrevivencia, mensagensSobrevivencia } from './world/sobrevivencia.js';
+import { ComitivaMundo, mensagensComitiva } from './world/comitiva.js';
 import { Placar } from './world/placar.js';
 import { mensagensPresenca } from './world/presenca.js';
 import { Pvp, mensagensPvp } from './world/pvp.js';
@@ -38,6 +39,7 @@ const MENSAGENS = tabela(
   mensagensSorteios,
   mensagensTemporada,
   mensagensSobrevivencia,
+  mensagensComitiva,
 );
 
 export class World extends DurableObject {
@@ -302,4 +304,5 @@ Object.assign(
   Rede,
   Temporada,
   ArenaSobrevivencia,
+  ComitivaMundo,
 );

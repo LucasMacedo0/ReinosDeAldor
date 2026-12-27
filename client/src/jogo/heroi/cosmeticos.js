@@ -541,6 +541,7 @@ const COSM = [
     c: ['#6dffc0'],
     sp: '#d8fff0',
   },
+  { id: 'aura_cinzas', t: 'aura', n: 'Aura das Cinzas', p: 0, raide: 1, temp: 1, c: ['#ff6a20', '#8a8088'] },
   { id: 'aura_mare', t: 'aura', n: 'Aura do Redemoinho', p: 0, raide: 1, temp: 1, mare: 1, c: ['#2fbf9a', '#d8fff0'] },
   {
     id: 'r_mare',
@@ -825,6 +826,7 @@ function drawWings(c, e, w, x, by, sc) {
 /* ---------- auras (v92): suaves. Um anel fino no chão, quase transparente, com o enfeite de cada uma girando devagar, e uma luz de vez em quando.
    [enfeite, quantos, segundo enfeite, quantos]. Cada desenho é feito uma vez e só gira ---------- */
 const AURA92 = {
+  aura_cinzas: ['chama', 6, 'risco', 10],
   aura_santelmo: ['chama', 8, 'estrela', 4],
   aura_profunda: ['gota', 7, 'espiral', 3],
   aura_lua: ['crescente', 4, 'ponto', 10],

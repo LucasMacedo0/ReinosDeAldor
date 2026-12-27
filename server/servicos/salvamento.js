@@ -19,6 +19,7 @@ import { VJ_VENDA } from '../../client/src/compartilhado/viajante-regras.js';
 const VJ_ID = new Set(VJ_VENDA.map(q => q[0]));
 import { rankChar, rankTorre } from './ranks.js';
 import { temporadaConfere } from './temporada.js';
+import { comitivaConfere } from './comitiva.js';
 import { skinDona } from '../../client/src/compartilhado/pet-skins.js';
 
 const NASCE = {
@@ -193,6 +194,7 @@ function checkChar(c, r, now, x) {
     tira(c, ant, 'tits', 'Quebra-Colosso', srv.rp5);
   }
   temporadaConfere(c, (srv.tp && srv.tp.own) || []);
+  comitivaConfere(c, (srv.co && srv.co.n) || 0);
   eventosConfere(c, srv.fe, ant); // selos, loja e títulos dos eventos: só o que o servidor entregou
   skinsConfere(c, srv); // visual de pet: só o que foi comprado (depois das lojas, que já foram conferidas)
   if (ofensa(c.name)) c.name = 'Herói';

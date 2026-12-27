@@ -73,25 +73,72 @@ function toco(g, R, x, y) {
   bola(g, x, y - 5, 3, 1.5, '#b08050');
 }
 
-/* o chão inteiro da arena, pronto, num desenho só */
-export function svChao(semente) {
-  const c = document.createElement('canvas');
-  c.width = SV.W * T;
-  c.height = SV.H * T;
+/* cores do chão, das manchas, do capim e das flores de cada lugar */
+const TEMAS = {
+  bosque: [
+    '#31512c',
+    ['#2a4526', '#3a5c32', '#4a5a30', '#24401f'],
+    '#6a5436',
+    ['#487038', '#5a8240', '#26421f'],
+    ['#d8c860', '#c8d8e8', '#c86a70'],
+    [arvore, pedra, ruina, toco, arvore, pedra],
+  ],
+  praia: [
+    '#9a8258',
+    ['#8a734c', '#a89064', '#7a6a4a', '#b09a6c'],
+    '#6a5a3c',
+    ['#7a8a4a', '#8a7a4a', '#6a5a38'],
+    ['#e8e0c8', '#d0c0a0', '#c07060'],
+    [pedra, pedra, toco, ruina, pedra, toco],
+  ],
+  neve: [
+    '#b8c6d6',
+    ['#c8d4e2', '#a8b8ca', '#d8e2ee', '#9aacc0'],
+    '#8a9ab0',
+    ['#e8f0fa', '#8a9ab0', '#a0b4cc'],
+    ['#ffffff', '#e0ecff', '#c0d8f0'],
+    [arvoreNeve, pedra, arvoreNeve, toco, arvoreNeve, pedra],
+  ],
+  ruinas: [
+    '#4a4a3a',
+    ['#3e3e32', '#565642', '#46402f', '#34362c'],
+    '#5a5248',
+    ['#6a7048', '#55583a', '#3a3c2a'],
+    ['#d8d0b0', '#a0a890', '#806858'],
+    [ruina, pedra, ruina, ruina, pedra, toco],
+  ],
+  cinza: [
+    '#2e2628',
+    ['#241c20', '#3a2e30', '#1c1618', '#40302a'],
+    '#4a2a20',
+    ['#5a4444', '#3a2a2a', '#70301c'],
+    ['#ff8a3a', '#ffb050', '#c83a1c'],
+    [pedra, pedra, ruina, pedra, toco, pedra],
+  ],
+};
+function arvoreNeve(g, R, x, y) {
+  arvore(g, R, x, y);
+  for (const [dx, dy, r] of [
+    [-2, -38, 11],
+    [-10, -28, 7],
+    [10, -27, 6],
+  ])
+    bola(g, x + dx, y + dy, r, r * 0.55, '#eef4fc');
+}
+
+/* o chão inteiro da arena, pronto, num desenho só. o = { W, H, O, tema } */
+export function svChao(semente, o = {}) {
+  const [base, manchas, terra, capim, flores, obst] = TEMAS[o.tema] || TEMAS.bosque,
+    c = document.createElement('canvas');
+  c.width = (o.W || SV.W) * T;
+  c.height = (o.H || SV.H) * T;
   const g = c.getContext('2d'),
     R = rnd(semente + 99);
-  g.fillStyle = '#31512c';
+  g.fillStyle = base;
   g.fillRect(0, 0, c.width, c.height);
   for (let i = 0; i < 260; i++) {
     g.globalAlpha = 0.35;
-    bola(
-      g,
-      R() * c.width,
-      R() * c.height,
-      30 + R() * 70,
-      20 + R() * 45,
-      ['#2a4526', '#3a5c32', '#4a5a30', '#24401f'][(R() * 4) | 0],
-    );
+    bola(g, R() * c.width, R() * c.height, 30 + R() * 70, 20 + R() * 45, manchas[(R() * 4) | 0]);
   }
   g.globalAlpha = 1;
   /* terra no meio, onde ficam as melhores armas */
@@ -103,16 +150,15 @@ export function svChao(semente) {
   for (let i = 0; i < 2600; i++) {
     const x = R() * c.width,
       y = R() * c.height;
-    g.strokeStyle = ['#487038', '#5a8240', '#26421f'][(R() * 3) | 0];
+    g.strokeStyle = capim[(R() * 3) | 0];
     g.beginPath();
     g.moveTo(x, y);
     g.lineTo(x - 2 + R() * 4, y - 3 - R() * 4);
     g.stroke();
   }
-  for (let i = 0; i < 140; i++)
-    bola(g, R() * c.width, R() * c.height, 1.8, 1.8, ['#d8c860', '#c8d8e8', '#c86a70'][(R() * 3) | 0]);
+  for (let i = 0; i < 140; i++) bola(g, R() * c.width, R() * c.height, 1.8, 1.8, flores[(R() * 3) | 0]);
   /* borda de mata fechada */
-  g.fillStyle = '#10200f';
+  g.fillStyle = o.tema === 'neve' ? '#56687e' : o.tema === 'cinza' ? '#140e10' : '#10200f';
   g.fillRect(0, 0, c.width, T);
   g.fillRect(0, c.height - T, c.width, T);
   g.fillRect(0, 0, T, c.height);
@@ -125,8 +171,8 @@ export function svChao(semente) {
     arvore(g, R, 12 + R() * 6, y);
     arvore(g, R, c.width - 12 - R() * 6, y);
   }
-  const O = svMapa(semente).sort((a, b) => a.y - b.y);
-  for (const o of O) [arvore, pedra, ruina, toco, arvore, pedra][o.k](g, R, o.x * T, o.y * T);
+  const O = [...(o.O || svMapa(semente))].sort((a, b) => a.y - b.y);
+  for (const q of O) obst[q.k](g, R, q.x * T, q.y * T);
   return c;
 }
 
@@ -235,4 +281,76 @@ export function svItem(g, k) {
     linha(-3, -2, 4, -2, 1.4, '#a87858');
     linha(-3, 1, 4, 1, 1.4, '#a87858');
   }
+}
+
+/* a Coroa de Cinzas sobre a pedra, desenhada na origem */
+export function svCoroa(g, t) {
+  const luz = g.createRadialGradient(0, -12, 3, 0, -12, 46);
+  luz.addColorStop(0, `rgba(255,120,40,${0.55 + 0.15 * Math.sin(t / 220)})`);
+  luz.addColorStop(1, 'rgba(255,60,20,0)');
+  g.fillStyle = luz;
+  g.fillRect(-46, -58, 92, 92);
+  bola(g, 2, 7, 17, 7, 'rgba(0,0,0,.4)');
+  bola(g, 0, 1, 15, 8, '#4a444c');
+  bola(g, 0, -2, 13, 6, '#6c6670');
+  const y = -14 + Math.sin(t / 380) * 2;
+  g.fillStyle = '#2a2228';
+  g.strokeStyle = '#ff9a3a';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.moveTo(-10, y + 6);
+  for (const [dx, dy] of [
+    [-11, -5],
+    [-6, 0],
+    [-3, -9],
+    [0, -1],
+    [4, -9],
+    [7, 0],
+    [11, -5],
+    [10, 6],
+  ])
+    g.lineTo(dx, y + dy);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  bola(g, 0, y + 3, 2.4, 2.4, '#ffd060');
+}
+/* braseiro (móvel da Comitiva) */
+export function svBraseiro() {
+  const c = document.createElement('canvas');
+  c.width = 56;
+  c.height = 76;
+  const g = c.getContext('2d');
+  bola(g, 30, 70, 22, 6, 'rgba(0,0,0,.35)');
+  g.strokeStyle = '#2a2228';
+  g.lineWidth = 5;
+  g.beginPath();
+  for (const [a, b] of [
+    [16, 8],
+    [40, 48],
+    [28, 28],
+  ]) {
+    g.moveTo(a, 44);
+    g.lineTo(b, 70);
+  }
+  g.stroke();
+  bola(g, 28, 40, 22, 11, '#3a323a');
+  g.fillStyle = '#3a323a';
+  g.fillRect(6, 34, 44, 8);
+  bola(g, 28, 34, 22, 8, '#70626c');
+  bola(g, 28, 34, 17, 5.5, '#ff7a28');
+  for (const [dx, h, cor] of [
+    [-9, 18, '#e8481c'],
+    [8, 22, '#e8481c'],
+    [-1, 30, '#ff8a2a'],
+    [1, 17, '#ffd060'],
+  ]) {
+    g.fillStyle = cor;
+    g.beginPath();
+    g.moveTo(28 + dx - 7, 35);
+    g.quadraticCurveTo(28 + dx - 8, 35 - h * 0.6, 28 + dx + 1, 35 - h);
+    g.quadraticCurveTo(28 + dx + 3, 35 - h * 0.5, 28 + dx + 7, 35);
+    g.fill();
+  }
+  return c;
 }

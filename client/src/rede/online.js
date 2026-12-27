@@ -15,6 +15,7 @@ import { PETS } from '../dados/itens.js';
 import { MAP, P, MONS, $set_MONS, now, TX, ALLY, $set_ALLY } from '../core/estado.js';
 import { sfx } from '../motor/audio.js';
 import { svRecv } from '../jogo/eventos/sobrevivencia.js';
+import { coRecv } from '../jogo/eventos/comitiva.js';
 import { spr, ensureSprites } from '../motor/carregador.js';
 import { effLook, defaultLook, buildLook, chLook, gearOn } from '../motor/personagem/aparencia.js';
 import { armaInfo } from '../motor/personagem/armas.js';
@@ -536,6 +537,9 @@ function olRecv(m) {
       break;
     case 'sv':
       svRecv(m);
+      break;
+    case 'co':
+      coRecv(m);
       break;
     case 'evt':
     case 'evx':

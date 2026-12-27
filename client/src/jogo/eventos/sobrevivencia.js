@@ -153,7 +153,7 @@ function aviso(t0, agora) {
 }
 
 /* ---------- a luta ---------- */
-function monta(d) {
+export function monta(d) {
   fecha();
   uiCloseAll();
   document.getElementById('svAviso')?.remove();
@@ -162,7 +162,7 @@ function monta(d) {
   el.innerHTML = `<canvas id="svC"></canvas>
     <div class="sv-topo"><span id="svVivos"></span><span id="svTempo"></span><span id="svZona"></span></div>
     <button class="sv-sair sbtn" id="svSair">Sair</button>
-    <canvas id="svMini" width="${SV.W * 3}" height="${SV.H * 3}"></canvas>
+    <canvas id="svMini" width="${(d.W || SV.W) * 3}" height="${(d.H || SV.H) * 3}"></canvas>
     <div id="svFeed"></div>
     <div id="svCentro"></div>
     <div class="sv-base"><div class="sv-vida"><i id="svHp"></i><b id="svHpN"></b></div><div class="sv-equip"><span><canvas width="40" height="40" id="svIc1"></canvas><em id="svArma"></em></span><span><canvas width="40" height="40" id="svIc2"></canvas><em id="svArm"></em></span></div></div>
@@ -176,7 +176,9 @@ function monta(d) {
     el,
     c: el.querySelector('#svC'),
     g: null,
-    chao: svChao(d.semente),
+    chao: d.chao || svChao(d.semente),
+    W: d.W || SV.W,
+    H: d.H || SV.H,
     teclas: new Set(),
     stick: [0, 0],
     atk: 0,
@@ -190,7 +192,13 @@ function monta(d) {
   });
   L.g = L.c.getContext('2d');
   el.querySelector('#svSair').onclick = () => {
-    if (L.fim || L.caiu || L.treino || confirm('Sair da luta? Você continua lá parado e perde.')) fecha();
+    if (L.fim || L.treino) return fecha();
+    if (L.co) {
+      if (confirm('Sair da expedição? Um ajudante fica no seu lugar.')) {
+        L.co.sai();
+        fecha();
+      }
+    } else if (L.caiu || confirm('Sair da luta? Você continua lá parado e perde.')) fecha();
   };
   const atk = el.querySelector('#svAtk'),
     liga = v => e => {
@@ -241,7 +249,7 @@ function monta(d) {
   L.quadro = performance.now();
   requestAnimationFrame(desenha);
 }
-function fecha() {
+export function fecha() {
   const L = EST.luta;
   if (!L) return;
   EST.luta = null;
@@ -347,7 +355,8 @@ function comando(L) {
   L.ult = s;
   L.ultT = t;
   L.pot = 0;
-  if (L.treino) L.m.comando(L.eu, c);
+  if (L.co) L.co.envia(c);
+  else if (L.treino) L.m.comando(L.eu, c);
   else olSend({ t: 'sv', k: 'in', ...c });
 }
 
@@ -370,6 +379,7 @@ const muda = (id, v) => {
 };
 
 function painel(L, eu, vivos) {
+  if (L.co) return L.co.painel(L, eu, muda, icone);
   muda('svVivos', `<b>${vivos}</b> de pé`);
   const passou = performance.now() - L.ini;
   muda('svTempo', passou < 0 ? 'Prepare-se' : relogio(SV.duracao - passou));
@@ -449,8 +459,8 @@ function desenha() {
   const z = Math.max(1.15, Math.min(2.6, Math.min(W / (11 * T), H / (12 * T)))),
     vw = W / z,
     vh = H / z,
-    ox = Math.round(Math.max(-40, Math.min(SV.W * T - vw + 40, L.cam[0] * T - vw / 2))),
-    oy = Math.round(Math.max(-70, Math.min(SV.H * T - vh + 110, L.cam[1] * T - vh / 2)));
+    ox = Math.round(Math.max(-40, Math.min(L.W * T - vw + 40, L.cam[0] * T - vw / 2))),
+    oy = Math.round(Math.max(-70, Math.min(L.H * T - vh + 110, L.cam[1] * T - vh / 2)));
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = '#0a140a';
   g.fillRect(0, 0, c.width, c.height);
@@ -465,8 +475,9 @@ function desenha() {
     svItem(g, it.k);
     g.restore();
   }
-  const ordem = [...L.P.values()].sort((a, b) => a.y - b.y);
+  const ordem = [...L.P.values(), ...(L.co ? L.co.outros(k) : [])].sort((a, b) => a.y - b.y);
   for (const e of ordem) {
+    if (L.co && L.co.desenha(g, e)) continue;
     if (!e.vivo && (!e.deadT || now - e.deadT > 2500)) continue;
     const X = e.x * T,
       Y = e.y * T;
@@ -503,9 +514,10 @@ function desenha() {
     g.fillText(e.nome, X, Y - 56);
     g.fillStyle = 'rgba(0,0,0,.7)';
     g.fillRect(X - 17, Y - 52, 34, 5);
-    g.fillStyle = e.id === L.eu ? '#62d86a' : '#e0525a';
-    g.fillRect(X - 16, Y - 51, (32 * e.hp) / SV.vida, 3);
+    g.fillStyle = e.id === L.eu ? '#62d86a' : L.co ? '#5aa8e0' : '#e0525a';
+    g.fillRect(X - 16, Y - 51, (32 * e.hp) / (e.mhp || SV.vida), 3);
   }
+  if (L.co) L.co.tiros(g);
   L.fx = L.fx.filter(f => now - f.t < 140);
   for (const f of L.fx) {
     const p = (now - f.t) / 140;
@@ -532,7 +544,8 @@ function desenha() {
     g.stroke();
   }
   const mini = document.getElementById('svMini').getContext('2d');
-  mini.drawImage(L.chao, 0, 0, SV.W * 3, SV.H * 3);
+  mini.drawImage(L.chao, 0, 0, L.W * 3, L.H * 3);
+  if (L.co) L.co.mini(mini);
   if (L.z) {
     mini.strokeStyle = '#ff6a8a';
     mini.lineWidth = 2;
@@ -618,6 +631,8 @@ function fimTreino(L) {
   });
 }
 
+export { pessoa, relogio };
+export const svLuta = () => EST.luta;
 export function svRecv(m) {
   if (!CH) return;
   if (m.k === 'info') {

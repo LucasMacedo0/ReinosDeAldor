@@ -405,3 +405,113 @@
     display: none;
   }
 }
+
+/* A Comitiva */
+.co-jan {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 16px;
+  text-align: left;
+}
+.co-trilha {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.co-trilha li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 0;
+  position: relative;
+  opacity: 0.6;
+}
+.co-trilha li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 40px;
+  bottom: -6px;
+  width: 2px;
+  background: #5a4a3a;
+}
+.co-trilha b {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #5a4a3a;
+  display: grid;
+  place-items: center;
+  background: #17101c;
+}
+.co-trilha small {
+  display: block;
+  opacity: 0.7;
+}
+.co-trilha li.ok {
+  opacity: 0.9;
+}
+.co-trilha li.ok b {
+  border-color: #6aa04a;
+  color: #9fe870;
+}
+.co-trilha li.atual {
+  opacity: 1;
+}
+.co-trilha li.atual b {
+  border-color: #ff8a3a;
+  box-shadow: 0 0 12px rgba(255, 138, 58, 0.55);
+  color: #ffd0a0;
+}
+.co-etapa {
+  border: 1px solid #7a4426;
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(160deg, rgba(130, 50, 20, 0.4), rgba(20, 12, 16, 0.6));
+}
+.co-etapa h3 {
+  margin: 2px 0 4px;
+  color: #ffc27a;
+}
+.co-etapa p {
+  margin: 0;
+}
+.co-acao {
+  margin: 10px 0 4px;
+}
+.co-premios {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.co-premios div {
+  padding: 7px;
+  border-radius: 8px;
+  border: 1px solid #3c3040;
+  background: rgba(0, 0, 0, 0.25);
+  font-size: 0.85em;
+}
+.co-premios div.ok {
+  border-color: #6aa04a;
+}
+.co-premios span {
+  display: block;
+  opacity: 0.7;
+}
+.sv-res.co-res {
+  grid-template-columns: 1fr;
+  width: min(380px, 100%);
+}
+.evCo {
+  border-color: #b8682a;
+  background: linear-gradient(90deg, rgba(130, 60, 20, 0.35), rgba(0, 0, 0, 0.2));
+}
+@media (max-width: 700px) {
+  .co-jan {
+    grid-template-columns: 1fr;
+  }
+}
+#sv.co .sv-equip span:nth-child(2) {
+  display: none;
+}
