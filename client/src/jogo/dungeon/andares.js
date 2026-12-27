@@ -150,9 +150,6 @@ function runMon(key) {
     a = RUN.fi && RUN.fi.a.mobs && RUN.fi.a.mobs[key];
   return d || a ? { ...M, ...(d || {}), ...(a || {}) } : M;
 }
-function floorReq(d, f) {
-  return floorInfo(d, f).req;
-}
 
 export { seeded, genDungeonMap, FLOORS_PER, maxMon, floorInfo, runMon, AUTO_MAPS };
 export function $set_floorInfo(v) {

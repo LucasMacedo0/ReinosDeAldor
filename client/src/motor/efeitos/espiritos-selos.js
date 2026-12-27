@@ -1843,9 +1843,6 @@ function contraste71(s, eu, chao, k, sk, sp) {
 }
 /* ================================ LIGAÇÃO ================================ */
 const APOIO71 = new Set(['buff', 'shield', 'heal', 'hot', 'summon']);
-function base71() {
-  return CH && P ? CH.lvl : 0;
-}
 for (const id in SKFX) {
   const sp = PRE71[id.slice(0, 2)];
   if (!sp || !/^[a-z]{2}\d+$/.test(id)) continue;

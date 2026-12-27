@@ -64,9 +64,6 @@ function cityDoors(M) {
 function doorAt(x, y) {
   return MAP && MAP.kind === 'city' && !MAP.inside ? cityDoors(MAP).find(d => d.x === x && d.y === y) : null;
 }
-function doorOfObj(o) {
-  return cityDoors(MAP).find(d => d.o === o);
-}
 /* qual é a taverna: a casa mais perto do NPC da culinária */
 function isTavern(door) {
   /* a cidade tem uma casa de taverna: é ela, e só ela */
