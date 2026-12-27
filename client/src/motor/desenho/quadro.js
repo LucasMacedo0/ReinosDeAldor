@@ -106,6 +106,9 @@ const GFX = {
   sobe: 0,
   preso: 0,
   antes: null,
+  pior: 0,
+  soc: null,
+  ult: 0,
   showFps: (() => {
     try {
       return localStorage.getItem('aldor-fps') === '1';
@@ -125,8 +128,8 @@ function setGfx(mode) {
   GFX.lvl = mode === 'auto' ? 'alta' : mode;
   GFX.low = GFX.bom = 0;
   GFX.res = 1;
-  GFX.sobe = GFX.preso = 0;
-  GFX.antes = null;
+  GFX.sobe = GFX.preso = GFX.pior = 0;
+  GFX.antes = GFX.soc = null;
   resize();
 }
 /* a nitidez nunca desce daqui: no celular continua mais fina que os pontos da tela de um computador comum */
@@ -134,12 +137,19 @@ const nitidezMin = () => (CELULAR ? 1.8 : 1.25);
 /* mede o FPS a cada 3 s. No Automático (v110), primeiro mexe um pouco na nitidez e só depois na qualidade dos efeitos.
    Se baixar não ajudou, o limite é do aparelho (tela de 30 quadros, economia de bateria): volta tudo para o máximo e para de mexer. */
 function gfxTick(t) {
+  /* janela coberta ou aba parada: mais de 1,5 s sem quadro não é lentidão, então a medida recomeça */
+  if (t - GFX.ult > 1500) {
+    GFX.n = 0;
+    GFX.t0 = t;
+  }
+  GFX.ult = t;
   GFX.n++;
   if (!GFX.t0) GFX.t0 = t;
   if (t - GFX.t0 < 3000) return;
   GFX.fps = (GFX.n * 1000) / (t - GFX.t0);
   GFX.n = 0;
   GFX.t0 = t;
+  if (socorro(t)) return;
   if (GFX.mode !== 'auto' || document.hidden || SCREEN !== 'game') {
     GFX.low = GFX.bom = 0;
     return;
@@ -162,6 +172,8 @@ function gfxTick(t) {
   const antes = GFX.antes;
   const fundo = GFX.lvl === 'baixa' && !(dpr > nitidezMin() + 0.05 && GFX.res > 0.65);
   if (antes && fundo && GFX.fps < antes.fps * 1.12) {
+    /* abaixo de 24 não é limite de tela: fica no leve. Antes voltava para a Alta e piorava */
+    if (GFX.fps < 24) return void (GFX.preso = 1);
     Object.assign(GFX, { preso: 1, res: 1, lvl: antes.lvl, antes: null });
     resize();
     return;
@@ -182,6 +194,57 @@ function gfxTick(t) {
     );
   }
 }
+/* v147: abaixo de 20 quadros não dá para jogar. Em qualquer modo, passa para a Baixa e devolve a qualidade
+   escolhida quando o aparelho folgar. Se cair de novo, fica na Baixa até a pessoa mexer em Gráficos. */
+function socorro(t) {
+  if (document.hidden || SCREEN !== 'game') {
+    GFX.pior = 0;
+    return !!GFX.soc;
+  }
+  const S = GFX.soc;
+  if (S && S.on) {
+    S.bom = GFX.fps >= 50 ? S.bom + 1 : 0;
+    if (S.bom < 20 || S.vezes > 1) return true; // um minuto inteiro liso
+    S.on = 0;
+    GFX.lvl = S.lvl;
+    GFX.res = S.res;
+    GFX.low = 0;
+    resize();
+    return true;
+  }
+  GFX.pior = GFX.fps < 20 ? GFX.pior + 1 : 0;
+  if (GFX.pior < 2) return false;
+  GFX.pior = 0;
+  if (GFX.lvl === 'baixa' && GFX.res === 1) return false;
+  GFX.soc = { on: 1, lvl: GFX.lvl, res: GFX.res, bom: 0, vezes: ((S && S.vezes) || 0) + 1 };
+  GFX.lvl = 'baixa';
+  GFX.res = 1;
+  resize();
+  log(
+    semPlaca()
+      ? 'O jogo ficou lento porque o navegador não está usando a placa de vídeo. Ligue a "aceleração gráfica" nas configurações do navegador e abra o jogo de novo.'
+      : 'O jogo ficou lento agora e os gráficos baixaram por um tempo. Eles voltam sozinhos quando melhorar.',
+    'b',
+  );
+  return true;
+}
+/* nome da placa de vídeo que o navegador usa (perguntado só quando o jogo está lento) */
+let PLACA = null;
+function placaVideo() {
+  if (PLACA != null) return PLACA;
+  try {
+    const g = document.createElement('canvas').getContext('webgl');
+    if (!g) return (PLACA = 'nenhuma');
+    const x = g.getExtension('WEBGL_debug_renderer_info');
+    PLACA = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER));
+    const f = g.getExtension('WEBGL_lose_context');
+    if (f) f.loseContext();
+  } catch (e) {
+    PLACA = '?';
+  }
+  return PLACA;
+}
+const semPlaca = () => /^nenhuma$|swiftshader|basic render|llvmpipe|software/i.test(placaVideo());
 let VIG = null;
 const LUZ9 = { m: 40, n: 9, x: 0, y: 0, vw: 0, M: null, lit: false };
 function resize() {
@@ -888,6 +951,7 @@ function drawWalkTrail(c) {
 }
 
 export {
+  placaVideo,
   gq,
   GFX,
   cv,

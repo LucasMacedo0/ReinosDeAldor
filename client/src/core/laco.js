@@ -29,7 +29,7 @@ import { updArena } from '../jogo/combate/arena.js';
 import { updParty } from '../jogo/heroi/grupo.js';
 import { updFishing } from '../jogo/profissoes/pesca.js';
 import { updWeather } from '../jogo/mundo/clima.js';
-import { render, zoomTela, ZOOM, gfxTick, GFX } from '../motor/desenho/quadro.js';
+import { render, zoomTela, ZOOM, gfxTick, GFX, placaVideo } from '../motor/desenho/quadro.js';
 import { chaoFolga } from '../motor/desenho/chao.js';
 import { SCREEN, log } from '../interface/base.js';
 import { drawTitle } from '../interface/entrada/titulo.js';
@@ -193,16 +193,26 @@ function quadro(t) {
   if (SCREEN === 'game' && MAP && MAP.chunks) chaoFolga(t + PERIODO - 1, !RUN && !MONS.length);
 }
 /* FPS baixo por meio minuto seguido: manda uma linha com o que gastou o tempo (uma vez por visita), para dar para achar a causa */
-const MED = { n: 0, js: 0, t0: 0, ruim: 0, foi: 0 };
+const MED = { n: 0, js: 0, t0: 0, ruim: 0, foi: 0, ult: 0, max: 0 };
 function medeQuadro(t, js) {
+  const gap = t - MED.ult;
+  MED.ult = t;
+  /* janela coberta, aba parada ou sem foco: o navegador segura os quadros de propósito */
+  if (gap > 1500 || document.hidden || !document.hasFocus()) {
+    MED.n = MED.js = MED.ruim = MED.max = 0;
+    MED.t0 = t;
+    return;
+  }
+  MED.max = Math.max(MED.max, gap);
   MED.n++;
   MED.js += js;
   if (!MED.t0) MED.t0 = t;
   if (t - MED.t0 < 5000) return;
   const fps = (MED.n * 1000) / (t - MED.t0),
-    conta = MED.js / MED.n;
+    conta = MED.js / MED.n,
+    maior = MED.max;
   MED.t0 = t;
-  MED.n = MED.js = 0;
+  MED.n = MED.js = MED.max = 0;
   if (SCREEN !== 'game' || document.hidden || MED.foi) return;
   MED.ruim = fps < 30 ? MED.ruim + 1 : 0;
   if (MED.ruim < 6) return;
@@ -210,11 +220,9 @@ function medeQuadro(t, js) {
   try {
     if (window.ONLINE && window.olErro)
       window.olErro(
-        `FPS baixo: ${fps.toFixed(0)} · contas ${conta.toFixed(1)} ms por quadro · qualidade ${GFX.lvl} ${dpr.toFixed(2)}x · tela ${innerWidth}x${innerHeight} · monstros ${MONS.length} · ${String(
-          navigator.userAgent,
-        )
-          .replace(/^.*?\(/, '')
-          .slice(0, 60)}`,
+        `FPS baixo: ${fps.toFixed(0)} · contas ${conta.toFixed(1)} ms · maior pausa ${maior.toFixed(0)} ms · gráficos ${GFX.mode}/${GFX.lvl} ${dpr.toFixed(2)}x · tela ${innerWidth}x${innerHeight} · monstros ${MONS.length} · aberto há ${Math.round(t / 60e3)} min · placa ${placaVideo().slice(0, 70)} · ${
+          (/(Edg|OPR|Firefox|Electron|Chrome|Version)\/[\d.]+/.exec(navigator.userAgent) || ['?'])[0]
+        }`,
       );
   } catch (e) {}
 }

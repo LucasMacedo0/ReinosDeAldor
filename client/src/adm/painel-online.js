@@ -230,7 +230,13 @@ async function admLive(tab, b) {
         ${sect(
           'Erros que o jogo pegou',
           (s.errs || []).length
-            ? `<div style="max-height:220px;overflow:auto">${s.errs.map(q => `<div class="row"><div><b>${esc(q.n)}</b> <small class="mut">${new Date(q.t).toLocaleString('pt-BR')} · v${esc(q.v || '?')} · ${esc(q.o || '')}</small><br><small>${esc(q.e)}</small></div></div>`).join('')}</div>`
+            ? (() => {
+                const linha = q =>
+                    `<div class="row"><div style="min-width:0;overflow-wrap:anywhere;white-space:normal"><b>${esc(q.n)}</b> <small class="mut">${new Date(q.t).toLocaleString('pt-BR')} · v${esc(q.v || '?')} · ${esc(q.o || '')}</small><br><small>${esc(q.e)}</small></div></div>`,
+                  novos = s.errs.filter(q => String(q.v) === String(__VERSAO__)),
+                  velhos = s.errs.filter(q => !novos.includes(q));
+                return `<div style="max-height:260px;overflow:hidden auto">${novos.length ? novos.map(linha).join('') : `<p class="mut">Nenhum erro na v${esc(__VERSAO__)}.</p>`}${velhos.length ? `<details><summary class="mut" style="cursor:pointer;padding:8px 0">De versões anteriores (${velhos.length})</summary>${velhos.map(linha).join('')}</details>` : ''}</div>`;
+              })()
             : '<p class="mut">Nenhum erro guardado.</p>',
           'Quando o jogo de alguém tropeça num erro e continua, a linha vem para cá. Ficam os 80 mais novos.',
         )}
