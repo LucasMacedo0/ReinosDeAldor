@@ -3,6 +3,8 @@
 export const PET_SKINS = {
   papagaio: { n: 'Papagaio do Além', loja: 'temporada', item: 'pet_papagaio' },
   caranguejo: { n: 'Caranguejo Pirata', loja: 'temporada', item: 'pet_caranguejo' },
+  aguaviva: { n: 'Água-viva Lanterna', loja: 'temporada', item: 'pet_aguaviva' },
+  tubarao: { n: 'Tubarão Fantasma', loja: 'temporada', item: 'pet_tubarao' },
   livro: { n: 'Livro Vivo', loja: 'torre', item: 'sk_livro' },
   polvo: { n: 'Polvo Astral', loja: 'torre', item: 'sk_polvo' },
   sapo: { n: 'Sapo Dourado', loja: 'fichas', p: 3000, d: 'Um sapo de coroa que pula atrás de você.' },

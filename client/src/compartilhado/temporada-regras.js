@@ -119,13 +119,56 @@ export const TP_LOJA = [
   ['tit_caca', 'titulo', 'Caça-Fantasmas do Mar', 3],
   ['tit_almirante', 'titulo', 'Almirante Negro', 3],
 ];
-export const TP_TITULOS = TP_LOJA.filter(q => q[1] === 'titulo').map(q => q[2]);
+/* TRILHA: prêmios de graça, liberados pelo total de moedas ganhas (gastar na loja não faz voltar).
+   [id, tipo, nome, moedas] — tudo só visual e só existe nesta temporada */
+export const TP_TRILHA = [
+  ['tit_grumete', 'titulo', 'Grumete da Maré', 3],
+  ['en_barril', 'movel', 'Barril de Rum', 6],
+  ['r_tinta', 'rastro', 'Rastro de Tinta do Polvo', 9],
+  ['ch_gorro', 'chapeu', 'Gorro de Marujo', 12],
+  ['en_sino', 'movel', 'Sino do Navio', 16],
+  ['aura_santelmo', 'aura', 'Aura do Fogo de Santelmo', 20],
+  ['tit_ondas', 'titulo', 'Lobo das Ondas', 24],
+  ['en_moedas', 'movel', 'Ouro Amaldiçoado', 28],
+  ['pet_aguaviva', 'pet', 'Água-viva Lanterna (visual de pet)', 33],
+  ['r_caveiras', 'rastro', 'Rastro dos Afogados', 38],
+  ['mv_mapa', 'movel', 'Mesa do Mapa', 43],
+  ['ch_polvo', 'chapeu', 'Polvo na Cabeça', 48],
+  ['tit_afogados', 'titulo', 'Caçador de Afogados', 54],
+  ['aura_profunda', 'aura', 'Aura das Profundezas', 60],
+  ['en_caveira', 'movel', 'Caveira com Vela', 66],
+  ['pet_tubarao', 'pet', 'Tubarão Fantasma (visual de pet)', 73],
+  ['r_ouro', 'rastro', 'Rastro de Ouro Maldito', 80],
+  ['mv_sereia', 'movel', 'Estátua da Sereia', 88],
+  ['ch_almirante', 'chapeu', 'Tricórnio do Almirante', 96],
+  ['aura_lua', 'aura', 'Aura da Lua Afogada', 105],
+  ['tit_lenda', 'titulo', 'Lenda da Maré Negra', 115],
+  ['en_tentaculo', 'movel', 'Tentáculo do Kraken', 126],
+  ['asa_arraia', 'asas', 'Asas da Arraia Abissal', 140],
+];
+export const TP_PREMIOS = [...TP_LOJA, ...TP_TRILHA];
+export const TP_TITULOS = TP_PREMIOS.filter(q => q[1] === 'titulo').map(q => q[2]);
+/* entrega o que o total de moedas já liberou; devolve os nomes novos */
+export function tpTrilha(s) {
+  const novos = [];
+  for (const [id, , nome, marco] of TP_TRILHA)
+    if ((s.tot || 0) >= marco && !s.own.includes(id)) {
+      s.own.push(id);
+      novos.push(nome);
+    }
+  return novos;
+}
 
 /* ---------- estado do personagem (chars.srv.tp) ---------- */
 export function tpEstado(st, t) {
   const s = st && st.s === TP_ID ? st : { s: TP_ID, c: 0, own: [], d: null, w: null };
   const dia = tpDia(t),
     sem = tpSemana(t);
+  /* quem já tinha moedas antes da trilha: conta o saldo mais o que gastou */
+  if (s.tot == null) {
+    s.tot = (s.c || 0) + TP_LOJA.reduce((n, q) => n + (s.own.includes(q[0]) ? q[3] : 0), 0);
+    tpTrilha(s);
+  }
   if (!s.d || s.d.n !== dia) s.d = { n: dia, p: 0, q: [], ok: 0 };
   if (!s.w || s.w.n !== sem) s.w = { n: sem, p: [0, 0, 0, 0, 0], q: [[], [], [], [], []], ok: [0, 0, 0, 0, 0], tr: -1 };
   return s;
@@ -190,6 +233,8 @@ export function tpFinaliza(s, i) {
     if (s.d.p < L.d.n) return 'A missão ainda não está completa.';
     s.d.ok = 1;
     s.c += TP_MOEDA_DIA;
+    s.tot = (s.tot || 0) + TP_MOEDA_DIA;
+    tpTrilha(s);
     return TP_MOEDA_DIA;
   }
   const m = L.w[i];
@@ -198,6 +243,8 @@ export function tpFinaliza(s, i) {
   if (s.w.p[i] < m.n) return 'A missão ainda não está completa.';
   s.w.ok[i] = 1;
   s.c += TP_MOEDA_SEM;
+  s.tot = (s.tot || 0) + TP_MOEDA_SEM;
+  tpTrilha(s);
   return TP_MOEDA_SEM;
 }
 export function tpTroca(s, i) {

@@ -61,7 +61,7 @@
 }
 .tp-abas {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 6px;
 }
 .tp-abas button {
@@ -211,4 +211,39 @@
 .tp-vazio {
   text-align: center;
   color: var(--mut, #a99f8a);
+}
+
+/* trilha de prêmios (v133) */
+.tp-barra.tp-larga {
+  height: 22px;
+  margin: 0 0 10px;
+}
+.tp-barra.tp-larga span {
+  line-height: 22px;
+  font-size: 12px;
+}
+.tp-i small {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7fb8a6;
+}
+.tp-i.falta {
+  opacity: 0.82;
+}
+.tp-i.falta canvas,
+.tp-i.falta .tp-tit {
+  filter: saturate(0.45) brightness(0.8);
+}
+.tp-i.prox {
+  opacity: 1;
+  border-color: #e6b84a;
+  box-shadow: 0 0 12px rgba(230, 184, 74, 0.25);
+}
+.tp-marco {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #e6d9a8;
 }

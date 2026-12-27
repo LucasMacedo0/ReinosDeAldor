@@ -1,5 +1,5 @@
 /* Ficha do jogador no mundo: nome, classe, nível e força saem do banco, nunca do que o jogo diz. */
-import { TP_LOJA, TP_TITULOS } from '../../../client/src/compartilhado/temporada-regras.js';
+import { TP_PREMIOS, TP_TITULOS } from '../../../client/src/compartilhado/temporada-regras.js';
 import { skinDona } from '../../../client/src/compartilhado/pet-skins.js';
 import { ARMA_Q, COS_Q, EV_TITS, PET_Q, TIT_Q, TORRE_MARCOS, ficha, pvpLimite } from '../../regras.js';
 import { tem } from '../../comum/tabela.js';
@@ -22,11 +22,11 @@ const TP_DE = {
   look: {
     of: v => /^mare_/.test(v) && 'traje_mare',
     arm: v => v === 'mare' && 'arma_mare',
-    tt: v => (TP_LOJA.find(q => q[1] === 'titulo' && q[2] === v) || [])[0],
+    tt: v => (TP_PREMIOS.find(q => q[1] === 'titulo' && q[2] === v) || [])[0],
   },
 };
 const tpFalta = (id, own) => !!id && !own.includes(id);
-const tpCos = v => (TP_LOJA.some(q => q[0] === v) ? v : '');
+const tpCos = v => (TP_PREMIOS.some(q => q[0] === v) ? v : '');
 function tpTira(m, own, skins = {}) {
   for (const k in TP_DE.look) if (m.look && m.look[k] && tpFalta(TP_DE.look[k](m.look[k]), own)) delete m.look[k];
   if (m.cos) for (const k in m.cos) if (tpFalta(tpCos(m.cos[k]), own)) delete m.cos[k];

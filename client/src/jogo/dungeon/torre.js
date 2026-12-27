@@ -607,7 +607,14 @@ function torreUsa(id) {
   const q = TORRE_LOJA.find(z => z.id === id),
     M = cosmOf(CH);
   if (q.k === 'skin')
-    return log(skinUsa(q.sk) ? (skinAtiva() === q.sk ? `${q.n} em uso.` : `${q.n} guardado.`) : 'Escolha um pet para acompanhar você e tente de novo.', 'b');
+    return log(
+      skinUsa(q.sk)
+        ? skinAtiva() === q.sk
+          ? `${q.n} em uso.`
+          : `${q.n} guardado.`
+        : 'Escolha um pet para acompanhar você e tente de novo.',
+      'b',
+    );
   if (q.k === 'cos') M.on[cosItem(id).t] = id;
   if (q.k === 'of') CH.look.of = trajeLoja(q, CH.cls);
   if (q.k === 'arma') CH.look.arm = 'infinito';
@@ -651,7 +658,7 @@ function ganhaTitulo(n, pq) {
 }
 function openTitulos() {
   const M = CH.tits || [],
-    L = TITULOS(),
+    L = TITULOS().filter(t => t.g !== 'Temporada Maré Negra' || M.includes(t.n)), // da temporada só quem tem vê
     G = [...new Set(L.map(t => t.g))],
     u = CH.look.tt;
   openWin(

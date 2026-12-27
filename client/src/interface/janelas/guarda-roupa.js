@@ -65,6 +65,7 @@ function openWardrobe(tab) {
       t =>
         t.cls === CH.cls &&
         t.tipo !== 'npc' &&
+        (t.tipo !== 'temporada' || w.o.includes(t.id)) && // da temporada só quem tem vê
         (!GR.f || (GR.f === 'meus' ? w.o.includes(t.id) : GR.f === 'lend' ? t.lend && !t.tipo : t.tipo === GR.f)),
     )
       .map(t =>
@@ -97,7 +98,30 @@ function openWardrobe(tab) {
       )
       .join('')}</div>`;
   else if (GR.tab === 'armas')
-    body = `<div class="gr-g">${card('', L.of && TRAJE[L.of] && TRAJE[L.of].arma ? 'Arma do traje' : 'Arma normal', 1, !L.arm, 0, 'Padrão', '<canvas width="96" height="96" data-a=""></canvas>')}${ARMAS_V.map(t => card(t.id, t.n, w.a.includes(t.id), L.arm === t.id, t.raide ? null : t.p, t.temporada ? 'Temporada' : t.raide ? 'Exclusiva' : t.tipo === 'div' ? 'Divina' : t.tipo === 'som' ? 'Sombria' : 'Visual', `<canvas width="96" height="96" data-a="${t.id}"></canvas>`, t.br)).join('')}</div><p class="mut">O dano não muda.</p>`;
+    body = `<div class="gr-g">${card('', L.of && TRAJE[L.of] && TRAJE[L.of].arma ? 'Arma do traje' : 'Arma normal', 1, !L.arm, 0, 'Padrão', '<canvas width="96" height="96" data-a=""></canvas>')}${ARMAS_V.filter(
+      t => !t.temporada || w.a.includes(t.id),
+    )
+      .map(t =>
+        card(
+          t.id,
+          t.n,
+          w.a.includes(t.id),
+          L.arm === t.id,
+          t.raide ? null : t.p,
+          t.temporada
+            ? 'Temporada'
+            : t.raide
+              ? 'Exclusiva'
+              : t.tipo === 'div'
+                ? 'Divina'
+                : t.tipo === 'som'
+                  ? 'Sombria'
+                  : 'Visual',
+          `<canvas width="96" height="96" data-a="${t.id}"></canvas>`,
+          t.br,
+        ),
+      )
+      .join('')}</div><p class="mut">O dano não muda.</p>`;
   else if (GR.tab === 'entradas')
     body = `<div class="gr-g">${ENTRADAS.map(t => card(t.id, t.n, w.e.includes(t.id), (L.en || 'raio') === t.id, t.p, 'Entrada na cidade', `<i class="gr-e" style="--br:${t.c}"></i>`, t.c)).join('')}</div><p class="mut">Aparece para todos quando você chega numa cidade.</p>`;
   else

@@ -531,9 +531,104 @@ const COSM = [
   },
   { id: 'r_almas', t: 'rastro', n: 'Rastro de Almas', p: 600, c: ['#9be37c', '#c8ffd8'], sh: 'skull' },
   /* temporada Maré Negra: só pela loja da temporada */
-  { id: 'asa_fantasma', t: 'asas', n: 'Asas do Galeão Fantasma', p: 0, raide: 1, temp: 1, c: ['#6dffc0'], sp: '#d8fff0' },
+  {
+    id: 'asa_fantasma',
+    t: 'asas',
+    n: 'Asas do Galeão Fantasma',
+    p: 0,
+    raide: 1,
+    temp: 1,
+    c: ['#6dffc0'],
+    sp: '#d8fff0',
+  },
   { id: 'aura_mare', t: 'aura', n: 'Aura do Redemoinho', p: 0, raide: 1, temp: 1, mare: 1, c: ['#2fbf9a', '#d8fff0'] },
-  { id: 'r_mare', t: 'rastro', n: 'Rastro de Espuma Fantasma', p: 0, raide: 1, temp: 1, sh: 'mare', c: ['#6dffc0', '#d8fff0'] },
+  {
+    id: 'r_mare',
+    t: 'rastro',
+    n: 'Rastro de Espuma Fantasma',
+    p: 0,
+    raide: 1,
+    temp: 1,
+    sh: 'mare',
+    c: ['#6dffc0', '#d8fff0'],
+  },
+  /* trilha da temporada: cada um só aparece para quem ganhou */
+  {
+    id: 'r_tinta',
+    t: 'rastro',
+    n: 'Rastro de Tinta do Polvo',
+    p: 0,
+    raide: 1,
+    temp: 1,
+    sh: 'smoke',
+    so: 1,
+    c: ['#12102a', '#3a2a7a', '#6a3fb0'],
+  },
+  {
+    id: 'r_caveiras',
+    t: 'rastro',
+    n: 'Rastro dos Afogados',
+    p: 0,
+    raide: 1,
+    temp: 1,
+    sh: 'skull',
+    c: ['#6dffc0', '#c8fff0'],
+  },
+  {
+    id: 'r_ouro',
+    t: 'rastro',
+    n: 'Rastro de Ouro Maldito',
+    p: 0,
+    raide: 1,
+    temp: 1,
+    sh: 'coin',
+    so: 1,
+    c: ['#d8f06a', '#a8c040', '#f0ffb0'],
+  },
+  { id: 'ch_gorro', t: 'chapeu', n: 'Gorro de Marujo', p: 0, raide: 1, temp: 1 },
+  { id: 'ch_polvo', t: 'chapeu', n: 'Polvo na Cabeça', p: 0, raide: 1, temp: 1 },
+  { id: 'ch_almirante', t: 'chapeu', n: 'Tricórnio do Almirante', p: 0, raide: 1, temp: 1 },
+  {
+    id: 'aura_santelmo',
+    t: 'aura',
+    n: 'Aura do Fogo de Santelmo',
+    p: 0,
+    raide: 1,
+    temp: 1,
+    c: ['#7ae8ff', '#e8fcff'],
+    zap: 1,
+  },
+  {
+    id: 'aura_profunda',
+    t: 'aura',
+    n: 'Aura das Profundezas',
+    p: 0,
+    raide: 1,
+    temp: 1,
+    c: ['#1a6a8a', '#04121c', '#40d0e0'],
+    dark: 1,
+    ghost: 1,
+  },
+  {
+    id: 'aura_lua',
+    t: 'aura',
+    n: 'Aura da Lua Afogada',
+    p: 0,
+    raide: 1,
+    temp: 1,
+    c: ['#d8fff0', '#8ad8c0', '#ffffff'],
+    rays: 1,
+  },
+  {
+    id: 'asa_arraia',
+    t: 'asas',
+    n: 'Asas da Arraia Abissal',
+    p: 0,
+    raide: 1,
+    temp: 1,
+    c: ['#2a7a9a', '#40d0e0'],
+    sp: '#a8f0ff',
+  },
 ];
 /* Santuário em Pesadelo (v120): uma aura com a cor de cada chefe. Só sai da primeira vitória em Pesadelo */
 const PES_AURA = [
@@ -730,6 +825,9 @@ function drawWings(c, e, w, x, by, sc) {
 /* ---------- auras (v92): suaves. Um anel fino no chão, quase transparente, com o enfeite de cada uma girando devagar, e uma luz de vez em quando.
    [enfeite, quantos, segundo enfeite, quantos]. Cada desenho é feito uma vez e só gira ---------- */
 const AURA92 = {
+  aura_santelmo: ['chama', 8, 'estrela', 4],
+  aura_profunda: ['gota', 7, 'espiral', 3],
+  aura_lua: ['crescente', 4, 'ponto', 10],
   aura_ouro: ['losango', 4, 'ponto', 8],
   aura_sombra: ['meia', 3, 'arco', 2],
   aura_gelo: ['floco', 6, 'risco', 12],
@@ -1154,7 +1252,58 @@ function drawHat(c, e, h, x, by, sc) {
     };
   c.save();
   if (sd) c.translate(sd * 1.5 * sc, 0);
-  if (h === 'ch_coroa') {
+  if (h === 'ch_gorro') {
+    for (let i = 0; i < 4; i++) px(-7 + i * 0.6, -1 - i * 2.4, 14 - i * 1.2, 2.4, i % 2 ? '#f4f0e8' : '#1f6a7a');
+    px(-7.5, 1, 15, 2.4, '#14424e');
+    px(-2, -12, 4, 3.4, '#c02438');
+  } else if (h === 'ch_polvo') {
+    c.fillStyle = '#8a4ac8';
+    c.beginPath();
+    c.ellipse(x, hy - 5 * sc, 8 * sc, 7 * sc, 0, 0, 7);
+    c.fill();
+    c.strokeStyle = '#8a4ac8';
+    c.lineCap = 'round';
+    c.lineWidth = 2.6 * sc;
+    const onda = Math.sin(now / 260) * 1.5;
+    for (const [a, d] of [
+      [-7, -5],
+      [-4, -1],
+      [4, 1],
+      [7, 5],
+    ]) {
+      c.beginPath();
+      c.moveTo(x + a * sc * 0.6, hy - 1 * sc);
+      c.quadraticCurveTo(x + a * sc * 1.4, hy + (3 + onda) * sc, x + (a + d) * sc, hy + (6 - onda) * sc);
+      c.stroke();
+    }
+    if (!back)
+      for (const a of [-4, 1]) {
+        px(a, -7, 3, 3.4, '#ffffff');
+        px(a + 1, -6, 1.4, 2, '#14101c');
+      }
+  } else if (h === 'ch_almirante') {
+    c.fillStyle = '#12303a';
+    c.beginPath();
+    c.moveTo(x - 13 * sc, hy);
+    c.quadraticCurveTo(x - 6 * sc, hy - 14 * sc, x, hy - 9 * sc);
+    c.quadraticCurveTo(x + 6 * sc, hy - 14 * sc, x + 13 * sc, hy);
+    c.quadraticCurveTo(x, hy + 4 * sc, x - 13 * sc, hy);
+    c.fill();
+    c.strokeStyle = '#e6b84a';
+    c.lineWidth = 1.4 * sc;
+    c.stroke();
+    if (!back) {
+      px(-2.5, -8, 5, 4, '#6dffc0');
+      px(-1.5, -7, 1, 1.4, '#06201a');
+      px(0.5, -7, 1, 1.4, '#06201a');
+    }
+    c.strokeStyle = '#d8fff0';
+    c.lineWidth = 2.4 * sc;
+    c.beginPath();
+    c.moveTo(x + 7 * sc, hy - 6 * sc);
+    c.quadraticCurveTo(x + 15 * sc, hy - 18 * sc, x + 6 * sc, hy - 19 * sc);
+    c.stroke();
+  } else if (h === 'ch_coroa') {
     px(-7, -2, 14, 5, '#e8b440');
     px(-7, -6, 3, 4, '#e8b440');
     px(-1.5, -7, 3, 5, '#e8b440');
@@ -1450,7 +1599,16 @@ function cosTrail(e, r) {
   if (C.sh === 'mare') {
     /* a espuma fica no chão e solta bolhas */
     part({ ...o, col: '#6dffc0', shape: 'smoke', s0: 3.6, s1: 8, a: 0.24, life: 1300 });
-    part({ ...o, col: '#d8fff0', col2: 'rgba(109,255,192,.3)', shape: 'bubble', s0: 1.4, s1: 3, vy: rnd(-14, -7), vx: rnd(-4, 4) });
+    part({
+      ...o,
+      col: '#d8fff0',
+      col2: 'rgba(109,255,192,.3)',
+      shape: 'bubble',
+      s0: 1.4,
+      s1: 3,
+      vy: rnd(-14, -7),
+      vx: rnd(-4, 4),
+    });
     part({ ...o, x: o.x + rnd(-6, 6), col: '#d8fff0', shape: 'spark', s0: 2.6, life: 700 });
     return;
   }
@@ -1536,7 +1694,9 @@ function openCosmetics() {
     )
       .map(([k, n]) => `<button data-ct="${k}" aria-pressed="${cosTab === k}">${n}</button>`)
       .join('')}</div>
-    <div class="cos-g">${cosTab === 'pet' ? cartasPet() : ''}${COSM.filter(c => c.t === cosTab)
+    <div class="cos-g">${cosTab === 'pet' ? cartasPet() : ''}${COSM.filter(
+      c => c.t === cosTab && (!c.temp || M.owned.includes(c.id)),
+    )
       .map(c => {
         const own = M.owned.includes(c.id),
           on = M.on[c.t] === c.id;
@@ -1600,6 +1760,7 @@ function temSkin(k) {
 }
 function cartasPet() {
   return Object.entries(PET_SKINS)
+    .filter(([k, q]) => q.loja !== 'temporada' || temSkin(k)) // os da temporada só aparecem para quem tem
     .sort((a, b) => (a[1].loja === 'fichas' ? 0 : 1) - (b[1].loja === 'fichas' ? 0 : 1))
     .map(([k, q]) => {
       const on = skinAtiva() === k;

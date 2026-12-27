@@ -2,7 +2,7 @@
    O jogo avisa o que aconteceu; aqui cada aviso passa por ritmo, lugar, grupo e, quando dá, pelo que o próprio
    servidor viu (elite sorteada, andar da Torre salvo, invasão e chefes do mundo). */
 import {
-  TP_LOJA,
+  TP_PREMIOS,
   TP_PRAZO_ENTREGA,
   TP_CIDADES,
   tpAtiva,
@@ -126,9 +126,9 @@ export function tpAvisos(s, r, L, a, t) {
 export function temporadaConfere(c, own) {
   const tem = id => own.includes(id);
   if (c.cosm) {
-    if (Array.isArray(c.cosm.owned)) c.cosm.owned = c.cosm.owned.filter(k => !TP_LOJA.some(q => q[0] === k) || tem(k));
+    if (Array.isArray(c.cosm.owned)) c.cosm.owned = c.cosm.owned.filter(k => !TP_PREMIOS.some(q => q[0] === k) || tem(k));
     for (const k in c.cosm.on || {})
-      if (TP_LOJA.some(q => q[0] === c.cosm.on[k]) && !tem(c.cosm.on[k])) c.cosm.on[k] = null;
+      if (TP_PREMIOS.some(q => q[0] === c.cosm.on[k]) && !tem(c.cosm.on[k])) c.cosm.on[k] = null;
   }
   if (!tem('traje_mare')) {
     if (c.ward && Array.isArray(c.ward.o)) c.ward.o = c.ward.o.filter(k => !/^mare_/.test(k));
@@ -140,7 +140,7 @@ export function temporadaConfere(c, own) {
     if (c.ward && Array.isArray(c.ward.a)) c.ward.a = c.ward.a.filter(k => k !== 'mare');
     if (c.look && c.look.arm === 'mare') c.look.arm = null;
   }
-  for (const [id, tipo, nome] of TP_LOJA) {
+  for (const [id, tipo, nome] of TP_PREMIOS) {
     if (tipo === 'titulo' && !tem(id)) {
       if (Array.isArray(c.tits)) c.tits = c.tits.filter(k => k !== nome);
       if (c.look && c.look.tt === nome) c.look.tt = '';

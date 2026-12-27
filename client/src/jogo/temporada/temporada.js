@@ -22,7 +22,7 @@ import { partyOn } from '../heroi/grupo.js';
 import { log, banner } from '../../interface/base.js';
 import { sfx } from '../../motor/audio.js';
 import {
-  TP_LOJA,
+  TP_PREMIOS,
   tpAtiva,
   tpCompra,
   tpConta,
@@ -40,17 +40,32 @@ import { TPEV } from './avisos.js';
 const PECAS = {};
 const atlas = new Image();
 function peca(n) {
-  if (!atlas.src) atlas.src = 'assets/temporada/moveis.webp?v=128';
+  if (!atlas.src) atlas.src = 'assets/temporada/moveis.webp?v=133';
   const r = PECAS[n];
   if (!r) return null;
   return { im: atlas.complete && atlas.naturalWidth ? atlas : vazio, r };
 }
 const vazio = document.createElement('canvas');
 vazio.width = vazio.height = 1;
-const CONFORTO = { mv_leme: 9, mv_canhao: 9, mv_bau: 10, en_lanterna: 4, en_bandeira: 4, en_ancora: 4, en_garrafa: 5 };
+const CONFORTO = {
+  mv_leme: 9,
+  mv_canhao: 9,
+  mv_bau: 10,
+  en_lanterna: 4,
+  en_bandeira: 4,
+  en_ancora: 4,
+  en_garrafa: 5,
+  en_barril: 4,
+  en_sino: 5,
+  en_moedas: 6,
+  mv_mapa: 10,
+  en_caveira: 5,
+  mv_sereia: 11,
+  en_tentaculo: 8,
+};
 function registraPecas(L) {
   Object.assign(PECAS, L);
-  for (const [id, tipo, nome] of TP_LOJA)
+  for (const [id, tipo, nome] of TP_PREMIOS)
     if (tipo === 'movel' && PECAS[id])
       FURN[id] = {
         n: nome,
@@ -69,9 +84,8 @@ function registraPecas(L) {
     return s0(s);
   });
 }
-for (const [, tipo, nome] of TP_LOJA)
-  if (tipo === 'titulo')
-    TIT_EXTRA.push({ n: nome, c: '#6dffc0', g: 'Temporada Maré Negra', d: 'Prêmio da loja da temporada' });
+for (const [, tipo, nome] of TP_PREMIOS)
+  if (tipo === 'titulo') TIT_EXTRA.push({ n: nome, c: '#6dffc0', g: 'Temporada Maré Negra', d: 'Prêmio da temporada' });
 
 registraPecas({
   mv_leme: [0, 0, 64, 72],
@@ -85,6 +99,13 @@ registraPecas({
   xis: [506, 0, 68, 44],
   carroca: [574, 0, 96, 68],
   posto: [670, 0, 56, 66],
+  en_barril: [726, 0, 48, 52],
+  en_sino: [774, 0, 52, 62],
+  en_moedas: [826, 0, 62, 46],
+  mv_mapa: [888, 0, 80, 58],
+  en_caveira: [968, 0, 40, 56],
+  mv_sereia: [1008, 0, 60, 80],
+  en_tentaculo: [1068, 0, 58, 84],
 });
 
 /* ---------- estado ---------- */
@@ -111,15 +132,15 @@ function entrega(s) {
       }
     };
   const M = (CH.cosm = CH.cosm || { owned: [], on: {} });
-  for (const [id] of TP_LOJA) if (tem(id) && COSM.some(c => c.id === id)) poe(M.owned, id);
+  for (const [id] of TP_PREMIOS) if (tem(id) && COSM.some(c => c.id === id)) poe(M.owned, id);
   const w = (CH.ward = CH.ward || {});
   w.o = w.o || [];
   w.a = w.a || [];
   if (tem('traje_mare')) poe(w.o, 'mare_' + CH.cls.slice(0, 3));
   if (tem('arma_mare')) poe(w.a, 'mare');
-  for (const [id, tipo, nome] of TP_LOJA) {
+  for (const [id, tipo, nome] of TP_PREMIOS) {
     if (!tem(id)) continue;
-    if (tipo === 'titulo') ganhaTitulo(nome, 'loja da temporada');
+    if (tipo === 'titulo') ganhaTitulo(nome, 'temporada');
     if (tipo === 'movel' && CH.house) {
       const H = CH.house;
       H.stock = H.stock || {};
@@ -133,7 +154,11 @@ function entrega(s) {
 }
 
 function recebe(s) {
-  const antes = TP.s && TP.cid === CH.id ? prontas(TP.s) : null;
+  const antes = TP.s && TP.cid === CH.id ? prontas(TP.s) : null,
+    tinha = TP.s && TP.cid === CH.id ? TP.s.own : null;
+  if (tinha)
+    for (const [id, , nome] of TP_PREMIOS)
+      if ((s.own || []).includes(id) && !tinha.includes(id)) log(`Prêmio da temporada: ${nome}.`, 'y');
   DONO.tp = s.own || [];
   TP.s = s;
   TP.cid = CH.id;
@@ -288,6 +313,5 @@ setInterval(() => {
     } else entrega(TP.s); // casa criada depois da compra também recebe os móveis
   } else if (ativa()) estado();
 }, 4000);
-
 
 export { TP, estado, acao, ativa, agora, atualiza, aviso, registraPecas, peca, prontas };

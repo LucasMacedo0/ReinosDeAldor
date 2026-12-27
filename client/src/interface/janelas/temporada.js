@@ -12,7 +12,7 @@ import { effLook, folhaDe } from '../../motor/personagem/aparencia.js';
 import { drawSprite } from '../../motor/personagem/sprites.js';
 import { armaCarta } from '../../motor/personagem/armas.js';
 import { ensureSprites } from '../../motor/carregador.js';
-import { cosFront, cosBack, cosmOf, equipCos } from '../../jogo/heroi/cosmeticos.js';
+import { cosFront, cosBack, cosmOf, equipCos, cosItem } from '../../jogo/heroi/cosmeticos.js';
 import { refreshLook } from '../../jogo/mundo/viagem.js';
 import { ic, openWin, SCREEN } from '../base.js';
 import {
@@ -23,6 +23,8 @@ import {
   TP_MOEDA_SEM,
   TP_NOME,
   TP_PEDACOS,
+  TP_PREMIOS,
+  TP_TRILHA,
   tpMissoes,
 } from '../../compartilhado/temporada-regras.js';
 import { TP, estado, acao, ativa, agora, atualiza, peca, prontas } from '../../jogo/temporada/temporada.js';
@@ -86,21 +88,23 @@ const trajeId = () => 'mare_' + CH.cls.slice(0, 3);
 const emUso = (id, tipo, nome) =>
   tipo === 'asas'
     ? cosmOf(CH).on.asas === id
-    : tipo === 'aura'
-      ? cosmOf(CH).on.aura === id
-      : tipo === 'rastro'
-        ? cosmOf(CH).on.rastro === id
-        : tipo === 'traje'
-          ? CH.look.of === trajeId()
-          : tipo === 'arma'
-            ? CH.look.arm === 'mare'
-            : tipo === 'titulo'
-              ? CH.look.tt === nome
-              : tipo === 'pet'
-                ? skinAtiva() === id.slice(4)
-                : false;
+    : tipo === 'chapeu'
+      ? cosmOf(CH).on.chapeu === id
+      : tipo === 'aura'
+        ? cosmOf(CH).on.aura === id
+        : tipo === 'rastro'
+          ? cosmOf(CH).on.rastro === id
+          : tipo === 'traje'
+            ? CH.look.of === trajeId()
+            : tipo === 'arma'
+              ? CH.look.arm === 'mare'
+              : tipo === 'titulo'
+                ? CH.look.tt === nome
+                : tipo === 'pet'
+                  ? skinAtiva() === id.slice(4)
+                  : false;
 function usa(id, tipo, nome) {
-  if (tipo === 'asas' || tipo === 'aura' || tipo === 'rastro') equipCos(id);
+  if (tipo === 'asas' || tipo === 'aura' || tipo === 'rastro' || tipo === 'chapeu') equipCos(id);
   else if (tipo === 'pet') {
     if (!skinUsa(id.slice(4))) return 'Escolha um pet para acompanhar você e tente de novo.';
   } else {
@@ -142,6 +146,39 @@ function abaLoja(s) {
         .map(q => cartaoLoja(s, q))
         .join('')}</div>`,
   ).join('');
+}
+
+/* ---------- trilha: prêmios de graça pelo total de moedas ganhas ---------- */
+const NOME_TIPO = {
+  titulo: 'Título',
+  movel: 'Para a casa',
+  rastro: 'Rastro',
+  chapeu: 'Chapéu',
+  aura: 'Aura',
+  pet: 'Pet',
+  asas: 'Asas',
+};
+function abaTrilha(s) {
+  const tot = s.tot || 0,
+    prox = TP_TRILHA.find(q => q[3] > tot),
+    ganhos = TP_TRILHA.filter(q => s.own.includes(q[0])).length;
+  const topo = `<div class="tp-sec"><h4>Trilha da maré</h4><small>${ganhos} de ${TP_TRILHA.length}. Cada moeda ganha anda a trilha, mesmo depois de gasta.</small></div>
+    <div class="tp-barra tp-larga" role="progressbar" aria-valuemin="0" aria-valuemax="${prox ? prox[3] : tot}" aria-valuenow="${tot}"><i style="width:${prox ? Math.min(100, (100 * tot) / prox[3]) : 100}%"></i><span>${prox ? `${tot} / ${prox[3]} moedas para ${esc(prox[2])}` : 'Trilha completa'}</span></div>`;
+  const cartas = TP_TRILHA.map(([id, tipo, nome, marco]) => {
+    const tem = s.own.includes(id),
+      on = tem && emUso(id, tipo, nome);
+    const botao = !tem
+      ? `<span class="tp-marco">${moeda}${marco}</span>`
+      : tipo === 'movel'
+        ? '<span class="tp-ok">No depósito da casa</span>'
+        : `<button class="${on ? 'sbtn' : 'gbtn'}" data-usa="${id}">${on ? 'Tirar' : 'Usar'}</button>`;
+    const previa =
+      tipo === 'titulo'
+        ? `<div class="tp-tit">${esc(nome)}</div>`
+        : `<canvas data-pv="${id}" data-tipo="${tipo}" width="192" height="192" role="img" aria-label="${esc(nome)}"></canvas>`;
+    return `<div class="tp-i${tem ? ' tem' : ' falta'}${prox && prox[0] === id ? ' prox' : ''}"><small>${NOME_TIPO[tipo]}</small>${previa}<b>${esc(nome.replace(' (visual de pet)', ''))}</b>${botao}</div>`;
+  }).join('');
+  return `${topo}<div class="tp-g">${cartas}</div>`;
 }
 
 /* ---------- prévias ---------- */
@@ -206,14 +243,16 @@ function pintaPrevia(c, t) {
         f = 1 + (Math.floor(t / 140) % 6);
       g.drawImage(im, f * fw, 2 * fw, fw, fw, -34, -62, 260, 260);
     }
-  } else if (tipo === 'asas') desenhaHeroi(g, { ...on, asas: id }, null, t);
+  } else if (tipo === 'chapeu') desenhaHeroi(g, { ...on, asas: null, chapeu: id }, null, t);
+  else if (tipo === 'asas') desenhaHeroi(g, { ...on, asas: id }, null, t);
   else if (tipo === 'aura') desenhaHeroi(g, { ...on, aura: id }, null, t);
   else if (tipo === 'traje') desenhaHeroi(g, { ...on, asas: null }, folhaTraje(), t);
   else if (tipo === 'rastro') {
     for (let i = 0; i < 16; i++) {
       const f = (t / 900 + i / 16) % 1;
       g.globalAlpha = (1 - f) * 0.85;
-      g.fillStyle = i % 3 ? '#6dffc0' : '#d8fff0';
+      const cor = cosItem(id).c;
+      g.fillStyle = cor[i % cor.length];
       g.beginPath();
       g.arc(96 - f * 84, 168 - Math.sin(f * 9 + i) * 8 - f * 14, 3 + 5 * (1 - f), 0, 7);
       g.fill();
@@ -247,10 +286,11 @@ function html() {
   return `<div class="tp">${topo}
     <div class="tp-abas" role="tablist">
       <button role="tab" aria-selected="${VIS.aba === 'missoes'}" data-aba="missoes">Missões${n ? `<i>${n}</i>` : ''}</button>
+      <button role="tab" aria-selected="${VIS.aba === 'trilha'}" data-aba="trilha">Trilha</button>
       <button role="tab" aria-selected="${VIS.aba === 'loja'}" data-aba="loja">Loja</button>
     </div>
     ${VIS.msg ? `<p class="tp-msg">${esc(VIS.msg)}</p>` : ''}
-    ${VIS.aba === 'loja' ? abaLoja(s) : abaMissoes(s)}
+    ${VIS.aba === 'loja' ? abaLoja(s) : VIS.aba === 'trilha' ? abaTrilha(s) : abaMissoes(s)}
   </div>`;
 }
 const aberta = () => !document.getElementById('win').hidden && !!document.querySelector('#winB .tp');
@@ -306,11 +346,11 @@ function openTemporada() {
       });
       liga('[data-usa]', x =>
         faz(async () => {
-          const q = TP_LOJA.find(v => v[0] === x.dataset.usa);
+          const q = TP_PREMIOS.find(v => v[0] === x.dataset.usa);
           return usa(q[0], q[1], q[2]);
         }),
       );
-      ensureSprites(['m3:pet_papagaio', 'm3:pet_caranguejo']);
+      ensureSprites(['m3:pet_papagaio', 'm3:pet_caranguejo', 'm3:pet_aguaviva', 'm3:pet_tubarao']);
       visiveis = [...b.querySelectorAll('canvas[data-pv]')];
       visiveis.forEach(c => {
         if (c.dataset.tipo === 'arma') armaCarta(c, CH.cls, 5, 'mare');
