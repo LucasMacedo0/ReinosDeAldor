@@ -452,11 +452,24 @@ cv.addEventListener(
 const questPede = () => {
   if (window.ONLINE && OL.on) olSend({ t: 'ql' });
 };
+/* o que se conta de cada portal */
+const LORE = {
+  q1: 'O jardineiro do rei plantou os mortos junto das rosas para economizar adubo. Elas gostaram. Hoje o jardim colhe sozinho quem passa pelo portão.',
+  q2: 'Os sacerdotes selaram a rainha viva sob a areia e juraram silêncio. Nas noites sem vento ainda se ouve alguém raspando a pedra por baixo.',
+  q3: 'O navio afundou com os porões trancados por fora. A tripulação levou cem anos para quebrar a porta, e agora procura quem girou a chave.',
+  q4: 'O relojoeiro parou todos os ponteiros no minuto em que a filha morreu. Quem entra na torre não envelhece, mas também não consegue mais sair dela.',
+  q5: 'A última fogueira da aldeia queimou até as cadeiras. Os moradores continuam lá, sentados no chão, esperando o degelo de olhos abertos.',
+  q6: 'Os mineiros cavaram fundo atrás de ouro e acharam algo quente que respirava. Nenhum voltou. As picaretas seguem batendo lá embaixo.',
+  q7: 'Cada casulo pendurado no teto tem um nome bordado. Alguns ainda se mexem quando ouvem o próprio nome. Não responda se ouvir o seu.',
+  q8: 'A cidade subiu ao céu para fugir da guerra e esqueceu como descer. O que sobrou do povo reza para o trovão, e o trovão atende.',
+  q9: 'Um mago cobriu as paredes de espelhos para nunca ficar sozinho. Um dos reflexos aprendeu a andar, e ninguém sabe qual dos dois saiu do salão.',
+  q10: 'O primeiro rei trocou o nome de todos os súditos por uma coroa que não apodrece. Ele continua no trono, contando quem ainda falta.',
+};
 function openQuests() {
   questPede();
   openWin(
     'Quests do Santuário',
-    `<p class="say">“Dez portais, dez mundos. Ninguém vai cronometrar você, e ninguém vai ter pena.”</p><p>Entre sozinho ou com até 4 amigos. Não há limite de tempo, de vidas nem de poções, mas quem cai <b>recomeça do início</b> e o chefe volta inteiro. Não existe modo automático aqui.</p><div class="qsl">${Object.values(
+    `<p class="say">“Dez portais, dez lugares onde algo deu muito errado. Ninguém vai cronometrar você, e ninguém vai ter pena.”</p><p>Entre sozinho ou com até 4 amigos. Não há limite de tempo, de vidas nem de poções, mas quem cai <b>recomeça do início</b> e o chefe volta inteiro. Não existe modo automático aqui.</p><div class="qsl">${Object.values(
       QUESTS,
     )
       .map(Q => {
@@ -500,7 +513,7 @@ function openQuest(id) {
       reflexo: 'Achar o verdadeiro',
     };
   const lider = sala && sala.mem[0].id === OL.me;
-  let h = `<div class="qs-h" style="--c:rgb(${B.cor})"><i class="gig-p" style="background-image:url('${B.art}')"></i><div><h3>${esc(Q.n)}</h3><p class="mut">${esc(Q.sub)}</p><p><b class="${ok ? 'up' : 'down'}">Nível ${fmt(Q.nv)}</b> · chefe: <b>${esc(B.n)}</b></p><p>${Q.etapas.map((q, i) => `<span class="chip">${i + 1}ª sala: ${ET[q.t]}</span>`).join('')}<span class="chip">Chefe em 3 fases</span></p></div></div>
+  let h = `<div class="qs-h" style="--c:rgb(${B.cor})"><i class="gig-p" style="background-image:url('${B.art}')"></i><div><h3>${esc(Q.n)}</h3><p class="mut">${esc(Q.sub)}</p>${LORE[id] ? `<p class="qs-lore">${LORE[id]}</p>` : ''}<p><b class="${ok ? 'up' : 'down'}">Nível ${fmt(Q.nv)}</b> · chefe: <b>${esc(B.n)}</b></p><p>${Q.etapas.map((q, i) => `<span class="chip">${i + 1}ª sala: ${ET[q.t]}</span>`).join('')}<span class="chip">Chefe em 3 fases</span></p></div></div>
     <div class="sl-m"><div class="sl-c"><b>Prêmio principal</b><small>${esc(Q.premio.txt)} e ouro</small><span class="${f ? 'mut' : 'up'}">${f ? 'Já recebido' : 'Uma vez por personagem'}</span></div><div class="sl-c"><b>Prêmio menor</b><small>Ouro, materiais, gemas e 5% de chance de uma Gema Mítica</small><span class="${e > 0 ? 'mut' : 'up'}">${e > 0 ? 'Volta em ' + durTxt(e) : 'Disponível (a cada 3 dias)'}</span></div></div>`;
   if (f || isAdm())
     h += `<button class="nop" data-a="pes" role="switch" aria-checked="${!!pes}"><span><b>Pesadelo</b><small>O mesmo portal, com tudo muito mais forte. ${pesFeito(id) ? 'Você já tem o visual deste chefe: daqui em diante rende ouro.' : `Na primeira vitória você ganha ${esc(cosItem('pes_' + id).n)} e as gemas do prêmio principal de novo.`}</small></span><i></i></button>`;

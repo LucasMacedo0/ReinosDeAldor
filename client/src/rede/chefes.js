@@ -1,4 +1,5 @@
 import './partidas.js'; // ordem de carga
+import { ronda } from '../jogo/dungeon/sombrio.js';
 import { T, clamp, $, fmt, cheb } from '../core/util.js';
 import { STATS } from '../regras/atributos.js';
 import { CH } from '../servicos/conta.js';
@@ -65,6 +66,7 @@ function mapaChefe(m) {
   M.raide = 1;
   M.exit = null;
   M.amb = (Q && Q.amb) || [r0 * 0.08, g0 * 0.08, b0 * 0.14 + 14, 0.44];
+  if (Q) M.amb = [M.amb[0] * 0.6, M.amb[1] * 0.6, M.amb[2] * 0.6, Math.min(0.72, M.amb[3] + 0.18)];
   for (let i = 0; i < W * H; i++) M.blk[i] = '#~'.includes(rows[(i / W) | 0][i % W]) ? 1 : 0;
   for (let y = 5; y <= 8; y++) for (let x = 14; x <= 23; x++) M.blk[y * W + x] = 1;
   g.save();
@@ -98,6 +100,12 @@ function mapaChefe(m) {
     g.stroke();
   }
   g.globalCompositeOperation = 'source-over';
+  if (Q) {
+    /* quests: chão mais escuro, sangue, rachaduras e a roda de velas e estacas */
+    g.fillStyle = 'rgba(8,4,14,.28)';
+    g.fillRect(0, 0, W * T, H * T);
+    ronda(M, cx, cy, 11.6 * T, g);
+  }
   if (B.m.selos)
     for (const [x, y] of m.selos) {
       const X = x * T + 16,

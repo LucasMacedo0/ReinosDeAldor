@@ -1,4 +1,5 @@
 import './valdoria-principal.js'; // ordem de carga
+import { escurece } from '../dungeon/sombrio.js';
 import { D4, T, cheb, pick } from '../../core/util.js';
 import { ADMF } from '../../servicos/conta.js';
 import { $set_eid, eid, MAP, P, now, NPCE, MONS, A } from '../../core/estado.js';
@@ -191,9 +192,10 @@ function buildDungeon(d) {
           decoAnim(M, 'web', x * T, y * T);
         }
   M.ground = g;
-  if (d.deco) decoDungeon(M, d.deco, wall);
   if (!M.start) M.start = M.spawns[0];
   if (!M.boss) M.boss = M.spawns[M.spawns.length - 1];
+  escurece(M, d, rows, c);
+  if (d.deco) decoDungeon(M, d.deco, wall);
   return M;
 }
 /* enfeites, estradas e luzes que o ADM colocou neste andar (andares[i].deco) */
