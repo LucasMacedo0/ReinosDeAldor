@@ -32,7 +32,7 @@ import { aquecerChao, soltaChao } from '../../motor/desenho/chao.js';
 import { CIDADE_INICIAL } from './valdoria-principal.js';
 import { buildDungeon, isBlk, ent } from './mapas.js';
 import { FLOORS_PER, maxMon, floorInfo } from '../dungeon/andares.js';
-import { mineSetup, mineLevel } from '../dungeon/minas.js';
+import { mineCarrega, mineSetup, mineLevel } from '../dungeon/minas.js';
 import { spawnBoss, spawnMon } from '../combate/monstros.js';
 import { spawnPet } from '../pets/aliados.js';
 import { spawnDummies } from '../combate/fantoches.js';
@@ -196,7 +196,8 @@ async function startRun(d, floor, mode) {
     return;
   }
   const all = new Set([...d.monstros, d.chefe]);
-  for (const a of d.andares || []) {
+  /* a mina carrega uma camada de cada vez (mineCarrega) */
+  for (const a of d.mina ? [] : d.andares || []) {
     (a.monstros || []).forEach(k => all.add(k));
     if (a.chefe) all.add(a.chefe);
   }
@@ -213,6 +214,7 @@ async function startRun(d, floor, mode) {
   try {
     await Promise.all([
       ensureSprites(keys),
+      d.mina ? mineCarrega(floor) : 0,
       ...[d.tema, (CAV[d.cav || d.id] || {}).tex]
         .filter(t => t && !A.theme[t])
         .map(t => img('assets/dungeon/' + t + '.webp?v=34').then(i => (A.theme[t] = i))),

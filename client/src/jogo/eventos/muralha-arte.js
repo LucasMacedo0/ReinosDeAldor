@@ -1,5 +1,6 @@
 /* Desenhos de A MURALHA: o chão dos três caminhos e do pátio, a muralha em três estados, a Chama, as balistas e as armadilhas. */
 import './sobrevivencia-arte.js'; // ordem de carga
+import { detalhaChao } from './detalhes-chao.js';
 import { now } from '../../core/estado.js';
 import { FLOORS } from '../../dados/pisos.js';
 import { flames, gq } from '../../motor/desenho/quadro.js';
@@ -106,6 +107,13 @@ function pinta(C, K) {
   g.setLineDash([22, 4]);
   g.stroke();
   g.restore();
+  /* campo de batalha em cima, pátio gasto embaixo */
+  const pes = C.O.filter(o => o.w).map(o => [o.x * T, o.y * T]);
+  detalhaChao(g, sorteio(1621), 'muralha', [0, 0, W, 14.6 * T], { pes: pes.filter(p => p[1] < 14.6 * T), q: 1.5 });
+  detalhaChao(g, sorteio(1622), 'muralha', [0, MR.PATIO * T + 20, W, H], {
+    livre: (x, y) => Math.hypot(x - MR.chama.x * T, (y - MR.chama.y * T) / 0.62) > 130,
+    pes: pes.filter(p => p[1] > MR.PATIO * T),
+  });
   /* a borda de fora escurece */
   for (const [x0, y0, x1, y1] of [
     [T * 1.6, 0, -MX, 0],

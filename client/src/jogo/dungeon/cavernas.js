@@ -73,6 +73,54 @@ function mancha(c, x, y, r, cor, a, modo) {
   if (modo) c.globalCompositeOperation = 'source-over';
 }
 
+/* coloca objetos sem fechar caminho: cada peça só fica se todo o resto continuar ligado ao começo.
+   ch(x, y) = letra do mapa; longe(x, y, n) = a n quadros do começo, da saída e do chefe */
+function kitObjetos(M, ch, longe) {
+  const W = M.W,
+    H = M.H;
+  const conta = () => {
+      const V = new Uint8Array(W * H),
+        q = [M.start[1] * W + M.start[0]];
+      let n = 0;
+      V[q[0]] = 1;
+      while (q.length) {
+        const k = q.pop();
+        n++;
+        for (const j of [k + 1, k - 1, k + W, k - W])
+          if (!V[j] && !M.blk[j]) {
+            V[j] = 1;
+            q.push(j);
+          }
+      }
+      return n;
+    },
+    poe = (s, x, y, sc = 1, forca = 0) => {
+      const S = objSrc(s);
+      if (!S || !S.r) return false;
+      const [, , w, h] = S.r,
+        piso = s.startsWith('x:ch_') || s === 'd:bones',
+        by = (y + 1) * T - 3,
+        o = { s, x: x * T + 16 - w / 2, y: by - h, by: s === 'd:bones' ? y * T : by };
+      if (piso && s !== 'd:bones') o.y = y * T + 16 - h / 2;
+      if (sc !== 1) o.sc = sc;
+      if (s === 'd:web') o.y -= 12;
+      if (!piso && !SEM_PE.test(s)) {
+        const F = objFoot(o).filter(([a, b]) => a > 0 && b > 0 && a < W - 1 && b < H - 1 && !M.blk[b * W + a]);
+        if (F.some(([a, b]) => !'.,'.includes(ch(a, b)) || !longe(a, b, forca ? 2 : 3))) return false;
+        const n = conta();
+        for (const [a, b] of F) M.blk[b * W + a] = 1;
+        if (conta() !== n - F.length) {
+          for (const [a, b] of F) M.blk[b * W + a] = 0;
+          return false;
+        }
+      }
+      M.objs.push(o);
+      if (s.startsWith('d:')) decoAnim(M, s, x * T, y * T);
+      return true;
+    };
+  return { conta, poe };
+}
+
 /* rows = mapa em texto; c = tela do chão; TI = textura do tema */
 function pintaCaverna(M, d, rows, c, TI) {
   const C = CAV[d.cav];
@@ -149,47 +197,9 @@ function pintaCaverna(M, d, rows, c, TI) {
             pedra(c, R, px + 16 + s * (15 - R() * 5), py + n * 8 + R() * 8, 5 + R() * 5, alto);
     }
 
+  if (d.soChao) return;
   /* ---------- objetos ---------- */
-  const conta = () => {
-      const V = new Uint8Array(W * H),
-        q = [M.start[1] * W + M.start[0]];
-      let n = 0;
-      V[q[0]] = 1;
-      while (q.length) {
-        const k = q.pop();
-        n++;
-        for (const j of [k + 1, k - 1, k + W, k - W])
-          if (!V[j] && !M.blk[j]) {
-            V[j] = 1;
-            q.push(j);
-          }
-      }
-      return n;
-    },
-    poe = (s, x, y, sc = 1, forca = 0) => {
-      const S = objSrc(s);
-      if (!S || !S.r) return false;
-      const [, , w, h] = S.r,
-        piso = s.startsWith('x:ch_') || s === 'd:bones',
-        by = (y + 1) * T - 3,
-        o = { s, x: x * T + 16 - w / 2, y: by - h, by: s === 'd:bones' ? y * T : by };
-      if (piso && s !== 'd:bones') o.y = y * T + 16 - h / 2;
-      if (sc !== 1) o.sc = sc;
-      if (s === 'd:web') o.y -= 12;
-      if (!piso && !SEM_PE.test(s)) {
-        const F = objFoot(o).filter(([a, b]) => a > 0 && b > 0 && a < W - 1 && b < H - 1 && !M.blk[b * W + a]);
-        if (F.some(([a, b]) => !'.,'.includes(ch(a, b)) || !longe(a, b, forca ? 2 : 3))) return false;
-        const n = conta();
-        for (const [a, b] of F) M.blk[b * W + a] = 1;
-        if (conta() !== n - F.length) {
-          for (const [a, b] of F) M.blk[b * W + a] = 0;
-          return false;
-        }
-      }
-      M.objs.push(o);
-      if (s.startsWith('d:')) decoAnim(M, s, x * T, y * T);
-      return true;
-    },
+  const { poe } = kitObjetos(M, ch, longe),
     usado = [],
     espaco = (x, y, n) => !usado.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < n);
 
@@ -261,7 +271,12 @@ function pintaCaverna(M, d, rows, c, TI) {
   luzesObj(M);
   /* candelabro, cristal e cogumelo trazem luz própria: perto de outra luz ela não faz falta e pesa no celular */
   {
-    const K = M.lights.slice();
+    /* cristal que pulsa também conta: fica no máximo um a cada seis quadros */
+    const K = M.lights.filter(l => l.p === undefined);
+    for (const l of M.lights)
+      if (l.p !== undefined && K.length <= 15 && !K.some(q => Math.abs(q.x - l.x) + Math.abs(q.y - l.y) < 6.5 * T))
+        K.push(l);
+    M.lights = K.slice();
     M.lo = (M.lo || []).filter(l => {
       if (K.length > 17 || K.some(q => Math.abs(q.x - l.x) + Math.abs(q.y - l.y) < 6.5 * T)) return false;
       K.push(l);
@@ -281,4 +296,4 @@ function pintaCaverna(M, d, rows, c, TI) {
   });
 }
 
-export { pintaCaverna };
+export { pintaCaverna, kitObjetos, pedra, mancha, tintaPedra };

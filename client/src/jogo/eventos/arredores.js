@@ -7,6 +7,7 @@
    é contada em partes, então cada um enfrenta a força do seu próprio nível.
    ===================================================================== */
 import './arredores-desenho.js';
+import { mapaProprio } from '../../dados/dungeons/cavernas.js';
 import { $, fmt, cheb, esc } from '../../core/util.js';
 import { monStats, atkRef, OURO_DG, STATS } from '../../regras/atributos.js';
 import { ADMF, CH, saveAcct } from '../../servicos/conta.js';
@@ -650,7 +651,9 @@ function defPortal() {
     portal: 1,
     nivel: CH.lvl + 15,
     tema: base.tema,
-    mapa: base.mapa,
+    cav: 'portal',
+    mapa: mapaProprio('portal', 48, 34, 8, 'portal'),
+    mobs: base.mobs,
     monstros: base.monstros,
     chefe: base.chefe,
     maxMonstros: 14,

@@ -1,4 +1,6 @@
 import './partidas.js'; // ordem de carga
+import { CAV } from '../dados/dungeons/cavernas.js';
+import { objSrc, luzesObj } from '../motor/desenho/objetos.js';
 import { ronda } from '../jogo/dungeon/sombrio.js';
 import { T, clamp, $, fmt, cheb } from '../core/util.js';
 import { STATS } from '../regras/atributos.js';
@@ -49,6 +51,20 @@ async function chefeCarrega(m) {
     S.length ? ensureSprites(S) : 0,
   ]);
 }
+/* o chão e as bordas das arenas usam a pintura das cavernas; objetos e caminhos continuam os do servidor */
+const CAV_DO_TEMA = {
+  floresta: 'toca',
+  caverna: 'covil',
+  pantano: 'pantano',
+  mina: 'minas',
+  gelo: 'gelo',
+  lava: 'forja',
+  abismo: 'abismo',
+  cripta: 'cripta',
+  cristal: 'mina_gruta',
+  esgoto: 'esgotos',
+  natal: 'natal',
+};
 function mapaChefe(m) {
   const Q = QUESTS[m.ch],
     B = chefeDe(m.ch),
@@ -58,7 +74,14 @@ function mapaChefe(m) {
     W = 38,
     py = Q ? 69 : 28;
   rows[py] = rows[py].slice(0, 18) + 'P' + rows[py].slice(19);
-  const M = buildDungeon({ id: m.ch, tema: te, nome: Q ? Q.n : 'Santuário de ' + B.n, mapa: rows }),
+  const M = buildDungeon({
+      id: m.ch,
+      tema: te,
+      nome: Q ? Q.n : 'Santuário de ' + B.n,
+      mapa: rows,
+      cav: CAV_DO_TEMA[te],
+      soChao: 1,
+    }),
     g = M.ground.getContext('2d'),
     [r0, g0, b0] = B.cor;
   M.objs = M.objs.filter(o => (Q ? o.by > 34 * T || o.by < 7 * T : o.by > 27 * T || o.by < 7 * T));
@@ -105,6 +128,21 @@ function mapaChefe(m) {
     g.fillStyle = 'rgba(8,4,14,.28)';
     g.fillRect(0, 0, W * T, H * T);
     ronda(M, cx, cy, 11.6 * T, g);
+  }
+  /* raides: estátuas e colunas encostadas na parede do fundo e nos cantos (ficam em cima da parede: não atrapalham ninguém) */
+  if (!Q) {
+    const C = CAV[CAV_DO_TEMA[te]],
+      F = ['x:estatua_sombria', 'x:coluna_arcana', 'x:gargula', 'x:braseiro_roxo'];
+    [3, 7, 11, 26, 30, 34].forEach((x, i) => {
+      const s = i % 2 ? F[(i + (B.n.length % 3)) % F.length] : C.beira[(i * 3 + B.n.length) % C.beira.length],
+        S = objSrc(s),
+        e = objSrc(F[0]),
+        q = S && S.r && S.r[2] < 90 ? [s, S] : [F[0], e];
+      if (!q[1] || !q[1].r) return;
+      const by = 5 * T + 6;
+      M.objs.push({ s: q[0], x: x * T + 16 - q[1].r[2] / 2, y: by - q[1].r[3], by });
+    });
+    luzesObj(M);
   }
   if (B.m.selos)
     for (const [x, y] of m.selos) {

@@ -16,7 +16,7 @@ import { objSrc } from '../../motor/desenho/objetos.js';
 import { blocked } from './mapas.js';
 import { getCity, $set_getCity } from './cidades.js';
 import { startRun, loadFloor, $set_loadFloor, leaveRun, $set_leaveRun, enterCity } from './viagem.js';
-import { genDungeonMap } from '../dungeon/andares.js';
+import { mapaProprio } from '../../dados/dungeons/cavernas.js';
 import { makeMon, spawnBoss } from '../combate/monstros.js';
 import { killMon, $set_killMon, playerDie, $set_playerDie } from '../combate/dano.js';
 import { giveGem } from '../heroi/saque.js';
@@ -31,9 +31,19 @@ const ONDE = [198, 102],
   VOLTA = 10000,
   MAX = 18;
 const ANDARES = [
-  { nome: 'Boca da Toca', forca: 1.25, monstros: ['morcego', 'ratazana', 'lobo_cinza'], t: [46, 32, 8] },
-  { nome: 'Galeria dos Ossos', forca: 1.9, monstros: ['lobo_cinza', 'lobo', 'esqueleto_gelo'], t: [54, 38, 10] },
-  { nome: 'Salão do Uivo', forca: 2.8, monstros: ['lobo', 'esqueleto_gelo', 'elemental_gelo'], t: [60, 42, 11] },
+  { nome: 'Boca da Toca', forca: 1.25, monstros: ['morcego', 'ratazana', 'lobo_cinza', 'lobo_branco'], t: [46, 32, 8] },
+  {
+    nome: 'Galeria dos Ossos',
+    forca: 1.9,
+    monstros: ['lobo_cinza', 'lobo', 'esqueleto_gelo', 'lobo_branco', 'uivador'],
+    t: [54, 38, 10],
+  },
+  {
+    nome: 'Salão do Uivo',
+    forca: 2.8,
+    monstros: ['lobo', 'esqueleto_gelo', 'elemental_gelo', 'lobo_sombrio', 'uivador', 'urso_ancestral'],
+    t: [60, 42, 11],
+  },
 ];
 let DEF = null;
 function defCovil() {
@@ -43,11 +53,12 @@ function defCovil() {
     forca: a.forca,
     kills: 1e9,
     monstros: a.monstros,
-    mapa: genDungeonMap(...a.t.slice(0, 2), 'covil:' + i, a.t[2]),
+    mapa: mapaProprio('covil:' + i, ...a.t, 'uivos'),
   }));
   return (DEF = {
     id: 'caca',
     caca: 1,
+    cav: 'uivos',
     nome: 'Covil dos Uivos',
     nivel: 1,
     tema: 'gelo',

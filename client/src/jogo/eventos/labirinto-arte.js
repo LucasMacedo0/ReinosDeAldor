@@ -6,6 +6,7 @@ import { FLOORS } from '../../dados/pisos.js';
 import { drawObj, luzesObj, objBox, objSrc } from '../../motor/desenho/objetos.js';
 import { pisoIm } from '../../motor/desenho/chao.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
+import { monte } from './detalhes-chao.js';
 import { ares, ladrilho, sombraPe } from './sobrevivencia-arte.js';
 import {
   AGUAS,
@@ -461,7 +462,7 @@ function* pintaChao(g, K, x0, y0, w, h) {
     const m = meioCasa(i);
     if (!toca(m.x * T, m.y * T, 90)) continue;
     const E = ENF[areaDe(m.x, m.y)];
-    if (!E || fixo(i, 80) > 0.5 || AGUAS.includes(i) || ESPINHOS.includes(i) || salaDaCasa(i % LB.CX, (i / LB.CX) | 0))
+    if (!E || fixo(i, 80) > 0.68 || AGUAS.includes(i) || ESPINHOS.includes(i) || salaDaCasa(i % LB.CX, (i / LB.CX) | 0))
       continue;
     const s = E[(fixo(i, 81) * E.length) | 0],
       S = objSrc(s);
@@ -473,6 +474,21 @@ function* pintaChao(g, K, x0, y0, w, h) {
       y: m.y * T - S.r[3] / 2 + (fixo(i, 83) - 0.5) * 16,
     });
     g.globalAlpha = 1;
+  }
+  yield;
+  /* pedras soltas em cada casa, na cor da área */
+  for (let i = 0; i < LB.CX * LB.CY; i++) {
+    const m = meioCasa(i);
+    if (fixo(i, 84) > 0.55 || !toca(m.x * T, m.y * T, 60) || AGUAS.includes(i) || ESPINHOS.includes(i)) continue;
+    let k = 0;
+    monte(
+      g,
+      () => fixo(i, k++, 85),
+      (m.x + (fixo(i, 86) - 0.5) * 1.3) * T,
+      (m.y + (fixo(i, 87) - 0.5) * 1.1) * T,
+      3 + fixo(i, 88) * 4,
+      PEDRA_LB[areaDe(m.x, m.y)] || PEDRA_LB.entrada,
+    );
   }
   yield;
   /* banho de cor de cada área */
@@ -491,6 +507,7 @@ function* pintaChao(g, K, x0, y0, w, h) {
   if (PALCO) for (const o of PALCO.P) if (!o.pino && toca(o._b.cx, o._b.foot, 100)) sombraPe(g, o.pe);
   g.restore();
 }
+const PEDRA_LB = { entrada: [120, 120, 104], jardim: [126, 106, 82], ruinas: [104, 118, 116], raizes: [88, 76, 104] };
 const ENF = {
   entrada: ['x:ch_flores_brancas', 'x:ch_flores_rosas', 'x:ch_petalas', 'x:ch_folhas_verdes'],
   jardim: ['x:ch_folhas', 'x:ch_folhas', 'x:ch_pedrinhas', 'x:ch_ossos'],

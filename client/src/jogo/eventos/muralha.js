@@ -184,8 +184,11 @@ setInterval(() => {
 }, 500);
 
 /* ---------- a partida ---------- */
+/* alguns nascem com a cara de um parente (só o desenho muda; vida e golpe são os do tipo) */
+const PARENTE = { orc: 'orc_furioso', lobo_cinza: 'lobo_sombrio', golem: 'golem_cristal', minotauro: 'touro_infernal' },
+  cara = (id, tipo) => (PARENTE[tipo] && +String(id).replace(/\D/g, '') % 3 === 0 ? PARENTE[tipo] : tipo);
 function monstro(id, tipo) {
-  const M = MONSTERS[tipo];
+  const M = MONSTERS[cara(id, tipo)];
   return {
     id,
     tipo,
@@ -222,7 +225,7 @@ function comeca(d) {
     neb = 0,
     BT = '',
     passoT = 0;
-  ensureSprites(MU_BICHOS.map(k => MONSTERS[k].spr));
+  ensureSprites([...MU_BICHOS, ...Object.values(PARENTE)].map(k => MONSTERS[k].spr));
   const manda = o => {
       if (!local) return olSend({ t: 'mu', ...o });
       const por = local.comando(d.eu, o.k === 'faz' ? { f: o.f } : o.k === 'pronto' ? { r: 1 } : o);
@@ -363,7 +366,7 @@ function comeca(d) {
         M.delete(e.id);
         return true;
       }
-      if (!e.spr || !e.spr.img) e.spr = monSprite(MONSTERS[e.tipo]);
+      if (!e.spr || !e.spr.img) e.spr = monSprite(MONSTERS[cara(e.id, e.tipo)]);
       if (e.sobeT) Y += Math.min(1, (now - e.sobeT) / 3200) * 34;
       drawSprite(g, e, X - T / 2, Y + 9 - T);
       const chefe = e.tipo === 'troll' || e.tipo === 'dragao';

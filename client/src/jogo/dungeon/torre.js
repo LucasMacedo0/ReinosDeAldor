@@ -55,6 +55,7 @@ import { startRun0, gClose } from '../../rede/dungeon-grupo.js';
 import { PT } from '../../rede/partidas.js';
 import { brasaoEl } from '../../interface/janelas/guilda.js';
 import { RK, rkLinha } from '../../interface/janelas/ranking.js';
+import { TORRE_ENFEITE } from '../../dados/torre-enfeites.js';
 import { torreMapa, TORRE_CEU } from './torre-cenario.js';
 import { tpEv } from '../temporada/avisos.js';
 /* =====================================================================
@@ -121,7 +122,9 @@ async function torreCarrega(d) {
   const K = [...new Set([...d.monstros, d.chefe].filter(k => MONSTERS[k]).flatMap(k => runMonSpr(d, k)))];
   await Promise.all([
     ensureSprites(K),
-    A.theme[d.tema] ? 0 : img('assets/dungeon/' + d.tema + '.webp?v=34').then(i => (A.theme[d.tema] = i)),
+    ...[d.tema, TORRE_ENFEITE[d.reg].tex]
+      .filter(t => !A.theme[t])
+      .map(t => img('assets/dungeon/' + t + '.webp?v=34').then(i => (A.theme[t] = i))),
   ]);
 }
 async function torreEntra() {

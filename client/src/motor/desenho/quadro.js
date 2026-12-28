@@ -512,7 +512,7 @@ function zoneName() {
   if (MAP.kind === 'dungeon')
     return [
       MAP.d.nome,
-      `Andar ${RUN ? RUN.floor : 1} · ${(MAP.d.cav && CAV[MAP.d.cav].andares[MAP.d.andar | 0]) || A.dthemes.themes[MAP.theme].n}`,
+      `${MAP.d.mina ? 'Camada' : 'Andar'} ${RUN ? RUN.floor : 1} · ${(MAP.d.cav && CAV[MAP.d.cav].andares[MAP.d.andar | 0]) || (RUN && RUN.fi.a.nome && RUN.fi.a.nome.replace(/^Camada \d+ · /, '')) || A.dthemes.themes[MAP.theme].n}`,
       'skull-crossed-bones',
     ];
   const z = cityZone(MAP, P.x, P.y),

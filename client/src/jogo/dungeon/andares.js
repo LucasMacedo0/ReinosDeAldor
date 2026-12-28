@@ -121,7 +121,7 @@ function floorInfo(d, f) {
     a = (d.andares && d.andares[i]) || {},
     npa = d.nivelPorAndar || 1;
   let mapa = a.mapa,
-    cav = d.cav; // a caverna que enfeita o andar
+    cav = a.cav || d.cav; // a caverna que enfeita o andar
   if (!mapa) {
     if (i === 0) mapa = d.mapa;
     else if (CAV[d.id]) mapa = mapaCaverna((cav = d.id), i);
@@ -135,7 +135,7 @@ function floorInfo(d, f) {
     i,
     c,
     a,
-    nome: a.nome || `Andar ${i + 1} · ${(cav && CAV[cav] ? CAV[cav].andares : FLOOR_NAMES)[i]}`,
+    nome: a.nome || `Andar ${i + 1} · ${(cav && CAV[cav] && CAV[cav].andares[i]) || FLOOR_NAMES[i]}`,
     mapa,
     cav,
     monstros: a.monstros && a.monstros.length ? a.monstros : d.monstros,

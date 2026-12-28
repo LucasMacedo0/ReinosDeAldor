@@ -7,7 +7,9 @@ import { MAP, RUN, P, now, TX, A } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { flash, burst, shake, rnd, ecen } from '../../motor/efeitos/particulas.js';
 import { CIDADE_INICIAL } from '../mundo/valdoria-principal.js';
-import { genDungeonMap } from './andares.js';
+import { CAV, mapaProprio } from '../../dados/dungeons/cavernas.js';
+import { MONSTERS } from '../../dados/monstros.js';
+import { ensureSprites, img } from '../../motor/carregador.js';
 import { enterCity, loadFloor, startRun } from '../mundo/viagem.js';
 import { giveGem } from '../heroi/saque.js';
 import { PICKS, pickLv } from '../profissoes/coleta.js';
@@ -36,7 +38,8 @@ const MINE_LAYERS = [
       ['carvao', 70],
       ['cobre', 30],
     ],
-    mon: ['morcego', 'ratazana', 'kobold'],
+    mon: ['morcego', 'ratazana', 'kobold', 'goblin_lanceiro'],
+    cav: 'mina_carvao',
   },
   {
     n: 'Veios de Cobre',
@@ -45,7 +48,8 @@ const MINE_LAYERS = [
       ['carvao', 25],
       ['ferro', 15],
     ],
-    mon: ['morcego', 'kobold', 'goblin'],
+    mon: ['morcego', 'kobold', 'goblin', 'goblin_lanceiro'],
+    cav: 'mina_carvao',
   },
   {
     n: 'Túneis de Ferro',
@@ -54,7 +58,8 @@ const MINE_LAYERS = [
       ['cobre', 35],
       ['prata', 10],
     ],
-    mon: ['kobold', 'goblin', 'orc'],
+    mon: ['kobold', 'goblin', 'orc', 'goblin_xama', 'orc_furioso'],
+    cav: 'mina_carvao',
   },
   {
     n: 'Fendas de Prata',
@@ -63,7 +68,8 @@ const MINE_LAYERS = [
       ['prata', 40],
       ['ouro', 15],
     ],
-    mon: ['goblin', 'orc', 'golem'],
+    mon: ['goblin', 'orc', 'golem', 'mineiro_perdido', 'goblin_lanceiro'],
+    cav: 'mina_carvao',
   },
   {
     n: 'Câmara Dourada',
@@ -71,7 +77,8 @@ const MINE_LAYERS = [
       ['prata', 55],
       ['ouro', 45],
     ],
-    mon: ['orc', 'golem', 'troll'],
+    mon: ['orc', 'golem', 'troll', 'mineiro_perdido', 'orc_furioso'],
+    cav: 'mina_ouro',
   },
   {
     n: 'Grutas Cintilantes',
@@ -80,7 +87,8 @@ const MINE_LAYERS = [
       ['ouro', 50],
       ['cristal', 15],
     ],
-    mon: ['golem', 'troll', 'minotauro'],
+    mon: ['golem', 'troll', 'minotauro', 'golem_cristal', 'morcego_cristal', 'mineiro_perdido'],
+    cav: 'mina_gruta',
   },
   {
     n: 'Abismo Fervente',
@@ -88,7 +96,8 @@ const MINE_LAYERS = [
       ['ouro', 70],
       ['cristal', 30],
     ],
-    mon: ['minotauro', 'esqueleto_fogo', 'elemental_fogo'],
+    mon: ['minotauro', 'esqueleto_fogo', 'elemental_fogo', 'cao_infernal', 'touro_infernal'],
+    cav: 'mina_fogo',
   },
   {
     n: 'Raízes do Mundo',
@@ -96,7 +105,8 @@ const MINE_LAYERS = [
       ['ouro', 55],
       ['cristal', 45],
     ],
-    mon: ['elemental_fogo', 'gargula', 'observador'],
+    mon: ['elemental_fogo', 'gargula', 'observador', 'aranha_lodo', 'olho_sangue'],
+    cav: 'mina_raiz',
   },
   {
     n: 'Coração de Pedra',
@@ -105,7 +115,8 @@ const MINE_LAYERS = [
       ['adamantita', 30],
       ['cristal', 15],
     ],
-    mon: ['gargula', 'demonio', 'draconiano'],
+    mon: ['gargula', 'demonio', 'draconiano', 'demonio_vazio', 'cavaleiro_vazio', 'golem_cristal'],
+    cav: 'mina_gruta',
   },
   {
     n: 'Núcleo de Adamantita',
@@ -114,7 +125,8 @@ const MINE_LAYERS = [
       ['mitril', 35],
       ['cristal', 10],
     ],
-    mon: ['draconiano', 'gargula_negra', 'cavaleiro_caos'],
+    mon: ['draconiano', 'gargula_negra', 'cavaleiro_caos', 'dragao_rubro', 'xama_brasa', 'cavaleiro_vazio'],
+    cav: 'mina_nucleo',
   },
 ];
 const MINE_D = {
@@ -128,15 +140,19 @@ const MINE_D = {
   mina: 1,
   chefe: 'minotauro_rei',
   monstros: MINE_LAYERS[0].mon,
-  mapa: null,
+  get mapa() {
+    return this.andares[0].mapa;
+  },
   andares: MINE_LAYERS.map((L, i) => ({
     nome: `Camada ${i + 1} · ${L.n}`,
     monstros: L.mon,
     forca: 1 + i * 0.12,
-    mapa: genDungeonMap(38 + i * 2, 26 + (i >> 1) * 2, 'mina:' + i, 6 + (i >> 1)),
+    cav: L.cav,
+    get mapa() {
+      return mapaProprio('mina:' + i, 40 + i * 2, 28 + (i >> 1) * 2, 6 + (i >> 1), L.cav);
+    },
   })),
 };
-MINE_D.mapa = MINE_D.andares[0].mapa;
 /* v94: a mina é perigosa de verdade: do dobro do seu nível (camada 1) até 2,5 vezes (camada 10) */
 function mineLevel(f) {
   return Math.max(2, Math.round(CH.lvl * (2 + (f - 1) / 18)));
@@ -148,8 +164,34 @@ function enterMine(f) {
   uiCloseAll();
   startRun(MINE_D, Math.min(f || 1, mineBest()), 'manual');
 }
+/* um veio neste quadro deixaria algum pedaço da camada sem acesso? */
+function fechaCaminho(M, x, y) {
+  const conta = () => {
+    const V = new Uint8Array(M.W * M.H),
+      q = [M.start[1] * M.W + M.start[0]];
+    let n = 0;
+    V[q[0]] = 1;
+    while (q.length) {
+      const k = q.pop();
+      n++;
+      for (const j of [k + 1, k - 1, k + M.W, k - M.W])
+        if (!V[j] && !M.blk[j]) {
+          V[j] = 1;
+          q.push(j);
+        }
+    }
+    return n;
+  };
+  const k = y * M.W + x,
+    n = conta();
+  M.blk[k] = 1;
+  const m = conta();
+  M.blk[k] = 0;
+  return m !== n - 1;
+}
 /* coloca os veios e a escada ao montar a camada */
 function mineSetup() {
+  mineCarrega(RUN.floor + 1).catch(() => 0); // adianta a próxima
   const L = MINE_LAYERS[RUN.floor - 1],
     M = MAP,
     free = [];
@@ -179,6 +221,7 @@ function mineSetup() {
   M.nodes = [];
   for (let i = 0; i < n && free.length; i++) {
     const [x, y] = take();
+    if (fechaCaminho(M, x, y)) continue;
     if (M.stairs && cheb({ x, y }, { x: M.stairs[0], y: M.stairs[1] }) < 2) continue;
     let r = Math.random() * 100,
       ore = L.ores[0][0];
@@ -238,10 +281,33 @@ function mineHit(n) {
     log(`O veio de ${MATS[n.ore].n} se esgotou.`, 'w');
   }
 }
+/* desenhos e texturas de uma camada: só os dela e os da próxima ficam carregados (a mina inteira pesava no celular) */
+function mineCarrega(f) {
+  const L = MINE_LAYERS[f - 1];
+  if (!L) return Promise.resolve();
+  const t = CAV[L.cav].tex;
+  return Promise.all([
+    ensureSprites(L.mon.map(k => MONSTERS[k].spr)),
+    t && !A.theme[t] ? img('assets/dungeon/' + t + '.webp?v=34').then(i => (A.theme[t] = i)) : 0,
+  ]);
+}
 /* pisou na escada: desce uma camada */
-function mineTick() {
-  if (!RUN || !RUN.d.mina || !MAP.stairs || P.moving) return;
+let descendo = 0;
+async function mineTick() {
+  if (descendo || !RUN || !RUN.d.mina || !MAP.stairs || P.moving) return;
   if (P.x === MAP.stairs[0] && P.y === MAP.stairs[1]) {
+    const run = RUN,
+      mapa = MAP;
+    descendo = 1;
+    try {
+      await mineCarrega(run.floor + 1);
+    } catch (e) {
+      log('Não foi possível carregar a próxima camada. Tente de novo.', 'r');
+      descendo = 0;
+      return;
+    }
+    descendo = 0;
+    if (RUN !== run || MAP !== mapa || P.dead) return;
     RUN.floor++;
     RUN.kills = 0;
     if (RUN.floor > mineBest()) CH.dung[MINE_D.id] = RUN.floor;
@@ -356,4 +422,16 @@ function openMines() {
   );
 }
 
-export { mineSetup, mineLevel, mineTick, mineHit, openMines, startAfkMine, afkMineRate, mineHud, MINE_LAYERS, MINE_D };
+export {
+  mineCarrega,
+  mineSetup,
+  mineLevel,
+  mineTick,
+  mineHit,
+  openMines,
+  startAfkMine,
+  afkMineRate,
+  mineHud,
+  MINE_LAYERS,
+  MINE_D,
+};

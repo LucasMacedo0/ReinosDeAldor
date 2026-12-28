@@ -7,6 +7,7 @@ import { APPLE, CELULAR, brilhaEm, zoomFirme } from '../../motor/desenho/carimbo
 import { flames, gq } from '../../motor/desenho/quadro.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
 import { CENARIOS, sorteio } from '../../compartilhado/cenarios.js';
+import { detalhaChao } from './detalhes-chao.js';
 import { PORTAS, SALAS } from '../../compartilhado/traidor-castelo.js';
 import { svCenario } from '../../compartilhado/sobrevivencia-motor.js';
 
@@ -206,6 +207,11 @@ function pintaChao(C, K) {
         g.stroke();
       }
     }
+  /* na arena e na jornada: pedras, cascalho e enfeites, longe do mar */
+  detalhaChao(g, sorteio(C.semente + 162), C.tema, [0, T * 1.5, W, H - T * 1.2], {
+    livre: (x, y) => !tema.mar || (y > T * 2.6 && y < H - T * 2.4),
+    pes: C.O.filter(o => o.w).map(o => [o.x * T, o.y * T]),
+  });
   g.fillStyle = ar.banho;
   g.fillRect(-MX, -MY, W + MX * 2, H + MY + MB);
   /* sombra no pé de cada peça */
@@ -403,6 +409,14 @@ function pintaCastelo(C, K) {
       if (!ch(x - 1, y)) faz(X, 0, X + 13, 0, 0.42);
       if (!ch(x + 1, y)) faz(X + T, 0, X + T - 9, 0, 0.3);
     }
+  /* desgaste do tempo: só no piso de pedra dos corredores, para nenhuma pista das salas se confundir com enfeite */
+  detalhaChao(g, sorteio(162), 'castelo', [2 * T, 2 * T, W - 2 * T, H - 2 * T], {
+    livre: (x, y) => {
+      const a = (x / T) | 0,
+        b = (y / T) | 0;
+      return ch(a, b) && !SALAS.some(s => a >= s.r[0] - 1 && a <= s.r[2] + 1 && b >= s.r[1] - 1 && b <= s.r[3] + 1);
+    },
+  });
   for (const o of C.O) if (o.w) sombraPe(g, o);
   return c;
 }

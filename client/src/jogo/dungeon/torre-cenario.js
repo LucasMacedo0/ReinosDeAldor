@@ -5,7 +5,11 @@ import { $set_drawGround, drawGround, telaChao } from '../../motor/desenho/chao.
 import { rnd, part } from '../../motor/efeitos/particulas.js';
 import { hsh, TAU, disc } from '../../motor/efeitos/pecas.js';
 import { halo71 } from '../../motor/efeitos/espiritos-selos.js';
-import { decoAnim, blankMap, $set_buildDungeon, buildDungeon } from '../mundo/mapas.js';
+import { TORRE_ENFEITE } from '../../dados/torre-enfeites.js';
+import { semente } from '../../dados/dungeons/cavernas.js';
+import { kitObjetos, pedra, mancha, tintaPedra } from './cavernas.js';
+import { objSrc, luzesObj } from '../../motor/desenho/objetos.js';
+import { blankMap, $set_buildDungeon, buildDungeon } from '../mundo/mapas.js';
 import { seeded } from './andares.js';
 import { gq } from '../../motor/desenho/quadro.js';
 import { SCREEN } from '../../interface/base.js';
@@ -234,6 +238,29 @@ function torreMapa(b, i) {
       Array.from({ length: TOR_W }, (_, x) => (torreDentro(F, x + 0.5, y + 0.5) > 0.75 ? '.' : '#')),
     ),
     L = [];
+  /* pontinha de piso separada do resto (ao lado do vão central) não conta: o chefe ou um monstro ficava preso nela */
+  {
+    const V = new Set(),
+      q = [];
+    for (let y = TOR_H - 1; y >= 0 && !q.length; y--) {
+      const x = g[y].indexOf('.', 14);
+      if (x >= 0) q.push([x, y]);
+    }
+    for (V.add(q[0] + ''); q.length;) {
+      const [x, y] = q.pop();
+      for (const [a, c] of [
+        [x + 1, y],
+        [x - 1, y],
+        [x, y + 1],
+        [x, y - 1],
+      ])
+        if (g[c] && g[c][a] === '.' && !V.has(a + ',' + c)) {
+          V.add(a + ',' + c);
+          q.push([a, c]);
+        }
+    }
+    for (let y = 0; y < TOR_H; y++) for (let x = 0; x < TOR_W; x++) if (!V.has(x + ',' + y)) g[y][x] = '#';
+  }
   for (let y = 0; y < TOR_H; y++)
     for (let x = 0; x < TOR_W; x++) if (g[y][x] === '.') L.push([x, y, torreDentro(F, x + 0.5, y + 0.5)]);
   const perto = (x, y) =>
@@ -706,6 +733,134 @@ function torrePinta(g, F, C, sem) {
     }
   }
 }
+/* terra, pedras soltas e ruínas por cima do terraço (v162). O que existe em cada região está em dados/torre-enfeites.js */
+function enfeitaTerraco(M, d, rows, g, F, C) {
+  const E = TORRE_ENFEITE[d.reg],
+    TI = A.theme[E.tex],
+    R = semente('torre162:' + d.reg + ':' + d.pl),
+    ch = (x, y) => (rows[y] && rows[y][x]) || '#',
+    piso = (x, y) => ch(x, y) !== '#',
+    longe = (x, y, n) => [M.start, M.boss].every(p => Math.max(Math.abs(p[0] - x), Math.abs(p[1] - y)) >= n),
+    ponte = (x, y) => F.some(q => q[0] === 'p' && torreDentro([q], x + 0.5, y + 0.5) > -0.8);
+  /* só pinta onde já existe piso: o céu continua limpo */
+  g.save();
+  g.globalCompositeOperation = 'source-atop';
+  if (TI) {
+    g.fillStyle = tintaPedra(g, TI, 0);
+    for (let i = 0; i < 90; i++) {
+      const x = R() * TOR_W * T,
+        y = R() * TOR_H * T,
+        r = Math.min(50 + R() * 90, torreDentro(F, x / T, y / T) * T);
+      if (r < 30) continue; // só dentro do terraço, nunca na parede da torre
+      const f = R() * 6;
+      for (const [k, a] of [
+        [1, 0.34],
+        [0.8, 0.4],
+        [0.58, 0.45],
+      ]) {
+        g.globalAlpha = a;
+        g.beginPath();
+        for (let q = 0; q < 22; q++) {
+          const b = (q / 22) * TAU,
+            z = r * k * (0.8 + 0.16 * Math.sin(b * 3 + f) + 0.1 * Math.sin(b * 7 + f * 2));
+          g.lineTo(x + Math.cos(b) * z, y + Math.sin(b) * z * 0.8);
+        }
+        g.fill();
+      }
+    }
+    g.globalAlpha = 1;
+  }
+  for (let i = 0; i < 60; i++) mancha(g, R() * TOR_W * T, R() * TOR_H * T, 40 + R() * 60, [0, 0, 0], 0.2);
+  g.restore();
+  /* pedras soltas na borda */
+  const tons = [0.72, 0.95, 1.18].map(k => `rgb(${E.pedra.map(v => Math.min(255, v * k) | 0)})`);
+  for (let y = 1; y < TOR_H - 1; y++)
+    for (let x = 1; x < TOR_W - 1; x++) {
+      if (!piso(x, y)) continue;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ])
+        if (!piso(x + dx, y + dy))
+          for (let i = 0; i < 3; i++)
+            pedra(
+              g,
+              R,
+              x * T + 16 + dx * (13 + R() * 6) + (dx ? 0 : (R() - 0.5) * 32),
+              y * T + 16 + dy * (12 + R() * 7) + (dy ? 0 : (R() - 0.5) * 32),
+              3.5 + R() * 6.5,
+              tons[(R() * 3) | 0],
+            );
+    }
+  /* objetos */
+  const { poe } = kitObjetos(M, ch, longe),
+    usado = [],
+    espaco = (x, y, n) => !usado.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < n),
+    [bx, by] = M.boss;
+  for (const [s, dx, dy, sc] of E.marco)
+    for (const k of [0, 1, 2, 3]) {
+      const x = bx + dx,
+        y = by + dy + k;
+      if (!piso(x, y) || M.blk[y * TOR_W + x] || ponte(x, y)) continue;
+      if (poe(s, x, y, sc, 1)) {
+        usado.push([x, y]);
+        break;
+      }
+    }
+  const V = [];
+  for (let y = 2; y < TOR_H - 2; y++)
+    for (let x = 2; x < TOR_W - 2; x++) {
+      if (ch(x, y) !== '.' || M.blk[y * TOR_W + x] || !longe(x, y, 3) || ponte(x, y)) continue;
+      const cima = !piso(x, y - 1) || !piso(x, y - 2),
+        baixo = !piso(x, y + 1) || !piso(x, y + 2);
+      if (cima || baixo || !piso(x - 1, y) || !piso(x + 1, y)) V.push([x, y, R(), baixo && !cima]);
+    }
+  V.sort((a, b) => a[2] - b[2]);
+  let n = 0;
+  for (const [x, y, , baixo] of V) {
+    if (n >= 26) break;
+    if (!espaco(x, y, 4)) continue;
+    /* de quatro em quatro, um braseiro */
+    if (n % 4 === 1) {
+      if (!poe(/^(gelo)$/.test(C.fl) ? 'd:brazierI' : 'd:brazier', x, y)) continue;
+      M.flames.push({ x: x * T + 16, y: y * T - 22, k: C.fl });
+      M.lights.push({ x: x * T + 16, y: y * T - 22, r: 190, c: hx3(C.cor), f: 1 });
+    } else {
+      const s = E.beira[(R() * E.beira.length) | 0],
+        S = objSrc(s);
+      /* na beira de baixo só peça baixa, para não esconder o herói */
+      if (!S || !S.r || (baixo && S.r[3] > 72) || !poe(s, x, y)) continue;
+    }
+    usado.push([x, y]);
+    n++;
+  }
+  for (let i = 0, k = 0; i < 260 && k < 16; i++) {
+    const x = (R() * TOR_W) | 0,
+      y = (R() * TOR_H) | 0;
+    if (!piso(x, y) || !piso(x - 1, y) || !piso(x + 1, y) || !piso(x, y + 1) || !piso(x, y - 1) || !espaco(x, y, 4))
+      continue;
+    poe(E.meio[(R() * E.meio.length) | 0], x, y);
+    usado.push([x, y]);
+    k++;
+  }
+  luzesObj(M);
+  const K = M.lights.slice();
+  M.lo = (M.lo || []).filter(l => {
+    if (K.length > 15 || K.some(q => Math.abs(q.x - l.x) + Math.abs(q.y - l.y) < 6.5 * T)) return false;
+    K.push(l);
+    return true;
+  });
+  [M.boss, ...M.spawns.filter((_, i) => i % 9 === 4)].slice(0, 4).forEach(([x, y], i) => {
+    const cor = E.luz[i % E.luz.length];
+    M.lights.push({ x: x * T + 16, y: y * T + 8, r: 220, c: cor });
+    g.save();
+    g.globalCompositeOperation = 'source-atop';
+    mancha(g, x * T + 16, y * T + 8, 170, cor, 0.12);
+    g.restore();
+  });
+}
 /* monta o MAP do andar */
 {
   const b0 = buildDungeon;
@@ -714,9 +869,7 @@ function torrePinta(g, F, C, sem) {
     const rows = d.mapa,
       C = TORRE_CEU[d.reg],
       F = TORRE_PLANTA[d.pl],
-      M = blankMap('dungeon', TOR_W, TOR_H),
-      DR = A.dthemes.rects,
-      R = seeded('ob' + d.reg + d.pl);
+      M = blankMap('dungeon', TOR_W, TOR_H);
     M.torre = C;
     M.fog = hx3(C.nv);
     M.theme = d.tema;
@@ -735,42 +888,7 @@ function torrePinta(g, F, C, sem) {
     const [cv0, g] = telaChao(TOR_W * T, TOR_H * T);
     torrePinta(g, F, C, 'p' + d.reg + d.pl);
     M.ground = cv0;
-    /* enfeites perto da borda, longe do começo e do chefe */
-    const ob = (s, x, y) => {
-      const r = DR[s];
-      if (!r) return;
-      const by = (y + 1) * T - 2;
-      M.objs.push({ s: 'd:' + s, x: x * T + 16 - r[2] / 2, y: by - r[3], by });
-      if (!/^(mush|banner)/.test(s)) M.blk[y * TOR_W + x] = 1;
-      decoAnim(M, s, x * T, y * T);
-      if (/^column/.test(s)) {
-        M.op[y * TOR_W + x] = 1;
-      }
-    };
-    for (const f of F)
-      if (f[0] === 'o') {
-        const n = f[3] > 9 ? 10 : f[3] > 6 ? 6 : 3,
-          a0 = R() * 6;
-        for (let j = 0; j < n; j++) {
-          const a = a0 + (j / n) * TAU,
-            x = Math.floor(f[1] + Math.cos(a) * (f[3] - 1.7)),
-            y = Math.floor(f[2] + Math.sin(a) * (f[3] - 1.7));
-          if (
-            !rows[y] ||
-            rows[y][x] !== '.' ||
-            M.blk[y * TOR_W + x] ||
-            Math.hypot(x - M.start[0], y - M.start[1]) < 3 ||
-            Math.hypot(x - M.boss[0], y - M.boss[1]) < 3 ||
-            F.some(q => q[0] === 'p' && torreDentro([q], x + 0.5, y + 0.5) > -0.6)
-          )
-            continue;
-          if (j % 3 === 1) {
-            ob(/I|gelo/.test(C.ob[0] + C.fl) ? 'brazierI' : 'brazier', x, y);
-            M.flames.push({ x: x * T + 16, y: y * T - 22, k: C.fl });
-            M.lights.push({ x: x * T + 16, y: y * T - 22, r: 190, c: hx3(C.cor), f: 1 });
-          } else ob(C.ob[Math.floor(R() * C.ob.length)], x, y);
-        }
-      }
+    enfeitaTerraco(M, d, rows, g, F, C);
     for (const f of F) if (f[0] === 'f') M.lights.push({ x: f[1] * T, y: f[2] * T, r: f[3] * 60, c: hx3(C.cor), p: 0 });
     if (!M.spawns.length) M.spawns.push(M.boss);
     return M;

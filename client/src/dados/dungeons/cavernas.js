@@ -476,6 +476,237 @@ CAV.natal = {
   ],
   salpico: ['#f4f8ff', '#c8d4e4', '#a83a3a'],
 };
+/* ---------- Covil dos Uivos (jogo/mundo/covil.js): os 3 andares têm mapa próprio, daqui sai só o enfeite ---------- */
+CAV.uivos = {
+  tex: 'cav_gelo',
+  andares: [],
+  agua: 0.35,
+  beira: [
+    'x:arvore_morta',
+    'x:cristal_azul',
+    'd:bcry0',
+    'd:bcry1',
+    'd:spikeI',
+    'x:esqueleto_sentado',
+    'x:estalagmites',
+    'x:ar_pinheiro_neve',
+    'x:tronco_caido',
+    'x:ossada_grande',
+  ],
+  meio: ['x:ch_neve_monte', 'x:ch_ossos', 'd:bones', 'x:ch_pegadas', 'x:ch_ossos'],
+  marco: [
+    ['x:ossada_grande', -3, -3],
+    ['x:ossada_grande', 3, -3],
+    ['x:cristal_gigante', -5, -2],
+    ['x:cristal_gigante', 5, -2],
+    ['x:es_leao', 0, -4, 0.8],
+    ['x:arvore_morta', -6, 1],
+    ['x:arvore_morta', 6, 1],
+    ['x:ch_ossos', -2, 1],
+    ['x:ch_ossos', 3, 1],
+  ],
+  luz: [
+    [130, 205, 255],
+    [200, 235, 255],
+    [255, 170, 110],
+  ],
+  salpico: ['#eaf6ff', '#a8d0ea', '#6a9ac0'],
+};
+/* ---------- Minas de Aldor, a mina da cidade (jogo/dungeon/minas.js): um enfeite para cada trecho ---------- */
+const MINA = {
+  andares: [],
+  trilho: 1,
+  agua: 0.15,
+  meio: ['x:ch_pedrinhas', 'x:ch_rachadura', 'd:bones', 'x:ch_pedrinhas'],
+  salpico: ['#5a5046', '#a8987e', '#2e2a26'],
+};
+CAV.mina_carvao = {
+  ...MINA,
+  beira: [
+    'x:escora',
+    'x:carrinho',
+    'x:lampiao_chao',
+    'x:lenha',
+    'd:crates0',
+    'x:barril_explosivo',
+    'x:barris_pilha',
+    'x:sacos',
+    'x:toco_machado',
+    'x:suporte_armas',
+  ],
+  marco: [
+    ['x:fogueira', 0, 3],
+    ['x:carrinho', -3, -3],
+    ['x:carrinho', 3, -3],
+    ['x:barris_pilha', -5, -2],
+    ['x:lenha', 5, -2],
+    ['x:banco_pedra', -4, 2],
+    ['x:escora', 0, -3],
+  ],
+  luz: [
+    [255, 190, 110],
+    [255, 220, 160],
+  ],
+};
+CAV.mina_ouro = {
+  ...MINA,
+  tex: 'cav_ninho',
+  beira: [
+    'x:escora',
+    'x:carrinho',
+    'x:lampiao_chao',
+    'x:lenha',
+    'd:crates0',
+    'x:barril_explosivo',
+    'x:cristal_dourado',
+    'x:tesouro',
+    'x:estalagmites',
+    'x:cristal_dourado',
+    'x:esqueleto_sentado',
+  ],
+  marco: [
+    ['x:cristal_dourado', -4, -3],
+    ['x:cristal_dourado', 4, -3],
+    ['x:tesouro', -2, -3],
+    ['x:tesouro', 2, -3],
+    ['x:carrinho', -5, 2],
+    ['x:ch_moedas', 0, 2, 1.3],
+    ['x:ch_moedas', 3, 1],
+  ],
+  luz: [
+    [255, 205, 100],
+    [255, 170, 80],
+  ],
+  salpico: ['#c8a040', '#7a5c38', '#e8c860'],
+};
+CAV.mina_gruta = {
+  ...MINA,
+  agua: 0.5,
+  beira: [
+    'x:cristal_roxo',
+    'x:cristal_azul',
+    'x:cristal_verde',
+    'x:cristal_dourado',
+    'd:pcry1',
+    'd:bcry1',
+    'd:gcry1',
+    'x:escora',
+    'x:carrinho',
+    'x:lampiao_chao',
+  ],
+  marco: [
+    ['x:cristal_gigante', 0, -3],
+    ['x:en_cristais_mistos', -4, -3],
+    ['x:en_cristais_mistos', 4, -3],
+    ['x:cristal_verde', -5, 2],
+    ['x:cristal_azul', 5, 2],
+  ],
+  luz: [
+    [190, 130, 255],
+    [110, 220, 255],
+    [255, 200, 120],
+  ],
+  salpico: ['#7a5cb0', '#4a9ab8', '#2e2a36'],
+};
+CAV.mina_fogo = {
+  ...MINA,
+  tema: 'lava',
+  tex: 'lava',
+  agua: 0.75,
+  canal: 0.35,
+  beira: [
+    'd:rcry0',
+    'd:rcry1',
+    'd:spikeR',
+    'x:estalagmites',
+    'x:escora',
+    'x:carrinho',
+    'x:braseiro_alto',
+    'x:barril_explosivo',
+    'x:coluna_quebrada',
+  ],
+  meio: ['x:ch_ossos', 'x:ch_rachadura', 'd:bones', 'x:ch_pedrinhas'],
+  marco: [
+    ['x:lz_fogueira_grande', -5, -2],
+    ['x:lz_fogueira_grande', 5, -2],
+    ['d:rcry1', -2, -3],
+    ['d:rcry1', 2, -3],
+    ['x:carrinho', -4, 2],
+    ['x:ch_rachadura', 0, 2],
+  ],
+  luz: [
+    [255, 110, 40],
+    [255, 180, 90],
+  ],
+  salpico: ['#1c1412', '#6a3a24', '#d8501c'],
+};
+CAV.mina_raiz = {
+  ...MINA,
+  tex: 'cav_toca',
+  agua: 0.45,
+  beira: [
+    'x:arvore_morta',
+    'x:cogumelo_luz',
+    'x:cogumelo_gigante',
+    'x:pl_samambaia',
+    'x:tronco_caido',
+    'd:mushG',
+    'd:mushP',
+    'x:escora',
+    'x:cogumelo_luz',
+    'x:ovos_aranha',
+  ],
+  meio: ['x:ch_folhas_verdes', 'x:ch_ossos', 'x:ch_pedrinhas', 'x:ch_teia'],
+  marco: [
+    ['x:arvore_morta', 0, -3],
+    ['x:cogumelo_gigante', -4, -3],
+    ['x:cogumelo_gigante', 4, -3],
+    ['x:cogumelo_luz', -5, 1],
+    ['x:cogumelo_luz', 5, 1],
+    ['x:pl_carnivora', 2, -3],
+  ],
+  luz: [
+    [130, 255, 170],
+    [120, 220, 255],
+  ],
+  salpico: ['#3c5a24', '#6b4a28', '#7a6a3a'],
+};
+CAV.mina_nucleo = {
+  ...MINA,
+  tema: 'abismo',
+  tex: 'abismo',
+  colunas: 0.5,
+  beira: [
+    'd:pcry0',
+    'd:pcry1',
+    'x:cristal_roxo',
+    'x:coluna_arcana',
+    'x:braseiro_roxo',
+    'x:coluna_quebrada',
+    'x:estatua_sombria',
+    'x:gaiola_alma',
+    'x:escora',
+  ],
+  meio: ['x:ch_rachadura', 'd:bones', 'x:ch_ossos', 'x:ch_pedrinhas'],
+  marco: [
+    ['x:cristal_gigante', 0, -3],
+    ['x:estatua_sombria', -4, -3],
+    ['x:estatua_sombria', 4, -3],
+    ['x:braseiro_roxo', -2, -3],
+    ['x:braseiro_roxo', 2, -3],
+    ['x:es_golem', -6, 1, 0.8],
+    ['x:es_golem', 6, 1, 0.8],
+    ['x:ch_circulo_arcano', 0, 0, 0.6],
+  ],
+  luz: [
+    [200, 110, 255],
+    [150, 170, 255],
+  ],
+  salpico: ['#5a4880', '#2a2040', '#9a86c8'],
+};
+/* portal instável e expedição da guilda: o templo caído com mapa e nomes próprios */
+CAV.portal = { ...CAV.abismo, andares: ['Além do Portal'], agua: 0.5 };
+CAV.expedicao = { ...CAV.abismo, andares: ['Ruínas da Expedição'], agua: 0.35 };
 /* sorteio fixo pela semente: o mesmo andar sai igual para todo mundo */
 function semente(txt) {
   let a = 2166136261;
@@ -742,4 +973,7 @@ function mapaCaverna(id, i) {
   return (FEITAS[k] = m);
 }
 
-export { CAV, mapaCaverna, geraCaverna, alcance, semente };
+/* mapa de um lugar com medidas próprias (covil e mina): fica guardado depois da primeira vez */
+const mapaProprio = (k, W, H, n, id) => FEITAS[k] || (FEITAS[k] = geraCaverna(W, H, 'cav162:' + k, n, CAV[id] || {}));
+
+export { CAV, mapaCaverna, mapaProprio, geraCaverna, alcance, semente };

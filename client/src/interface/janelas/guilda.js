@@ -9,7 +9,7 @@ import { DUNGEONS } from '../../dados/dungeons/dungeons.js';
 import { RUN, P, dpr, zoom } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { txtQ, textoPronto } from '../../motor/desenho/carimbos.js';
-import { genDungeonMap } from '../../jogo/dungeon/andares.js';
+import { mapaProprio } from '../../dados/dungeons/cavernas.js';
 import { leaveRun, startRun } from '../../jogo/mundo/viagem.js';
 import { ctx, ZOOM } from '../../motor/desenho/quadro.js';
 import { banner, log, uiCloseAll, openWin, SCREEN } from '../base.js';
@@ -810,10 +810,11 @@ async function expEntra() {
     });
     RELOGIO.acerta({ agora: r.agora });
     if (!GDUN.mapa) {
-      GDUN.mapa = genDungeonMap(62, 42, 'expedicao-guilda', 8);
+      GDUN.mapa = mapaProprio('expedicao', 62, 42, 10, 'expedicao');
+      GDUN.cav = 'expedicao';
       const A1 = DUNGEONS.find(d => d.id === 'abismo') || DUNGEONS[8],
         A2 = DUNGEONS.find(d => d.id === 'ninho') || A1;
-      GDUN.monstros = [...new Set([...A1.monstros, ...A2.monstros])].slice(0, 6);
+      GDUN.monstros = [...A1.monstros.slice(0, 3), ...A2.monstros.slice(0, 3)];
       GDUN.chefe = A1.chefe;
     }
     uiCloseAll();
