@@ -75,12 +75,15 @@ function lugares() {
     }
   /* só ficam os que têm caminho até o herói (testados na ordem sorteada, poucos por mapa) */
   L.sort((a, b) => sorteio('lugar', MAP.id, a[0], a[1]) - sorteio('lugar', MAP.id, b[0], b[1]));
+  /* uma varredura só marca tudo que dá para alcançar; um caminho por lugar travava a chegada na cidade */
+  const alcance = new Set();
+  findPath(P.x, P.y, (px, py) => (alcance.add(py * MAP.W + px), false), 48000);
   const ok = [];
   for (const [x, y] of L) {
     if (ok.length >= 14) break;
+    if ((x === P.x && y === P.y) || !alcance.has(y * MAP.W + x)) continue;
     if (ok.some(q => cheb(q, { x, y }) < 24)) continue;
-    const c = findPath(P.x, P.y, (px, py) => px === x && py === y, 48000);
-    if (c && c.length) ok.push({ x, y });
+    ok.push({ x, y });
   }
   LUGARES.set(MAP, ok);
   return ok;

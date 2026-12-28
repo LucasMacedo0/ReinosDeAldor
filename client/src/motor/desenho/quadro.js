@@ -248,6 +248,65 @@ function placaVideo() {
   return PLACA;
 }
 const semPlaca = () => /^nenhuma$|swiftshader|basic render|llvmpipe|software/i.test(placaVideo());
+/* v151, cidade de dia: o mapa de luz só escurecia os cantos, e colar ele na tela inteira era quase metade do quadro.
+   De dia os cantos são uma camada fixa por cima do jogo, que não é redesenhada, e os brilhos vão direto na tela */
+const CANTOS = { el: null, k: '' };
+function cantos(on) {
+  if (!CANTOS.el) {
+    CANTOS.el = [0, 1].map(() => {
+      const e = document.createElement('div');
+      e.className = 'cantos';
+      e.hidden = true;
+      cv.after(e);
+      return e;
+    });
+  }
+  const m = LUZ9.m * 2 * zoom,
+    w = cw + m,
+    h = ch_ + m,
+    k = on ? `${Math.round(w)}x${Math.round(h)}` : '';
+  if (k === CANTOS.k) return;
+  CANTOS.k = k;
+  /* o meio da tela não tem escurecido nenhum: a camada cobre só as duas pontas do lado mais comprido */
+  const r0 = Math.min(w, h) * 0.4,
+    r1 = Math.max(w, h) * 0.78,
+    ini = r0 + (r1 - r0) * 0.12,
+    deitada = cw > ch_,
+    L = Math.max(0, Math.round((deitada ? cw : ch_) / 2 - ini));
+  CANTOS.el.forEach((e, i) => {
+    e.hidden = !on || !L;
+    if (e.hidden) return;
+    const s = e.style;
+    s.inset = deitada ? (i ? '0 0 0 auto' : '0 auto 0 0') : i ? 'auto 0 0 0' : '0 0 auto 0';
+    s.width = deitada ? L + 'px' : 'auto';
+    s.height = deitada ? 'auto' : L + 'px';
+    const meio = Math.round((deitada ? cw : ch_) / 2),
+      c = i ? L - meio : meio;
+    s.background = `radial-gradient(circle at ${deitada ? `${c}px 50%` : `50% ${c}px`}, transparent ${Math.round(ini)}px, rgba(0,0,0,.42) ${Math.round(r1)}px)`;
+  });
+}
+function brilhosDoDia() {
+  if (!gq().glow) return;
+  const L = luzesDe(MAP),
+    poe = (x, y, r, c, a) => {
+      if (x < camX - r || x > camX + vw + r || y < camY - r || y > camY + vh + r) return;
+      ctx.globalAlpha = a;
+      ctx.drawImage(brilhoTex(c[0], c[1], c[2]), x - r, y - r, r * 2, r * 2);
+    };
+  ctx.globalCompositeOperation = 'lighter';
+  for (const l of L) {
+    if (l.n || l.lq || !l.c) continue; // acesa só de noite
+    const fl = l.f
+      ? 0.88 + Math.sin(now / 95 + l.x) * 0.06 + Math.sin(now / 37 + l.y) * 0.04
+      : l.p !== undefined
+        ? 0.8 + 0.25 * Math.sin(now / 520 + l.p)
+        : 1;
+    poe(l.x, l.y, l.r * 0.75 * fl, l.c, (l.f ? 0.2 : 0.12) * 0.4);
+  }
+  if (MAP.portals) for (const p of MAP.portals) poe(p.px, p.py - 50, 142, [70, 210, 255], 0.08);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
 let VIG = null;
 const LUZ9 = { m: 40, n: 9, x: 0, y: 0, vw: 0, M: null, lit: false };
 function resize() {
@@ -638,15 +697,22 @@ function render() {
   for (let i = 0; i < 4; i++) amb[i] += (target[i] - amb[i]) * 0.05;
   /* v105: no celular e no Safari o mapa de luz é um pouco maior que a tela, fica preso ao chão e só é refeito a cada 3 quadros */
   const LM = LUZ9.m,
-    novaLuz =
-      !LM ||
+    dia = MAP.kind === 'city' && !MAP.inside && amb[3] < 0.06 && !FX.lit;
+  cantos(dia);
+  const novaLuz =
+    !dia &&
+    (!LM ||
       LUZ9.M !== MAP ||
       FX.lit ||
       LUZ9.lit ||
       ++LUZ9.n >= 3 ||
       LUZ9.vw !== vw ||
       Math.abs(camX - LM - LUZ9.x) > LM - 2 ||
-      Math.abs(camY - LM - LUZ9.y) > LM - 2;
+      Math.abs(camY - LM - LUZ9.y) > LM - 2);
+  if (dia) {
+    LUZ9.M = null; // ao escurecer, o mapa de luz é feito na hora
+    brilhosDoDia();
+  }
   if (novaLuz) {
     LUZ9.n = 0;
     LUZ9.M = MAP;
@@ -752,7 +818,7 @@ function render() {
   }
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'low';
-  ctx.drawImage(lc, LUZ9.x, LUZ9.y, vw + LM * 2, vh + LM * 2);
+  if (!dia) ctx.drawImage(lc, LUZ9.x, LUZ9.y, vw + LM * 2, vh + LM * 2);
   ctx.setTransform(q, 0, 0, q, -camX * q, -camY * q);
   if (MAP.portals)
     for (const p of MAP.portals) {

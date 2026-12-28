@@ -22,3 +22,13 @@
 #cv {
   touch-action: none;
 }
+
+/* cantos escuros da cidade de dia (quadro.js) */
+/* duas faixas */
+.cantos {
+  position: absolute;
+  pointer-events: none;
+}
+.cantos[hidden] {
+  display: none;
+}
