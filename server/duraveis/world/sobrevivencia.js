@@ -65,17 +65,7 @@ export const ArenaSobrevivencia = {
     const vistos = new Set(),
       L = this.svInscritos()
         /* quem está numa expedição ou noutra luta não é puxado */
-        .filter(
-          ([, a]) =>
-            !a.match &&
-            !a.inst &&
-            !this.coDe(a.uid) &&
-            !this.svDe(a.uid) &&
-            !this.trDe(a.uid) &&
-            !this.lbDe(a.uid) &&
-            !vistos.has(a.uid) &&
-            vistos.add(a.uid),
-        )
+        .filter(([, a]) => this.podeEvento(a) && !vistos.has(a.uid) && vistos.add(a.uid))
         .slice(0, SV.vagas);
     this.svAb = 0;
     clearTimeout(this.svRel);
@@ -94,6 +84,8 @@ export const ArenaSobrevivencia = {
     this.svL = this.svL || new Map();
     const S = { id: 'sv' + semente, m, t0, jogam, looks, semente };
     this.svL.set(S.id, S);
+    for (const [w, a] of L) this.largaFilas(w, a, '');
+    this.ejComeca([...jogam].map(([u, q]) => [u, q.cid]));
     for (const [w, a] of L) this.svEnvia(w, this.svIni(S, a.uid));
     if (!this.svT) this.svT = setInterval(() => this.svPasso(), 100);
   },
@@ -111,6 +103,12 @@ export const ArenaSobrevivencia = {
       I: [...m.I.values()].map(i => [i.id, i.k, i.x, i.y]),
       z: [m.cx, m.cy, m.raio],
     };
+  },
+  svSai(S, uid) {
+    const p = S.m.P.get(uid);
+    S.jogam.delete(uid);
+    if (p) p.bot = 1;
+    if (!S.jogam.size) this.svL.delete(S.id);
   },
   svPasso() {
     const socks = this.all(),
@@ -200,14 +198,16 @@ export const mensagensSobrevivencia = {
       return;
     }
     if (m.k === 'entrar') {
-      if (!S && a.cid && !this.ocupado(a)) {
-        delete a.tr;
+      const nao = this.porqueNao(a);
+      if (nao) return this.svEnvia(ws, { k: 'no', erro: nao });
+      if (a.cid) {
         if ((this.svL || new Map()).size >= MAX_LUTAS)
           return this.svEnvia(ws, { k: 'no', erro: 'Todas as arenas estão ocupadas. Tente daqui a pouco.' });
         /* a cada entrada nova a fila espera por mais gente, sem passar do primeiro horário marcado */
         if (!this.svAb) await this.svAbre(t + FILA_MS);
         a.sv = this.svAb;
         save();
+        this.largaFilas(ws, a, 'sv');
         const L = this.svInscritos();
         if (L.length >= SV.vagas) return this.svComeca(t);
         for (const [w, b] of L) if (w !== ws) await this.svInfo(w, b);
@@ -218,12 +218,7 @@ export const mensagensSobrevivencia = {
       save();
     } else if (m.k === 'larga') {
       /* saiu no meio da luta: vira bot e não recebe prêmio */
-      if (S) {
-        const p = S.m.P.get(a.uid);
-        S.jogam.delete(a.uid);
-        if (p) p.bot = 1;
-        if (!S.jogam.size) this.svL.delete(S.id);
-      }
+      if (S) this.svSai(S, a.uid);
       return;
     }
     await this.svInfo(ws, a);

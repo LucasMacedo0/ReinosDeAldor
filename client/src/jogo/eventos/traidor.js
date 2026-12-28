@@ -12,6 +12,8 @@ import { drawSprite } from '../../motor/personagem/sprites.js';
 import { sv93 } from '../../motor/personagem/suavizacao.js';
 import { textoPronto } from '../../motor/desenho/carimbos.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
+import { gq } from '../../motor/desenho/quadro.js';
+import { ligaTela } from '../../motor/desenho/ajustes-safari.js';
 import { sfx } from '../../motor/audio.js';
 import { EV_TITS } from '../../dados/eventos.js';
 import { evGanhou, evRendeu } from './eventos.js';
@@ -203,7 +205,7 @@ function monta(d) {
     mortos: new Set(d.mortos || []),
     f: null,
   });
-  L.g = L.c.getContext('2d');
+  L.g = ligaTela(L.c.getContext('2d'));
   el.querySelector('#trSair').onclick = () => {
     if (L.fim || L.m) return fecha();
     if (confirm('Sair da partida? Você perde o prêmio.')) {
@@ -735,7 +737,7 @@ function desenha() {
   if (!L.fim) comando(L);
   const c = L.c,
     g = L.g,
-    dpr = Math.min(2, devicePixelRatio || 1) * L.nit.mede(dt * 1000, t),
+    dpr = Math.min(2, gq().dpr || 2, devicePixelRatio || 1) * L.nit.mede(dt * 1000, t),
     W = c.clientWidth,
     H = c.clientHeight;
   if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {

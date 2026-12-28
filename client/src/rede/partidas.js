@@ -505,6 +505,8 @@ function ptSai(quieto) {
   const s0 = startRun;
   $set_startRun(async function (...a) {
     if (PT) return log('Saia da partida primeiro.', 'w');
+    /* v155: evento e dungeon ao mesmo tempo, não */
+    if (window.SV_ON) return log('Você está em um evento. Saia dele para entrar na dungeon.', 'b');
     return s0(...a);
   });
 }

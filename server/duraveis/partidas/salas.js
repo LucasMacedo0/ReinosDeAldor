@@ -66,7 +66,7 @@ export const mensagensSalas = {
     this.w.send(ws, { t: 'ql', e: await this.questEstado(a.uid, a.cid || '') });
     return true;
   },
-  async qe({ a, m, t, note }) {
+  async qe({ ws, a, m, t, note }) {
     // entra sozinho (ou o ADM testando)
     const tst = !!(m.tst && a.adm),
       q = String(m.q),
@@ -83,12 +83,11 @@ export const mensagensSalas = {
         return true;
       }
     }
-    this.leaveRoom(a.uid);
-    this.push();
+    this.w.largaFilas(ws, a, '');
     await this.questStart({ mem: [a.uid], q, tst, pes, deco: tst && m.deco ? 1 : 0 }, t);
     return true;
   },
-  async xc({ a, m, t, save, note }) {
+  async xc({ ws, a, m, t, save, note }) {
     if (m.k === 'quest') {
       const q = String(m.q),
         nao = this.questNao(a, q, 1);
@@ -104,7 +103,7 @@ export const mensagensSalas = {
           return true;
         }
       }
-      this.leaveRoom(a.uid);
+      this.w.largaFilas(ws, a, '');
       const id = 's' + t + a.uid;
       this.rooms.set(id, { id, k: 'quest', q, pes, n: 5, nv: QUESTS[q].nv, mem: [a.uid], t });
       a.xl = 1;
@@ -135,7 +134,7 @@ export const mensagensSalas = {
       note('Espere alguns segundos para abrir outra sala.');
       return true;
     }
-    this.leaveRoom(a.uid);
+    this.w.largaFilas(ws, a, '');
     if (!(await this.w.snapV(a, m.snap)) && !a.adm) {
       note('Espere o seu personagem ser salvo e tente de novo.');
       return true;
@@ -166,7 +165,7 @@ export const mensagensSalas = {
         });
     return true;
   },
-  async xj({ a, m, note }) {
+  async xj({ ws, a, m, note }) {
     const r = this.rooms.get(String(m.id));
     if (!r || this.w.ocupado(a)) {
       note('Essa sala não existe mais.');
@@ -188,7 +187,7 @@ export const mensagensSalas = {
         return true;
       }
     }
-    this.leaveRoom(a.uid);
+    this.w.largaFilas(ws, a, '');
     if (!(await this.w.snapV(a, m.snap)) && !a.adm) {
       note('Espere o seu personagem ser salvo e tente de novo.');
       return true;

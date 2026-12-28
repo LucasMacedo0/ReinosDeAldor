@@ -853,7 +853,8 @@ function chaoVem(M, cx, cy) {
   const id = M.id + pos;
   const vindo = CHAOG.abrindo.get(id);
   if (vindo) return vindo.M === M && performance.now() - vindo.t < 900;
-  const k = chaoChave(M, cx, cy);
+  const kk = chaoK(),
+    k = chaoChave(M, cx, cy, kk);
   if (!CHAOG.tem.has(k) || CHAOG.abrindo.size >= 6) return false;
   const pedido = { M, t: performance.now() };
   CHAOG.abrindo.set(id, pedido);
@@ -869,6 +870,15 @@ function chaoVem(M, cx, cy) {
       if (!q.result) return falhou();
       createImageBitmap(new Blob([q.result.d], { type: q.result.t })).then(im => {
         fim();
+        /* v155: guardado com outra nitidez (a qualidade mudou no meio da montagem). Antes ele era aberto e copiado de
+           novo em todo quadro, para sempre: no celular isso derrubava o jogo para 15 FPS. Agora sai do aparelho */
+        if (q.result.k !== chaoK()) {
+          im.close();
+          if (chaoK() !== kk) return;
+          CHAOG.tem.delete(k);
+          CHAOG.db.transaction('b', 'readwrite').objectStore('b').delete(k);
+          return;
+        }
         const atual = M.chunks.get(pos);
         if ((atual && !atual._velho && atual._k === chaoK()) || k !== chaoChave(M, cx, cy)) return im.close();
         im._k = q.result.k;
@@ -885,9 +895,9 @@ function chaoVem(M, cx, cy) {
 function chaoSalva(M, cx, cy, c) {
   if (!chaoGuarda(M) || !c || !c.toBlob || !chaoCompleto(c) || CHAOG.gravando > 2 || CHAOG.tem.size >= CHAOG.max)
     return;
-  const k = chaoChave(M, cx, cy);
+  const escala = c._k,
+    k = chaoChave(M, cx, cy, escala); // a nitidez do próprio bloco, e não a de agora: ela pode ter mudado no meio
   if (CHAOG.tem.has(k)) return;
-  const escala = c._k;
   CHAOG.gravando++;
   const grava = blob => {
     const t = blob && blob.type;

@@ -92,6 +92,7 @@ function checkChar(c, r, now, x) {
       ev: x.ev,
       loc0: srv.run && srv.run.loc,
       off: srv.off || 0,
+      ej: srv.ej,
       run: srv.run,
       doado: x.grant || 0,
       xpDado: x.xpDado || 0,

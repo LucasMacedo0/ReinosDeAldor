@@ -16,6 +16,7 @@ import { drawObj, objBox, objSrc } from '../../motor/desenho/objetos.js';
 import { flames, gq } from '../../motor/desenho/quadro.js';
 import { Compasso, Nitidez, Previsao } from './fluidez.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
+import { ligaTela } from '../../motor/desenho/ajustes-safari.js';
 import { sfx } from '../../motor/audio.js';
 import { EV_LOJA, EV_TITS } from '../../dados/eventos.js';
 import { evGanhou, evRendeu } from './eventos.js';
@@ -249,7 +250,7 @@ function monta(d) {
     mini: document.createElement('canvas'),
     nevoa: document.createElement('canvas'),
   });
-  L.g = L.c.getContext('2d');
+  L.g = ligaTela(L.c.getContext('2d'));
   L.mini.width = LB.W * 3;
   L.mini.height = LB.H * 3;
   L.nevoa.width = LB.W * 2;

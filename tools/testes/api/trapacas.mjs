@@ -938,6 +938,123 @@ await caso('no labirinto não dá para abrir sala, quest nem outro evento', asyn
   await a.fecha();
 });
 
+grupo('T11. Um lugar por vez e A Muralha (v155)');
+const EVS = [
+  ['mu', 'so', 'mu'],
+  ['lb', 'so', 'lb'],
+];
+await caso('em dungeon não entra em nenhum evento; ao sair, entra', async () => {
+  const a = await (await gente('cavador')).entra();
+  a.manda({ t: 'pos', map: '', x: 5, y: 5, dir: 0, r: ['toca', 3] });
+  for (const [t, k] of [
+    ['mu', 'so'],
+    ['lb', 'so'],
+    ['tr', 'entrar'],
+    ['sv', 'entrar'],
+  ]) {
+    a.manda({ t, k });
+    const r = await a.ve(m => m.t === t && m.k === 'no');
+    certo(/dungeon/.test(r.erro), t + ': ' + r.erro);
+  }
+  a.manda({ t: 'pos', map: 'c:nevalia', x: 5, y: 5, dir: 0 });
+  await espera(4100);
+  a.manda({ t: 'mu', k: 'so' });
+  await a.ve(m => m.t === 'mu' && m.k === 'ini');
+  await a.fecha();
+});
+for (const [t, k] of EVS)
+  await caso(`dentro de ${t} não entra em outro evento, e abrir dungeon tira do evento`, async () => {
+    const a = await (await gente('trocador')).entra();
+    a.manda({ t, k });
+    await a.ve(m => m.t === t && m.k === 'ini');
+    a.limpa();
+    for (const [t2, k2] of [
+      ['mu', 'so'],
+      ['lb', 'so'],
+      ['tr', 'entrar'],
+      ['sv', 'entrar'],
+    ]) {
+      a.manda({ t: t2, k: k2 });
+      const r = await a.ve(m => m.t === t2 && m.k === 'no');
+      certo(/já está em um evento/.test(r.erro), t2 + ': ' + r.erro);
+    }
+    await a.naoVe(m => m.k === 'ini', 300);
+    a.manda({ t: 'pos', map: '', x: 5, y: 5, dir: 0, r: ['toca', 3] });
+    await a.ve('foraev');
+    await espera(400);
+    a.limpa();
+    await a.naoVe(m => m.t === t && m.k === 'f', 700);
+    await espera(2300);
+    const ej = (await srvDe(a)).ej;
+    certo(Array.isArray(ej) && ej[1] > ej[0] && ej[1] - ej[0] < 60e3, 'horário da partida: ' + JSON.stringify(ej));
+    await a.fecha();
+  });
+await caso('entrar numa fila tira da outra, e abrir dungeon tira de todas', async () => {
+  const a = await (await gente('fileiro')).entra();
+  a.manda({ t: 'tr', k: 'entrar' });
+  await a.ve(m => m.t === 'tr' && m.k === 'info' && m.dentro);
+  a.manda({ t: 'sv', k: 'entrar' });
+  await a.ve(m => m.t === 'sv' && m.k === 'info' && m.dentro);
+  a.limpa();
+  a.manda({ t: 'tr', k: 'quero' });
+  igual((await a.ve(m => m.t === 'tr' && m.k === 'info')).dentro, false, 'continuou na fila do Traidor');
+  a.manda({ t: 'pos', map: '', x: 5, y: 5, dir: 0, r: ['toca', 3] });
+  await espera(200);
+  a.limpa();
+  a.manda({ t: 'sv', k: 'quero' });
+  igual((await a.ve(m => m.t === 'sv' && m.k === 'info')).dentro, false, 'continuou na fila da Arena');
+  await a.fecha();
+});
+await caso(
+  'A Muralha: posição, material e vitória não vêm do jogo; longe da oficina não compra; sair não paga',
+  async () => {
+    const a = await (await gente('vigia')).entra();
+    a.manda({ t: 'mu', k: 'so' });
+    const ini = await a.ve(m => m.t === 'mu' && m.k === 'ini'),
+      eu = ini.eu;
+    certo(!/semente/.test(JSON.stringify(ini)), 'mandou a semente');
+    await espera(3300);
+    a.limpa();
+    const f0 = await a.ve(m => m.t === 'mu' && m.k === 'f');
+    a.manda({ t: 'mu', k: 'in', x: 0, y: 0, a: 1, px: 3, py: 3, mt: 999, hp: 1e9, venceu: 1 });
+    a.manda({ t: 'mu', k: 'fim', venceu: 1, onda: 10 });
+    a.manda({ t: 'mu', k: 'faz', f: 'espinho' });
+    igual((await a.ve(m => m.t === 'mu' && m.k === 'nf')).por, 'longe');
+    for (const f of [null, {}, [], '__proto__', 'x'.repeat(2000), 5]) a.manda({ t: 'mu', k: 'faz', f });
+    await espera(300);
+    a.limpa();
+    const f1 = await a.ve(m => m.t === 'mu' && m.k === 'f'),
+      P = (f, i) => f.p.find(q => q[0] === eu)[i];
+    certo(Math.hypot(P(f1, 1) - P(f0, 1), P(f1, 2) - P(f0, 2)) < 0.1 && f1.mt <= 60, 'mudou sozinho');
+    a.manda({ t: 'mu', k: 'larga' });
+    await a.naoVe(m => m.k === 'fim', 600);
+    certo(!((await srvDe(a)).fe || {}).s, 'pagou selo');
+    await a.fecha();
+  },
+);
+await caso('A Muralha em grupo: convite, aceite e os dois na mesma partida', async () => {
+  const a = await (await gente('chefia')).entra(),
+    b = await (await gente('amiga')).entra();
+  a.manda({ t: 'pos', map: 'c:nevalia', x: 5, y: 5, dir: 0 });
+  b.manda({ t: 'pos', map: 'c:nevalia', x: 6, y: 5, dir: 0 });
+  await espera(200);
+  a.manda({ t: 'pinv', id: b.id });
+  const c = await b.ve('pinv');
+  b.manda({ t: 'pacc', id: c.id ?? a.id, party: c.party });
+  await b.ve('party');
+  await espera(300);
+  a.manda({ t: 'mu', k: 'grupo' });
+  await b.ve(m => m.t === 'mu' && m.k === 'chama');
+  /* convidada que entra numa dungeon perde o convite; aceitar depois não vale */
+  b.manda({ t: 'mu', k: 'vou' });
+  const i1 = await a.ve(m => m.t === 'mu' && m.k === 'ini'),
+    i2 = await b.ve(m => m.t === 'mu' && m.k === 'ini');
+  igual(i1.P.filter(q => !q[3]).length, 2);
+  igual(i2.P.length, i1.P.length);
+  await a.fecha();
+  await b.fecha();
+});
+
 for (const q of [D]) await q.fecha();
 console.log(`\n${R.ok} passaram, ${R.falhas.length} falharam em ${Math.round((Date.now() - R.t0) / 1000)} s`);
 for (const f of R.falhas) console.log(' - ' + f);

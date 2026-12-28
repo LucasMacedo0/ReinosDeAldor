@@ -72,17 +72,25 @@ function recorte(im, a, b, c, d) {
   }
   return t;
 }
-if (CELULAR && !APPLE)
-  ctx.drawImage = function (im, a, b, c, d) {
-    if (arguments.length > 5) {
-      const r = recorte(im, a, b, c, d);
-      if (r) {
-        const [, , , , , x, y, w, h] = arguments;
-        return desenhaCru.call(this, r, 0, 0, c, d, x, y, w, h);
-      }
-    }
-    return desenhaCru.apply(this, arguments);
+/* v155: as telas dos eventos usam o mesmo atalho da tela do jogo (antes só ela tinha) */
+let ligaTela = g => g;
+if (CELULAR && !APPLE) {
+  ligaTela = g => {
+    g.drawImage = desenhaRecorte;
+    return g;
   };
+  ligaTela(ctx);
+}
+function desenhaRecorte(im, a, b, c, d) {
+  if (arguments.length > 5) {
+    const r = recorte(im, a, b, c, d);
+    if (r) {
+      const [, , , , , x, y, w, h] = arguments;
+      return desenhaCru.call(this, r, 0, 0, c, d, x, y, w, h);
+    }
+  }
+  return desenhaCru.apply(this, arguments);
+}
 if (APPLE)
   (function () {
     /* conta as mudanças de cada tela de desenho */
@@ -273,4 +281,9 @@ if (APPLE)
     }
     liga(ctx);
     liga(lx);
+    ligaTela = g => {
+      liga(g);
+      return g;
+    };
   })();
+export { ALB, ligaTela };

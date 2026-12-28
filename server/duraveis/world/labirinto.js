@@ -18,14 +18,6 @@ export const LabirintoMundo = {
     for (const S of (this.lbL || new Map()).values()) if (S.jogam.has(uid)) return S;
     return null;
   },
-  /* ninguém fica em dois lugares ao mesmo tempo: evento, raide, 5×5, quest ou PvP */
-  ocupado(a) {
-    return !!(a.match || a.inst || this.emEvento(a.uid));
-  },
-  /* está numa partida de qualquer evento? */
-  emEvento(uid) {
-    return !!(this.coDe(uid) || this.svDe(uid) || this.trDe(uid) || this.lbDe(uid));
-  },
   async lbHoje(uid) {
     const r = await this.env.DB.prepare(
       "SELECT SUM(json_extract(srv, '$.fe.lb[1]')) AS n FROM chars WHERE user_id = ? AND json_extract(srv, '$.fe.lb[0]') = ?",
@@ -74,7 +66,8 @@ export const LabirintoMundo = {
   lbTurma(a) {
     const v = new Set();
     return this.all().filter(
-      ([, b]) => b.party && b.party === a.party && b.name && b.cid && !this.ocupado(b) && !v.has(b.uid) && v.add(b.uid),
+      ([, b]) =>
+        b.party && b.party === a.party && b.name && b.cid && this.podeEvento(b) && !v.has(b.uid) && v.add(b.uid),
     );
   },
   lbComeca(L) {
@@ -90,17 +83,11 @@ export const LabirintoMundo = {
       m.entra(a.uid, a.name, a.cls);
       S.jogam.set(a.uid, a.cid || '');
       S.looks[a.uid] = (this.info.get(a.uid) || {}).look || null;
-      if (a.sv || a.tr || a.q) {
-        const tr = a.tr;
-        a.q = 0; // sai também da fila do PvP
-        delete a.sv;
-        delete a.tr;
-        w.serializeAttachment(a);
-        if (tr) this.trMuda().catch(e => this.falha('traidor fila', e));
-      }
+      this.largaFilas(w, a, 'lb');
     }
     m.inicia(Date.now());
     this.lbL.set(S.id, S);
+    this.ejComeca(S.jogam);
     for (const [w, a] of L) this.lbEnvia(w, this.lbIni(S, a.uid));
     if (!this.lbT) this.lbT = setInterval(() => this.lbPasso(), 100);
   },
@@ -173,6 +160,22 @@ export const LabirintoMundo = {
     }
   },
   /* ---------- chamar o grupo ---------- */
+  /* recusa o convite. Se foi quem chamou, desfaz o grupo */
+  lbRecusa(uid) {
+    for (const C of (this.lbC || new Map()).values()) {
+      if (!C.quem.has(uid)) continue;
+      const L = this.all().filter(([, b]) => C.quem.has(b.uid) && (C.dono === uid || b.uid === uid));
+      for (const [w] of L) this.lbEnvia(w, { k: 'fechou' });
+      if (C.dono === uid) {
+        clearTimeout(C.rel);
+        this.lbC.delete(C.party);
+        continue;
+      }
+      C.quem.delete(uid);
+      if ([...C.quem.values()].every(z => z.ok)) this.lbVai(C);
+      else this.lbLista(C);
+    }
+  },
   lbLista(C) {
     const L = this.all().filter(([, b]) => C.quem.has(b.uid));
     for (const [w] of L)
@@ -191,11 +194,9 @@ export const LabirintoMundo = {
         ([, b]) =>
           b.name &&
           b.cid &&
-          !b.match &&
-          !b.inst &&
           (C.quem.get(b.uid) || {}).ok &&
           b.party === C.party &&
-          !this.emEvento(b.uid) &&
+          this.podeEvento(b) &&
           !v.has(b.uid) &&
           v.add(b.uid),
       );
@@ -220,8 +221,9 @@ export const mensagensLabirinto = {
     this.lbC = this.lbC || new Map();
     const C = a.party && this.lbC.get(a.party);
     if (m.k === 'so' || m.k === 'grupo') {
-      if (S || !a.cid) return;
-      if (this.ocupado(a)) return this.lbEnvia(ws, { k: 'no', erro: 'Termine a outra partida antes.' });
+      if (!a.cid) return;
+      const nao = this.porqueNao(a);
+      if (nao) return this.lbEnvia(ws, { k: 'no', erro: nao });
       if (freio('lb' + a.uid, 1, 4000))
         return this.lbEnvia(ws, { k: 'no', erro: 'Espere um instante e tente de novo.' });
       if (m.k === 'so') return this.lbComeca([[ws, a]]);
@@ -250,17 +252,11 @@ export const mensagensLabirinto = {
     if (m.k === 'vou' || m.k === 'nao') {
       const q = C && C.quem.get(a.uid);
       if (!q) return;
-      if (m.k === 'vou') q.ok = 1;
-      else if (C.dono === a.uid) {
-        /* quem chamou desistiu */
-        clearTimeout(C.rel);
-        this.lbC.delete(C.party);
-        for (const [w, b] of this.all()) if (C.quem.has(b.uid)) this.lbEnvia(w, { k: 'fechou' });
-        return;
-      } else {
-        C.quem.delete(a.uid);
-        this.lbEnvia(ws, { k: 'fechou' });
-      }
+      if (m.k === 'nao') return this.lbRecusa(a.uid);
+      const nao = this.porqueNao(a);
+      if (nao) return this.lbEnvia(ws, { k: 'no', erro: nao });
+      q.ok = 1;
+      this.largaFilas(ws, a, 'lb');
       if ([...C.quem.values()].every(z => z.ok)) return this.lbVai(C);
       this.lbLista(C);
       return;

@@ -17,6 +17,8 @@ import { evGanhou } from './eventos.js';
 import { EV_TITS } from '../../dados/eventos.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
 import { textoPronto } from '../../motor/desenho/carimbos.js';
+import { gq } from '../../motor/desenho/quadro.js';
+import { ligaTela } from '../../motor/desenho/ajustes-safari.js';
 import { sfx } from '../../motor/audio.js';
 import {
   Sobrevivencia,
@@ -189,11 +191,11 @@ export function monta(d) {
       feed: [],
       caiu: 0,
     });
-  L.g = L.c.getContext('2d');
+  L.g = ligaTela(L.c.getContext('2d'));
   el.querySelector('#svSair').onclick = () => {
     if (L.fim || L.treino) return fecha();
     if (L.co) {
-      if (confirm('Sair da expedição? Um ajudante fica no seu lugar.')) {
+      if (L.co.local || confirm(L.co.sairTx || 'Sair da expedição? Um ajudante fica no seu lugar.')) {
         L.co.sai();
         fecha();
       }
@@ -269,6 +271,7 @@ function tecla(e, v) {
   if (DIR[e.code]) v ? L.teclas.add(e.code) : L.teclas.delete(e.code);
   else if (e.code === 'Space' || e.code === 'KeyJ') L.atk = v;
   else if (v && !e.repeat && (e.code === 'KeyQ' || e.code === 'Digit1')) L.pot = 1;
+  else if (v && !e.repeat && L.co && L.co.tecla && L.co.tecla(e.code)) return;
   else if (v && e.code === 'Escape') L.el.querySelector('#svSair').click();
 }
 addEventListener('keydown', e => tecla(e, 1), true);
@@ -453,7 +456,7 @@ function desenha() {
   }
   const c = L.c,
     g = L.g,
-    dpr = Math.min(2, devicePixelRatio || 1) * L.nit.mede(dt * 1000, t),
+    dpr = Math.min(2, gq().dpr || 2, devicePixelRatio || 1) * L.nit.mede(dt * 1000, t),
     W = c.clientWidth,
     H = c.clientHeight;
   if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
@@ -463,13 +466,16 @@ function desenha() {
   const k = 1 - Math.exp(-dt * 16),
     r = SV.raio,
     livre = (x, y) => x >= 1 && y >= 1 && x < L.W - 1 && y < L.H - 1 && !L.bloq.has((x | 0) + (y | 0) * L.W),
-    cabe = (x, y) => livre(x - r, y - r) && livre(x + r, y - r) && livre(x - r, y + r) && livre(x + r, y + r);
+    cabe =
+      (L.co && L.co.cabe) ||
+      ((x, y) => livre(x - r, y - r) && livre(x + r, y - r) && livre(x - r, y + r) && livre(x + r, y + r));
   let vivos = 0;
   for (const e of L.P.values()) {
     if (e.vivo) vivos++;
     if (e.tx == null) continue;
     if (e.id === L.eu && e.vivo) {
-      const v = L.fim || t < L.ini ? 0 : SV.vel * (!L.co && now - e.atkT < 260 ? 0.55 : 1);
+      const v =
+        L.fim || t < L.ini ? 0 : L.co && L.co.vel ? L.co.vel(e) : SV.vel * (!L.co && now - e.atkT < 260 ? 0.55 : 1);
       e.moving = L.prev.andando = L.prev.anda(e, t, dt, L.dx || 0, L.dy || 0, v, cabe);
     } else {
       L.compasso.move(e, t);
@@ -485,8 +491,8 @@ function desenha() {
   }
   L.cam = L.cam || [alvo.x, alvo.y];
   L.cam[0] += (alvo.x - L.cam[0]) * Math.min(1, dt * 9);
-  L.cam[1] += (alvo.y - L.cam[1]) * Math.min(1, dt * 9);
-  const z = Math.max(1.15, Math.min(2.6, Math.min(W / (11 * T), H / (12 * T)))),
+  L.cam[1] += (alvo.y - (L.co && L.co.olha ? L.co.olha(alvo) : 0) - L.cam[1]) * Math.min(1, dt * 9);
+  const z = Math.max(1.1, Math.min(2.6, Math.min(W / (11 * T), H / (12 * T))) * ((L.co && L.co.zoom) || 1)),
     vw = W / z,
     vh = H / z,
     ox = Math.round(Math.max(-40, Math.min(L.W * T - vw + 40, L.cam[0] * T - vw / 2))),
@@ -497,6 +503,7 @@ function desenha() {
   g.setTransform(dpr * z, 0, 0, dpr * z, -ox * dpr * z, -oy * dpr * z);
   g.imageSmoothingEnabled = false;
   svChao(g, L.palco, ox, oy, vw, vh);
+  if (L.co && L.co.fundo) L.co.fundo(g, ox, oy, vw, vh);
   for (const it of L.I.values()) {
     g.save();
     g.translate(it.x * T, it.y * T + Math.sin(now / 300 + it.x * 3) * 2);
@@ -556,7 +563,7 @@ function desenha() {
     g.fillStyle = e.id === L.eu ? '#62d86a' : L.co ? '#5aa8e0' : '#e0525a';
     g.fillRect(X - 16, Y - 51, (32 * e.hp) / (e.mhp || SV.vida), 3);
   }
-  if (L.co) L.co.tiros(g);
+  if (L.co) L.co.tiros(g, ox, oy, vw, vh);
   L.fx = L.fx.filter(f => now - f.t < 140);
   for (const f of L.fx) {
     const p = (now - f.t) / 140;

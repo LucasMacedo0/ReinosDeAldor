@@ -103,6 +103,7 @@ export const mensagensPresenca = {
     a.dir = m.dir & 3;
     a.rn = Array.isArray(m.r) ? [clip(m.r[0], 40), Math.max(1, m.r[1] | 0)] : undefined;
     save();
+    if (this.emDungeon(a) && (a.sv || a.tr || this.emEvento(a.uid))) this.entrouDungeon(ws, a);
     this.px.pos(a);
     /* passo dentro do mesmo mapa: entra no pacote do mapa (rede.js), que sai 5 vezes por segundo */
     if (old === a.map && !m.full) {

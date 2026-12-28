@@ -92,8 +92,14 @@ export function confere(c, ant, b, now, o) {
     b.f = 5;
     b.h = 10;
   }
-  b.x = Math.min(maxX, num(b.x) + rx * dt);
-  b.w = Math.min(maxW, num(b.w) + rw * dt);
+  /* v155: o tempo dentro de um evento não rende como dungeon (o prêmio do evento chega à parte, pelos grants) */
+  const ej = Array.isArray(o.ej) ? o.ej.map(num) : [0, 0],
+    antes = num(b.t),
+    fora =
+      1 - (now > antes ? clampN(Math.min(now, ej[1]) - Math.max(antes, ej[0]), 0, now - antes) / (now - antes) : 0),
+    C0 = ritmo(fa, L0, null, o.tab, ev, 0);
+  b.x = Math.min(maxX, num(b.x) + (rx * fora + Math.min(rx, C0.x) * (1 - fora)) * dt);
+  b.w = Math.min(maxW, num(b.w) + (rw * fora + Math.min(rw, wm + wb) * (1 - fora)) * dt);
   /* v127: o crédito de lendário vem dos sorteios feitos no servidor (o.dr4 = total já sorteado para este personagem).
      A folga por tempo ficou 8 vezes menor: cobre só o que não passa pelo sorteio (lojas, missões, baús de NPC) */
   {

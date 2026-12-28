@@ -130,7 +130,7 @@ export const mensagensEventos = {
       e = this.evDe(id, t);
     if (!e || t < e.ini || t > e.fim + 1500 || !a.name || (a.ev && a.ev[0] === id && a.ev[2])) return;
     /* os eventos da hora são na praça de Valdória: ponto só vale para quem está lá, e não no meio de outra partida */
-    if (a.map !== 'c:' + EV_CIDADE || this.ocupado(a)) return;
+    if (a.map !== 'c:' + EV_CIDADE || !this.podeEvento(a)) return;
     const Q = EV_TIPOS[e.k],
       v = Math.floor(Math.max(0, Math.min(Q.max, 25 + ((t - e.ini) / 1000) * Q.ritmo, +m.p || 0)));
     if (v > 0) {

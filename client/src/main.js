@@ -22,6 +22,8 @@ import './jogo/eventos/traidor-arte.js';
 import './jogo/eventos/traidor.js';
 import './jogo/eventos/labirinto-arte.js';
 import './jogo/eventos/labirinto.js';
+import './jogo/eventos/muralha-arte.js';
+import './jogo/eventos/muralha.js';
 /* ---------------- início ---------------- */
 async function boot() {
   try {

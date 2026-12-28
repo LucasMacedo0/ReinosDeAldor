@@ -61,7 +61,7 @@ export const TraidorMundo = {
     clearTimeout(this.trRel);
     this.trT0 = 0;
     const L = this.trFila()
-      .filter(([, a]) => !this.ocupado(a))
+      .filter(([, a]) => this.podeEvento(a))
       .slice(0, TR.max);
     if (L.length < TR.min) return this.trMuda();
     this.trL = this.trL || new Map();
@@ -75,9 +75,11 @@ export const TraidorMundo = {
       S.looks[a.uid] = (this.info.get(a.uid) || {}).look || null;
       delete a.tr;
       w.serializeAttachment(a);
+      this.largaFilas(w, a, '');
     }
     m.inicia(Date.now());
     this.trL.set(S.id, S);
+    this.ejComeca(S.jogam);
     for (const [w, a] of L) this.trEnvia(w, this.trIni(S, a.uid));
     if (!this.trT) this.trT = setInterval(() => this.trPasso(), 100);
   },
@@ -194,28 +196,19 @@ export const mensagensTraidor = {
       return;
     }
     if (m.k === 'entrar') {
-      if (S || a.tr || !a.cid) return;
-      if (this.ocupado(a)) return this.trEnvia(ws, { k: 'no', erro: 'Termine a outra partida antes.' });
-      delete a.sv;
+      if (a.tr || !a.cid) return;
+      const nao = this.porqueNao(a);
+      if (nao) return this.trEnvia(ws, { k: 'no', erro: nao });
       a.tr = 1;
       save();
+      this.largaFilas(ws, a, 'tr');
       await this.trInfo(ws, a, 1);
       await this.trMuda();
       /* chama quem está no jogo: uma vez a cada 8 minutos, e nunca em nome de quem está invisível */
       if (!a.fan && t - (this.trCh || 0) > CHAMA_MS && this.trFila().length < TR.min) {
         this.trCh = t;
         for (const [w, b] of this.all())
-          if (
-            b.uid !== a.uid &&
-            b.name &&
-            !b.match &&
-            !b.tr &&
-            !this.trDe(b.uid) &&
-            !this.coDe(b.uid) &&
-            !this.svDe(b.uid) &&
-            !this.lbDe(b.uid)
-          )
-            this.trEnvia(w, { k: 'chama', de: a.name });
+          if (b.uid !== a.uid && b.name && !b.tr && this.podeEvento(b)) this.trEnvia(w, { k: 'chama', de: a.name });
       }
       return;
     }

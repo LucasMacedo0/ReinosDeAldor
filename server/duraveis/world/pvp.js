@@ -167,6 +167,7 @@ export const mensagensPvp = {
       this.send(ws, { t: 'note', text: 'Espere o seu personagem ser salvo e tente de novo.' });
       return;
     }
+    this.largaFilas(ws, a, '');
     a.q = 1;
     a.eq = !!m.eq;
     save();

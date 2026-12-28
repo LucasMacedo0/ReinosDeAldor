@@ -131,10 +131,11 @@ function setGfx(mode) {
   GFX.res = 1;
   GFX.sobe = GFX.preso = GFX.pior = 0;
   GFX.antes = GFX.soc = null;
+  LEVE.n = LEVE.fps = LEVE.fim = LEVE.max = 0;
   resize();
 }
 /* a nitidez nunca desce daqui: no celular continua mais fina que os pontos da tela de um computador comum */
-const nitidezMin = () => (CELULAR ? 1.8 : 1.25);
+const nitidezMin = () => (!CELULAR ? 1.25 : GFX.lvl === 'baixa' ? 1 : 1.8);
 /* mede o FPS a cada 3 s. No Automático (v110), primeiro mexe um pouco na nitidez e só depois na qualidade dos efeitos.
    Se baixar não ajudou, o limite é do aparelho (tela de 30 quadros, economia de bateria): volta tudo para o máximo e para de mexer. */
 function gfxTick(t) {
@@ -150,7 +151,8 @@ function gfxTick(t) {
   GFX.fps = (GFX.n * 1000) / (t - GFX.t0);
   GFX.n = 0;
   GFX.t0 = t;
-  if (socorro(t)) return;
+  const soc = socorro(t); // os dois sempre rodam: no socorro a qualidade já é a Baixa, e a nitidez ainda pode descer
+  if (leve(t) || soc) return;
   if (GFX.mode !== 'auto' || document.hidden || SCREEN !== 'game') {
     GFX.low = GFX.bom = 0;
     return;
@@ -194,6 +196,31 @@ function gfxTick(t) {
       'b',
     );
   }
+}
+/* v155: na Baixa, se o celular ainda não chega a 40 quadros, a nitidez desce em passos até um ponto por ponto da tela.
+   Se isso não render nada, o limite não é o desenho: volta como estava e não mexe mais */
+const LEVE = { n: 0, fps: 0, fim: 0, max: 0 };
+function leve(t) {
+  if (!CELULAR || GFX.lvl !== 'baixa' || LEVE.fim || document.hidden || SCREEN !== 'game' || t - GFX.desde < 12e3)
+    return false;
+  LEVE.max = Math.max(LEVE.max, GFX.fps); // o melhor desde a última mudança: carregar uma cidade não conta como lento
+  if (GFX.fps >= 40) {
+    LEVE.n = 0;
+    return false;
+  }
+  const chao = dpr <= nitidezMin() + 0.05;
+  if (++LEVE.n < (chao ? 5 : 2)) return true;
+  LEVE.n = 0;
+  LEVE.fps = LEVE.fps || LEVE.max;
+  if (!chao) GFX.res = Math.max(0.6, GFX.res - 0.17);
+  else {
+    LEVE.fim = 1;
+    if (LEVE.max >= LEVE.fps * 1.12) return true;
+    GFX.res = 1;
+  }
+  LEVE.max = 0;
+  resize();
+  return true;
 }
 /* v147: abaixo de 20 quadros não dá para jogar. Em qualquer modo, passa para a Baixa e devolve a qualidade
    escolhida quando o aparelho folgar. Se cair de novo, fica na Baixa até a pessoa mexer em Gráficos. */

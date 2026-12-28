@@ -18,6 +18,7 @@ import { svRecv } from '../jogo/eventos/sobrevivencia.js';
 import { coRecv } from '../jogo/eventos/comitiva.js';
 import { trRecv } from '../jogo/eventos/traidor.js';
 import { lbRecv } from '../jogo/eventos/labirinto.js';
+import { muRecv } from '../jogo/eventos/muralha.js';
 import { spr, ensureSprites } from '../motor/carregador.js';
 import { effLook, defaultLook, buildLook, chLook, gearOn } from '../motor/personagem/aparencia.js';
 import { armaInfo } from '../motor/personagem/armas.js';
@@ -548,6 +549,12 @@ function olRecv(m) {
       break;
     case 'lb':
       lbRecv(m);
+      break;
+    case 'mu':
+      muRecv(m);
+      break;
+    case 'foraev':
+      log('Você entrou em uma dungeon e saiu do evento.', 'b');
       break;
     case 'evt':
     case 'evx':

@@ -8795,6 +8795,9 @@ const EV_TITS = [
   ['Achou a Saída', '#a8e06a', 'lab', 1],
   ['Guia do Labirinto', '#6ad0a8', 'lab', 10],
   ['Senhor do Labirinto', '#ffd98a', 'lab', 30],
+  ['Vigia da Chama', '#ffb06a', 'mura', 1],
+  ['Pedra Viva', '#c8d0e0', 'mura', 5],
+  ['Guardião da Muralha', '#ff8a4a', 'mura', 15],
 ];
 const evTem = (fe, q) => (q[2] === 'n' ? fe.n : (fe.w || {})[q[2]] || 0) >= q[3];
 const TIT_EXTRA = EV_TITS.map(q => ({
@@ -8812,7 +8815,9 @@ const TIT_EXTRA = EV_TITS.map(q => ({
             ? `Vença sendo o traidor ${q[3] > 1 ? q[3] + ' vezes' : '1 vez'}`
             : q[2] === 'lab'
               ? `Escape do Labirinto Vivo ${q[3] > 1 ? q[3] + ' vezes' : '1 vez'}`
-              : `Fique em 1º em ${EV_TIPOS[q[2]].n} ${q[3]} vezes`,
+              : q[2] === 'mura'
+                ? `Vença as 10 ondas de A Muralha ${q[3] > 1 ? q[3] + ' vezes' : '1 vez'}`
+                : `Fique em 1º em ${EV_TIPOS[q[2]].n} ${q[3]} vezes`,
 }));
 /* fe = o que o servidor já deu a este personagem: { s: selos, n: eventos, w: { tipo: vitórias } }; fg = selos gastos em consumíveis */
 function eventosConfere(c, fe, ant, fg) {

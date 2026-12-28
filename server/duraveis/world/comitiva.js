@@ -41,7 +41,8 @@ export const ComitivaMundo = {
     const E = CO_ETAPAS[s.p];
     if (a.map !== 'c:' + E.cidade) return this.coEnvia(ws, { k: 'no', erro: `Esta etapa parte de ${E.onde}.` });
     this.coR = this.coR || new Map();
-    if (this.ocupado(a)) return this.coEnvia(ws, { k: 'no', erro: 'Termine a outra partida antes.' });
+    const nao = this.porqueNao(a);
+    if (nao) return this.coEnvia(ws, { k: 'no', erro: nao });
     if (this.coR.size >= MAX_JUNTAS)
       return this.coEnvia(ws, { k: 'no', erro: 'Há comitivas demais na estrada agora. Tente daqui a pouco.' });
     /* vai junto quem é do grupo e está na mesma cidade */
@@ -56,7 +57,7 @@ export const ComitivaMundo = {
           b.cid &&
           !b.fan &&
           !vistos.has(b.uid) &&
-          !this.ocupado(b) &&
+          this.podeEvento(b) &&
           L.length < CO.max
         ) {
           vistos.add(b.uid);
@@ -72,8 +73,20 @@ export const ComitivaMundo = {
     }
     m.inicia(Date.now());
     this.coR.set(R.id, R);
+    for (const [w, b] of L) this.largaFilas(w, b, '');
+    this.ejComeca(R.jogam);
     for (const [w, b] of L) this.coEnvia(w, this.coIni(R, b.uid));
     if (!this.coT) this.coT = setInterval(() => this.coPasso(), 100);
+  },
+  coSai(R, uid) {
+    const p = R.m.P.get(uid);
+    R.jogam.delete(uid);
+    if (p) {
+      p.bot = 1;
+      p.dano *= 0.55;
+      R.m.humanos--;
+    }
+    if (!R.jogam.size) this.coR.delete(R.id);
   },
   coPasso() {
     const t = Date.now(),
@@ -172,18 +185,9 @@ export const mensagensComitiva = {
       return;
     }
     if (m.k === 'vai') {
-      if (!R) await this.coComeca(ws, a);
+      await this.coComeca(ws, a);
     } else if (m.k === 'sai') {
-      if (R) {
-        const p = R.m.P.get(a.uid);
-        R.jogam.delete(a.uid);
-        if (p) {
-          p.bot = 1;
-          p.dano *= 0.55;
-          R.m.humanos--;
-        }
-        if (!R.jogam.size) this.coR.delete(R.id);
-      }
+      if (R) this.coSai(R, a.uid);
     } else if (m.k === 'quero') {
       const s = a.cid && (await this.coLe(a.uid, a.cid));
       if (s) this.coEnvia(ws, { k: 'info', s, cid: a.cid });

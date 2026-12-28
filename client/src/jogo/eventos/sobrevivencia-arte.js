@@ -48,10 +48,11 @@ const AR = {
   ruinas: { banho: 'rgba(30,30,60,.26)', fora: '10,10,16', po: ['vagalume', '#b8ff9a', 22] },
   cinza: { banho: 'rgba(70,10,0,.24)', fora: '16,4,2', po: ['brasa', '#ff9a4a', 46] },
   castelo: { po: ['poeira', '#ffe0a8', 14] },
+  muralha: { po: ['folha', '#c8a860', 12] },
   labirinto: { po: ['vagalume', '#d8ff9a', 26] },
 };
 /* pinta uma mancha de piso com a borda desmanchada */
-function mancha(g, lad, R, x, y, r, firme) {
+export function mancha(g, lad, R, x, y, r, firme) {
   if (!lad) return;
   const w = r * 2.5,
     c = tela(w * 2, w * 1.7),
@@ -434,8 +435,8 @@ function beirada(C) {
 export function svPalco(C) {
   const cas = C.tema === 'castelo',
     K = cas ? 1.5 : gq().glow && gq().dpr > 1.3 ? 2 : 1.5,
-    pinta = cas ? pintaCastelo : pintaChao,
-    P = [...C.O, ...(cas ? [] : beirada(C))]
+    pinta = C.pinta || (cas ? pintaCastelo : pintaChao),
+    P = [...C.O, ...(C.beira || (cas ? [] : beirada(C)))]
       .map(o => {
         const S = objSrc(o.s);
         if (!S) return null;

@@ -1,4 +1,4 @@
-import '../motor/desenho/ajustes-safari.js'; // ordem de carga
+import { ALB } from '../motor/desenho/ajustes-safari.js'; // ordem de carga
 import { calcStats, STATS } from '../regras/atributos.js';
 import { saveAcct, CH, ADMF } from '../servicos/conta.js';
 import { CLOUD } from '../servicos/nuvem.js';
@@ -191,7 +191,7 @@ function quadro(t) {
   if (SCREEN === 'game' && MAP && MAP.chunks) chaoFolga(t + PERIODO - 1, !RUN && !MONS.length);
 }
 /* FPS baixo por meio minuto seguido: manda uma linha com o que gastou o tempo (uma vez por visita), para dar para achar a causa */
-const MED = { n: 0, js: 0, t0: 0, ruim: 0, foi: 0, ult: 0, max: 0 };
+const MED = { cop: 0, n: 0, js: 0, t0: 0, ruim: 0, foi: 0, ult: 0, max: 0 };
 function medeQuadro(t, js) {
   const gap = t - MED.ult;
   MED.ult = t;
@@ -208,7 +208,9 @@ function medeQuadro(t, js) {
   if (t - MED.t0 < 5000) return;
   const fps = (MED.n * 1000) / (t - MED.t0),
     conta = MED.js / MED.n,
-    maior = MED.max;
+    maior = MED.max,
+    copias = (ALB.cop - MED.cop) / MED.n;
+  MED.cop = ALB.cop;
   MED.t0 = t;
   MED.n = MED.js = MED.max = 0;
   if (SCREEN !== 'game' || document.hidden || MED.foi) return;
@@ -218,7 +220,7 @@ function medeQuadro(t, js) {
   try {
     if (window.ONLINE && window.olErro)
       window.olErro(
-        `FPS baixo: ${fps.toFixed(0)} · contas ${conta.toFixed(1)} ms · maior pausa ${maior.toFixed(0)} ms · gráficos ${GFX.mode}/${GFX.lvl} ${dpr.toFixed(2)}x · tela ${innerWidth}x${innerHeight} · monstros ${MONS.length} · aberto há ${Math.round(t / 60e3)} min · placa ${placaVideo().slice(0, 70)} · ${
+        `FPS baixo: ${fps.toFixed(0)} · contas ${conta.toFixed(1)} ms · cópias ${copias.toFixed(1)} · maior pausa ${maior.toFixed(0)} ms · gráficos ${GFX.mode}/${GFX.lvl} ${dpr.toFixed(2)}x · tela ${innerWidth}x${innerHeight} · monstros ${MONS.length} · aberto há ${Math.round(t / 60e3)} min · placa ${placaVideo().slice(0, 70)} · ${
           (/(Edg|OPR|Firefox|Electron|Chrome|Version)\/[\d.]+/.exec(navigator.userAgent) || ['?'])[0]
         }`,
       );

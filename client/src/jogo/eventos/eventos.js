@@ -1067,7 +1067,7 @@ function openEventos(aba) {
       secao(
         'A qualquer hora',
         'Escolha um e entre',
-        `<div class="evCs tres">${carta('evLbB', '#8fd06a', '🌿', 'Labirinto Vivo', 'Três selos e paredes que mudam à noite.', ['1 a 5', '✦ 6 por dia', 'um pouco de XP e ouro'], 'Abrir')}${carta('evTrB', '#ff6a8a', '🎭', 'O Traidor', 'Alguém do grupo está mentindo.', ['3 a 8', '✦ 6 por dia', 'um pouco de XP e ouro'], 'Abrir')}${carta('evSvB', '#ffb35a', '⚔', 'Arena', 'De mãos vazias. O último de pé vence.', ['1 a 10', '✦ 6 por dia', 'XP e ouro'], 'Abrir')}</div>`,
+        `<div class="evCs">${carta('evMuB', '#ffa04a', '🏰', 'A Muralha', 'Dez ondas, três lados e uma chama para proteger.', ['1 a 6', '✦ 6 por dia', 'um pouco de XP e ouro'], 'Abrir')}${carta('evLbB', '#8fd06a', '🌿', 'Labirinto Vivo', 'Três selos e paredes que mudam à noite.', ['1 a 5', '✦ 6 por dia', 'um pouco de XP e ouro'], 'Abrir')}${carta('evTrB', '#ff6a8a', '🎭', 'O Traidor', 'Alguém do grupo está mentindo.', ['3 a 8', '✦ 6 por dia', 'um pouco de XP e ouro'], 'Abrir')}${carta('evSvB', '#ffb35a', '⚔', 'Arena', 'De mãos vazias. O último de pé vence.', ['1 a 10', '✦ 6 por dia', 'XP e ouro'], 'Abrir')}</div>`,
       ) +
       secao(
         'Da semana',
@@ -1137,12 +1137,17 @@ function openEventos(aba) {
         secao(
           'Selos do Festival',
           'Valem na loja de eventos',
-          `<div class="evP">${linha('Evento rápido', '✦ 1 a 3 por participar', 'e ' + ic('ficha', 'inl') + ' 10 a 40 fichas')}${linha('1º, 2º e 3º lugar', '✦ +3, +2 e +1', 'com 3 pessoas ou mais')}${linha('Evento grande', '✦ 4', 'além do prêmio normal')}${linha('Labirinto Vivo', '✦ 5 por escapar', 'até 6 por dia')}${linha('O Traidor', '✦ 5 na vitória, 2 na derrota', 'até 6 por dia')}${linha('Arena de sobrevivência', '✦ 1 a 6 pela colocação', 'até 6 por dia')}${linha('A Comitiva', '✦ 2 por etapa, 6 na última', 'uma jornada por semana')}</div>`,
+          `<div class="evP">${linha('Evento rápido', '✦ 1 a 3 por participar', 'e ' + ic('ficha', 'inl') + ' 10 a 40 fichas')}${linha('1º, 2º e 3º lugar', '✦ +3, +2 e +1', 'com 3 pessoas ou mais')}${linha('Evento grande', '✦ 4', 'além do prêmio normal')}${linha('A Muralha', '✦ 1 a 6 pela onda', 'até 6 por dia')}${linha('Labirinto Vivo', '✦ 5 por escapar', 'até 6 por dia')}${linha('O Traidor', '✦ 5 na vitória, 2 na derrota', 'até 6 por dia')}${linha('Arena de sobrevivência', '✦ 1 a 6 pela colocação', 'até 6 por dia')}${linha('A Comitiva', '✦ 2 por etapa, 6 na última', 'uma jornada por semana')}</div>`,
         ) +
         secao(
           'Títulos dos eventos rápidos',
           '',
-          tit(k => !/^(sobre|trg|trt|lab)$/.test(k)),
+          tit(k => !/^(sobre|trg|trt|lab|mura)$/.test(k)),
+        ) +
+        secao(
+          'Títulos de A Muralha',
+          '',
+          tit(k => k === 'mura'),
         ) +
         secao(
           'Títulos do Labirinto',
@@ -1221,6 +1226,8 @@ function openEventos(aba) {
         if (sv) sv.onclick = () => window.openSobrevivencia();
         const tr = b.querySelector('#evTrB');
         if (tr) tr.onclick = () => window.openTraidor();
+        const mu = b.querySelector('#evMuB');
+        if (mu) mu.onclick = () => window.openMuralha();
         const lb = b.querySelector('#evLbB');
         if (lb) lb.onclick = () => window.openLabirinto();
         const se = b.querySelector('#evSeB');

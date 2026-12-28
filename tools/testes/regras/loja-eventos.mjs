@@ -4,6 +4,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { eventosConfere, EV_USO, evGasto } from '../../../server/regras.js';
 import { rotas } from '../../../server/http/rotas/economia.js';
 import { LabirintoMundo, mensagensLabirinto } from '../../../server/duraveis/world/labirinto.js';
+import { UmPorVez } from '../../../server/duraveis/world/um-por-vez.js';
+import { confere } from '../../../server/servicos/conferencia.js';
 import { Eventos } from '../../../server/duraveis/world/eventos.js';
 import { limpa } from '../../../server/servicos/conferencia/limpeza.js';
 const ok = (c, t) => {
@@ -124,6 +126,10 @@ const st = new Map(),
       coDe: () => null,
       svDe: () => null,
       trDe: () => null,
+      px: { roomOf: () => null, leaveRoom() {}, push() {} },
+      muDe: () => null,
+      muRecusa() {},
+      muSai() {},
       falha: (a, e) => {
         console.log('FALHOU', a, e);
         process.exitCode = 1;
@@ -132,8 +138,9 @@ const st = new Map(),
     },
     Eventos,
     LabirintoMundo,
+    UmPorVez,
   ),
-  so = [{ L: [] }, { L: [] }],
+  so = [0, 1].map(() => ({ L: [], deserializeAttachment: () => null, serializeAttachment() {} })),
   A = [
     { uid: 1, name: 'x', cls: 'mago', cid: 'aaaaaaaa', party: 'p1' },
     { uid: 2, name: 'y', cls: 'mago', cid: 'bbbbbbbb', party: 'p1' },
@@ -201,5 +208,47 @@ await manda(1, { k: 'ja' });
 ok(!W.lbDe(1), 'só quem chamou começa antes');
 await manda(1, { k: 'vou' });
 ok(W.lbDe(1) && W.lbDe(1) === W.lbDe(2) && W.lbDe(1).m.P.size === 2, 'todos aceitaram: começa junto');
+/* ---------- um lugar por vez (v155) ---------- */
+{
+  const a = { uid: 9, name: 'z', cid: 'cccccccc' };
+  ok(W.porqueNao(a) === '' && W.porqueNao({ ...a, rn: ['casa', 1] }) === '', 'na cidade ou em casa pode entrar');
+  ok(/dungeon/.test(W.porqueNao({ ...a, rn: ['toca', 3] })), 'em dungeon não entra em evento');
+  ok(
+    /partida/.test(W.porqueNao({ ...a, match: 'x' })) && /partida/.test(W.porqueNao({ ...a, inst: 'y' })),
+    'em luta também não',
+  );
+  const agora = Date.now(),
+    conta = ej => {
+      const c = {
+          lvl: 100,
+          cls: 'guerreiro',
+          gold: 0,
+          inv: [],
+          equip: {},
+          dung: { toca: 40 },
+          loc: { id: 'toca', f: 30 },
+          xp: 0,
+        },
+        b = { t: agora - 60e3, x: 0, w: 0 };
+      confere(structuredClone(c), structuredClone(c), b, agora, {
+        tab: () => [80, 1],
+        ev: {},
+        loc0: { id: 'toca', f: 30 },
+        off: 0,
+        andarMax: () => 99,
+        ajuda: 2,
+        ej,
+      });
+      return b.x;
+    },
+    cheio = conta(null),
+    meio = conta([agora - 30e3, agora + 60e3]),
+    zero = conta([agora - 90e3, agora + 60e3]);
+  ok(
+    cheio > 0 && Math.abs(meio / cheio - 0.5) < 0.1 && zero < cheio * 0.05,
+    `tempo no evento não vale como dungeon: ${cheio | 0} ${meio | 0} ${zero | 0}`,
+  );
+  ok(conta([NaN, 'x']) === cheio && conta({}) === cheio, 'horário quebrado não muda a conta');
+}
 clearInterval(W.lbT);
 process.exit(process.exitCode || 0);
