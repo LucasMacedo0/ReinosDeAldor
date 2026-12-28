@@ -131,7 +131,7 @@ function setGfx(mode) {
   GFX.res = 1;
   GFX.sobe = GFX.preso = GFX.pior = 0;
   GFX.antes = GFX.soc = null;
-  LEVE.n = LEVE.fps = LEVE.fim = LEVE.max = 0;
+  LEVE.n = LEVE.fps = LEVE.fim = LEVE.max = LEVE.bom = LEVE.voltou = 0;
   resize();
 }
 /* a nitidez nunca desce daqui: no celular continua mais fina que os pontos da tela de um computador comum */
@@ -151,8 +151,7 @@ function gfxTick(t) {
   GFX.fps = (GFX.n * 1000) / (t - GFX.t0);
   GFX.n = 0;
   GFX.t0 = t;
-  sondaVe(t);
-  if (LIMITE.L) return;
+  tetoAviso();
   const soc = socorro(t); // os dois sempre rodam: no socorro a qualidade já é a Baixa, e a nitidez ainda pode descer
   if (leve(t) || soc) return;
   if (GFX.mode !== 'auto' || document.hidden || SCREEN !== 'game') {
@@ -201,77 +200,83 @@ function gfxTick(t) {
 }
 /* v155: na Baixa, se o celular ainda não chega a 40 quadros, a nitidez desce em passos até um ponto por ponto da tela.
    Se isso não render nada, o limite não é o desenho: volta como estava e não mexe mais */
-/* v156: o aparelho segura os quadros? O iPhone em Modo Pouca Energia (ou quente) só dá 30 por segundo a qualquer página, e
-   nenhuma economia no desenho muda isso. O teste: alguns quadros sem desenhar nada (a imagem fica parada um instante). Se nem
-   assim vierem mais rápido, o teto é do aparelho. Aí a nitidez não é cortada à toa e a pessoa fica sabendo o que fazer.
-   ms = intervalo mínimo do aparelho (0 = sem teto conhecido) */
-const LIMITE = { ms: 0, L: null, ult: 0, t: 0, n: 0, avisou: 0 };
-/* chamado no começo de cada quadro; true = este quadro não é desenhado */
+/* v157: o aparelho segura os quadros? O iPhone em Modo Pouca Energia (ou quente) só dá 30 por segundo a qualquer página, e
+   nenhuma economia no desenho muda isso. A medida é feita na tela de personagens, com a imagem parada: nunca durante o jogo.
+   Saber do teto só evita cortar nitidez à toa; ele nunca aumenta a nitidez. ms = intervalo do aparelho (0 = sem teto) */
+const LIMITE = { ms: 0, L: [], ult: 0, t0: 0, feito: 0, avisou: 0 };
+/* true = ainda medindo: o próximo quadro vem sem espera */
 function sonda(t) {
   const S = LIMITE;
-  if (!S.L) return false;
-  S.L.push(t - S.ult);
+  if (!CELULAR || S.feito || SCREEN !== 'chars' || document.hidden) return false;
+  if (!S.t0) S.t0 = t;
+  if (t - S.t0 < 1500) return false; // a tela acabou de abrir
+  if (S.ult) S.L.push(t - S.ult);
   S.ult = t;
-  if (S.L.length < 9) return true;
-  const L = S.L.slice(2).sort((a, b) => a - b),
-    m = L[L.length >> 1];
-  S.L = null;
-  S.t = t;
-  GFX.n = 0;
-  GFX.t0 = t;
-  const antes = S.ms;
-  S.ms = m > 27 && m < 45 ? m : 0;
-  if (S.ms && !antes) {
-    LEVE.n = LEVE.fps = LEVE.max = 0;
-    if (GFX.res < 1) {
-      GFX.res = 1;
-      resize();
-    }
-    if (!S.avisou) {
-      S.avisou = 1;
-      log(
-        APPLE
-          ? 'O iPhone está segurando o jogo em 30 FPS. Quase sempre é o Modo Pouca Energia: vá em Ajustes, Bateria e desligue. O jogo passa a rodar em até 60 na hora.'
-          : 'O aparelho está segurando o jogo em 30 FPS. Desligue a economia de bateria para ele rodar em até 60.',
-        'y',
-      );
-    }
-  }
-  return true;
+  if (S.L.length < 16) return true;
+  const L = S.L.slice(5).sort((a, b) => a - b);
+  S.feito = 1;
+  /* teto de verdade é regular: quase todos os intervalos iguais */
+  if (L[1] > 28 && L[L.length - 2] < 40) S.ms = 33.3;
+  return false;
 }
-/* a cada medida de 3 s: vale a pena testar? */
-function sondaVe(t) {
+function tetoAviso() {
   const S = LIMITE;
-  if (S.ms && GFX.fps > 36) S.ms = 0; // desligou a economia
-  const perto = GFX.fps > 20 && GFX.fps < 36;
-  S.n = perto ? S.n + 1 : 0;
-  if (!CELULAR || S.L || S.n < 2 || document.hidden || SCREEN !== 'game' || window.SV_ON) return;
-  if (S.t && t - S.t < (S.ms ? 180e3 : 45e3)) return;
-  /* parado e longe de luta, ninguém percebe. Quem só fica na dungeon é testado uma vez */
-  if (P && (P.moving || (S.t && MONS.some(m => Math.abs(m.x - P.x) < 12 && Math.abs(m.y - P.y) < 12)))) return;
-  S.L = [];
-  S.ult = t;
+  if (!S.ms || SCREEN !== 'game') return;
+  if (GFX.fps > 36)
+    S.ms = 0; // desligou a economia
+  else if (!S.avisou) {
+    S.avisou = 1;
+    log(
+      APPLE
+        ? 'O iPhone está segurando o jogo em 30 FPS. Quase sempre é o Modo Pouca Energia: vá em Ajustes, Bateria e desligue.'
+        : 'O aparelho está segurando o jogo em 30 FPS. Desligue a economia de bateria para passar disso.',
+      'y',
+    );
+  }
 }
 /* quantos quadros por segundo já é o bom para este aparelho */
 const fpsBom = n => (LIMITE.ms ? Math.min(n, 900 / LIMITE.ms) : n);
-const LEVE = { n: 0, fps: 0, fim: 0, max: 0 };
+const LEVE = { n: 0, fps: 0, fim: 0, max: 0, bom: 0, voltou: 0 };
 function leve(t) {
-  if (!CELULAR || GFX.lvl !== 'baixa' || LEVE.fim || document.hidden || SCREEN !== 'game' || t - GFX.desde < 12e3)
+  if (!CELULAR || GFX.lvl !== 'baixa' || LEVE.fim > 1 || document.hidden || SCREEN !== 'game' || t - GFX.desde < 9e3)
     return false;
+  if (LEVE.fim) {
+    /* a nitidez voltou porque baixar não rendia. Se agora pesou, desce de novo e fica */
+    LEVE.n = GFX.fps < LEVE.max * 0.88 ? LEVE.n + 1 : 0;
+    if (LEVE.n < 2) return false;
+    LEVE.fim = 2;
+    GFX.res = 0.6;
+    resize();
+    return true;
+  }
   LEVE.max = Math.max(LEVE.max, GFX.fps); // o melhor desde a última mudança: carregar uma cidade não conta como lento
   if (GFX.fps >= fpsBom(40)) {
     LEVE.n = 0;
+    /* sobrando folga por 15 s (era só a cidade carregando): devolve a nitidez, uma vez */
+    LEVE.bom = GFX.res < 1 && GFX.fps >= 55 ? LEVE.bom + 1 : 0;
+    if (LEVE.bom >= 5 && !LEVE.voltou) {
+      LEVE.voltou = 1;
+      LEVE.bom = LEVE.fps = LEVE.max = 0;
+      GFX.res = 1;
+      resize();
+    }
     return false;
   }
   const chao = dpr <= nitidezMin() + 0.05;
-  if (++LEVE.n < (chao ? 5 : 2)) return true;
+  if (++LEVE.n < (chao ? 5 : 1)) return true;
   LEVE.n = 0;
   LEVE.fps = LEVE.fps || LEVE.max;
-  if (!chao) GFX.res = Math.max(0.6, GFX.res - 0.17);
+  if (!chao) GFX.res = Math.max(0.6, GFX.res - 0.25);
   else {
     LEVE.fim = 1;
-    if (LEVE.max >= LEVE.fps * 1.12) return true;
+    /* só volta se parece teto do aparelho (perto de 30 e sem ganho nenhum); lento de verdade fica leve */
+    if (LEVE.max >= LEVE.fps * 1.12 || LEVE.max < 27) {
+      LEVE.fim = 2;
+      return true;
+    }
     GFX.res = 1;
+    resize();
+    return true;
   }
   LEVE.max = 0;
   resize();
@@ -300,7 +305,7 @@ function socorro(t) {
   GFX.pior = GFX.fps < 20 ? GFX.pior + 1 : 0;
   if (GFX.pior < 2) return false;
   GFX.pior = 0;
-  if (GFX.lvl === 'baixa' && GFX.res === 1) return false;
+  if (GFX.lvl === 'baixa') return false; // já é a mais leve. Antes a nitidez voltava ao máximo aqui, bem na hora do aperto
   GFX.soc = { on: 1, lvl: GFX.lvl, res: GFX.res, bom: 0, vezes: ((S && S.vezes) || 0) + 1 };
   GFX.lvl = 'baixa';
   GFX.res = 1;
@@ -787,10 +792,10 @@ function render() {
   const LM = LUZ9.m,
     dia = MAP.kind === 'city' && !MAP.inside && amb[3] < 0.06 && !FX.lit;
   cantos(dia);
-  /* v156: na Baixa do celular a luz também vai pronta (LuzGrande), é refeita a cada 4 quadros e o clarão das magias não força
-     uma luz nova por quadro */
+  /* na Baixa do celular a luz é refeita a cada 4 quadros e o clarão das magias não força uma luz nova por quadro. Ela vai direto
+     para a tela: com placa de vídeo, a cópia grande (LuzGrande) é uma passada a mais */
   const pobre = CELULAR && GFX.lvl === 'baixa',
-    grande = (!CELULAR && !APPLE) || pobre;
+    grande = !CELULAR && !APPLE;
   const novaLuz =
     !dia &&
     (!LM ||
@@ -1063,9 +1068,14 @@ function render() {
   }
   if (GFX.showFps) {
     ctx.font = '800 11px "Nunito Sans", sans-serif';
-    ctx.textAlign = 'left';
+    /* no celular a barra de magias cobria o canto de baixo: fica embaixo do ouro */
+    ctx.textAlign = CELULAR ? 'right' : 'left';
     ctx.fillStyle = GFX.fps < 30 ? '#ff8a8a' : GFX.fps < 45 ? '#ffd166' : '#9ff0c8';
-    ctx.fillText(`${Math.round(GFX.fps)} FPS · ${GFX.lvl}${LIMITE.ms ? ' · limite do aparelho: 30' : ''}`, 8, ch_ - 8);
+    const X = CELULAR ? cw - 8 : 8,
+      Y = CELULAR ? 122 : ch_ - 8;
+    ctx.fillText(`${Math.round(GFX.fps)} FPS · ${GFX.lvl} ${dpr.toFixed(1)}x · ${Math.round(GFX.js || 0)} ms`, X, Y);
+    if (LIMITE.ms) ctx.fillText('limite do aparelho: 30', X, Y + 14);
+    ctx.textAlign = 'left';
   }
   if (typeof admHud === 'function') admHud(ctx);
   const z = zoneName();

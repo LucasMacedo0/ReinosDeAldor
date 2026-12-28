@@ -257,7 +257,7 @@ function mineHud() {
   const box = $('mineL');
   if (!box) return;
   const on = RUN && RUN.d.mina && SCREEN === 'game';
-  box.hidden = !on;
+  if (box.hidden === !!on) box.hidden = !on;
   if (!on) return;
   const key = RUN.floor + ':' + mineBest();
   if (box._k === key) return;

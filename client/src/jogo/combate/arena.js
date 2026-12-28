@@ -768,7 +768,7 @@ function arenaHud() {
   const box = $('arenaH');
   if (!box) return;
   const on = MAP && MAP.arena && ARN && SCREEN === 'game';
-  box.hidden = !on;
+  if (box.hidden === !!on) box.hidden = !on;
   if (!on) return;
   const bar = (n, k, c) =>
     `<div class="arb"><span>${esc(n)}</span><i><b style="width:${Math.max(0, Math.min(100, k * 100))}%;background:${c}"></b></i></div>`;

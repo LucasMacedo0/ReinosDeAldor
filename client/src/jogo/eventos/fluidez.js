@@ -136,11 +136,8 @@ export class Nitidez {
     this.n = this.s = 0;
     const antes = this.i;
     /* com o aparelho segurando em 30 quadros (33 ms), baixar a nitidez não ajuda em nada */
-    if (m > Math.max(25, LIMITE.ms * 1.35) && this.i < 2) this.i++;
-    /* só volta se sobrar muito tempo, e por bastante tempo: não pode ficar indo e vindo */ else if (
-      m < Math.max(9, LIMITE.ms * 1.12) &&
-      this.i
-    ) {
+    if (m > Math.max(25, LIMITE.ms * 1.12) && this.i < 2) this.i++;
+    /* só volta se sobrar muito tempo, e por bastante tempo: não pode ficar indo e vindo */ else if (m < 9 && this.i) {
       if (++this.bom >= 5) {
         this.i--;
         this.bom = 0;

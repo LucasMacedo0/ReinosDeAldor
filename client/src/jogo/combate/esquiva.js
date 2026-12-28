@@ -149,7 +149,8 @@ setInterval(() => {
   b.querySelector('.cd').style.height = Math.min(100, (100 * f) / ESQ.cd) + '%';
   poe(b.querySelector('.cs'), f > 0 ? String(Math.ceil(f / 1000)) : '');
   if (k.textContent !== tk) k.textContent = tk;
-  b.title = `Esquiva (${t}): passo rápido que evita o golpe`;
+  const tit = `Esquiva (${t}): passo rápido que evita o golpe`;
+  if (b.title !== tit) b.title = tit;
   if (f > 0) b._cd = 1;
   else if (b._cd) {
     b._cd = 0;

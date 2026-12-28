@@ -6,7 +6,7 @@ import { CH, livreNv, saveAcct } from '../../servicos/conta.js';
 import { CLASSES } from '../../dados/classes/base.js';
 import { skIc } from '../../dados/icones/habilidades.js';
 import { P, MAP, MONS, NPCE, A, now, WX, RUN } from '../../core/estado.js';
-import { poeH, poe, larg } from '../../motor/desenho/carimbos.js';
+import { CELULAR, poeH, poe, larg } from '../../motor/desenho/carimbos.js';
 import { armaDe } from '../../motor/personagem/armas.js';
 import { floorInfo } from '../../jogo/dungeon/andares.js';
 import { openMines, mineHud, MINE_LAYERS } from '../../jogo/dungeon/minas.js';
@@ -20,7 +20,7 @@ import { openArena, arenaHud } from '../../jogo/combate/arena.js';
 import { openParty } from '../../jogo/heroi/grupo.js';
 import { storyStep } from '../../jogo/heroi/historia.js';
 import { gameHour } from '../../jogo/mundo/clima.js';
-import { nameCol } from '../../motor/desenho/quadro.js';
+import { GFX, nameCol } from '../../motor/desenho/quadro.js';
 import { walkToNpc } from '../../motor/controles.js';
 import { ic, openWin, SCREEN, log } from '../base.js';
 import { CR, drawPreview } from '../entrada/criacao.js';
@@ -202,6 +202,9 @@ function buildMini() {
   miniCnv = c;
 }
 let chT = 0;
+let miniT = 0;
+const PASSO_CD = matchMedia('(pointer: coarse)').matches ? 4 : 1; // no celular a sombra da recarga anda de 4 em 4%
+
 function uiTick() {
   if (SCREEN === 'chars' && now - chT > 110) {
     chT = now;
@@ -251,7 +254,7 @@ function uiTick() {
     if (!b || !s) return;
     const left = (P.cds[s.id] || 0) - now,
       cd = Math.max(left, (P.cdt || {})[s.id] || cdOf(s));
-    const hc = left > 0 ? Math.min(100, Math.round((100 * left) / cd)) : 0;
+    const hc = left > 0 ? Math.min(100, Math.round((100 * left) / cd / PASSO_CD) * PASSO_CD) : 0;
     if (b._hc !== hc) {
       b._hc = hc;
       b.querySelector('.cd').style.height = hc + '%';
@@ -326,7 +329,11 @@ function uiTick() {
       ? `${ic(h >= 6 && h < 18 ? 'sun' : 'moon')}${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}${WX.type !== 'clear' ? ' · ' + (WX.type === 'rain' ? 'chuva' : 'neve') : ''}${estVale(MAP) ? ' · ' + EST_NOME[estMundo()] : ''}`
       : '',
   );
-  drawMini();
+  /* na Baixa do celular o mapinha é refeito 4 vezes por segundo */
+  if (!CELULAR || GFX.lvl !== 'baixa' || now - miniT > 240) {
+    miniT = now;
+    drawMini();
+  }
   dpsTick();
   mineHud();
   arenaHud();

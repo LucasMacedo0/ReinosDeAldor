@@ -152,7 +152,6 @@ function frame(t) {
 function quadro(t) {
   if (CLOUD.halt) return; // conta aberta em outro lugar: o jogo para aqui
   const ini = performance.now();
-  if (sonda(t)) return void requestAnimationFrame(frame);
   if (t - last > 20000 && SCREEN === 'game') parado(t - last);
   gfxTick(t);
   if (ZOOM.z !== ZOOM.al) {
@@ -171,6 +170,7 @@ function quadro(t) {
   }
   drawTitle();
   if (SCREEN === 'login' || SCREEN === 'chars') {
+    if (sonda(t)) return void requestAnimationFrame(frame);
     if (SCREEN === 'chars') uiTick();
     setTimeout(() => requestAnimationFrame(frame), 90);
     return;
@@ -194,6 +194,7 @@ function quadro(t) {
 /* FPS baixo por meio minuto seguido: manda uma linha com o que gastou o tempo (uma vez por visita), para dar para achar a causa */
 const MED = { cop: 0, n: 0, js: 0, t0: 0, ruim: 0, foi: 0, ult: 0, max: 0 };
 function medeQuadro(t, js) {
+  GFX.js = (GFX.js || js) * 0.95 + js * 0.05;
   const gap = t - MED.ult;
   MED.ult = t;
   /* janela coberta, aba parada ou sem foco: o navegador segura os quadros de propósito */

@@ -91,7 +91,7 @@ function dpsTick() {
   const box = $('dpsM');
   if (!box) return;
   const on = DPSM.t0 && now - DPSM.last < 8000 && MAP && MAP.kind !== 'dungeon';
-  box.hidden = !on;
+  if (box.hidden === !!on) box.hidden = !on;
   if (!on) return;
   DPSM.log = DPSM.log.filter(e => now - e[0] < 5000);
   const el = Math.max(1, (DPSM.last - DPSM.t0) / 1000),
