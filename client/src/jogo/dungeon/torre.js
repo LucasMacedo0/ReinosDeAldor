@@ -1,6 +1,6 @@
 import './torre-cenario.js'; // ordem de carga
 import { skinAtiva, skinUsa, skinPrevia } from '../pets/visual-loja.js';
-import { clamp, esc, fmt, $ } from '../../core/util.js';
+import { clamp, esc, fmt, $, pl } from '../../core/util.js';
 import { calcStats, STATS } from '../../regras/atributos.js';
 import { gainXp } from '../heroi/experiencia.js';
 import { evMul } from '../../rede/social.js';
@@ -276,7 +276,7 @@ function torreVence() {
   $set_MONS([]);
   banner(
     `Andar ${nAnd(f)} vencido`,
-    `${t.toFixed(1).replace('.', ',')} s${g ? ` · +${fmt(g)} fragmentos` : ''}${fi ? ` · +${fmt(fi)} fichas` : ''}`,
+    `${t.toFixed(1).replace('.', ',')} s${g ? ` · +${pl(fmt(g), 'fragmento', 'fragmentos')}` : ''}${fi ? ` · +${pl(fmt(fi), 'ficha', 'fichas')}` : ''}`,
   );
   salvaJa();
   const run = RUN;
@@ -312,7 +312,7 @@ function torreFim(pq) {
     torreSai(1);
     openWin(
       'Fim da subida',
-      `<div class="torF"><b>${esc(pq)}</b><span>${r.dupla ? 'A dupla parou' : 'Você parou'} no andar <b>${nAnd(f)}</b>. Seu recorde${r.dupla ? ' em dupla' : ''} é o <b>${nAnd(r.dupla ? T.d || 0 : T.f)}</b>.</span><div class="torG"><span class="fch">${ic('ficha', 'inl')} +${fmt(r.ganhoF || 0)} fichas</span><span class="frg">◆ +${fmt(r.ganhoG || 0)} fragmentos</span><span>+${fmt(r.xp || 0)} XP</span><span>+${fmt(r.gold || 0)} ouro</span></div>${prox && !r.dupla ? `<p class="mut">Próximo título: <b>${prox[1]}</b>, no andar ${nAnd(prox[0])}.</p>` : ''}</div><div class="acts">${r.dupla ? '' : '<button class="gbtn big" id="tfV">Tentar de novo</button>'}<button class="sbtn" id="tfT">Ver a Torre</button></div>`,
+      `<div class="torF"><b>${esc(pq)}</b><span>${r.dupla ? 'A dupla parou' : 'Você parou'} no andar <b>${nAnd(f)}</b>. Seu recorde${r.dupla ? ' em dupla' : ''} é o <b>${nAnd(r.dupla ? T.d || 0 : T.f)}</b>.</span><div class="torG"><span class="fch">${ic('ficha', 'inl')} +${pl(fmt(r.ganhoF || 0), 'ficha', 'fichas')}</span><span class="frg">◆ +${pl(fmt(r.ganhoG || 0), 'fragmento', 'fragmentos')}</span><span>+${fmt(r.xp || 0)} XP</span><span>+${fmt(r.gold || 0)} ouro</span></div>${prox && !r.dupla ? `<p class="mut">Próximo título: <b>${prox[1]}</b>, no andar ${nAnd(prox[0])}.</p>` : ''}</div><div class="acts">${r.dupla ? '' : '<button class="gbtn big" id="tfV">Tentar de novo</button>'}<button class="sbtn" id="tfT">Ver a Torre</button></div>`,
       {
         cls: 'medio',
         after: b => {
@@ -364,7 +364,7 @@ function torreHud(some) {
     tot = TORRE_T(RUN.floor);
   h.querySelector('b').textContent = 'Andar ' + nAnd(RUN.floor);
   h.querySelector('.tq').textContent =
-    RUN.floor % 10 === 0 ? 'Derrote o chefe' : `${RUN.kills} de ${RUN.fi.kills} monstros`;
+    RUN.floor % 10 === 0 ? 'Derrote o chefe' : `${RUN.kills} de ${pl(RUN.fi.kills, 'monstro', 'monstros')}`;
   h.querySelector('u').style.width = (s / tot) * 100 + '%';
   h.classList.toggle('fim', s < 15);
   h.querySelector('i').dataset.s = Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -428,7 +428,7 @@ async function openTorre(t) {
     'Torre Infinita',
     `<div class="torT"><div class="tabs">${Object.entries(tab)
       .map(([k, [i, n]]) => `<button data-to="${k}" aria-pressed="${TORJ.t === k}">${ic(i, 'inl')} ${n}</button>`)
-      .join('')}</div><em class="frg">◆ ${fmt(s)} fragmentos</em></div>${B[TORJ.t]()}`,
+      .join('')}</div><em class="frg">◆ ${pl(fmt(s), 'fragmento', 'fragmentos')}</em></div>${B[TORJ.t]()}`,
     {
       ico: 'castle',
       cls: 'medio',

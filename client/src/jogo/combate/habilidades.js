@@ -626,7 +626,7 @@ function healP(pct, flat = 0) {
 const CURA_ALI = 1 / 3,
   CURA_RAIO = 8;
 function curaGrupo(pct) {
-  if (!P || CH.cls !== 'sacerdotisa' || pct < 0.5) return;
+  if (!P || !CH || CH.cls !== 'sacerdotisa' || pct < 0.5) return;
   const f = Math.min(0.35, (pct / 100) * CURA_ALI);
   for (const q of ALLY)
     if ((q.pm || q.ah) && q.hp > 0 && q.hp < q.mhp && cheb(P, q) <= CURA_RAIO) {

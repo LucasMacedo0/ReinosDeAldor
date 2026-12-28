@@ -1,7 +1,7 @@
 /* A MURALHA (v155): a janela, a defesa na tela, o convite do grupo e o resultado. O servidor decide tudo.
    Sem internet, o aparelho roda as mesmas regras, sem prêmio e sem placar. */
 import './muralha-arte.js'; // ordem de carga
-import { esc, $ } from '../../core/util.js';
+import { esc, $, pl, pls } from '../../core/util.js';
 import { CH, salvaJa } from '../../servicos/conta.js';
 import { now, RUN } from '../../core/estado.js';
 import { openWin, uiCloseAll, log } from '../../interface/base.js';
@@ -104,7 +104,7 @@ export function openMuralha() {
         <div class="sv-tits">${EV_TITS.filter(q => q[2] === 'mura')
           .map(
             q =>
-              `<div class="${n >= q[3] ? 'ok' : ''}"><b style="color:${q[1]}">${q[0]}</b><span>${n >= q[3] ? '✓ seu' : `${n} de ${q[3]} vitórias`}</span></div>`,
+              `<div class="${n >= q[3] ? 'ok' : ''}"><b style="color:${q[1]}">${q[0]}</b><span>${n >= q[3] ? '✓ seu' : `${n} de ${pl(q[3], 'vitória', 'vitórias')}`}</span></div>`,
           )
           .join('')}</div>
       </div></div>`,
@@ -447,7 +447,10 @@ function comeca(d) {
       if (!F) return;
       const viva = [...M.values()].filter(q => !q.deadT).length;
       muda('svVivos', `Onda <b>${F.n}</b> de ${MU.ondas}`);
-      muda('svTempo', F.f ? `<b>${viva + F.r}</b> monstros` : `Começa em <b>${relogio(F.s)}</b>`);
+      muda(
+        'svTempo',
+        F.f ? `<b>${viva + F.r}</b> ${pls(viva + F.r, 'monstro', 'monstros')}` : `Começa em <b>${relogio(F.s)}</b>`,
+      );
       const c = F.x[1] && MU_CLIMA[F.x[1]];
       muda(
         'svZona',
@@ -654,7 +657,7 @@ function fim(m) {
     evGanhou(m.fe);
     m.g = evRendeu(m);
     log(
-      `A Muralha: ${m.venceu ? 'defesa completa' : `${m.onda} ondas`}.${m.selos ? ` +${m.selos} selos.` : ''}${m.g ? ` ${m.g}.` : ''}`,
+      `A Muralha: ${m.venceu ? 'defesa completa' : `${pl(m.onda, 'onda', 'ondas')}`}.${m.selos ? ` +${pl(m.selos, 'selo', 'selos')}.` : ''}${m.g ? ` ${m.g}.` : ''}`,
       'y',
     );
     salvaJa();

@@ -1,5 +1,5 @@
 import '../entrada/entrar.js'; // ordem de carga
-import { clamp, $, cheb, fmt, esc } from '../../core/util.js';
+import { clamp, $, cheb, fmt, esc, pl } from '../../core/util.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { wheelPoints, xpFor, STATS } from '../../regras/atributos.js';
 import { CH, livreNv, saveAcct } from '../../servicos/conta.js';
@@ -118,7 +118,7 @@ function uiTrava() {
   b.title = on ? 'Fica repetindo este andar' : 'Sobe de andar sozinho';
   b.innerHTML = on
     ? cai
-      ? `⏳ Sobe após ${RUN.segura === 1 ? '1 vitória' : `${RUN.segura} vitórias`}<small>você caiu no andar de cima · toque para subir já</small>`
+      ? `⏳ Sobe após ${RUN.segura === 1 ? '1 vitória' : `${pl(RUN.segura, 'vitória', 'vitórias')}`}<small>você caiu no andar de cima · toque para subir já</small>`
       : '🔒 Andar travado<small>toque para subir andares</small>'
     : falta
       ? `⛔ Próximo andar: nível ${fmt(falta)}<small>suba de nível para continuar</small>`

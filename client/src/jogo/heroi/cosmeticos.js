@@ -1,5 +1,5 @@
 import '../casa/casa.js'; // ordem de carga
-import { T, fmt, pick, clamp } from '../../core/util.js';
+import { T, fmt, pick, clamp, pl } from '../../core/util.js';
 import { TAU } from '../../motor/efeitos/pecas.js';
 import { CH, ACCT, saveAcct } from '../../servicos/conta.js';
 import { now, P } from '../../core/estado.js';
@@ -1913,7 +1913,7 @@ function openCosmetics() {
   const M = cosmOf(CH);
   openWin(
     'Cosméticos',
-    `<p class="mut">Só visual: não mudam atributos. Compre com fichas do cassino da taverna (fale com a Rosa). Você tem <b class="gold">${fmt(CH.fichas || 0)} fichas</b>.</p>
+    `<p class="mut">Só visual: não mudam atributos. Compre com fichas do cassino da taverna (fale com a Rosa). Você tem <b class="gold">${pl(fmt(CH.fichas || 0), 'ficha', 'fichas')}</b>.</p>
     <div class="cos-w"><canvas id="cosPv" width="168" height="168"></canvas><div><div class="tabs">${Object.entries(
       COSM_T,
     )
@@ -1925,7 +1925,7 @@ function openCosmetics() {
       .map(c => {
         const own = M.owned.includes(c.id),
           on = M.on[c.t] === c.id;
-        return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-cf="${c.id}" role="img" aria-label="${c.n}"></canvas><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.temp ? 'Loja da Temporada' : c.viaj ? 'Só com o Viajante' : c.fora ? 'Troca nos Arredores' : c.pes ? 'Santuário em Pesadelo' : c.torre ? 'Loja da Torre' : c.festa ? 'Loja dos Eventos' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${fmt(c.p)} fichas</button>`}<button class="try" data-cv="${c.id}">Provar</button></div>`;
+        return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-cf="${c.id}" role="img" aria-label="${c.n}"></canvas><b>${c.n}</b>${own ? `<button data-ce="${c.id}">${on ? 'Tirar' : 'Usar'}</button>` : c.raide ? `<span class="mut">${c.temp ? 'Loja da Temporada' : c.viaj ? 'Só com o Viajante' : c.fora ? 'Troca nos Arredores' : c.pes ? 'Santuário em Pesadelo' : c.torre ? 'Loja da Torre' : c.festa ? 'Loja dos Eventos' : c.quest ? 'Prêmio do Santuário' : 'Prêmio da raide'}</span>` : `<button data-cb="${c.id}" ${(CH.fichas || 0) >= c.p ? '' : 'disabled'}>${pl(fmt(c.p), 'ficha', 'fichas')}</button>`}<button class="try" data-cv="${c.id}">Provar</button></div>`;
       })
       .join('')}</div></div></div>`,
     {
@@ -1989,7 +1989,7 @@ function cartasPet() {
     .sort((a, b) => (a[1].loja === 'fichas' ? 0 : 1) - (b[1].loja === 'fichas' ? 0 : 1))
     .map(([k, q]) => {
       const on = skinAtiva() === k;
-      return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-sk="${k}" role="img" aria-label="${q.n}"></canvas><b>${q.n}</b>${temSkin(k) ? `<button data-sku="${k}">${on ? 'Tirar' : 'Usar'}</button>` : q.loja === 'fichas' ? `<button data-skc="${k}" ${(CH.fichas || 0) >= q.p ? '' : 'disabled'}>${fmt(q.p)} fichas</button>` : `<span class="mut">${ONDE[q.loja]}</span>`}</div>`;
+      return `<div class="cos-i${on ? ' on' : ''}"><canvas width="150" height="126" data-sk="${k}" role="img" aria-label="${q.n}"></canvas><b>${q.n}</b>${temSkin(k) ? `<button data-sku="${k}">${on ? 'Tirar' : 'Usar'}</button>` : q.loja === 'fichas' ? `<button data-skc="${k}" ${(CH.fichas || 0) >= q.p ? '' : 'disabled'}>${pl(fmt(q.p), 'ficha', 'fichas')}</button>` : `<span class="mut">${ONDE[q.loja]}</span>`}</div>`;
     })
     .join('');
 }

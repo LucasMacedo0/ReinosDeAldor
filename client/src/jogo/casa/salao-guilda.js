@@ -1,6 +1,6 @@
 import '../../interface/janelas/estilo.js'; // ordem de carga
 import { spawnDummies } from '../combate/fantoches.js';
-import { pick, cheb, esc, today, fmt, T } from '../../core/util.js';
+import { T, cheb, esc, fmt, pick, pls, today } from '../../core/util.js';
 import { sorteio, RELOGIO } from '../../core/relogio.js';
 import { saveAcct, CH } from '../../servicos/conta.js';
 import { api } from '../../servicos/nuvem.js';
@@ -492,7 +492,7 @@ const FOF_T = {
     `Vi ${q.n} descendo da Torre com cara de quem viu estrela. Andar <b>${q.v}</b>, viu?`,
   ],
   pvp: q => [
-    `Não arrume briga com ${q.n}: são <b>${q.v}</b> pontos na Arena. Já avisei.`,
+    `Não arrume briga com ${q.n}: ${pls(q.v, 'é', 'são')} <b>${q.v}</b> ${pls(q.v, 'ponto', 'pontos')} na Arena. Já avisei.`,
     `${q.n} ganhou de meio mundo na Arena. A outra metade está se escondendo.`,
   ],
   raide: q => [`O grupo de ${q.n} derrubou o chefe da raide <b>${q.v}</b>. Voltaram todos sujos e felizes.`],

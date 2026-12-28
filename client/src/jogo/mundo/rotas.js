@@ -1,5 +1,5 @@
 import '../combate/golpe-final.js'; // ordem de carga
-import { $, T, cheb, pick, fmt, esc, ri, today, D4, clamp } from '../../core/util.js';
+import { $, D4, T, cheb, clamp, esc, fmt, pick, pl, pls, ri, today } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
 import '../../regras/itens.js';
 import { CH, ACCT, salvaJa } from '../../servicos/conta.js';
@@ -605,7 +605,7 @@ NPC_FN.dica = [
       k = getCityNome(dx < 0 ? MAP.rota.a : MAP.rota.b);
     openWin(
       n.n,
-      `<p class="say">“${q.k === 'gruta' ? 'Vi uma escada descendo no meio das pedras' : 'Vi um baú no meio do mato'}. Siga a estrada na direção de ${esc(k)} por uns ${Math.round(Math.abs(dx) / 10) * 10} passos e depois entre no mato para ${dy < 0 ? 'cima' : 'baixo'}, uns ${Math.round(Math.abs(dy) / 5) * 5} passos.”</p><p class="mut">Faltam ${L.length} lugares para você achar hoje nesta estrada.</p><div class="acts"><button class="sbtn" data-x>Obrigado!</button></div>`,
+      `<p class="say">“${q.k === 'gruta' ? 'Vi uma escada descendo no meio das pedras' : 'Vi um baú no meio do mato'}. Siga a estrada na direção de ${esc(k)} por uns ${Math.round(Math.abs(dx) / 10) * 10} passos e depois entre no mato para ${dy < 0 ? 'cima' : 'baixo'}, uns ${Math.round(Math.abs(dy) / 5) * 5} passos.”</p><p class="mut">${pls(L.length, 'Falta', 'Faltam')} ${pl(L.length, 'lugar', 'lugares')} para você achar hoje nesta estrada.</p><div class="acts"><button class="sbtn" data-x>Obrigado!</button></div>`,
     );
   },
 ];

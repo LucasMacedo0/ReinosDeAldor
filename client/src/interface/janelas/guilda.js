@@ -1,5 +1,5 @@
 import './brasoes.js'; // ordem de carga
-import { esc, fmt, pick, ri, $ } from '../../core/util.js';
+import { esc, fmt, pick, ri, $, pl } from '../../core/util.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { calcStats } from '../../regras/atributos.js';
 import { statLine } from '../../regras/itens.js';
@@ -626,14 +626,14 @@ function guildaTela() {
       <p class="mut">Bônus de todos os membros agora: <b>+${String(g.bonus).replace('.', ',')}%</b> de experiência e de ouro. Cada nível dá mais 0,5% e mais uma vaga.</p></section>
       <section><h4>Cofre</h4><p class="nstat"><b class="gold">${fmt(g.ouro)}</b><span>de ouro<small>você doou ${fmt(e.doou)} hoje, de até ${fmt(e.doaMax)}</small></span></p><div class="acts"><input id="glDo" type="number" min="1000" step="1000" placeholder="Quanto doar" style="flex:1;min-width:120px"><button class="gbtn" id="glDg">Doar</button></div>
       <h4>Bênção</h4>${g.ben ? `<p class="rew">${esc(g.ben.n)}: ${bon(g.ben.b)} para todos. Falta ${durTxt(g.ben.ate - t)}.</p>` : `<p class="mut">Um oficial paga ${fmt(g.benCusto)} de ouro do cofre e todos ganham o bônus por 2 horas.</p><div class="chips">${g.bens.map(x => `<button data-gbn="${x.k}" ${pode(2) && g.ouro >= g.benCusto ? '' : 'disabled'} title="${bon(x.b)}">${x.n}<small> ${bon(x.b)}</small></button>`).join('')}</div>`}</section></div>
-      <h4>Meta da semana</h4><p class="mut">Monstros derrotados pela guilda toda. Cada membro pega o seu prêmio.</p><div class="glmt">${d.metas.map((m, i) => `<div class="${m.ok ? 'ok' : ''}"><b>${fmt(m.v)}</b>${barra(Math.min(g.sem, m.v), m.v, null, '#f2c94c')}<button class="${m.ok ? 'sbtn' : 'gbtn'}" data-gme="${i}" ${m.ok || g.sem < m.v ? 'disabled' : ''}>${m.ok ? 'Recebido' : `+${m.p} moedas`}</button></div>`).join('')}</div>
+      <h4>Meta da semana</h4><p class="mut">Monstros derrotados pela guilda toda. Cada membro pega o seu prêmio.</p><div class="glmt">${d.metas.map((m, i) => `<div class="${m.ok ? 'ok' : ''}"><b>${fmt(m.v)}</b>${barra(Math.min(g.sem, m.v), m.v, null, '#f2c94c')}<button class="${m.ok ? 'sbtn' : 'gbtn'}" data-gme="${i}" ${m.ok || g.sem < m.v ? 'disabled' : ''}>${m.ok ? 'Recebido' : `+${pl(m.p, 'moeda', 'moedas')}`}</button></div>`).join('')}</div>
       <h4>Últimos acontecimentos</h4><div class="gllg">${d.log.map(l => `<p><small>${new Date(l.ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small> ${esc(l.txt)}</p>`).join('')}</div>`,
     membros:
       () => `${pode(1) ? `<div class="acts"><input id="glCv" placeholder="Nome de um jogador online" maxlength="24" style="flex:1"><button class="gbtn" id="glCg">Convidar</button></div>` : ''}${d.ped.length ? `<h4>Pedidos para entrar</h4>${d.ped.map(p => `<div class="row"><div><b>${esc(p.n || '?')}</b><small>nível ${fmt(p.l || 1)}</small></div><div class="acts" style="margin:0"><button class="gbtn" data-gas="${p.id}">Aceitar</button><button class="sbtn" data-gan="${p.id}">Recusar</button></div></div>`).join('')}` : ''}
-      <h4>${d.mem.length} de ${g.vagas} membros</h4>${d.mem.map(m => `<div class="glm c${m.cargo}"><i class="ond${m.on ? ' on' : ''}"></i>${icHD(CLS_I[m.c] || 'male')}<div><b>${esc(m.n || '?')}</b><small>nível ${fmt(m.l || 1)} · ${m.on ? 'online' : m.v ? 'visto há ' + durTxt(t - m.v) : 'offline'}</small></div><em>${C[m.cargo]}</em><span>${fmt(m.contrib)}<small>${fmt(m.sem)} na semana</small></span>${m.id !== OL.me && e.cargo > m.cargo && pode(2) ? `<button class="sbtn" data-gmm="${m.id}">Opções</button>` : '<u></u>'}</div>`).join('')}<div class="acts"><button class="sbtn" id="glSa">${pode(4) && d.mem.length === 1 ? 'Desfazer a guilda' : 'Sair da guilda'}</button></div>`,
+      <h4>${d.mem.length} de ${pl(g.vagas, 'membro', 'membros')}</h4>${d.mem.map(m => `<div class="glm c${m.cargo}"><i class="ond${m.on ? ' on' : ''}"></i>${icHD(CLS_I[m.c] || 'male')}<div><b>${esc(m.n || '?')}</b><small>nível ${fmt(m.l || 1)} · ${m.on ? 'online' : m.v ? 'visto há ' + durTxt(t - m.v) : 'offline'}</small></div><em>${C[m.cargo]}</em><span>${fmt(m.contrib)}<small>${fmt(m.sem)} na semana</small></span>${m.id !== OL.me && e.cargo > m.cargo && pode(2) ? `<button class="sbtn" data-gmm="${m.id}">Opções</button>` : '<u></u>'}</div>`).join('')}<div class="acts"><button class="sbtn" id="glSa">${pode(4) && d.mem.length === 1 ? 'Desfazer a guilda' : 'Sair da guilda'}</button></div>`,
     exp: () => {
       const r = e.exp.resta;
-      return `<div class="glex"><h3>Expedição da Guilda</h3><p>Um portal só para membros. Lá dentro o herói luta sozinho, os monstros têm <b>o seu nível</b> e dão <b>2,5 vezes mais experiência</b>. Cada um vale <b>3 pontos</b> para a guilda, e a cada 100 surge um guardião. Ali só se ganha ouro e experiência.</p>${barra(EXP_DIA - r, EXP_DIA, `usou ${r >= EXP_DIA ? '0 min' : durTxt(EXP_DIA - r)} de 2 h`, '#8a5cff')}<p class="mut">São 2 horas por dia para cada jogador, contadas pelo servidor. Volta à meia-noite. Sair guarda o tempo que sobrou.</p><div class="acts"><button class="gbtn big" id="glEx" ${r > 30000 || ADMF.guildacd ? '' : 'disabled'}>${ADMF.guildacd ? 'Entrar sem limite (ADM)' : r > 30000 ? `Entrar · restam ${durTxt(r)}` : 'Acabou por hoje'}</button></div>${gAdm()}</div>`;
+      return `<div class="glex"><h3>Expedição da Guilda</h3><p>Um portal só para membros. Lá dentro o herói luta sozinho, os monstros têm <b>o seu nível</b> e dão <b>2,5 vezes mais experiência</b>. Cada um vale <b>3 pontos</b> para a guilda, e a cada 100 surge um guardião. Ali só se ganha ouro e experiência.</p>${barra(EXP_DIA - r, EXP_DIA, `usou ${r >= EXP_DIA ? '0 min' : durTxt(EXP_DIA - r)} de 2 h`, '#8a5cff')}<p class="mut">São 2 horas por dia para cada jogador, contadas pelo servidor. Volta à meia-noite. Sair guarda o tempo que sobrou.</p><div class="acts"><button class="gbtn big" id="glEx" ${r > 30000 || ADMF.guildacd ? '' : 'disabled'}>${ADMF.guildacd ? 'Entrar sem limite (ADM)' : r > 30000 ? `Entrar · ${/^1 /.test(durTxt(r)) ? 'resta' : 'restam'} ${durTxt(r)}` : 'Acabou por hoje'}</button></div>${gAdm()}</div>`;
     },
     loja: () =>
       `<p class="nstat"><b>${fmt(e.moedas)}</b><span>moedas da guilda<small>1 moeda a cada 100 pontos que você faz para a guilda, mais doações e metas</small></span></p><div class="gllj">${d.loja
@@ -686,7 +686,7 @@ function guildaTela() {
         L('gme', i =>
           gFaz({ a: 'meta', i: +i }, r => {
             sfx('tadaa');
-            log(`Você recebeu ${r.ganhou} moedas da guilda.`, 'y');
+            log(`Você recebeu ${pl(r.ganhou, 'moeda', 'moedas')} da guilda.`, 'y');
           }),
         );
         L('gas', i => gFaz({ a: 'aceita', uid: +i }));
@@ -752,7 +752,7 @@ function guildaMembro(m) {
   if (!m) return;
   openWin(
     esc(m.n),
-    `<p class="mut">${C[m.cargo]} · nível ${fmt(m.l || 1)} · ${fmt(m.contrib)} pontos</p>${
+    `<p class="mut">${C[m.cargo]} · nível ${fmt(m.l || 1)} · ${pl(fmt(m.contrib), 'ponto', 'pontos')}</p>${
       e.cargo >= 3
         ? `<h4>Cargo</h4><div class="chips">${C.slice(0, e.cargo)
             .map((n, i) => `<button data-c="${i}" aria-pressed="${m.cargo === i}">${n}</button>`)
@@ -803,12 +803,14 @@ const GDUN = {
 async function expEntra() {
   if (!guildaOn() || !CH || GL.ei) return;
   GL.ei = 1;
+  const dono = CH;
   try {
     const r = await api('guilda', {
       method: 'POST',
       body: { a: 'expIni', id: CH.id, livre: ADMF.guildacd ? 1 : undefined },
     });
     RELOGIO.acerta({ agora: r.agora });
+    if (CH !== dono) return;
     if (!GDUN.mapa) {
       GDUN.mapa = mapaProprio('expedicao', 62, 42, 10, 'expedicao');
       GDUN.cav = 'expedicao';

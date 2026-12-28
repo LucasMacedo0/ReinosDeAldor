@@ -750,29 +750,9 @@ setInterval(() => {
       part({ x: x + rnd(-8, 8), y: y - rnd(18, 34), vy: rnd(-26, -12), life: 900, s0: 3, col: '#fff6c8', keep: 1 });
     }
 }, 260);
-function questFim(m) {
-  if (!PT) return;
-  PT.over = 1;
-  PT.morto = now;
-  shake(22);
-  const B = PT.B,
-    Q = QUESTS[m.q];
-  for (let i = 0; i < 12; i++)
-    setTimeout(() => {
-      if (PT && PT.boss) {
-        const [x, y] = efeet(PT.boss);
-        boom(x + rnd(-120, 140), y - rnd(20, 200), B.el, B.gl, B.el, 2.2);
-      }
-    }, i * 220);
-  $set_MONS(MONS.filter(z => !z.rd));
-  CORPSES.push({ ...PT.boss, kind: 'c', deadT: now + 9e8 });
-  if (P && P.dead) {
-    P.dead = false;
-    P.deadT = 0;
-    P.hp = STATS.mhp;
-  }
-  sfx('tadaa');
-  QS.e = m.qs || QS.e;
+/* o que a vitória deu: ouro, gemas, materiais e, na primeira vez, o prêmio principal */
+function questGanha(m) {
+  const Q = QUESTS[m.q];
   const o = m.pr || {},
     pr = [],
     gem = L => {
@@ -829,6 +809,39 @@ function questFim(m) {
     CH.gold += o.gold;
     pr.unshift(`${fmt(o.gold)} ouro`);
   }
+  return { pr, mt, o };
+}
+function questPremio(m) {
+  QS.e = m.qs || QS.e;
+  const { pr, mt } = questGanha(m);
+  calcStats(CH);
+  cloudSave(true);
+  return [...mt, ...pr];
+}
+function questFim(m) {
+  if (!PT) return;
+  PT.over = 1;
+  PT.morto = now;
+  shake(22);
+  const B = PT.B,
+    Q = QUESTS[m.q];
+  for (let i = 0; i < 12; i++)
+    setTimeout(() => {
+      if (PT && PT.boss) {
+        const [x, y] = efeet(PT.boss);
+        boom(x + rnd(-120, 140), y - rnd(20, 200), B.el, B.gl, B.el, 2.2);
+      }
+    }, i * 220);
+  $set_MONS(MONS.filter(z => !z.rd));
+  CORPSES.push({ ...PT.boss, kind: 'c', deadT: now + 9e8 });
+  if (P && P.dead) {
+    P.dead = false;
+    P.deadT = 0;
+    P.hp = STATS.mhp;
+  }
+  sfx('tadaa');
+  QS.e = m.qs || QS.e;
+  const { pr, mt } = questGanha(m);
   calcStats(CH);
   saveAcct();
   cloudSave(true);
@@ -991,4 +1004,4 @@ cv.addEventListener(
   true,
 );
 
-export { drawQPortal, questFim, questPainel, questChao, questAviso, questDecora };
+export { drawQPortal, questFim, questPremio, questPainel, questChao, questAviso, questDecora };

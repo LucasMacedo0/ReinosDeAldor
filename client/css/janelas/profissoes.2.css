@@ -26,6 +26,11 @@
   color: #fff;
 }
 
+/* celular deitado: "500/4" ficava em cima do ícone do lado */
+.ning span > * {
+  flex: none;
+}
+
 .nmats b {
   font-size: 17px;
 }

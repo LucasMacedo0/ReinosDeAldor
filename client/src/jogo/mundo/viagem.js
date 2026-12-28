@@ -1,5 +1,5 @@
 import '../dungeon/minas.js'; // ordem de carga
-import { fmt, ri, esc } from '../../core/util.js';
+import { fmt, ri, esc, pl } from '../../core/util.js';
 import { RARITIES } from '../../dados/itens.js';
 import { STATS, calcStats } from '../../regras/atributos.js';
 import { CH, saveAcct, livreNv, ACCT } from '../../servicos/conta.js';
@@ -77,7 +77,7 @@ function makePlayer(at) {
   P.mp = Math.min(P.mp, STATS.mmp);
 }
 function refreshLook() {
-  if (P) {
+  if (P && CH) {
     const k = JSON.stringify(effLook()),
       im = folhaDe(CH.cls, effLook());
     P.lk = k;
@@ -306,7 +306,7 @@ function loadFloor() {
 function leaveRun() {
   if (!RUN) return;
   const r = RUN;
-  log(`Você saiu de ${r.d.nome}. Ganhos: ${fmt(r.gold)} ouro, ${fmt(r.xp)} xp, ${r.items} itens.`, 'y');
+  log(`Você saiu de ${r.d.nome}. Ganhos: ${fmt(r.gold)} ouro, ${fmt(r.xp)} xp, ${pl(r.items, 'item', 'itens')}.`, 'y');
   const def = getCity(CH.city || CIDADE_INICIAL),
     dp = def && def.dportal;
   const fim = enterCity(dp ? [dp.tx - 2, dp.ty + 1] : null);

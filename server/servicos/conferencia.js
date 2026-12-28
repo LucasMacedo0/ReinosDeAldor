@@ -13,6 +13,8 @@ import { limpa } from './conferencia/limpeza.js';
 import { nivelDe, xpTotal } from './conferencia/nivel.js';
 import { MINA, foraMax, matador, ritmo, xpMob } from './conferencia/ritmo.js';
 import { prazos } from './conferencia/prazos.js';
+import { efeitos } from './conferencia/efeitos.js';
+import { miudos } from './conferencia/miudos.js';
 import { pic, profTot, riqueza, vCusto, vItem, vMat, vMit, vRef } from './conferencia/valor.js';
 
 /* v63: quatro trajes da arqueira saíram da loja e as fichas voltam uma vez só. Vale apenas para quem já tinha o traje guardado aqui; ninguém consegue colocá-lo de novo. */
@@ -54,11 +56,14 @@ export function confere(c, ant, b, now, o) {
   const N = limpa(c, now);
   bensLimpa(c, ant);
   const prazo = prazos(c, ant, b, now, novo ? 0 : num(b.t));
+  const f0 = ficha(ant),
+    mexeu = miudos(c, ant, now, novo ? 0 : num(b.t), clampN(o.off, 0, 12 * 3600), f0),
+    E = efeitos(c, ant, b, now, o);
   if (N) {
     F.push(['item', `${N} item(ns) com atributos impossíveis`]);
     duro = 1;
   }
-  const fa = ficha(ant),
+  const fa = f0,
     loc =
       c.loc && typeof c.loc === 'object' ? { id: String(c.loc.id || '').slice(0, 30), f: c.loc.f, g: c.loc.g } : null,
     ev = o.ev || {};
@@ -230,6 +235,13 @@ export function confere(c, ant, b, now, o) {
   /* experiência */
   c.lvl = Math.max(1, Math.floor(num(c.lvl)));
   c.xp = clampN(c.xp, 0, xpFor(c.lvl));
+  /* o nível nunca desce no jogo: um salvamento quebrado (ou mexido para comprar pelo preço do nível 1) não tira o que é da pessoa */
+  let desceu = 0;
+  if (c.lvl < L0) {
+    c.lvl = L0;
+    c.xp = clampN(ant.xp, 0, xpFor(L0));
+    desceu = 1;
+  }
   let t0 = xpTotal(ant.lvl, ant.xp),
     g = xpTotal(c.lvl, c.xp) - t0;
   /* experiência que o próprio servidor deu (arena de sobrevivência): não conta no limite; a sobra fica guardada */
@@ -337,10 +349,28 @@ export function confere(c, ant, b, now, o) {
   if (c.spec === ant.spec && ant.wheel && c.wheel && typeof c.wheel === 'object')
     if (Object.keys(ant.wheel).some(k => num(c.wheel[k]) < num(ant.wheel[k])))
       evo += 0.95 * Math.round(((4 + L0 * 1.1) * 300) / 100) * 100;
+  evo += E.custo;
+  /* a festa em casa tem preço */
+  if (num((c.house || {}).festaT) > num((ant.house || {}).festaT)) evo += 0.8 * (5000 + L0 * 250);
   let raro = 0;
+  /* v163: o Mítico nasce de um Lendário do mesmo tipo, que some na forja. Sem Lendário gasto, só os que o servidor deu (código) */
+  const gastos = {};
+  {
+    const M = new Map();
+    for (const i of itensDe(c)) M.set(i.uid + '|' + i.slot, 1);
+    for (const i of itensDe(ant))
+      if (i.r === 4 && !M.has(i.uid + '|' + i.slot)) gastos[i.slot] = (gastos[i.slot] || 0) + 1;
+  }
+  let dadoM = Math.floor(num(o.doado) / 2e6);
+  const nasceu = i => {
+    if (gastos[i.slot] > 0) return gastos[i.slot]-- > 0;
+    if (dadoM > 0) return dadoM-- > 0;
+    if (b.r4 >= 1) return b.r4-- > 0; // achou o Lendário e já forjou antes de salvar
+    return false;
+  };
   for (const i of novos) {
     if (i.r === 5) {
-      if (b.r5 >= 1) b.r5--;
+      if (b.r5 >= 1 && nasceu(i)) b.r5--;
       else {
         i.r = 3;
         raro++;
@@ -368,7 +398,7 @@ export function confere(c, ant, b, now, o) {
     for (const k in c[q]) c[q][k] = clampN(c[q][k], 0, 1e7);
   }
   /* dívida: gasto que o jogo não descontou e não deu para cobrar na hora sai do ouro que entrar */
-  let toca = trocado || prazo || mina0 ? 1 : 0;
+  let toca = trocado || prazo || mina0 || mexeu || E.mudou || desceu ? 1 : 0;
   if (num(b.dv) > 0 && c.gold > 0) {
     const p = Math.min(b.dv, c.gold);
     c.gold -= p;
@@ -426,6 +456,11 @@ export function confere(c, ant, b, now, o) {
       for (const k of ['ph', 'pm']) {
         const m = num(ant[k]);
         if (num(c[k]) > m) c[k] = m;
+      }
+    for (const k of ['p', 'v', 'b', 'e', 't'])
+      if (rq() - w0 - cas + evo - podeW > 0 && c.ward && Array.isArray(c.ward[k])) {
+        const T = new Set((ant.ward && ant.ward[k]) || []);
+        c.ward[k] = c.ward[k].filter(i => T.has(i) || i === 'raio');
       }
     for (const k of ['o', 'a']) {
       ex = rq() - w0 - cas + evo - podeW;

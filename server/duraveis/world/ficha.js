@@ -1,25 +1,14 @@
 /* Ficha do jogador no mundo: nome, classe, nível e força saem do banco, nunca do que o jogo diz. */
-import { TP_PREMIOS, TP_TITULOS } from '../../../client/src/compartilhado/temporada-regras.js';
+import { TP_PREMIOS } from '../../../client/src/compartilhado/temporada-regras.js';
 import { CO_PREMIOS } from '../../../client/src/compartilhado/comitiva-motor.js';
-import { TIT_LIVRO } from '../../../client/src/compartilhado/titulos-livro.js';
 import { skinDona } from '../../../client/src/compartilhado/pet-skins.js';
-import { ARMA_Q, COS_Q, EV_TITS, PET_Q, TIT_Q, TORRE_MARCOS, ficha, pvpLimite } from '../../regras.js';
+import { ARMA_Q, COS_Q, ESTILO_P, PET_EVOLVE, PET_Q, TIT_Q, ficha, pvpLimite } from '../../regras.js';
 import { tem } from '../../comum/tabela.js';
 import { clip, small } from '../../comum/texto.js';
+import { itensDe } from '../../servicos/conferencia/itens.js';
+import { TITULOS } from '../../servicos/titulos.js';
 import { nomeOk } from '../../servicos/nomes.js';
 import { CLS, PVP_FOLGA, PVP_MAX } from '../../servicos/pvp.js';
-
-/* títulos que existem no jogo (torre, eventos, santuário e raide): texto inventado não aparece em cima do nome */
-const TITULOS = new Set([
-  ...TORRE_MARCOS.map(q => q[1]),
-  ...EV_TITS.map(q => q[0]),
-  ...Object.keys(TIT_Q),
-  ...TP_TITULOS,
-  ...CO_PREMIOS.filter(q => q.t === 'titulo').map(q => q.id),
-  ...Object.values(TIT_LIVRO),
-  'Quebra-Colosso',
-  'Domador do Vazio',
-]);
 
 /* prêmios da temporada que aparecem no visual: cada um precisa estar em chars.srv.tp.own */
 const TP_DE = {
@@ -57,6 +46,57 @@ const questsDe = m => {
   ];
 };
 
+/* v163: o que a pessoa tem de verdade, lido do salvamento. Traje, arma, asas, pet e título que não são dela não aparecem para os
+   outros: antes bastava o jogo dizer que estava usando */
+const obj = o => (o && typeof o === 'object' ? o : {}),
+  lista = t => {
+    try {
+      const L = JSON.parse(t || '[]');
+      return new Set(Array.isArray(L) ? L : []);
+    } catch (e) {
+      return new Set();
+    }
+  },
+  ESTILO = [
+    ['po', 'p'],
+    ['vt', 'v'],
+    ['bl', 'b'],
+    ['en', 'e'],
+  ];
+function donoDe(r) {
+  const W = JSON.parse(r.wd || '{}') || {},
+    P = JSON.parse(r.pt || '{}') || {},
+    D = { cos: lista(r.co), tits: lista(r.ti), pets: {} };
+  for (const k of ['o', 'a', 'p', 'v', 'b', 'e', 't']) D[k] = new Set(Array.isArray(W[k]) ? W[k] : []);
+  for (const k in P) if (P[k] && typeof P[k] === 'object') D.pets[k] = P[k];
+  return D;
+}
+function donoTira(m, D) {
+  const L = m.look;
+  if (L) {
+    if (L.of && !D.o.has(L.of)) delete L.of;
+    if (L.arm && !D.a.has(L.arm)) delete L.arm;
+    if (L.tt && !D.tits.has(L.tt)) delete L.tt;
+    if (L.tin && !D.t.has(L.tin)) delete L.tin;
+    for (const [campo, k] of ESTILO)
+      if (L[campo] && !D[k].has(L[campo]) && (ESTILO_P[k][L[campo]] ?? 1) > 0) delete L[campo];
+  }
+  if (m.cos) {
+    for (const k of ['asas', 'aura', 'chapeu', 'rastro']) if (m.cos[k] && !D.cos.has(m.cos[k])) delete m.cos[k];
+    if (m.cos.ta && !D.t.has(m.cos.ta)) delete m.cos.ta;
+  }
+  if (m.pet) {
+    const p = D.pets[m.pet.id];
+    if (!p) m.pet = null;
+    else {
+      const l = Math.min(1000, Math.ceil((+p.lvl || 1) * 1.05 + 10)); // pode ter subido desde o último salvamento
+      m.pet.l = Math.max(1, Math.min(+m.pet.l || 1, l));
+      if (m.pet.f != null) m.pet.f = Math.max(0, Math.min(m.pet.f | 0, PET_EVOLVE.filter(q => q <= l).length));
+      if (m.pet.d && l < 1000) m.pet.d = 0;
+    }
+  }
+}
+
 /* métodos do World */
 export const Ficha = {
   /* o visual que os outros veem: título só da lista do jogo, e prêmio exclusivo de quest só para quem venceu (chars.srv.qs) */
@@ -64,6 +104,8 @@ export const Ficha = {
     if (a.adm) return m;
     tpTira(m, a.tpo || [], a.sks);
     coTira(m, a.con || 0);
+    const D = this.donos && this.donos.get(a.uid);
+    if (D && D.cid === a.cid) donoTira(m, D);
     const S = new Set(a.qs || []),
       tira = (T, k) => tem(T, k) && !S.has(T[k]);
     if (m.look) {
@@ -73,6 +115,16 @@ export const Ficha = {
     if (m.cos) for (const k in m.cos) if (tira(COS_Q, m.cos[k])) delete m.cos[k];
     if (m.pet && tira(PET_Q, m.pet.id)) m.pet = null;
     return m;
+  },
+  /* o visual pedido (m) perdeu alguma peça na conferência (f)? */
+  faltou(m, f) {
+    const L = obj(m.look),
+      C = obj(m.cos);
+    return (
+      ['of', 'arm', 'tt', 'en', 'vt', 'bl', 'po', 'tin'].some(k => L[k] && !obj(f.look)[k]) ||
+      ['asas', 'aura', 'chapeu', 'rastro', 'ta'].some(k => C[k] && !obj(f.cos)[k]) ||
+      (!!m.pet && !f.pet)
+    );
   },
   /* nome, classe e nível vêm do banco de dados: o jogo só pode estar um pouco à frente do último salvamento */
   async quem(a, m, t) {
@@ -89,13 +141,15 @@ export const Ficha = {
       antes = JSON.stringify(novo);
     tpTira(novo, a.tpo || [], a.sks);
     coTira(novo, a.con || 0);
+    const D0 = this.donos && this.donos.get(a.uid);
+    if (D0) donoTira(novo, D0);
     const falta =
       t - (a.lt || 0) > 3000 && (questsDe(m).some(q => !(a.qs || []).includes(q)) || JSON.stringify(novo) !== antes); // ganhou algo agora há pouco?
-    if (a.cid !== cid || !a.name || falta || (L > (a.lm || 0) && t - (a.lt || 0) > 10e3)) {
+    if (a.cid !== cid || !a.name || !D0 || D0.cid !== cid || falta || (L > (a.lm || 0) && t - (a.lt || 0) > 10e3)) {
       a.lt = t;
       const r = cid
         ? await this.env.DB.prepare(
-            "SELECT name, cls, lvl, json_extract(srv, '$.qs') AS qs, json_extract(srv, '$.tp.own') AS tpo, json_extract(srv, '$.co.n') AS con, json_extract(srv, '$.ps') AS ps, json_extract(data, '$.torre.loja') AS tl, json_extract(data, '$.fest.loja') AS fl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+            "SELECT name, cls, lvl, json_extract(srv, '$.qs') AS qs, json_extract(srv, '$.tp.own') AS tpo, json_extract(srv, '$.co.n') AS con, json_extract(srv, '$.ps') AS ps, json_extract(data, '$.torre.loja') AS tl, json_extract(data, '$.fest.loja') AS fl, json_extract(data, '$.ward') AS wd, json_extract(data, '$.cosm.owned') AS co, json_extract(data, '$.tits') AS ti, json_extract(data, '$.pets.owned') AS pt FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
           )
             .bind(a.uid, cid)
             .first()
@@ -103,6 +157,8 @@ export const Ficha = {
       a.cid = cid;
       if (r) {
         a.name = nomeOk(r.name, a.uid);
+        (this.donos = this.donos || new Map()).set(a.uid, { ...donoDe(r), cid });
+        if (this.donos.size > 500) this.donos.delete(this.donos.keys().next().value);
         a.qs = Object.keys(JSON.parse(r.qs || '{}'));
         a.tpo = JSON.parse(r.tpo || '[]');
         a.con = r.con | 0;
@@ -137,6 +193,43 @@ export const Ficha = {
       this.falha('ficha', e);
       return null;
     }
+  },
+  /* ficha que os outros veem ao inspecionar: a força tem o teto do personagem salvo e só aparece equipamento que é dele */
+  async inspReal(a, d) {
+    if (!d || a.adm) return d;
+    const M = (this.insC = this.insC || new Map());
+    let q = M.get(a.uid);
+    if (!q || q.cid !== a.cid || Date.now() - q.t > 45e3) {
+      const r = a.cid
+        ? await this.env.DB.prepare('SELECT data FROM chars WHERE user_id = ? AND id = ? AND deleted = 0')
+            .bind(a.uid, a.cid)
+            .first()
+        : null;
+      if (!r) return null;
+      const c = JSON.parse(r.data),
+        f = ficha(c);
+      q = {
+        t: Date.now(),
+        cid: a.cid,
+        pw: f.pw,
+        hp: f.S.mhp,
+        atk: f.S.atkV,
+        def: f.S.def,
+        L: itensDe(c).map(i => [i.name + '|' + i.r, +i.ref || 0]),
+      };
+      M.set(a.uid, q);
+      if (M.size > 200) M.delete(M.keys().next().value);
+    }
+    for (const k of ['pw', 'hp', 'atk', 'def']) d[k] = Math.max(0, Math.min(+d[k] || 0, q[k] * 1.4)); // poção em uso e item recém-vestido cabem na folga
+    const novo = Date.now() - q.t > 20e3; // trocou de peça depois desta leitura: a próxima já traz
+    for (const k in d.eq || {}) {
+      const i = d.eq[k];
+      if (!i || !q.L.some(([n, f]) => n === i.name + '|' + i.r && (+i.ref || 0) <= f + 3)) {
+        delete d.eq[k];
+        if (novo) q.t = 0;
+      }
+    }
+    return d;
   },
   /* o que o ADM editou (guardado por 1 minuto) */
   async mundoDe(k) {

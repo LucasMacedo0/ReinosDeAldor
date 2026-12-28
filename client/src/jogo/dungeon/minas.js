@@ -244,6 +244,7 @@ function mineSetup() {
     M.nodes.push({ k: 'min', ore, x, y, hp: 3, obj: o, lbl: MINE_ORES[ore].n });
     if (['mitril', 'adamantita', 'cristal', 'ouro'].includes(ore))
       M.lights.push({
+        veio: y * M.W + x,
         x: x * T + 16,
         y: y * T + 4,
         r: 70,
@@ -266,6 +267,7 @@ function mineHit(n) {
   if (n.hp <= 0) {
     MAP.nodes = MAP.nodes.filter(q => q !== n);
     MAP.objs = MAP.objs.filter(o => o !== n.obj);
+    MAP.lights = MAP.lights.filter(l => l.veio !== n.y * MAP.W + n.x); // o brilho do veio ficava aceso depois que ele acabava
     MAP.blk[n.y * MAP.W + n.x] = 0;
     burst(n.x * T + 16, n.y * T + 16, {
       n: 18,

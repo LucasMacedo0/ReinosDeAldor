@@ -23,7 +23,7 @@ function recebidas(c, a, campo) {
   return lista(c.list).filter(m => m && m.claimed && !ja.has(m.id)).length;
 }
 /* soma n na conta deste dia (ou semana) e devolve quanto passou do máximo. Só guarda os períodos que ainda contam */
-function conta(b, campo, chave, valem, n, max) {
+export function conta(b, campo, chave, valem, n, max) {
   const M = obj(b[campo]),
     k = valem.includes(chave) ? chave : valem[0],
     N = {};

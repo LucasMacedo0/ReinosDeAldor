@@ -7,7 +7,7 @@ import { joga } from '../../servicos/cassino.js';
 import { cobra, junta } from '../../servicos/cobranca.js';
 import { CAS_T, freio } from '../../servicos/limites.js';
 import { srvDe } from '../../servicos/progresso.js';
-import { EV_USO, evGasto } from '../../regras.js';
+import { EV_USO, EV_USO_MAX, evGasto } from '../../regras.js';
 import { tpAtiva, tpCompra, tpFinaliza, tpTroca } from '../../../client/src/compartilhado/temporada-regras.js';
 import { tpMexe, tpTorre } from '../../servicos/temporada.js';
 import { skinDe } from '../../../client/src/compartilhado/pet-skins.js';
@@ -224,7 +224,9 @@ async function festa({ req, env, u }) {
       .bind(u.id, id)
       .first();
     if (!r) return err('Espere o personagem ser salvo e tente de novo.');
-    const { fe, fg } = srvDe(r),
+    const { fe, fg, fu } = srvDe(r),
+      agora = Date.now(),
+      ate = Math.min(agora + EV_USO_MAX * 60e3, Math.max(agora, +(fu || {})[q.n] || 0) + q.min * 60e3),
       g = Math.max(0, +fg || 0);
     let loja = {};
     try {
@@ -233,9 +235,9 @@ async function festa({ req, env, u }) {
     const saldo = ((fe && +fe.s) || 0) - evGasto({ loja, g });
     if (saldo < q.p) return err('Faltam selos.');
     const up = await env.DB.prepare(
-      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.fg', ?) WHERE user_id = ? AND id = ? AND deleted = 0 AND rev = ? AND COALESCE(json_extract(srv, '$.fg'), 0) = ?",
+      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.fg', ?, '$.fu', json(?)) WHERE user_id = ? AND id = ? AND deleted = 0 AND rev = ? AND COALESCE(json_extract(srv, '$.fg'), 0) = ?",
     )
-      .bind(g + q.p, u.id, id, r.rev, g)
+      .bind(g + q.p, JSON.stringify({ ...fu, [q.n]: ate }), u.id, id, r.rev, g)
       .run();
     if (up.meta.changes) return json({ ok: true, k: q.id, g: g + q.p, saldo: saldo - q.p });
   }

@@ -2,7 +2,7 @@ import './partidas.js'; // ordem de carga
 import { CAV } from '../dados/dungeons/cavernas.js';
 import { objSrc, luzesObj } from '../motor/desenho/objetos.js';
 import { ronda } from '../jogo/dungeon/sombrio.js';
-import { T, clamp, $, fmt, cheb } from '../core/util.js';
+import { $, T, cheb, clamp, fmt, pl, pls } from '../core/util.js';
 import { STATS } from '../regras/atributos.js';
 import { CH } from '../servicos/conta.js';
 import { MONSTERS } from '../dados/monstros.js';
@@ -534,7 +534,12 @@ function chefeAviso(m, eu, r) {
         FXP.levelUp(P);
         if (PT.boss && !PT.dorme) P.tgt = PT.boss;
       }
-      log(m.rev != null ? `${nomeDe(m.id)} voltou! Restam ${m.rev} revividas.` : `${nomeDe(m.id)} foi levantado!`, 'b');
+      log(
+        m.rev != null
+          ? `${nomeDe(m.id)} voltou! ${pls(m.rev, 'Resta', 'Restam')} ${pl(m.rev, 'revivida', 'revividas')}.`
+          : `${nomeDe(m.id)} foi levantado!`,
+        'b',
+      );
       return 1;
     }
     case 'soco':

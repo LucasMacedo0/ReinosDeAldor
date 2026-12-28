@@ -185,8 +185,9 @@ function avisaProntas(antes) {
 }
 
 async function pede(corpo) {
-  const r = await api('temporada', { method: 'POST', body: { id: CH.id, ...corpo } });
-  if (r && r.s) recebe(r.s);
+  const dono = CH,
+    r = await api('temporada', { method: 'POST', body: { id: CH.id, ...corpo } });
+  if (r && r.s && CH === dono) recebe(r.s);
   return r;
 }
 /* ações da janela: devolvem o texto do erro ou '' */

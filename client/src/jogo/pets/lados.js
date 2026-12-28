@@ -1,5 +1,5 @@
 import '../combate/esquiva.js'; // ordem de carga
-import { fmt, esc, pick, T, cheb } from '../../core/util.js';
+import { fmt, esc, pick, T, cheb, pl } from '../../core/util.js';
 import { calcStats, STATS } from '../../regras/atributos.js';
 import { saveAcct, CH } from '../../servicos/conta.js';
 import { cloudSave } from '../../servicos/nuvem.js';
@@ -225,7 +225,7 @@ const ladoPode = c =>
 const ladoTxt = c =>
   [
     `${fmt(c.gold)} ouro`,
-    c.fichas && `${fmt(c.fichas)} fichas`,
+    c.fichas && `${pl(fmt(c.fichas), 'ficha', 'fichas')}`,
     c.cristal && `${c.cristal} ${MATS.cristal.n}`,
     c.adamantita && `${c.adamantita} ${MATS.adamantita.n}`,
   ]

@@ -1,5 +1,5 @@
 import '../hud/hud.js'; // ordem de carga
-import { fmt, esc, $ } from '../../core/util.js';
+import { $, esc, fmt, pl, pls } from '../../core/util.js';
 import { calcStats, power, itemStats } from '../../regras/atributos.js';
 import { itemValue, statLine, itemScore } from '../../regras/itens.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
@@ -80,13 +80,13 @@ function vendeCerto(list, how, go) {
     v = how === 'dis' ? 'desmontar' : 'vender';
   openWin(
     how === 'dis' ? 'Confirmar desmonte' : 'Confirmar venda',
-    `<p>Você vai ${v} ${all.length === 1 ? '<b>1 item</b>' : `<b>${all.length} itens</b>`}, entre eles ${cont.map(([R, n]) => `<b style="color:${R.c}">${n} ${R.n}${n > 1 && !/s$/.test(R.n) ? 's' : ''}</b>`).join(', ')}.</p><div class="igrid">${L.slice(
+    `<p>Você vai ${v} ${all.length === 1 ? '<b>1 item</b>' : `<b>${pl(all.length, 'item', 'itens')}</b>`}, entre eles ${cont.map(([R, n]) => `<b style="color:${R.c}">${n} ${R.n}${n > 1 && !/s$/.test(R.n) ? 's' : ''}</b>`).join(', ')}.</p><div class="igrid">${L.slice(
       0,
       24,
     )
       .map(i => itemCell(i))
       .join('')}</div>${L.length > 24 ? `<p class="mut">e mais ${L.length - 24}.</p>` : ''}
-    <p>Você recebe <b class="gold">${how === 'dis' ? fmt(f) + ' fragmentos' : fmt(g) + ' ouro'}</b>. Isso não tem volta.</p><p class="mut">Para nunca vender um item sem querer, use Travar na mochila.</p><div class="acts"><button class="gbtn red" id="vcS">${how === 'dis' ? 'Desmontar' : 'Vender'}</button><button class="sbtn" id="vcN">Cancelar</button></div>`,
+    <p>Você recebe <b class="gold">${how === 'dis' ? pl(fmt(f), 'fragmento', 'fragmentos') : fmt(g) + ' ouro'}</b>. Isso não tem volta.</p><p class="mut">Para nunca vender um item sem querer, use Travar na mochila.</p><div class="acts"><button class="gbtn red" id="vcS">${how === 'dis' ? 'Desmontar' : 'Vender'}</button><button class="sbtn" id="vcN">Cancelar</button></div>`,
     {
       after: b => {
         b.querySelector('#vcS').onclick = go;
@@ -113,7 +113,9 @@ function sellItems(list, how) {
   if (n) {
     sfx(how === 'dis' ? 'clang' : 'coins');
     log(
-      how === 'dis' ? `${n} itens desmontados: +${fmt(f)} fragmentos.` : `${n} itens vendidos por ${fmt(g)} ouro.`,
+      how === 'dis'
+        ? `${pl(n, 'item desmontado', 'itens desmontados')}: +${pl(fmt(f), 'fragmento', 'fragmentos')}.`
+        : `${pl(n, 'item vendido', 'itens vendidos')} por ${fmt(g)} ouro.`,
       'y',
     );
   }
@@ -157,7 +159,7 @@ function openQuickSell() {
     <div class="row"><div>O que fazer</div><div class="chips"><button data-qh="sell" aria-pressed="${Q.how === 'sell'}">Vender</button><button data-qh="dis" aria-pressed="${Q.how === 'dis'}">Desmontar</button></div></div>
     <div class="qsprev">${
       L.length
-        ? `<b>${L.length}</b> itens · ${Q.how === 'sell' ? `<b class="gold">${fmt(g)} ouro</b>` : `<b>${fmt(f)} fragmentos</b>`}<div class="igrid">${L.slice(
+        ? `<b>${L.length}</b> ${pls(L.length, 'item', 'itens')} · ${Q.how === 'sell' ? `<b class="gold">${fmt(g)} ouro</b>` : `<b>${pl(fmt(f), 'fragmento', 'fragmentos')}</b>`}<div class="igrid">${L.slice(
             0,
             40,
           )
@@ -166,7 +168,7 @@ function openQuickSell() {
         : '<span class="mut">Nenhum item com essas regras.</span>'
     }</div>
     ${fora.set.length + fora.worse.length + fora.lock.length ? `<h4>Ficaram de fora</h4>${fora.set.length ? `<div class="row"><div>${nR(fora.set)} por ser peça de conjunto</div><button class="sbtn" data-qt="keepSet">Incluir</button></div>` : ''}${fora.worse.length ? `<div class="row"><div>${nR(fora.worse)} por ser melhor que o seu equipado</div><button class="sbtn" data-qt="worse">Incluir</button></div>` : ''}${fora.lock.length ? `<div class="row"><div>${nR(fora.lock)} com cadeado 🔒</div><button class="sbtn" id="qsUn">Tirar os cadeados</button></div>` : ''}` : ''}
-    <div class="acts"><button class="gbtn" id="qsGo" ${L.length ? '' : 'disabled'}>${Q.how === 'sell' ? 'Vender' : 'Desmontar'} ${L.length} itens</button><button class="sbtn" id="qsBack">Voltar</button></div>`,
+    <div class="acts"><button class="gbtn" id="qsGo" ${L.length ? '' : 'disabled'}>${Q.how === 'sell' ? 'Vender' : 'Desmontar'} ${pl(L.length, 'item', 'itens')}</button><button class="sbtn" id="qsBack">Voltar</button></div>`,
     {
       after: b => {
         b.querySelectorAll('[data-qr]').forEach(
@@ -236,7 +238,7 @@ function itemInfo(it, cmp) {
     ]
       .map(
         q =>
-          `<br><span class="${setCount(set.id) >= q ? 'up' : 'mut'}">${setCount(set.id) >= q ? '✓ ' : ''}${q} peças: ${Object.entries(
+          `<br><span class="${setCount(set.id) >= q ? 'up' : 'mut'}">${setCount(set.id) >= q ? '✓ ' : ''}${pl(q, 'peça', 'peças')}: ${Object.entries(
             set['b' + q],
           )
             .map(([k, v]) => statLine(k, v, 1))
@@ -351,7 +353,7 @@ function openBag() {
       ? itemInfo(sel, isEq ? undefined : CH.eq[sel.slot] || null) +
         `<div class="acts i2acts">${isEq ? '<button class="sbtn" id="bUneq">Desequipar</button>' : `<button class="gbtn" id="bEq">Equipar</button><button class="sbtn" id="bLockOne">${sel.lock ? '🔓 Destravar' : '🔒 Travar'}</button>${sel.lock ? '' : '<button class="sbtn" id="bSell">Vender · ' + fmt(itemValue(sel)) + '</button><button class="sbtn" id="bDis">Desmontar · +' + Math.ceil(FRAG_BY_RARITY[sel.r] * (1 + sel.ref * 0.3)) + '</button>'}`}${MAP.kind === 'city' ? '<button class="sbtn" id="bForge">Forja</button>' : ''}</div>`
       : BAGF.multi
-        ? `<div class="i2empty"><b>${BAGF.picks.size}</b> itens selecionados<div class="acts"><button class="sbtn" id="mAll">Selecionar os mostrados</button><button class="gbtn" id="mSell" ${BAGF.picks.size ? '' : 'disabled'}>Vender</button><button class="sbtn" id="mDis" ${BAGF.picks.size ? '' : 'disabled'}>Desmontar</button><button class="sbtn" id="mLock" ${BAGF.picks.size ? '' : 'disabled'}>Travar/destravar</button></div></div>`
+        ? `<div class="i2empty"><b>${BAGF.picks.size}</b> ${pls(BAGF.picks.size, 'item selecionado', 'itens selecionados')}<div class="acts"><button class="sbtn" id="mAll">Selecionar os mostrados</button><button class="gbtn" id="mSell" ${BAGF.picks.size ? '' : 'disabled'}>Vender</button><button class="sbtn" id="mDis" ${BAGF.picks.size ? '' : 'disabled'}>Desmontar</button><button class="sbtn" id="mLock" ${BAGF.picks.size ? '' : 'disabled'}>Travar/destravar</button></div></div>`
         : `<div class="i2empty">${ic('backpack')}${celOn() ? '<p>Toque num item para ver os detalhes.</p><p class="mut">▲ verde = melhor que o seu.</p>' : '<p>Clique num item para ver os detalhes.</p><p class="mut">Passe o mouse para comparar com o que está equipado. ▲ verde = melhor que o seu.</p><p class="mut">Dois cliques equipam ou tiram. Você também pode arrastar o item até o herói.</p>'}</div>`;
   openWin(
     'Mochila',
@@ -572,7 +574,7 @@ function openLootRules(tab) {
   const bts = (k, i, v, acts, forte) =>
     `<div class="chips">${acts.map((t, a) => `<button data-lr="${k}:${i}:${a}" ${forte ? 'data-forte="1"' : ''} aria-pressed="${v === a}">${t}</button>`).join('')}</div>`;
   const C = {
-    itens: `<p class="mut">Vale para o que cai dos monstros, também no Idle e com o jogo fechado. Desmontar dá <b>Fragmentos Arcanos</b>, usados na forja. Com a mochila cheia, o que ia ser guardado é vendido.</p>${RARITIES.map((R, i) => `<div class="row"><div><b style="color:${R.c}">${R.n}</b><small>vende por ~${fmt(itemValue({ ilvl: CH.lvl, r: i, ref: 0 }))} ouro · desmonta em ${FRAG_BY_RARITY[i]} fragmentos</small></div>${bts('loot', i, L[i], LOOT_ACTS, i >= CARO)}</div>`).join('')}`,
+    itens: `<p class="mut">Vale para o que cai dos monstros, também no Idle e com o jogo fechado. Desmontar dá <b>Fragmentos Arcanos</b>, usados na forja. Com a mochila cheia, o que ia ser guardado é vendido.</p>${RARITIES.map((R, i) => `<div class="row"><div><b style="color:${R.c}">${R.n}</b><small>vende por ~${fmt(itemValue({ ilvl: CH.lvl, r: i, ref: 0 }))} ouro · desmonta em ${pl(FRAG_BY_RARITY[i], 'fragmento', 'fragmentos')}</small></div>${bts('loot', i, L[i], LOOT_ACTS, i >= CARO)}</div>`).join('')}`,
     pets: `<p class="mut">Armas, armaduras e amuletos dos pets que caem na dungeon. O que você compra no baú do pet nunca é vendido sozinho.</p>${RARITIES.map((R, i) => `<div class="row"><div><b style="color:${R.c}">${R.n}</b><small>vende por ${fmt(petVenda({ r: i, ref: 0 }))} ouro</small></div>${bts('lootPet', i, lootPet(i), ['Guardar', 'Vender'], i >= CARO)}</div>`).join('')}`,
     gemas: `<p class="mut">Gemas que caem dos chefes. As da mina e da joalheira ficam sempre com você.</p>${[1, 2].map(t => `<div class="row"><div><b>${GEM_TIERS[t - 1]}</b><small>vende por ${fmt(gemVenda(t))} ouro</small></div>${bts('lootGem', t - 1, lootGem(t), ['Guardar', 'Vender'])}</div>`).join('')}`,
   };
@@ -614,7 +616,7 @@ function openLootRules(tab) {
               CH.pets.itens = petItens().filter(i => !v.includes(i));
               CH.gold += g;
               sfx('coins');
-              log(`${v.length} itens de pet vendidos por ${fmt(g)} ouro.`, 'y');
+              log(`${pl(v.length, 'item', 'itens')} de pet vendidos por ${fmt(g)} ouro.`, 'y');
               saveAcct();
               openLootRules();
               return;
@@ -633,7 +635,7 @@ function openLootRules(tab) {
                 else CH.inv.push(it);
               }
               CH.gold += g;
-              log(`Mochila organizada: +${fmt(g)} ouro, +${fmt(f)} fragmentos.`, 'y');
+              log(`Mochila organizada: +${fmt(g)} ouro, +${pl(fmt(f), 'fragmento', 'fragmentos')}.`, 'y');
               if (g) sfx('coins');
               openLootRules();
             });

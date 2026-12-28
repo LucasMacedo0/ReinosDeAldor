@@ -1,5 +1,5 @@
 import '../entrada/titulo.js'; // ordem de carga
-import { $, fmt, ri, esc } from '../../core/util.js';
+import { $, fmt, ri, esc, pl, pls } from '../../core/util.js';
 import { CH, saveAcct, ACCT } from '../../servicos/conta.js';
 import { api, cloudFlush, CLOUD } from '../../servicos/nuvem.js';
 import { track } from '../../regras/missoes.js';
@@ -37,7 +37,7 @@ function openCasino(game) {
   if (g === 'caixa') {
     const st = CH.casino || { ganho: 0, perdido: 0 };
     body = `<p class="say">“Bem-vindo ao salão! Aqui se joga só com fichas. Cada ficha vale ${FICHA} ouro, e você troca de volta quando quiser.”</p>
-      <div class="row"><div>Comprar fichas<small>${FICHA} ouro cada · com seu ouro dá para comprar até <b>${fmt(Math.floor(CH.gold / FICHA))}</b> fichas</small></div><div class="cas-buy">${[10, 50, 100, 1000].map(n => `<button data-buy="${n}" ${CH.gold >= n * FICHA ? '' : 'disabled'} title="${CH.gold >= n * FICHA ? '' : 'Falta ' + fmt(n * FICHA - CH.gold) + ' ouro'}">+${fmt(n)}<small>${fmt(n * FICHA)} ouro</small></button>`).join('')}<button data-buy="max" ${CH.gold >= FICHA ? '' : 'disabled'}>Máximo<small>${fmt(Math.floor(CH.gold / FICHA))} fichas</small></button></div></div>
+      <div class="row"><div>Comprar fichas<small>${FICHA} ouro cada · com seu ouro dá para comprar até <b>${fmt(Math.floor(CH.gold / FICHA))}</b> ${pls(fmt(Math.floor(CH.gold / FICHA)), 'ficha', 'fichas')}</small></div><div class="cas-buy">${[10, 50, 100, 1000].map(n => `<button data-buy="${n}" ${CH.gold >= n * FICHA ? '' : 'disabled'} title="${CH.gold >= n * FICHA ? '' : 'Falta ' + fmt(n * FICHA - CH.gold) + ' ouro'}">+${fmt(n)}<small>${fmt(n * FICHA)} ouro</small></button>`).join('')}<button data-buy="max" ${CH.gold >= FICHA ? '' : 'disabled'}>Máximo<small>${pl(fmt(Math.floor(CH.gold / FICHA)), 'ficha', 'fichas')}</small></button></div></div>
       ${CH.gold < FICHA ? '<p class="down">Você não tem ouro suficiente. Ganhe ouro nas dungeons, vendendo itens ou minérios.</p>' : ''}${CAS.msg ? `<p class="up">${CAS.msg}</p>` : ''}
       <div class="row"><div>Trocar fichas por ouro<small>${FICHA} ouro cada</small></div><button data-sell="1" ${chips() ? '' : 'disabled'}>Trocar todas (${fmt(chips() * FICHA)} ouro)</button></div>
       <div class="acts"><button class="gbtn" id="casCos">Loja de asas, auras e chapéus</button></div><p class="mut">Fichas ganhas: ${fmt(st.ganho)} · perdidas: ${fmt(st.perdido)}. Jogue por diversão: a casa sempre tem uma pequena vantagem.</p>`;
@@ -76,7 +76,7 @@ function openCasino(game) {
             CH.gold -= n * FICHA;
             CH.fichas = chips() + n;
             sfx('coins');
-            CAS.msg = `Você comprou ${fmt(n)} fichas por ${fmt(n * FICHA)} ouro.`;
+            CAS.msg = `Você comprou ${pl(fmt(n), 'ficha', 'fichas')} por ${fmt(n * FICHA)} ouro.`;
             saveAcct();
             openCasino();
             CAS.msg = '';
@@ -111,13 +111,14 @@ const casOn = () => !!(window.ONLINE && ACCT && ACCT.online);
 async function casPede(o) {
   if (CAS.oc) return null;
   CAS.oc = 1;
+  const dono = CH;
   try {
     if (!CLOUD.revs[CH.id]) {
       saveAcct();
       await cloudFlush();
     }
     const d = await api('cassino', { method: 'POST', body: { id: CH.id, ...o } });
-    return d;
+    return CH === dono ? d : null; // trocou de personagem no meio: o servidor acerta as fichas do certo
   } catch (e) {
     alertWin(esc(e.message));
     return null;
@@ -184,9 +185,9 @@ async function playDice(kind) {
       if (!on) addChips(v * (mult + 1));
       sfx('coins');
     }
-    CAS.dice.msg = `Saiu <b>${a} + ${b} = ${s}</b>. ${win ? `<span class="up">Você ganhou ${fmt(v * mult)} fichas!</span>` : `<span class="down">Perdeu ${fmt(v)} fichas.</span>`}`;
+    CAS.dice.msg = `Saiu <b>${a} + ${b} = ${s}</b>. ${win ? `<span class="up">Você ganhou ${pl(fmt(v * mult), 'ficha', 'fichas')}!</span>` : `<span class="down">Perdeu ${pl(fmt(v), 'ficha', 'fichas')}.</span>`}`;
     if (aberta) openCasino();
-    else if (win) log(`Dados: você ganhou ${fmt(v * mult)} fichas.`, 'y');
+    else if (win) log(`Dados: você ganhou ${pl(fmt(v * mult), 'ficha', 'fichas')}.`, 'y');
   };
   openCasino();
   requestAnimationFrame(anim);
@@ -319,14 +320,14 @@ async function bjOnline(act) {
     pay = d.paga;
   b.msg =
     pv > 21
-      ? `<span class="down">Passou de 21! Perdeu ${fmt(b.bet)} fichas.</span>`
+      ? `<span class="down">Passou de 21! Perdeu ${pl(fmt(b.bet), 'ficha', 'fichas')}.</span>`
       : d.nat && pay > b.bet
-        ? `<span class="up">Vinte e um de primeira! Ganhou ${fmt(pay - b.bet)} fichas.</span>`
+        ? `<span class="up">Vinte e um de primeira! Ganhou ${pl(fmt(pay - b.bet), 'ficha', 'fichas')}.</span>`
         : pay > b.bet
-          ? `<span class="up">Você venceu! Ganhou ${fmt(b.bet)} fichas.</span>`
+          ? `<span class="up">Você venceu! Ganhou ${pl(fmt(b.bet), 'ficha', 'fichas')}.</span>`
           : pay === b.bet
             ? 'Empate: a aposta volta para você.'
-            : `<span class="down">A banca venceu com ${dv}. Perdeu ${fmt(b.bet)} fichas.</span>`;
+            : `<span class="down">A banca venceu com ${dv}. Perdeu ${pl(fmt(b.bet), 'ficha', 'fichas')}.</span>`;
   openCasino();
 }
 function playBJ(act) {
@@ -361,17 +362,17 @@ function bjEnd(natural) {
   const dv = bjVal(b.d);
   let pay = 0,
     msg;
-  if (pv > 21) msg = `<span class="down">Passou de 21! Perdeu ${fmt(b.bet)} fichas.</span>`;
+  if (pv > 21) msg = `<span class="down">Passou de 21! Perdeu ${pl(fmt(b.bet), 'ficha', 'fichas')}.</span>`;
   else if (natural && dv !== 21) {
     pay = Math.floor(b.bet * 2.5);
-    msg = `<span class="up">Vinte e um de primeira! Ganhou ${fmt(pay - b.bet)} fichas.</span>`;
+    msg = `<span class="up">Vinte e um de primeira! Ganhou ${pl(fmt(pay - b.bet), 'ficha', 'fichas')}.</span>`;
   } else if (dv > 21 || pv > dv) {
     pay = b.bet * 2;
-    msg = `<span class="up">Você venceu! Ganhou ${fmt(b.bet)} fichas.</span>`;
+    msg = `<span class="up">Você venceu! Ganhou ${pl(fmt(b.bet), 'ficha', 'fichas')}.</span>`;
   } else if (pv === dv) {
     pay = b.bet;
     msg = 'Empate: a aposta volta para você.';
-  } else msg = `<span class="down">A banca venceu com ${dv}. Perdeu ${fmt(b.bet)} fichas.</span>`;
+  } else msg = `<span class="down">A banca venceu com ${dv}. Perdeu ${pl(fmt(b.bet), 'ficha', 'fichas')}.</span>`;
   if (pay) {
     addChips(pay);
     sfx('coins');
@@ -435,10 +436,13 @@ async function playRoulette(kind, num) {
       if (!on) addChips(v * (mult + 1));
       sfx('coins');
     }
-    s.msg = `Saiu <b style="color:${n === 0 ? '#5bd06a' : RED.has(n) ? '#ff6b6b' : '#ddd'}">${n}${n ? (RED.has(n) ? ' vermelho' : ' preto') : ' verde'}</b>. ${win ? `<span class="up">Ganhou ${fmt(v * mult)} fichas!</span>` : `<span class="down">Perdeu ${fmt(v)} fichas.</span>`}`;
+    s.msg = `Saiu <b style="color:${n === 0 ? '#5bd06a' : RED.has(n) ? '#ff6b6b' : '#ddd'}">${n}${n ? (RED.has(n) ? ' vermelho' : ' preto') : ' verde'}</b>. ${win ? `<span class="up">Ganhou ${pl(fmt(v * mult), 'ficha', 'fichas')}!</span>` : `<span class="down">Perdeu ${pl(fmt(v), 'ficha', 'fichas')}.</span>`}`;
     if ($('rolC')) openCasino('roleta');
     else if (CH)
-      log(win ? `Roleta: saiu ${n}, você ganhou ${fmt(v * mult)} fichas.` : `Roleta: saiu ${n}.`, win ? 'y' : 'w'); // a janela fechada não abre sozinha em cima do jogo
+      log(
+        win ? `Roleta: saiu ${n}, você ganhou ${pl(fmt(v * mult), 'ficha', 'fichas')}.` : `Roleta: saiu ${n}.`,
+        win ? 'y' : 'w',
+      ); // a janela fechada não abre sozinha em cima do jogo
   };
   requestAnimationFrame(anim);
 }

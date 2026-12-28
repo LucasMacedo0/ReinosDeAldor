@@ -24,6 +24,24 @@ export async function dgEditada(env) {
   return MUNDO_DG.v;
 }
 
+/* v163: poções e pergaminhos que o ADM pôs nas lojas: nome → { b, min, preco } */
+const LOJAS = { t: 0, v: {} };
+
+export async function lojasEditadas(env) {
+  const n = Date.now();
+  if (n - LOJAS.t < 300e3) return LOJAS.v;
+  LOJAS.t = n;
+  const r = await env.DB.prepare("SELECT v FROM world WHERE k = 'aldor-adm-shops'").first(),
+    N = {};
+  try {
+    for (const l of Object.values(JSON.parse((r && r.v) || '{}')))
+      for (const s of (l && l.itens) || [])
+        if (s && s.t === 'buff' && typeof s.n === 'string' && s.b)
+          N[s.n] = { b: s.b, min: +s.min || 10, preco: L => (+s.p || 0) + (+s.pl || 0) * L };
+  } catch (e) {}
+  return (LOJAS.v = N);
+}
+
 /* evento de xp, ouro e itens ligado pelo ADM */
 const EV_C = { t: 0, v: {} };
 

@@ -18,7 +18,8 @@ export const mensagensSorteios = {
   async kl({ ws, a, m, t, save }) {
     if (!a.name || !a.cid) return;
     /* v144: equipamento só cai nas dungeons. Lugar informado pelo jogo em "pos"; expedição, covil, portal e o resto não sorteiam */
-    const onde = Array.isArray(a.rn) ? String(a.rn[0]) : '';
+    /* quem está na cidade não está na dungeon: dizer as duas coisas juntas dava sorteio parado na praça */
+    const onde = Array.isArray(a.rn) && !/^c:/.test(a.map || '') ? String(a.rn[0]) : '';
     const L = Array.isArray(m.L) && onde && !SEM_ITEM.test(onde) ? m.L.slice(0, 24) : [],
       c = Array.isArray(a.kr) ? a.kr : [ROLO_MAX, t],
       teto = ORDEM.indexOf(dgPorNivel(a.lvl || 1)),

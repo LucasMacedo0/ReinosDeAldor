@@ -1,5 +1,5 @@
 import './menu.js'; // ordem de carga
-import { T, fmt, esc } from '../../core/util.js';
+import { T, fmt, esc, pl } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { now, P } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
@@ -28,7 +28,7 @@ function wardOf(ch = CH) {
   w.a = w.a || [];
   w.e = w.e || [];
   w.set = w.set || [null, null, null];
-  const f = TRAJES.find(t => t.cls === ch.cls && !t.p && t.tipo !== 'npc');
+  const f = TRAJES.find(t => t.cls === ch.cls && !t.p && !t.tipo);
   if (f && !w.o.includes(f.id)) w.o.push(f.id);
   if (!w.e.includes('raio')) w.e.push('raio');
   return w;
@@ -58,7 +58,7 @@ function openWardrobe(tab) {
     fi = CH.fichas || 0,
     prova = Object.keys(GR.try).length > 0;
   const card = (id, n, own, on, preco, sub, mini, br) =>
-    `<div class="gr-c${on ? ' on' : ''}${sub === 'Lendário' ? ' lend' : /^Divin/.test(sub) ? ' lend div' : /^Sombri/.test(sub) ? ' lend som' : sub === 'Sangue' ? ' lend' : ''}" data-v="${id}" style="--br:${br || '#f2d488'}">${mini}<b>${n}</b><small>${sub}</small>${own ? `<button class="${on && !prova ? 'sbtn' : 'gbtn'}" data-u="${id}">${on && !prova ? 'Em uso' : 'Usar'}</button>` : preco == null ? `<span class="mut">${sub === 'Eventos' ? 'Loja dos Eventos' : sub === 'Torre' || id === 'infinito' ? 'Loja da Torre' : sub === 'Temporada' ? 'Loja da Temporada' : 'Prêmio da raide'}</span>` : `<button class="gbtn" data-b="${id}" ${fi >= preco ? '' : 'disabled'}>${fmt(preco)} fichas</button>`}</div>`;
+    `<div class="gr-c${on ? ' on' : ''}${sub === 'Lendário' ? ' lend' : /^Divin/.test(sub) ? ' lend div' : /^Sombri/.test(sub) ? ' lend som' : sub === 'Sangue' ? ' lend' : ''}" data-v="${id}" style="--br:${br || '#f2d488'}">${mini}<b>${n}</b><small>${sub}</small>${own ? `<button class="${on && !prova ? 'sbtn' : 'gbtn'}" data-u="${id}">${on && !prova ? 'Em uso' : 'Usar'}</button>` : preco == null ? `<span class="mut">${sub === 'Eventos' ? 'Loja dos Eventos' : sub === 'Torre' || id === 'infinito' ? 'Loja da Torre' : sub === 'Temporada' ? 'Loja da Temporada' : 'Prêmio da raide'}</span>` : `<button class="gbtn" data-b="${id}" ${fi >= preco ? '' : 'disabled'}>${pl(fmt(preco), 'ficha', 'fichas')}</button>`}</div>`;
   let body = '';
   if (GR.tab === 'trajes')
     body = `<div class="gr-f">${[['', 'Todos'], ['meus', 'Meus'], ['lend', 'Lendários'], ['div', 'Divino'], ['som', 'Sombrio'], ...(TRAJES.some(t => t.cls === CH.cls && t.tipo === 'san') ? [['san', 'Sangue']] : [])].map(([k, n]) => `<button data-f="${k}" aria-pressed="${(GR.f || '') === k}">${n}</button>`).join('')}</div>${GR.f === 'div' ? '<p class="mut">O rei de qualquer cidade dá um traje divino com 10 favores.</p>' : GR.f === 'som' ? '<p class="mut">O mestre sombrio dá um traje sombrio a quem aprende as 10 habilidades e vence a prova.</p>' : ''}<div class="gr-g">${card('', 'Roupa da classe', 1, !L.of, 0, 'Padrão', '<canvas width="96" height="96" data-m=""></canvas>')}${TRAJES.filter(
@@ -135,7 +135,7 @@ function openWardrobe(tab) {
     'Guarda-roupa',
     `<div class="gr"><div class="gr-l"><canvas id="grPv" width="256" height="256"></canvas><div class="acts"><button class="sbtn" data-r="1">Girar</button><button class="sbtn" data-w="1" aria-pressed="${!!GR.anda}">Andar</button></div>
     <label class="gr-h"><input type="checkbox" id="grH" ${L.ofSem ? '' : 'checked'}> Mostrar chapéu do traje</label>
-    ${prova ? '<p class="gr-p">Provando</p><button class="sbtn" data-x0="1">Tirar prova</button>' : ''}<p class="gold">${fmt(fi)} fichas</p><button class="sbtn" data-ap="1">Rosto, cabelo e cores</button></div>
+    ${prova ? '<p class="gr-p">Provando</p><button class="sbtn" data-x0="1">Tirar prova</button>' : ''}<p class="gold">${pl(fmt(fi), 'ficha', 'fichas')}</p><button class="sbtn" data-ap="1">Rosto, cabelo e cores</button></div>
     <div class="gr-r"><div class="tabs">${[
       ['trajes', 'Trajes'],
       ['armas', 'Armas'],

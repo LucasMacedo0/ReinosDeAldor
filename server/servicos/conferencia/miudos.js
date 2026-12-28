@@ -1,0 +1,496 @@
+/* Conferência (v163): tudo o que o personagem guarda e não é ouro, item nem nível. Cada campo só pode ter o que o jogo coloca ali e
+   só anda no ritmo em que dá para jogar. O que já estava salvo não é mexido: o limite vale para o que apareceu agora. Nada aqui
+   marca a pessoa: o valor volta ao que podia ser. */
+import {
+  CLASSES,
+  COS_T,
+  DAILY_POOL,
+  DG_NV,
+  ESTILO_P,
+  FISH,
+  MATS_ID,
+  MONSTERS,
+  MOVEL_P,
+  SEMENTE_P,
+  SET_SLOTS,
+  SPEC_SKILLS,
+  STORY,
+  TRAJE_CLS,
+  ARM_P,
+  WEEKLY_POOL,
+  wheelFor,
+} from '../../regras.js';
+import { diaTxt, semTxt } from '../../../client/src/compartilhado/dias.js';
+import { TP_PREMIOS } from '../../../client/src/compartilhado/temporada-regras.js';
+import { CO_PREMIOS } from '../../../client/src/compartilhado/comitiva-motor.js';
+import { LIVRO_DG, TITULOS } from '../titulos.js';
+import { clampN, num, tem } from './base.js';
+import { ESTACAO } from './bens.js';
+import { itensDe } from './itens.js';
+import { matador } from './ritmo.js';
+
+const MIN = 60e3,
+  DIA = 864e5,
+  obj = o => (o && typeof o === 'object' && !Array.isArray(o) ? o : {}),
+  ehObj = o => !!o && typeof o === 'object' && !Array.isArray(o),
+  lista = L => (Array.isArray(L) ? L : []),
+  int = (v, a, b) => Math.floor(clampN(v, a, b)),
+  igual = (a, b) => JSON.stringify(a) === JSON.stringify(b),
+  volta = (c, ant, k) => {
+    if (ant[k] === undefined) delete c[k];
+    else c[k] = structuredClone(ant[k]);
+  };
+
+const PEIXE = Object.fromEntries(FISH.map(f => [f.id, f.kg[1]])),
+  PROF = ['min', 'erva', 'pesca', 'alquimia', 'culinaria'],
+  ARMAS = new Set([...Object.keys(ARM_P), 'colosso', 'relogio', 'vazio', 'infinito', 'mare']),
+  MOVEL_DADO = new Set([
+    ...TP_PREMIOS.filter(q => q[1] === 'movel').map(q => q[0]),
+    ...CO_PREMIOS.filter(q => q.t === 'movel').map(q => q.id),
+  ]),
+  /* visual trocado por material da noite: [material, quanto] */
+  TROCA = { r_noite: ['po_lunar', 40], aura_nevasca: ['po_lunar', 20], asa_trovoada: ['pena_trovao', 14] },
+  REI_Q = { nevalia: 60, aurora: 12, porto: 2 },
+  /* chaves de um item. O que não está aqui só ocupava espaço no salvamento */
+  ITEM = new Set(['uid', 'slot', 'cls', 'r', 'ilvl', 'main', 'aff', 'ref', 'sock', 'set', 'name', 'lock']),
+  MISSAO = Object.fromEntries([...DAILY_POOL, ...WEEKLY_POOL].map(p => [p.id, p])),
+  LIMPO = t => String(t).replace(/[<>&"`\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, '');
+
+const ultima = {};
+for (const e in SPEC_SKILLS) ultima[e] = SPEC_SKILLS[e].reduce((a, s) => (s.lvl > a.lvl ? s : a), SPEC_SKILLS[e][0]);
+
+/* contadores: nunca voltam e só sobem no ritmo do jogo. Devolve quantos monstros caíram desde o salvamento anterior */
+function contadores(c, ant, dr, off) {
+  const k0 = Math.max(0, num(ant.kills));
+  c.kills = Math.floor(clampN(c.kills, k0, k0 + 8 * dr + 3 * off + 300));
+  const caiu = c.kills - k0;
+  /* Livro de monstros: só monstro que existe, e a soma do que é novo não passa do que caiu */
+  if (c.best != null) {
+    const A = obj(ant.best),
+      B = {};
+    let pode = caiu * 1.2 + 20;
+    for (const k in obj(c.best)) {
+      if (!tem(MONSTERS, k)) continue;
+      const a = Math.max(0, num(A[k])),
+        n = Math.min(Math.max(0, Math.floor(num(c.best[k])) - a), Math.floor(pode));
+      pode -= n;
+      if (a + n > 0) B[k] = a + n;
+    }
+    for (const k in A) if (B[k] === undefined && tem(MONSTERS, k)) B[k] = A[k];
+    c.best = B;
+  }
+  /* lutas: arena de treino e duelos levam pelo menos uns segundos cada */
+  const lutas = 3 + Math.floor(dr / 12);
+  for (const q of ['arena', 'duels'])
+    if (c[q] != null) {
+      const a = obj(ant[q]),
+        n = obj(c[q]);
+      c[q] = {};
+      for (const k of ['w', 'l']) c[q][k] = int(n[k], num(a[k]), num(a[k]) + lutas);
+      if (q === 'arena') c[q].pts = int(n.pts, 0, num(a.pts) + 30 * lutas);
+    }
+  /* peixes: recorde dentro do peso da espécie */
+  let pescou = 0;
+  if (c.fish != null) {
+    const A = obj(ant.fish),
+      N = {};
+    for (const k in obj(c.fish)) {
+      const q = obj(c.fish[k]),
+        a = obj(A[k]);
+      if (!tem(PEIXE, k)) continue;
+      const n = int(q.n, num(a.n), num(a.n) + 5 + dr / 1.2);
+      pescou += n - num(a.n);
+      N[k] = {
+        ...q,
+        n,
+        best: clampN(q.best, 0, Math.max(num(a.best), PEIXE[k])),
+        have: int(q.have, 0, Math.max(n, num(a.have))),
+      };
+    }
+    for (const k in A) if (!N[k] && tem(PEIXE, k)) N[k] = A[k];
+    c.fish = N;
+  }
+  return { caiu, pescou };
+}
+
+/* missões do dia e da semana: as do sorteio, com a meta do jogo, e as de hoje não se trocam por outras mais fáceis */
+function missoes(c, ant, now, { caiu, pescou }) {
+  for (const [k, campo, max, cedo] of [
+    ['daily', 'day', 4, diaTxt(now + 3 * MIN)],
+    ['weekly', 'week', 3, semTxt(now + 3 * MIN)],
+  ]) {
+    const M = c[k],
+      A = obj(ant[k]);
+    if (M == null) continue;
+    if (!ehObj(M) || typeof M[campo] !== 'string' || M[campo].length > 12 || M[campo] > cedo) {
+      volta(c, ant, k);
+      continue;
+    }
+    const mesmo = A[campo] === M[campo] && lista(A.list).length > 0,
+      V = new Map(lista(A.list).map(q => [q && q.id, q])),
+      pre = k === 'daily' ? 'd_' : 'w_',
+      vi = new Set();
+    let L = lista(M.list).filter(q => q && tem(MISSAO, q.id) && q.id.startsWith(pre) && !vi.has(q.id) && vi.add(q.id));
+    if (mesmo && (L.length !== V.size || L.some(q => !V.has(q.id))))
+      L = structuredClone(lista(A.list)).filter(q => q && tem(MISSAO, q.id));
+    M.list = L.slice(0, max).map(q => {
+      const p = MISSAO[q.id],
+        a = mesmo ? V.get(q.id) || {} : {},
+        de = num(a.prog),
+        teto = p.ev === 'kill' ? de + caiu + 5 : p.ev === 'pesca' ? de + pescou + 3 : p.n,
+        prog = int(q.prog, 0, Math.min(p.n, teto));
+      return {
+        id: p.id,
+        ev: p.ev,
+        goal: p.n,
+        label: p.t.replace('{n}', p.n),
+        prog,
+        claimed: !!a.claimed || (!!q.claimed && prog >= p.n),
+      };
+    });
+  }
+  const E = c.login;
+  if (E != null && (!ehObj(E) || typeof E.last !== 'string' || E.last > diaTxt(now + 3 * MIN))) volta(c, ant, 'login');
+  /* missão do rei: uma por dia em cada castelo; a que foi entregue continua entregue */
+  if (c.mrei != null) {
+    const N = {};
+    for (const k in REI_Q) {
+      const q = obj(c.mrei)[k],
+        a = obj(obj(ant.mrei)[k]);
+      if (!ehObj(q)) {
+        if (a.d) N[k] = structuredClone(a);
+        continue;
+      }
+      const d =
+          typeof q.d === 'string' && q.d <= diaTxt(now + 3 * MIN) && !(a.d && q.d < a.d) ? q.d : a.d || diaTxt(now),
+        seguia = a.d === d && num(a.ac) >= 1,
+        n0 = seguia ? num(a.n) : 0,
+        teto = k === 'nevalia' ? n0 + caiu + 5 : k === 'aurora' ? n0 + pescou + 3 : REI_Q[k],
+        n = int(q.n, 0, Math.min(REI_Q[k], teto)),
+        ac = a.d === d && num(a.ac) === 2 ? 2 : int(q.ac, 0, 2);
+      N[k] = { d, n, ac: ac === 2 && num(a.ac) !== 2 && n < REI_Q[k] ? 1 : ac };
+    }
+    c.mrei = N;
+  }
+  /* o que já foi feito hoje continua feito (acampamentos, bichos perdidos, conversa com a Lia) */
+  if (ant.arr) {
+    const N = obj(c.arr);
+    for (const k in obj(ant.arr))
+      if (N[k] == null || (Array.isArray(ant.arr[k]) && lista(N[k]).length < ant.arr[k].length))
+        N[k] = structuredClone(ant.arr[k]);
+    c.arr = N;
+  }
+  for (const k of ['lia', 'bichos']) {
+    const a = obj(ant[k]);
+    if (a.d && (!ehObj(c[k]) || String(c[k].d) < String(a.d) || String(c[k].d) > diaTxt(now + 3 * MIN)))
+      volta(c, ant, k);
+  }
+  if (ehObj(c.bichos) && obj(ant.bichos).d === c.bichos.d) c.bichos.n = Math.max(num(c.bichos.n), num(ant.bichos.n));
+  if (c.metas != null) c.metas = lista(c.metas).filter(ehObj).slice(0, 3);
+}
+
+/* prova do mestre e habilidade máxima: a prova é da especialização em uso, pede o nível e força para o Guardião */
+function mestre(c, ant, fa) {
+  const A = obj(ant.prova),
+    N = {};
+  if (c.prova != null) {
+    for (const e in obj(c.prova))
+      if (
+        A[e] ||
+        (c.prova[e] &&
+          tem(ultima, e) &&
+          (e === c.spec || e === ant.spec) &&
+          num(c.lvl) >= ultima[e].lvl &&
+          matador(fa, ultima[e].lvl * 0.6, 1, 0))
+      )
+        N[e] = 1;
+    for (const e in A) N[e] = 1;
+    c.prova = N;
+  }
+  if (ehObj(c.apr) && ehObj(ant.apr))
+    for (const s of CLASSES[c.cls].specs) {
+      const u = ultima[s.id];
+      if (u && c.apr[u.id] && !ant.apr[u.id] && !N[s.id]) delete c.apr[u.id];
+    }
+}
+
+/* aparência: só o que existe, é desta classe e foi comprado */
+function aparencia(c, ant) {
+  const W = c.ward,
+    A = obj(ant.ward),
+    un = L => [...new Set(lista(L).filter(k => typeof k === 'string' || Number.isInteger(k)))];
+  if (ehObj(W)) {
+    const antO = new Set(lista(A.o)),
+      antA = new Set(lista(A.a));
+    W.o = un(W.o).filter(k => antO.has(k) || TRAJE_CLS[k] === c.cls);
+    W.a = un(W.a).filter(k => antA.has(k) || ARMAS.has(k));
+    for (const k of ['p', 'v', 'b', 'e']) if (W[k] != null) W[k] = un(W[k]).filter(i => tem(ESTILO_P[k], i));
+    if (W.t != null) W.t = un(W.t).filter(i => Number.isInteger(i) && i > 0 && i < 60);
+    if (W.set != null)
+      W.set = lista(W.set)
+        .slice(0, 3)
+        .map(q => (ehObj(q) && JSON.stringify(q).length < 1500 ? q : null));
+  }
+  const M = c.cosm;
+  if (ehObj(M)) {
+    const O0 = new Set(lista(obj(ant.cosm).owned));
+    M.owned = un(M.owned).filter(k => {
+      if (O0.has(k)) return true;
+      if (!tem(COS_T, k)) return false;
+      const q = TROCA[k];
+      return !q || num(obj(ant.mats)[q[0]]) >= q[1] * 0.7;
+    });
+    if (!ehObj(M.on)) M.on = {};
+    for (const k in M.on)
+      if (!['asas', 'aura', 'chapeu', 'rastro', 'pet', 'montaria', 'tf', 'ta', 'fg'].includes(k)) delete M.on[k];
+    for (const t of ['asas', 'aura', 'chapeu', 'rastro'])
+      if (M.on[t] && (COS_T[M.on[t]] !== t || !M.owned.includes(M.on[t]))) M.on[t] = null;
+    if (M.on.ta && !lista(obj(W).t).includes(M.on.ta)) M.on.ta = 0;
+    if (M.on.tf != null) M.on.tf = int(M.on.tf, 0, num(obj(c.torre).f) / 100);
+    if (num(M.on.fg) > Date.now() + 62 * MIN) M.on.fg = Math.max(0, num(obj(obj(ant.cosm).on).fg));
+  }
+  const L = c.look;
+  if (ehObj(L)) {
+    for (const k in L)
+      if (k.length > 20 || (typeof L[k] === 'string' && L[k].length > 60) || (L[k] && typeof L[k] === 'object'))
+        delete L[k];
+    if (L.of && !(tem(TRAJE_CLS, L.of) && TRAJE_CLS[L.of] === c.cls && lista(obj(W).o).includes(L.of))) L.of = null;
+    if (L.arm && !(ARMAS.has(L.arm) && lista(obj(W).a).includes(L.arm))) L.arm = null;
+    for (const [campo, k] of [
+      ['po', 'p'],
+      ['vt', 'v'],
+      ['bl', 'b'],
+      ['en', 'e'],
+    ])
+      if (L[campo] && num(ESTILO_P[k][L[campo]]) !== 0 && !lista(obj(W)[k]).includes(L[campo])) L[campo] = '';
+      else if (L[campo] && !tem(ESTILO_P[k], L[campo])) L[campo] = '';
+    if (L.tin && !lista(obj(W).t).includes(L.tin)) L.tin = 0;
+  }
+  /* títulos: os do jogo, cada um uma vez. Os do Livro de monstros pedem o nível da dungeon e o livro começado */
+  if (c.tits != null) {
+    const T0 = new Set(lista(ant.tits)),
+      n = Object.keys(obj(c.best)).length;
+    c.tits = un(c.tits).filter(
+      t => TITULOS.has(t) && (T0.has(t) || !LIVRO_DG[t] || (num(c.lvl) >= DG_NV[LIVRO_DG[t]][0] && n >= 4)),
+    );
+  }
+  if (L && L.tt && !lista(c.tits).includes(L.tt)) L.tt = '';
+  /* pet do Natal: só de quem derrotou o Krampus */
+  const P = obj(obj(c.pets).owned);
+  if (P.rena && !obj(obj(ant.pets).owned).rena && !(num(obj(c.best).krampus) > 0)) {
+    delete P.rena;
+    if (c.pets.active === 'rena') c.pets.active = null;
+  }
+}
+
+/* preço de tudo o que é só enfeite e se compra com fichas (em ouro, como o resto do guarda-roupa) */
+export function estilo(c) {
+  const W = obj(c.ward);
+  let v = 0;
+  for (const k of ['p', 'v', 'b', 'e'])
+    for (const i of new Set(lista(W[k]))) v += num(tem(ESTILO_P[k], i) ? ESTILO_P[k][i] : 0) * 9;
+  return v + new Set(lista(W.t)).size * ESTILO_P.t * 9;
+}
+/* o que está plantado vale a semente que foi gasta: horta cheia sem ter comprado muda nenhuma entra na conta */
+export const plantado = c =>
+  lista(obj(c.farm).plots).reduce((s, p) => s + (p && tem(SEMENTE_P, p.s) ? SEMENTE_P[p.s] * 0.8 : 0), 0);
+
+function mochila(c, ant) {
+  let mexeu = 0;
+  const V = new Map(itensDe(ant).map(i => [i.uid + '|' + i.slot, i])),
+    H = obj(c.house),
+    corta = (L, L0, max) => {
+      const m = Math.max(max, lista(L0).length);
+      if (L.length > m) {
+        L.length = m;
+        mexeu = 1;
+      }
+    };
+  /* mochila de 100 lugares (com folga para prêmio que chega de uma vez) e baú de 30 por nível. O que já estava guardado fica */
+  if (Array.isArray(c.inv)) corta(c.inv, ant.inv, 115);
+  if (Array.isArray(H.chest)) corta(H.chest, obj(ant.house).chest, 30 * int(obj(H.st).bau, 1, 5));
+  for (const i of itensDe(c)) {
+    for (const k in i) if (!ITEM.has(k)) delete i[k];
+    if (i.lock != null) i.lock = !!i.lock;
+    const a = V.get(i.uid + '|' + i.slot),
+      nome = LIMPO(i.name || 'Item').slice(0, 80);
+    if (nome !== i.name) {
+      i.name = nome;
+      mexeu = 1;
+    }
+    if (
+      a &&
+      a.r === i.r &&
+      num(a.ilvl) === num(i.ilvl) &&
+      typeof a.name === 'string' &&
+      i.name !== a.name &&
+      igual(a.aff, i.aff) && // encantar troca o fim do nome
+      LIMPO(a.name) === a.name
+    ) {
+      i.name = a.name;
+      mexeu = 1;
+    }
+    if (a && a.cls && i.cls !== a.cls) {
+      i.cls = a.cls;
+      mexeu = 1;
+    }
+    if (!a) {
+      if (i.cls !== c.cls) i.cls = c.cls;
+      if (i.set && !SET_SLOTS.includes(i.slot)) i.set = null;
+    }
+  }
+  return mexeu;
+}
+
+function casa(c, ant) {
+  const H = c.house,
+    A = obj(ant.house);
+  if (!ehObj(H)) return;
+  const st = obj(H.st),
+    vale = f =>
+      ehObj(f) &&
+      (f.st
+        ? tem(ESTACAO, f.id) && (num(st[f.id]) > 0 || f.id === 'cama' || f.id === 'bau')
+        : tem(MOVEL_P, f.id) || MOVEL_DADO.has(f.id)),
+    vi = new Set();
+  if (H.furn != null)
+    H.furn = lista(H.furn)
+      /* cada estação é uma só */
+      .filter(f => vale(f) && !(f.st && (vi.has(f.id) || !vi.add(f.id))))
+      .slice(0, Math.max(300, lista(A.furn).length))
+      .map(f => ({ ...f, x: int(f.x, 0, 99), y: int(f.y, 0, 99) }));
+  if (H.stock != null) {
+    if (!ehObj(H.stock)) H.stock = {};
+    for (const k in H.stock) {
+      if (!tem(MOVEL_P, k) && !MOVEL_DADO.has(k) && !tem(ESTACAO, k)) delete H.stock[k];
+      else H.stock[k] = int(H.stock[k], 0, 999);
+    }
+  }
+  /* vitrine mostra uma peça que é da pessoa */
+  if (ehObj(H.vit)) {
+    const I = [...itensDe(c), ...itensDe(ant)];
+    let n = 0;
+    for (const k in H.vit) {
+      const v = H.vit[k];
+      if (igual(v, obj(A.vit)[k])) continue;
+      const serve =
+        ehObj(v) &&
+        ++n < 40 &&
+        /^\d{1,2},\d{1,2}$/.test(k) &&
+        (v.k
+          ? num(obj(c.gems)[v.k]) > 0 || num(obj(ant.gems)[v.k]) > 0
+          : I.some(i => i.slot === 'arma' && i.name === v.n && num(i.r) === num(v.r) && num(i.ref) >= num(v.ref)));
+      if (!serve) delete H.vit[k];
+    }
+  } else delete H.vit;
+  if (H.vis != null && !['amigos', 'todos', 'aberta', 'fechada'].includes(H.vis)) H.vis = 'amigos';
+}
+
+function horta(c, ant) {
+  const F = c.farm,
+    A = lista(obj(ant.farm).plots);
+  if (ehObj(F)) {
+    const L = lista(F.plots).slice(0, 8),
+      ab = int(F.open, 4, 8);
+    F.plots = Array.from(L, (p, i) => {
+      if (!ehObj(p) || !tem(SEMENTE_P, p.s) || (i >= ab && !A[i])) return null;
+      return { s: p.s, t0: num(p.t0), ...(p.agua ? { agua: 1 } : {}) };
+    });
+  }
+  if (c.seeds != null) for (const k in obj(c.seeds)) if (!tem(SEMENTE_P, k)) delete c.seeds[k];
+  if (Array.isArray(c.farmA))
+    c.farmA.length = Math.min(c.farmA.length, Math.max(4 + 2 * int(obj(c.house).lvl, 1, 5), lista(ant.farmA).length));
+}
+
+/* roda guardada de cada especialização e atalhos: só as da classe */
+function rodas(c) {
+  const E = CLASSES[c.cls].specs.map(s => s.id);
+  if (c.wheelBy != null) {
+    const N = {};
+    for (const e of E) if (ehObj(obj(c.wheelBy)[e])) N[e] = c.wheelBy[e];
+    c.wheelBy = N;
+  }
+  for (const [e, w] of [[c.spec, c.wheel], ...Object.entries(obj(c.wheelBy))])
+    if (ehObj(w)) {
+      const T = new Set(wheelFor(e).map(n => n.id));
+      T.add('core');
+      for (const k in w) if (!T.has(k)) delete w[k];
+    }
+  if (c.slotsBy != null) {
+    const N = {};
+    for (const e of E)
+      if (Array.isArray(obj(c.slotsBy)[e]))
+        N[e] = c.slotsBy[e].slice(0, 12).map(s => (typeof s === 'string' && s.length < 40 ? s : null));
+    c.slotsBy = N;
+  }
+}
+
+/* o mesmo texto para o mesmo conteúdo, em qualquer ordem de campos */
+const canon = v =>
+  JSON.stringify(v, (k, x) =>
+    ehObj(x) ? Object.fromEntries(Object.entries(x).sort((p, q) => (p[0] < q[0] ? -1 : 1))) : x,
+  );
+
+function arredonda(c) {
+  /* metade de um minério não existe: valores quebrados abriam conta de arredondar */
+  for (const k of ['gold', 'fichas', 'ph', 'pm']) if (c[k] != null) c[k] = Math.floor(Math.max(0, num(c[k])));
+  for (const k of ['mats', 'gems']) for (const i in obj(c[k])) c[k][i] = Math.floor(Math.max(0, num(c[k][i])));
+}
+
+function resto(c, ant, now, antes) {
+  const M = new Set([...MATS_ID, ...Object.keys(obj(ant.mats)), ...FISH.map(f => f.id)]);
+  if (ant.mats && Object.keys(ant.mats).length > 30)
+    for (const k in obj(c.mats)) if (!M.has(k) && !tem(SEMENTE_P, k)) delete c.mats[k];
+  for (const k in obj(c.prof)) if (!PROF.includes(k)) delete c.prof[k];
+  if (ehObj(c.tools)) for (const k in c.tools) if (k !== 'picareta') delete c.tools[k];
+  if (c.dung) delete c.dung.torre;
+  if (ehObj(c.idle)) c.idle = { id: c.idle.id, floor: Math.max(1, Math.floor(num(c.idle.floor))) };
+  if (ehObj(c.party)) {
+    c.party.heroic = !!c.party.heroic;
+    for (const m of lista(c.party.members))
+      if (ehObj(m)) {
+        if (m.lvl != null) m.lvl = Math.min(num(m.lvl), num(c.lvl));
+        m.name = LIMPO(m.name || '').slice(0, 24);
+      }
+  }
+  const S = c.story;
+  if (ehObj(S)) {
+    const p = ((STORY[int(S.c, 0, 999)] || {}).passos || [])[int(S.p, 0, 99)];
+    S.prog = int(S.prog, 0, p ? Math.max(1, num(p.qtd)) : 0);
+  }
+  /* mineração com o jogo fechado: começou quando começou */
+  if (c.afkMine != null) {
+    const a = obj(ant.afkMine);
+    if (!ehObj(c.afkMine)) c.afkMine = null;
+    else c.afkMine.t = clampN(c.afkMine.t, a.t ? num(a.t) : antes ? antes - 5 * MIN : 0, now + 2 * MIN);
+  }
+  /* placar do cassino: só para a pessoa ver, mas sem número impossível */
+  if (ehObj(c.casino))
+    for (const k of ['ganho', 'perdido', 'jogos'])
+      if (c.casino[k] != null) c.casino[k] = Math.floor(clampN(c.casino[k], -1e12, 1e12));
+  if (num(ant.created) > 0) c.created = ant.created;
+  /* um campo sozinho não pode encher o salvamento (o limite do banco é o do personagem inteiro) */
+  for (const k in c)
+    if (!['inv', 'house', 'eq', 'pets'].includes(k) && c[k] && typeof c[k] !== 'number') {
+      const n = JSON.stringify(c[k]).length;
+      if (n > 24e3 && n > JSON.stringify(ant[k] ?? null).length) volta(c, ant, k);
+    }
+}
+
+/* antes = hora do salvamento anterior (0 = personagem novo) · fa = força do herói salvo. Devolve se algo mudou */
+export function miudos(c, ant, now, antes, off, fa) {
+  /* arredondar o ouro e jogar fora sobra não é correção: não faz o jogo recarregar o personagem a cada salvamento */
+  arredonda(c);
+  const j0 = canon(c),
+    dr = antes ? clampN((now - antes) / 1000, 0, 6 * 3600) : 600;
+  resto(c, ant, now, antes);
+  const n = contadores(c, ant, dr, off);
+  missoes(c, ant, now, n);
+  mestre(c, ant, fa);
+  rodas(c);
+  mochila(c, ant);
+  casa(c, ant);
+  horta(c, ant);
+  aparencia(c, ant);
+  return canon(c) !== j0;
+}

@@ -4,7 +4,7 @@ import '../../jogo/temporada/encontros.js'; // ordem de carga
    moedas, as missões (com o botão Finalizar) e a loja com a prévia no herói.
    ===================================================================== */
 import { skinAtiva, skinUsa } from '../../jogo/pets/visual-loja.js';
-import { T, esc } from '../../core/util.js';
+import { T, esc, pl } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { now, P } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
@@ -51,7 +51,7 @@ const ONDE = {
 
 const falta = ms => {
   const h = Math.max(0, Math.ceil(ms / 3600e3));
-  return h > 47 ? `${Math.ceil(h / 24)} dias` : h > 1 ? `${h} horas` : 'menos de 1 hora';
+  return h > 47 ? `${pl(Math.ceil(h / 24), 'dia', 'dias')}` : h > 1 ? `${pl(h, 'hora', 'horas')}` : 'menos de 1 hora';
 };
 const resta = passo => passo - ((agora() - TP_INI) % passo);
 const moeda = '<i class="tp-moeda" aria-hidden="true"></i>';
@@ -163,7 +163,7 @@ function abaTrilha(s) {
     prox = TP_TRILHA.find(q => q[3] > tot),
     ganhos = TP_TRILHA.filter(q => s.own.includes(q[0])).length;
   const topo = `<div class="tp-sec"><h4>Trilha da maré</h4><small>${ganhos} de ${TP_TRILHA.length}. Cada moeda ganha anda a trilha, mesmo depois de gasta.</small></div>
-    <div class="tp-barra tp-larga" role="progressbar" aria-valuemin="0" aria-valuemax="${prox ? prox[3] : tot}" aria-valuenow="${tot}"><i style="width:${prox ? Math.min(100, (100 * tot) / prox[3]) : 100}%"></i><span>${prox ? `${tot} / ${prox[3]} moedas para ${esc(prox[2])}` : 'Trilha completa'}</span></div>`;
+    <div class="tp-barra tp-larga" role="progressbar" aria-valuemin="0" aria-valuemax="${prox ? prox[3] : tot}" aria-valuenow="${tot}"><i style="width:${prox ? Math.min(100, (100 * tot) / prox[3]) : 100}%"></i><span>${prox ? `${tot} / ${pl(prox[3], 'moeda', 'moedas')} para ${esc(prox[2])}` : 'Trilha completa'}</span></div>`;
   const cartas = TP_TRILHA.map(([id, tipo, nome, marco]) => {
     const tem = s.own.includes(id),
       on = tem && emUso(id, tipo, nome);

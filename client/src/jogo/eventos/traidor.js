@@ -3,7 +3,7 @@
 import { held } from '../heroi/movimento.js';
 import './comitiva.js'; // ordem de carga
 import './traidor-arte.js';
-import { esc, $ } from '../../core/util.js';
+import { esc, $, pl } from '../../core/util.js';
 import { CH, salvaJa } from '../../servicos/conta.js';
 import { now, RUN } from '../../core/estado.js';
 import { openWin, uiCloseAll, log } from '../../interface/base.js';
@@ -346,8 +346,8 @@ function papel(L) {
     L.so
       ? 'Aqui não há traidor nem prêmio. Aprenda onde fica cada selo.'
       : L.papel
-        ? `Finja que ajuda e não deixe acender os ${L.total} selos.${L.aliados.length ? ` Seu parceiro: <b>${esc(L.aliados.map(i => nomeDe(L, i)).join(', '))}</b>.` : ''}`
-        : `Acendam os ${L.total} selos e descubram quem está mentindo.`
+        ? `Finja que ajuda e não deixe acender os ${pl(L.total, 'selo', 'selos')}.${L.aliados.length ? ` Seu parceiro: <b>${esc(L.aliados.map(i => nomeDe(L, i)).join(', '))}</b>.` : ''}`
+        : `Acendam os ${pl(L.total, 'selo', 'selos')} e descubram quem está mentindo.`
   }</p></div>`;
   L.el.append(f);
   setTimeout(() => f.classList.add('vai'), Math.max(2200, (L.falta || 4000) - 600));
@@ -603,7 +603,7 @@ function fim(m) {
     evGanhou(m.fe);
     m.g = evRendeu(m);
     log(
-      `O Traidor: ${m.venceu ? 'vitória' : 'derrota'}.${m.selos ? ` +${m.selos} selos.` : ''}${m.g ? ` ${m.g}.` : ''}`,
+      `O Traidor: ${m.venceu ? 'vitória' : 'derrota'}.${m.selos ? ` +${pl(m.selos, 'selo', 'selos')}.` : ''}${m.g ? ` ${m.g}.` : ''}`,
       'y',
     );
     salvaJa();
@@ -619,7 +619,7 @@ function fim(m) {
     },
     f = document.createElement('div');
   f.className = 'sv-fim tr-fim' + (m.quem === 'traidor' ? ' mau' : '');
-  f.innerHTML = `<div class="sv-res"><div><small>${POR[m.por]}</small><h3>${L.so ? 'Passeio completo' : m.venceu ? '🏆 Você venceu!' : 'Você perdeu'}</h3><p>${L.so ? 'Agora você conhece o castelo.' : m.quem === 'traidor' ? 'Vitória do traidor' : 'Vitória do grupo'}</p>${L.so ? '' : m.selos ? `<div class="sv-ganho"><span>✦ +${m.selos} selos</span>${m.g ? `<span>${m.g}</span>` : ''}</div>` : `<p class="mut">${L.B ? 'Partida de teste: não vale prêmio.' : m.fe ? `${m.g ? m.g + '. ' : ''}Você já pegou os selos de hoje.` : m.curta ? 'Partida curta demais: sem prêmio.' : 'Sem prêmio: é preciso jogar a partida.'}</p>`}<button class="gbtn big" id="trOk">Continuar</button></div>
+  f.innerHTML = `<div class="sv-res"><div><small>${POR[m.por]}</small><h3>${L.so ? 'Passeio completo' : m.venceu ? '🏆 Você venceu!' : 'Você perdeu'}</h3><p>${L.so ? 'Agora você conhece o castelo.' : m.quem === 'traidor' ? 'Vitória do traidor' : 'Vitória do grupo'}</p>${L.so ? '' : m.selos ? `<div class="sv-ganho"><span>✦ +${pl(m.selos, 'selo', 'selos')}</span>${m.g ? `<span>${m.g}</span>` : ''}</div>` : `<p class="mut">${L.B ? 'Partida de teste: não vale prêmio.' : m.fe ? `${m.g ? m.g + '. ' : ''}Você já pegou os selos de hoje.` : m.curta ? 'Partida curta demais: sem prêmio.' : 'Sem prêmio: é preciso jogar a partida.'}</p>`}<button class="gbtn big" id="trOk">Continuar</button></div>
     <ol>${m.L.map(([id, n, pa, vivo, ex, feito, der]) => `<li class="${id === L.eu ? 'eu' : ''}${pa ? ' mau' : ''}"><canvas width="48" height="48" data-i="${id}"></canvas><span><b>${esc(n)}</b><small>${pa ? `traidor${der ? ` · derrubou ${der}` : ''}` : `${feito} tarefa${feito === 1 ? '' : 's'}`}${ex ? ' · expulso' : vivo ? '' : ' · caiu'}</small></span></li>`).join('')}</ol></div>`;
   L.el.append(f);
   f.querySelectorAll('[data-i]').forEach(c => L.P.get(+c.dataset.i) && retrato(c, L.P.get(+c.dataset.i)));

@@ -111,6 +111,7 @@ function escolheMon(x, y) {
 }
 function spawnMon() {
   if (!RUN || (RUN.bossAlive && MONS.length >= 4)) return;
+  if (!MAP || !MAP.spawns || !MAP.spawns.length) return; // mapa sem lugar para nascer: dava erro a cada quadro
   for (let t = 0; t < 12; t++) {
     // sorteia 3 lugares e prefere o mais perto do herói, para a caçada não esvaziar
     const [x, y] = Array.from({ length: P && !RUN.d.mina ? 3 : 1 }, () => pick(MAP.spawns))

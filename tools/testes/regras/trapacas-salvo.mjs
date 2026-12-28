@@ -135,11 +135,11 @@ ok(r.gold <= 5e6 && (r.inv[0].sock.length === 2 || r.gold < 5e6 + 1), 'engaste a
 r = await salva(B, c => {
   c.look.of = 'mag_vazio';
   c.look.arm = 'divina';
-  c.cosm.on.asa = 'asa_dragao';
+  c.cosm.on.asas = 'asa_dragao';
   c.pets.active = 'fenix';
 });
 ok(
-  !r.look.of && !r.look.arm && !r.cosm.on.asa && !r.pets.active,
+  !r.look.of && !r.look.arm && !r.cosm.on.asas && !r.pets.active,
   'traje, arma, asa e pet que não são dele saem do corpo',
 );
 r = await salva(
@@ -147,11 +147,11 @@ r = await salva(
   c => {
     c.look.of = 'mag_vazio';
     c.look.arm = 'divina';
-    c.cosm.on.asa = 'asa_dragao';
+    c.cosm.on.asas = 'asa_dragao';
   },
 );
 ok(
-  r.look.of === 'mag_vazio' && r.look.arm === 'divina' && r.cosm.on.asa === 'asa_dragao',
+  r.look.of === 'mag_vazio' && r.look.arm === 'divina' && r.cosm.on.asas === 'asa_dragao',
   'quem comprou continua vestido',
 );
 r = await salva(B, c => (c.name = 'ADM'));

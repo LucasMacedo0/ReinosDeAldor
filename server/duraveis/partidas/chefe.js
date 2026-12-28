@@ -360,7 +360,7 @@ export const Chefe = {
           this.w.doa(p.uid, 3000 + nv * 200 + (pr ? 6e4 + nv * 500 : 0));
         }
       }
-      this.to(p.uid, {
+      this.entrega(p, {
         t: 'xf',
         k: 'raide',
         n: I.n,

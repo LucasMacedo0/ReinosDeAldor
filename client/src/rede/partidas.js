@@ -1,7 +1,8 @@
 import './inspecionar.js'; // ordem de carga
-import { esc, fmt, $, T } from '../core/util.js';
+import { $, T, esc, fmt, pl, pls } from '../core/util.js';
 import { STATS, atkRef, calcStats } from '../regras/atributos.js';
 import { CH, ADMF } from '../servicos/conta.js';
+import { cloudSave } from '../servicos/nuvem.js';
 import { CLASSES } from '../dados/classes/base.js';
 import { lsPvp } from '../dados/balanceamento-pvp.js';
 import { RAIDES, RD_MIT, QUESTS, CHEFES } from '../dados/chefes.js';
@@ -82,7 +83,7 @@ import {
   chefeCarrega,
   nvEscolhe,
 } from './chefes.js';
-import { questFim, questPainel } from './quests.js';
+import { questFim, questPremio, questPainel } from './quests.js';
 import { medRecv } from '../interface/janelas/hoje.js';
 /* =====================================================================
    RAIDE E BATALHA 5×5 (online)
@@ -130,7 +131,7 @@ function openPartidas(tab) {
             ? 1
             : 0
           : minha.n - minha.mem.length;
-    h = `<h4>${nome(minha)}</h4><div class="sl-g">${minha.mem.map(chip).join('')}${'<span class="sl-p vaz">Vaga aberta</span>'.repeat(Math.max(0, minha.n - minha.mem.length))}</div><p class="mut">${minha.tst ? `Sala de teste do ADM: comece com quantos quiser, sem prêmio. ${minha.k === 'raide' ? 'A vida do chefe acompanha o número de pessoas.' : 'Vocês ficam no mesmo time e robôs completam o 5×5.'}` : minha.am ? 'Times iguais: 2, 4, 6, 8 ou 10 jogadores. Não vale prêmio.' : falta > 0 ? `Faltam ${falta} jogador${falta > 1 ? 'es' : ''} de verdade. Aventureiros do computador não contam.` : 'Sala completa!'}</p>${minha.k === 'raide' ? nvEscolhe(minha.nv, lider, minha.tst) : ''}<div class="acts">${lider ? `<button class="gbtn big" id="slGo">${falta ? 'Aguardando jogadores' : 'Começar'}</button>` : '<p>O líder da sala começa a partida.</p>'}<button class="sbtn" id="slSai">Sair da sala</button></div>`;
+    h = `<h4>${nome(minha)}</h4><div class="sl-g">${minha.mem.map(chip).join('')}${'<span class="sl-p vaz">Vaga aberta</span>'.repeat(Math.max(0, minha.n - minha.mem.length))}</div><p class="mut">${minha.tst ? `Sala de teste do ADM: comece com quantos quiser, sem prêmio. ${minha.k === 'raide' ? 'A vida do chefe acompanha o número de pessoas.' : 'Vocês ficam no mesmo time e robôs completam o 5×5.'}` : minha.am ? 'Times iguais: 2, 4, 6, 8 ou 10 jogadores. Não vale prêmio.' : falta > 0 ? `${pls(falta, 'Falta', 'Faltam')} ${pl(falta, 'jogador', 'jogadores')} de verdade. Aventureiros do computador não contam.` : 'Sala completa!'}</p>${minha.k === 'raide' ? nvEscolhe(minha.nv, lider, minha.tst) : ''}<div class="acts">${lider ? `<button class="gbtn big" id="slGo">${falta ? 'Aguardando jogadores' : 'Começar'}</button>` : '<p>O líder da sala começa a partida.</p>'}<button class="sbtn" id="slSai">Sair da sala</button></div>`;
   } else {
     const L = SALA.L.filter(r => r.k === k),
       pr = n =>
@@ -140,7 +141,7 @@ function openPartidas(tab) {
     const card = n => {
       const R = RAIDES[n],
         B = CHEFES[R.chefe];
-      return `<div class="sl-c rd${n === 10 ? ' pes' : ''}"><i class="gig-p" style="background-image:url('${B.art}')"></i><b>${B.n}</b><span>${R.nome} · ${n} jogadores</span><small>${n === 10 ? '2.500 fichas, 5 gemas, arma Relíquia do Colosso e título' : '800 fichas, 3 gemas e a Aura do Colosso'}</small>${pr(n)}<button class="gbtn" data-c="${n}">Criar sala</button></div>`;
+      return `<div class="sl-c rd${n === 10 ? ' pes' : ''}"><i class="gig-p" style="background-image:url('${B.art}')"></i><b>${B.n}</b><span>${R.nome} · ${pl(n, 'jogador', 'jogadores')}</span><small>${n === 10 ? '2.500 fichas, 5 gemas, arma Relíquia do Colosso e título' : '800 fichas, 3 gemas e a Aura do Colosso'}</small>${pr(n)}<button class="gbtn" data-c="${n}">Criar sala</button></div>`;
     };
     h =
       `<div class="tabs"><button data-t="raide" aria-pressed="${k === 'raide'}">Raides</button><button data-t="batalha" aria-pressed="${k === 'batalha'}">Batalha 5×5</button></div>` +
@@ -460,7 +461,7 @@ async function ptStart(m) {
     m.k === 'quest'
       ? `Nível ${fmt(m.nv)} · ${QUESTS[m.ch].sub}`
       : m.k === 'raide'
-        ? `Nível ${fmt(m.nv)} · ${m.n} jogadores · acorda em 6 segundos`
+        ? `Nível ${fmt(m.nv)} · ${pl(m.n, 'jogador', 'jogadores')} · acorda em 6 segundos`
         : `Você é do time ${TIMEN[m.time]} · começa em 6 segundos`,
   );
 }
@@ -735,7 +736,7 @@ function ptRecv(m) {
         return true;
       }
       log(
-        `${m.from} abriu uma sala de ${m.k === 'raide' ? `raide ${RAIDES[m.n].nome} (chefe nível ${fmt(m.nv)}) para ${m.n} jogadores` : 'Batalha 5×5'}. Entre pelo botão Raide, ao lado do mapa.`,
+        `${m.from} abriu uma sala de ${m.k === 'raide' ? `raide ${RAIDES[m.n].nome} (chefe nível ${fmt(m.nv)}) para ${pl(m.n, 'jogador', 'jogadores')}` : 'Batalha 5×5'}. Entre pelo botão Raide, ao lado do mapa.`,
         'p',
       );
       sfx('bell', 0.5);
@@ -766,7 +767,8 @@ function ptRecv(m) {
       if (PT) ptAviso(m);
       return true;
     case 'xf':
-      if (PT) ptFim(m);
+      if (PT && PT.id && !m.tarde) ptFim(m);
+      else if (m.tarde) ptTarde(m);
       return true;
     case 'xm':
       medRecv(m);
@@ -1191,6 +1193,59 @@ setInterval(() => {
 }, 500);
 
 /* ---------- fim ---------- */
+/* prêmio da raide: vitória, título, arma e aura. Devolve o que aparece na tela */
+function raidePremio(m) {
+  const pr = [],
+    R = (CH.raide = CH.raide || { 5: 0, 10: 0 });
+  if (m.win) R[m.n] = (R[m.n] || 0) + 1;
+  const rw = { gold: Math.round((m.win ? 900 : 120) + m.nv * (m.win ? 160 : 20)), fichas: m.win ? 80 : 20, nv: m.nv };
+  if (m.premio) {
+    const dez = m.n === 10,
+      w = wardOf();
+    rw.fichas += dez ? 2500 : 800;
+    rw.gemas = dez ? 5 : 3;
+    CH.tits = CH.tits || [];
+    const ti = dez ? 'Domador do Vazio' : 'Quebra-Colosso';
+    if (!CH.tits.includes(ti)) {
+      CH.tits.push(ti);
+      pr.push('Título: ' + ti);
+    }
+    if (!CH.look.tt || dez) CH.look.tt = ti;
+    if (dez && !w.a.includes('colosso')) {
+      w.a.push('colosso');
+      pr.push('Arma: Relíquia do Colosso (veja no Guarda-roupa)');
+    }
+    if (!cosmOf(CH).owned.includes('aura_colosso')) {
+      cosmOf(CH).owned.push('aura_colosso');
+      pr.push('Aura do Colosso (veja em Cosméticos)');
+    }
+    refreshLook();
+  }
+  return [...pr, ...giveReward(rw)];
+}
+function batalhaPremio(m) {
+  if (!m.premio) return [];
+  const B = (CH.bat = CH.bat || { v: 0, d: 0 });
+  B[m.win ? 'v' : 'd']++;
+  return giveReward({
+    gold: Math.round((m.win ? 500 : 160) + CH.lvl * (m.win ? 90 : 30)),
+    fichas: m.win ? 300 : m.emp ? 180 : 100,
+  });
+}
+/* a conexão caiu bem no fim: o resultado chega quando a pessoa volta */
+function ptTarde(m) {
+  if (!CH || (m.cid && m.cid !== CH.id)) return;
+  if (PT) {
+    PTV = 0;
+    ptSai();
+  }
+  const pr = m.k === 'quest' ? questPremio(m) : m.k === 'raide' ? raidePremio(m) : batalhaPremio(m);
+  if (!pr.length) return;
+  cloudSave(true);
+  sfx('tadaa', 0.6);
+  const h = `<p>Sua conexão caiu antes do resultado. O que é seu está aqui.</p><h4>Você recebeu</h4>${pr.map(t => `<div class="row"><b>${esc(t)}</b></div>`).join('')}`;
+  setTimeout(() => CH && openWin('A partida terminou sem você', h), 900);
+}
 function ptFim(m) {
   if (!PT) return;
   if (m.k === 'quest') return questFim(m);
@@ -1236,40 +1291,8 @@ function ptFim(m) {
       }
       sfx('tadaa');
     }
-    const R = (CH.raide = CH.raide || { 5: 0, 10: 0 });
-    if (m.win) R[m.n] = (R[m.n] || 0) + 1;
-    const rw = { gold: Math.round((m.win ? 900 : 120) + m.nv * (m.win ? 160 : 20)), fichas: m.win ? 80 : 20, nv: m.nv };
-    if (m.premio) {
-      const dez = m.n === 10,
-        w = wardOf();
-      rw.fichas += dez ? 2500 : 800;
-      rw.gemas = dez ? 5 : 3;
-      CH.tits = CH.tits || [];
-      const ti = dez ? 'Domador do Vazio' : 'Quebra-Colosso';
-      if (!CH.tits.includes(ti)) {
-        CH.tits.push(ti);
-        pr.push('Título: ' + ti);
-      }
-      if (!CH.look.tt || dez) CH.look.tt = ti;
-      if (dez && !w.a.includes('colosso')) {
-        w.a.push('colosso');
-        pr.push('Arma: Relíquia do Colosso (veja no Guarda-roupa)');
-      }
-      if (!cosmOf(CH).owned.includes('aura_colosso')) {
-        cosmOf(CH).owned.push('aura_colosso');
-        pr.push('Aura do Colosso (veja em Cosméticos)');
-      }
-      refreshLook();
-    }
-    pr = [...pr, ...giveReward(rw)];
-  } else if (m.premio) {
-    const B = (CH.bat = CH.bat || { v: 0, d: 0 });
-    B[m.win ? 'v' : 'd']++;
-    pr = giveReward({
-      gold: Math.round((m.win ? 500 : 160) + CH.lvl * (m.win ? 90 : 30)),
-      fichas: m.win ? 300 : m.emp ? 180 : 100,
-    });
-  }
+    pr = raidePremio(m);
+  } else pr = batalhaPremio(m);
   sfx(m.win ? 'tadaa' : 'evil', 0.7);
   const raide = m.k === 'raide',
     cols = raide

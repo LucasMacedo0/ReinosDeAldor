@@ -4,7 +4,7 @@
 import { evRende } from '../../regras/atributos.js';
 import { held } from '../heroi/movimento.js';
 import './eventos.js'; // ordem de carga
-import { esc, fmt, $ } from '../../core/util.js';
+import { esc, fmt, $, pl } from '../../core/util.js';
 import { CH, salvaJa } from '../../servicos/conta.js';
 import { now, RUN } from '../../core/estado.js';
 import { openWin, uiCloseAll, log } from '../../interface/base.js';
@@ -87,7 +87,7 @@ export function openSobrevivencia() {
         <div class="sv-tits">${EV_TITS.filter(q => q[2] === 'sobre')
           .map(
             q =>
-              `<div class="${w >= q[3] ? 'ok' : ''}"><b style="color:${q[1]}">${q[0]}</b><span>${w >= q[3] ? '✓ seu' : `${w} de ${q[3]} vitórias`}</span></div>`,
+              `<div class="${w >= q[3] ? 'ok' : ''}"><b style="color:${q[1]}">${q[0]}</b><span>${w >= q[3] ? '✓ seu' : `${w} de ${pl(q[3], 'vitória', 'vitórias')}`}</span></div>`,
           )
           .join('')}</div>
         <h4>Na arena</h4>
@@ -704,7 +704,7 @@ export function svRecv(m) {
       CH.gold = (CH.gold || 0) + m.ouro;
       gainXp(m.xp);
       log(
-        `Arena: ${m.pos}º lugar. +${fmt(m.xp)} XP, +${fmt(m.ouro)} ouro${m.selos ? `, +${m.selos} selos` : ''}.`,
+        `Arena: ${m.pos}º lugar. +${fmt(m.xp)} XP, +${fmt(m.ouro)} ouro${m.selos ? `, +${pl(m.selos, 'selo', 'selos')}` : ''}.`,
         'y',
       );
       salvaJa();

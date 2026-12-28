@@ -259,7 +259,7 @@ export const mensagensSalas = {
       note(
         r.am
           ? 'A amistosa precisa de times iguais (2, 4, 6, 8 ou 10 jogadores).'
-          : `Precisa de ${r.n} jogadores de verdade para começar. Faltam ${r.n - n}.`,
+          : `Precisa de ${r.n} jogadores de verdade para começar. ${r.n - n === 1 ? 'Falta 1' : `Faltam ${r.n - n}`}.`,
       );
       return true;
     }

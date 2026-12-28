@@ -66,9 +66,14 @@ function pensaIA(m, d) {
     m.iaT = now + 7000;
     m.corre = now + 900;
     brilho(m, '#ffb45a', 8);
-  } else if (ia === 'furia' && m.hp < m.mhp * 0.4 && !m.aura) {
-    m.aura = '#ff5a3a';
-    brilho(m, '#ff5a3a', 14);
+  } else if (ia === 'furia' && m.hp < m.mhp * 0.4 !== !!m.raiva) {
+    /* um aliado curou: a fúria e a aura vermelha passam */
+    m.raiva = !m.raiva;
+    if (m.raiva) {
+      m.auraDe = m.aura;
+      m.aura = '#ff5a3a';
+      brilho(m, '#ff5a3a', 14);
+    } else m.aura = m.auraDe;
   }
 }
 /* para onde andar: quem cerca escolhe um lado do herói só seu */

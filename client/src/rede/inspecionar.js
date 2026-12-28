@@ -10,6 +10,7 @@ import { drawSprite } from '../motor/personagem/sprites.js';
 import { cosFront, cosBack } from '../jogo/heroi/cosmeticos.js';
 import { openWin, ic, log } from '../interface/base.js';
 import { hideItemTip, showItemTip, itemCell } from '../interface/janelas/mochila.js';
+import { titCor } from '../jogo/dungeon/torre.js';
 import { spentPts } from '../interface/janelas/roda.js';
 import { OL, olSend } from './online.js';
 import { openPlayer, needNet } from './social.js';
@@ -27,7 +28,15 @@ function inspSnap() {
       L[s.id] = r;
     }
   }
-  return { eq: L, pw: power(CH), hp: STATS.mhp, atk: STATS.atkV, def: STATS.def, sp: CH.spec, t: CH.titulo || '' };
+  return {
+    eq: L,
+    pw: power(CH),
+    hp: STATS.mhp,
+    atk: STATS.atkV,
+    def: STATS.def,
+    sp: CH.spec,
+    t: (CH.look && CH.look.tt) || '',
+  };
 }
 function inspect(p) {
   if (!needNet()) return;
@@ -49,7 +58,7 @@ const INSPW = new Map(),
   inspMarca = () =>
     CH.lvl +
     CH.spec +
-    (CH.titulo || '') +
+    ((CH.look && CH.look.tt) || '') +
     SLOTS.map(s => {
       const i = CH.eq[s.id];
       return i ? (i.uid || i.name) + ':' + i.r + ':' + (i.ref || 0) + ':' + (i.sock ? i.sock.join('') : '') : '-';
@@ -141,7 +150,7 @@ function inspRecv(m) {
   }).join('');
   openWin(
     esc(p.name),
-    `<div class="ins"><div class="ins-l"><canvas id="insPv" width="256" height="256"></canvas><b>${C.nome || 'Aventureiro'}${sp ? ' · ' + sp.n : ''}</b><small>Nível ${fmt(p.lvl || 1)} · Poder ${fmt(+d.pw || 0)}</small><p class="mut">${[tj && 'Traje: ' + tj.n, av && 'Arma: ' + av.n].filter(Boolean).join('<br>')}</p></div><div class="ins-r"><div class="ins-st"><span>Vida<b>${fmt(+d.hp || 0)}</b></span><span>Ataque<b>${fmt(+d.atk || 0)}</b></span><span>Defesa<b>${fmt(+d.def || 0)}</b></span></div>${eq}</div></div><div class="acts"><button class="sbtn" id="insB">Voltar</button></div>`,
+    `<div class="ins"><div class="ins-l"><canvas id="insPv" width="256" height="256"></canvas><b>${C.nome || 'Aventureiro'}${sp ? ' · ' + sp.n : ''}</b>${d.t ? `<small style="color:${titCor(d.t)}">${esc(d.t)}</small>` : ''}<small>Nível ${fmt(p.lvl || 1)} · Poder ${fmt(+d.pw || 0)}</small><p class="mut">${[tj && 'Traje: ' + tj.n, av && 'Arma: ' + av.n].filter(Boolean).join('<br>')}</p></div><div class="ins-r"><div class="ins-st"><span>Vida<b>${fmt(+d.hp || 0)}</b></span><span>Ataque<b>${fmt(+d.atk || 0)}</b></span><span>Defesa<b>${fmt(+d.def || 0)}</b></span></div>${eq}</div></div><div class="acts"><button class="sbtn" id="insB">Voltar</button></div>`,
     {
       wide: 1,
       after: b => {

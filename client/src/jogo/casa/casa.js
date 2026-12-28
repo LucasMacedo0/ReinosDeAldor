@@ -1,6 +1,6 @@
 import '../mundo/interiores.js'; // ordem de carga
 import { RELOGIO } from '../../core/relogio.js';
-import { esc, fmt, T, $ } from '../../core/util.js';
+import { esc, fmt, T, $, pl } from '../../core/util.js';
 import { calcStats } from '../../regras/atributos.js';
 import { genItem } from '../../regras/itens.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
@@ -592,7 +592,7 @@ function openHouseUpgrades() {
     .join('');
   openWin(
     'Melhorias da casa',
-    `<div class="row"><div><b>Residência: ${HOUSE_LV[H.lvl].n}</b> (nível ${H.lvl})<small>${HOUSE_LV[H.lvl].w - 2}×${HOUSE_LV[H.lvl].h - 4} quadros · até ${HOUSE_LV[H.lvl].max} peças · bônus de conforto até +${HOUSE_LV[H.lvl].cap}%</small>${nx ? `<small>Próximo: <b>${nx.n}</b> (${nx.w - 2}×${nx.h - 4}, ${nx.max} peças, até +${nx.cap}%) · requer nível ${nx.lvl} · ${costHtml(nx.cost)}</small>` : ''}</div>${nx ? `<button class="gbtn" id="huL" ${canPay(nx.cost) && CH.lvl >= nx.lvl ? '' : 'disabled'}>Ampliar</button>` : '<span class="tag">máximo</span>'}</div>
+    `<div class="row"><div><b>Residência: ${HOUSE_LV[H.lvl].n}</b> (nível ${H.lvl})<small>${HOUSE_LV[H.lvl].w - 2}×${HOUSE_LV[H.lvl].h - 4} quadros · até ${pl(HOUSE_LV[H.lvl].max, 'peça', 'peças')} · bônus de conforto até +${HOUSE_LV[H.lvl].cap}%</small>${nx ? `<small>Próximo: <b>${nx.n}</b> (${nx.w - 2}×${nx.h - 4}, ${pl(nx.max, 'peça', 'peças')}, até +${nx.cap}%) · requer nível ${nx.lvl} · ${costHtml(nx.cost)}</small>` : ''}</div>${nx ? `<button class="gbtn" id="huL" ${canPay(nx.cost) && CH.lvl >= nx.lvl ? '' : 'disabled'}>Ampliar</button>` : '<span class="tag">máximo</span>'}</div>
     <h4>Estações de trabalho</h4><p class="mut">Depois de construir, coloque a estação no modo Construir e clique nela para usar.</p>${rows}`,
     {
       after: b => {
@@ -801,7 +801,7 @@ function openStation(id) {
     };
   } else if (id === 'bau') {
     const cap = 30 * L;
-    html = `${L < 5 ? `<div class="row"><div><b>Próximo nível: ${30 * (L + 1)} lugares</b><small>${costHtml(S.cost(L + 1))}</small></div><button class="gbtn" id="bauUp" ${canPay(S.cost(L + 1)) ? '' : 'disabled'}>Melhorar</button></div>` : '<p class="mut">Seu baú está no nível máximo.</p>'}<p class="mut">Baú: ${H.chest.length}/${cap} · Mochila: ${CH.inv.length}/${INV_MAX}. Clique para mover entre o baú e a mochila.</p><h4>No baú</h4><div class="igrid" id="bauC">${H.chest.map(i => itemCell(i)).join('') || '<span class="mut">Vazio.</span>'}</div><h4>Na mochila</h4><div class="igrid" id="bauI">${CH.inv.map(i => itemCell(i)).join('')}</div>`;
+    html = `${L < 5 ? `<div class="row"><div><b>Próximo nível: ${pl(30 * (L + 1), 'lugar', 'lugares')}</b><small>${costHtml(S.cost(L + 1))}</small></div><button class="gbtn" id="bauUp" ${canPay(S.cost(L + 1)) ? '' : 'disabled'}>Melhorar</button></div>` : '<p class="mut">Seu baú está no nível máximo.</p>'}<p class="mut">Baú: ${H.chest.length}/${cap} · Mochila: ${CH.inv.length}/${INV_MAX}. Clique para mover entre o baú e a mochila.</p><h4>No baú</h4><div class="igrid" id="bauC">${H.chest.map(i => itemCell(i)).join('') || '<span class="mut">Vazio.</span>'}</div><h4>Na mochila</h4><div class="igrid" id="bauI">${CH.inv.map(i => itemCell(i)).join('')}</div>`;
     bind = b => {
       const up = b.querySelector('#bauUp');
       if (up)
@@ -811,7 +811,7 @@ function openStation(id) {
           pay(c);
           H.st.bau = L + 1;
           sfx('hammer');
-          log(`${nomeEst('bau')} agora está no nível ${H.st.bau}: ${30 * H.st.bau} lugares.`, 'y');
+          log(`${nomeEst('bau')} agora está no nível ${H.st.bau}: ${pl(30 * H.st.bau, 'lugar', 'lugares')}.`, 'y');
           if (MAP.inside && MAP.inside.own) rebuildHouse();
           openStation(id);
         };

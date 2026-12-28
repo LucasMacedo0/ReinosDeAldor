@@ -1,5 +1,5 @@
 import '../../jogo/eventos/eventos.js'; // ordem de carga
-import { $, esc, fmt } from '../../core/util.js';
+import { $, esc, fmt, pl } from '../../core/util.js';
 import { STATS, calcStats, power } from '../../regras/atributos.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { api, cloudFlush } from '../../servicos/nuvem.js';
@@ -124,7 +124,7 @@ function hojeCartoes() {
         ? `${r} ${r > 1 ? 'canteiros prontos' : 'canteiro pronto'} para colher`
         : cres.length
           ? `Próxima colheita em ${curto(Math.min(...cres.map(falta)))}${sede ? ` · ${sede} sem água` : ''}`
-          : `${vz} canteiros vazios`,
+          : pl(vz, 'canteiro vazio', 'canteiros vazios'),
       'Ir',
       vaiPropriedade,
     );
@@ -181,7 +181,7 @@ function hojeCartoes() {
       'fishing-pole',
       'Pescaria',
       false,
-      `${g} de ${FISH.length} espécies · ${b ? CH.bait.n + ' iscas' : 'sem iscas'} · nível ${CH.prof.pesca.l}`,
+      `${g} de ${FISH.length} espécies · ${b ? pl(CH.bait.n, 'isca', 'iscas') : 'sem iscas'} · nível ${CH.prof.pesca.l}`,
       'Registro',
       openFishLog,
     );
@@ -297,13 +297,13 @@ function metaInfo(m) {
   if (k === 'tl') {
     const q = TORRE_LOJA.find(z => z.id === id);
     return q && !torreDe().loja[id]
-      ? r(q.n, torreSaldo(), q.p, `${fmt(Math.min(torreSaldo(), q.p))} de ${fmt(q.p)} fragmentos`)
+      ? r(q.n, torreSaldo(), q.p, `${fmt(Math.min(torreSaldo(), q.p))} de ${pl(fmt(q.p), 'fragmento', 'fragmentos')}`)
       : null;
   }
   if (k === 'el') {
     const q = EV_LOJA.find(z => z.id === id);
     return q && !festaDe().loja[id]
-      ? r(q.n, festaSaldo(), q.p, `${fmt(Math.min(festaSaldo(), q.p))} de ${fmt(q.p)} selos`)
+      ? r(q.n, festaSaldo(), q.p, `${fmt(Math.min(festaSaldo(), q.p))} de ${pl(fmt(q.p), 'selo', 'selos')}`)
       : null;
   }
   if (k === 'dg') {

@@ -272,7 +272,7 @@ export class World extends DurableObject {
 
   /* freios e contas de quem saiu não ficam na memória */
   esquece(uid) {
-    for (const M of [this.ritmo, this.ctm, this.vtm, this.ivc]) if (M) M.delete(uid);
+    for (const M of [this.ritmo, this.ctm, this.vtm, this.ivc, this.donos, this.curaQ, this.insC]) if (M) M.delete(uid);
   }
 
   async gone(ws) {

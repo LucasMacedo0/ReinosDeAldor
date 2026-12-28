@@ -2,7 +2,7 @@
    manda as casas que o grupo já viu. Sem internet, o aparelho roda as mesmas regras, sem prêmio e sem placar. */
 import { held } from '../heroi/movimento.js';
 import './labirinto-arte.js'; // ordem de carga
-import { esc, $ } from '../../core/util.js';
+import { esc, $, pl } from '../../core/util.js';
 import { CH, salvaJa } from '../../servicos/conta.js';
 import { now, RUN } from '../../core/estado.js';
 import { openWin, uiCloseAll, log } from '../../interface/base.js';
@@ -119,12 +119,12 @@ export function openLabirinto() {
         <div class="sv-tits tr-tits">${EV_TITS.filter(q => q[2] === 'lab')
           .map(
             q =>
-              `<div class="${n >= q[3] ? 'ok' : ''}"><b style="color:${q[1]}">${q[0]}</b><span>${n >= q[3] ? '✓ seu' : `${n} de ${q[3]} fugas`}</span></div>`,
+              `<div class="${n >= q[3] ? 'ok' : ''}"><b style="color:${q[1]}">${q[0]}</b><span>${n >= q[3] ? '✓ seu' : `${n} de ${pl(q[3], 'fuga', 'fugas')}`}</span></div>`,
           )
           .join('')}${EV_LOJA.filter(q => q.w && q.w[0] === 'lab')
           .map(
             q =>
-              `<div class="${n >= q.w[1] ? 'ok' : ''}"><b style="color:#9fe8b0">${q.n}</b><span>${n >= q.w[1] ? '✓ sua' : `${n} de ${q.w[1]} fugas`}</span></div>`,
+              `<div class="${n >= q.w[1] ? 'ok' : ''}"><b style="color:#9fe8b0">${q.n}</b><span>${n >= q.w[1] ? '✓ sua' : `${n} de ${pl(q.w[1], 'fuga', 'fugas')}`}</span></div>`,
           )
           .join('')}</div>
       </div></div>`,
@@ -592,7 +592,7 @@ function fim(m) {
     evGanhou(m.fe);
     m.g = evRendeu(m);
     log(
-      `Labirinto Vivo: ${m.venceu ? 'você escapou' : 'você não saiu'}.${m.selos ? ` +${m.selos} selos.` : ''}${m.g ? ` ${m.g}.` : ''}`,
+      `Labirinto Vivo: ${m.venceu ? 'você escapou' : 'você não saiu'}.${m.selos ? ` +${pl(m.selos, 'selo', 'selos')}.` : ''}${m.g ? ` ${m.g}.` : ''}`,
       'y',
     );
     salvaJa();
@@ -604,7 +604,7 @@ function fim(m) {
   f.className = 'sv-fim tr-fim lb-fim' + (m.venceu ? '' : ' mau');
   f.innerHTML = `<div class="sv-res"><div><small>${m.venceu ? `Tempo: ${relogio(m.tempo / 1000)}` : m.por === 'tempo' ? 'O tempo acabou.' : m.por === 'cairam' ? 'O labirinto venceu desta vez.' : 'A partida acabou.'}</small><h3>${m.venceu ? '🏆 Vocês escaparam!' : 'Vocês não saíram'}</h3><p>${m.venceu ? (m.lugar ? `<b>${m.lugar}º lugar</b> no placar da semana` : '') : `Selos no portal: ${st} de 3`}</p>${
     m.fe && m.selos
-      ? `<div class="sv-ganho"><span>✦ +${m.selos} selos</span>${m.g ? `<span>${m.g}</span>` : ''}</div>`
+      ? `<div class="sv-ganho"><span>✦ +${pl(m.selos, 'selo', 'selos')}</span>${m.g ? `<span>${m.g}</span>` : ''}</div>`
       : `<p class="mut">${L.m ? 'Treino: não vale prêmio.' : m.fe ? `${m.g ? m.g + '. ' : ''}Você já pegou os selos de hoje.` : 'Sem prêmio: solte pelo menos um selo e fique até o fim.'}</p>`
   }<button class="gbtn big" id="lbOk">Continuar</button></div>
     <ol>${m.L.map(q => `<li class="${q.id === L.eu ? 'eu' : ''}"><span><b>${esc(q.nome)}</b><small>${q.saiu ? 'saiu antes do fim' : q.fora ? 'passou pelo portal' : 'ficou lá dentro'} · ${q.dano} de dano · ${q.quedas} queda${q.quedas === 1 ? '' : 's'}</small></span></li>`).join('')}</ol></div>`;

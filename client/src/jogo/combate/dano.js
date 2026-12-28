@@ -1,5 +1,5 @@
 import './monstros.js'; // ordem de carga
-import { fmt, ri, cheb } from '../../core/util.js';
+import { fmt, ri, cheb, pl } from '../../core/util.js';
 import { xpPenalty, STATS, xpFor, danoRoda, PERTO } from '../../regras/atributos.js';
 import { CH, livreNv, ADMF } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
@@ -28,6 +28,7 @@ import { evMul } from '../../rede/social.js';
 import { tpEv } from '../temporada/avisos.js';
 /* ---------------- combate ---------------- */
 function rollDmg(mult, o = {}) {
+  if (!CH) return { v: 0, crit: false }; // magia que ainda estava no ar quando a pessoa saiu do personagem
   const S = STATS,
     B = S.B,
     E = S.TB;
@@ -236,7 +237,7 @@ function renasce() {
   if (!grupo && !RUN.d.mina)
     log(
       de > 1
-        ? `Você renasceu no andar ${RUN.floor}, o último que venceu. ${CH.set.trava ? 'Ele está travado por você.' : `Vença ele ${RUN.segura === 1 ? 'mais uma vez' : `mais ${RUN.segura} vezes`} e a subida continua sozinha.`}`
+        ? `Você renasceu no andar ${RUN.floor}, o último que venceu. ${CH.set.trava ? 'Ele está travado por você.' : `Vença ele ${RUN.segura === 1 ? 'mais uma vez' : `mais ${pl(RUN.segura, 'vez', 'vezes')}`} e a subida continua sozinha.`}`
         : 'Você renasceu no andar 1.',
       'b',
     );

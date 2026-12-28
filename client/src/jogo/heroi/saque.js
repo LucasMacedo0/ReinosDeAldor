@@ -1,5 +1,5 @@
 import './experiencia.js'; // ordem de carga
-import { pick, fmt } from '../../core/util.js';
+import { pick, fmt, pl } from '../../core/util.js';
 import { genItem, itemValue } from '../../regras/itens.js';
 import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
@@ -38,7 +38,7 @@ function handleLoot(it, quiet) {
   }
   if (rule === 2) {
     const n = dismantle(it);
-    if (it.r >= 2 && !quiet) log(`Desmontado: ${it.name} (+${n} fragmentos).`, 'w');
+    if (it.r >= 2 && !quiet) log(`Desmontado: ${it.name} (+${pl(n, 'fragmento', 'fragmentos')}).`, 'w');
     return ['frag', n];
   }
   CH.inv.push(it);
@@ -62,7 +62,7 @@ function dropItem(m, o = {}) {
   if (!dungeonDeItens()) return;
   if (o.r != null || !noServidor()) return solta({ lvl: m.lvl, boss: m.boss, xy: efeet(m) }, o);
   const dg = RUN && DG_DROP[RUN.d.id] ? RUN.d.id : dgPorNivel(CH.lvl);
-  SORTE.fila.push({ m: { lvl: m.lvl, boss: m.boss, xy: efeet(m) }, o, dg, t: Date.now(), run: RUN });
+  SORTE.fila.push({ m: { lvl: m.lvl, boss: m.boss, xy: efeet(m) }, o, dg, t: Date.now(), run: RUN, ch: CH });
   if (!SORTE.t) SORTE.t = setTimeout(sortePede, 500);
 }
 function sortePede() {
@@ -80,8 +80,10 @@ function sorteChega(m) {
   SORTE.elite = Math.min(6, SORTE.elite + (m.el | 0));
   const L = SORTE.fila.filter(q => q.n === m.n);
   SORTE.fila = SORTE.fila.filter(q => q.n !== m.n);
-  L.forEach((q, i) =>
-    solta(q.m, { ...q.o, r: Number.isInteger(m.L[i]) ? Math.max(0, Math.min(4, m.L[i])) : undefined }, q.run),
+  L.forEach(
+    (q, i) =>
+      q.ch === CH &&
+      solta(q.m, { ...q.o, r: Number.isInteger(m.L[i]) ? Math.max(0, Math.min(4, m.L[i])) : undefined }, q.run),
   );
 }
 setInterval(() => {
@@ -89,7 +91,7 @@ setInterval(() => {
     velhos = SORTE.fila.filter(q => t - q.t > 12000);
   if (velhos.length) {
     SORTE.fila = SORTE.fila.filter(q => t - q.t <= 12000);
-    for (const q of velhos) solta(q.m, q.o, q.run);
+    for (const q of velhos) if (q.ch === CH) solta(q.m, q.o, q.run); // trocou de personagem: o item não vai para o outro
   }
   if ((SORTE.nasc >= 8 || SORTE.fila.some(q => !q.n)) && !SORTE.t && noServidor()) sortePede();
 }, 2500);

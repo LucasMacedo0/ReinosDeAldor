@@ -21,21 +21,25 @@ const D4 = [
 const T = 32;
 const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
 function fmt(n) {
-  if (!isFinite(n)) return '∞';
+  if (!isFinite(n)) return Math.abs(n) === Infinity ? '∞' : '0'; // valor que faltou é zero, e não infinito
   n = Math.floor(n);
   if (Math.abs(n) < 10000)
     return Math.abs(n) < 1000 ? '' + n : ((n / 1000) | 0) + '.' + String(Math.abs(n) % 1000).padStart(3, '0'); // antes usava toLocaleString, 20 vezes mais lento
   let i = 0;
-  while (Math.abs(n) >= 1000 && i < SUF.length - 1) {
+  while (Math.abs(n) >= 999.5 && i < SUF.length - 1) {
+    // 999.999 é "1,00M", e não "1000K"
     n /= 1000;
     i++;
   }
   return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)).replace('.', ',') + SUF[i];
 }
+/* "1 item", "3 itens". O número pode já vir formatado. pls: só a palavra, para quando o número está em negrito */
+const pls = (v, um, mais) => (String(v) === '1' ? um : mais),
+  pl = (v, um, mais) => `${v} ${pls(v, um, mais)}`;
 const today = () => diaTxt(RELOGIO.agora());
 const weekId = () => semTxt(RELOGIO.agora());
 /* o Natal só acontece quando está ligado para todos (v110). Antes ligava sozinho em dezembro */
 const isXmas = () => (typeof ADMF !== 'undefined' && ADMF.xmas != null ? ADMF.xmas : window.NATAL === true);
 const MAXLVL = 1e9;
 
-export { clamp, fmt, pick, esc, today, weekId, T, $, isXmas, D4, cheb, ri, MAXLVL };
+export { clamp, fmt, pl, pls, pick, esc, today, weekId, T, $, isXmas, D4, cheb, ri, MAXLVL };

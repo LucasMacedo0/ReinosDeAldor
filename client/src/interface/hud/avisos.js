@@ -1,5 +1,6 @@
 import './chat.js'; // ordem de carga
 import { RELOGIO } from '../../core/relogio.js';
+import { pl } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { MATS } from '../../dados/itens.js';
 import { plotStage } from '../../jogo/profissoes/horta.js';
@@ -57,7 +58,7 @@ function notifEvents() {
       ev.push([
         'horta:' + ready.map(p => p.t0).join(','),
         'A horta está pronta!',
-        `${ready.length} canteiro(s) esperando a colheita em Sua Casa.`,
+        `${pl(ready.length, 'canteiro', 'canteiros')} esperando a colheita em Sua Casa.`,
       ]);
   }
   if (CH.farmA && CH.farmA.length) {

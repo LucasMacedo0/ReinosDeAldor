@@ -21,7 +21,7 @@ import {
 } from '../regras.js';
 import { BACKUP_KEEP, BACKUP_MS, CHAR_ID, MAX_CHARS, MAX_SAVE } from '../config.js';
 import { clip } from '../comum/texto.js';
-import { dgEditada, eventoDe } from '../persistencia/mundo-db.js';
+import { dgEditada, eventoDe, lojasEditadas } from '../persistencia/mundo-db.js';
 import { confere } from './conferencia.js';
 import { metaOf } from './conta.js';
 import { somaGuilda } from './guilda.js';
@@ -152,6 +152,9 @@ function checkChar(c, r, now, x) {
       doado: x.grant || 0,
       xpDado: x.xpDado || 0,
       exped: x.exped,
+      fu: srv.fu,
+      gu: srv.gu,
+      lojas: x.lojas,
       cassino: cas,
       ajuda: x.ajuda,
       andarMax: (k, l) => andarMax(k, l, x.ed),
@@ -350,6 +353,7 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
       return { error: 'Limite de personagens.' };
   }
   const ed = ids.length ? await dgEditada(env) : null;
+  const lojas = !adm && ids.length ? await lojasEditadas(env) : {};
   let fix = null,
     G = [],
     ev = {},
@@ -394,6 +398,7 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
       K = checkChar(c, r, now, {
         ed,
         ev,
+        lojas,
         grant: premio.ouro,
         xpDado: premio.xp,
         exped: exped === 1 || exped === c.id,

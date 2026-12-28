@@ -1,5 +1,5 @@
 import './missoes.js'; // ordem de carga
-import { fmt, esc, isXmas } from '../../core/util.js';
+import { fmt, esc, isXmas, pl, pls } from '../../core/util.js';
 import { calcStats } from '../../regras/atributos.js';
 import { saveAcct, CH } from '../../servicos/conta.js';
 import { STAT_NAMES } from '../../dados/classes/base.js';
@@ -109,7 +109,7 @@ async function openPets(shop) {
               }
               if (!deu) return;
               sfx('eat');
-              if (deu > 1) log(`${p.n} comeu ${deu} vezes e chegou ao nível ${o.lvl}.`, 'y');
+              if (deu > 1) log(`${p.n} comeu ${pl(deu, 'vez', 'vezes')} e chegou ao nível ${o.lvl}.`, 'y');
               if (evoluiu) {
                 log(`${p.n} evoluiu: agora é ${petName(p, o)}!`, 'p');
                 sfx('tadaa');
@@ -233,7 +233,7 @@ function openPetSell() {
           if (!caras) return vende();
           openWin(
             'Confirmar venda',
-            `<p>Entre as <b>${L.length}</b> peças, <b>${caras}</b> ${caras > 1 ? 'são Épicas ou melhores' : 'é Épica ou melhor'}. Você recebe <b class="gold">${fmt(total)} ouro</b> e isso não tem volta.</p><div class="acts"><button class="gbtn red" id="psS">Vender</button><button class="sbtn" id="psN">Cancelar</button></div>`,
+            `<p>Entre as <b>${L.length}</b> ${pls(L.length, 'peça', 'peças')}, <b>${caras}</b> ${caras > 1 ? 'são Épicas ou melhores' : 'é Épica ou melhor'}. Você recebe <b class="gold">${fmt(total)} ouro</b> e isso não tem volta.</p><div class="acts"><button class="gbtn red" id="psS">Vender</button><button class="sbtn" id="psN">Cancelar</button></div>`,
             {
               after: d => {
                 d.querySelector('#psS').onclick = vende;

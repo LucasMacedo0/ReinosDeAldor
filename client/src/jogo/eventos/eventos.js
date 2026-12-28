@@ -1,6 +1,6 @@
 import '../dungeon/torre.js'; // ordem de carga
 import { skinAtiva, skinUsa } from '../pets/visual-loja.js';
-import { fmt, esc, $, T, cheb, pick, D4 } from '../../core/util.js';
+import { $, D4, T, cheb, esc, fmt, pick, pl, pls } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
 import { calcStats, evRende } from '../../regras/atributos.js';
 import { gainXp } from '../heroi/experiencia.js';
@@ -642,7 +642,7 @@ function corPasso(t) {
   if (D.b === B.length) {
     const s = Math.max(0, Math.floor((EVT.e.fim - t) / 1000));
     evPonto(10 + s, X, Y - 60, `Chegou! +${10 + s}`);
-    banner('Você terminou a corrida!', `Sobraram ${s} segundos`);
+    banner('Você terminou a corrida!', `${pls(s, 'Sobrou', 'Sobraram')} ${pl(s, 'segundo', 'segundos')}`);
   } else evPonto(10, X, Y - 60, `${D.b} de ${B.length}`);
 }
 function corChao(c) {
@@ -880,7 +880,7 @@ setInterval(() => {
     evHud();
     audioScene();
     if (foi) {
-      banner('Fim do evento!', `Você fez ${EVT.p} pontos`);
+      banner('Fim do evento!', `Você fez ${pl(EVT.p, 'ponto', 'pontos')}`);
       if (evWeb()) {
         if (EVT.env !== EVT.p) olSend({ t: 'evp', id: E.id, p: EVT.p });
         setTimeout(() => olSend({ t: 'evf', id: E.id }), 2600 + Math.random() * 1500);
@@ -1018,7 +1018,7 @@ function evRecv(m) {
   const T0 = EV_TIPOS[m.k];
   openWin(
     'Resultado do evento',
-    `<div class="evF"><small>${T0.n}</small><b>${m.pos}º lugar</b><span>${m.p} pontos${m.n > 1 ? ` · ${m.n} participantes` : ''}</span><div><em class="selo">✦ +${m.s} selos</em><em>${ic('ficha', 'inl')} +${m.f} fichas</em></div>${g ? `<div><em>${g}</em></div>` : ''}</div>${m.L.length > 1 ? `<h4>Colocação</h4><div class="evL">${m.L.map((q, i) => `<div><span>${i + 1}. ${esc(q[0])}</span><b>${q[1]}</b></div>`).join('')}</div>` : ''}<div class="acts"><button class="gbtn big" data-x>Continuar</button><button class="sbtn" id="efL">Ver a loja</button></div>`,
+    `<div class="evF"><small>${T0.n}</small><b>${m.pos}º lugar</b><span>${pl(m.p, 'ponto', 'pontos')}${m.n > 1 ? ` · ${pl(m.n, 'participante', 'participantes')}` : ''}</span><div><em class="selo">✦ +${pl(m.s, 'selo', 'selos')}</em><em>${ic('ficha', 'inl')} +${pl(m.f, 'ficha', 'fichas')}</em></div>${g ? `<div><em>${g}</em></div>` : ''}</div>${m.L.length > 1 ? `<h4>Colocação</h4><div class="evL">${m.L.map((q, i) => `<div><span>${i + 1}. ${esc(q[0])}</span><b>${q[1]}</b></div>`).join('')}</div>` : ''}<div class="acts"><button class="gbtn big" data-x>Continuar</button><button class="sbtn" id="efL">Ver a loja</button></div>`,
     { cls: 'medio', after: b => (b.querySelector('#efL').onclick = () => openEventos('loja')) },
   );
 }
@@ -1216,7 +1216,7 @@ function openEventos(aba) {
       ['loja', 'present', 'Loja'],
     ]
       .map(([k, i, n]) => `<button data-to="${k}" aria-pressed="${EVT.aba === k}">${ic(i, 'inl')} ${n}</button>`)
-      .join('')}</div><em class="selo">✦ ${fmt(s)} selos</em></div>${B[EVT.aba]()}`,
+      .join('')}</div><em class="selo">✦ ${pl(fmt(s), 'selo', 'selos')}</em></div>${B[EVT.aba]()}`,
     {
       ico: 'sparkles',
       cls: 'medio',

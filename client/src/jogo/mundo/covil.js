@@ -5,7 +5,7 @@
    altar que se abre com 5 pedaços de chave e chama a chefe.
    Sozinho a caverna é só sua; em grupo, todos lutam no mesmo lugar.
    ===================================================================== */
-import { T, cheb } from '../../core/util.js';
+import { T, cheb, pl, pls } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { atkRef, monStats } from '../../regras/atributos.js';
 import { P, RUN, MAP, MONS, $set_MONS, now, A } from '../../core/estado.js';
@@ -258,7 +258,10 @@ GDG.chave = acorda;
 function altar() {
   if (RUN.bossAlive) return log('A Matriarca já está acordada.', 'w');
   if (pedacos() < PEDACOS)
-    return log(`O altar tem o encaixe de uma chave. Faltam ${PEDACOS - pedacos()} pedaços.`, 'w');
+    return log(
+      `O altar tem o encaixe de uma chave. ${pls(PEDACOS - pedacos(), 'Falta', 'Faltam')} ${pl(PEDACOS - pedacos(), 'pedaço', 'pedaços')}.`,
+      'w',
+    );
   CH.mats.pedaco_chave -= PEDACOS;
   if (gGuest()) gSend({ k: 'chave', p: Math.round(poder() * 100) / 100 }, OL.dg.host);
   else acorda();

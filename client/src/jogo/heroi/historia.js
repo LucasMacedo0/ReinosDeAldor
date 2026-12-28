@@ -1,5 +1,5 @@
 import '../profissoes/animais.js'; // ordem de carga
-import { fmt } from '../../core/util.js';
+import { fmt, pl } from '../../core/util.js';
 import { genItem } from '../../regras/itens.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { RODS } from '../../dados/peixes.js';
@@ -99,7 +99,7 @@ function giveStoryReward(r) {
   }
   if (r.gemas) {
     for (let i = 0; i < r.gemas; i++) giveGem(2);
-    parts.push(r.gemas + ' gemas');
+    parts.push(pl(r.gemas, 'gema', 'gemas'));
   }
   if (r.item) {
     const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: rarAte(Math.min(4, r.item), CH.lvl) });

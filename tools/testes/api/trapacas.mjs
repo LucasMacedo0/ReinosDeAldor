@@ -318,7 +318,17 @@ await caso(
 await caso(
   'visual: título inventado e prêmio exclusivo de quest não aparecem para os outros; o resto passa',
   async () => {
-    const a = await (await gente('vaidoso')).entra(),
+    const a = await (
+        await gente('vaidoso', {
+          lvl: 5,
+          kills: 200,
+          best: { rato: 20, morcego: 20, ratazana: 9, arquirato: 1, lobo: 5 },
+          tits: ['Caça-Ratos'],
+          ward: { o: [], a: ['chamas'], e: ['raio'], set: [null, null, null] },
+          cosm: { owned: ['ch_cogumelo'], on: {} },
+          pets: { owned: { gato: { lvl: 3, eq: {} } }, active: 'gato' },
+        })
+      ).entra(),
       b = await (await gente('olha')).entra(),
       ve = async o => {
         a.manda(ola(a.c, o));
@@ -331,14 +341,21 @@ await caso(
     await espera(1200);
     let p = await ve({
       look: { tt: 'ADM', cor: 'x', arm: 'chamas' },
-      cos: { asas: 'asa_fogo' },
-      pet: { id: 'lobo', l: 3 },
+      cos: { chapeu: 'ch_cogumelo' },
+      pet: { id: 'gato', l: 3 },
     });
-    igual([p.look, p.cos, p.pet.id], [{ cor: 'x', arm: 'chamas' }, { asas: 'asa_fogo' }, 'lobo']);
+    igual([p.look, p.cos, p.pet.id], [{ cor: 'x', arm: 'chamas' }, { chapeu: 'ch_cogumelo' }, 'gato']);
     p = await ve({ look: { tt: 'Lenda Viva de Aldor', cor: 'x' } });
     igual(p.look, { cor: 'x' });
-    p = await ve({ look: { tt: 'Escalador', cor: 'x' } });
-    igual(p.look.tt, 'Escalador');
+    p = await ve({ look: { tt: 'Caça-Ratos', cor: 'x' } });
+    igual(p.look.tt, 'Caça-Ratos');
+    /* v163: título, traje, asas e pet que existem mas não são dele também não aparecem */
+    p = await ve({
+      look: { tt: 'Escalador', cor: 'x', of: 'mag_vazio', arm: 'divina' },
+      cos: { asas: 'asa_dragao', aura: 'aura_infinito' },
+      pet: { id: 'fenix', l: 900 },
+    });
+    igual([p.look, p.cos, p.pet], [{ cor: 'x' }, {}, null]);
     await a.fecha();
     await b.fecha();
   },
@@ -634,17 +651,34 @@ await caso(
       },
       { farm: { plots: [null, 5, { s: {} }], open: X }, farmA: [null, 5, { t: X }], pets: { owned: { lobo: null } } },
     );
-    igual([m.house.lvl, m.house.furn, m.house.yard, m.farmA], [1, [{ id: 'cama', x: 0, y: 99 }], { h0: [2, 27] }, []]);
+    igual([m.house.lvl, m.house.furn, m.house.yard, m.farmA], [1, [], { h0: [2, 27] }, []]);
     const furn = [
         { id: 'cama', x: 12, y: 5, st: 1 },
         { id: 'vitrine', x: 3, y: 4 },
-        { id: 'vitrineG', x: 5, y: 4 },
+        { id: 'vitrine_g', x: 5, y: 4 },
       ],
       vit = { '3,4': { n: 'Lâmina', cls: 'mago', r: 3, ref: 7 }, '5,4': { k: 'rubi_4' } },
       yard = { casa: [14, 7], h3: [9, 20] };
     const b = await vai(
       { lvl: 1, furn, st: { cama: 2 }, yard, vit, est: 'inverno' },
-      { farmA: [{ t: 'vaca', last: 1 }] },
+      {
+        farmA: [{ t: 'vaca', last: 1 }],
+        gems: { rubi_4: 1 },
+        inv: [
+          {
+            uid: 1,
+            slot: 'arma',
+            cls: 'mago',
+            r: 3,
+            ilvl: 5,
+            ref: 7,
+            name: 'Lâmina',
+            main: { atk: 5 },
+            aff: [],
+            sock: [null, null],
+          },
+        ],
+      },
     );
     igual(
       [b.house.furn, b.house.yard, b.house.vit, b.house.est, b.house.st, b.farmA[0].t],

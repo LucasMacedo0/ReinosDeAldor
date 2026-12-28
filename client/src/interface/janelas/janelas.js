@@ -1,6 +1,6 @@
 import '../../jogo/mundo/dona-lia.js'; // ordem de carga
 import { irAte, puxar } from '../../jogo/eventos/puxar.js';
-import { cheb, clamp, esc, fmt, isXmas, $ } from '../../core/util.js';
+import { $, cheb, clamp, esc, fmt, isXmas, pl } from '../../core/util.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { faltaDia } from '../../compartilhado/dias.js';
 import { calcStats, power } from '../../regras/atributos.js';
@@ -416,7 +416,7 @@ function openVisual(t) {
         ['r', 'male', 'Rosto, cabelo e cores'],
       ]
         .map(([k, i, n]) => `<button data-vn="${k}" aria-pressed="${k === a}">${ic(i)}<span>${n}</span></button>`)
-        .join('')}<em>${ic('ficha')} ${fmt(CH.fichas || 0)} fichas</em></div>`,
+        .join('')}<em>${ic('ficha')} ${pl(fmt(CH.fichas || 0), 'ficha', 'fichas')}</em></div>`,
     );
     b.querySelectorAll('[data-vn]').forEach(
       x =>
@@ -465,7 +465,7 @@ $set_openProf(function (kind) {
               .join(', ') + ` · ${r.give.dur / 60000} min`
           : r.give.pet
             ? 'rende 1 peça de equipamento de pet'
-            : `rende ${r.give.n} poções`
+            : `rende ${pl(r.give.n, 'poção', 'poções')}`
       }</small><div class="ning">${Object.entries(r.need)
         .map(
           ([m, q]) =>
@@ -729,7 +729,7 @@ $set_openPets(async function (shop) {
       .map(([n, , v]) => `<li>+${v.toFixed(1).replace('.', ',')}% ${n}</li>`)
       .join(
         '',
-      )}</ul>${cmp ? `<div class="${petItV(i) > petItV(cmp) ? 'up' : 'down'}">${petItV(i) > petItV(cmp) ? '▲ melhor' : '▼ não é melhor'} que ${petItN(cmp)}${cmp.ref ? ' +' + cmp.ref : ''}</div>` : ''}</div><div class="acts">${usado ? '<button class="sbtn" data-pa="tira">Tirar</button>' : `<button class="gbtn" data-pa="poe" ${o ? '' : 'disabled'}>Equipar</button>`}${i.ref < PET_REF ? `<button class="sbtn" data-pa="ref" ${CH.gold >= cu.ouro && fr >= cu.fragmento ? '' : 'disabled'} title="Você tem ${fmt(fr)} fragmentos">Melhorar · ${fmt(cu.ouro)} ouro e ${cu.fragmento} fragmentos</button>` : ''}${usado ? '' : `${i.r < 5 ? `<button class="sbtn" data-pa="fun" ${irm >= 2 ? '' : 'disabled'} title="Junta 3 iguais numa peça da raridade seguinte">Fundir 3 iguais (${Math.min(3, irm + 1)}/3)</button>` : ''}<button class="sbtn" data-pa="ven">Vender · ${fmt(petVenda(i))}</button>`}</div>`;
+      )}</ul>${cmp ? `<div class="${petItV(i) > petItV(cmp) ? 'up' : 'down'}">${petItV(i) > petItV(cmp) ? '▲ melhor' : '▼ não é melhor'} que ${petItN(cmp)}${cmp.ref ? ' +' + cmp.ref : ''}</div>` : ''}</div><div class="acts">${usado ? '<button class="sbtn" data-pa="tira">Tirar</button>' : `<button class="gbtn" data-pa="poe" ${o ? '' : 'disabled'}>Equipar</button>`}${i.ref < PET_REF ? `<button class="sbtn" data-pa="ref" ${CH.gold >= cu.ouro && fr >= cu.fragmento ? '' : 'disabled'} title="Você tem ${pl(fmt(fr), 'fragmento', 'fragmentos')}">Melhorar · ${fmt(cu.ouro)} ouro e ${pl(cu.fragmento, 'fragmento', 'fragmentos')}</button>` : ''}${usado ? '' : `${i.r < 5 ? `<button class="sbtn" data-pa="fun" ${irm >= 2 ? '' : 'disabled'} title="Junta 3 iguais numa peça da raridade seguinte">Fundir 3 iguais (${Math.min(3, irm + 1)}/3)</button>` : ''}<button class="sbtn" data-pa="ven">Vender · ${fmt(petVenda(i))}</button>`}</div>`;
   };
   openWin(
     'Pets',
@@ -745,7 +745,7 @@ $set_openPets(async function (shop) {
               petBonus({ pets: { active: p.id, owned: { [p.id]: o } } }, B);
               return (B[p.stat] || 0).toFixed(1).replace('.', ',');
             })()}%</b> ${STAT_NAMES[p.stat]}</span></div>
-      <div class="acts"><button class="gbtn" data-pa="usa">${at ? 'Guardar' : 'Levar junto'}</button><button class="sbtn" data-pa="come" ${CH.gold >= c1 && o.lvl < PET_NV ? '' : 'disabled'}>${o.lvl >= PET_NV ? 'Nível máximo' : 'Alimentar · ' + fmt(c1)}</button>${lote > 1 ? `<button class="sbtn" data-pa="dez" title="Alimenta 10 vezes seguidas, ou até o ouro acabar">×10</button>` : ''}${lote > 10 ? `<button class="sbtn" data-pa="lote">+${lote} níveis · ${fmt(clote)}</button>` : ''}<button class="${o.lvl >= PET_NV && !o.lado ? 'gbtn' : 'sbtn'}" data-pa="lado" title="Lado Sombrio ou Divino, no nível 1.000">${o.lado ? 'Trocar de lado' : 'Evoluir PET'}</button></div>`
+      <div class="acts"><button class="gbtn" data-pa="usa">${at ? 'Guardar' : 'Levar junto'}</button><button class="sbtn" data-pa="come" ${CH.gold >= c1 && o.lvl < PET_NV ? '' : 'disabled'}>${o.lvl >= PET_NV ? 'Nível máximo' : 'Alimentar · ' + fmt(c1)}</button>${lote > 1 ? `<button class="sbtn" data-pa="dez" title="Alimenta 10 vezes seguidas, ou até o ouro acabar">×10</button>` : ''}${lote > 10 ? `<button class="sbtn" data-pa="lote">+${pl(lote, 'nível', 'níveis')} · ${fmt(clote)}</button>` : ''}<button class="${o.lvl >= PET_NV && !o.lado ? 'gbtn' : 'sbtn'}" data-pa="lado" title="Lado Sombrio ou Divino, no nível 1.000">${o.lado ? 'Trocar de lado' : 'Evoluir PET'}</button></div>`
           : `<div class="npt"><span>${ic('crossed-swords')}<b>25%</b> do seu ataque por golpe</span><span>${ic('sparkles')}<b>+${p.v}%</b> ${STAT_NAMES[p.stat]}</span></div><div class="acts">${p.quest ? '<p class="mut">Vença o Pico do Inverno Eterno, no Santuário das Quests.</p>' : p.event ? '<p class="mut">Derrote o Krampus no evento de Natal.</p>' : shop ? `<button class="gbtn" data-pa="compra" ${CH.gold >= p.price ? '' : 'disabled'}>Adotar · ${fmt(p.price)} ouro</button>` : '<button class="gbtn" data-pa="kaia">Ir até a Kaia para adotar</button>'}</div>`
       }</section>
     <section class="npe"><div class="nseg">${[
@@ -825,7 +825,7 @@ $set_openPets(async function (shop) {
             re();
           },
           compra: () => {
-            if (CH.gold < p.price) return;
+            if (CH.gold < p.price || own[p.id]) return; // dois toques seguidos compravam de novo e o pet voltava ao nível 1
             CH.gold -= p.price;
             own[p.id] = { lvl: 1, eq: {} };
             CH.pets.active = p.id;

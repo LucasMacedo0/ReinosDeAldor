@@ -1,5 +1,5 @@
 import '../casa/quintal-porao-visitas.js'; // ordem de carga
-import { esc, $, fmt, cheb } from '../../core/util.js';
+import { esc, $, fmt, cheb, pl } from '../../core/util.js';
 import { STATS, atkRef, chefeRef, monStats } from '../../regras/atributos.js';
 import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
@@ -41,9 +41,12 @@ function ivRecv(m) {
       break;
     case 'aviso':
       if (INVS[m.c]) IV.pc = m.c;
-      banner('Invasão a caminho!', `Monstros chegam a ${(INVS[IV.pc] || ivC()).nome} em ${m.min} minutos`);
+      banner(
+        'Invasão a caminho!',
+        `Monstros chegam a ${(INVS[IV.pc] || ivC()).nome} em ${pl(m.min, 'minuto', 'minutos')}`,
+      );
       log(
-        `Uma invasão chega a ${(INVS[IV.pc] || ivC()).nome} em ${m.min} minutos. Todos podem defender a cidade!`,
+        `Uma invasão chega a ${(INVS[IV.pc] || ivC()).nome} em ${pl(m.min, 'minuto', 'minutos')}. Todos podem defender a cidade!`,
         'p',
       );
       sfx('bell');
@@ -265,7 +268,7 @@ function ivFim(m) {
         )
           .map(
             (q, j) =>
-              `<div class="row"><div><b>${j + 1}. ${esc(q.n)}</b><small>${q.k} monstros</small></div><span>${q.d}% do dano</span></div>`,
+              `<div class="row"><div><b>${j + 1}. ${esc(q.n)}</b><small>${pl(q.k, 'monstro', 'monstros')}</small></div><span>${q.d}% do dano</span></div>`,
           )
           .join(
             '',

@@ -1,7 +1,7 @@
 import '../heroi/mestres.js'; // ordem de carga
 import { RELOGIO } from '../../core/relogio.js';
 import { INVS, invCidade } from '../../compartilhado/invasao-motor.js';
-import { pick, cheb, fmt, esc, T, today } from '../../core/util.js';
+import { pick, cheb, fmt, esc, T, today, pl } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { $set_track, track } from '../../regras/missoes.js';
 import { FLOORS } from '../../dados/pisos.js';
@@ -863,7 +863,7 @@ function saltaPara(v) {
 const favorDe = id => (CH.favor = CH.favor || {})[id] || 0;
 const PREMIOS_REI = [
   [3, '200 fichas do cassino', () => giveReward({ fichas: 200 })],
-  [6, 'peça de equipamento rara para o seu nível', () => giveReward({ item: rarAte(4, CH.lvl) })],
+  [6, 'uma peça de equipamento boa para o seu nível', () => giveReward({ item: rarAte(4, CH.lvl) })],
   [
     10,
     'traje e arma divinos da sua classe',
@@ -929,12 +929,12 @@ function openRei(n) {
     q.ac === 2
       ? '<p>Você já cumpriu a missão de hoje. O rei terá outra amanhã.</p>'
       : q.ac === 0
-        ? `<div class="row"><div><b>${M.t}</b><small>${esc(R.diz)}</small><small>Recompensa: ${fmt(pr.gold)} ouro, ${pr.fichas} fichas e +1 favor</small></div><button class="gbtn" id="rA">Aceitar</button></div>`
+        ? `<div class="row"><div><b>${M.t}</b><small>${esc(R.diz)}</small><small>Recompensa: ${fmt(pr.gold)} ouro, ${pl(pr.fichas, 'ficha', 'fichas')} e +1 favor</small></div><button class="gbtn" id="rA">Aceitar</button></div>`
         : `<div class="row"><div><b>${M.t}</b><small>${q.n} de ${M.q}</small><div class="tb2"><i style="width:${(100 * q.n) / M.q}%;background:#f2c94c"></i></div></div><button class="gbtn" id="rE" ${q.n >= M.q ? '' : 'disabled'}>Entregar</button></div>`;
   openWin(
     esc(R.nome),
-    `<p class="say">“${esc(q.ac === 1 && q.n >= M.q ? 'Eu sabia que podia contar com você!' : pick(R.fala))}”</p>${iv && iv < 120 ? `<p class="up">O rei avisa: a próxima invasão será em ${INVS[invCidade(IV.prox)].nome} e começa em ${iv} min!</p>` : ''}${REI1 && REI1.n ? `<p class="mut">“Conhece ${esc(REI1.n)}? É o melhor da arena, com ${fmt(REI1.p)} pontos. Será que você o vence?”</p>` : ''}
-    <h4>Missão do dia</h4>${corpo}<h4>Favor do rei: ${fav}</h4>${PREMIOS_REI.map(([k, t], i) => `<div class="row${fav >= k ? '' : ' lk'}"><div><b>${k} favores</b><small>${t}</small></div>${G[id].includes(i) ? '<span class="tag">recebido</span>' : `<button data-pr="${i}" ${fav >= k ? '' : 'disabled'}>Receber</button>`}</div>`).join('')}`,
+    `<p class="say">“${esc(q.ac === 1 && q.n >= M.q ? 'Eu sabia que podia contar com você!' : pick(R.fala))}”</p>${iv && iv < 120 ? `<p class="up">O rei avisa: a próxima invasão será em ${INVS[invCidade(IV.prox)].nome} e começa em ${iv} min!</p>` : ''}${REI1 && REI1.n ? `<p class="mut">“Conhece ${esc(REI1.n)}? É o melhor da arena, com ${pl(fmt(REI1.p), 'ponto', 'pontos')}. Será que você o vence?”</p>` : ''}
+    <h4>Missão do dia</h4>${corpo}<h4>Favor do rei: ${fav}</h4>${PREMIOS_REI.map(([k, t], i) => `<div class="row${fav >= k ? '' : ' lk'}"><div><b>${pl(k, 'favor', 'favores')}</b><small>${t}</small></div>${G[id].includes(i) ? '<span class="tag">recebido</span>' : `<button data-pr="${i}" ${fav >= k ? '' : 'disabled'}>Receber</button>`}</div>`).join('')}`,
     {
       id: 'rei',
       after: b => {
@@ -954,7 +954,7 @@ function openRei(n) {
             q.ac = 2;
             CH.favor[id] = favorDe(id) + 1;
             giveReward(pr);
-            log(`O rei agradece: ${fmt(pr.gold)} ouro, ${pr.fichas} fichas e +1 favor.`, 'y');
+            log(`O rei agradece: ${fmt(pr.gold)} ouro, ${pl(pr.fichas, 'ficha', 'fichas')} e +1 favor.`, 'y');
             openRei(n);
           };
         b.querySelectorAll('[data-pr]').forEach(

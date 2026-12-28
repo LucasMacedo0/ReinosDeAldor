@@ -95,10 +95,11 @@ const STORY = [
       },
       {
         t: 'matar',
+        /* era na Toca dos Lupinos, que hoje abre no nível 500: a história parava no nível 5 */
         qtd: 25,
-        dungeon: 'toca',
-        obj: 'Derrote 25 lobos na Toca dos Lupinos',
-        dialogo: [['Você', 'Os lobos guardavam uma passagem… com runas de gelo. Isso vem do norte.']],
+        dungeon: 'esgotos',
+        obj: 'Derrote 25 monstros nos Esgotos de Aurora, por onde a água do píer passa',
+        dialogo: [['Você', 'Atrás do ninho deles tem uma passagem… com runas de gelo. Isso vem do norte.']],
       },
       {
         t: 'falar',

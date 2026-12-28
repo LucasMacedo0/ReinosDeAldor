@@ -125,7 +125,7 @@ export const QuestSalas = {
           );
         }
       if (mobs < vivos) nasce();
-      ob = `Destrua: ${E.nome} (faltam ${A.length})`;
+      ob = `Destrua: ${E.nome} (${A.length === 1 ? 'falta' : 'faltam'} ${A.length})`;
       fim = !A.length && (!E.choca || !mobs);
     }
     if (E.t === 'sobrevive') {

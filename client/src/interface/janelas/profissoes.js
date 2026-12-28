@@ -1,7 +1,7 @@
 import './pets.js'; // ordem de carga
 import { RELOGIO } from '../../core/relogio.js';
 import { petDrop } from '../../jogo/pets/equipamento.js';
-import { esc } from '../../core/util.js';
+import { esc, pl } from '../../core/util.js';
 import { calcStats } from '../../regras/atributos.js';
 import { statLine } from '../../regras/itens.js';
 import { CH } from '../../servicos/conta.js';
@@ -29,7 +29,7 @@ function openProf(kind) {
               ` por ${r.give.dur / 60000} min`
             : r.give.pet
               ? ' → 1 peça de equipamento de pet'
-              : ` → ${r.give.n} poções`
+              : ` → ${pl(r.give.n, 'poção', 'poções')}`
         }${P2[cat].l < r.lvl ? ` · requer nível ${r.lvl}` : ''}</small></div>${kind === cat ? `<button data-cr="${cat}:${r.id}" ${ok ? '' : 'disabled'}>Criar</button>` : ''}</div>`;
       })
       .join('');

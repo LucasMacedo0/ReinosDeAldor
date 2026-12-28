@@ -1,6 +1,6 @@
 import './forja.js'; // ordem de carga
 import { RELOGIO } from '../../core/relogio.js';
-import { fmt, esc } from '../../core/util.js';
+import { esc, fmt, pl, pls } from '../../core/util.js';
 import { calcStats, lento, LENTO, wheelPoints, STATS } from '../../regras/atributos.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { STAT_NAMES, RING_REQ, WHEEL_CORE, wheelFor, CLASSES } from '../../dados/classes/base.js';
@@ -73,7 +73,7 @@ function rodaZera() {
   if (CH.gold < p) return alertWin(`Faltam ${fmt(p - CH.gold)} de ouro para redistribuir os pontos.`);
   openWin(
     'Redistribuir pontos',
-    `<p>Todos os <b>${fmt(spentPts())}</b> pontos voltam para você escolher de novo.</p><p>Preço: <b class="gold">${fmt(p)} ouro</b> · você tem ${fmt(CH.gold)}.</p><div class="acts"><button class="gbtn" id="rzS">Redistribuir</button><button class="sbtn" id="rzN">Voltar</button></div>`,
+    `<p>Todos os <b>${fmt(spentPts())}</b> ${pls(fmt(spentPts()), 'ponto', 'pontos')} voltam para você escolher de novo.</p><p>Preço: <b class="gold">${fmt(p)} ouro</b> · você tem ${fmt(CH.gold)}.</p><div class="acts"><button class="gbtn" id="rzS">Redistribuir</button><button class="sbtn" id="rzN">Voltar</button></div>`,
     {
       after: b => {
         b.querySelector('#rzN').onclick = () => openWheel();
@@ -323,7 +323,7 @@ function openWheel() {
       rk = CH.wheel[n.id] || 0,
       max = n.max ?? Infinity,
       ok = wheelSel === 'core' || open(n.ring);
-    const det = `<h4>${esc(n.n)}</h4><p>${wheelSel === 'core' ? `Sem limite de pontos. Cada ponto dá +${String(n.v).replace('.', ',')}% a todo o dano e à vida. Os nódulos menores rendem mais.` : `+${n.v}% de ${STAT_NAMES[n.stat]}${n.stat2 ? ` e +${n.v2}% de ${STAT_NAMES[n.stat2]}` : ''} por ponto · anel ${n.ring}${ok ? '' : ` (bloqueado: precisa de ${RING_REQ[n.ring]} pontos nos anéis internos)`}`}</p><p class="rew">Atual: +${pct1(LENTO[n.stat] ? lento(n, rk) : rk * n.v)}%${n.stat2 ? ' de cada' : ''}${max !== Infinity ? ` · ${fmt(rk)} de ${fmt(max)} pontos` : ''}</p>${wNota[n.stat] ? `<p class="mut">${wNota[n.stat]}</p>` : ''}
+    const det = `<h4>${esc(n.n)}</h4><p>${wheelSel === 'core' ? `Sem limite de pontos. Cada ponto dá +${String(n.v).replace('.', ',')}% a todo o dano e à vida. Os nódulos menores rendem mais.` : `+${n.v}% de ${STAT_NAMES[n.stat]}${n.stat2 ? ` e +${n.v2}% de ${STAT_NAMES[n.stat2]}` : ''} por ponto · anel ${n.ring}${ok ? '' : ` (bloqueado: precisa de ${pl(RING_REQ[n.ring], 'ponto', 'pontos')} nos anéis internos)`}`}</p><p class="rew">Atual: +${pct1(LENTO[n.stat] ? lento(n, rk) : rk * n.v)}%${n.stat2 ? ' de cada' : ''}${max !== Infinity ? ` · ${fmt(rk)} de ${pl(fmt(max), 'ponto', 'pontos')}` : ''}</p>${wNota[n.stat] ? `<p class="mut">${wNota[n.stat]}</p>` : ''}
   <div class="acts">${[1, 100, ...(total > 5000 ? ['10%', '50%'] : [10])].map(k => `<button class="gbtn" data-add="${k}" ${ok && free > 0 && rk < max ? '' : 'disabled'}>${typeof k === 'string' ? k : '+' + k}</button>`).join('')}<button class="gbtn" data-add="max" ${ok && free > 0 && rk < max ? '' : 'disabled'}>Máx.</button></div>`;
     openWin(
       `Roda de Habilidades · ${spec.n}${pv ? ' (prévia)' : ''}`,
@@ -331,7 +331,7 @@ function openWheel() {
   ${
     pv
       ? det.replace(/<div class="acts">[\s\S]*$/, '')
-      : `<div class="pts"><b>${fmt(free)}</b> pontos livres <span class="mut">de ${fmt(total)}</span></div>${det}<div class="acts"><button class="sbtn" id="wIgual" ${free > 0 ? '' : 'disabled'}>Dividir os livres por igual</button><button class="sbtn" id="wReset">Redistribuir pontos · ${fmt(rodaPreco())} ouro</button></div>${
+      : `<div class="pts"><b>${fmt(free)}</b> ${pls(fmt(free), 'ponto livre', 'pontos livres')} <span class="mut">de ${fmt(total)}</span></div>${det}<div class="acts"><button class="sbtn" id="wIgual" ${free > 0 ? '' : 'disabled'}>Dividir os livres por igual</button><button class="sbtn" id="wReset">Redistribuir pontos · ${fmt(rodaPreco())} ouro</button></div>${
           Object.keys(soma).length
             ? `<h4>Tudo o que a roda dá</h4><div class="wsoma">${Object.entries(soma)
                 .sort((a, b) => b[1] - a[1])

@@ -1,5 +1,5 @@
 import '../../servicos/progresso-offline.js'; // ordem de carga
-import { fmt, esc, MAXLVL, isXmas, $ } from '../../core/util.js';
+import { fmt, esc, MAXLVL, isXmas, $, pl } from '../../core/util.js';
 import { xpFor, calcStats, xpPenalty, danoRoda, OURO_DG, DG_XP, monStats } from '../../regras/atributos.js';
 import { genItem } from '../../regras/itens.js';
 import { CH, ACCT, fixChar, $set_CH } from '../../servicos/conta.js';
@@ -43,18 +43,21 @@ async function enterGame(c, volta) {
   }
   log(`Bem-vindo a Aldor, ${CH.name}!`, 'b');
   if (CH._mback) {
-    log(`As montarias saíram do jogo. Você recebeu ${fmt(CH._mback)} fichas de volta.`, 'y');
+    log(`As montarias saíram do jogo. Você recebeu ${pl(fmt(CH._mback), 'ficha', 'fichas')} de volta.`, 'y');
     delete CH._mback;
   }
   if (CH._wback) {
     log(
-      `A roda mudou: os nódulos menores aceitam muito mais pontos. Os seus ${fmt(CH._wback)} pontos do meio voltaram para você distribuir.`,
+      `A roda mudou: os nódulos menores aceitam muito mais pontos. Os seus ${pl(fmt(CH._wback), 'ponto', 'pontos')} do meio voltaram para você distribuir.`,
       'y',
     );
     delete CH._wback;
   }
   if (CH._trf) {
-    log(`Os trajes da sua classe foram trocados por 12 novos. Você recebeu ${fmt(CH._trf)} fichas de volta.`, 'y');
+    log(
+      `Os trajes da sua classe foram trocados por 12 novos. Você recebeu ${pl(fmt(CH._trf), 'ficha', 'fichas')} de volta.`,
+      'y',
+    );
     delete CH._trf;
   }
   if (CH.login && !CH.login.claimed) log('Recompensa de login disponível em Missões!', 'y');

@@ -1,6 +1,6 @@
 /* A COMITIVA (v136): a janela da jornada, a expedição na tela e os prêmios. O servidor decide tudo. */
 import './sobrevivencia.js'; // ordem de carga
-import { $ } from '../../core/util.js';
+import { $, pl } from '../../core/util.js';
 import { CH, salvaJa } from '../../servicos/conta.js';
 import { now, MAP, RUN } from '../../core/estado.js';
 import { openWin, uiCloseAll, log } from '../../interface/base.js';
@@ -336,7 +336,7 @@ function fim(m) {
   if (m.fe && m.cid === CH.id) {
     evGanhou(m.fe);
     m.g = evRendeu(m);
-    log(`Comitiva: etapa vencida. +${m.selos} selos.${m.g ? ` ${m.g}.` : ''}`, 'y');
+    log(`Comitiva: etapa vencida. +${pl(m.selos, 'selo', 'selos')}.${m.g ? ` ${m.g}.` : ''}`, 'y');
     salvaJa();
   }
   if (meu && m.s) entrega(m.s);
@@ -345,7 +345,7 @@ function fim(m) {
   const E = CO_ETAPAS[m.etapa],
     f = document.createElement('div');
   f.className = 'sv-fim';
-  f.innerHTML = `<div class="sv-res co-res"><div><small>${E.n}</small><h3>${m.venceu ? (m.ultima ? '🔥 A Coroa queimou!' : 'Etapa vencida!') : 'A comitiva caiu'}</h3><p>${m.venceu ? (m.andou ? `✦ +${m.selos} selos${m.g ? ` · ${m.g}` : ''}` : m.lutou ? 'Você já tinha passado desta etapa.' : 'Para avançar é preciso lutar junto.') : 'Descansem e tentem de novo quando quiserem.'}</p><button class="gbtn big" id="svOk">Continuar</button></div></div>`;
+  f.innerHTML = `<div class="sv-res co-res"><div><small>${E.n}</small><h3>${m.venceu ? (m.ultima ? '🔥 A Coroa queimou!' : 'Etapa vencida!') : 'A comitiva caiu'}</h3><p>${m.venceu ? (m.andou ? `✦ +${pl(m.selos, 'selo', 'selos')}${m.g ? ` · ${m.g}` : ''}` : m.lutou ? 'Você já tinha passado desta etapa.' : 'Para avançar é preciso lutar junto.') : 'Descansem e tentem de novo quando quiserem.'}</p><button class="gbtn big" id="svOk">Continuar</button></div></div>`;
   L.el.append(f);
   f.querySelector('#svOk').onclick = () => {
     L.el.querySelector('#svSair').click();

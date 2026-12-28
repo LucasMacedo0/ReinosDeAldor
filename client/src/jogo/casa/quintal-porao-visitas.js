@@ -1,5 +1,5 @@
 import '../pets/lados.js'; // ordem de carga
-import { esc, pick, T, fmt, $, D4, cheb, ri, clamp } from '../../core/util.js';
+import { $, D4, T, cheb, clamp, esc, fmt, pick, pl, ri } from '../../core/util.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { calcStats, STATS, monStats } from '../../regras/atributos.js';
 import '../../regras/itens.js';
@@ -936,7 +936,10 @@ async function openPorao() {
   uiMapChanged();
   sfx('door');
   banner('Porão secreto', `${porDados().n}º subsolo`);
-  log(`Clique na terra ao lado de um lugar aberto para cavar. Você tem ${porDados().q} escavadas hoje.`, 'b');
+  log(
+    `Clique na terra ao lado de um lugar aberto para cavar. Você tem ${pl(porDados().q, 'escavada', 'escavadas')} hoje.`,
+    'b',
+  );
   porBarra();
 }
 function porBarra() {

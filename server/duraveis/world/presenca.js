@@ -1,10 +1,16 @@
 /* Presença: entrada no mundo, posição, golpes vistos, cura do grupo, inspeção e gestos. */
 import { APPV } from '../../config.js';
+import { CLASSES } from '../../regras.js';
 import { clip, small } from '../../comum/texto.js';
 import { guildaDe } from '../../servicos/guilda.js';
 import { freio } from '../../servicos/limites.js';
 
 /* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
+/* especialização da própria classe: a de outra aparecia errada para quem inspecionava */
+const specDe = (cls, s) => {
+  const L = (CLASSES[cls] || CLASSES.guerreiro).specs;
+  return (L.find(q => q.id === s) || L[0]).id;
+};
 const CIDADES = /^c:(nevalia|aurora|porto)$/;
 
 export const mensagensPresenca = {
@@ -54,10 +60,23 @@ export const mensagensPresenca = {
     save();
     const inf = {
       ...this.visual(a, { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120) }),
-      spec: clip(m.spec, 16),
+      spec: specDe(a.cls, m.spec),
       r: Math.max(0, Math.min(5, m.r | 0)),
       w: Array.isArray(m.w) ? [5, 15, 15, 5].map((x, i) => Math.max(0, Math.min(x, m.w[i] | 0))) : undefined,
     };
+    /* apareceu com algo que ainda não está no salvamento? Quem acabou de comprar salva em seguida: olha de novo daqui a pouco */
+    const vez = m.rv | 0;
+    if (!a.adm && vez < 2 && !freio('rv' + a.uid, 4, 60e3) && this.faltou(m, inf))
+      setTimeout(
+        () => {
+          const q = this.all().find(([w, b]) => w === ws && b.cid === m.cid);
+          if (!q) return;
+          q[1].lt = 0;
+          ws.serializeAttachment(q[1]);
+          this.webSocketMessage(ws, JSON.stringify({ ...m, rv: vez + 1 }));
+        },
+        vez ? 15e3 : 5e3,
+      );
     const o0 = this.info.get(a.uid) || {},
       { snap: sn0, ...rest0 } = o0;
     if (JSON.stringify(inf) !== JSON.stringify(rest0)) {
@@ -101,6 +120,7 @@ export const mensagensPresenca = {
         mudo: this.mudoAte(a.uid),
       });
       this.px.volta(a, ws);
+      this.px.atrasado(a, ws).catch(e => this.falha('prêmio atrasado', e));
       this.ejSolta(a.uid);
       this.visita(a);
       this.send(ws, this.invProx());
@@ -120,14 +140,16 @@ export const mensagensPresenca = {
   pos({ ws, a, m, t, save }) {
     const old = a.map,
       novo = clip(m.map, 60);
+    /* só os nomes que o jogo usa: cidade, estrada, salão da guilda e dungeon em grupo */
+    if (novo && !/^(c:|g:|gs:)[\w:.-]{1,56}$/.test(novo)) return;
     /* trocar de mapa manda a ficha de todo mundo de lá: ninguém troca 12 vezes em 10 segundos jogando */
     if (novo !== old && freio('mp' + a.uid, 12, 10e3)) return;
     a.map = novo;
     /* temporada: ir de uma cidade direto para outra é portal, e a encomenda se perde */
     if (a.tpc && old !== a.map && CIDADES.test(old) && CIDADES.test(a.map)) a.tpc = null;
     if (/^gs:/.test(a.map) && !(a.g && a.map === 'gs:' + a.g.i)) a.map = '';
-    a.x = m.x | 0;
-    a.y = m.y | 0;
+    a.x = Math.max(-5, Math.min(2000, m.x | 0));
+    a.y = Math.max(-5, Math.min(2000, m.y | 0));
     a.dir = m.dir & 3;
     a.rn = Array.isArray(m.r) ? [clip(m.r[0], 40), Math.max(1, m.r[1] | 0)] : undefined;
     this.tpAnda(a, old, t);
@@ -160,18 +182,33 @@ export const mensagensPresenca = {
   },
   /* habilidade ou ataque: os outros veem o efeito */
   act({ ws, a, m }) {
-    const ts = Array.isArray(m.ts)
-      ? m.ts
-          .slice(0, 8)
-          .filter(Array.isArray)
-          .map(q => [q[0] | 0, q[1] | 0])
-      : [];
-    this.near(ws, a, { t: 'act', id: a.uid, s: clip(m.s, 8), x: m.x | 0, y: m.y | 0, d: m.d & 3, ts });
+    /* cada efeito é desenhado no aparelho de quem está perto */
+    if (freio('ac' + a.uid, 45, 1200)) return;
+    const perto = (v, c, r) => Math.max(c - r, Math.min(c + r, v | 0)),
+      ts = Array.isArray(m.ts)
+        ? m.ts
+            .slice(0, 8)
+            .filter(Array.isArray)
+            .map(q => [perto(q[0], a.x, 24), perto(q[1], a.y, 24)])
+        : [];
+    this.near(ws, a, {
+      t: 'act',
+      id: a.uid,
+      s: clip(m.s, 8),
+      x: perto(m.x, a.x, 12),
+      y: perto(m.y, a.y, 12),
+      d: m.d & 3,
+      ts,
+    });
   },
   /* cura da Sacerdotisa: chega a quem é do mesmo grupo, no mesmo mapa e perto */
   cura({ a, m }) {
-    const v = Math.min(0.35, +m.v || 0),
-      n = Date.now();
+    const n = Date.now(),
+      q = (this.curaQ = this.curaQ || new Map()).get(a.uid) || { v: 1.4, t: n };
+    /* a habilidade mais forte dá um terço da vida de uma vez; sem parar, a média de uma Sacerdotisa de verdade fica bem abaixo disto */
+    q.v = Math.min(1.4, q.v + ((n - q.t) / 1000) * 0.4);
+    q.t = n;
+    const v = Math.min(0.35, +m.v || 0, q.v);
     if (
       !(v > 0) ||
       !a.party ||
@@ -181,6 +218,9 @@ export const mensagensPresenca = {
     )
       return;
     this.ctm.set(a.uid, n);
+    q.v -= v;
+    this.curaQ.set(a.uid, q);
+    if (this.curaQ.size > 300) this.curaQ.delete(this.curaQ.keys().next().value);
     for (const [w, b] of this.all())
       if (
         b.uid !== a.uid &&
@@ -202,9 +242,9 @@ export const mensagensPresenca = {
     }
   },
   // enquanto a janela estiver aberta, cada troca de set chega na hora
-  inspr({ ws, a, m }) {
+  async inspr({ ws, a, m }) {
     const to = this.all().find(([, b]) => b.uid === +m.to && b.insp === a.uid),
-      d = small(m.d, 5000);
+      d = to ? await this.inspReal(a, small(m.d, 5000)) : null;
     if (to && d) this.send(to[0], { t: 'inspr', id: a.uid, lvl: a.lvl, d });
     else if (!to) this.send(ws, { t: 'inspf', id: +m.to });
   },

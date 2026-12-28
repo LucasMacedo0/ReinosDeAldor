@@ -1,6 +1,6 @@
 import './dungeon-grupo.js'; // ordem de carga
 import { SEGUE, segue } from '../jogo/heroi/seguir.js';
-import { $, cheb, fmt, esc, T } from '../core/util.js';
+import { $, cheb, fmt, esc, T, pl } from '../core/util.js';
 import { RELOGIO } from '../core/relogio.js';
 import { STATS, chefeRef, calcStats } from '../regras/atributos.js';
 import { genItem } from '../regras/itens.js';
@@ -294,23 +294,23 @@ function giveReward(r) {
   }
   if (r.fichas) {
     CH.fichas = (CH.fichas || 0) + r.fichas;
-    L.push(`${fmt(r.fichas)} fichas`);
+    L.push(`${pl(fmt(r.fichas), 'ficha', 'fichas')}`);
   }
   if (r.ph) {
     CH.ph += r.ph;
-    L.push(`${r.ph} poções de vida`);
+    L.push(`${pl(r.ph, 'poção', 'poções')} de vida`);
   }
   if (r.pm) {
     CH.pm += r.pm;
-    L.push(`${r.pm} poções de mana`);
+    L.push(`${pl(r.pm, 'poção', 'poções')} de mana`);
   }
   if (r.gemas) {
     for (let i = 0; i < r.gemas; i++) giveGem(3);
-    L.push(`${r.gemas} gemas lapidadas`);
+    L.push(pl(r.gemas, 'gema lapidada', 'gemas lapidadas'));
   }
   if (r.mat && MATS[r.mat]) {
-    CH.mats[r.mat] = (CH.mats[r.mat] || 0) + r.matN;
-    L.push(`${fmt(r.matN)} ${MATS[r.mat].n}`);
+    CH.mats[r.mat] = (CH.mats[r.mat] || 0) + (+r.matN || 1);
+    L.push(`${fmt(+r.matN || 1)} ${MATS[r.mat].n}`);
   }
   if (r.item != null) {
     const it = genItem(Math.max(1, r.nv || CH.lvl), CH.cls, { r: r.item });
@@ -323,7 +323,7 @@ function giveReward(r) {
     if (c) {
       if (M.owned.includes(c.id)) {
         CH.fichas = (CH.fichas || 0) + Math.round(c.p / 2);
-        L.push(`${fmt(Math.round(c.p / 2))} fichas (você já tinha ${c.n})`);
+        L.push(`${pl(fmt(Math.round(c.p / 2)), 'ficha', 'fichas')} (você já tinha ${c.n})`);
       } else {
         M.owned.push(c.id);
         L.push(c.n);
@@ -348,16 +348,22 @@ function openGift() {
         i.onkeydown = e => e.stopPropagation();
         b.querySelector('#gfF').onsubmit = async e => {
           e.preventDefault();
-          if (!needNet()) return;
+          const bt = b.querySelector('#gfF button'),
+            dono = CH;
+          if (!needNet() || bt.disabled) return;
+          if (!i.value.trim()) return void (b.querySelector('#gfE').textContent = 'Escreva o código.');
+          bt.disabled = true;
           try {
-            const r = await api('gift', { method: 'POST', body: { code: i.value, eu: CH.id } }),
-              L = giveReward(r.reward);
+            const r = await api('gift', { method: 'POST', body: { code: i.value, eu: CH.id } });
+            if (CH !== dono) return;
+            const L = giveReward(r.reward);
             openWin(
               'Presente recebido!',
               `${r.reward.msg ? `<p class="say">“${esc(r.reward.msg)}”</p>` : ''}${L.map(t => `<div class="row"><b>${esc(t)}</b></div>`).join('')}<div class="acts"><button class="gbtn" data-x>Oba!</button></div>`,
             );
           } catch (er) {
             b.querySelector('#gfE').textContent = er.message;
+            bt.disabled = false;
           }
         };
       },

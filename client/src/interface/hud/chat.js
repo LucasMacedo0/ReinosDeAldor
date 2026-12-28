@@ -1,5 +1,5 @@
 import '../../adm/painel-online.js'; // ordem de carga
-import { $, esc } from '../../core/util.js';
+import { $, esc, pl } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
 import { api } from '../../servicos/nuvem.js';
 import { now, P, MAP, RUN } from '../../core/estado.js';
@@ -322,7 +322,7 @@ async function modCmd(cmd, rest) {
         ban: `${r.login} foi banido${r.online ? ' e desconectado' : ''}.`,
         unban: `${r.login} foi desbanido e já pode entrar.`,
         kick: r.online ? `${r.login} foi expulso.` : `${r.login} não está online.`,
-        mute: `${r.login} ficou sem falar por ${r.min} minutos.`,
+        mute: `${r.login} ficou sem falar por ${pl(r.min, 'minuto', 'minutos')}.`,
         unmute: `${r.login} já pode falar de novo.`,
       }[act],
     );

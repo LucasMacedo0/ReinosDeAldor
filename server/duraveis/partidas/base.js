@@ -28,6 +28,23 @@ export class Partidas {
     if (s) this.w.send(s[0], o);
   }
 
+  /* fim de partida: quem estava sem conexão nessa hora recebe o resultado quando voltar. Antes o prêmio da semana ficava marcado como
+     recebido e nunca chegava */
+  entrega(p, o) {
+    if (this.sock(p.uid)) return this.to(p.uid, o);
+    if (p.uid > 0 && !o.tst)
+      this.w.ctx.storage.put('xf' + p.uid, { o: { ...o, tarde: 1, cid: p.cid || '' }, t: Date.now() }).catch(() => {});
+  }
+
+  async atrasado(a, ws) {
+    const k = 'xf' + a.uid,
+      r = await this.w.ctx.storage.get(k);
+    if (!r) return;
+    if (r.o.cid && r.o.cid !== a.cid && Date.now() - r.t < 7 * 864e5) return; // é de outro personagem da conta: espera por ele
+    await this.w.ctx.storage.delete(k);
+    if (Date.now() - r.t < 7 * 864e5) this.w.send(ws, r.o);
+  }
+
   allIn(I, o) {
     const t = JSON.stringify(o);
     for (const [ws, a] of this.w.all())

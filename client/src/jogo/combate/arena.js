@@ -1,5 +1,5 @@
 import '../mundo/entradas.js'; // ordem de carga
-import { esc, $, fmt, cheb, pick, T, MAXLVL, clamp } from '../../core/util.js';
+import { esc, $, fmt, cheb, pick, T, MAXLVL, clamp, pl, pls } from '../../core/util.js';
 import { STATS, calcStats, $set_STATS } from '../../regras/atributos.js';
 import { genItem } from '../../regras/itens.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
@@ -128,7 +128,7 @@ function openArena() {
   openWin(
     'Arena de Aldor',
     `<div class="tabs"><button data-at2="pvp" aria-pressed="${arTab === 'pvp'}">⚔ PvP online</button><button data-at2="bots" aria-pressed="${arTab === 'bots'}">🤖 Treino contra bots</button></div>
-    <p class="mut">Ranking: <b class="gold">${fmt(R.pts)}</b> pontos · ${arenaRank(R.pts)} · ${R.w} vitórias, ${R.l} derrotas.</p>${arTab === 'pvp' ? pvp : bots}`,
+    <p class="mut">Ranking: <b class="gold">${fmt(R.pts)}</b> ${pls(fmt(R.pts), 'ponto', 'pontos')} · ${arenaRank(R.pts)} · ${pl(R.w, 'vitória', 'vitórias')}, ${pl(R.l, 'derrota', 'derrotas')}.</p>${arTab === 'pvp' ? pvp : bots}`,
     {
       wide: 1,
       after: b => {

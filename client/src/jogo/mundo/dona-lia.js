@@ -1,5 +1,5 @@
 import '../../interface/hud/arranjo.js'; // ordem de carga
-import { today, esc, fmt } from '../../core/util.js';
+import { today, esc, fmt, pl } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
 import { calcStats, wheelPoints } from '../../regras/atributos.js';
 import { itemScore } from '../../regras/itens.js';
@@ -48,7 +48,7 @@ function liaDicas() {
   if (liv > 0)
     ad(
       'star-swirl',
-      `Você está andando por aí com <b>${fmt(liv)} pontos</b> parados na Roda! Eu, no seu lugar, não dormia.`,
+      `Você está andando por aí com <b>${pl(fmt(liv), 'ponto', 'pontos')}</b> parados na Roda! Eu, no seu lugar, não dormia.`,
       'Abrir a Roda',
       () => openWheel(),
     );
@@ -77,7 +77,7 @@ function liaDicas() {
     const m = Math.round((IV.prox - RELOGIO.agora()) / 60000);
     ad(
       'troll',
-      `Ouvi dizer que os monstros atacam <b>${INVS[invCidade(IV.prox)].nome}</b> em ${m >= 60 ? `${Math.floor(m / 60)} h e ${m % 60} min` : m + ' min'}. Quem defende ganha ouro, fichas e até item.`,
+      `Ouvi dizer que os monstros atacam <b>${INVS[invCidade(IV.prox)].nome}</b> em ${m >= 60 ? `${Math.floor(m / 60)} h e ${m % 60} min` : m + ' min'}. Quem defende ganha ouro, fichas e poções.`,
     );
   }
   if (SOC.boss)

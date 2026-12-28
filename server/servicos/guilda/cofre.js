@@ -154,6 +154,15 @@ async function compra({ u, b, m, now, one, run, ok, gid, g }) {
     cp0,
   );
   if (!r.meta.changes) return err('Faltam moedas da guilda.');
+  /* elixir da guilda: até quando ele vale fica anotado no personagem. Sem isto o salvamento não aceita o efeito */
+  if (it[6].buff)
+    await run(
+      `UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.gu', json_patch(COALESCE(json_extract(srv, '$.gu'), '{}'), json_object(?1, MIN(?2 + 21600000, MAX(?2, COALESCE(json_extract(srv, '$.gu."' || ?1 || '"'), 0)) + 3600000)))) WHERE user_id = ?3 AND id = ?4`,
+      it[6].n,
+      now,
+      u.id,
+      String(b.id || ''),
+    );
   return ok({ premio: it[6], nome: it[1] });
 }
 

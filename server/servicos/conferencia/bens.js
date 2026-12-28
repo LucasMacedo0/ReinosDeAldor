@@ -1,14 +1,13 @@
 /* Conferência (v158): o que se compra com ouro e não entrava na conta da riqueza. Sem isto dava para escrever no salvamento uma
    casa pronta, a horta aberta ou todas as habilidades, sem gastar nada. Conta 80% do preço: quem comprou nunca passa do limite. */
-import { BAITS, CLASSES, MOVEL_P, RARITIES, RODS, SPEC_SKILLS } from '../../regras.js';
+import { BAITS, CLASSES, MOVEL_P, RARITIES, RODS, SEMENTE_P, SPEC_SKILLS } from '../../regras.js';
 import { itensDe } from './itens.js';
 import { clampN, num, tem } from './base.js';
 
 /* estação da casa: o nível L custa base × L³ em ouro */
 export const ESTACAO = { bigorna: 2000, caldeirao: 1500, fornalha: 1800, altar: 4000, bau: 1000, cama: 1200 };
 const CANTEIRO = [0, 0, 0, 0, 2000, 8000, 30000, 120000],
-  BICHO = { galinha: 600, ovelha: 3000, vaca: 4500, porco: 9000 },
-  SEMENTE = { morango: 300, flor_l: 520, abobora: 1200, raiz_d: 4000, estrela: 25000 };
+  BICHO = { galinha: 600, ovelha: 3000, vaca: 4500, porco: 9000 };
 const HAB = {},
   HAB_NV = {};
 for (const L of [...Object.values(SPEC_SKILLS), ...Object.values(CLASSES).map(q => q.skills || [])])
@@ -29,7 +28,7 @@ export function bens(c) {
   const f = obj(c.farm);
   for (let i = 4; i < Math.min(8, num(f.open)); i++) v += CANTEIRO[i];
   for (const a of Array.isArray(c.farmA) ? c.farmA : []) if (a && tem(BICHO, a.t)) v += BICHO[a.t];
-  for (const k in SEMENTE) v += Math.max(0, num(obj(c.seeds)[k])) * SEMENTE[k];
+  for (const k in SEMENTE_P) v += Math.max(0, num(obj(c.seeds)[k])) * SEMENTE_P[k];
   v += moveis(c) + vVara(c.rod) / 0.8;
   const isca = obj(c.bait),
     I = BAITS.find(q => q.id === isca.id);

@@ -264,7 +264,7 @@ export const Batalha = {
       fora: p.fora,
     }));
     for (const p of I.P.values())
-      this.to(p.uid, {
+      this.entrega(p, {
         t: 'xf',
         tst: I.tst,
         k: 'batalha',

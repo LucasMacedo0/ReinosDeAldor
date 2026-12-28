@@ -1,5 +1,5 @@
 import './hoje.js'; // ordem de carga
-import { $, esc, fmt, T, pick } from '../../core/util.js';
+import { $, esc, fmt, T, pick, pl } from '../../core/util.js';
 import { CH, ACCT, saveAcct } from '../../servicos/conta.js';
 import { api, cloudFlush } from '../../servicos/nuvem.js';
 import { CLASSES } from '../../dados/classes/base.js';
@@ -498,7 +498,7 @@ function openEstilo(t) {
     bt = (meu, uso, id, p) =>
       meu
         ? `<button class="${uso ? 'sbtn' : 'gbtn'}" data-us="${id}">${uso ? 'Tirar' : 'Usar'}</button>`
-        : `<button class="gbtn" data-co="${id}" ${fi >= p ? '' : 'disabled'}>${fmt(p)} fichas</button>`;
+        : `<button class="gbtn" data-co="${id}" ${fi >= p ? '' : 'disabled'}>${pl(fmt(p), 'ficha', 'fichas')}</button>`;
   const B = {
     tinta: () => {
       const at = ESTI.a === 'of' ? L.tin | 0 : on.ta | 0;
@@ -527,7 +527,7 @@ function openEstilo(t) {
       .map(([k, n]) => `<button data-et="${k}" aria-pressed="${ESTI.t === k}">${n}</button>`)
       .join(
         '',
-      )}</div><em class="fch">${ic('ficha', 'inl')} ${fmt(fi)} fichas</em></div>${B[ESTI.t]()}<div class="acts"><button class="sbtn" id="esG">Guarda-roupa</button></div>`,
+      )}</div><em class="fch">${ic('ficha', 'inl')} ${pl(fmt(fi), 'ficha', 'fichas')}</em></div>${B[ESTI.t]()}<div class="acts"><button class="sbtn" id="esG">Guarda-roupa</button></div>`,
     {
       ico: 'sparkles',
       cls: 'grande',
@@ -700,7 +700,7 @@ async function openPresentear(f) {
           : COSM.filter(c => c.t === PRES.tab && c.id in d.precos.cos).map(c => [c.id, c.n, d.precos.cos[c.id]]);
     openWin(
       'Presentear ' + esc(d.nome),
-      `<p>${esc(d.nome)} é ${(CLASSES[d.cls] || {}).nome || 'herói'}. Você tem <b>${fmt(fi)} fichas</b>.</p><div class="tabs">${[
+      `<p>${esc(d.nome)} é ${(CLASSES[d.cls] || {}).nome || 'herói'}. Você tem <b>${pl(fmt(fi), 'ficha', 'fichas')}</b>.</p><div class="tabs">${[
         ['of', 'Trajes'],
         ['asas', 'Asas'],
         ['aura', 'Auras'],
@@ -710,7 +710,7 @@ async function openPresentear(f) {
         .map(([k, n]) => `<button data-pt="${k}" aria-pressed="${PRES.tab === k}">${n}</button>`)
         .join(
           '',
-        )}</div><div class="estG pres">${L.map(([id, n, p]) => `<div>${PRES.tab === 'of' ? `<canvas width="96" height="96" data-pm="${id}"></canvas>` : ''}<b>${n}</b>${tem.has(id) ? '<span class="mut">já tem</span>' : `<button class="gbtn" data-pd="${id}" ${fi >= p ? '' : 'disabled'}>${fmt(p)} fichas</button>`}</div>`).join('')}</div>`,
+        )}</div><div class="estG pres">${L.map(([id, n, p]) => `<div>${PRES.tab === 'of' ? `<canvas width="96" height="96" data-pm="${id}"></canvas>` : ''}<b>${n}</b>${tem.has(id) ? '<span class="mut">já tem</span>' : `<button class="gbtn" data-pd="${id}" ${fi >= p ? '' : 'disabled'}>${pl(fmt(p), 'ficha', 'fichas')}</button>`}</div>`).join('')}</div>`,
       {
         cls: 'grande',
         ico: 'present',
@@ -791,17 +791,22 @@ function presAbre() {
     {
       ico: 'present',
       after: b =>
-        (b.querySelector('#prS').onclick = async () => {
-          const t = TRAJE[q.item];
+        (b.querySelector('#prS').onclick = async e => {
+          const bt = e.currentTarget,
+            dono = CH,
+            t = TRAJE[q.item];
           if (q.tipo === 'of' && t && t.cls !== CH.cls)
             return alertWin(
               `Este traje é de ${(CLASSES[t.cls] || {}).nome}. Entre com um herói dessa classe para abrir.`,
             );
+          if (bt.disabled) return;
+          bt.disabled = true;
           try {
             await api('presentes', { method: 'POST', body: { a: 'abre', id: q.id, eu: CH.id } });
           } catch (e) {
             return alertWin(esc(e.message));
           }
+          if (CH !== dono) return;
           const w = wardOf(),
             M = cosmOf(CH);
           if (q.tipo === 'of') {

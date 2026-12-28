@@ -187,7 +187,9 @@ async function farmFecha() {
       r = Math.max(0, f.r - u);
     d.querySelector('i').style.width = (r / OFF_MAX) * 100 + '%';
     d.querySelector('span').textContent =
-      r < 60e3 ? 'O tempo acabou. Venha buscar os ganhos!' : `farmando há ${durTxt(u)} · faltam ${durTxt(r)}`;
+      r < 60e3
+        ? 'O tempo acabou. Venha buscar os ganhos!'
+        : `farmando há ${durTxt(u)} · ${/^1 /.test(durTxt(r)) ? 'falta' : 'faltam'} ${durTxt(r)}`;
   };
   pinta();
   const t = setInterval(pinta, 15000);

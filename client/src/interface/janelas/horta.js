@@ -1,5 +1,5 @@
 import './pesca.js'; // ordem de carga
-import { esc, fmt } from '../../core/util.js';
+import { esc, fmt, pl } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
 import { MATS } from '../../dados/itens.js';
 import { SEEDS, FARM_PLOT_COST } from '../../dados/horta.js';
@@ -93,7 +93,7 @@ function openSeedShop(n) {
         b.querySelector('#fsH').onclick = () => {
           let t = 0;
           for (let i = 0; i < F.open; i++) if (harvestPlot(i)) t++;
-          log(`Colheu ${t} canteiros.`, 'y');
+          log(`Colheu ${pl(t, 'canteiro', 'canteiros')}.`, 'y');
           openSeedShop(n);
         };
         b.querySelector('#fsW').onclick = () => {

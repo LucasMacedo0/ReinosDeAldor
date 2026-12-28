@@ -125,7 +125,19 @@ export const mensagensChat = {
     const k = 'hf' + a.uid,
       ult = (await this.ctx.storage.get(k)) || 0;
     if (t - ult < 4 * 36e5 - 6e4) return;
+    /* a festa foi paga? O convite chamava os amigos para uma casa vazia */
     await this.ctx.storage.put(k, t);
+    let paga = false;
+    for (let vez = 0; vez < 4 && !paga; vez++) {
+      if (vez) await new Promise(r => setTimeout(r, 1500)); // o salvamento com a festa pode chegar logo depois deste aviso
+      const f = await this.env.DB.prepare(
+        "SELECT json_extract(data, '$.house.festaT') AS f FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+      )
+        .bind(a.uid, a.cid || '')
+        .first();
+      paga = !!f && +f.f > t - 10 * 60e3;
+    }
+    if (!paga) return void (await this.ctx.storage.delete(k));
     let am = new Set();
     try {
       am = new Set(

@@ -232,7 +232,7 @@ export const Quest = {
             (o.maior ? 2e4 : 0),
         );
       }
-      this.to(p.uid, {
+      this.entrega(p, {
         t: 'xf',
         k: 'quest',
         q: Q.id,

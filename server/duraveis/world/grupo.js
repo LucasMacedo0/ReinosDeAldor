@@ -73,17 +73,23 @@ export const mensagensGrupo = {
     this.send(ws, { t: 'note', text: `Convite enviado para ${to[1].name}.` });
   },
   /* puxar: quem está no mesmo grupo recebe o lugar de quem chamou e decide se vai */
-  async puxa({ ws, a, m }) {
+  puxa({ ws, a, m }) {
     const to = a.party && this.all().find(([, b]) => b.uid === +m.id && b.party === a.party && b.uid !== a.uid);
     if (!to) {
       this.send(ws, { t: 'note', text: 'Essa pessoa não está no seu grupo agora.' });
+      return;
+    }
+    /* o lugar é onde a pessoa está de verdade, e não o que o jogo dela disser */
+    const c = /^c:/.test(a.map || '') ? a.map.slice(2) : '';
+    if (!c) {
+      this.send(ws, { t: 'note', text: 'Só dá para puxar quando você está numa cidade ou estrada.' });
       return;
     }
     if (freio('px' + a.uid + '>' + to[1].uid, 1, 10e3)) {
       this.send(ws, { t: 'note', text: 'Espere um pouco para puxar de novo.' });
       return;
     }
-    this.send(to[0], { t: 'puxa', from: a.name, id: a.uid, c: clip(m.c, 24), x: m.x | 0, y: m.y | 0 });
+    this.send(to[0], { t: 'puxa', from: a.name, id: a.uid, c, x: a.x, y: a.y });
     this.send(ws, { t: 'note', text: `Chamado enviado para ${to[1].name}.` });
   },
   async pacc({ ws, a, m, t, save }) {
