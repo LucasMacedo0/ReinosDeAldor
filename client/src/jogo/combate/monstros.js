@@ -3,6 +3,7 @@ import { SORTE } from '../heroi/saque.js';
 import { T, pick, ri, D4, cheb } from '../../core/util.js';
 import { DG_XP, OURO_DG, POUCO, monStats } from '../../regras/atributos.js';
 import { ADMF, CH } from '../../servicos/conta.js';
+import { MONSTERS } from '../../dados/monstros.js';
 import { DG_NV, dgDif } from '../../dados/dungeons/niveis.js';
 import { P, RUN, MONS, now, MAP } from '../../core/estado.js';
 import { audioScene, sfx } from '../../motor/audio.js';
@@ -14,6 +15,7 @@ import { runMon } from '../dungeon/andares.js';
 import { monLevel } from '../mundo/viagem.js';
 import { hurtPlayer, dmgMon } from './dano.js';
 import { log, banner } from '../../interface/base.js';
+import { passoIA, ataqueIA, pensaIA, alvoIA, recuaIA, golpeIA } from './jeitos.js';
 /* ---------------- monstros ---------------- */
 /* desenho do monstro (com a cor escolhida no editor ADM, se tiver) */
 function monSprite(M) {
@@ -94,6 +96,19 @@ function viraElite(m) {
   m.M = { ...m.M, n: 'Elite · ' + m.M.n };
   return m;
 }
+/* nas cavernas, perto da entrada aparecem mais os fracos e perto do chefe os fortes. No andar inteiro a conta dá igual */
+function escolheMon(x, y) {
+  const L = RUN.fi.monstros,
+    a = pick(L);
+  if (!RUN.fi.cav || !MAP.start || !MAP.boss) return a;
+  const b = pick(L),
+    f = k => MONSTERS[k].hp * MONSTERS[k].atk,
+    i = cheb({ x, y }, { x: MAP.start[0], y: MAP.start[1] }),
+    c = cheb({ x, y }, { x: MAP.boss[0], y: MAP.boss[1] }),
+    q = i / (i + c || 1);
+  if (q > 0.36 && q < 0.64) return a;
+  return f(a) < f(b) === q <= 0.36 ? a : b;
+}
 function spawnMon() {
   if (!RUN || (RUN.bossAlive && MONS.length >= 4)) return;
   for (let t = 0; t < 12; t++) {
@@ -102,7 +117,7 @@ function spawnMon() {
       .sort((a, b) => (P ? cheb({ x: a[0], y: a[1] }, P) - cheb({ x: b[0], y: b[1] }, P) : 0))
       .find(q => !blocked(q[0], q[1], null) && (!P || cheb({ x: q[0], y: q[1] }, P) >= 4)) || [-1, -1];
     if (x < 0) continue;
-    const novo = makeMon(pick(RUN.fi.monstros), x, y, false);
+    const novo = makeMon(escolheMon(x, y), x, y, false);
     MONS.push(novo);
     SORTE.nasc++;
     /* online o servidor diz quantos elites nascem (3% de cada monstro); sozinho no aparelho, sorteia aqui */
@@ -168,22 +183,27 @@ function updMonsters() {
       }
     m.dots = m.dots.filter(o => now < o.end);
     if (m.hp <= 0 || m.dummy || m.ah) continue;
-    if (!m.moving && !(m.preso > now) && now - m.lastStep >= M.spd * slow) {
+    if (M.ia) pensaIA(m, d);
+    const passo = M.spd * slow * passoIA(m);
+    if (!m.moving && !(m.preso > now) && now - m.lastStep >= passo) {
       m.lastStep = now;
-      const dur = M.spd * 0.9 * slow;
-      if (d <= 8 && !ve) stepToward(m, P.x, P.y, dur);
-      else if (rng > 1 && d <= 1) stepToward(m, P.x, P.y, dur, true);
+      const dur = passo * 0.9;
+      if (d <= 8 && !ve) {
+        const q = alvoIA(m, d);
+        stepToward(m, q.x, q.y, dur);
+      } else if (rng > 1 && (d <= 1 || recuaIA(m, d))) stepToward(m, P.x, P.y, dur, true);
       else if (d > 8 && Math.random() < 0.25) {
         const [dx, dy] = pick(D4);
         if (!blocked(m.x + dx, m.y + dy, m)) move(m, m.x + dx, m.y + dy, dur * 1.3);
       }
       if (ve) face(m, P);
     }
-    if (ve && now - m.lastAtk >= M.aspd) {
+    if (ve && now - m.lastAtk >= M.aspd * ataqueIA(m)) {
       m.lastAtk = now;
       m.atkT = now;
       face(m, P);
-      if (rng > 1) (FXP[M.shot] || FXP.shadowShot)(m, P, null, () => hurtPlayer(m, m.atk));
+      if (M.ia && golpeIA(m));
+      else if (rng > 1) (FXP[M.shot] || FXP.shadowShot)(m, P, null, () => hurtPlayer(m, m.atk));
       else setTimeout(() => hurtPlayer(m, m.atk), 160);
     }
     if (m.boss || m.chefeIv) bossAI(m);

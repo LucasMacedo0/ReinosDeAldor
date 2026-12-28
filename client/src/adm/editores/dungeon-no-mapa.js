@@ -1,4 +1,5 @@
 import './dungeons.js'; // ordem de carga
+import { CAV } from '../../dados/dungeons/cavernas.js';
 import { T, esc, $ } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
 import { vw, camX, vh, camY, MAP, RUN, zoom, P, $set_MONS, $set_MAP, A } from '../../core/estado.js';
@@ -52,10 +53,12 @@ const DL = {
 };
 async function dlTheme(t) {
   if (!A.theme[t]) A.theme[t] = await img('assets/dungeon/' + t + '.webp?v=34');
+  const tx = (CAV[DE.d && DE.d.cav] || {}).tex;
+  if (tx && !A.theme[tx]) A.theme[tx] = await img('assets/dungeon/' + tx + '.webp?v=34');
 }
 /* desenha o mapa como no jogo dentro de um canvas (para a prévia do painel) */
 function dunRealCanvas(rows, tema) {
-  const M = buildDungeon({ ...DE.d, tema, mapa: rows, deco: (DE.d.andares[DE.fl] || {}).deco }),
+  const M = buildDungeon({ ...DE.d, andar: DE.fl, tema, mapa: rows, deco: (DE.d.andares[DE.fl] || {}).deco }),
     c = document.createElement('canvas');
   c.width = M.W * T;
   c.height = M.H * T;
@@ -203,7 +206,7 @@ function dunLiveRebuild() {
     px = P.x,
     py = P.y;
   DE.edited[DE.fl] = true;
-  $set_MAP(buildDungeon({ ...RUN.d, mapa: rows, deco: DE.d.andares[DE.fl].deco }));
+  $set_MAP(buildDungeon({ ...RUN.d, andar: DE.fl, mapa: rows, deco: DE.d.andares[DE.fl].deco }));
   CE.sel = null;
   $set_MONS([]);
   if (P) {

@@ -2,6 +2,7 @@ import '../mundo/mapas.js'; // ordem de carga
 import { MONSTERS } from '../../dados/monstros.js';
 import { dgDif } from '../../dados/dungeons/niveis.js';
 import { RUN } from '../../core/estado.js';
+import { CAV, mapaCaverna } from '../../dados/dungeons/cavernas.js';
 /* =====================================================================
    ANDARES DAS DUNGEONS — cada dungeon tem 10 andares diferentes.
    O andar 10 tem o chefe. Depois do 10 começa um novo ciclo (11–20 usa os
@@ -119,9 +120,11 @@ function floorInfo(d, f) {
     c = Math.floor((f - 1) / FLOORS_PER),
     a = (d.andares && d.andares[i]) || {},
     npa = d.nivelPorAndar || 1;
-  let mapa = a.mapa;
+  let mapa = a.mapa,
+    cav = d.cav; // a caverna que enfeita o andar
   if (!mapa) {
     if (i === 0) mapa = d.mapa;
+    else if (CAV[d.id]) mapa = mapaCaverna((cav = d.id), i);
     else {
       const k = d.id + ':' + i;
       mapa = AUTO_MAPS[k] || (AUTO_MAPS[k] = genDungeonMap(40 + i * 2, 28 + Math.floor(i / 2) * 2, k, 6 + (i >> 2)));
@@ -132,8 +135,9 @@ function floorInfo(d, f) {
     i,
     c,
     a,
-    nome: a.nome || `Andar ${i + 1} · ${FLOOR_NAMES[i]}`,
+    nome: a.nome || `Andar ${i + 1} · ${(cav && CAV[cav] ? CAV[cav].andares : FLOOR_NAMES)[i]}`,
     mapa,
+    cav,
     monstros: a.monstros && a.monstros.length ? a.monstros : d.monstros,
     chefe: a.chefe || d.chefe,
     kills: Math.max(d.mina ? 0 : KILLS_MIN, a.kills || d.killsPorAndar || 0),

@@ -4,6 +4,7 @@ import { RARITIES } from '../../dados/itens.js';
 import { STATS, calcStats } from '../../regras/atributos.js';
 import { CH, saveAcct, livreNv, ACCT } from '../../servicos/conta.js';
 import { CLASSES } from '../../dados/classes/base.js';
+import { CAV } from '../../dados/dungeons/cavernas.js';
 import { MONSTERS } from '../../dados/monstros.js';
 import {
   $set_goal,
@@ -212,7 +213,9 @@ async function startRun(d, floor, mode) {
   try {
     await Promise.all([
       ensureSprites(keys),
-      A.theme[d.tema] ? 0 : img('assets/dungeon/' + d.tema + '.webp?v=34').then(i => (A.theme[d.tema] = i)),
+      ...[d.tema, (CAV[d.cav || d.id] || {}).tex]
+        .filter(t => t && !A.theme[t])
+        .map(t => img('assets/dungeon/' + t + '.webp?v=34').then(i => (A.theme[t] = i))),
     ]);
   } catch (e) {
     uiLoading(false);
@@ -274,7 +277,7 @@ function loadFloor() {
   const d = RUN.d,
     fi = (RUN.fi = floorInfo(d, RUN.floor));
   soltaChao(MAP);
-  $set_MAP(buildDungeon({ ...d, mapa: fi.mapa, deco: fi.a.deco }));
+  $set_MAP(buildDungeon({ ...d, mapa: fi.mapa, cav: fi.cav, andar: fi.i, deco: fi.a.deco }));
   $set_MONS([]);
   $set_ALLY([]);
   $set_CORPSES([]);

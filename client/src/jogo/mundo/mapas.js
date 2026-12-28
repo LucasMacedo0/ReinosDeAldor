@@ -1,5 +1,7 @@
 import './valdoria-principal.js'; // ordem de carga
 import { escurece } from '../dungeon/sombrio.js';
+import { CAV } from '../../dados/dungeons/cavernas.js';
+import { pintaCaverna } from '../dungeon/cavernas.js';
 import { D4, T, cheb, pick } from '../../core/util.js';
 import { ADMF } from '../../servicos/conta.js';
 import { $set_eid, eid, MAP, P, now, NPCE, MONS, A } from '../../core/estado.js';
@@ -26,14 +28,16 @@ function blankMap(kind, W, H) {
   };
 }
 function buildDungeon(d) {
+  if (d.cav && CAV[d.cav].tema && A.theme[CAV[d.cav].tex]) d = { ...d, tema: CAV[d.cav].tema };
   const rows = d.mapa,
     H = rows.length,
     W = Math.max(...rows.map(r => r.length)),
     M = blankMap('dungeon', W, H),
     th = A.dthemes.themes[d.tema],
-    TI = A.theme[d.tema],
+    TI = (d.cav && A.theme[(CAV[d.cav] || {}).tex]) || A.theme[d.tema],
     DR = A.dthemes.rects;
   M.theme = d.tema;
+  M.tex = TI;
   M.amb = [th.amb[0], th.amb[1], th.amb[2], th.amb[3] * 0.9];
   M.fog = th.fog;
   M.glow = th.glow;
@@ -178,7 +182,7 @@ function buildDungeon(d) {
     for (const [x, y] of M.liquid)
       if ((x + y) % 3 === 0) M.lights.push({ x: x * T + 16, y: y * T + 16, r: 70, c: [255, 120, 40], f: 1, lq: 1 });
   // teias nos cantos de esgoto e cripta, balançando
-  if (['esgoto', 'cripta', 'abismo'].includes(d.tema))
+  if (!d.cav && ['esgoto', 'cripta', 'abismo'].includes(d.tema))
     for (let y = 1; y < H; y++)
       for (let x = 1; x < W - 1; x++)
         if (
@@ -191,6 +195,7 @@ function buildDungeon(d) {
           addObj('web', x, y, 0, wall(x - 1, y) ? -10 : 10, -12);
           decoAnim(M, 'web', x * T, y * T);
         }
+  if (d.cav) pintaCaverna(M, d, rows, c, TI);
   /* o fundo escuro já fica pintado no chão: não precisa cobrir a tela inteira de novo a cada quadro (v144) */
   c.globalCompositeOperation = 'destination-over';
   c.fillStyle = '#050608';

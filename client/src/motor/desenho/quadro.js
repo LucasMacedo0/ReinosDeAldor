@@ -1,4 +1,5 @@
 import '../../jogo/mundo/clima.js'; // ordem de carga
+import { CAV } from '../../dados/dungeons/cavernas.js';
 import { drawArredores } from '../../jogo/eventos/arredores-desenho.js';
 import { T, fmt, pick, clamp, $ } from '../../core/util.js';
 import { STATS } from '../../regras/atributos.js';
@@ -509,7 +510,11 @@ function zoneName() {
   if (MAP.porao) return ['Porão secreto', `${houseData().por.n}º subsolo`, 'ore'];
   if (MAP.torre) return ['Torre Infinita', RUN ? RUN.fi.nome : MAP.torre.n, 'castle'];
   if (MAP.kind === 'dungeon')
-    return [MAP.d.nome, `Andar ${RUN ? RUN.floor : 1} · ${A.dthemes.themes[MAP.theme].n}`, 'skull-crossed-bones'];
+    return [
+      MAP.d.nome,
+      `Andar ${RUN ? RUN.floor : 1} · ${(MAP.d.cav && CAV[MAP.d.cav].andares[MAP.d.andar | 0]) || A.dthemes.themes[MAP.theme].n}`,
+      'skull-crossed-bones',
+    ];
   const z = cityZone(MAP, P.x, P.y),
     nm = MAP.id === 'casa' && !MAP.inside && VIS ? 'Casa de ' + VIS.ch.name : MAP.def.nome;
   return z ? [z.n, nm + ' · ' + z.s, z.i] : [nm, MAP.def.sub || '', MAP.def.icone || 'castle'];
@@ -587,7 +592,7 @@ function render() {
   drawGround(ctx, MAP);
   // líquidos e água
   if (MAP.kind === 'dungeon') {
-    const TI = A.theme[MAP.theme],
+    const TI = MAP.tex || A.theme[MAP.theme],
       off = Math.floor(now / 90) % 256;
     ctx.globalAlpha = 0.5 + 0.3 * Math.sin(now / 700);
     for (const [x, y, l = 0, t = 0, r = 0, b = 0] of MAP.liquid) {

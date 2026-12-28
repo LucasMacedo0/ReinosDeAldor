@@ -307,7 +307,7 @@ function uiTick() {
           ? `${MINE_LAYERS[RUN.floor - 1].n} · ${RUN.floor < 10 ? 'desça pela escada' : 'fundo da mina'}`
           : bossF
             ? 'Derrote o chefe!'
-            : `${RUN.kills} / ${RUN.fi.kills} monstros · ${RUN.d.guilda ? 'guardião' : RUN.fi.nome}`,
+            : `${RUN.kills} / ${RUN.fi.kills} · ${RUN.d.guilda ? 'guardião' : RUN.fi.nome}`,
     );
     const hrs = Math.max(1 / 60, (Date.now() - RUN.t0) / 3600e3);
     poeH(

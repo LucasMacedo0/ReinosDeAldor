@@ -99,6 +99,14 @@ function escurece(M, d, rows, c) {
     usado = [],
     espaco = (x, y, n) => !usado.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < n);
 
+  if (d.cav) {
+    /* as cavernas têm os próprios enfeites e são um pouco mais claras, para dar para ver o desenho */
+    M.amb = [M.amb[0] * 0.7, M.amb[1] * 0.7, M.amb[2] * 0.75, M.amb[3] * 0.72];
+    for (let y = 1; y < H - 1; y++)
+      for (let x = 1; x < W - 1; x++)
+        if (ch(x, y) === '.' && !M.blk[y * W + x] && R() < 0.045) marca(c, R, x * T, y * T, d.tema);
+    return;
+  }
   M.amb = [M.amb[0] * 0.7, M.amb[1] * 0.7, M.amb[2] * 0.75, Math.min(0.91, M.amb[3] + 0.07)];
 
   for (let y = 1; y < H - 1; y++)

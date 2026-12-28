@@ -55,8 +55,27 @@ const rarMax = L => DG_DROP[dgPorNivel(L)][0] + 1,
   rarAte = (r, L) => Math.min(r, rarMax(L));
 const dgDif = id => (DG_NV[id] || [])[2] || 1;
 /* dungeon guardada com os níveis antigos (inclusive as editadas pelo ADM) passa para os novos; se o ADM escolheu outro nível, fica o dele */
+/* os três monstros que cada dungeon tinha até a v159 e os três que entraram na v160 */
+const DG_MON = {
+  esgotos: ['rato,morcego,ratazana', 'rato_curandeiro,rato_bruto,lodo_vivo'],
+  toca: ['lobo,lobo_cinza,javali', 'lobo_sombrio,urso_raizes,uivador'],
+  covil: ['goblin,kobold,orc', 'goblin_lanceiro,goblin_xama,orc_furioso'],
+  cripta: ['esqueleto,zumbi,mumia', 'mumia_real,noiva_palida,conde'],
+  pantano: ['lagarto,sapo,cogumelo', 'aranha_lodo,olho_sangue,olho_lodo'],
+  minas: ['minotauro,golem,troll', 'golem_cristal,mineiro_perdido,morcego_cristal'],
+  gelo: ['elemental_gelo,golem_gelo,esqueleto_gelo', 'lobo_branco,urso_ancestral,draco_geada'],
+  forja: ['demonio,elemental_fogo,esqueleto_fogo', 'arauto_brasa,touro_infernal,cao_infernal'],
+  abismo: ['vampiro,gargula,observador', 'anjo_caido,cavaleiro_vazio,demonio_vazio'],
+  ninho: ['draconiano,gargula_negra,cavaleiro_caos', 'dragao_rubro,dragao_musgo,xama_brasa'],
+};
 function dgNova(d) {
-  const q = d && DG_NV[d.id];
+  const q = d && DG_NV[d.id],
+    m = d && DG_MON[d.id];
+  /* dungeon guardada antes da v160 com os monstros de fábrica: ganha os novos também (se o ADM trocou a lista, fica a dele) */
+  if (m)
+    for (const o of [d, ...(d.andares || [])])
+      if (o && Array.isArray(o.monstros) && o.monstros.join() === m[0])
+        o.monstros = [...o.monstros, ...m[1].split(',')];
   if (!q || d.dv >= 97) return d;
   const v = d.dv ? DG_72[d.id] : [q[3], q[4]];
   for (const [i, a] of (d.andares || []).entries()) if (a && a.nivel === v[0] + i * v[1]) delete a.nivel;

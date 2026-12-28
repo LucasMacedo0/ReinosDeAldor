@@ -53,6 +53,7 @@ import {
 } from './cidades.js';
 import { CIDADE_INICIAL } from './valdoria-principal.js';
 import { blocked, move, ent, buildDungeon } from './mapas.js';
+import { CAV } from '../../dados/dungeons/cavernas.js';
 import { floorInfo } from '../dungeon/andares.js';
 import { enterCity, makePlayer, $set_monLevel, monLevel, $set_enterCity } from './viagem.js';
 import { makeMon, findFree } from '../combate/monstros.js';
@@ -620,7 +621,9 @@ async function grutaEntra() {
     uiCloseAll();
     await Promise.all([
       ensureSprites(K.map(k => MONSTERS[k].spr)),
-      A.theme[D.tema] ? 0 : img('assets/dungeon/' + D.tema + '.webp?v=34').then(i => (A.theme[D.tema] = i)),
+      ...[D.tema, (CAV[D.id] || {}).tex]
+        .filter(t => t && !A.theme[t])
+        .map(t => img('assets/dungeon/' + t + '.webp?v=34').then(i => (A.theme[t] = i))),
     ]);
     if (!CH || !P || !MAP || MAP.id !== id) return;
     const M = buildDungeon({
@@ -628,6 +631,8 @@ async function grutaEntra() {
       id: 'gruta_' + id,
       nome: 'Gruta escondida',
       mapa: floorInfo(D, 2 + (ROTAS[id].sem % 6)).mapa,
+      cav: CAV[D.id] ? D.id : null,
+      andar: 1 + (ROTAS[id].sem % 6),
       deco: null,
     });
     M.gruta = { id, at };

@@ -89,7 +89,7 @@ function abre(deQuem) {
   if (!S || S.aberta) return;
   S.aberta = now;
   const M = MAP,
-    N = buildDungeon({ ...RUN.d, mapa: S.rows, deco: null }),
+    N = buildDungeon({ ...RUN.d, mapa: S.rows, cav: RUN.fi.cav, andar: RUN.fi.i, deco: null }),
     [x0, y0, x1, y1] = [Math.min(S.r[0], S.porta[0]) - 1, S.r[1] - 2, Math.max(S.r[2], S.porta[0]) + 1, S.r[3] + 1],
     dentro = (px, py) => px >= x0 * T && px < (x1 + 1) * T && py >= y0 * T && py < (y1 + 2) * T,
     k = M.ground._k || 1,
