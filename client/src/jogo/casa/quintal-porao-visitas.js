@@ -1338,7 +1338,7 @@ function festaBonus(f) {
   if (festaJa === f) return;
   festaJa = f;
   CH.buffs = CH.buffs.filter(q => q.n !== 'Festa');
-  CH.buffs.push({ n: 'Festa', b: { xp: 10, gold: 10 }, until: Date.now() + 1800e3 });
+  CH.buffs.push({ n: 'Festa', b: { xp: 10, gold: 10 }, until: RELOGIO.agora() + 1800e3 });
   calcStats(CH);
   playMusic('noite_de_natal');
   log('Clima de festa: +10% de experiência e ouro por 30 minutos!', 'y');

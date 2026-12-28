@@ -1,4 +1,5 @@
 import './pesca.js'; // ordem de carga
+import { RELOGIO } from '../../core/relogio.js';
 import { T, ri, clamp } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
@@ -22,7 +23,7 @@ function farm() {
 function plotStage(p) {
   if (!p || !p.s) return -1;
   const S = SEEDS.find(x => x.id === p.s);
-  return S ? clamp((Date.now() - p.t0) / (S.min * 60000 * (p.agua ? 0.8 : 1)), 0, 1) : -1;
+  return S ? clamp((RELOGIO.agora() - p.t0) / (S.min * 60000 * (p.agua ? 0.8 : 1)), 0, 1) : -1;
 }
 function plantSeed(i, id) {
   const F = farm(),
@@ -35,7 +36,7 @@ function plantSeed(i, id) {
     }
     CH.gold -= S.preco;
   } else CH.seeds[id]--;
-  F.plots[i] = { s: id, t0: Date.now() };
+  F.plots[i] = { s: id, t0: RELOGIO.agora() };
   sfx('dig');
   const n = MAP.nodes.find(q => q.k === 'horta' && q.i === i);
   if (n) burst(n.x * T + 16, n.y * T + 24, { n: 10, col: ['#6b4a2b', '#9a7a4a'], spd: 50, life: 500, size: 4, up: 30 });
@@ -47,7 +48,7 @@ function waterPlot(i) {
     const done = plotStage(p);
     p.agua = 1;
     const S = SEEDS.find(x => x.id === p.s);
-    p.t0 = Date.now() - done * S.min * 60000 * 0.8;
+    p.t0 = RELOGIO.agora() - done * S.min * 60000 * 0.8;
     sfx('water');
     saveAcct();
   }

@@ -326,7 +326,7 @@ export const Chefe = {
     if (!I.tst)
       this.w.placar(
         'raide',
-        G.map(p => [p.cls, win]),
+        G.filter(fez).map(p => [p.cls, win]), // quem ficou parado não conta na tabela das classes
       );
     if (win && !I.tst)
       this.w.rankG(

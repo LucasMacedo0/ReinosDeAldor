@@ -3,6 +3,7 @@ import { fmt, esc } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { MONSTERS } from '../../dados/monstros.js';
 import { DUNGEONS } from '../../dados/dungeons/dungeons.js';
+import { TIT_LIVRO } from '../../compartilhado/titulos-livro.js';
 import { DG_NV } from '../../dados/dungeons/niveis.js';
 import { TIT_EXTRA } from '../../dados/eventos.js';
 import { killMon, $set_killMon } from '../combate/dano.js';
@@ -15,20 +16,8 @@ import { openWin, ic } from '../../interface/base.js';
    enfeite: não dá bônus.
    CH.best = { chaveDoMonstro: quantos derrotou }
    ===================================================================== */
-const TITULO = {
-  esgotos: 'Caça-Ratos',
-  toca: 'Pele de Lobo',
-  covil: 'Terror dos Goblins',
-  cripta: 'Quebra-Ossos',
-  pantano: 'Mata-Serpentes',
-  minas: 'Quebra-Pedra',
-  gelo: 'Coração Quente',
-  forja: 'Apaga-Fogo',
-  abismo: 'Luz no Abismo',
-  ninho: 'Caça-Dragões',
-};
 /* as páginas: dungeons comuns, na ordem em que o jogador chega nelas */
-const PAGINAS = DUNGEONS.filter(d => !d.evento && !d.torre && !d.mina && !d.guilda && TITULO[d.id]).map(d => {
+const PAGINAS = DUNGEONS.filter(d => !d.evento && !d.torre && !d.mina && !d.guilda && TIT_LIVRO[d.id]).map(d => {
   const K = new Set([...d.monstros, d.chefe]);
   for (const a of d.andares || []) {
     (a.monstros || []).forEach(k => K.add(k));
@@ -40,7 +29,7 @@ const PAGINAS = DUNGEONS.filter(d => !d.evento && !d.torre && !d.mina && !d.guil
     nv: (DG_NV[d.id] || [d.nivel || 1])[0],
     mons: [...K].filter(k => MONSTERS[k]),
     chefes: new Set([d.chefe, ...(d.andares || []).map(a => a.chefe).filter(Boolean)]),
-    tit: TITULO[d.id],
+    tit: TIT_LIVRO[d.id],
   };
 });
 for (const p of PAGINAS)

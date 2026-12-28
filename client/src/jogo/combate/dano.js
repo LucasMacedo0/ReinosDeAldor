@@ -79,7 +79,7 @@ function dmgMon(m, amount, o = {}) {
   return v;
 }
 function playerHit(m, mult, sk = {}) {
-  if (!m || m.hp <= 0) return 0;
+  if (!m || m.hp <= 0 || !CH || !P) return 0; // golpe que ainda estava no ar quando a pessoa saiu do jogo
   sfx(clsSfx(), 0.45);
   const r = rollDmg(mult, sk);
   let v = r.v;

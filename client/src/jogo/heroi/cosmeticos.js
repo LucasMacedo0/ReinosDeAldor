@@ -2019,9 +2019,11 @@ async function compraSkin(botao, k) {
     CH.fichas -= q.p;
     return entrega();
   }
+  const dono = CH;
   try {
     await cloudFlush();
     const r = await api('petskin', { method: 'POST', body: { id: CH.id, k } });
+    if (CH !== dono) return; // trocou de personagem: o servidor já cobrou e guardou no certo
     CH.fichas = Math.max(0, CH.fichas - q.p);
     gastoNo(r.cn);
     entrega();

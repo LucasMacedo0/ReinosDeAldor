@@ -207,6 +207,8 @@ function openSkills() {
       wide: 1,
       after: b => {
         const put = (id, slot) => {
+          const s = L.find(q => q.id === id);
+          if (!s || !skOk(s)) return (skSel = null); // de outra classe, ainda não aprendida ou um texto arrastado de fora
           const S2 = slotsOf(),
             from = S2.indexOf(id);
           const cur = S2[slot];

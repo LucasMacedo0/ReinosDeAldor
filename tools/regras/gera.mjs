@@ -29,7 +29,7 @@ const localStorage={getItem:()=>null,setItem(){}},ADMF={},clamp=(v,a,b)=>Math.ma
   s +
   `
 export function ficha(c, pvp) { CH = c; const b = c.buffs, h = c.house; c.buffs = []; c.house = null; const a = c._pvp, e = c._eqLvl; c._pvp = pvp || 0; c._eqLvl = 0; try { const S = calcStats(c); return { ...pvpFicha(S), S, pw: pvp ? 0 : power(c), xp: S.B.xp, ouro: S.B.gold, mf: S.B.mf, golpe: danoRoda(S, { tag: c.spec }) } } finally { c.buffs = b; if (h) c.house = h; else delete c.house; if (a === undefined) delete c._pvp; else c._pvp = a; if (e === undefined) delete c._eqLvl; else c._eqLvl = e; CH = null } }
-export { pvpConta, pvpLimite, pvpPar, miticoCusto, evoDegrau, evoCusto, OURO_DG, DG_XP, POUCO, evRende, DG_NV, DG_DROP, dgSorteia, dgPorNivel, dgDif, dgNova, dgConverte, xpPenalty, monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, wheelPoints, wheelFor, RING_REQ, SPEC_SKILLS, PET_EVOLVE, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES, torreConfere, eventosConfere, TORRE_MARCOS, EV_TITS, evHora, evPremio, EV_TIPOS, EV_ORDEM, EV_GRANDE_P, EV_CIDADE, EV_USO, evGasto };
+export { pvpConta, pvpLimite, pvpPar, miticoCusto, evoDegrau, evoCusto, OURO_DG, DG_XP, POUCO, evRende, DG_NV, DG_DROP, dgSorteia, dgPorNivel, dgDif, dgNova, dgConverte, xpPenalty, monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, RODS, BAITS, wheelPoints, wheelFor, RING_REQ, SPEC_SKILLS, PET_EVOLVE, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES, torreConfere, eventosConfere, TORRE_MARCOS, EV_TITS, evHora, evPremio, EV_TIPOS, EV_ORDEM, EV_GRANDE_P, EV_CIDADE, EV_USO, evGasto };
 export const COS_Q = {}, ARMA_Q = {}, TIT_Q = {}, PET_Q = {}; for (const id in QUESTS) { const p = QUESTS[id].premio; for (const c of [p.cos, ...(p.coss || [])]) if (c) COS_Q[c] = id; if (p.arma) ARMA_Q[p.arma] = id; if (p.tit) TIT_Q[p.tit] = id; if (p.pet) PET_Q[p.pet] = id; COS_Q['pes_' + id] = 'p' + id }
 `;
 s = s.replace(
@@ -70,6 +70,17 @@ s = s.replace(
       .filter(m => +m[2] > 0 && !m[3])
       .map(m => [m[1], +m[2]]);
   s += `export const PRES_T = ${JSON.stringify(Object.fromEntries(PT))}, PRES_C = ${JSON.stringify(Object.fromEntries(CP))}, ARM_P = ${JSON.stringify(ARM)};\n`;
+}
+{
+  /* preço dos móveis: a tabela FURN está em dois arquivos da casa */
+  const M = {};
+  for (const f of ['casa', 'quintal-porao-visitas'])
+    for (const m of fs
+      .readFileSync(new URL(`../../client/src/jogo/casa/${f}.js`, import.meta.url), 'utf8')
+      .matchAll(/^  ([a-z_0-9]+): \{ n: '[^']+', spr: '[^']+'.*? p: (\d+)/gm))
+      M[m[1]] = +m[2];
+  if (Object.keys(M).length < 40) throw new Error('poucos móveis na tabela: ' + Object.keys(M).length);
+  s += `export const MOVEL_P = ${JSON.stringify(M)};\n`;
 }
 fs.writeFileSync(new URL('../../server/regras.js', import.meta.url).pathname, s);
 console.log(s.length);

@@ -32,6 +32,7 @@ export const Eventos = {
         const r = evPremio(e.k, b.ev[1], i + 1, L.length),
           fe = await this.festaDa(b, r.s, e.k, i === 0 && L.length > 1, id);
         if (!fe) return;
+        this.tpDe([b.uid], 'evento', e.k).catch(() => {});
         const g = await this.rende(b.uid, b.cid, (EV_TIPOS[e.k].dur * Math.min(1, b.ev[1] / EV_TIPOS[e.k].meta)) | 0);
         if (r.f)
           await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)')
@@ -114,7 +115,8 @@ export const Eventos = {
       return {};
     }
   },
-  async festaGrande(ids) {
+  async festaGrande(ids, k = 'chefe') {
+    this.tpDe(ids, 'evento', k).catch(() => {});
     for (const [w, b] of this.all())
       if (ids.includes(b.uid)) {
         const fe = await this.festaDa(b, EV_GRANDE_P.s);
@@ -128,7 +130,7 @@ export const mensagensEventos = {
   async evp({ a, m, t, save }) {
     const id = clip(m.id, 24),
       e = this.evDe(id, t);
-    if (!e || t < e.ini || t > e.fim + 1500 || !a.name || (a.ev && a.ev[0] === id && a.ev[2])) return;
+    if (!e || t < e.ini || t > e.fim + 1500 || !a.name || a.fan || (a.ev && a.ev[0] === id && a.ev[2])) return;
     /* os eventos da hora são na praça de Valdória: ponto só vale para quem está lá, e não no meio de outra partida */
     if (a.map !== 'c:' + EV_CIDADE || !this.podeEvento(a)) return;
     const Q = EV_TIPOS[e.k],

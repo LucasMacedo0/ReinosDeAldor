@@ -5,7 +5,7 @@ import { api, cloudFlush, CLOUD } from '../../servicos/nuvem.js';
 import { track } from '../../regras/missoes.js';
 import { sfx } from '../../motor/audio.js';
 import { openCosmetics } from '../../jogo/heroi/cosmeticos.js';
-import { openWin, ic } from '../base.js';
+import { openWin, ic, log } from '../base.js';
 import { alertWin } from '../entrada/personagens.js';
 /* =====================================================================
    CASSINO DA TAVERNA — dados, cartas (21) e roleta, jogados com fichas.
@@ -125,10 +125,11 @@ async function casPede(o) {
     CAS.oc = 0;
   }
 }
-function casPaga(d) {
+function casPaga(d, nova = true) {
+  if (!CH) return;
   CH.casino = CH.casino || { ganho: 0, perdido: 0, jogos: 0 };
   CH.casino.sn = d.n;
-  CH.casino.jogos++;
+  if (nova) CH.casino.jogos++; // cada carta pedida contava como um jogo
   CH.fichas = Math.max(0, chips() + d.delta);
   if (d.delta > 0) CH.casino.ganho += d.delta;
   else CH.casino.perdido -= d.delta;
@@ -169,11 +170,12 @@ async function playDice(kind) {
     mult = { baixo: 1, alto: 1, sete: 4, par: 5 }[kind];
   if (on) casPaga(R);
   const anim = () => {
-    const c = $('diceC');
-    if (!c || !CAS.dice) return;
-    const k = (performance.now() - CAS.dice.t0) / 900;
+    if (!CAS.dice) return;
+    /* fechou a janela no meio: a rodada termina do mesmo jeito. Antes os dados ficavam presos até recarregar o jogo */
+    const aberta = !!$('diceC'),
+      k = (performance.now() - CAS.dice.t0) / 900;
     if (k < 1) {
-      drawDice(ri(1, 6), ri(1, 6), k);
+      if (aberta) drawDice(ri(1, 6), ri(1, 6), k);
       requestAnimationFrame(anim);
       return;
     }
@@ -183,7 +185,8 @@ async function playDice(kind) {
       sfx('coins');
     }
     CAS.dice.msg = `Saiu <b>${a} + ${b} = ${s}</b>. ${win ? `<span class="up">Você ganhou ${fmt(v * mult)} fichas!</span>` : `<span class="down">Perdeu ${fmt(v)} fichas.</span>`}`;
-    openCasino();
+    if (aberta) openCasino();
+    else if (win) log(`Dados: você ganhou ${fmt(v * mult)} fichas.`, 'y');
   };
   openCasino();
   requestAnimationFrame(anim);
@@ -304,7 +307,7 @@ async function bjOnline(act) {
   }
   if (!d) return;
   if (act === 'deal') track('cassino');
-  casPaga(d);
+  casPaga(d, act === 'deal');
   sfx(d.paga > d.v ? 'coins' : 'click');
   const b = (CAS.bj = { dk: [], bet: d.v, p: d.p.map(casCarta), d: d.d.map(casCarta), done: d.fim ? 1 : 0, msg: '' });
   if (!d.fim) {
@@ -433,7 +436,9 @@ async function playRoulette(kind, num) {
       sfx('coins');
     }
     s.msg = `Saiu <b style="color:${n === 0 ? '#5bd06a' : RED.has(n) ? '#ff6b6b' : '#ddd'}">${n}${n ? (RED.has(n) ? ' vermelho' : ' preto') : ' verde'}</b>. ${win ? `<span class="up">Ganhou ${fmt(v * mult)} fichas!</span>` : `<span class="down">Perdeu ${fmt(v)} fichas.</span>`}`;
-    openCasino('roleta');
+    if ($('rolC')) openCasino('roleta');
+    else if (CH)
+      log(win ? `Roleta: saiu ${n}, você ganhou ${fmt(v * mult)} fichas.` : `Roleta: saiu ${n}.`, win ? 'y' : 'w'); // a janela fechada não abre sozinha em cima do jogo
   };
   requestAnimationFrame(anim);
 }

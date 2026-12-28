@@ -447,6 +447,7 @@ function metaHud() {
         banner('Meta concluída!', q.n);
         sfx('tadaa', 0.6);
       } else if (now - METF.get(k) > 45000) {
+        METF.delete(k); // a mesma meta pode voltar outro dia
         M.splice(i, 1);
         saveAcct();
       }

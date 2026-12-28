@@ -1,4 +1,5 @@
 import './pets.js'; // ordem de carga
+import { RELOGIO } from '../../core/relogio.js';
 import { petDrop } from '../../jogo/pets/equipamento.js';
 import { esc } from '../../core/util.js';
 import { calcStats } from '../../regras/atributos.js';
@@ -33,12 +34,14 @@ function openProf(kind) {
       })
       .join('');
   const buffs = CH.buffs
-    .filter(b => b.until > Date.now())
+    .filter(b => b.until > RELOGIO.agora())
     .map(
       b =>
         `<div class="row"><div>${esc(b.n)}<small>${Object.entries(b.b)
           .map(([k, v]) => statLine(k, v, 1))
-          .join(', ')}</small></div><span class="mut">${Math.ceil((b.until - Date.now()) / 60000)} min</span></div>`,
+          .join(
+            ', ',
+          )}</small></div><span class="mut">${Math.ceil((b.until - RELOGIO.agora()) / 60000)} min</span></div>`,
     )
     .join('');
   openWin(
@@ -58,7 +61,7 @@ function openProf(kind) {
               if (r.give.pet) petDrop(1);
               if (r.give.buff) {
                 CH.buffs = CH.buffs.filter(q => q.n !== r.n);
-                CH.buffs.push({ n: r.n, b: r.give.buff, until: Date.now() + r.give.dur });
+                CH.buffs.push({ n: r.n, b: r.give.buff, until: RELOGIO.agora() + r.give.dur });
               }
               const p = CH.prof[cat];
               p.x += 15;

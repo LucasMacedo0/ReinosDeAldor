@@ -2,6 +2,7 @@ import '../../jogo/mundo/dona-lia.js'; // ordem de carga
 import { irAte, puxar } from '../../jogo/eventos/puxar.js';
 import { cheb, clamp, esc, fmt, isXmas, $ } from '../../core/util.js';
 import { RELOGIO } from '../../core/relogio.js';
+import { faltaDia } from '../../compartilhado/dias.js';
 import { calcStats, power } from '../../regras/atributos.js';
 import { genItem, statLine } from '../../regras/itens.js';
 import { CH, saveAcct, $set_ACCT, $set_CH, ACCT } from '../../servicos/conta.js';
@@ -59,6 +60,7 @@ import {
 import { story, storyStep } from '../../jogo/heroi/historia.js';
 import { LIMITE, GFX, setGfx } from '../../motor/desenho/quadro.js';
 import { walkToNpc, keyOf, keyLabel } from '../../motor/controles.js';
+import { INV_MAX } from './mochila.js';
 import { ic, openWin, uiCloseAll, log, $set_uiCloseAll, $set_show, show, $set_openWin } from '../base.js';
 import { bootLogin } from '../entrada/login.js';
 import { alertWin, bootChars } from '../entrada/personagens.js';
@@ -450,7 +452,7 @@ let profTab = 'alquimia';
 $set_openProf(function (kind) {
   if (kind) profTab = kind;
   const PR = CH.prof,
-    buffs = CH.buffs.filter(b => b.until > Date.now()),
+    buffs = CH.buffs.filter(b => b.until > RELOGIO.agora()),
     aqui = profTab === kind;
   const max = r => Math.min(...Object.entries(r.need).map(([m, n]) => Math.floor((CH.mats[m] || 0) / n))),
     rec = r => {
@@ -489,7 +491,7 @@ $set_openProf(function (kind) {
                 .map(([k, v]) => statLine(k, v, 1))
                 .join(
                   ', ',
-                )}</small></div><div class="nrb"><em>${Math.ceil((b.until - Date.now()) / 60000)} min</em></div></div>`,
+                )}</small></div><div class="nrb"><em>${Math.ceil((b.until - RELOGIO.agora()) / 60000)} min</em></div></div>`,
           )
           .join('') ||
         '<p class="mut">Nenhum efeito ativo. Beba um elixir ou coma algo para ganhar bônus por alguns minutos.</p>';
@@ -532,12 +534,12 @@ $set_openProf(function (kind) {
               if (r.give.pot) CH[r.give.pot === 'h' ? 'ph' : 'pm'] += r.give.n * n;
               if (r.give.pet) for (let k = 0; k < n; k++) petDrop(1);
               if (r.give.buff) {
-                const v = CH.buffs.find(z => z.n === r.n && z.until > Date.now());
+                const v = CH.buffs.find(z => z.n === r.n && z.until > RELOGIO.agora());
                 CH.buffs = CH.buffs.filter(z => z.n !== r.n);
                 CH.buffs.push({
                   n: r.n,
                   b: r.give.buff,
-                  until: Math.min(Date.now() + 6 * 3600e3, (v ? v.until : Date.now()) + r.give.dur * n),
+                  until: Math.min(RELOGIO.agora() + 6 * 3600e3, (v ? v.until : RELOGIO.agora()) + r.give.dur * n),
                 });
               }
               const p = PR[profTab];
@@ -596,11 +598,12 @@ $set_openMissions(function () {
     return `<div class="nmis${m.claimed ? ' ja' : ok ? ' ok' : ''}"><div class="nri">${ic(MIS_I[m.ev] || 'scroll-unfurled')}</div><div class="nrt"><b>${esc(m.label)}</b>${barra(m.prog, m.goal)}<div class="ning"><span class="tem">${ic('two-coins')}<b>${fmt(r.gold)}</b></span><span class="tem">${ic('cut-diamond')}<b>${r.gem}</b></span>${r.item ? `<span class="tem">${ic('chest')}<b>item ${RARITIES[rarAte(3, CH.lvl)].n}</b></span>` : ''}</div></div><div class="nrb">${m.claimed ? '<em>✓ recebida</em>' : `<button class="gbtn" data-cl="${w ? 'w' : 'd'}:${m.id}" ${ok ? '' : 'disabled'}>Receber</button>`}</div></div>`;
   };
   const falta = () => {
-    const a = new Date();
-    a.setHours(24, 0, 0, 0);
-    const m = Math.floor((a - Date.now()) / 60000);
+    const m = Math.floor(faltaDia(RELOGIO.agora()) / 60000);
     return `${Math.floor(m / 60)} h ${m % 60} min`;
   };
+  /* prêmio com item precisa de lugar na mochila (acima de 100 ele podia se perder) */
+  const cheia = n =>
+    CH.inv.length + n > INV_MAX && (alertWin('Mochila cheia. Libere espaço e volte para receber.'), true);
   const dar = (m, w) => {
     const r = missionReward(CH, w);
     m.claimed = true;
@@ -624,6 +627,7 @@ $set_openMissions(function () {
           lg.onclick = () => {
             if (L.claimed) return;
             const r = rw[L.streak - 1];
+            if (r.item && cheia(1)) return;
             if (r.gold) CH.gold += (300 + CH.lvl * 50) * r.gold;
             if (r.pot) CH[r.pot === 'h' ? 'ph' : 'pm'] += r.q;
             if (r.gem) giveGem(2);
@@ -644,7 +648,7 @@ $set_openMissions(function () {
               const [t, id] = x.dataset.cl.split(':'),
                 w = t === 'w',
                 m = (w ? CH.weekly : CH.daily).list.find(q => q.id === id);
-              if (!m || !pr(m)) return;
+              if (!m || !pr(m) || (missionReward(CH, w).item && cheia(1))) return;
               dar(m, w);
               sfx('coins');
               log('Missão concluída!', 'y');
@@ -655,7 +659,8 @@ $set_openMissions(function () {
         const tu = b.querySelector('#nTud');
         if (tu)
           tu.onclick = () => {
-            prontas.forEach(([m, w]) => dar(m, w));
+            if (cheia(prontas.filter(([, w]) => missionReward(CH, w).item).length)) return;
+            prontas.filter(([m]) => pr(m)).forEach(([m, w]) => dar(m, w));
             sfx('tadaa');
             log(`${prontas.length} missões concluídas!`, 'y');
             saveAcct();

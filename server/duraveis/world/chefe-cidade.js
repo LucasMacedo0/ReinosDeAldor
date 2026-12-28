@@ -46,7 +46,7 @@ export const ChefeCidade = {
   },
   /* chefe das 19h, em Valdória: a vida cresce com a quantidade de gente online */
   async chefeHora(t) {
-    const n = this.all().filter(([, a]) => a.name).length;
+    const n = this.vistos().filter(([, a]) => a.name).length; // o ADM invisível não aumenta a vida do chefe
     if (this.boss || !n) return;
     const L = CHEFES_HORA,
       key = L[Math.floor(t / 864e5) % L.length],
@@ -68,7 +68,7 @@ export const ChefeCidade = {
     for (const [w, a] of this.all()) if (a.name) this.send(w, { t: 'wb', b: this.bpub(), novo: 1 });
   },
   async chefeSemana(t, c, xy) {
-    const n = this.all().filter(([, a]) => a.name).length;
+    const n = this.vistos().filter(([, a]) => a.name).length; // o ADM invisível não aumenta a vida do chefe
     if (this.boss || !n) return;
     const w = semanaDe(t),
       key = CHEFES_HORA[(w * 3 + 1) % CHEFES_HORA.length],

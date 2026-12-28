@@ -5,13 +5,14 @@ import { err, json } from '../../comum/resposta.js';
 import { clip } from '../../comum/texto.js';
 import { joga } from '../../servicos/cassino.js';
 import { cobra, junta } from '../../servicos/cobranca.js';
-import { CAS_T } from '../../servicos/limites.js';
+import { CAS_T, freio } from '../../servicos/limites.js';
 import { srvDe } from '../../servicos/progresso.js';
 import { EV_USO, evGasto } from '../../regras.js';
 import { tpAtiva, tpCompra, tpFinaliza, tpTroca } from '../../../client/src/compartilhado/temporada-regras.js';
-import { tpMexe } from '../../servicos/temporada.js';
+import { tpMexe, tpTorre } from '../../servicos/temporada.js';
 import { skinDe } from '../../../client/src/compartilhado/pet-skins.js';
-import { VJ_VENDA, vjAqui, vjPreco } from '../../../client/src/compartilhado/viajante-regras.js';
+import { mundo } from '../../servicos/mundo-vivo.js';
+import { VJ_VENDA, vjAqui, vjPreco, vjVisita } from '../../../client/src/compartilhado/viajante-regras.js';
 
 async function cassino({ req, env, u }) {
   let b;
@@ -62,6 +63,7 @@ async function cassino({ req, env, u }) {
 
 /* contratar ou dispensar um aventureiro */
 async function contrato({ req, env, u }) {
+  if (freio('ct' + u.id, 20, 60e3)) return err('Espere um pouco e tente de novo.', 429);
   let b;
   try {
     b = await body(req);
@@ -117,7 +119,11 @@ async function viajante({ req, env, u }) {
     now = Date.now(),
     q = VJ_VENDA.find(v => v[0] === b.k);
   if (!CHAR_ID.test(id) || !q) return err('Inválido.');
+  if (freio('vj' + u.id, 10, 60e3)) return err('Espere um pouco e tente de novo.', 429);
   if (!vjAqui(now)) return err('O Viajante já foi embora.');
+  /* a compra é na cidade em que ele está, e não pela mochila de qualquer lugar */
+  const on = ((await mundo(env, { act: 'online', ids: [u.id], eu: 1 })).on || {})[u.id];
+  if (!on || on.map !== 'c:' + vjVisita(now).c) return err('O Viajante está em outra cidade. Vá até ele para comprar.');
   const r = await env.DB.prepare('SELECT lvl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0')
     .bind(u.id, id)
     .first();
@@ -139,6 +145,7 @@ async function viajante({ req, env, u }) {
 
 /* visual de pet vendido por fichas: o servidor cobra e anota em chars.srv.ps */
 async function petVisual({ req, env, u }) {
+  if (freio('ps' + u.id, 15, 60e3)) return err('Espere um pouco e tente de novo.', 429);
   let b;
   try {
     b = await body(req);
@@ -172,6 +179,7 @@ async function petVisual({ req, env, u }) {
 
 /* temporada: ver, finalizar missão, trocar a de dupla e comprar na loja. Tudo decidido aqui */
 async function temporada({ req, env, u }) {
+  if (freio('te' + u.id, 40, 60e3)) return err('Espere um pouco e tente de novo.', 429);
   let b;
   try {
     b = await body(req);
@@ -184,7 +192,8 @@ async function temporada({ req, env, u }) {
   const act = String(b.act || 'ver'),
     i = Math.floor(+b.i);
   if (act !== 'ver' && act !== 'comprar' && !tpAtiva(now)) return err('A temporada acabou.');
-  const out = await tpMexe(env, u.id, id, s => {
+  const out = await tpMexe(env, u.id, id, (s, r) => {
+    if (tpAtiva(now)) tpTorre(s, r);
     if (act === 'pegar') return Number.isInteger(i) && i >= -1 && i <= 4 ? tpFinaliza(s, i) : 'Missão inválida.';
     if (act === 'trocar') return tpTroca(s, i);
     if (act === 'comprar') return tpCompra(s, String(b.k || ''));
@@ -198,6 +207,7 @@ async function temporada({ req, env, u }) {
 /* consumíveis da loja de Eventos: pagos em selos. O gasto fica em chars.srv.fg, separado do que os eventos escrevem (srv.fe), e só
    é gravado se o saldo não mudou desde a leitura: dois pedidos juntos não gastam o mesmo selo */
 async function festa({ req, env, u }) {
+  if (freio('fe' + u.id, 40, 60e3)) return err('Espere um pouco e tente de novo.', 429);
   let b;
   try {
     b = await body(req);

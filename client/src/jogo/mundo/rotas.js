@@ -622,6 +622,7 @@ async function grutaEntra() {
       ensureSprites(K.map(k => MONSTERS[k].spr)),
       A.theme[D.tema] ? 0 : img('assets/dungeon/' + D.tema + '.webp?v=34').then(i => (A.theme[D.tema] = i)),
     ]);
+    if (!CH || !P || !MAP || MAP.id !== id) return;
     const M = buildDungeon({
       ...D,
       id: 'gruta_' + id,
@@ -697,6 +698,7 @@ async function rotaVai(r, lado) {
     x = lado === 'a' ? 7 : ROT_W - 8;
   flash('#000', 0.6);
   await enterCity([x, rotaY(R, x)], r);
+  if (!CH || !MAP || MAP.id !== r) return; // voltou aos personagens no meio do caminho
   banner(R.nome, `Siga a estrada até ${getCityNome(lado === 'a' ? R.b : R.a)}`);
   if (!CH.set.rotaDica) {
     CH.set.rotaDica = 1;

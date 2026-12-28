@@ -9,10 +9,9 @@ const CIDADES = /^c:(nevalia|aurora|porto)$/;
 
 export const mensagensPresenca = {
   /* erro que o jogo de alguém pegou e seguiu em frente (v124): fica guardado para o ADM ver */
-  async erro({ a, m, save }) {
-    if (!a.name || (a.er || 0) >= 5) return;
-    a.er = (a.er || 0) + 1;
-    save();
+  async erro({ a, m }) {
+    /* por conta, não por conexão: sair e entrar de novo não dá mais cinco */
+    if (!a.name || freio('er' + a.uid, 5, 30 * 60e3)) return;
     const e = String(m.e || '')
       .replace(/[\u0000-\u001f]/g, ' ')
       .slice(0, 300);
@@ -34,8 +33,12 @@ export const mensagensPresenca = {
       this.saiDosEventos(a.uid);
       this.largaFilas(ws, a, '');
       a.duel = 0;
+      a.tel = 0; // elites sorteadas, encomenda e encontro da temporada eram do outro personagem
+      a.tpc = a.tpk = a.via = null;
       this.info.delete(a.uid);
     }
+    /* o jogo manda no máximo um aviso por segundo */
+    if (a.name && freio('he' + a.uid, 20, 10e3)) return;
     const first = !a.name,
       lv0 = a.lvl,
       fan = a.adm && m.fan ? 1 : 0;
@@ -76,10 +79,15 @@ export const mensagensPresenca = {
       if (g) {
         if (t - g.t < (g.s ? 10 * 60e3 : 6 * 36e5) && (g.s || m.volta)) {
           // caiu: tem 10 minutos para voltar ao grupo
-          a.party = g.p;
-          save();
-          await this.ctx.storage.put('g' + a.uid, { p: g.p, t });
-          this.party(g.p);
+          if (this.all().filter(([, b]) => b.party === g.p && b.uid !== a.uid).length >= 5) {
+            await this.ctx.storage.delete('g' + a.uid);
+            this.send(ws, { t: 'note', text: 'O seu grupo encheu enquanto você estava fora.' });
+          } else {
+            a.party = g.p;
+            save();
+            await this.ctx.storage.put('g' + a.uid, { p: g.p, t });
+            this.party(g.p);
+          }
         } else await this.ctx.storage.delete('g' + a.uid);
       }
     }
@@ -109,9 +117,12 @@ export const mensagensPresenca = {
         for (const [w, b] of this.all()) if (fr.includes(b.uid)) this.send(w, { t: 'fon', id: a.uid, name: a.name });
     }
   },
-  pos({ ws, a, m, save }) {
-    const old = a.map;
-    a.map = clip(m.map, 60);
+  pos({ ws, a, m, t, save }) {
+    const old = a.map,
+      novo = clip(m.map, 60);
+    /* trocar de mapa manda a ficha de todo mundo de lá: ninguém troca 12 vezes em 10 segundos jogando */
+    if (novo !== old && freio('mp' + a.uid, 12, 10e3)) return;
+    a.map = novo;
     /* temporada: ir de uma cidade direto para outra é portal, e a encomenda se perde */
     if (a.tpc && old !== a.map && CIDADES.test(old) && CIDADES.test(a.map)) a.tpc = null;
     if (/^gs:/.test(a.map) && !(a.g && a.map === 'gs:' + a.g.i)) a.map = '';
@@ -119,30 +130,31 @@ export const mensagensPresenca = {
     a.y = m.y | 0;
     a.dir = m.dir & 3;
     a.rn = Array.isArray(m.r) ? [clip(m.r[0], 40), Math.max(1, m.r[1] | 0)] : undefined;
+    this.tpAnda(a, old, t);
     save();
     if (this.emDungeon(a) && (a.sv || a.tr || this.emEvento(a.uid))) this.entrouDungeon(ws, a);
     this.px.pos(a);
     /* passo dentro do mesmo mapa: entra no pacote do mapa (rede.js), que sai 5 vezes por segundo */
-    if (old === a.map && !m.full) {
+    if (old === a.map) {
       if (a.map && !a.fan) this.loteMv(a);
       return;
     }
-    const P = { t: 'pos', p: this.pub(a) },
-      S = { t: 'mv', id: a.uid, x: a.x, y: a.y, d: a.dir };
+    const P = { t: 'pos', p: this.pub(a) };
     for (const [w, b] of this.all()) {
       if (w === ws) continue;
       if (a.fan) {
-        if (b.map === a.map && a.map && old !== a.map && !b.fan) this.send(ws, { t: 'pos', p: this.pub(b) });
+        if (b.map === a.map && a.map && !b.fan) this.send(ws, { t: 'pos', p: this.pub(b) });
         continue;
       }
       if (b.map === a.map && a.map) {
-        this.send(w, old === a.map && !m.full ? S : old !== a.map ? { ...P, nv: 1 } : P);
-        if (old !== a.map && !b.fan) this.send(ws, { t: 'pos', p: this.pub(b) });
-      } else if (b.map === old && old && old !== a.map) this.send(w, { t: 'leave', id: a.uid });
+        this.send(w, { ...P, nv: 1 });
+        if (!b.fan) this.send(ws, { t: 'pos', p: this.pub(b) });
+      } else if (b.map === old && old) this.send(w, { t: 'leave', id: a.uid });
     }
   },
   // quem chegou pede o visual completo
   who({ ws, a, m }) {
+    if (freio('wh' + a.uid, 40, 10e3)) return;
     const b = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map && !b.fan);
     if (b) this.send(ws, { t: 'pos', p: this.pub(b[1]) });
   },
@@ -181,6 +193,7 @@ export const mensagensPresenca = {
   },
   /* inspecionar: pede e devolve o resumo do equipamento */
   insp({ a, m, save }) {
+    if (freio('in' + a.uid, 8, 10e3)) return; // cada pedido faz o jogo do outro montar e mandar a ficha inteira
     const to = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map && !b.fan);
     if (to) {
       a.insp = to[1].uid;

@@ -128,6 +128,10 @@ function olConnect() {
     OL.ws = null;
     OL.rp.clear();
     olStatus(false);
+    if (OL.q) {
+      OL.q = false; // a fila era da conexão que caiu
+      log('A conexão caiu e você saiu da fila do PvP.', 'w');
+    }
     if (OL.pvp) pvpCaiu();
     if (e.code === 4003) {
       OL.on = false;
@@ -254,7 +258,15 @@ function olMap() {
 }
 /* manda a posição quando muda (e de vez em quando, para quem acabou de chegar) */
 function olTick() {
-  if (!OL.ws || OL.ws.readyState !== 1 || !CH || !P || SCREEN !== 'game') return;
+  if (!OL.ws || OL.ws.readyState !== 1) return;
+  if (!CH || !P || SCREEN !== 'game') {
+    /* voltou para a tela de personagens: sai do mapa. Antes o herói continuava parado na cidade para os outros */
+    if (!CH && OL.lastM) {
+      OL.lastM = OL.last = '';
+      olSend({ t: 'pos', map: '', x: 0, y: 0, dir: 0 });
+    }
+    return;
+  }
   olMuda();
   const rr = ondeRun(),
     k = (rr || '') + '|' + olMap() + ':' + P.x + ':' + P.y + ':' + P.dir;
@@ -628,6 +640,7 @@ function olRecv(m) {
       cloudHalt('Personagem restaurado', m.text || 'Seu personagem foi atualizado. Entre de novo para continuar.');
       break;
     case 'pinv':
+      if (SOC.mute.has(m.from)) break;
       openWin(
         'Convite de grupo',
         `<p><b>${esc(m.from)}</b> chamou você para o grupo.</p><div class="acts"><button class="gbtn" id="piY">Aceitar</button><button class="sbtn" data-x>Recusar</button></div>`,

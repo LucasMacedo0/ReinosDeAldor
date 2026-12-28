@@ -1,5 +1,7 @@
 import '../servicos/nuvem.js'; // ordem de carga
 import { today, weekId } from '../core/util.js';
+import { RELOGIO } from '../core/relogio.js';
+import { diaTxt } from '../compartilhado/dias.js';
 import { CH } from '../servicos/conta.js';
 import { WEEKLY_POOL, DAILY_POOL } from '../dados/itens.js';
 /* ---------------- missões e login ---------------- */
@@ -21,8 +23,7 @@ function rollMissions(ch) {
   }
   if (!ch.login) ch.login = { last: '', streak: 0, claimed: false };
   if (ch.login.last !== today()) {
-    const y = new Date(Date.now() - 864e5);
-    const ys = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
+    const ys = diaTxt(RELOGIO.agora() - 864e5);
     ch.login.streak = ch.login.last === ys ? (ch.login.streak % 7) + 1 : 1;
     ch.login.last = today();
     ch.login.claimed = false;

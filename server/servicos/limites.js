@@ -29,6 +29,7 @@ export function pedidosDemais(ip) {
     k.n = 0;
   }
   if (++k.n > 240) return true;
+  PEDE.delete(ip);
   PEDE.set(ip, k);
   if (PEDE.size > 3000) PEDE.delete(PEDE.keys().next().value);
 

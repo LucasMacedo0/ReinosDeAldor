@@ -1,5 +1,6 @@
 import '../dados/icones/interface.js'; // ordem de carga
 import { RELOGIO } from './relogio.js';
+import { diaTxt, semTxt } from '../compartilhado/dias.js';
 import { ADMF } from '../servicos/conta.js';
 /* =====================================================================
    NÚCLEO: utilidades, fórmulas de progressão, atributos, itens e saves
@@ -31,15 +32,8 @@ function fmt(n) {
   }
   return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)).replace('.', ',') + SUF[i];
 }
-const today = () => {
-  const d = new Date(RELOGIO.agora());
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-const weekId = () => {
-  const d = new Date(RELOGIO.agora());
-  const j = new Date(d.getFullYear(), 0, 1);
-  return d.getFullYear() + '-S' + Math.ceil(((d - j) / 864e5 + j.getDay() + 1) / 7);
-};
+const today = () => diaTxt(RELOGIO.agora());
+const weekId = () => semTxt(RELOGIO.agora());
 /* o Natal só acontece quando está ligado para todos (v110). Antes ligava sozinho em dezembro */
 const isXmas = () => (typeof ADMF !== 'undefined' && ADMF.xmas != null ? ADMF.xmas : window.NATAL === true);
 const MAXLVL = 1e9;

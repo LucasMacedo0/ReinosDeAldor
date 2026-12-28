@@ -1,4 +1,5 @@
 import './horta.js'; // ordem de carga
+import { RELOGIO } from '../../core/relogio.js';
 import { fmt, ri, T } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
@@ -71,7 +72,7 @@ function farmMax() {
 }
 function faReady(a) {
   const T0 = FA_TYPES[a.t];
-  return Math.min(3, Math.floor((Date.now() - a.last) / (T0.min * 60000)));
+  return Math.max(0, Math.min(3, Math.floor((RELOGIO.agora() - a.last) / (T0.min * 60000))));
 }
 /* folha única: animais (4 linhas de 240x48) e, embaixo, os ícones dos produtos (32x32) */
 const FA_ROW = { galinha: 0, ovelha: 1, vaca: 2, porco: 3 },
@@ -216,13 +217,13 @@ function collectAnimal(e) {
     n = faReady(a),
     T0 = FA_TYPES[a.t];
   if (n < 1) {
-    const left = Math.ceil((T0.min * 60000 - (Date.now() - a.last)) / 60000);
+    const left = Math.ceil((T0.min * 60000 - (RELOGIO.agora() - a.last)) / 60000);
     log(`${T0.n}: o próximo ${MATS[T0.prod].n.toLowerCase()} fica pronto em ${left} min.`, 'w');
     return;
   }
   const q = n * T0.q;
   CH.mats[T0.prod] = (CH.mats[T0.prod] || 0) + q;
-  a.last = Date.now();
+  a.last = RELOGIO.agora();
   const [x, y] = ecen(e);
   TX.push({ x, y: y - 30, t: `+${q} ${MATS[T0.prod].n}`, c: '#ffe9a0', t0: now, small: 1 });
   burst(x, y, { n: 10, col: ['#ffffff', '#ffe9a0'], spd: 70, life: 500, size: 4, up: 30 });
@@ -243,7 +244,7 @@ function collectAllAnimals() {
       if (n > 0) {
         const T0 = FA_TYPES[a.t];
         CH.mats[T0.prod] = (CH.mats[T0.prod] || 0) + n * T0.q;
-        a.last = Date.now();
+        a.last = RELOGIO.agora();
         t++;
       }
     }
@@ -261,7 +262,7 @@ function openBarn() {
       L.map((a, i) => {
         const T0 = FA_TYPES[a.t],
           n = faReady(a),
-          left = Math.max(0, Math.ceil((T0.min * 60000 - ((Date.now() - a.last) % (T0.min * 60000))) / 60000));
+          left = Math.max(0, Math.ceil((T0.min * 60000 - ((RELOGIO.agora() - a.last) % (T0.min * 60000))) / 60000));
         return `<div class="barnc" style="--rc:${n ? '#5bd06a' : '#8a7a62'}">${ic('fa:' + T0.prod)}<div><b>${T0.n}</b><small>${n ? `${n * T0.q} ${MATS[T0.prod].n} pronto` : `próximo em ${left} min`}</small></div><button class="xs" data-fs="${i}" title="Vender o animal pela metade do preço">✕</button></div>`;
       }).join('') || '<p class="mut">Nenhum animal ainda.</p>'
     }</div>
@@ -294,7 +295,7 @@ function openBarn() {
                 T0 = FA_TYPES[k];
               if (CH.gold < T0.preco || farmA().length >= farmMax()) return;
               CH.gold -= T0.preco;
-              farmA().push({ t: k, last: Date.now() });
+              farmA().push({ t: k, last: RELOGIO.agora() });
               sfx('coins');
               log(`Você comprou ${T0.m ? 'um' : 'uma'} ${T0.n.toLowerCase()}!`, 'y');
               farmSpawn();

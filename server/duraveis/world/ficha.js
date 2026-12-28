@@ -1,6 +1,7 @@
 /* Ficha do jogador no mundo: nome, classe, nível e força saem do banco, nunca do que o jogo diz. */
 import { TP_PREMIOS, TP_TITULOS } from '../../../client/src/compartilhado/temporada-regras.js';
 import { CO_PREMIOS } from '../../../client/src/compartilhado/comitiva-motor.js';
+import { TIT_LIVRO } from '../../../client/src/compartilhado/titulos-livro.js';
 import { skinDona } from '../../../client/src/compartilhado/pet-skins.js';
 import { ARMA_Q, COS_Q, EV_TITS, PET_Q, TIT_Q, TORRE_MARCOS, ficha, pvpLimite } from '../../regras.js';
 import { tem } from '../../comum/tabela.js';
@@ -15,6 +16,7 @@ const TITULOS = new Set([
   ...Object.keys(TIT_Q),
   ...TP_TITULOS,
   ...CO_PREMIOS.filter(q => q.t === 'titulo').map(q => q.id),
+  ...Object.values(TIT_LIVRO),
   'Quebra-Colosso',
   'Domador do Vazio',
 ]);

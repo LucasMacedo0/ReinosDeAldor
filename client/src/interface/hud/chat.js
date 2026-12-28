@@ -336,6 +336,7 @@ function chatSend(ch, t) {
     return log(`Você está sem falar no chat. Tempo que falta: ${mudoFalta()}.`, 'r');
   if (Date.now() - CHAT.lastSend < 700) {
     log('Calma! Espere um instante para mandar outra mensagem.', 'w');
+    if (!$('chI').value) $('chI').value = t; // o que foi escrito volta para o campo
     return;
   }
   CHAT.lastSend = Date.now();

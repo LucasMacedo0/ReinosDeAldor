@@ -61,10 +61,13 @@ fishEls.cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   fishHold(true);
 });
-fishEls.cv.addEventListener('pointerup', () => fishHold(false));
+/* soltar fora da barra também solta */
+['pointerup', 'pointercancel', 'blur'].forEach(ev => addEventListener(ev, () => fishHold(false)));
+const fishDigita = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target && e.target.tagName);
 addEventListener(
   'keydown',
   e => {
+    if (fishDigita(e)) return;
     if (FISHG && e.key === ' ') {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -219,6 +222,7 @@ function openBaitShop(n) {
         const rb = b.querySelector('#bsRod');
         if (rb)
           rb.onclick = () => {
+            if (CH.gold < next.preco) return;
             CH.gold -= next.preco;
             CH.rod = r + 1;
             log(`Nova vara: ${next.n}!`, 'y');
@@ -228,7 +232,15 @@ function openBaitShop(n) {
         b.querySelectorAll('[data-bb]').forEach(
           x =>
             (x.onclick = () => {
-              const B = BAITS.find(q => q.id === x.dataset.bb);
+              const B = BAITS.find(q => q.id === x.dataset.bb),
+                tem = CH.bait && CH.bait.n > 0 && CH.bait.id !== B.id ? CH.bait : null;
+              if (CH.gold < B.preco) return;
+              /* só cabe um tipo de isca: trocar jogava fora as outras sem avisar */
+              if (tem && x.dataset.ok !== '1') {
+                x.dataset.ok = '1';
+                x.textContent = `Trocar? Perde ${tem.n} ${BAITS.find(b => b.id === tem.id).n}`;
+                return;
+              }
               CH.gold -= B.preco;
               CH.bait = { id: B.id, n: (CH.bait && CH.bait.id === B.id ? CH.bait.n : 0) + B.qtd };
               sfx('coins');

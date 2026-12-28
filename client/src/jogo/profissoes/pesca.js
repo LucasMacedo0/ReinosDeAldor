@@ -60,6 +60,8 @@ function startFishing(node) {
   FISHG = {
     node,
     f,
+    map: MAP,
+    ch: CH,
     st: 'cast',
     t0: now,
     wait: 1200 + Math.random() * 2800,
@@ -83,6 +85,7 @@ function startFishing(node) {
 function updFishing() {
   const g = FISHG;
   if (!g) return;
+  if (g.map !== MAP || g.ch !== CH || P.dead) return endFishing(); // trocou de lugar ou de personagem: a linha fica para trás
   const k = dt / 1000;
   if (g.st === 'cast') {
     if (now - g.t0 > g.wait) {

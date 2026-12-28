@@ -17,6 +17,7 @@ import { openDungeons } from '../../interface/janelas/dungeons.js';
 import { openTravel } from '../../interface/janelas/viagem.js';
 import { OL } from '../../rede/online.js';
 import { evText, SOC } from '../../rede/social.js';
+import { INVS, invCidade } from '../../compartilhado/invasao-motor.js';
 import { IV, ivC } from '../eventos/invasao.js';
 import { ehNoite } from './vida-na-cidade.js';
 import { irNpc } from '../../interface/janelas/janelas.js';
@@ -76,7 +77,7 @@ function liaDicas() {
     const m = Math.round((IV.prox - RELOGIO.agora()) / 60000);
     ad(
       'troll',
-      `Ouvi dizer que os monstros atacam a <b>Vila Aurora</b> em ${m >= 60 ? `${Math.floor(m / 60)} h e ${m % 60} min` : m + ' min'}. Quem defende ganha ouro, fichas e até item.`,
+      `Ouvi dizer que os monstros atacam <b>${INVS[invCidade(IV.prox)].nome}</b> em ${m >= 60 ? `${Math.floor(m / 60)} h e ${m % 60} min` : m + ' min'}. Quem defende ganha ouro, fichas e até item.`,
     );
   }
   if (SOC.boss)
@@ -226,7 +227,7 @@ function openLia(n, tab) {
           if (S.d === today()) return;
           S.d = today();
           CH.buffs = CH.buffs.filter(q => q.n !== 'Cafezinho da Lia');
-          CH.buffs.push({ n: 'Cafezinho da Lia', b: { xp: 10 }, until: Date.now() + 20 * 60000 });
+          CH.buffs.push({ n: 'Cafezinho da Lia', b: { xp: 10 }, until: RELOGIO.agora() + 20 * 60000 });
           calcStats(CH);
           sfx('eat');
           log('Cafezinho da Lia: +10% de experiência por 20 minutos.', 'y');

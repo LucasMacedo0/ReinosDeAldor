@@ -1,4 +1,5 @@
 import './farm-fechado.js'; // ordem de carga
+import { RELOGIO } from '../../core/relogio.js';
 import { esc, $ } from '../../core/util.js';
 import { statLine } from '../../regras/itens.js';
 import { CH } from '../../servicos/conta.js';
@@ -249,7 +250,7 @@ const efTempo = ms => {
   return h ? `${h}h ${String(m).padStart(2, '0')}min` : `${m}:${String(s % 60).padStart(2, '0')}`;
 };
 const efAtivos = () =>
-  CH && CH.buffs ? CH.buffs.filter(b => b.until > Date.now()).sort((a, b) => a.until - b.until) : [];
+  CH && CH.buffs ? CH.buffs.filter(b => b.until > RELOGIO.agora()).sort((a, b) => a.until - b.until) : [];
 $('hud').insertAdjacentHTML('beforeend', '<div id="efH" hidden aria-label="Efeitos ativos"></div>');
 Object.assign(LAY.P, { efH: { n: 'Efeitos ativos', m: 'esc' } });
 let efLista = '';
@@ -273,14 +274,14 @@ function efHud() {
     }).join('');
   }
   [...h.children].forEach((e, i) => {
-    const falta = L[i].until - Date.now();
+    const falta = L[i].until - RELOGIO.agora();
     poe(e.lastChild, efTempo(falta));
     e.classList.toggle('fim', falta < 60e3);
   });
   /* na loja, o item em uso mostra quanto falta */
   document.querySelectorAll('#win span[data-ef]').forEach(e => {
     const b = L.find(q => q.n === e.dataset.ef);
-    poe(e, b ? `em uso · ${efTempo(b.until - Date.now())}` : '');
+    poe(e, b ? `em uso · ${efTempo(b.until - RELOGIO.agora())}` : '');
   });
 }
 setInterval(efHud, 500);

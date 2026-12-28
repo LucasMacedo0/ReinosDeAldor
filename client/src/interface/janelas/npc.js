@@ -1,4 +1,5 @@
 import './guarda-roupa.js'; // ordem de carga
+import { RELOGIO } from '../../core/relogio.js';
 import { fmt, esc, pick, clamp } from '../../core/util.js';
 import { calcStats } from '../../regras/atributos.js';
 import { statLine, genItem } from '../../regras/itens.js';
@@ -156,7 +157,7 @@ function openNpc(n) {
                 if (s.pot) CH[s.pot === 'h' ? 'ph' : 'pm'] += s.qty || 1;
                 else {
                   CH.buffs = CH.buffs.filter(q => q.n !== s.n);
-                  CH.buffs.push({ n: s.n, b: s.buff, until: Date.now() + s.dur });
+                  CH.buffs.push({ n: s.n, b: s.buff, until: RELOGIO.agora() + s.dur });
                   calcStats(CH);
                 }
                 openNpc(n);
@@ -178,6 +179,8 @@ function openNpc(n) {
         after: b => {
           b.querySelector('#nGo').onclick = () => openDungeons();
           b.querySelector('#nT').onclick = () => {
+            if ((CH.mats.presente || 0) < 5) return;
+            if (CH.inv.length >= INV_MAX) return alertWin('Mochila cheia.');
             CH.mats.presente -= 5;
             const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: rarAte(Math.random() < 0.15 ? 4 : 3, CH.lvl) });
             CH.inv.push(it);
@@ -227,6 +230,10 @@ function shopBuy(s, k = 1) {
     return false;
   }
   if (CH.lvl < shopNivel(s)) return false;
+  if (s.t === 'buff' && CH.buffs.some(q => q.n === s.n && q.until > RELOGIO.agora() + 5.5 * 3600e3)) {
+    alertWin('Este efeito já está no máximo de 6 horas.');
+    return false;
+  }
   if (s.t === 'equip' && CH.inv.length + k > INV_MAX) {
     alertWin('Mochila cheia.');
     return false;
@@ -244,8 +251,14 @@ function shopBuy(s, k = 1) {
       CH.inv.push(it);
       if (k === 1) log(`Comprado: ${it.name}`, 'loot', RARITIES[it.r].c);
     } else if (s.t === 'buff') {
+      const t = RELOGIO.agora(),
+        v = CH.buffs.find(q => q.n === s.n && q.until > t);
       CH.buffs = CH.buffs.filter(q => q.n !== s.n);
-      CH.buffs.push({ n: s.n, b: s.b, until: Date.now() + (+s.min || 10) * 60000 * k });
+      CH.buffs.push({
+        n: s.n,
+        b: s.b,
+        until: Math.min(t + 6 * 3600e3, (v ? v.until : t) + (+s.min || 10) * 60000 * k),
+      });
       break;
     } else if (s.t === 'furn') {
       const H = houseData();

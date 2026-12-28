@@ -1,5 +1,7 @@
 import '../heroi/mestres.js'; // ordem de carga
-import { pick, cheb, fmt, esc, T } from '../../core/util.js';
+import { RELOGIO } from '../../core/relogio.js';
+import { INVS, invCidade } from '../../compartilhado/invasao-motor.js';
+import { pick, cheb, fmt, esc, T, today } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { $set_track, track } from '../../regras/missoes.js';
 import { FLOORS } from '../../dados/pisos.js';
@@ -879,7 +881,7 @@ const PREMIOS_REI = [
   ],
 ];
 function missaoRei(id) {
-  const d = new Date().toDateString(),
+  const d = today(),
     Q = (CH.mrei = CH.mrei || {});
   if (!Q[id] || (Q[id].d !== d && Q[id].ac !== 2)) {
     if (!Q[id] || Q[id].d !== d) Q[id] = { d, n: 0, ac: 0 };
@@ -922,7 +924,7 @@ function openRei(n) {
     pr = { gold: Math.round(1500 + CH.lvl * 140), fichas: 80 },
     G = (CH.favorP = CH.favorP || {});
   G[id] = G[id] || [];
-  const iv = typeof IV !== 'undefined' && IV.prox > Date.now() ? Math.round((IV.prox - Date.now()) / 6e4) : 0;
+  const iv = typeof IV !== 'undefined' && IV.prox > RELOGIO.agora() ? Math.round((IV.prox - RELOGIO.agora()) / 6e4) : 0;
   const corpo =
     q.ac === 2
       ? '<p>Você já cumpriu a missão de hoje. O rei terá outra amanhã.</p>'
@@ -931,7 +933,7 @@ function openRei(n) {
         : `<div class="row"><div><b>${M.t}</b><small>${q.n} de ${M.q}</small><div class="tb2"><i style="width:${(100 * q.n) / M.q}%;background:#f2c94c"></i></div></div><button class="gbtn" id="rE" ${q.n >= M.q ? '' : 'disabled'}>Entregar</button></div>`;
   openWin(
     esc(R.nome),
-    `<p class="say">“${esc(q.ac === 1 && q.n >= M.q ? 'Eu sabia que podia contar com você!' : pick(R.fala))}”</p>${iv && iv < 120 ? `<p class="up">O rei avisa: a próxima invasão da Vila Aurora começa em ${iv} min!</p>` : ''}${REI1 && REI1.n ? `<p class="mut">“Conhece ${esc(REI1.n)}? É o melhor da arena, com ${fmt(REI1.p)} pontos. Será que você o vence?”</p>` : ''}
+    `<p class="say">“${esc(q.ac === 1 && q.n >= M.q ? 'Eu sabia que podia contar com você!' : pick(R.fala))}”</p>${iv && iv < 120 ? `<p class="up">O rei avisa: a próxima invasão será em ${INVS[invCidade(IV.prox)].nome} e começa em ${iv} min!</p>` : ''}${REI1 && REI1.n ? `<p class="mut">“Conhece ${esc(REI1.n)}? É o melhor da arena, com ${fmt(REI1.p)} pontos. Será que você o vence?”</p>` : ''}
     <h4>Missão do dia</h4>${corpo}<h4>Favor do rei: ${fav}</h4>${PREMIOS_REI.map(([k, t], i) => `<div class="row${fav >= k ? '' : ' lk'}"><div><b>${k} favores</b><small>${t}</small></div>${G[id].includes(i) ? '<span class="tag">recebido</span>' : `<button data-pr="${i}" ${fav >= k ? '' : 'disabled'}>Receber</button>`}</div>`).join('')}`,
     {
       id: 'rei',
@@ -1015,7 +1017,7 @@ function updReinos() {
       e.bt_ = now + rnd(6000, 11000);
       let t = pick(e.bolhas);
       if (e.rei) {
-        const iv = typeof IV !== 'undefined' && IV.prox > Date.now() ? (IV.prox - Date.now()) / 6e4 : 99;
+        const iv = typeof IV !== 'undefined' && IV.prox > RELOGIO.agora() ? (IV.prox - RELOGIO.agora()) / 6e4 : 99;
         if (iv < 15) t = `Preparem-se! A invasão começa em ${Math.max(1, Math.round(iv))} min!`;
         else if (REI1 && REI1.n && Math.random() < 0.2) t = `Um brinde a ${REI1.n}, o melhor da arena!`;
         else if (Math.random() < 0.12) t = `Seja bem-vindo, ${CH.name}!`;

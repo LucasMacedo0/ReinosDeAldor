@@ -1,4 +1,5 @@
 import './chat.js'; // ordem de carga
+import { RELOGIO } from '../../core/relogio.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { MATS } from '../../dados/itens.js';
 import { plotStage } from '../../jogo/profissoes/horta.js';
@@ -71,7 +72,7 @@ function notifEvents() {
           .join(' · '),
       ]);
   }
-  if (CH.afkMine && Date.now() - CH.afkMine.t >= 12 * 3600e3)
+  if (CH.afkMine && RELOGIO.agora() - CH.afkMine.t >= 12 * 3600e3)
     ev.push([
       'mina:' + CH.afkMine.t,
       'Mineração AFK cheia',
@@ -84,12 +85,12 @@ function notifTick() {
   const S = CH.notifSent || (CH.notifSent = {});
   for (const [k, t, b] of notifEvents()) {
     if (S[k]) continue;
-    S[k] = Date.now();
+    S[k] = RELOGIO.agora();
     if (CH.set.notif && document.hidden && 'Notification' in window && Notification.permission === 'granted')
       notifShow(t, b, k.split(':')[0]);
     else log(`🔔 ${t} ${b}`, 'y');
   }
-  for (const k in S) if (Date.now() - S[k] > 3 * 86400e3) delete S[k];
+  for (const k in S) if (RELOGIO.agora() - S[k] > 3 * 86400e3) delete S[k];
 }
 setInterval(notifTick, 30000);
 document.addEventListener('visibilitychange', notifTick);

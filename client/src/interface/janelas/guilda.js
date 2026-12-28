@@ -279,6 +279,7 @@ async function guildaCurta() {
 function guildaRecv(m) {
   if (m.t === 'gmin') {
     const tinha = !!GL.min;
+    if (!m.g || !GL.min || GL.min.i !== m.g.i) MURAL.d = GNOVA.L = null; // saiu ou trocou: nada da guilda antiga
     GL.min = m.g ? { l: 1, ...(GL.min && GL.min.i === m.g.i ? GL.min : {}), ...m.g } : null;
     if (CH && P) calcStats(CH);
     if (!!m.g !== tinha) {
@@ -319,10 +320,8 @@ const MURAL = { d: null, t: 0 };
 async function muralBusca(forca) {
   if (!forca && MURAL.d && Date.now() - MURAL.t < 60000) return MURAL.d;
   const d = await api('guilda');
-  if (d && d.g) {
-    MURAL.d = d;
-    MURAL.t = Date.now();
-  }
+  MURAL.d = d && d.g ? d : null;
+  MURAL.t = Date.now();
   return d;
 }
 async function openMural(d) {
@@ -385,8 +384,10 @@ async function gFaz(o, dep) {
   GL.oc = 1;
   const W = document.querySelector('#glW');
   if (W) W.classList.add('ocup');
+  const dono = CH;
   try {
     const d = await api('guilda', { method: 'POST', body: ADMF.guildacd ? { ...o, livre: 1 } : o });
+    if (CH !== dono) return;
     if (d.custo) {
       CH.gold = Math.max(0, CH.gold - d.custo);
       gastoNo(d.cn);
@@ -420,6 +421,7 @@ async function doaJa(v) {
   sfx('coins');
   GL.oc = 1;
   const manda = () => api('guilda', { method: 'POST', body: { a: 'doa', v, id: CH.id } });
+  const dono = CH;
   try {
     let r;
     try {
@@ -430,6 +432,7 @@ async function doaJa(v) {
       await cloudFlush();
       r = await manda();
     }
+    if (CH !== dono) return;
     CH.gold = Math.max(0, CH.gold - r.custo);
     gastoNo(r.cn);
     saveAcct();
@@ -731,8 +734,11 @@ function guildaPremio(r) {
   const p = r.premio,
     L = p.buff ? [r.nome] : giveReward(p);
   if (p.buff) {
+    /* ainda tinha tempo do mesmo elixir: soma. Antes comprar o segundo jogava fora o que restava do primeiro */
+    const t = RELOGIO.agora(),
+      v = CH.buffs.find(q => q.n === p.n && q.until > t);
     CH.buffs = CH.buffs.filter(q => q.n !== p.n);
-    CH.buffs.push({ n: p.n, b: p.buff, until: Date.now() + 3600e3 });
+    CH.buffs.push({ n: p.n, b: p.buff, until: Math.min(t + 6 * 3600e3, (v ? v.until : t) + 3600e3) });
     calcStats(CH);
     saveAcct();
     sfx('magic');

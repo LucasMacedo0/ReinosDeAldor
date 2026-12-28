@@ -30,9 +30,10 @@ async function enterGame(c, volta) {
   show('game');
   $set_P(null);
   const fora = await progEntra(CH);
-  if (CH !== c && CH.id !== c.id) return;
+  if (!CH || CH.id !== c.id) return; // saiu para a tela de personagens enquanto o servidor respondia
   const off = offlineGains(fora);
   await enterCity(volta && volta.at, volta && volta.city);
+  if (!CH || CH.id !== c.id) return;
   setNpcList();
   uiSkills();
   uiMode();

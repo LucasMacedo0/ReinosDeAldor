@@ -8,10 +8,11 @@
 import { ARM_P, PRES_T, STORY, dgConverte, evoCusto, evoDegrau, ficha, torreConfere, xpFor } from '../regras.js';
 import { CHAVE, clampN, num, tem } from './conferencia/base.js';
 import { chave, fixItem, itemNovo, encantou, itemVelho, itensDe } from './conferencia/itens.js';
-import { bens, bensLimpa, bensVolta } from './conferencia/bens.js';
+import { bens, bensLimpa, bensVolta, mobiliada, vVara } from './conferencia/bens.js';
 import { limpa } from './conferencia/limpeza.js';
 import { nivelDe, xpTotal } from './conferencia/nivel.js';
 import { MINA, foraMax, matador, ritmo, xpMob } from './conferencia/ritmo.js';
+import { prazos } from './conferencia/prazos.js';
 import { pic, profTot, riqueza, vCusto, vItem, vMat, vMit, vRef } from './conferencia/valor.js';
 
 /* v63: quatro trajes da arqueira saíram da loja e as fichas voltam uma vez só. Vale apenas para quem já tinha o traje guardado aqui; ninguém consegue colocá-lo de novo. */
@@ -33,7 +34,7 @@ export function confere(c, ant, b, now, o) {
   dgConverte(ant);
   dgConverte(c);
   limpa(ant, now);
-  for (const k of ['x', 'w', 'xo', 'wo', 'r4', 'r5', 'f', 'h', 'p', 'tw', 'dv', 'gd'])
+  for (const k of ['x', 'w', 'xo', 'wo', 'r4', 'r5', 'f', 'h', 'p', 'tw', 'dv', 'gd', 'esp'])
     if (b[k] != null && !Number.isFinite(b[k])) b[k] = 0;
   if (o.loc0 && o.loc0.id === 'guilda' && !o.exped) o.loc0 = null;
   const F = [],
@@ -52,6 +53,7 @@ export function confere(c, ant, b, now, o) {
   if (!novo && ant.name && c.name !== ant.name) c.name = ant.name;
   const N = limpa(c, now);
   bensLimpa(c, ant);
+  const prazo = prazos(c, ant, b, now, novo ? 0 : num(b.t));
   if (N) {
     F.push(['item', `${N} item(ns) com atributos impossíveis`]);
     duro = 1;
@@ -132,7 +134,12 @@ export function confere(c, ant, b, now, o) {
   b.tw = Math.min(Math.max(6, dt / 2), (b.tw == null ? 6 : num(b.tw)) + dt / 2);
   const sobe =
       tf1 > tf0 && (o.ajuda || matador(fa, Math.max(1, Math.min(tf1, tf0 + b.tw) * 0.6), 1, 0)) ? Math.floor(b.tw) : 0,
-    doa = num(b.gd) + num(o.doado) + trajeDevolve(ant, c) + torreConfere(c, ant, (sobe - 4) * 2, L0) * 10;
+    doa =
+      num(b.gd) +
+      num(o.doado) +
+      mobiliada(c, ant) +
+      trajeDevolve(ant, c) +
+      torreConfere(c, ant, (sobe - 4) * 2, L0, o.ajuda === 2) * 10;
   b.tw = Math.max(0, b.tw - Math.max(0, num((c.torre || {}).f) - tf0));
   b.xo = b.wo = 0;
   if (of) {
@@ -140,12 +147,15 @@ export function confere(c, ant, b, now, o) {
   }
   /* andares vencidos */
   if (!c.dung || typeof c.dung !== 'object') c.dung = {};
+  let mina0 = 0;
   for (const k in c.dung) {
     const m = o.andarMax(k, Math.max(1, num(c.lvl))),
       v0 = num((ant.dung || {})[k]);
     let v = Math.max(0, Math.floor(num(c.dung[k])));
     if (MINA(k)) {
-      c.dung[k] = Math.max(1, Math.min(10, v));
+      /* uma camada de cada vez: a escada fica longe e a mina tem monstros. Antes dava para já nascer na 10 */
+      c.dung[k] = Math.max(1, v0, Math.min(10, v, Math.max(1, v0) + 1 + Math.floor(dr / 15)));
+      if (c.dung[k] < v) mina0 = 1;
       continue;
     }
     if (v > v0) {
@@ -211,7 +221,10 @@ export function confere(c, ant, b, now, o) {
     duro = 1;
   } else if (a1 > a0) {
     b.h -= a1 - a0;
-    for (let i = Math.max(a0, pago); i < a1; i++) hist += num(((T9[i] || {}).recompensa || {}).ouro);
+    for (let i = Math.max(a0, pago); i < a1; i++) {
+      const R9 = (T9[i] || {}).recompensa || {};
+      hist += num(R9.ouro) + (R9.vara ? vVara(R9.vara) : 0);
+    }
     b.hs = Math.max(pago, a1);
   }
   /* experiência */
@@ -320,6 +333,10 @@ export function confere(c, ant, b, now, o) {
   let evo = 0;
   for (const [i, a] of evol)
     evo += 0.95 * vCusto(evoCusto(a.ilvl, i.ilvl)) - vTudo({ ...i, ref: a.ref, sock: a.sock }) + vTudo(a);
+  /* pontos da roda que mudaram de lugar: redistribuir custa ouro (o preço da janela da roda) */
+  if (c.spec === ant.spec && ant.wheel && c.wheel && typeof c.wheel === 'object')
+    if (Object.keys(ant.wheel).some(k => num(c.wheel[k]) < num(ant.wheel[k])))
+      evo += 0.95 * Math.round(((4 + L0 * 1.1) * 300) / 100) * 100;
   let raro = 0;
   for (const i of novos) {
     if (i.r === 5) {
@@ -351,7 +368,7 @@ export function confere(c, ant, b, now, o) {
     for (const k in c[q]) c[q][k] = clampN(c[q][k], 0, 1e7);
   }
   /* dívida: gasto que o jogo não descontou e não deu para cobrar na hora sai do ouro que entrar */
-  let toca = trocado ? 1 : 0;
+  let toca = trocado || prazo || mina0 ? 1 : 0;
   if (num(b.dv) > 0 && c.gold > 0) {
     const p = Math.min(b.dv, c.gold);
     c.gold -= p;
@@ -505,6 +522,8 @@ export function confere(c, ant, b, now, o) {
           'farmA',
           'seeds',
           'apr',
+          'rod',
+          'bait',
         ])
           if (k in ant) c[k] = structuredClone(ant[k]);
     }

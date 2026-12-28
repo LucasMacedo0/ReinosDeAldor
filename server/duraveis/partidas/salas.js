@@ -37,6 +37,10 @@ export const Salas = {
     for (const [ws, a] of this.w.all())
       if (a.xl || this.roomOf(a.uid)) this.w.send(ws, { t: 'xs', rooms: a.adm ? LA : L });
   },
+  /* cada mudança manda a lista inteira para todo mundo que está olhando */
+  mexe(a) {
+    return freio('m' + a.uid, 15, 10e3);
+  },
   nivelRaide(v, max) {
     const L = NIVEIS_RAIDE.filter(n => n <= Math.max(50, max));
     return L.includes(+v) ? +v : L[L.length - 1];
@@ -52,6 +56,7 @@ export const Salas = {
 /* mensagens que chegam do jogo ("this" é Partidas). Devolver true = já tratada */
 export const mensagensSalas = {
   async xl({ ws, a, t, save }) {
+    if (freio('l' + a.uid, 12, 10e3)) return true; // abrir a janela lê os prêmios guardados
     a.xl = 1;
     save();
     this.w.send(ws, { t: 'xs', rooms: this.list(a.adm), premio: await this.premios(a.uid, t) });
@@ -102,6 +107,10 @@ export const mensagensSalas = {
           note(n2);
           return true;
         }
+      }
+      if (freio('x' + a.uid, 1, 8000)) {
+        note('Espere alguns segundos para abrir outra sala.');
+        return true;
       }
       this.w.largaFilas(ws, a, '');
       const id = 's' + t + a.uid;
@@ -166,6 +175,10 @@ export const mensagensSalas = {
     return true;
   },
   async xj({ ws, a, m, note }) {
+    if (this.mexe(a)) {
+      note('Espere alguns segundos.');
+      return true;
+    }
     const r = this.rooms.get(String(m.id));
     if (!r || this.w.ocupado(a)) {
       note('Essa sala não existe mais.');
@@ -217,7 +230,7 @@ export const mensagensSalas = {
   // o líder troca o nível do chefe
   xv({ a, m }) {
     const r = this.roomOf(a.uid);
-    if (r && r.k === 'raide' && r.mem[0] === a.uid) {
+    if (r && r.k === 'raide' && r.mem[0] === a.uid && !this.mexe(a)) {
       r.nv = this.nivelRaide(m.nv, r.tst ? 1e9 : a.lvl);
       this.push();
     }
@@ -237,7 +250,7 @@ export const mensagensSalas = {
     if (!r || r.mem[0] !== a.uid) return true;
     r.mem = [...new Set(r.mem)].filter(u => {
       const s = this.sock(u);
-      return s && !this.w.ocupado(s[1]);
+      return s && !this.w.ocupado(s[1]) && (r.tst || r.k !== 'raide' || s[1].lvl >= 50);
     });
     if (r.mem[0] !== a.uid) return true;
     const need = r.k === 'quest' ? 1 : r.am ? 2 : r.n,

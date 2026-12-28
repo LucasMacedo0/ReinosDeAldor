@@ -1172,8 +1172,8 @@ function openEventos(aba) {
           return `<div class="torI evIt${tem ? ' tem' : ''}"><canvas width="112" height="112" data-ti="${q.id}"></canvas><b>${q.n}</b><small>${q.d}</small>${tem ? `<button class="sbtn" data-us="${q.id}">${q.k === 'skin' && skinAtiva() === q.sk ? 'Tirar' : 'Usar'}</button>` : `<button class="gbtn" data-tc="${q.id}" ${s >= q.p ? '' : 'disabled'}>✦ ${fmt(q.p)}</button>`}</div>`;
         },
         uso = q => {
-          const v = CH.buffs.find(z => z.n === q.n && z.until > Date.now()),
-            m = v ? Math.ceil((v.until - Date.now()) / 60e3) : 0,
+          const v = CH.buffs.find(z => z.n === q.n && z.until > RELOGIO.agora()),
+            m = v ? Math.ceil((v.until - RELOGIO.agora()) / 60e3) : 0,
             cheio = m + q.min > EV_USO_MAX;
           return `<div class="evU"><span class="evUi">${ic(q.i)}</span><div><b>${q.n}</b><small>${Object.entries(q.b)
             .map(([k, x]) => statLine(k, x, 1))
@@ -1345,7 +1345,7 @@ async function usoCompra(id, bt) {
       return openEventos('loja');
     }
   } else T.g = (T.g || 0) + q.p;
-  const t = Date.now(),
+  const t = RELOGIO.agora(),
     v = CH.buffs.find(z => z.n === q.n && z.until > t);
   CH.buffs = CH.buffs.filter(z => z.n !== q.n);
   CH.buffs.push({ n: q.n, b: { ...q.b }, until: Math.min(t + EV_USO_MAX * 60e3, (v ? v.until : t) + q.min * 60e3) });

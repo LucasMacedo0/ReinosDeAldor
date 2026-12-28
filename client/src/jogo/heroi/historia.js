@@ -57,11 +57,18 @@ function storyTalk(npcId) {
   storyAdvance();
   return true;
 }
+let falando = '';
 function storyAdvance() {
   const s = story(),
     C = STORY[s.c],
     st = C.passos[s.p];
+  /* a conversa deste passo já está aberta: cada monstro que caía recomeçava ela da primeira fala */
+  const chave = CH.id + ':' + s.c + ':' + s.p,
+    dono = CH;
+  if (falando === chave && !document.getElementById('dlg').hidden) return;
+  falando = chave;
   const finish = () => {
+    if (CH !== dono) return; // trocou de personagem com a conversa aberta
     if (st.recompensa) giveStoryReward(st.recompensa);
     s.p++;
     s.prog = 0;

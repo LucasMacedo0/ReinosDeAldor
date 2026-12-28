@@ -14,29 +14,28 @@ import {
 } from '../../client/src/compartilhado/temporada-regras.js';
 import { srvDe } from './progresso.js';
 
-/* o jogo pode avisar: [intervalo mínimo entre dois (ms), máximo por dia] */
+/* o jogo pode avisar: [tempo médio entre dois (ms), máximo por dia, quantos de uma vez]. Os avisos chegam em pacotes: preparar
+   dez pratos ou colher a horta inteira é um clique só */
 export const TP_RITMO = {
-  elite: [2000, 120],
-  chefe: [20000, 80],
-  emboscada: [25000, 40],
-  bau: [5000, 18],
-  peixe: [2500, 300],
-  peixeraro: [15000, 30],
-  minerio: [1200, 400],
-  acampamento: [40000, 30],
-  portal: [90000, 10],
-  torre: [15000, 60],
-  gruta: [45000, 3],
-  colheita: [400, 80],
-  prato: [500, 100],
-  pocao: [500, 100],
-  evento: [4 * 60e3, 24],
-  viagem: [30000, 40],
-  vampiro: [60000, 12],
+  elite: [2000, 120, 12],
+  chefe: [20000, 80, 2],
+  emboscada: [25000, 40, 1],
+  bau: [5000, 18, 2],
+  peixe: [2500, 300, 4],
+  peixeraro: [15000, 30, 2],
+  minerio: [1200, 400, 8],
+  acampamento: [40000, 30, 1],
+  portal: [90000, 10, 1],
+  gruta: [45000, 3, 1],
+  colheita: [4000, 80, 12],
+  prato: [5000, 100, 30],
+  pocao: [5000, 100, 30],
+  viagem: [30000, 40, 1],
+  vampiro: [60000, 12, 1],
   mob: [0, 4000],
 };
 /* só o próprio servidor pode contar estes */
-export const TP_DO_SERVIDOR = new Set(['invasao', 'chefe19', 'chefesem']);
+export const TP_DO_SERVIDOR = new Set(['invasao', 'chefe19', 'chefesem', 'evento']);
 const MOB_S = 3, // monstros por segundo, em média
   MOB_MAX = 90; // folga para um golpe que mata vários de uma vez
 
@@ -67,18 +66,31 @@ export async function tpMexe(env, uid, cid, fn) {
 }
 
 /* um acontecimento que o servidor viu com os próprios olhos (invasão, chefes do mundo) */
-export async function tpServidor(env, uid, cid, k) {
+export async function tpServidor(env, uid, cid, k, tag = k) {
   if (!cid || !tpAtiva(Date.now())) return null;
   try {
-    return await tpMexe(env, uid, cid, s => tpConta(s, { k, tag: k }));
+    return await tpMexe(env, uid, cid, s => tpConta(s, { k, tag }));
   } catch (e) {
     console.log('temporada', e && e.message);
     return null;
   }
 }
 
+/* Torre: conta os andares que já estão salvos. Antes cada aviso valia um andar, e só se o salvamento chegasse primeiro: quem subia
+   depressa perdia a conta */
+export function tpTorre(s, r) {
+  const f = Math.max(0, Math.floor(+r.tf || 0));
+  if (s.tf == null) s.tf = f;
+  for (let n = 0; s.tf < f && n < 200; n++) {
+    s.tf++;
+    tpConta(s, { k: 'torre', tag: 'torre' });
+  }
+  s.tf = f;
+}
+
 /* avisos do jogo: L = [{k, c, tag, dupla, limpo, seco, noite, fundo, enc, ini}], já limpos */
 export function tpAvisos(s, r, L, a, t) {
+  tpTorre(s, r);
   const R = (s.rt = s.rt && s.rt.n === s.d.n ? s.rt : { n: s.d.n, u: {}, q: {}, mob: MOB_MAX, mt: t });
   for (const e of L) {
     if (TP_DO_SERVIDOR.has(e.k)) continue;
@@ -97,26 +109,20 @@ export function tpAvisos(s, r, L, a, t) {
       tpConta(s, { ...e, k: E.k, tag: E.mapa });
       continue;
     }
-    const lim = TP_RITMO[e.k];
+    if (e.k === 'torre') continue; // contada pelo andar salvo (tpTorre)
+    const lim = Object.hasOwn(TP_RITMO, e.k) ? TP_RITMO[e.k] : null;
     if (!lim || (R.q[e.k] || 0) >= lim[1]) continue;
     if (e.k === 'mob') {
       R.mob = Math.min(MOB_MAX, R.mob + (Math.max(0, t - R.mt) / 1000) * MOB_S);
       R.mt = t;
       if (R.mob < 1) continue;
       R.mob--;
-    } else if (t - (R.u[e.k] || 0) < lim[0]) continue;
+    } else if ((R.u[e.k] || 0) - t > lim[0] * (lim[2] - 2)) continue; // R.u = até quando os avisos já aceitos "ocupam"
     if (e.k === 'elite') {
       if (!(a.tel > 0)) continue; // só elite que o servidor sorteou
       a.tel--;
     }
-    if (e.k === 'torre') {
-      /* o andar precisa estar salvo (a Torre tem a sua própria conferência) */
-      const f = +r.tf || 0;
-      if (s.tf == null) s.tf = Math.max(0, f - 1);
-      if (f <= s.tf) continue;
-      s.tf++;
-    }
-    R.u[e.k] = t;
+    R.u[e.k] = Math.max(R.u[e.k] || 0, t - lim[0]) + lim[0];
     R.q[e.k] = (R.q[e.k] || 0) + 1;
     tpConta(s, e);
   }

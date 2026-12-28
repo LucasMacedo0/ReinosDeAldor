@@ -2,33 +2,76 @@
    servicos/temporada.js. Invasão e chefes do mundo são contados direto daqui (tpDe). */
 import { tpAtiva, tpEncontro, tpEstado, tpPodeComecar } from '../../../client/src/compartilhado/temporada-regras.js';
 import { srvDe } from '../../servicos/progresso.js';
+import { DG_NV } from '../../regras.js';
+import { freio } from '../../servicos/limites.js';
 import { tpAvisos, tpMexe, tpServidor } from '../../servicos/temporada.js';
 
-const txt = v => String(v || '').slice(0, 24);
+const txt = v => String(v || '').slice(0, 24),
+  FOLGA = 20e3, // o aviso chega alguns segundos depois: vale onde a pessoa esteve há pouco
+  RUA_MIN = 15e3, // ninguém atravessa uma estrada em menos que isto
+  CIDADE = /^c:(nevalia|aurora|porto)$/,
+  RUA = /^c:r_/,
+  NA_DUNGEON = new Set(['mob', 'elite', 'chefe', 'torre', 'portal']),
+  NO_LUGAR = new Set(['bau', 'acampamento', 'emboscada', 'vampiro']),
+  SEM_CHEFE = /^(torre|guilda|arena|minas_aldor)/,
+  noite = h => h >= 19 || h < 6;
 
-/* só o que o servidor entende de cada aviso; o grupo quem diz é o servidor */
-function limpaAviso(e, a) {
+/* só o que o servidor entende de cada aviso. Onde a pessoa está, se é noite, com quem está e se a dungeon é funda quem diz é o
+   servidor: antes era o jogo de cada um, e bastava mandar a mensagem. Devolve null quando não pode ser verdade */
+function limpaAviso(W, e, a, t) {
   const k = txt(e && e.k),
-    cidade = String(a.map || '').startsWith('c:') ? a.map.slice(2) : '';
-  return {
-    k,
-    /* na viagem e na pesca, a cidade é a que o servidor está vendo */
-    c: k === 'viagem' || k === 'peixe' ? cidade : txt(e && e.c),
-    tag: txt(e && e.tag),
-    dupla: !!a.party && !!(e && e.dupla),
-    limpo: !!(e && e.limpo),
-    seco: !!(e && e.seco),
-    noite: !!(e && e.noite),
-    fundo: !!(e && e.fundo),
-    enc: e && e.enc ? txt(e.enc) : '',
-  };
+    cidade = String(a.map || '').startsWith('c:') ? a.map.slice(2) : '',
+    q = {
+      k,
+      c: cidade,
+      tag: '',
+      dupla: false,
+      limpo: !!(e && e.limpo),
+      seco: !!(e && e.seco),
+      noite: noite(W.horaJogo(t)),
+      fundo: false,
+      enc: e && e.enc ? txt(e.enc) : '',
+    };
+  if (q.enc) return q;
+  const tag = txt(e && e.tag);
+  if (NA_DUNGEON.has(k)) {
+    const d = W.tpDungeon(a, t);
+    if (
+      !d ||
+      (k === 'chefe' && SEM_CHEFE.test(d[0])) ||
+      (k === 'portal' && d[0] !== 'portal') ||
+      (k === 'torre' && d[0] !== 'torre')
+    )
+      return null;
+    q.tag = d[0];
+    const n = Object.hasOwn(DG_NV, d[0]) ? DG_NV[d[0]] : null;
+    q.fundo = (n ? n[0] + (d[1] - 1) * n[1] : (a.lvl || 1) * 1.1 + 30) >= DG_NV.gelo[0];
+    q.dupla = W.tpDupla(a);
+  } else if (NO_LUGAR.has(k)) {
+    /* baú, emboscada, acampamento: no mapa em que aconteceu */
+    if (!W.tpEsteve(a, 'c:' + tag, t)) return null;
+    if (k === 'bau' || k === 'emboscada' ? !RUA.test('c:' + tag) : false) return null;
+    if (k === 'vampiro' && !q.noite) return null;
+    q.tag = tag;
+  } else if (k === 'gruta') {
+    const L = W.tpL && W.tpL.get(a.uid);
+    if (!RUA.test('c:' + tag) || (L && L.rua && L.rua !== 'c:' + tag)) return null;
+    q.tag = tag;
+  } else if (k === 'viagem') {
+    /* a pé: só depois de atravessar a estrada de uma cidade até a outra */
+    if (!cidade || a.via !== cidade) return null;
+    a.via = null;
+    q.tag = cidade;
+  }
+  return q;
 }
 
 export const mensagensTemporada = {
   async tp({ ws, a, m, t, save }) {
     if (!a.name || !a.cid || a.fan || !tpAtiva(t) || !Array.isArray(m.L) || t - (a.tpt || 0) < 1500) return;
     a.tpt = t;
-    const L = m.L.slice(0, 40).map(e => limpaAviso(e, a));
+    const L = m.L.slice(0, 40).flatMap(e => limpaAviso(this, e, a, t) || []);
+    if (!L.length) return save();
     const out = await tpMexe(this.env, a.uid, a.cid, (s, r) => tpAvisos(s, r, L, a, t));
     save();
     if (out) this.send(ws, { t: 'tp', s: out.s });
@@ -38,7 +81,7 @@ export const mensagensTemporada = {
   async tpi({ ws, a, m, t, save }) {
     const E = tpEncontro(txt(m.id));
     if (!E || !a.name || !a.cid || a.fan || !tpAtiva(t)) return;
-    if (a.map !== 'c:' + E.mapa) return;
+    if (a.map !== 'c:' + E.mapa || freio('tpi' + a.uid, 6, 10e3)) return;
     const r = await this.env.DB.prepare('SELECT srv FROM chars WHERE user_id = ? AND id = ? AND deleted = 0')
       .bind(a.uid, a.cid)
       .first();
@@ -55,12 +98,59 @@ export const mensagensTemporada = {
 
 /* métodos do World (fora da tabela de mensagens: o jogo não consegue chamar) */
 export const Temporada = {
+  /* hora do jogo: 1 minuto de verdade = 1 hora (a mesma conta de jogo/mundo/clima.js) */
+  horaJogo(t) {
+    return (((t / 60000 + (this.tempo.off || 0)) % 24) + 24) % 24;
+  },
+  /* chamado a cada posição: guarda por onde a pessoa passou e se ela foi de uma cidade a outra pela estrada */
+  tpAnda(a, old, t) {
+    const M = (this.tpL = this.tpL || new Map()),
+      q = M.get(a.uid) || { L: [], rua: '' };
+    for (const p of [a.map, this.emDungeon(a) ? 'd:' + a.rn.join(':') : '']) {
+      if (!p) continue;
+      const i = q.L.findIndex(x => x[0] === p);
+      if (i >= 0) q.L.splice(i, 1);
+      q.L.push([p, t]);
+    }
+    if (q.L.length > 8) q.L.splice(0, q.L.length - 8);
+    if (RUA.test(a.map)) q.rua = a.map;
+    M.set(a.uid, q);
+    if (M.size > 600) M.delete(M.keys().next().value);
+    if (old === a.map) return;
+    if (RUA.test(a.map)) {
+      if (CIDADE.test(old)) a.sai = [old.slice(2), t];
+    } else if (CIDADE.test(a.map)) {
+      const c = a.map.slice(2);
+      if (RUA.test(old) && a.sai && a.sai[0] !== c && t - a.sai[1] >= RUA_MIN) a.via = c;
+      a.sai = null;
+    }
+  },
+  tpEsteve(a, p, t) {
+    if (a.map === p) return true;
+    const q = this.tpL && this.tpL.get(a.uid);
+    return !!q && q.L.some(x => x[0] === p && t - x[1] < FOLGA);
+  },
+  /* [dungeon, andar] de agora ou de há pouco */
+  tpDungeon(a, t) {
+    if (this.emDungeon(a)) return a.rn;
+    const q = this.tpL && this.tpL.get(a.uid),
+      x = q && [...q.L].reverse().find(x => x[0].startsWith('d:') && t - x[1] < FOLGA);
+    if (!x) return null;
+    const [, id, f] = x[0].split(':');
+    return [id, +f || 1];
+  },
+  /* em dupla: outra pessoa do grupo na mesma dungeon ("g:quem abriu:andar") */
+  tpDupla(a) {
+    const s = m => (/^g:/.test(m || '') ? m.split(':')[1] : ''),
+      k = s(a.map);
+    return !!k && !!a.party && this.all().some(([, b]) => b.uid !== a.uid && b.party === a.party && s(b.map) === k);
+  },
   /* o que o servidor viu acontecer com um grupo de jogadores (invasão, chefes do mundo) */
-  async tpDe(ids, k) {
+  async tpDe(ids, k, tag = k) {
     const Q = new Set(ids);
     for (const [ws, a] of this.all())
       if (Q.has(a.uid) && a.cid && a.name) {
-        const out = await tpServidor(this.env, a.uid, a.cid, k);
+        const out = await tpServidor(this.env, a.uid, a.cid, k, tag);
         if (out) this.send(ws, { t: 'tp', s: out.s });
       }
   },

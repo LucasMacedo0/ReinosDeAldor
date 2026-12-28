@@ -9,7 +9,7 @@ import { TRAJES } from '../../dados/trajes/base.js';
 import { flash, burst, ring, efeet } from '../../motor/efeitos/particulas.js';
 import { face, vendo, findPath, alcanca } from '../mundo/mapas.js';
 import { enterCity, $set_leaveRun, leaveRun, startRun } from '../mundo/viagem.js';
-import { $set_nextFloor, nextFloor } from '../combate/dano.js';
+import { $set_nextFloor, nextFloor, $set_playerDie, playerDie } from '../combate/dano.js';
 import { specSkills, castSkill } from '../combate/habilidades.js';
 import { banner, log, uiCloseAll, openWin } from '../../interface/base.js';
 import { uiSkills } from '../../interface/hud/hud.js';
@@ -282,6 +282,21 @@ function venceProva() {
       return;
     }
     return n0();
+  });
+}
+/* caiu na prova: volta para o mestre. Antes ia parar num andar que não existe, sem o Guardião */
+{
+  const d0 = playerDie;
+  $set_playerDie(function (m) {
+    const run = RUN;
+    d0(m);
+    if (run && run.d.prova)
+      setTimeout(() => {
+        if (RUN === run) {
+          log('O Guardião venceu desta vez. Fale com o mestre para tentar de novo.', 'w');
+          leaveRun();
+        }
+      }, 2500);
   });
 }
 {

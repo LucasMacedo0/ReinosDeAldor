@@ -1,4 +1,5 @@
 import '../mundo/interiores.js'; // ordem de carga
+import { RELOGIO } from '../../core/relogio.js';
 import { esc, fmt, T, $ } from '../../core/util.js';
 import { calcStats } from '../../regras/atributos.js';
 import { genItem } from '../../regras/itens.js';
@@ -742,8 +743,10 @@ function openStation(id) {
             pay(r.c);
             if (r.g) r.g();
             else {
+              const t = RELOGIO.agora(),
+                v = CH.buffs.find(q => q.n === r.n && q.until > t);
               CH.buffs = CH.buffs.filter(q => q.n !== r.n);
-              CH.buffs.push({ n: r.n, b: r.b, until: Date.now() + r.m * 60000 });
+              CH.buffs.push({ n: r.n, b: r.b, until: Math.min(t + 6 * 3600e3, (v ? v.until : t) + r.m * 60000) });
               calcStats(CH);
             }
             sfx('brew');
@@ -832,14 +835,14 @@ function openStation(id) {
       );
     };
   } else if (id === 'cama') {
-    const ready = Date.now() - (H.rest || 0) > 3600e3,
+    const ready = RELOGIO.agora() - (H.rest || 0) > 3600e3,
       v = 5 * L;
-    html = `<p>Uma boa noite de sono dá <b>+${v}% de XP e ouro</b> por 30 minutos.</p>${ready ? '' : `<p class="mut">Você descansou há pouco. Volte em ${Math.ceil((3600e3 - (Date.now() - H.rest)) / 60000)} min.</p>`}<div class="acts"><button class="gbtn" id="rest" ${ready ? '' : 'disabled'}>Descansar</button></div>`;
+    html = `<p>Uma boa noite de sono dá <b>+${v}% de XP e ouro</b> por 30 minutos.</p>${ready ? '' : `<p class="mut">Você descansou há pouco. Volte em ${Math.ceil((3600e3 - (RELOGIO.agora() - H.rest)) / 60000)} min.</p>`}<div class="acts"><button class="gbtn" id="rest" ${ready ? '' : 'disabled'}>Descansar</button></div>`;
     bind = b =>
       (b.querySelector('#rest').onclick = () => {
-        H.rest = Date.now();
+        H.rest = RELOGIO.agora();
         CH.buffs = CH.buffs.filter(q => q.n !== 'Descansado');
-        CH.buffs.push({ n: 'Descansado', b: { xp: v, gold: v }, until: Date.now() + 1800e3 });
+        CH.buffs.push({ n: 'Descansado', b: { xp: v, gold: v }, until: RELOGIO.agora() + 1800e3 });
         calcStats(CH);
         flash('#000010', 0.6);
         sfx('heal');

@@ -56,7 +56,16 @@ const ehNoite = () => {
 const idNoite = () => Math.floor((minutos() + RELOGIO.off + 5) / 24);
 const janela = m => Math.floor(minutos() / m);
 /* uma vez por vez: o que este herói já fez fica guardado nele */
-const feito = () => CH.arr || (CH.arr = {});
+const feito = () => CH.arr || (CH.arr = {}),
+  /* guarda os últimos de cada tipo: com um só, limpar o de outra cidade fazia o primeiro nascer de novo, sem fim */
+  jaFiz = (k, id) => {
+    const v = feito()[k];
+    return Array.isArray(v) ? v.includes(id) : v === id;
+  },
+  marcaFeito = (k, id) => {
+    const v = feito()[k];
+    if (!jaFiz(k, id)) feito()[k] = [...(Array.isArray(v) ? v : v ? [v] : []), id].slice(-6);
+  };
 
 /* ---------- lugares: clareiras longe do centro, alcançáveis a pé ---------- */
 const LUGARES = new WeakMap();
@@ -356,8 +365,7 @@ function eventos() {
   USADOS.clear();
   ARREDOR.bau = ARREDOR.portal = ARREDOR.cemiterio = null;
   for (const g of GRUPOS.values()) g.vivo = false;
-  const F = feito(),
-    noite = ehNoite();
+  const noite = ehNoite();
   if (noite)
     for (let i = 0; i < 3; i++) {
       const q = lugar('noite', idNoite(), i);
@@ -375,7 +383,7 @@ function eventos() {
   if (tempo !== 'clear') {
     const id = `c${MAP.id}${janela(5)}`;
     const q = lugar('clima', janela(5));
-    if (q && F.clima !== id) {
+    if (q && !jaFiz('clima', id)) {
       const neve = tempo === 'snow',
         g = grupo(
           id,
@@ -403,7 +411,7 @@ function eventos() {
                   ],
             ],
           ],
-          { fim: () => (feito().clima = id) },
+          { fim: () => marcaFeito('clima', id) },
         );
       AGORA.push({ n: neve ? 'Besta de Gelo' : 'Ave do Trovão', q: g });
     }
@@ -411,7 +419,7 @@ function eventos() {
   {
     const id = `a${MAP.id}${janela(20)}`,
       q = lugar('campo', janela(20));
-    if (q && F.campo !== id) {
+    if (q && !jaFiz('campo', id)) {
       const g = grupo(id, q, [
         [
           ['goblin', 3, { nome: 'Saqueador', forca: 1.4 }],
@@ -427,7 +435,7 @@ function eventos() {
   if (noite) {
     const id = `m${MAP.id}${idNoite()}`,
       q = lugar('cemiterio', idNoite());
-    if (q && F.cem !== id) {
+    if (q && !jaFiz('cem', id)) {
       const g = grupo(
         id,
         q,
@@ -453,7 +461,7 @@ function eventos() {
             ],
           ],
         ],
-        { fim: () => (feito().cem = id) },
+        { fim: () => marcaFeito('cem', id) },
       );
       ARREDOR.cemiterio = q;
       AGORA.push({ n: 'Cemitério inquieto', q: g });
@@ -465,7 +473,7 @@ function eventos() {
     const w = janela(30),
       id = `p${w}`,
       q = minutos() - w * 30 < 6 ? lugar('portal', w) : null;
-    if (q && F.portal !== id) {
+    if (q && !jaFiz('portal', id)) {
       ARREDOR.portal = q;
       AGORA.push({ n: `Portal instável (${Math.max(1, Math.ceil(w * 30 + 6 - minutos()))} min)`, q });
     }
@@ -595,8 +603,8 @@ const DROPS = {
 }
 function abreBau(b) {
   const g = GRUPOS.get(b.id);
-  if (!g || !g.limpo || feito().campo === b.id) return;
-  feito().campo = b.id;
+  if (!g || !g.limpo || jaFiz('campo', b.id)) return;
+  marcaFeito('campo', b.id);
   tpEv('acampamento', { tag: MAP.id });
   GRUPOS.delete(b.id);
   ARREDOR.bau = null;
@@ -673,7 +681,7 @@ function portalMorte(m) {
   if (RUN.fim) return;
   if (m.boss) {
     RUN.fim = 1;
-    feito().portal = `p${janela(30)}`;
+    marcaFeito('portal', `p${janela(30)}`);
     banner('Portal vencido!', 'Ele vai fechar em instantes');
     tpEv('portal');
     flash('#c58cff', 0.3);

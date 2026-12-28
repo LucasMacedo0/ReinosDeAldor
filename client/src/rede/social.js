@@ -632,7 +632,7 @@ function socRecv(m) {
       }
       break;
     case 'dinv':
-      if (OL.pvp || RUN || (!$('win').hidden && WINSTACK[0] === 'duel')) break;
+      if (OL.pvp || RUN || SOC.mute.has(m.from) || (!$('win').hidden && WINSTACK[0] === 'duel')) break;
       openWin(
         'Desafio de duelo',
         `<p><b>${esc(m.from)}</b> (${(CLASSES[m.cls] || {}).nome || ''}, nível ${fmt(m.lvl || 1)}) quer duelar com você, aqui mesmo.</p><p class="mut">Vale só a honra: ninguém perde nada.</p>${pvpModo(m.eq)}<div class="acts"><button class="gbtn" id="duY">Aceitar</button><button class="sbtn" id="duN">Recusar</button></div>`,

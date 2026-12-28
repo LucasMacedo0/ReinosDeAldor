@@ -117,7 +117,7 @@ export const mensagensGrupo = {
   },
   /* vagas do grupo: o líder diz qual classe procura em cada uma ('' = só por convite, 'q' = qualquer classe) */
   async pvag({ ws, a, m, t, save }) {
-    if (!a.name || !Array.isArray(m.v)) return;
+    if (!a.name || !Array.isArray(m.v) || freio('pv' + a.uid, 12, 10e3)) return;
     if (!a.party) {
       a.party = 'p' + a.uid + '_' + t;
       save();
@@ -135,7 +135,7 @@ export const mensagensGrupo = {
   async plist({ ws, a }) {
     const M = new Map();
     for (const [, b] of this.all())
-      if (b.party && b.name) {
+      if (b.party && b.name && !b.fan) {
         const q = M.get(b.party) || [];
         q.push(b);
         M.set(b.party, q);
@@ -152,6 +152,7 @@ export const mensagensGrupo = {
   },
   async pent({ ws, a, m, t, save }) {
     const o = this.all().find(([, b]) => b.uid === +m.id && b.party && !b.fan);
+    if (freio('pe' + a.uid, 6, 30e3)) return; // entrar e sair sem parar avisava o grupo inteiro
     if (!a.name || !o || o[1].party === a.party) return;
     const pid = o[1].party,
       nao = await this.vagaEntra(pid, o[1].uid, a, 0);

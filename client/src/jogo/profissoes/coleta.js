@@ -1,4 +1,5 @@
 import '../combate/macro.js'; // ordem de carga
+import { RELOGIO } from '../../core/relogio.js';
 import { T } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
@@ -39,7 +40,7 @@ function startGather(n) {
   let dur = G.time * Math.max(0.4, 1 - (CH.prof[n.k].l - 1) * 0.01);
   if (n.k === 'min') {
     dur *= 1 - pickLv() * 0.12;
-    if (MAP.kind === 'city' && !RUN) CH.afkMine = { t: Date.now(), city: CH.city };
+    if (MAP.kind === 'city' && !RUN) CH.afkMine = { t: RELOGIO.agora(), city: CH.city };
   }
   P.gather = { n, t0: now, dur };
   face(P, n);

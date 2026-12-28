@@ -743,11 +743,13 @@ async function openPresentear(f) {
                 x.disabled = true;
                 const id = x.dataset.pd,
                   tipo = PRES.tab === 'of' ? 'of' : 'cos';
+                const dono = CH;
                 try {
                   const r = await api('presentes', {
                     method: 'POST',
                     body: { a: 'manda', para: f.id, tipo, item: id, eu: CH.id },
                   });
+                  if (CH !== dono) return;
                   CH.fichas = Math.max(0, (CH.fichas || 0) - r.p);
                   gastoNo(r.cn);
                   saveAcct();

@@ -110,7 +110,7 @@ const now = Date.now(),
 limpa(h, now);
 const soma = h.buffs.reduce((s, f) => s + (f.b.atk || 0), 0);
 ok(
-  h.buffs.filter(f => f.n === 'A').length === 1 && soma <= 150 && h.buffs[0].until < now + 4 * 3600e3,
+  h.buffs.filter(f => f.n === 'A').length === 1 && soma <= 150 && h.buffs[0].until < now + 7 * 3600e3,
   'efeitos inventados: um por nome, somados até 150%: ' + soma,
 );
 /* ---------- labirinto no servidor ---------- */

@@ -1,4 +1,5 @@
 import './forja.js'; // ordem de carga
+import { RELOGIO } from '../../core/relogio.js';
 import { fmt, esc } from '../../core/util.js';
 import { calcStats, lento, LENTO, wheelPoints, STATS } from '../../regras/atributos.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
@@ -19,7 +20,7 @@ import { PT } from '../../rede/partidas.js';
 /* trocar de especialização: primeiro uma prévia, depois um botão e uma confirmação. 30 minutos entre uma troca e outra (ADM troca à vontade) */
 const SPEC_ESPERA = 30 * 60e3;
 let wheelPrev = null;
-const specFalta = () => (isAdm() ? 0 : Math.max(0, (CH.specT || 0) + SPEC_ESPERA - Date.now()));
+const specFalta = () => (isAdm() ? 0 : Math.max(0, (CH.specT || 0) + SPEC_ESPERA - RELOGIO.agora()));
 const specOcupado = () => (typeof PT !== 'undefined' && PT) || (typeof ARN !== 'undefined' && ARN) || OL.pvp || RUN;
 function specTroca(id) {
   const C = CLASSES[CH.cls],
@@ -30,7 +31,7 @@ function specTroca(id) {
   CH.spec = id;
   CH.wheel = { ...(CH.wheelBy[id] || {}) };
   if (Object.values(CH.wheel).reduce((a, b) => a + b, 0) > wheelPoints(CH.lvl)) CH.wheel = {};
-  CH.specT = Date.now();
+  CH.specT = RELOGIO.agora();
   wheelPrev = null;
   wheelSel = 'core';
   calcStats(CH);

@@ -77,9 +77,11 @@ async function compra(q, pr, botao) {
     return entrega();
   }
   botao.disabled = true;
+  const dono = CH;
   try {
     await cloudFlush(); // o servidor cobra do ouro que está salvo
     const r = await api('viajante', { method: 'POST', body: { id: CH.id, k: q[0] } });
+    if (CH !== dono) return;
     CH.gold = Math.max(0, CH.gold - r.custo);
     gastoNo(r.cn);
     entrega();

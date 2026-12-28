@@ -1,5 +1,5 @@
 import '../eventos/invasao.js'; // ordem de carga
-import { fmt, pick, cheb, ri, D4, T, clamp } from '../../core/util.js';
+import { fmt, pick, cheb, ri, D4, T, clamp, today } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
 import { saveAcct, CH } from '../../servicos/conta.js';
 import {
@@ -552,7 +552,8 @@ function bichoSpr(t, cor, cl) {
   return S;
 }
 async function bichosEntra() {
-  if (!MAP || MAP.inside || MAP.arena || !CH) return;
+  /* a cidade pode ter dado lugar a uma dungeon enquanto carregava */
+  if (!MAP || !MAP.def || !MAP.roam || MAP.inside || MAP.arena || !CH) return;
   const M = MAP,
     n = M.def.bichos || ({ aurora: 6, porto: 4, nevalia: 3, casa: 2 }[M.id] ?? 2),
     o = { aurora: 0, porto: 3, nevalia: 4, casa: 0 }[M.id] ?? 2;
@@ -624,7 +625,7 @@ function carinho(e) {
       col: pick(['#ff7aa8', '#ff9ec8', '#ffd0e0']),
       shape: 'heart',
     });
-  const d = new Date().toDateString(),
+  const d = today(),
     Q = (CH.bichos = CH.bichos && CH.bichos.d === d ? CH.bichos : { d, n: 0, c: {} });
   Q.c[B.nome] = (Q.c[B.nome] || 0) + 1;
   if (Q.c[B.nome] > 3 || Q.n >= 5 || Math.random() > 0.34) {

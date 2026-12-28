@@ -1,7 +1,7 @@
 import '../interface/entrada/criacao.js'; // ordem de carga
 import { pick, fmt } from '../core/util.js';
 import { RELOGIO } from '../core/relogio.js';
-import { calcStats } from '../regras/atributos.js';
+import { calcStats, $set_agoraDe } from '../regras/atributos.js';
 import { CH, saveAcct, ACCT } from './conta.js';
 import { api, cloudFlush, CLOUD, cloudOn } from './nuvem.js';
 import { P, RUN } from '../core/estado.js';
@@ -23,6 +23,7 @@ import { FARM } from '../interface/hud/farm-fechado.js';
      quem já venceu é retirado do salvamento.
    No jogo local (sem servidor) as mesmas regras rodam com o relógio do aparelho.
    ===================================================================== */
+$set_agoraDe(() => RELOGIO.agora());
 const OFF_PCT = 0.4,
   OFF_MAX = 12 * 3600e3,
   CONTRATO_MS = 2 * 3600e3;
@@ -147,6 +148,7 @@ async function contrata(cls) {
     custo = hireCost();
   if (CH.gold < custo || partySize() >= PARTY_MAX || PRG.ct) return false;
   PRG.ct = 1;
+  const dono = CH;
   try {
     const us = new Set(D.members.map(m => m.name).concat(CH.name)),
       name = pick(AR_NAMES.filter(q => !us.has(q))) || 'Aventureiro';
@@ -155,6 +157,7 @@ async function contrata(cls) {
       saveAcct();
       await cloudFlush();
       const r = await api('contrato', { method: 'POST', body: { id: CH.id, cls, name } });
+      if (CH !== dono) return false;
       ate = r.ate;
       gastoNo(r.cn);
     }

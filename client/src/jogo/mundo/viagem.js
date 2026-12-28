@@ -138,6 +138,7 @@ async function enterCity(at, id) {
     } finally {
       tela.remove();
     }
+    if (!P) return; // saiu para a tela de personagens no meio da viagem
     await Promise.race([P.spr.img.pronto, new Promise(r => setTimeout(r, 4000))]);
     if (MAP && MAP.kind === 'city' && !MAP.inside && P) entrada(P, CH.look.en);
   }
@@ -219,6 +220,8 @@ async function startRun(d, floor, mode) {
     return;
   }
   uiLoading(false);
+  if (!CH) return; // saiu para a tela de personagens enquanto carregava
+  CH.afkMine = null; // entrou numa dungeon: parou de minerar na pedreira
   $set_RUN({
     d,
     floor,

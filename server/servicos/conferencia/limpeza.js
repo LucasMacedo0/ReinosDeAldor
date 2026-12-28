@@ -92,7 +92,7 @@ export function limpa(c, now) {
       n++;
     } else ok(i);
   } // cada peça só no seu lugar
-  /* poções e comidas: um efeito por nome, no máximo +60% cada (a mais forte do jogo) e +150% somando todos, por 3 horas */
+  /* poções e comidas: um efeito por nome, no máximo +60% cada (a mais forte do jogo) e +150% somando todos, por 6 horas (o que dá para cozinhar de uma vez) */
   const nomes = new Set(),
     soma = {};
   c.buffs = (Array.isArray(c.buffs) ? c.buffs : [])
@@ -100,7 +100,7 @@ export function limpa(c, now) {
     .filter(f => !nomes.has(String(f.n)) && nomes.add(String(f.n)))
     .slice(0, 12);
   for (const f of c.buffs) {
-    f.until = Math.min(num(f.until), now + 3 * 3600e3 + 9e5);
+    f.until = Math.min(num(f.until), now + 6 * 3600e3 + 9e5);
     for (const k in f.b) {
       if (!CHAVE(k)) {
         delete f.b[k];

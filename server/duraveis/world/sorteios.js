@@ -39,7 +39,13 @@ export const mensagensSorteios = {
       if (r >= 4) l4++;
       R.push(r);
     }
-    const s = Math.max(0, Math.min(40, m.s | 0));
+    /* monstros que nasceram: só em dungeon, até 5 por segundo. Pedir 40 a cada mensagem enchia o andar de elites */
+    const N = Array.isArray(a.ks) ? a.ks : [60, t];
+    N[0] = Math.min(60, N[0] + (Math.max(0, t - N[1]) / 1000) * 5);
+    N[1] = t;
+    a.ks = N;
+    const s = onde && !/^(arena|casa|dentro)/.test(onde) ? Math.max(0, Math.min(40, m.s | 0, Math.floor(N[0]))) : 0;
+    N[0] -= s;
     let el = 0;
     for (let i = 0; i < s; i++) if (Math.random() < ELITE) el++;
     a.kr = c;

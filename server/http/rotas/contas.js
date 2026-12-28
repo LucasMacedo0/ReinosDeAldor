@@ -5,6 +5,7 @@ import { body, cookie } from '../../comum/pedido.js';
 import { err, json } from '../../comum/resposta.js';
 import { clip } from '../../comum/texto.js';
 import { loadAccount } from '../../servicos/conta.js';
+import { recusou } from '../../servicos/cobranca.js';
 import { failed, tooMany } from '../../servicos/limites.js';
 import { pbkdf2, safeEq, sha } from '../../servicos/senha.js';
 import { isAdmin, newSession } from '../../servicos/sessao.js';
@@ -38,9 +39,15 @@ async function criaConta({ req, env, ip }) {
     hash = await pbkdf2(pass, salt),
     first = !(await env.DB.prepare('SELECT 1 FROM users LIMIT 1').first());
   const adm = first || (env.ADMIN_LOGIN && login.toLowerCase() === env.ADMIN_LOGIN.toLowerCase()) ? 1 : 0; // a primeira conta criada vira ADM
-  const r = await env.DB.prepare('INSERT INTO users (login, email, pass, salt, adm, created) VALUES (?, ?, ?, ?, ?, ?)')
-    .bind(login, email, hash, salt, adm, Date.now())
-    .run();
+  let r;
+  try {
+    r = await env.DB.prepare('INSERT INTO users (login, email, pass, salt, adm, created) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(login, email, hash, salt, adm, Date.now())
+      .run();
+  } catch (e) {
+    if (!recusou(e)) throw e;
+    return err('Esse login ou e-mail já está em uso.', 409); // dois pedidos juntos: o segundo dava erro no servidor
+  }
   const uid = r.meta.last_row_id;
   await failed(env, 'r' + ip);
   return json({ login, adm: !!adm, data: null, revs: {} }, 200, { 'set-cookie': await newSession(env, uid, req) });

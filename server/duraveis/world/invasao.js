@@ -31,11 +31,9 @@ export const InvasaoCidade = {
         clearInterval(this.invT);
         this.inv = null;
         this.ivc = null;
-        this.festaGrande(r.L.filter(q => q.d >= 1).map(q => q.id)).catch(() => {});
-        this.tpDe(
-          r.L.filter(q => q.d >= 1).map(q => q.id),
-          'invasao',
-        ).catch(() => {});
+        const luta = r.L.filter(q => q.d >= 1).map(q => q.id); // d = parte do dano, em %
+        this.festaGrande(luta, 'invasao').catch(() => {});
+        this.tpDe(luta, 'invasao').catch(() => {});
         const s = JSON.stringify({ t: 'iv', k: 'fim', c, ...r });
         for (const [w, a] of this.all())
           if (a.name)

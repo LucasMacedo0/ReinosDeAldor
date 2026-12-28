@@ -124,14 +124,13 @@ const comandos = {
   },
   // está mesmo numa dungeon com o grupo?
   junto({ o, L, r }) {
+    /* "g:quem abriu:andar". O andar não entra na conta: na troca de andar um chega antes do outro */
     const x = L.find(([, a]) => a.uid === o.uid),
-      a = x && x[1];
+      a = x && x[1],
+      s = m => (/^g:/.test(m || '') ? m.split(':')[1] : '');
     return r({
       ok:
-        a &&
-        a.party &&
-        /^g:/.test(a.map || '') &&
-        L.some(([, b]) => b.uid !== a.uid && b.party === a.party && b.map === a.map)
+        a && a.party && s(a.map) && L.some(([, b]) => b.uid !== a.uid && b.party === a.party && s(b.map) === s(a.map))
           ? 1
           : 0,
     });

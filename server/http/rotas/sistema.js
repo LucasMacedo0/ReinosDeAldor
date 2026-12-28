@@ -1,12 +1,15 @@
 /* Rotas do sistema: saúde do servidor e instalador do Windows. */
 import { APPV } from '../../config.js';
 import { err, json } from '../../comum/resposta.js';
+import { freio } from '../../servicos/limites.js';
 
 function saude() {
   return json({ ok: true, v: APPV, t: Date.now() });
 }
 
-async function instalador({ env, url }) {
+async function instalador({ env, url, ip }) {
+  /* monta o arquivo inteiro na memória a cada pedido: sem limite, uma pessoa sozinha gastava o servidor */
+  if (freio('ex' + ip, 6, 60e3)) return err('Espere um minuto para baixar de novo.', 429);
   // instalador do Windows com o endereço deste servidor gravado dentro
   const r = await env.ASSETS.fetch(new Request(url.origin + '/downloads/ReinosDeAldor-base.exe'));
   if (!r.ok) return err('Instalador indisponível.', 404);

@@ -181,7 +181,7 @@ const atkRef = (S = STATS) => {
 };
 const critReal = v => (v <= 50 ? v : 50 + 35 * (1 - Math.exp(-(v - 50) / 110)));
 let STATS = null;
-/* os efeitos das habilidades (P.tb) usam o relógio do jogo; as poções e comidas (ch.buffs) usam a hora do computador */
+/* os efeitos das habilidades (P.tb) usam o relógio do jogo; as poções e comidas (ch.buffs) usam a hora do servidor */
 const relogio = () => (typeof VT === 'number' ? VT : 0);
 /* bônus das habilidades ativas (v61): "+25% de ataque" é 25% do total, sem se perder no meio do que já vem do equipamento e da roda.
    Ataque, área, sangramento e invocações multiplicam o dano em rollDmg; vida e escudo em curaMul; o resto entra aqui */
@@ -202,7 +202,9 @@ function comEfeitos(S, E) {
   S.mspd += E.mspd || 0;
   return S;
 }
-function calcStats(ch, now = Date.now()) {
+/* hora que vale para poções e comidas: no jogo, a do servidor (servicos/progresso-offline.js) */
+let agoraDe = () => Date.now();
+function calcStats(ch, now = agoraDe()) {
   if (ch._eqLvl || ch._pvp) return eqStats(ch, now);
   const C = CLASSES[ch.cls],
     L = ch.lvl - 1,
@@ -373,4 +375,8 @@ export {
 };
 export function $set_STATS(v) {
   return (STATS = v);
+}
+
+export function $set_agoraDe(v) {
+  return (agoraDe = v);
 }
