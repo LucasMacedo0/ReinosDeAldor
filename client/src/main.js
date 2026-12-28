@@ -20,6 +20,8 @@ import './jogo/eventos/sobrevivencia.js';
 import './jogo/eventos/comitiva.js';
 import './jogo/eventos/traidor-arte.js';
 import './jogo/eventos/traidor.js';
+import './jogo/eventos/labirinto-arte.js';
+import './jogo/eventos/labirinto.js';
 /* ---------------- início ---------------- */
 async function boot() {
   try {

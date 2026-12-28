@@ -430,3 +430,154 @@ body.cel.deitado :is(#tf, #bossbar, #arenaH, #evH, #torH, #evB, #ivH) {
     text-align: left;
   }
 }
+
+/* v152: três cartões por fila, a loja dividida em partes e os consumíveis */
+.evCs.tres {
+  grid-template-columns: repeat(3, 1fr);
+}
+.win .evCs.tres .evC {
+  grid-template-columns: 44px 1fr;
+  grid-template-areas: 'i n' 'd d' 't t' 'b b';
+  grid-template-rows: auto 1fr auto auto;
+  gap: 7px 11px;
+  padding: 12px;
+}
+.evCs.tres .evC i {
+  width: 44px;
+  height: 44px;
+  font-size: 23px;
+}
+.evCs.tres .evC em {
+  margin-top: 0;
+}
+.evCs.tres .evC strong {
+  text-align: center;
+  padding: 8px;
+}
+.evSub {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.win .evSub button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #39445a;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #c3c6d2;
+  font-weight: 700;
+}
+.win .evSub button[aria-pressed='true'] {
+  border-color: #f2c25c;
+  background: rgba(242, 194, 92, 0.18);
+  color: #ffe6a8;
+}
+.evUs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.evU {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 1px solid #4a4068;
+  border-radius: 9px;
+  background: linear-gradient(120deg, rgba(150, 110, 230, 0.16), rgba(0, 0, 0, 0.3) 60%);
+}
+.evUi {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.4);
+}
+.evU b {
+  display: block;
+  color: #fff6e0;
+}
+.evU small {
+  color: #b8b4c6;
+}
+.evU em {
+  display: block;
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #9ff0b0;
+}
+.evU button {
+  min-width: 76px;
+}
+@media (max-width: 760px) {
+  .win .torT:has([data-to='jogar']) .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    width: 100%;
+  }
+  .win .torT:has([data-to='jogar']) .tabs button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    min-height: 50px;
+    padding: 0 2px;
+    font-size: 12.5px;
+  }
+  .win .torT:has([data-to='jogar']) .tabs button u {
+    display: none;
+  }
+  .evCs.tres,
+  .evUs {
+    grid-template-columns: 1fr;
+  }
+  /* no celular o cartão inteiro é o botão: cabe tudo sem rolar tanto */
+  .win .evCs .evC,
+  .win .evCs.tres .evC {
+    grid-template-columns: 44px 1fr 18px;
+    grid-template-areas: 'i n b' 'i d b' 'i t b';
+    grid-template-rows: auto;
+    gap: 3px 11px;
+    padding: 10px 12px;
+  }
+  .win .evCs .evC em {
+    margin-top: 3px;
+  }
+  .win .evCs .evC strong {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0;
+    align-self: center;
+  }
+  .win .evCs .evC strong::after {
+    content: '›';
+    font-size: 26px;
+    color: var(--c);
+  }
+  .torL.evLj {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .evLj .torI {
+    padding: 9px;
+  }
+  .evLj .torI small {
+    font-size: 12px;
+  }
+}
+.torT .tabs u {
+  text-decoration: none;
+}
+.evUi .pi {
+  font-size: 36px;
+}

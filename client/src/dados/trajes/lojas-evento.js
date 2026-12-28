@@ -85,3 +85,55 @@ Object.assign(PACOTE, {
   'trajes/car_mon': ['p72_car', 485466, 83750],
   'trajes/car_inv': ['p72_car', 569216, 78392],
 });
+/* loja de Eventos (v152): Floresta Viva e Luar — gerado por tools/arte/r3d/festa152.py */
+[
+  ['flo_gue', 'Guerreiro da Floresta', 'guerreiro', 0],
+  ['flo_gua', 'Guardião da Floresta', 'guardiao', 1],
+  ['flo_arq', 'Arqueira da Floresta', 'arqueira', 0],
+  ['flo_mag', 'Mago da Floresta', 'mago', 0],
+  ['flo_sac', 'Sacerdotisa da Floresta', 'sacerdotisa', 0],
+  ['flo_nec', 'Necromante da Floresta', 'necromante', 1],
+  ['flo_mon', 'Monge da Floresta', 'monge', 0],
+  ['flo_inv', 'Invocador da Floresta', 'invocador', 0],
+  ['lua_gue', 'Guerreiro do Luar', 'guerreiro', 0],
+  ['lua_gua', 'Guardião do Luar', 'guardiao', 1],
+  ['lua_arq', 'Arqueira do Luar', 'arqueira', 0],
+  ['lua_mag', 'Mago do Luar', 'mago', 0],
+  ['lua_sac', 'Sacerdotisa do Luar', 'sacerdotisa', 0],
+  ['lua_nec', 'Necromante do Luar', 'necromante', 1],
+  ['lua_mon', 'Monge do Luar', 'monge', 0],
+  ['lua_inv', 'Invocador do Luar', 'invocador', 0],
+].forEach(([id, n, cls, semCab]) => {
+  const f = id.startsWith('flo_'),
+    t = {
+      id,
+      n,
+      cls,
+      p: null,
+      lend: 1,
+      semCab,
+      c: f ? '#4c7a34' : '#24306a',
+      br: f ? '#c8ff7a' : '#bfe0ff',
+      tipo: 'festa',
+    };
+  TRAJES.push(t);
+  TRAJE[id] = t;
+});
+Object.assign(PACOTE, {
+  'trajes/flo_gue': ['p152_flo', 0, 84224],
+  'trajes/flo_gua': ['p152_flo', 84224, 91730],
+  'trajes/flo_arq': ['p152_flo', 175954, 92244],
+  'trajes/flo_mag': ['p152_flo', 268198, 84660],
+  'trajes/flo_sac': ['p152_flo', 352858, 82056],
+  'trajes/flo_nec': ['p152_flo', 434914, 93014],
+  'trajes/flo_mon': ['p152_flo', 527928, 88160],
+  'trajes/flo_inv': ['p152_flo', 616088, 87642],
+  'trajes/lua_gue': ['p152_lua', 0, 77472],
+  'trajes/lua_gua': ['p152_lua', 77472, 80176],
+  'trajes/lua_arq': ['p152_lua', 157648, 81272],
+  'trajes/lua_mag': ['p152_lua', 238920, 73156],
+  'trajes/lua_sac': ['p152_lua', 312076, 71918],
+  'trajes/lua_nec': ['p152_lua', 383994, 80794],
+  'trajes/lua_mon': ['p152_lua', 464788, 70100],
+  'trajes/lua_inv': ['p152_lua', 534888, 68462],
+});

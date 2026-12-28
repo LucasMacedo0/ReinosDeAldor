@@ -22,6 +22,7 @@ import { Temporada, mensagensTemporada } from './world/temporada.js';
 import { ArenaSobrevivencia, mensagensSobrevivencia } from './world/sobrevivencia.js';
 import { ComitivaMundo, mensagensComitiva } from './world/comitiva.js';
 import { TraidorMundo, mensagensTraidor } from './world/traidor.js';
+import { LabirintoMundo, mensagensLabirinto } from './world/labirinto.js';
 import { Placar } from './world/placar.js';
 import { mensagensPresenca } from './world/presenca.js';
 import { Pvp, mensagensPvp } from './world/pvp.js';
@@ -43,6 +44,7 @@ const MENSAGENS = tabela(
   mensagensSobrevivencia,
   mensagensComitiva,
   mensagensTraidor,
+  mensagensLabirinto,
 );
 
 export class World extends DurableObject {
@@ -317,4 +319,5 @@ Object.assign(
   ArenaSobrevivencia,
   ComitivaMundo,
   TraidorMundo,
+  LabirintoMundo,
 );

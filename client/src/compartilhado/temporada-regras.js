@@ -99,18 +99,18 @@ export const tpDiaria = dia => DIARIAS[((dia % DIARIAS.length) + DIARIAS.length)
 /* missão de dupla: pode ser trocada uma vez por semana por esta, que dá para fazer sozinho */
 export const TP_TROCA = M('Vencer 12 chefes de dungeon', 'chefe', 12);
 
-/* prêmios: [id, tipo, nome, preço] — tudo só visual */
+/* prêmios: [id, tipo, nome, preço, preço antes da v152 (10% a menos)] — tudo só visual */
 export const TP_LOJA = [
-  ['asa_fantasma', 'asas', 'Asas do Galeão Fantasma', 32],
-  ['traje_mare', 'traje', 'Traje da Maré Negra (da sua classe)', 30],
-  ['arma_mare', 'arma', 'Arma da Maré Negra (da sua classe)', 28],
-  ['pet_papagaio', 'pet', 'Papagaio do Além (visual de pet)', 20],
-  ['aura_mare', 'aura', 'Aura do Redemoinho', 16],
-  ['pet_caranguejo', 'pet', 'Caranguejo Pirata (visual de pet)', 6],
-  ['r_mare', 'rastro', 'Rastro de Espuma Fantasma', 12],
-  ['mv_leme', 'movel', 'Leme do Capitão', 5],
-  ['mv_canhao', 'movel', 'Canhão do Galeão', 5],
-  ['mv_bau', 'movel', 'Baú Amaldiçoado', 5],
+  ['asa_fantasma', 'asas', 'Asas do Galeão Fantasma', 35, 32],
+  ['traje_mare', 'traje', 'Traje da Maré Negra (da sua classe)', 33, 30],
+  ['arma_mare', 'arma', 'Arma da Maré Negra (da sua classe)', 31, 28],
+  ['pet_papagaio', 'pet', 'Papagaio do Além (visual de pet)', 22, 20],
+  ['aura_mare', 'aura', 'Aura do Redemoinho', 18, 16],
+  ['pet_caranguejo', 'pet', 'Caranguejo Pirata (visual de pet)', 7, 6],
+  ['r_mare', 'rastro', 'Rastro de Espuma Fantasma', 13, 12],
+  ['mv_leme', 'movel', 'Leme do Capitão', 6, 5],
+  ['mv_canhao', 'movel', 'Canhão do Galeão', 6, 5],
+  ['mv_bau', 'movel', 'Baú Amaldiçoado', 6, 5],
   ['en_lanterna', 'movel', 'Lanterna de Fogo Verde', 2],
   ['en_bandeira', 'movel', 'Bandeira Pirata Rasgada', 2],
   ['en_ancora', 'movel', 'Âncora Enferrujada', 2],
@@ -166,7 +166,7 @@ export function tpEstado(st, t) {
     sem = tpSemana(t);
   /* quem já tinha moedas antes da trilha: conta o saldo mais o que gastou */
   if (s.tot == null) {
-    s.tot = (s.c || 0) + TP_LOJA.reduce((n, q) => n + (s.own.includes(q[0]) ? q[3] : 0), 0);
+    s.tot = (s.c || 0) + TP_LOJA.reduce((n, q) => n + (s.own.includes(q[0]) ? (q[4] ?? q[3]) : 0), 0);
     tpTrilha(s);
   }
   if (!s.d || s.d.n !== dia) s.d = { n: dia, p: 0, q: [], ok: 0 };

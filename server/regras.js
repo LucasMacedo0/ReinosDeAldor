@@ -1,7 +1,7 @@
 /* GERADO por tools/regras/gera.mjs — não edite. São as mesmas regras do jogo, para o servidor calcular a força de cada personagem. */
 const localStorage={getItem:()=>null,setItem(){}},ADMF={},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=L=>L[0],A={},document={createElement:()=>({getContext:()=>null})};let CH=null,P=null;const PVP_EQ_LVL=100;
 
-const COS_P={"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_colosso":5000,"aura_rosa":400,"aura_esmeralda":400,"aura_nevasca":0,"asa_trovoada":0,"r_noite":0,"aura_andarilho":0,"aura_ocaso":0,"asa_horizonte":0,"r_estradas":0,"aura_areia":0,"asa_mare":0,"asa_seda":0,"aura_trovao":0,"asa_vazio":0,"aura_vazio":0,"asa_rei":0,"aura_rei":0,"asa_infinito":0,"aura_infinito":0,"r_infinito":0,"asa_relogio":0,"asa_constela":0,"aura_tempo":0,"aura_galaxia":0,"r_tempo":0,"ch_relogio":0,"ch_eclipse":0,"asa_pavao":0,"asa_lanterna":0,"aura_doce":0,"aura_fogos":0,"r_lanternas":0,"r_serpentina":0,"ch_bobo":0,"ch_bolo":0,"asa_festa":0,"aura_festa":0,"r_confete":0,"r_magma":0,"r_vazio":0,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600,"asa_fantasma":0,"aura_cinzas":0,"aura_mare":0,"r_mare":0,"r_tinta":0,"r_caveiras":0,"r_ouro":0,"ch_gorro":0,"ch_polvo":0,"ch_almirante":0,"aura_santelmo":0,"aura_profunda":0,"aura_lua":0,"asa_arraia":0};
+const COS_P={"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_colosso":5000,"aura_rosa":400,"aura_esmeralda":400,"aura_nevasca":0,"asa_trovoada":0,"r_noite":0,"aura_andarilho":0,"aura_ocaso":0,"asa_horizonte":0,"r_estradas":0,"aura_areia":0,"asa_mare":0,"asa_seda":0,"aura_trovao":0,"asa_vazio":0,"aura_vazio":0,"asa_rei":0,"aura_rei":0,"asa_infinito":0,"aura_infinito":0,"r_infinito":0,"asa_relogio":0,"asa_constela":0,"aura_tempo":0,"aura_galaxia":0,"r_tempo":0,"ch_relogio":0,"ch_eclipse":0,"asa_pavao":0,"asa_lanterna":0,"aura_doce":0,"aura_fogos":0,"r_lanternas":0,"r_serpentina":0,"asa_galhos":0,"asa_pipas":0,"aura_vagalumes":0,"aura_musica":0,"aura_labirinto":0,"r_vagalumes":0,"r_margaridas":0,"ch_galhos":0,"ch_pipoca":0,"ch_bobo":0,"ch_bolo":0,"asa_festa":0,"aura_festa":0,"r_confete":0,"r_magma":0,"r_vazio":0,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600,"asa_fantasma":0,"aura_cinzas":0,"aura_mare":0,"r_mare":0,"r_tinta":0,"r_caveiras":0,"r_ouro":0,"ch_gorro":0,"ch_polvo":0,"ch_almirante":0,"aura_santelmo":0,"aura_profunda":0,"aura_lua":0,"asa_arraia":0};
 /* data/classes.js */
 /* =====================================================================
    CLASSES, ESPECIALIZAÇÕES, HABILIDADES E RODAS DE HABILIDADE
@@ -8433,18 +8433,19 @@ const CL3 = {
   },
   trajeLoja = (q, cls) => q.pre + CL3[cls];
 /* o que este personagem tem da loja: o que já era dele fica (mesmo com preço novo); o resto precisa de saldo */
-function lojaConfere(LJ, T, ant, g, pode) {
+/* pago(q, v) = quanto a pessoa pagou por q; a loja de Eventos guarda o preço em L[id], porque ele mudou na v152 */
+function lojaConfere(LJ, T, ant, g, pode, pago) {
   const L = {},
     tem = (ant && ant.loja) || {},
     T1 = (T && T.loja) || {};
   for (const q of LJ)
     if (tem[q.id]) {
-      L[q.id] = 1;
-      g -= q.p;
+      L[q.id] = pago ? +tem[q.id] || 1 : 1;
+      g -= pago ? pago(q, L[q.id]) : q.p;
     }
   for (const q of LJ)
     if (!L[q.id] && T1[q.id] && pode(q) && g >= q.p) {
-      L[q.id] = 1;
+      L[q.id] = pago && q.p > 1 ? q.p : 1;
       g -= q.p;
     }
   return L;
@@ -8626,27 +8627,38 @@ function evPremio(k, p, pos, n) {
 }
 const EV_GRANDE_P = { s: 4, f: 0 }; // selos de quem ajuda na invasão ou no chefe
 /* v72: um evento dá de 1 a 6 selos (antes, de 3 a 18) e a loja ficou maior e mais cara */
+/* v152: preços 15% maiores e doze peças novas, duas de cada tipo. p0 = quanto custava antes: quem já tinha comprado pagou
+   aquilo, e o saldo de selos dele não muda. w = prêmio de quem venceu tantas vezes (não se compra) */
 const EV_LOJA = [
-  { id: 'r_confete', k: 'cos', n: 'Rastro de Confete', p: 60, d: 'Papel picado a cada passo.' },
-  { id: 'ch_bolo', k: 'cos', n: 'Bolo de Festa', p: 100, d: 'Com três velinhas acesas.' },
-  { id: 'r_lanternas', k: 'cos', n: 'Rastro de Lanternas', p: 160, d: 'Luzes quentes que sobem devagar.' },
-  { id: 'ch_bobo', k: 'cos', n: 'Chapéu do Bobo', p: 220, d: 'Três pontas e três guizos.' },
+  { id: 'r_confete', k: 'cos', n: 'Rastro de Confete', p: 70, p0: 60, d: 'Papel picado a cada passo.' },
+  { id: 'ch_bolo', k: 'cos', n: 'Bolo de Festa', p: 115, p0: 100, d: 'Com três velinhas acesas.' },
+  { id: 'r_lanternas', k: 'cos', n: 'Rastro de Lanternas', p: 185, p0: 160, d: 'Luzes quentes que sobem devagar.' },
+  { id: 'ch_bobo', k: 'cos', n: 'Chapéu do Bobo', p: 255, p0: 220, d: 'Três pontas e três guizos.' },
   {
     id: 'sk_abobora',
     k: 'skin',
     sk: 'abobora',
     n: 'Abóbora Travessa',
-    p: 300,
+    p: 345,
+    p0: 300,
     d: 'Visual de pet: abóbora de chapéu que flutua.',
   },
-  { id: 'aura_festa', k: 'cos', n: 'Aura do Festival', p: 350, d: 'Luzes de todas as cores em volta do herói.' },
-  { id: 'r_serpentina', k: 'cos', n: 'Rastro de Serpentina', p: 420, d: 'Fitas de Carnaval pelo caminho.' },
+  {
+    id: 'aura_festa',
+    k: 'cos',
+    n: 'Aura do Festival',
+    p: 400,
+    p0: 350,
+    d: 'Luzes de todas as cores em volta do herói.',
+  },
+  { id: 'r_serpentina', k: 'cos', n: 'Rastro de Serpentina', p: 485, p0: 420, d: 'Fitas de Carnaval pelo caminho.' },
   {
     id: 'traje',
     k: 'of',
     pre: 'fes_',
     n: 'Traje do Festival',
-    p: 600,
+    p: 690,
+    p0: 600,
     d: 'Um desenho para cada classe. Você recebe o da sua.',
   },
   {
@@ -8654,37 +8666,103 @@ const EV_LOJA = [
     k: 'skin',
     sk: 'neve',
     n: 'Boneco de Neve',
-    p: 500,
+    p: 575,
+    p0: 500,
     d: 'Visual de pet: boneco de neve de gorro e cachecol.',
   },
-  { id: 'aura_doce', k: 'cos', n: 'Aura de Algodão-Doce', p: 750, d: 'Nuvem rosa e azul.' },
-  { id: 'asa_festa', k: 'cos', n: 'Asas Arco-Íris', p: 950, d: 'Mudam de cor sem parar.' },
+  { id: 'aura_doce', k: 'cos', n: 'Aura de Algodão-Doce', p: 860, p0: 750, d: 'Nuvem rosa e azul.' },
+  { id: 'asa_festa', k: 'cos', n: 'Asas Arco-Íris', p: 1090, p0: 950, d: 'Mudam de cor sem parar.' },
   {
     id: 'traje_bai',
     k: 'of',
     pre: 'bai_',
     n: 'Traje do Baile de Inverno',
-    p: 1300,
+    p: 1495,
+    p0: 1300,
     d: 'Branco, azul e um floco de gelo nas costas.',
   },
-  { id: 'aura_fogos', k: 'cos', n: 'Aura dos Fogos', p: 1600, d: 'Fogos de artifício em volta do herói.' },
-  { id: 'asa_pavao', k: 'cos', n: 'Asas de Pavão', p: 2100, d: 'Um leque de penas com olhos azuis.' },
+  { id: 'aura_fogos', k: 'cos', n: 'Aura dos Fogos', p: 1840, p0: 1600, d: 'Fogos de artifício em volta do herói.' },
+  { id: 'asa_pavao', k: 'cos', n: 'Asas de Pavão', p: 2415, p0: 2100, d: 'Um leque de penas com olhos azuis.' },
   {
     id: 'traje_car',
     k: 'of',
     pre: 'car_',
     n: 'Traje de Carnaval',
-    p: 2800,
+    p: 3220,
+    p0: 2800,
     d: 'Leque de plumas. Um desenho para cada classe.',
   },
   {
     id: 'asa_lanterna',
     k: 'cos',
     n: 'Asas de Lanternas',
-    p: 3600,
+    p: 4140,
+    p0: 3600,
     d: 'Galhos cheios de lanternas de papel. O item mais raro da festa.',
   },
+  /* v152 */
+  { id: 'r_vagalumes', k: 'cos', n: 'Rastro de Vaga-lumes', p: 280, d: 'Pontos de luz que acordam onde você pisa.' },
+  { id: 'r_margaridas', k: 'cos', n: 'Rastro de Margaridas', p: 520, d: 'Nasce uma flor em cada passo.' },
+  { id: 'ch_pipoca', k: 'cos', n: 'Balde de Pipoca', p: 320, d: 'Ainda está estourando.' },
+  { id: 'ch_galhos', k: 'cos', n: 'Coroa de Galhos', p: 450, d: 'Galhos trançados, folhas e uma flor.' },
+  { id: 'aura_vagalumes', k: 'cos', n: 'Aura dos Vaga-lumes', p: 1100, d: 'Folhas em roda e luzes que sobem.' },
+  { id: 'aura_musica', k: 'cos', n: 'Aura da Serenata', p: 1500, d: 'Notas musicais dançando em volta do herói.' },
+  { id: 'asa_pipas', k: 'cos', n: 'Asas de Pipas', p: 2600, d: 'Papel de seda, varetas e rabiola.' },
+  { id: 'asa_galhos', k: 'cos', n: 'Asas de Heras', p: 3400, d: 'Galhos vivos, cheios de folhas e flores.' },
+  {
+    id: 'traje_flo',
+    k: 'of',
+    pre: 'flo_',
+    n: 'Traje da Floresta Viva',
+    p: 2300,
+    d: 'Folhas, musgo e uma coroa de galhos nas costas.',
+  },
+  {
+    id: 'traje_lua',
+    k: 'of',
+    pre: 'lua_',
+    n: 'Traje do Luar',
+    p: 3600,
+    d: 'Azul da noite e uma lua de prata nas costas.',
+  },
+  {
+    id: 'sk_balao',
+    k: 'skin',
+    sk: 'balao',
+    n: 'Balão Viajante',
+    p: 750,
+    d: 'Visual de pet: um balão com um ratinho no cesto.',
+  },
+  {
+    id: 'sk_cogumelo',
+    k: 'skin',
+    sk: 'cogumelo',
+    n: 'Cogumelo Lanterneiro',
+    p: 950,
+    d: 'Visual de pet: um cogumelo que carrega a própria luz.',
+  },
+  {
+    id: 'aura_labirinto',
+    k: 'cos',
+    n: 'Aura do Labirinto',
+    p: 0,
+    w: ['lab', 5],
+    d: 'Prêmio de quem escapou 5 vezes do Labirinto Vivo.',
+  },
 ];
+/* CONSUMÍVEIS: os pergaminhos e elixires do Edrin, pagos em selos. Quem cobra é o servidor (rota /api/festa).
+   O tempo soma quando ainda há efeito, até EV_USO_MAX minutos */
+const EV_USO = [
+  { id: 'saber', n: 'Pergaminho do Saber', b: { xp: 20 }, min: 30, i: 'scroll-unfurled', p: 12 },
+  { id: 'fortuna', n: 'Pergaminho da Fortuna', b: { gold: 20 }, min: 30, i: 'scroll-unfurled', p: 12 },
+  { id: 'sorte', n: 'Pergaminho da Sorte', b: { mf: 30 }, min: 30, i: 'elixir_sorte', p: 20 },
+  { id: 'furia', n: 'Elixir da Fúria', b: { atk: 10 }, min: 20, i: 'elixir_furia', p: 15 },
+  { id: 'pedra', n: 'Elixir de Pedra', b: { def: 10, hp: 10 }, min: 20, i: 'elixir_glacial', p: 15 },
+];
+const EV_USO_MAX = 180;
+/* selos gastos: o que foi pago por cada visual e os consumíveis */
+const evPago = (q, v) => (v > 1 ? v : v ? (q.p0 ?? q.p) : 0);
+const evGasto = f => EV_LOJA.reduce((a, q) => a + evPago(q, (f.loja || {})[q.id]), 0) + (+f.g || 0);
 /* títulos: [nome, cor, campo ('n' = eventos jogados, ou o tipo = vitórias), quantos] */
 const EV_TITS = [
   ['Festeiro', '#ffd45a', 'n', 10],
@@ -8702,6 +8780,9 @@ const EV_TITS = [
   ['Olho de Coruja', '#ffe08a', 'trg', 15],
   ['Duas Caras', '#ff6a8a', 'trt', 1],
   ['Mestre da Mentira', '#c45cff', 'trt', 7],
+  ['Achou a Saída', '#a8e06a', 'lab', 1],
+  ['Guia do Labirinto', '#6ad0a8', 'lab', 10],
+  ['Senhor do Labirinto', '#ffd98a', 'lab', 30],
 ];
 const evTem = (fe, q) => (q[2] === 'n' ? fe.n : (fe.w || {})[q[2]] || 0) >= q[3];
 const TIT_EXTRA = EV_TITS.map(q => ({
@@ -8717,14 +8798,24 @@ const TIT_EXTRA = EV_TITS.map(q => ({
           ? `Vença O Traidor com o grupo ${q[3]} vezes`
           : q[2] === 'trt'
             ? `Vença sendo o traidor ${q[3] > 1 ? q[3] + ' vezes' : '1 vez'}`
-            : `Fique em 1º em ${EV_TIPOS[q[2]].n} ${q[3]} vezes`,
+            : q[2] === 'lab'
+              ? `Escape do Labirinto Vivo ${q[3] > 1 ? q[3] + ' vezes' : '1 vez'}`
+              : `Fique em 1º em ${EV_TIPOS[q[2]].n} ${q[3]} vezes`,
 }));
-/* fe = o que o servidor já deu a este personagem: { s: selos, n: eventos, w: { tipo: vitórias } } */
-function eventosConfere(c, fe, ant) {
+/* fe = o que o servidor já deu a este personagem: { s: selos, n: eventos, w: { tipo: vitórias } }; fg = selos gastos em consumíveis */
+function eventosConfere(c, fe, ant, fg) {
   fe = fe || { s: 0, n: 0, w: {} };
   const T = c.fest && typeof c.fest === 'object' ? c.fest : null,
-    L = lojaConfere(EV_LOJA, T, ant && ant.fest, +fe.s || 0, () => 1);
-  if (T || fe.n) c.fest = { s: +fe.s || 0, n: +fe.n || 0, w: fe.w || {}, loja: L };
+    g = Math.max(0, +fg || 0),
+    L = lojaConfere(
+      EV_LOJA,
+      T,
+      ant && ant.fest,
+      (+fe.s || 0) - g,
+      q => !q.w || ((fe.w || {})[q.w[0]] || 0) >= q.w[1],
+      evPago,
+    );
+  if (T || fe.n) c.fest = { s: +fe.s || 0, n: +fe.n || 0, w: fe.w || {}, loja: L, ...(g ? { g } : {}) };
   lojaTira(EV_LOJA, L, c);
   const mt = n => {
     const q = EV_TITS.find(z => z[0] === n);
@@ -8735,6 +8826,6 @@ function eventosConfere(c, fe, ant) {
 }
 
 export function ficha(c, pvp) { CH = c; const b = c.buffs, h = c.house; c.buffs = []; c.house = null; const a = c._pvp, e = c._eqLvl; c._pvp = pvp || 0; c._eqLvl = 0; try { const S = calcStats(c); return { ...pvpFicha(S), S, pw: pvp ? 0 : power(c), xp: S.B.xp, ouro: S.B.gold, mf: S.B.mf, golpe: danoRoda(S, { tag: c.spec }) } } finally { c.buffs = b; if (h) c.house = h; else delete c.house; if (a === undefined) delete c._pvp; else c._pvp = a; if (e === undefined) delete c._eqLvl; else c._eqLvl = e; CH = null } }
-export { pvpConta, pvpLimite, pvpPar, miticoCusto, evoDegrau, evoCusto, OURO_DG, DG_NV, DG_DROP, dgSorteia, dgPorNivel, dgDif, dgNova, dgConverte, xpPenalty, monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, wheelPoints, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES, torreConfere, eventosConfere, TORRE_MARCOS, EV_TITS, evHora, evPremio, EV_TIPOS, EV_ORDEM, EV_GRANDE_P, EV_CIDADE };
+export { pvpConta, pvpLimite, pvpPar, miticoCusto, evoDegrau, evoCusto, OURO_DG, DG_NV, DG_DROP, dgSorteia, dgPorNivel, dgDif, dgNova, dgConverte, xpPenalty, monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, wheelPoints, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES, torreConfere, eventosConfere, TORRE_MARCOS, EV_TITS, evHora, evPremio, EV_TIPOS, EV_ORDEM, EV_GRANDE_P, EV_CIDADE, EV_USO, evGasto };
 export const COS_Q = {}, ARMA_Q = {}, TIT_Q = {}, PET_Q = {}; for (const id in QUESTS) { const p = QUESTS[id].premio; for (const c of [p.cos, ...(p.coss || [])]) if (c) COS_Q[c] = id; if (p.arma) ARMA_Q[p.arma] = id; if (p.tit) TIT_Q[p.tit] = id; if (p.pet) PET_Q[p.pet] = id; COS_Q['pes_' + id] = 'p' + id }
 export const PRES_T = {"gue_viking":[900,"guerreiro"],"gue_samurai":[1200,"guerreiro"],"gue_gladiador":[1500,"guerreiro"],"gue_negro":[2000,"guerreiro"],"gue_dragao":[6000,"guerreiro"],"nec_vampiro":[900,"necromante"],"nec_peste":[1200,"necromante"],"nec_xama":[1500,"necromante"],"nec_ceifador":[2000,"necromante"],"nec_lich":[6000,"necromante"],"mon_mestre":[900,"monge"],"mon_ninja":[1200,"monge"],"mon_deserto":[1500,"monge"],"mon_tigre":[2000,"monge"],"mon_celestial":[6000,"monge"],"inv_domador":[900,"invocador"],"inv_cristal":[1200,"invocador"],"inv_abismo":[1500,"invocador"],"inv_tecela":[2000,"invocador"],"inv_portais":[6000,"invocador"],"gue_prata":[1000,"guerreiro"],"gue_barbaro":[1200,"guerreiro"],"gue_general":[1200,"guerreiro"],"gue_leao":[1400,"guerreiro"],"gue_azul":[1500,"guerreiro"],"gue_centuriao":[1600,"guerreiro"],"gue_cruzado":[1800,"guerreiro"],"gue_deserto":[2000,"guerreiro"],"gue_trovao":[5000,"guerreiro"],"gue_rei":[5000,"guerreiro"],"gue_divino":[15000,"guerreiro"],"gue_sombrio":[15000,"guerreiro"],"nec_corvos":[1000,"necromante"],"nec_rosa":[1200,"necromante"],"nec_alquimia":[1200,"necromante"],"nec_viuva":[1400,"necromante"],"nec_esquecido":[1500,"necromante"],"nec_sussurro":[1600,"necromante"],"nec_almas":[1800,"necromante"],"nec_gala":[2000,"necromante"],"nec_ouro":[2200,"necromante"],"nec_fantasma":[5000,"necromante"],"nec_divino":[15000,"necromante"],"nec_sombrio":[15000,"necromante"],"mon_jade":[1000,"monge"],"mon_lobo":[1200,"monge"],"mon_fogo":[1200,"monge"],"mon_lotus":[1400,"monge"],"mon_nevoa":[1500,"monge"],"mon_ronin":[1600,"monge"],"mon_garca":[1800,"monge"],"mon_trovao":[5000,"monge"],"mon_mestre2":[2200,"monge"],"mon_urso":[2500,"monge"],"mon_divino":[15000,"monge"],"mon_sombrio":[15000,"monge"],"inv_serpente":[1000,"invocador"],"inv_danca":[1200,"invocador"],"inv_raposa":[1200,"invocador"],"inv_coruja":[1400,"invocador"],"inv_druida":[1500,"invocador"],"inv_golem":[1600,"invocador"],"inv_fada":[1800,"invocador"],"inv_dragoes":[5000,"invocador"],"inv_ilhas":[2200,"invocador"],"inv_runas":[2500,"invocador"],"inv_divino":[15000,"invocador"],"inv_sombrio":[15000,"invocador"],"arq_celestial":[15000,"arqueira"],"arq_fenixsagrada":[15000,"arqueira"],"arq_tempestade":[15000,"arqueira"],"arq_estelar":[15000,"arqueira"],"arq_inverno":[15000,"arqueira"],"arq_faraonico":[15000,"arqueira"],"arq_feerico":[15000,"arqueira"],"arq_alfa":[15000,"arqueira"],"arq_senhor":[15000,"arqueira"],"arq_ceifador":[15000,"arqueira"],"arq_pesadelo":[15000,"arqueira"],"arq_cerejeira":[12000,"arqueira"],"arq_draconico":[12000,"arqueira"],"arq_carrasco":[12000,"arqueira"],"arq_cacador":[12000,"arqueira"],"arq_carmim":[12000,"arqueira"],"mag_solar":[15000,"mago"],"mag_cosmico":[15000,"mago"],"mag_julgamento":[15000,"mago"],"mag_trovao":[15000,"mago"],"mag_vazio":[15000,"mago"],"mag_abissal":[15000,"mago"],"mag_pesadelo":[15000,"mago"],"mag_peste":[15000,"mago"],"mag_alquimista":[12000,"mago"],"mag_carmesim":[12000,"mago"],"mag_ceifador":[12000,"mago"],"mag_vampiro":[12000,"mago"],"sac_luz":[15000,"sacerdotisa"],"sac_vida":[15000,"sacerdotisa"],"sac_alvorada":[15000,"sacerdotisa"],"sac_aguas":[15000,"sacerdotisa"],"sac_penumbra":[15000,"sacerdotisa"],"sac_ceifavida":[15000,"sacerdotisa"],"sac_eclipse":[15000,"sacerdotisa"],"sac_ceifalma":[15000,"sacerdotisa"],"sac_sangue":[12000,"sacerdotisa"],"sac_alqsangue":[12000,"sacerdotisa"],"sac_santificada":[12000,"sacerdotisa"],"sac_vital":[12000,"sacerdotisa"],"gua_fortaleza":[15000,"guardiao"],"gua_astral":[15000,"guardiao"],"gua_sol":[15000,"guardiao"],"gua_aurora":[15000,"guardiao"],"gua_vazio":[15000,"guardiao"],"gua_baluarte":[15000,"guardiao"],"gua_pesadelo":[15000,"guardiao"],"gua_abismo":[15000,"guardiao"],"gua_santificado":[12000,"guardiao"],"gua_carmesim":[12000,"guardiao"],"gua_cavaleiro":[12000,"guardiao"],"gua_monarca":[12000,"guardiao"]}, PRES_C = {"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_rosa":400,"aura_esmeralda":400,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600}, ARM_P = {"chamas":1400,"geada":1400,"sombras":1800,"aurora":1500,"rosas":1600,"trovao":1700,"oceano":1800,"floresta":1900,"ouro":2000,"sangue":2100,"lunar":2200,"dragao":2300,"veneno":2400,"divina":9000,"sombria":9000};

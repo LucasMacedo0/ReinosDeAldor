@@ -195,7 +195,7 @@ function checkChar(c, r, now, x) {
   }
   temporadaConfere(c, (srv.tp && srv.tp.own) || []);
   comitivaConfere(c, (srv.co && srv.co.n) || 0);
-  eventosConfere(c, srv.fe, ant); // selos, loja e títulos dos eventos: só o que o servidor entregou
+  eventosConfere(c, srv.fe, ant, srv.fg); // selos, loja e títulos dos eventos: só o que o servidor entregou
   skinsConfere(c, srv); // visual de pet: só o que foi comprado (depois das lojas, que já foram conferidas)
   if (ofensa(c.name)) c.name = 'Herói';
   return { F, hard, toca: q.toca, b, loc: q.loc, k: q.k, ajuda: x.ajuda };
@@ -363,7 +363,7 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
       } catch (e) {}
       torreConfere(c, ant, 1e5, 1);
       const fe = srvDe(r).fe;
-      if (fe && fe.n) eventosConfere(c, fe, ant);
+      if (fe && fe.n) eventosConfere(c, fe, ant, srvDe(r).fg);
     }
     if (!fix && ['torre', 'fest'].some(k => JSON.stringify(c[k]) !== antes[k]))
       fix = { id: c.id, torre: c.torre, fest: c.fest }; // o jogo mostra sempre o que está no banco

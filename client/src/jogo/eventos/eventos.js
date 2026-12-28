@@ -4,11 +4,15 @@ import { fmt, esc, $, T, cheb, pick, D4 } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
 import { calcStats } from '../../regras/atributos.js';
 import { CH, saveAcct, ACCT, salvaJa } from '../../servicos/conta.js';
-import { cloudOn, api } from '../../servicos/nuvem.js';
+import { cloudOn, cloudFlush, api } from '../../servicos/nuvem.js';
+import { statLine } from '../../regras/itens.js';
 import { MONSTERS } from '../../dados/monstros.js';
 import { trajeLoja } from '../../dados/torre.js';
 import {
   EV_LOJA,
+  EV_USO,
+  EV_USO_MAX,
+  evGasto,
   EV_TIPOS,
   TIT_EXTRA,
   EV_TITS,
@@ -91,6 +95,7 @@ const EVT = {
   fim: 0,
   avis: '',
   aba: 'jogar',
+  loja: 'traje',
 };
 const evT = () => RELOGIO.agora(),
   evWeb = () => !!(window.ONLINE && OL.on);
@@ -102,7 +107,7 @@ const evLa = () => MAP && MAP.kind === 'city' && !MAP.inside && !MAP.arena && MA
 const festaDe = () => (CH.fest = CH.fest || { s: 0, n: 0, w: {}, loja: {} });
 const festaSaldo = () => {
   const T = festaDe();
-  return Math.max(0, T.s - EV_LOJA.reduce((a, q) => a + (T.loja[q.id] ? q.p : 0), 0));
+  return Math.max(0, T.s - evGasto(T));
 };
 
 /* ---------- entrar e sair ---------- */
@@ -920,6 +925,7 @@ export function evGanhou(fe) {
   T.n = fe.n;
   T.w = fe.w || {};
   for (const q of EV_TITS) if (evTem(T, q)) ganhaTitulo(q[0], 'Eventos');
+  festaEntrega();
 }
 /* v95: os selos ficam no servidor. Se a conexão caiu no fim do evento, os pontos ficam guardados e são enviados quando ela voltar */
 const EVP_LS = 'aldor-evp';
@@ -1049,13 +1055,13 @@ function openEventos(aba) {
       ) +
       secao(
         'A qualquer hora',
-        'Entre na fila quando quiser',
-        `<div class="evCs">${carta('evTrB', '#ff6a8a', '🎭', 'O Traidor', 'Um castelo no escuro e alguém mentindo. Conversem, votem e descubram quem é.', ['3 a 8 jogadores', '✦ até 6 por dia'], 'Abrir')}${carta('evSvB', '#ffb35a', '⚔', 'Arena de sobrevivência', 'Todos entram de mãos vazias. O último de pé vence.', ['1 a 10 jogadores', '✦ até 6 por dia', 'XP e ouro'], 'Abrir')}</div>`,
+        'Escolha um e entre',
+        `<div class="evCs tres">${carta('evLbB', '#8fd06a', '🌿', 'Labirinto Vivo', 'Três selos e paredes que mudam à noite.', ['1 a 5', '✦ 6 por dia'], 'Abrir')}${carta('evTrB', '#ff6a8a', '🎭', 'O Traidor', 'Alguém do grupo está mentindo.', ['3 a 8', '✦ 6 por dia'], 'Abrir')}${carta('evSvB', '#ffb35a', '⚔', 'Arena', 'De mãos vazias. O último de pé vence.', ['1 a 10', '✦ 6 por dia', 'XP e ouro'], 'Abrir')}</div>`,
       ) +
       secao(
         'Da semana',
         'Recomeçam na segunda-feira',
-        `<div class="evCs">${carta('evCoB', '#ff8a4a', '🔥', 'A Comitiva', 'Cinco etapas para levar a Coroa de Cinzas até o Monte Ardente.', ['1 a 6 jogadores', '✦ 14 por jornada'], 'Abrir')}${carta('evSeB', '#ff6ae0', '☠', 'Chefe da semana', 'Sexta, sábado e domingo às 20h. O dano dos três dias soma.', ['Todo o servidor', 'Placar'], 'Ver placar')}</div>`,
+        `<div class="evCs">${carta('evCoB', '#ff8a4a', '🔥', 'A Comitiva', 'Cinco etapas até o Monte Ardente.', ['1 a 6', '✦ 14 por jornada'], 'Abrir')}${carta('evSeB', '#ff6ae0', '☠', 'Chefe da semana', 'Sexta, sábado e domingo às 20h.', ['Todo o servidor'], 'Ver placar')}</div>`,
       ) +
       (mundo ? secao('No mundo agora', 'Vale a visita', `<div class="evM">${mundo}</div>`) : '') +
       (adm
@@ -1120,12 +1126,17 @@ function openEventos(aba) {
         secao(
           'Selos do Festival',
           'Valem na loja de eventos',
-          `<div class="evP">${linha('Evento rápido', '✦ 1 a 3 por participar', 'e ' + ic('ficha', 'inl') + ' 10 a 40 fichas')}${linha('1º, 2º e 3º lugar', '✦ +3, +2 e +1', 'com 3 pessoas ou mais')}${linha('Evento grande', '✦ 4', 'além do prêmio normal')}${linha('O Traidor', '✦ 5 na vitória, 2 na derrota', 'até 6 por dia')}${linha('Arena de sobrevivência', '✦ 1 a 6 pela colocação', 'até 6 por dia')}${linha('A Comitiva', '✦ 2 por etapa, 6 na última', 'uma jornada por semana')}</div>`,
+          `<div class="evP">${linha('Evento rápido', '✦ 1 a 3 por participar', 'e ' + ic('ficha', 'inl') + ' 10 a 40 fichas')}${linha('1º, 2º e 3º lugar', '✦ +3, +2 e +1', 'com 3 pessoas ou mais')}${linha('Evento grande', '✦ 4', 'além do prêmio normal')}${linha('Labirinto Vivo', '✦ 5 por escapar', 'até 6 por dia')}${linha('O Traidor', '✦ 5 na vitória, 2 na derrota', 'até 6 por dia')}${linha('Arena de sobrevivência', '✦ 1 a 6 pela colocação', 'até 6 por dia')}${linha('A Comitiva', '✦ 2 por etapa, 6 na última', 'uma jornada por semana')}</div>`,
         ) +
         secao(
           'Títulos dos eventos rápidos',
           '',
-          tit(k => !/^(sobre|trg|trt)$/.test(k)),
+          tit(k => !/^(sobre|trg|trt|lab)$/.test(k)),
+        ) +
+        secao(
+          'Títulos do Labirinto',
+          '',
+          tit(k => k === 'lab'),
         ) +
         secao(
           'Títulos de O Traidor',
@@ -1141,20 +1152,41 @@ function openEventos(aba) {
     },
     loja: () => {
       const item = q => {
-        const tem = T.loja[q.id];
-        return `<div class="torI evIt${tem ? ' tem' : ''}"><canvas width="112" height="112" data-ti="${q.id}"></canvas><b>${q.n}</b><small>${q.d}</small>${tem ? `<button class="sbtn" data-us="${q.id}">${q.k === 'skin' && skinAtiva() === q.sk ? 'Tirar' : 'Usar'}</button>` : `<button class="gbtn" data-tc="${q.id}" ${s >= q.p ? '' : 'disabled'}>✦ ${q.p}</button>`}</div>`;
-      };
+          const tem = T.loja[q.id];
+          return `<div class="torI evIt${tem ? ' tem' : ''}"><canvas width="112" height="112" data-ti="${q.id}"></canvas><b>${q.n}</b><small>${q.d}</small>${tem ? `<button class="sbtn" data-us="${q.id}">${q.k === 'skin' && skinAtiva() === q.sk ? 'Tirar' : 'Usar'}</button>` : `<button class="gbtn" data-tc="${q.id}" ${s >= q.p ? '' : 'disabled'}>✦ ${fmt(q.p)}</button>`}</div>`;
+        },
+        uso = q => {
+          const v = CH.buffs.find(z => z.n === q.n && z.until > Date.now()),
+            m = v ? Math.ceil((v.until - Date.now()) / 60e3) : 0,
+            cheio = m + q.min > EV_USO_MAX;
+          return `<div class="evU"><span class="evUi">${ic(q.i)}</span><div><b>${q.n}</b><small>${Object.entries(q.b)
+            .map(([k, x]) => statLine(k, x, 1))
+            .join(
+              ', ',
+            )} · ${q.min} min</small>${m ? `<em>Ativo por mais ${m} min</em>` : ''}</div><button class="gbtn" data-cu="${q.id}" ${s >= q.p && !cheio ? '' : 'disabled'}>${cheio ? 'Cheio' : `✦ ${q.p}`}</button></div>`;
+        },
+        G = [
+          ['traje', 'Trajes', 'Um desenho para cada classe', q => q.k === 'of'],
+          ['asa', 'Asas', 'Batem de verdade nas costas do herói', q => /^asa_/.test(q.id)],
+          ['aura', 'Auras', 'Em volta dos pés', q => /^aura_/.test(q.id)],
+          ['chapeu', 'Chapéus e rastros', 'Na cabeça e no caminho', q => /^(ch|r)_/.test(q.id)],
+          ['pet', 'Pets', 'Trocam o desenho do pet que está com você', q => q.k === 'skin'],
+          ['uso', 'Consumíveis', 'Os mesmos pergaminhos e elixires do Edrin, pagos em selos', null],
+        ],
+        [, n, d, f] = G.find(q => q[0] === EVT.loja) || G[0];
       return (
-        [
-          ['Trajes', 'Um desenho para cada classe', q => q.k === 'of'],
-          ['Asas, auras e outros', 'Aparecem em volta do herói', q => q.k === 'cos'],
-          ['Visuais de pet', 'Trocam o desenho do pet que está com você', q => q.k === 'skin'],
-        ]
-          .map(([n, d, f]) => {
-            const L = EV_LOJA.filter(f);
-            return L.length ? secao(n, d, `<div class="torL">${L.map(item).join('')}</div>`) : '';
-          })
-          .join('') + '<p class="mut">Os Selos do Festival vêm só dos eventos. Tudo aqui é visual e não dá bônus.</p>'
+        `<div class="evSub" role="group" aria-label="Partes da loja">${G.map(q => `<button data-lo="${q[0]}" aria-pressed="${q[0] === EVT.loja}">${q[1]}</button>`).join('')}</div>` +
+        secao(
+          n,
+          d,
+          f
+            ? `<div class="torL evLj">${EV_LOJA.filter(q => f(q) && (!q.w || T.loja[q.id]))
+                .sort((x, y) => x.p - y.p)
+                .map(item)
+                .join('')}</div>`
+            : `<div class="evUs">${EV_USO.map(uso).join('')}</div>`,
+        ) +
+        `<p class="mut">${f ? 'Visual não dá bônus.' : `O tempo soma, até ${EV_USO_MAX / 60} horas.`} Os selos vêm só dos eventos.</p>`
       );
     },
   };
@@ -1163,7 +1195,7 @@ function openEventos(aba) {
     `<div class="torT"><div class="tabs">${[
       ['jogar', 'sparkles', 'Jogar'],
       ['agenda', 'sands-of-time', 'Agenda'],
-      ['semana', 'death-skull', 'Chefe da semana'],
+      ['semana', 'death-skull', 'Chefe<u> da semana</u>'],
       ['premios', 'trophy-cup', 'Prêmios'],
       ['loja', 'present', 'Loja'],
     ]
@@ -1178,6 +1210,8 @@ function openEventos(aba) {
         if (sv) sv.onclick = () => window.openSobrevivencia();
         const tr = b.querySelector('#evTrB');
         if (tr) tr.onclick = () => window.openTraidor();
+        const lb = b.querySelector('#evLbB');
+        if (lb) lb.onclick = () => window.openLabirinto();
         const se = b.querySelector('#evSeB');
         if (se) se.onclick = () => openEventos('semana');
         const co = b.querySelector('#evCoB');
@@ -1202,6 +1236,16 @@ function openEventos(aba) {
             EV_LOJA.find(q => q.id === c.dataset.ti),
           ),
         );
+        const parte = b.querySelector('.evSub [aria-pressed=true]');
+        if (parte) parte.parentNode.scrollLeft = parte.offsetLeft - 60;
+        b.querySelectorAll('[data-lo]').forEach(
+          x =>
+            (x.onclick = () => {
+              EVT.loja = x.dataset.lo;
+              openEventos('loja');
+            }),
+        );
+        b.querySelectorAll('[data-cu]').forEach(x => (x.onclick = () => usoCompra(x.dataset.cu, x)));
         b.querySelectorAll('[data-us]').forEach(
           x =>
             (x.onclick = () => {
@@ -1221,7 +1265,7 @@ function openEventos(aba) {
                   after: d => {
                     d.querySelector('#tcN').onclick = () => openEventos();
                     d.querySelector('#tcS').onclick = () => {
-                      T.loja[q.id] = 1;
+                      T.loja[q.id] = q.p;
                       festaEntrega();
                       festaUsa(q.id);
                       saveAcct();
@@ -1261,10 +1305,48 @@ async function evGrande(e) {
     return log(evWeb() ? 'O chefe já caiu. Volte amanhã!' : 'O chefe da cidade só aparece jogando pelo site.', 'w');
   await enterCity([b.x, b.y + 5], b.city);
 }
+/* consumível: o servidor cobra os selos; o efeito entra na hora */
+async function usoCompra(id, bt) {
+  const q = EV_USO.find(z => z.id === id),
+    T = festaDe();
+  if (!q || festaSaldo() < q.p || bt.disabled) return;
+  bt.disabled = true;
+  if (window.ONLINE && ACCT && ACCT.online) {
+    if (!cloudOn()) {
+      bt.disabled = false;
+      return log('Sem conexão agora. Tente de novo daqui a pouco.', 'w');
+    }
+    const dono = CH;
+    try {
+      await cloudFlush(); // o que acabou de ser comprado precisa estar no servidor antes de gastar mais
+      const r = await api('festa', { method: 'POST', body: { id: CH.id, k: id } });
+      if (CH !== dono) return;
+      T.g = r.g;
+    } catch (e) {
+      log(e.message || 'Não deu certo. Tente de novo.', 'r');
+      return openEventos('loja');
+    }
+  } else T.g = (T.g || 0) + q.p;
+  const t = Date.now(),
+    v = CH.buffs.find(z => z.n === q.n && z.until > t);
+  CH.buffs = CH.buffs.filter(z => z.n !== q.n);
+  CH.buffs.push({ n: q.n, b: { ...q.b }, until: Math.min(t + EV_USO_MAX * 60e3, (v ? v.until : t) + q.min * 60e3) });
+  calcStats(CH);
+  salvaJa();
+  sfx('magic');
+  log(`${q.n} em uso.`, 'y');
+  if (document.querySelector('.evUs')) openEventos('loja');
+}
 function festaEntrega() {
   const T = festaDe(),
     W = wardOf(),
     M = cosmOf(CH);
+  /* prêmios de conquista entram sozinhos */
+  for (const q of EV_LOJA)
+    if (q.w && !T.loja[q.id] && ((T.w || {})[q.w[0]] || 0) >= q.w[1]) {
+      T.loja[q.id] = 1;
+      log(`Você ganhou: ${q.n}. Está no menu Cosméticos.`, 'y');
+    }
   for (const q of EV_LOJA)
     if (T.loja[q.id]) {
       if (q.k === 'cos' && !M.owned.includes(q.id)) M.owned.push(q.id);

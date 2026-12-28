@@ -649,6 +649,18 @@ function drawFX(c) {
       c.fill();
       c.fillStyle = '#fff4c2';
       c.fillRect(p.x - 0.5, p.y - s * 0.3, 1, s * 0.6);
+    } else if (p.shape === 'flor') {
+      c.fillStyle = p.col;
+      for (let i = 0; i < 6; i++) {
+        const a = (p.rot || 0) + i * 1.0472;
+        c.beginPath();
+        c.arc(p.x + Math.cos(a) * s * 0.75, p.y + Math.sin(a) * s * 0.5, s * 0.46, 0, 6.3);
+        c.fill();
+      }
+      c.fillStyle = '#ffc83a';
+      c.beginPath();
+      c.arc(p.x, p.y, s * 0.42, 0, 6.3);
+      c.fill();
     } else if (p.shape === 'heart') {
       c.fillStyle = p.col;
       c.beginPath();

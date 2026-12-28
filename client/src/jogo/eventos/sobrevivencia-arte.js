@@ -29,7 +29,7 @@ const tela = (w, h) => {
 
 /* ---------- chão ---------- */
 /* quadrado de um piso pronto para repetir */
-function ladrilho(id) {
+export function ladrilho(id) {
   const f = FLOORS[id],
     im = pisoIm(f);
   if (!im) return null;
@@ -47,6 +47,7 @@ const AR = {
   ruinas: { banho: 'rgba(30,30,60,.26)', fora: '10,10,16', po: ['vagalume', '#b8ff9a', 22] },
   cinza: { banho: 'rgba(70,10,0,.24)', fora: '16,4,2', po: ['brasa', '#ff9a4a', 46] },
   castelo: { po: ['poeira', '#ffe0a8', 14] },
+  labirinto: { po: ['vagalume', '#d8ff9a', 26] },
 };
 /* pinta uma mancha de piso com a borda desmanchada */
 function mancha(g, lad, R, x, y, r, firme) {
@@ -222,7 +223,7 @@ function pintaChao(C, K) {
   }
   return c;
 }
-function sombraPe(g, o) {
+export function sombraPe(g, o) {
   const S = objSrc(o.s),
     w = S ? Math.min(S.r[2] * 0.52, 70) : o.w * 16,
     x = o.x * T,
@@ -546,7 +547,7 @@ export function svLuzes(g, palco, ox, oy, vw, vh) {
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
 }
-function ares(C) {
+export function ares(C) {
   const [tipo, cor, n] = AR[C.tema].po,
     v = { folha: [14, 12], poeira: [26, 3], neve: [-12, 42], vagalume: [5, -4], brasa: [9, -34] }[tipo];
   return {

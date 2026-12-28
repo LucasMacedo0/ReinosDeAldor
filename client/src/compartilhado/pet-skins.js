@@ -11,6 +11,8 @@ export const PET_SKINS = {
   dado: { n: 'Dado Travesso', loja: 'fichas', p: 2000, d: 'Direto da mesa da taverna, com asas.' },
   abobora: { n: 'Abóbora Travessa', loja: 'eventos', item: 'sk_abobora' },
   neve: { n: 'Boneco de Neve', loja: 'eventos', item: 'sk_neve' },
+  balao: { n: 'Balão Viajante', loja: 'eventos', item: 'sk_balao' },
+  cogumelo: { n: 'Cogumelo Lanterneiro', loja: 'eventos', item: 'sk_cogumelo' },
 };
 export const skinDe = k => (Object.prototype.hasOwnProperty.call(PET_SKINS, k) ? PET_SKINS[k] : null);
 /* o que já foi comprado em cada lugar: tp = loja da temporada, ps = fichas, torre e fest = lojas da Torre e dos Eventos */

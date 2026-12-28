@@ -5,7 +5,7 @@ const Fest=Object.values(ev).find(o=>o&&o.festaDa);
 const db=new DatabaseSync(':memory:'); db.exec("CREATE TABLE chars(user_id INT,id TEXT,lvl INT,deleted INT DEFAULT 0,srv TEXT);CREATE TABLE grants(user_id INT,gold REAL,ts INT,cid TEXT,xp REAL);INSERT INTO chars VALUES(1,'a',100,0,'{}'),(1,'b',50,0,NULL),(2,'c',10,0,NULL)");
 const DB={prepare:s=>({bind:(...a)=>({first:async()=>db.prepare(s).get(...a)??null,run:async()=>({meta:{changes:db.prepare(s).run(...a).changes}}),all:async()=>({results:db.prepare(s).all(...a)})})})};
 const env=[]; const st=new Map();
-const W=Object.assign({env:{DB},ctx:{storage:{get:async k=>st.get(k),put:async(k,v)=>st.set(k,v),delete:async k=>st.delete(k)}},info:new Map(),coDe:()=>null,trDe:()=>null,conta(){},agenda:async()=>{},send:(w,o)=>w.L.push(o)},Fest,ArenaSobrevivencia);
+const W=Object.assign({env:{DB},ctx:{storage:{get:async k=>st.get(k),put:async(k,v)=>st.set(k,v),delete:async k=>st.delete(k)}},info:new Map(),coDe:()=>null,trDe:()=>null,lbDe:()=>null,conta(){},agenda:async()=>{},send:(w,o)=>w.L.push(o)},Fest,ArenaSobrevivencia);
 const S=[{L:[]},{L:[]}],A=[{uid:1,name:'x',cls:'mago',cid:'a',lvl:100},{uid:2,name:'y',cls:'mago',cid:'c',lvl:10}]; W.all=()=>S.map((s,i)=>[s,A[i]]);
 const fim=(id,pos,uid=1,cid='a',mexeu=1)=>W.svFim({id,jogam:new Map([[uid,{cid}]]),m:{fim:[{id:uid,pos,nome:'x',abates:0,bot:0,mexeu}]}});
 const ok=(c,t)=>{console.log(c?'ok  ':'FALHOU',t);if(!c)process.exitCode=1};

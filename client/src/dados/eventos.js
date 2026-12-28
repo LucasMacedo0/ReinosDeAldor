@@ -99,27 +99,38 @@ function evPremio(k, p, pos, n) {
 }
 const EV_GRANDE_P = { s: 4, f: 0 }; // selos de quem ajuda na invasão ou no chefe
 /* v72: um evento dá de 1 a 6 selos (antes, de 3 a 18) e a loja ficou maior e mais cara */
+/* v152: preços 15% maiores e doze peças novas, duas de cada tipo. p0 = quanto custava antes: quem já tinha comprado pagou
+   aquilo, e o saldo de selos dele não muda. w = prêmio de quem venceu tantas vezes (não se compra) */
 const EV_LOJA = [
-  { id: 'r_confete', k: 'cos', n: 'Rastro de Confete', p: 60, d: 'Papel picado a cada passo.' },
-  { id: 'ch_bolo', k: 'cos', n: 'Bolo de Festa', p: 100, d: 'Com três velinhas acesas.' },
-  { id: 'r_lanternas', k: 'cos', n: 'Rastro de Lanternas', p: 160, d: 'Luzes quentes que sobem devagar.' },
-  { id: 'ch_bobo', k: 'cos', n: 'Chapéu do Bobo', p: 220, d: 'Três pontas e três guizos.' },
+  { id: 'r_confete', k: 'cos', n: 'Rastro de Confete', p: 70, p0: 60, d: 'Papel picado a cada passo.' },
+  { id: 'ch_bolo', k: 'cos', n: 'Bolo de Festa', p: 115, p0: 100, d: 'Com três velinhas acesas.' },
+  { id: 'r_lanternas', k: 'cos', n: 'Rastro de Lanternas', p: 185, p0: 160, d: 'Luzes quentes que sobem devagar.' },
+  { id: 'ch_bobo', k: 'cos', n: 'Chapéu do Bobo', p: 255, p0: 220, d: 'Três pontas e três guizos.' },
   {
     id: 'sk_abobora',
     k: 'skin',
     sk: 'abobora',
     n: 'Abóbora Travessa',
-    p: 300,
+    p: 345,
+    p0: 300,
     d: 'Visual de pet: abóbora de chapéu que flutua.',
   },
-  { id: 'aura_festa', k: 'cos', n: 'Aura do Festival', p: 350, d: 'Luzes de todas as cores em volta do herói.' },
-  { id: 'r_serpentina', k: 'cos', n: 'Rastro de Serpentina', p: 420, d: 'Fitas de Carnaval pelo caminho.' },
+  {
+    id: 'aura_festa',
+    k: 'cos',
+    n: 'Aura do Festival',
+    p: 400,
+    p0: 350,
+    d: 'Luzes de todas as cores em volta do herói.',
+  },
+  { id: 'r_serpentina', k: 'cos', n: 'Rastro de Serpentina', p: 485, p0: 420, d: 'Fitas de Carnaval pelo caminho.' },
   {
     id: 'traje',
     k: 'of',
     pre: 'fes_',
     n: 'Traje do Festival',
-    p: 600,
+    p: 690,
+    p0: 600,
     d: 'Um desenho para cada classe. Você recebe o da sua.',
   },
   {
@@ -127,37 +138,103 @@ const EV_LOJA = [
     k: 'skin',
     sk: 'neve',
     n: 'Boneco de Neve',
-    p: 500,
+    p: 575,
+    p0: 500,
     d: 'Visual de pet: boneco de neve de gorro e cachecol.',
   },
-  { id: 'aura_doce', k: 'cos', n: 'Aura de Algodão-Doce', p: 750, d: 'Nuvem rosa e azul.' },
-  { id: 'asa_festa', k: 'cos', n: 'Asas Arco-Íris', p: 950, d: 'Mudam de cor sem parar.' },
+  { id: 'aura_doce', k: 'cos', n: 'Aura de Algodão-Doce', p: 860, p0: 750, d: 'Nuvem rosa e azul.' },
+  { id: 'asa_festa', k: 'cos', n: 'Asas Arco-Íris', p: 1090, p0: 950, d: 'Mudam de cor sem parar.' },
   {
     id: 'traje_bai',
     k: 'of',
     pre: 'bai_',
     n: 'Traje do Baile de Inverno',
-    p: 1300,
+    p: 1495,
+    p0: 1300,
     d: 'Branco, azul e um floco de gelo nas costas.',
   },
-  { id: 'aura_fogos', k: 'cos', n: 'Aura dos Fogos', p: 1600, d: 'Fogos de artifício em volta do herói.' },
-  { id: 'asa_pavao', k: 'cos', n: 'Asas de Pavão', p: 2100, d: 'Um leque de penas com olhos azuis.' },
+  { id: 'aura_fogos', k: 'cos', n: 'Aura dos Fogos', p: 1840, p0: 1600, d: 'Fogos de artifício em volta do herói.' },
+  { id: 'asa_pavao', k: 'cos', n: 'Asas de Pavão', p: 2415, p0: 2100, d: 'Um leque de penas com olhos azuis.' },
   {
     id: 'traje_car',
     k: 'of',
     pre: 'car_',
     n: 'Traje de Carnaval',
-    p: 2800,
+    p: 3220,
+    p0: 2800,
     d: 'Leque de plumas. Um desenho para cada classe.',
   },
   {
     id: 'asa_lanterna',
     k: 'cos',
     n: 'Asas de Lanternas',
-    p: 3600,
+    p: 4140,
+    p0: 3600,
     d: 'Galhos cheios de lanternas de papel. O item mais raro da festa.',
   },
+  /* v152 */
+  { id: 'r_vagalumes', k: 'cos', n: 'Rastro de Vaga-lumes', p: 280, d: 'Pontos de luz que acordam onde você pisa.' },
+  { id: 'r_margaridas', k: 'cos', n: 'Rastro de Margaridas', p: 520, d: 'Nasce uma flor em cada passo.' },
+  { id: 'ch_pipoca', k: 'cos', n: 'Balde de Pipoca', p: 320, d: 'Ainda está estourando.' },
+  { id: 'ch_galhos', k: 'cos', n: 'Coroa de Galhos', p: 450, d: 'Galhos trançados, folhas e uma flor.' },
+  { id: 'aura_vagalumes', k: 'cos', n: 'Aura dos Vaga-lumes', p: 1100, d: 'Folhas em roda e luzes que sobem.' },
+  { id: 'aura_musica', k: 'cos', n: 'Aura da Serenata', p: 1500, d: 'Notas musicais dançando em volta do herói.' },
+  { id: 'asa_pipas', k: 'cos', n: 'Asas de Pipas', p: 2600, d: 'Papel de seda, varetas e rabiola.' },
+  { id: 'asa_galhos', k: 'cos', n: 'Asas de Heras', p: 3400, d: 'Galhos vivos, cheios de folhas e flores.' },
+  {
+    id: 'traje_flo',
+    k: 'of',
+    pre: 'flo_',
+    n: 'Traje da Floresta Viva',
+    p: 2300,
+    d: 'Folhas, musgo e uma coroa de galhos nas costas.',
+  },
+  {
+    id: 'traje_lua',
+    k: 'of',
+    pre: 'lua_',
+    n: 'Traje do Luar',
+    p: 3600,
+    d: 'Azul da noite e uma lua de prata nas costas.',
+  },
+  {
+    id: 'sk_balao',
+    k: 'skin',
+    sk: 'balao',
+    n: 'Balão Viajante',
+    p: 750,
+    d: 'Visual de pet: um balão com um ratinho no cesto.',
+  },
+  {
+    id: 'sk_cogumelo',
+    k: 'skin',
+    sk: 'cogumelo',
+    n: 'Cogumelo Lanterneiro',
+    p: 950,
+    d: 'Visual de pet: um cogumelo que carrega a própria luz.',
+  },
+  {
+    id: 'aura_labirinto',
+    k: 'cos',
+    n: 'Aura do Labirinto',
+    p: 0,
+    w: ['lab', 5],
+    d: 'Prêmio de quem escapou 5 vezes do Labirinto Vivo.',
+  },
 ];
+/* CONSUMÍVEIS: os pergaminhos e elixires do Edrin, pagos em selos. Quem cobra é o servidor (rota /api/festa).
+   O tempo soma quando ainda há efeito, até EV_USO_MAX minutos */
+const EV_USO = [
+  { id: 'saber', n: 'Pergaminho do Saber', b: { xp: 20 }, min: 30, i: 'scroll-unfurled', p: 12 },
+  { id: 'fortuna', n: 'Pergaminho da Fortuna', b: { gold: 20 }, min: 30, i: 'scroll-unfurled', p: 12 },
+  { id: 'sorte', n: 'Pergaminho da Sorte', b: { mf: 30 }, min: 30, i: 'elixir_sorte', p: 20 },
+  { id: 'furia', n: 'Elixir da Fúria', b: { atk: 10 }, min: 20, i: 'elixir_furia', p: 15 },
+  { id: 'pedra', n: 'Elixir de Pedra', b: { def: 10, hp: 10 }, min: 20, i: 'elixir_glacial', p: 15 },
+];
+const EV_USO_MAX = 180;
+/* selos gastos: o que foi pago por cada visual e os consumíveis */
+const evPago = (q, v) => (v > 1 ? v : v ? (q.p0 ?? q.p) : 0);
+const evGasto = f => EV_LOJA.reduce((a, q) => a + evPago(q, (f.loja || {})[q.id]), 0) + (+f.g || 0);
 /* títulos: [nome, cor, campo ('n' = eventos jogados, ou o tipo = vitórias), quantos] */
 const EV_TITS = [
   ['Festeiro', '#ffd45a', 'n', 10],
@@ -175,6 +252,9 @@ const EV_TITS = [
   ['Olho de Coruja', '#ffe08a', 'trg', 15],
   ['Duas Caras', '#ff6a8a', 'trt', 1],
   ['Mestre da Mentira', '#c45cff', 'trt', 7],
+  ['Achou a Saída', '#a8e06a', 'lab', 1],
+  ['Guia do Labirinto', '#6ad0a8', 'lab', 10],
+  ['Senhor do Labirinto', '#ffd98a', 'lab', 30],
 ];
 const evTem = (fe, q) => (q[2] === 'n' ? fe.n : (fe.w || {})[q[2]] || 0) >= q[3];
 const TIT_EXTRA = EV_TITS.map(q => ({
@@ -190,14 +270,24 @@ const TIT_EXTRA = EV_TITS.map(q => ({
           ? `Vença O Traidor com o grupo ${q[3]} vezes`
           : q[2] === 'trt'
             ? `Vença sendo o traidor ${q[3] > 1 ? q[3] + ' vezes' : '1 vez'}`
-            : `Fique em 1º em ${EV_TIPOS[q[2]].n} ${q[3]} vezes`,
+            : q[2] === 'lab'
+              ? `Escape do Labirinto Vivo ${q[3] > 1 ? q[3] + ' vezes' : '1 vez'}`
+              : `Fique em 1º em ${EV_TIPOS[q[2]].n} ${q[3]} vezes`,
 }));
-/* fe = o que o servidor já deu a este personagem: { s: selos, n: eventos, w: { tipo: vitórias } } */
-function eventosConfere(c, fe, ant) {
+/* fe = o que o servidor já deu a este personagem: { s: selos, n: eventos, w: { tipo: vitórias } }; fg = selos gastos em consumíveis */
+function eventosConfere(c, fe, ant, fg) {
   fe = fe || { s: 0, n: 0, w: {} };
   const T = c.fest && typeof c.fest === 'object' ? c.fest : null,
-    L = lojaConfere(EV_LOJA, T, ant && ant.fest, +fe.s || 0, () => 1);
-  if (T || fe.n) c.fest = { s: +fe.s || 0, n: +fe.n || 0, w: fe.w || {}, loja: L };
+    g = Math.max(0, +fg || 0),
+    L = lojaConfere(
+      EV_LOJA,
+      T,
+      ant && ant.fest,
+      (+fe.s || 0) - g,
+      q => !q.w || ((fe.w || {})[q.w[0]] || 0) >= q.w[1],
+      evPago,
+    );
+  if (T || fe.n) c.fest = { s: +fe.s || 0, n: +fe.n || 0, w: fe.w || {}, loja: L, ...(g ? { g } : {}) };
   lojaTira(EV_LOJA, L, c);
   const mt = n => {
     const q = EV_TITS.find(z => z[0] === n);
@@ -207,4 +297,19 @@ function eventosConfere(c, fe, ant) {
   if (c.look && mt(c.look.tt)) c.look.tt = '';
 }
 
-export { TIT_EXTRA, EV_LOJA, EV_TIPOS, EV_TITS, EV_ORDEM, evHora, EV_GN, evPremio, evTem, EV_PRACA, EV_CIDADE };
+export {
+  TIT_EXTRA,
+  EV_LOJA,
+  EV_USO,
+  EV_USO_MAX,
+  evGasto,
+  EV_TIPOS,
+  EV_TITS,
+  EV_ORDEM,
+  evHora,
+  EV_GN,
+  evPremio,
+  evTem,
+  EV_PRACA,
+  EV_CIDADE,
+};

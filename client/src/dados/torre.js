@@ -104,18 +104,19 @@ const CL3 = {
   },
   trajeLoja = (q, cls) => q.pre + CL3[cls];
 /* o que este personagem tem da loja: o que já era dele fica (mesmo com preço novo); o resto precisa de saldo */
-function lojaConfere(LJ, T, ant, g, pode) {
+/* pago(q, v) = quanto a pessoa pagou por q; a loja de Eventos guarda o preço em L[id], porque ele mudou na v152 */
+function lojaConfere(LJ, T, ant, g, pode, pago) {
   const L = {},
     tem = (ant && ant.loja) || {},
     T1 = (T && T.loja) || {};
   for (const q of LJ)
     if (tem[q.id]) {
-      L[q.id] = 1;
-      g -= q.p;
+      L[q.id] = pago ? +tem[q.id] || 1 : 1;
+      g -= pago ? pago(q, L[q.id]) : q.p;
     }
   for (const q of LJ)
     if (!L[q.id] && T1[q.id] && pode(q) && g >= q.p) {
-      L[q.id] = 1;
+      L[q.id] = pago && q.p > 1 ? q.p : 1;
       g -= q.p;
     }
   return L;

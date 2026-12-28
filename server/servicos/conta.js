@@ -48,8 +48,9 @@ export async function loadAccount(env, uid) {
     revs[r.id] = r.rev;
     try {
       const c = JSON.parse(r.data),
-        fe = srvDe(r).fe;
-      if (fe && fe.n) c.fest = { loja: {}, ...(c.fest || {}), s: +fe.s || 0, n: +fe.n || 0, w: fe.w || {} };
+        { fe, fg } = srvDe(r);
+      if (fe && fe.n)
+        c.fest = { loja: {}, ...(c.fest || {}), s: +fe.s || 0, n: +fe.n || 0, w: fe.w || {}, ...(fg > 0 ? { g: +fg } : {}) };
       chars.push(c);
     } catch (e) {}
   }

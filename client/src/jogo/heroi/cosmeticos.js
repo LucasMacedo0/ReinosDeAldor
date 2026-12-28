@@ -404,6 +404,79 @@ const COSM = [
     sh: 'leaf',
     so: 1,
   },
+  /* v152 */
+  {
+    id: 'asa_galhos',
+    t: 'asas',
+    n: 'Asas de Heras',
+    p: 0,
+    raide: 1,
+    festa: 1,
+    c: ['#6fb03c', '#ff9ac0'],
+    sp: '#d8ff9a',
+  },
+  {
+    id: 'asa_pipas',
+    t: 'asas',
+    n: 'Asas de Pipas',
+    p: 0,
+    raide: 1,
+    festa: 1,
+    c: ['#ff5a4a', '#3ab4ff'],
+    sp: '#ffd23a',
+  },
+  {
+    id: 'aura_vagalumes',
+    t: 'aura',
+    n: 'Aura dos Vaga-lumes',
+    p: 0,
+    raide: 1,
+    festa: 1,
+    c: ['#8fd04c', '#f4ff9a', '#c8ff7a'],
+    neve: '#f0ff8a',
+  },
+  {
+    id: 'aura_musica',
+    t: 'aura',
+    n: 'Aura da Serenata',
+    p: 0,
+    raide: 1,
+    festa: 1,
+    c: ['#ffb0e0', '#ffe08a', '#a8c8ff'],
+  },
+  {
+    id: 'aura_labirinto',
+    t: 'aura',
+    n: 'Aura do Labirinto',
+    p: 0,
+    raide: 1,
+    festa: 1,
+    c: ['#9fe8b0', '#ffe0a0', '#ffffff'],
+  },
+  {
+    id: 'r_vagalumes',
+    t: 'rastro',
+    n: 'Rastro de Vaga-lumes',
+    p: 0,
+    raide: 1,
+    festa: 1,
+    c: ['#f0ff8a', '#c8ff7a', '#fff6b0'],
+    sh: 'glow',
+    sobe: 1,
+  },
+  {
+    id: 'r_margaridas',
+    t: 'rastro',
+    n: 'Rastro de Margaridas',
+    p: 0,
+    raide: 1,
+    festa: 1,
+    c: ['#ffffff', '#ffe0f0', '#fff2c0'],
+    sh: 'flor',
+    so: 1,
+  },
+  { id: 'ch_galhos', t: 'chapeu', n: 'Coroa de Galhos', p: 0, raide: 1, festa: 1 },
+  { id: 'ch_pipoca', t: 'chapeu', n: 'Balde de Pipoca', p: 0, raide: 1, festa: 1 },
   { id: 'ch_bobo', t: 'chapeu', n: 'Chapéu do Bobo', p: 0, raide: 1, festa: 1 },
   { id: 'ch_bolo', t: 'chapeu', n: 'Bolo de Festa', p: 0, raide: 1, festa: 1 },
   {
@@ -852,6 +925,9 @@ const AURA92 = {
   aura_fogos: ['fagulha', 4, 'ponto', 8],
   aura_festa: ['cores', 1, 'losango', 5],
   aura_nevasca: ['floco', 8, 'floco', 5],
+  aura_vagalumes: ['folha', 9, 'ponto', 12],
+  aura_musica: ['nota', 6, 'ponto', 9],
+  aura_labirinto: ['muro', 1, 'losango', 4],
 };
 Object.keys(QUESTS).forEach((id, i) => (AURA92['pes_' + id] = PES_AURA[i % PES_AURA.length]));
 const AURTX = new Map();
@@ -1008,7 +1084,51 @@ function auraFaz(id, cam) {
         ][i % 3]();
         g.stroke();
       });
-    else if (m === 'tique')
+    else if (m === 'nota')
+      cheio(() => {
+        const par = i % 2;
+        g.beginPath();
+        g.ellipse(par ? -4 : 0, 5, 3.4, 2.5, -0.4, 0, Q);
+        if (par) g.ellipse(5, 3.6, 3.4, 2.5, -0.4, 0, Q);
+        g.rect(par ? -1.6 : 2.2, -9, 1.6, 14);
+        if (par) {
+          g.rect(7, -10.4, 1.6, 14);
+          g.moveTo(-1.6, -9);
+          g.lineTo(8.6, -12);
+          g.lineTo(8.6, -8);
+          g.lineTo(-1.6, -5);
+        } else {
+          g.moveTo(3.8, -9);
+          g.quadraticCurveTo(9, -6, 6.4, -1);
+          g.quadraticCurveTo(6.4, -4, 3.8, -5);
+        }
+      });
+    else if (m === 'muro') {
+      /* labirinto redondo: três anéis com vãos e paredes entre eles */
+      g.translate(0, R);
+      traco(() => {
+        for (const [r, vaos] of [
+          [64, [0.4, 2.6, 4.7]],
+          [51, [1.5, 3.7, 5.6]],
+          [38, [0.2, 3.0]],
+        ])
+          vaos.forEach((v, k) => {
+            g.beginPath();
+            g.arc(0, 0, r, v + 0.32, (vaos[k + 1] ?? vaos[0] + Q) - 0.02);
+            g.stroke();
+          });
+        for (const [a, r0, r1] of [
+          [1.0, 51, 64],
+          [2.1, 38, 51],
+          [3.3, 51, 64],
+          [4.3, 38, 51],
+          [5.9, 51, 64],
+        ]) {
+          P([Math.cos(a) * r0, Math.sin(a) * r0], [Math.cos(a) * r1, Math.sin(a) * r1]);
+          g.stroke();
+        }
+      });
+    } else if (m === 'tique')
       traco(() => {
         P([0, -5], [0, i % 3 ? 0 : 6]);
         g.stroke();
@@ -1194,9 +1314,11 @@ function drawAura(c, e, a, x, by, sc) {
   c.restore();
   if (C.neve) {
     /* flocos caindo em volta: saem do relógio, nada fica guardado */
-    c.fillStyle = '#ffffff';
+    const sobe = C.neve !== 1;
+    c.fillStyle = sobe ? C.neve : '#ffffff';
     for (let i = 0; i < 9; i++) {
-      const q = (t * 0.32 + i * 0.377) % 1,
+      const q0 = (t * (sobe ? 0.2 : 0.32) + i * 0.377) % 1,
+        q = sobe ? 1 - q0 : q0,
         a = i * 2.39 + t * 0.5;
       c.globalAlpha = Math.sin(q * Math.PI) * 0.9;
       c.beginPath();
@@ -1443,6 +1565,101 @@ function drawHat(c, e, h, x, by, sc) {
       px(-7 + i * 3, -2, 3, 3, F[i]);
       px(-6 + i * 3, -1, 1, 1, '#ffd166');
     }
+  } else if (h === 'ch_galhos') {
+    const g = (a, b, w, k) => {
+      c.strokeStyle = k;
+      c.lineWidth = w * sc;
+      c.lineCap = 'round';
+      c.beginPath();
+      a.forEach(([u, v], i) => (i ? c.lineTo(x + u * sc, hy + v * sc) : c.moveTo(x + u * sc, hy + v * sc)));
+      c.stroke();
+    };
+    const R = [
+      [
+        [-8, 1],
+        [-3, -1],
+        [3, 1],
+        [8, -1],
+      ],
+      [
+        [-8, 0],
+        [-3, 2],
+        [3, 0],
+        [8, 2],
+      ],
+      [
+        [-6, 0],
+        [-9, -6],
+        [-7, -11],
+      ],
+      [
+        [-9, -6],
+        [-13, -8],
+      ],
+      [
+        [6, 0],
+        [9, -6],
+        [7, -11],
+      ],
+      [
+        [9, -6],
+        [13, -8],
+      ],
+    ];
+    for (const r of R) g(r, 0, 3.2, '#2e1c0e');
+    for (const r of R) g(r, 0, 1.8, '#8a5c34');
+    for (const [a, b, r, k] of [
+      [-13, -9, -0.8, '#6fb03c'],
+      [-6, -12, 0.4, '#a8d858'],
+      [-10, -4, -0.3, '#4f8a30'],
+      [13, -9, 0.8, '#6fb03c'],
+      [6, -12, -0.4, '#a8d858'],
+      [10, -4, 0.3, '#4f8a30'],
+      [-3, -3, -0.5, '#6fb03c'],
+      [4, -2, 0.6, '#a8d858'],
+    ]) {
+      c.fillStyle = k;
+      c.beginPath();
+      c.ellipse(x + a * sc, hy + b * sc, 1.8 * sc, 3 * sc, r, 0, 7);
+      c.fill();
+    }
+    if (!back) {
+      c.fillStyle = '#ffb0d0';
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.257;
+        c.beginPath();
+        c.arc(x + (sd * 3 + Math.sin(a) * 2) * sc, hy + (-1 - Math.cos(a) * 2) * sc, 1.5 * sc, 0, 7);
+        c.fill();
+      }
+      c.fillStyle = '#ffe07a';
+      c.beginPath();
+      c.arc(x + sd * 3 * sc, hy - sc, 1.2 * sc, 0, 7);
+      c.fill();
+    }
+  } else if (h === 'ch_pipoca') {
+    for (let i = 0; i < 6; i++) {
+      c.fillStyle = i % 2 ? '#fff6e4' : '#e0303a';
+      c.beginPath();
+      c.moveTo(x + (-9 + i * 3) * sc, hy - 11 * sc);
+      c.lineTo(x + (-6 + i * 3) * sc, hy - 11 * sc);
+      c.lineTo(x + (-4.7 + i * 2.35) * sc, hy + 2 * sc);
+      c.lineTo(x + (-7 + i * 2.35) * sc, hy + 2 * sc);
+      c.fill();
+    }
+    const t = now / 1000 + (e.ph || 0);
+    for (let i = 0; i < 13; i++) {
+      const pula = i > 9 ? Math.max(0, Math.sin(t * 3.4 + i * 2.1)) * 7 : 0,
+        a = -8 + ((i * 5) % 17),
+        b = -12 - (i % 3) * 2 - pula;
+      c.fillStyle = '#e8c46a';
+      c.beginPath();
+      c.arc(x + a * sc, hy + (b + 0.7) * sc, 2.3 * sc, 0, 7);
+      c.fill();
+      c.fillStyle = '#fffbe8';
+      c.beginPath();
+      c.arc(x + (a - 0.5) * sc, hy + (b - 0.3) * sc, 1.9 * sc, 0, 7);
+      c.fill();
+    }
   } else if (h === 'ch_cogumelo') {
     c.fillStyle = '#d23030';
     c.beginPath();
@@ -1619,6 +1836,16 @@ function cosTrail(e, r) {
   if (C.sh === 'glow') {
     o.s0 = 4.4;
     o.a = 0.55;
+    if (C.sobe) {
+      leve();
+      o.life = 1700;
+      o.vy *= 1.6;
+    }
+  } else if (C.sh === 'flor') {
+    o.s0 = 1.2;
+    o.s1 = 4.6;
+    o.a = 1;
+    o.life = 1500;
   } else if (C.sh === 'smoke') {
     o.s0 = 3;
     o.s1 = 6.5;

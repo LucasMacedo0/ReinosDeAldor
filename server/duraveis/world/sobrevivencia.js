@@ -67,7 +67,7 @@ export const ArenaSobrevivencia = {
         /* quem está numa expedição ou noutra luta não é puxado */
         .filter(
           ([, a]) =>
-            !this.coDe(a.uid) && !this.svDe(a.uid) && !this.trDe(a.uid) && !vistos.has(a.uid) && vistos.add(a.uid),
+            !this.coDe(a.uid) && !this.svDe(a.uid) && !this.trDe(a.uid) && !this.lbDe(a.uid) && !vistos.has(a.uid) && vistos.add(a.uid),
         )
         .slice(0, SV.vagas);
     this.svAb = 0;
@@ -193,7 +193,7 @@ export const mensagensSobrevivencia = {
       return;
     }
     if (m.k === 'entrar') {
-      if (!S && a.cid && !this.coDe(a.uid) && !this.trDe(a.uid)) {
+      if (!S && a.cid && !this.coDe(a.uid) && !this.trDe(a.uid) && !this.lbDe(a.uid)) {
         delete a.tr;
         if ((this.svL || new Map()).size >= MAX_LUTAS)
           return this.svEnvia(ws, { k: 'no', erro: 'Todas as arenas estão ocupadas. Tente daqui a pouco.' });

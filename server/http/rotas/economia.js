@@ -7,6 +7,7 @@ import { joga } from '../../servicos/cassino.js';
 import { cobra, junta } from '../../servicos/cobranca.js';
 import { CAS_T } from '../../servicos/limites.js';
 import { srvDe } from '../../servicos/progresso.js';
+import { EV_USO, evGasto } from '../../regras.js';
 import { tpAtiva, tpCompra, tpFinaliza, tpTroca } from '../../../client/src/compartilhado/temporada-regras.js';
 import { tpMexe } from '../../servicos/temporada.js';
 import { skinDe } from '../../../client/src/compartilhado/pet-skins.js';
@@ -189,6 +190,43 @@ async function temporada({ req, env, u }) {
   return json({ s: out.s, agora: now });
 }
 
+/* consumíveis da loja de Eventos: pagos em selos. O gasto fica em chars.srv.fg, separado do que os eventos escrevem (srv.fe), e só
+   é gravado se o saldo não mudou desde a leitura: dois pedidos juntos não gastam o mesmo selo */
+async function festa({ req, env, u }) {
+  let b;
+  try {
+    b = await body(req);
+  } catch (e) {
+    return err('Inválido.');
+  }
+  const id = String((b && b.id) || ''),
+    q = EV_USO.find(v => v.id === (b && b.k));
+  if (!CHAR_ID.test(id) || !q) return err('Inválido.');
+  for (let vez = 0; vez < 3; vez++) {
+    const r = await env.DB.prepare(
+      "SELECT srv, rev, json_extract(data, '$.fest.loja') AS loja FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+    )
+      .bind(u.id, id)
+      .first();
+    if (!r) return err('Espere o personagem ser salvo e tente de novo.');
+    const { fe, fg } = srvDe(r),
+      g = Math.max(0, +fg || 0);
+    let loja = {};
+    try {
+      loja = JSON.parse(r.loja || '{}');
+    } catch (e) {}
+    const saldo = ((fe && +fe.s) || 0) - evGasto({ loja, g });
+    if (saldo < q.p) return err('Faltam selos.');
+    const up = await env.DB.prepare(
+      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.fg', ?) WHERE user_id = ? AND id = ? AND deleted = 0 AND rev = ? AND COALESCE(json_extract(srv, '$.fg'), 0) = ?",
+    )
+      .bind(g + q.p, u.id, id, r.rev, g)
+      .run();
+    if (up.meta.changes) return json({ ok: true, k: q.id, g: g + q.p, saldo: saldo - q.p });
+  }
+  return err('Tente de novo.', 409);
+}
+
 /* com login: u é a conta */
 export const rotas = {
   'POST /api/cassino': cassino,
@@ -196,4 +234,5 @@ export const rotas = {
   'POST /api/viajante': viajante,
   'POST /api/petskin': petVisual,
   'POST /api/temporada': temporada,
+  'POST /api/festa': festa,
 };

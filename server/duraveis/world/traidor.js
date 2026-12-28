@@ -61,7 +61,7 @@ export const TraidorMundo = {
     clearTimeout(this.trRel);
     this.trT0 = 0;
     const L = this.trFila()
-      .filter(([, a]) => !this.coDe(a.uid) && !this.svDe(a.uid) && !this.trDe(a.uid))
+      .filter(([, a]) => !this.emEvento(a.uid))
       .slice(0, TR.max);
     if (L.length < TR.min) return this.trMuda();
     this.trL = this.trL || new Map();
@@ -188,7 +188,7 @@ export const mensagensTraidor = {
     }
     if (m.k === 'entrar') {
       if (S || a.tr || !a.cid) return;
-      if (this.coDe(a.uid) || this.svDe(a.uid))
+      if (this.coDe(a.uid) || this.svDe(a.uid) || this.lbDe(a.uid))
         return this.trEnvia(ws, { k: 'no', erro: 'Termine a outra partida antes.' });
       delete a.sv;
       a.tr = 1;
@@ -206,7 +206,8 @@ export const mensagensTraidor = {
             !b.tr &&
             !this.trDe(b.uid) &&
             !this.coDe(b.uid) &&
-            !this.svDe(b.uid)
+            !this.svDe(b.uid) &&
+            !this.lbDe(b.uid)
           )
             this.trEnvia(w, { k: 'chama', de: a.name });
       }
