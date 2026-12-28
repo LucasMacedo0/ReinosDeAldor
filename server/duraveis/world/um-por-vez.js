@@ -83,6 +83,18 @@ export const UmPorVez = {
       this.ejT = null;
     }
   },
+  /* chegou de novo no jogo e não está em evento nenhum: a partida acabou junto com o servidor (atualização no meio dela).
+     Sem isto, o tempo de dungeon dos 25 minutos seguintes não contava */
+  ejSolta(uid) {
+    if (this.emEvento(uid)) return;
+    const t = Date.now();
+    this.env.DB.prepare(
+      "UPDATE chars SET srv = json_set(srv, '$.ej', json(?)) WHERE user_id = ? AND json_extract(srv, '$.ej[1]') > ?",
+    )
+      .bind(JSON.stringify([0, 0]), uid, t)
+      .run()
+      .catch(e => this.falha('evento: horário', e));
+  },
   ejGrava(uid, cid, t0, t1) {
     this.env.DB.prepare(
       "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.ej', json(?)) WHERE user_id = ? AND id = ?",

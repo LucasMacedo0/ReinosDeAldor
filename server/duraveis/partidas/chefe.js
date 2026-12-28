@@ -77,7 +77,8 @@ const mensagensChefe = {
     return true;
   },
   xr({ I, p, a, m, t }) {
-    if (p.dead) return true;
+    /* v156: só a Sacerdotisa cura os outros. Qualquer classe conseguia mandar esta mensagem e deixar o grupo sem cair */
+    if (p.dead || p.cls !== 'sacerdotisa') return true;
     if (t - (p.rt || 0) > 1000) {
       p.rt = t;
       p.ra = 0;
@@ -354,8 +355,10 @@ export const Chefe = {
           await this.w.ctx.storage.put('rw' + p.uid, v);
           pr = 1;
         }
-        await this.w.rdMarca(p.uid, p.cid, I.n === 10 ? 10 : 5, pr);
-        this.w.doa(p.uid, 3000 + nv * 200 + (pr ? 6e4 + nv * 500 : 0));
+        if (fez(p)) {
+          await this.w.rdMarca(p.uid, p.cid, I.n === 10 ? 10 : 5, pr);
+          this.w.doa(p.uid, 3000 + nv * 200 + (pr ? 6e4 + nv * 500 : 0));
+        }
       }
       this.to(p.uid, {
         t: 'xf',

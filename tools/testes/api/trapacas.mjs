@@ -1055,6 +1055,41 @@ await caso('A Muralha em grupo: convite, aceite e os dois na mesma partida', asy
   await b.fecha();
 });
 
+grupo('T12. Classe, amizade em massa e duas partidas no mesmo instante (v156)');
+await caso('a classe não muda no salvamento; a de quem joga direito fica', async () => {
+  const q = await gente('mutante', { lvl: 30 }, 'monge', 'punho');
+  const c = structuredClone(q.c);
+  c.cls = 'mago';
+  certo((await q.salva(c)).d.fix, 'não corrigiu');
+  igual((await q.banco()).cls, 'monge');
+  certo(!(await q.salva(await q.banco())).d.fix, 'cortou quem jogou direito');
+});
+await caso('pedir amizade sem parar é freado', async () => {
+  const a = await gente('grudento'),
+    b = await (await gente('calmo')).entra();
+  let freou = 0;
+  for (let i = 0; i < 6; i++) {
+    const r = await a.api('POST', 'friends', { act: 'add', id: b.id });
+    if (r.st === 429) freou++;
+    await a.api('POST', 'friends', { act: 'del', id: b.id });
+  }
+  igual(freou, 3);
+  await b.fecha();
+});
+await caso('fila do PvP e evento mandados juntos: só um vale', async () => {
+  const a = await (await gente('apressado')).entra(),
+    b = await (await gente('rival')).entra();
+  b.manda({ t: 'pq', eq: true, snap: {} });
+  await b.ve('pqok');
+  a.manda({ t: 'pq', eq: true, snap: {} });
+  a.manda({ t: 'mu', k: 'so' });
+  await espera(1500);
+  const V = [a.cx.some(m => m.t === 'pm'), a.cx.some(m => m.t === 'mu' && m.k === 'ini')];
+  await a.fecha();
+  await b.fecha();
+  certo(!(V[0] && V[1]), 'entrou nos dois');
+});
+
 for (const q of [D]) await q.fecha();
 console.log(`\n${R.ok} passaram, ${R.falhas.length} falharam em ${Math.round((Date.now() - R.t0) / 1000)} s`);
 for (const f of R.falhas) console.log(' - ' + f);

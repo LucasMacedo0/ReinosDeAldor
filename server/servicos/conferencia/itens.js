@@ -117,4 +117,18 @@ export function itemVelho(i, L) {
   return mal;
 }
 
+/* os atributos extras mudaram? Devolve o mínimo que isso custa em ouro (o Altar da casa, sem trava; fragmento a 20).
+   Atributo repetido que o item não tinha não existe no jogo: volta ao que era */
+export function encantou(i, L) {
+  const texto = a => (Array.isArray(a) ? a : []).map(q => q.stat + num(q.v).toFixed(1)).join(),
+    eu = texto(i.aff);
+  if (L.some(a => texto(a.aff) === eu)) return 0;
+  const V = {};
+  if (i.aff.some(q => (V[q.stat] = (V[q.stat] || 0) + 1) > (q.stat === 'hp' ? 2 : 1))) {
+    i.aff = structuredClone(L[0].aff || []);
+    return 0;
+  }
+  return Math.round(((300 + num(i.ilvl) * 20) * (num(i.r) + 1) + 6 * (num(i.r) + 1) * 20) * 0.6);
+}
+
 export const chave = i => `${i.uid}|${i.slot}|${Math.floor(num(i.ilvl))}|${i.r}`;

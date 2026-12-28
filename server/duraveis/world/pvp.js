@@ -167,6 +167,7 @@ export const mensagensPvp = {
       this.send(ws, { t: 'note', text: 'Espere o seu personagem ser salvo e tente de novo.' });
       return;
     }
+    if (this.ocupado(a)) return; // entrou em outra partida enquanto a ficha era lida
     this.largaFilas(ws, a, '');
     a.q = 1;
     a.eq = !!m.eq;
@@ -213,7 +214,7 @@ export const mensagensPvp = {
     if (!(await this.snapV(a, m.snap, !!o[1].deq))) return;
     save();
     o = this.all().find(([, b]) => b.uid === +m.id && b.duel === a.uid);
-    if (!o || o[1].match || a.match) return;
+    if (!o || o[1].match || a.match || this.ocupado(a) || this.ocupado(o[1])) return;
     o[1].duel = 0;
     this.start(o, [ws, a], 'd', !!o[1].deq);
   },

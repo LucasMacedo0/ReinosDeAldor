@@ -77,6 +77,7 @@ export const mensagensPresenca = {
         mudo: this.mudoAte(a.uid),
       });
       this.px.volta(a, ws);
+      this.ejSolta(a.uid);
       this.visita(a);
       this.send(ws, this.invProx());
       if (this.inv) this.send(ws, { t: 'iv', k: 'ini', c: this.invC });

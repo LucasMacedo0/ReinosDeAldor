@@ -7,7 +7,7 @@
    A folga é grande de propósito: jogador honesto não sente. */
 import { ARM_P, PRES_T, STORY, dgConverte, evoCusto, evoDegrau, ficha, torreConfere, xpFor } from '../regras.js';
 import { CHAVE, clampN, num, tem } from './conferencia/base.js';
-import { chave, fixItem, itemNovo, itemVelho, itensDe } from './conferencia/itens.js';
+import { chave, fixItem, itemNovo, encantou, itemVelho, itensDe } from './conferencia/itens.js';
 import { limpa } from './conferencia/limpeza.js';
 import { nivelDe, xpTotal } from './conferencia/nivel.js';
 import { MINA, foraMax, matador, ritmo, xpMob } from './conferencia/ritmo.js';
@@ -41,6 +41,12 @@ export function confere(c, ant, b, now, o) {
     dt = Math.min(dr, 600) + Math.max(0, dr - 600) * 0.6,
     novo = b.t == null;
   let duro = 0;
+  /* v156: a classe nasce com o personagem. Trocar no salvamento dava outro herói, com o nível e os itens deste */
+  if (c.cls !== ant.cls) {
+    c.cls = ant.cls;
+    F.push(['classe', 'classe diferente da que o personagem tem']);
+    duro = 1;
+  }
   const N = limpa(c, now);
   if (N) {
     F.push(['item', `${N} item(ns) com atributos impossíveis`]);
@@ -267,13 +273,15 @@ export function confere(c, ant, b, now, o) {
     velhos.has(k) ? velhos.get(k).push(i) : velhos.set(k, [i]);
   }
   const novos = [];
-  let trocado = 0;
+  let trocado = 0,
+    encanto = 0;
   for (const i of itensDe(c)) {
     const k = chave(i),
       n = tinha.get(k) || 0;
     if (n) {
       tinha.set(k, n - 1);
       if (itemVelho(i, velhos.get(k))) trocado++;
+      encanto += encantou(i, velhos.get(k)); // atributo extra novo tem preço, mesmo se o jogo não cobrou
     } else novos.push(i);
   }
   if (trocado) F.push(['item', `${trocado} item(ns) com conjunto ou atributo diferente do que tinha(m)`]);
@@ -349,7 +357,7 @@ export function confere(c, ant, b, now, o) {
   const w0 = riqueza(ant, L0),
     rq = () => riqueza(c, L0),
     cas = num(o.cassino),
-    ganho = rq() - w0 - cas + evo,
+    ganho = rq() - w0 - cas + (evo += encanto),
     podeW = b.w + exW + doa + hist;
   if (!Number.isFinite(ganho) || !Number.isFinite(podeW))
     return { invalido: 1, F: [['ouro', 'valores inválidos no salvamento']], duro: 1, b };
@@ -385,7 +393,7 @@ export function confere(c, ant, b, now, o) {
         for (const q in i) delete i[q];
         Object.assign(i, structuredClone(a));
       }
-      evo = 0;
+      evo = encanto;
     }
     ex = rq() - w0 - cas + evo - podeW;
     if (ex > 0)

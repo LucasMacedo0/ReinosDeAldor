@@ -54,6 +54,7 @@ export const Grupo = {
 /* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
 export const mensagensGrupo = {
   async pinv({ ws, a, m, t }) {
+    if (!a.name) return; // ainda não entrou com um personagem
     const to = this.all().find(
       ([, b]) => !b.fan && (m.id ? b.uid === +m.id : b.name.toLowerCase() === clip(m.to, 24).toLowerCase()),
     );
@@ -85,6 +86,7 @@ export const mensagensGrupo = {
     this.send(ws, { t: 'note', text: `Chamado enviado para ${to[1].name}.` });
   },
   async pacc({ ws, a, m, t, save }) {
+    if (!a.name) return;
     const ck = 'cv' + (+m.id || 0) + '>' + a.uid,
       cv = await this.ctx.storage.get(ck);
     if (!cv || t - cv > 180e3) {
@@ -114,7 +116,7 @@ export const mensagensGrupo = {
   },
   /* vagas do grupo: o líder diz qual classe procura em cada uma ('' = só por convite, 'q' = qualquer classe) */
   async pvag({ ws, a, m, t, save }) {
-    if (!Array.isArray(m.v)) return;
+    if (!a.name || !Array.isArray(m.v)) return;
     if (!a.party) {
       a.party = 'p' + a.uid + '_' + t;
       save();
@@ -149,7 +151,7 @@ export const mensagensGrupo = {
   },
   async pent({ ws, a, m, t, save }) {
     const o = this.all().find(([, b]) => b.uid === +m.id && b.party && !b.fan);
-    if (!o || o[1].party === a.party) return;
+    if (!a.name || !o || o[1].party === a.party) return;
     const pid = o[1].party,
       nao = await this.vagaEntra(pid, o[1].uid, a, 0);
     if (nao) {

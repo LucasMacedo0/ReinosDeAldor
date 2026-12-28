@@ -484,7 +484,7 @@ function vistaPronta(c, M, q, k) {
     v = im._gv | 0,
     para = V.q0 === q; // com o zoom mexendo não vale a pena guardar
   V.q0 = q;
-  if (CELULAR || APPLE || q === k || !para || c.canvas.id !== 'cv') return false;
+  if (((CELULAR || APPLE) && GFX.lvl !== 'baixa') || q === k || !para || c.canvas.id !== 'cv') return false;
   const w = c.canvas.width,
     h = c.canvas.height,
     L = w + V.m * 2,
@@ -533,6 +533,63 @@ function vistaPronta(c, M, q, k) {
   c.drawImage(V.c, X - V.X, Y - V.Y, w, h, 0, 0, w, h);
   c.restore();
   return true;
+}
+/* v156, celular na Baixa: o chão da cidade também fica pronto na escala do zoom, com sobra em volta. Cada quadro só cola uma
+   imagem, em vez de esticar de quatro a seis blocos. É refeito ao andar uns passos ou quando um bloco chega ou muda */
+const VISTAC = { c: null, g: null, M: null, q: 0, X: 0, Y: 0, k: '', m: 112 };
+let NBLOCO = 0;
+function vistaCidade(c, M, q, ox, oy) {
+  const V = VISTAC,
+    w = c.canvas.width,
+    h = c.canvas.height,
+    L = w + V.m * 2,
+    A2 = h + V.m * 2,
+    fora = V.M !== M || V.q !== q || !V.c || V.c.width !== L || V.c.height !== A2,
+    longe = fora || Math.abs(ox - V.X) > V.m || Math.abs(oy - V.Y) > V.m,
+    X = longe ? ox : V.X,
+    Y = longe ? oy : V.Y,
+    P = CPX * q,
+    x0 = Math.max(0, Math.floor((X - V.m) / P)),
+    y0 = Math.max(0, Math.floor((Y - V.m) / P)),
+    x1 = Math.min(Math.ceil(M.W / CHUNK) - 1, Math.floor((X + w + V.m) / P)),
+    y1 = Math.min(Math.ceil(M.H / CHUNK) - 1, Math.floor((Y + h + V.m) / P));
+  let k = '';
+  const B = [];
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) {
+      const b = M.chunks.get(x + ',' + y);
+      if (b) B.push([b, x, y]);
+      k += (b ? b._nb || (b._nb = ++NBLOCO) : 0) + ' ';
+    }
+  if (longe || k !== V.k) {
+    if (!V.c) {
+      V.c = document.createElement('canvas');
+      V.g = V.c.getContext('2d', { alpha: false });
+    }
+    if (V.c.width !== L || V.c.height !== A2) {
+      V.c.width = L;
+      V.c.height = A2;
+    }
+    Object.assign(V, { M, q, X, Y, k });
+    const g = V.g;
+    g.fillStyle = '#050608';
+    g.fillRect(0, 0, L, A2);
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'low';
+    const em = (x, y) => {
+      const a = Math.round(x * P) - X + V.m,
+        b = Math.round(y * P) - Y + V.m;
+      return [a, b, Math.round((x + 1) * P) - X + V.m - a, Math.round((y + 1) * P) - Y + V.m - b];
+    };
+    if (M.mini)
+      for (let y = y0; y <= y1; y++)
+        for (let x = x0; x <= x1; x++)
+          if (!M.chunks.has(x + ',' + y))
+            g.drawImage(M.mini, x * CHUNK * 4, y * CHUNK * 4, CHUNK * 4, CHUNK * 4, ...em(x, y));
+    for (const [b, x, y] of B) g.drawImage(b, ...em(x, y));
+  }
+  c.imageSmoothingEnabled = false;
+  c.drawImage(V.c, ox - V.X + V.m, oy - V.Y + V.m, w, h, 0, 0, w, h);
 }
 function drawGround(c, M) {
   if (M.ground) {
@@ -597,8 +654,11 @@ function drawGround(c, M) {
       y = Math.round(cy * CPX * q) - oy;
     return [x, y, Math.round((cx + 1) * CPX * q) - ox - x, Math.round((cy + 1) * CPX * q) - oy - y];
   };
-  for (const [im, cx, cy] of L) c.drawImage(im, ...em(cx, cy));
-  if (M.mini)
+  const leve = CELULAR && GFX.lvl === 'baixa' && VISTAC.q0 === q && c.canvas.id === 'cv';
+  VISTAC.q0 = q; // com o zoom mexendo não vale a pena guardar
+  if (leve) vistaCidade(c, M, q, ox, oy);
+  else for (const [im, cx, cy] of L) c.drawImage(im, ...em(cx, cy));
+  if (M.mini && !leve)
     for (const [cx, cy] of F) c.drawImage(M.mini, cx * CHUNK * 4, cy * CHUNK * 4, CHUNK * 4, CHUNK * 4, ...em(cx, cy));
   c.restore();
   c.imageSmoothingEnabled = false;
@@ -739,6 +799,7 @@ async function aquecerChao(M, px, py) {
 }
 /* solta a memória do chão da cidade que ficou para trás */
 function soltaChao(M) {
+  if (VISTAC.M === M) VISTAC.M = null;
   if (M && VISTA.im === M.ground) VISTA.im = null;
   /* andar de dungeon: o chão é uma imagem só, de uns 30 MB. Sem soltar, subir andares empilhava uma em cima da outra (v144) */
   if (M && M.kind === 'dungeon' && !M.torre && !M.raide)

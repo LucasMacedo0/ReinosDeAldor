@@ -14,8 +14,8 @@ export const ArenaSobrevivencia = {
   svEnvia(ws, o) {
     this.send(ws, { t: 'sv', ...o });
   },
-  svInscritos() {
-    return this.svAb ? this.all().filter(([, a]) => a.sv === this.svAb && a.name) : [];
+  svInscritos(ab = this.svAb) {
+    return ab ? this.all().filter(([, a]) => a.sv === ab && a.name) : [];
   },
   /* a luta em que a pessoa está, se ainda estiver acontecendo */
   svDe(uid) {
@@ -62,14 +62,15 @@ export const ArenaSobrevivencia = {
   async svComeca(t) {
     const t0 = this.svAb;
     if (!t0) return;
-    const vistos = new Set(),
-      L = this.svInscritos()
-        /* quem está numa expedição ou noutra luta não é puxado */
-        .filter(([, a]) => this.podeEvento(a) && !vistos.has(a.uid) && vistos.add(a.uid))
-        .slice(0, SV.vagas);
     this.svAb = 0;
     clearTimeout(this.svRel);
     await this.ctx.storage.delete('svab');
+    /* a lista é feita depois da espera: ninguém entra em outra coisa no meio */
+    const vistos = new Set(),
+      L = this.svInscritos(t0)
+        /* quem está numa expedição ou noutra luta não é puxado */
+        .filter(([, a]) => this.podeEvento(a) && !vistos.has(a.uid) && vistos.add(a.uid))
+        .slice(0, SV.vagas);
     if (!L.length) return;
     const semente = 1 + Math.floor(Math.random() * 1e9),
       m = new Sobrevivencia(semente),

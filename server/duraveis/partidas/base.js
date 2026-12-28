@@ -169,11 +169,15 @@ export class Partidas {
     for (const u of r.mem) {
       const s = this.sock(u);
       if (!s) continue;
-      const [ws, a] = s,
-        sn = (this.w.info.get(u) || {}).snap || {};
+      const [ws, a] = s;
+      if (this.w.ocupado(a)) continue; // entrou em outra partida enquanto esta lia o banco
+      const sn = (this.w.info.get(u) || {}).snap || {};
+      this.w.largaFilas(ws, a, '');
       a.inst = I.id;
       a.q = 0;
       a.xl = 0;
+      delete a.sv;
+      delete a.tr;
       ws.serializeAttachment(a);
       I.P.set(u, {
         uid: u,

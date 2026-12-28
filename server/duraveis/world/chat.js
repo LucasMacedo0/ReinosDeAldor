@@ -120,6 +120,7 @@ export const mensagensChat = {
     await this.remember(a, 'para ' + to[1].name, txt);
   },
   async hfesta({ a, t }) {
+    if (!a.name || a.fan) return;
     // convite da festa: amigos e grupo, no máximo uma vez a cada 4 horas
     const k = 'hf' + a.uid,
       ult = (await this.ctx.storage.get(k)) || 0;

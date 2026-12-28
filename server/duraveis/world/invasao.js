@@ -66,7 +66,7 @@ export const mensagensInvasao = {
       c.t = t;
       c.d = 0;
     }
-    for (const [id, d] of m.L.slice(0, 26)) {
+    for (const [id, d] of m.L.slice(0, 26).filter(Array.isArray)) {
       const v = Math.max(0, Math.min(+d || 0, 25, 120 - c.d));
       c.d += v;
       if (v) this.inv.golpe(a.uid, a.name, +id, v, t);

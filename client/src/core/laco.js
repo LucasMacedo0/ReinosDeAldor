@@ -29,7 +29,7 @@ import { updArena } from '../jogo/combate/arena.js';
 import { updParty } from '../jogo/heroi/grupo.js';
 import { updFishing } from '../jogo/profissoes/pesca.js';
 import { updWeather } from '../jogo/mundo/clima.js';
-import { render, zoomTela, ZOOM, gfxTick, GFX, placaVideo } from '../motor/desenho/quadro.js';
+import { render, zoomTela, ZOOM, gfxTick, sonda, LIMITE, GFX, placaVideo } from '../motor/desenho/quadro.js';
 import { chaoFolga } from '../motor/desenho/chao.js';
 import { SCREEN, log } from '../interface/base.js';
 import { drawTitle } from '../interface/entrada/titulo.js';
@@ -152,6 +152,7 @@ function frame(t) {
 function quadro(t) {
   if (CLOUD.halt) return; // conta aberta em outro lugar: o jogo para aqui
   const ini = performance.now();
+  if (sonda(t)) return void requestAnimationFrame(frame);
   if (t - last > 20000 && SCREEN === 'game') parado(t - last);
   gfxTick(t);
   if (ZOOM.z !== ZOOM.al) {
@@ -220,7 +221,7 @@ function medeQuadro(t, js) {
   try {
     if (window.ONLINE && window.olErro)
       window.olErro(
-        `FPS baixo: ${fps.toFixed(0)} · contas ${conta.toFixed(1)} ms · cópias ${copias.toFixed(1)} · maior pausa ${maior.toFixed(0)} ms · gráficos ${GFX.mode}/${GFX.lvl} ${dpr.toFixed(2)}x · tela ${innerWidth}x${innerHeight} · monstros ${MONS.length} · aberto há ${Math.round(t / 60e3)} min · placa ${placaVideo().slice(0, 70)} · ${
+        `FPS baixo: ${fps.toFixed(0)} · contas ${conta.toFixed(1)} ms · cópias ${copias.toFixed(1)} · teto ${LIMITE.ms.toFixed(0)} · maior pausa ${maior.toFixed(0)} ms · gráficos ${GFX.mode}/${GFX.lvl} ${dpr.toFixed(2)}x · tela ${innerWidth}x${innerHeight} · monstros ${MONS.length} · aberto há ${Math.round(t / 60e3)} min · placa ${placaVideo().slice(0, 70)} · ${
           (/(Edg|OPR|Firefox|Electron|Chrome|Version)\/[\d.]+/.exec(navigator.userAgent) || ['?'])[0]
         }`,
       );

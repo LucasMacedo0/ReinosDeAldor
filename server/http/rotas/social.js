@@ -9,7 +9,7 @@ import { apelido } from '../../persistencia/registro.js';
 import { FOF } from '../../servicos/fofocas.js';
 import { casaVisita } from '../../servicos/casa.js';
 import { cobra, recusou } from '../../servicos/cobranca.js';
-import { CMP_T, failed, tooMany } from '../../servicos/limites.js';
+import { CMP_T, failed, freio, tooMany } from '../../servicos/limites.js';
 import { mundo } from '../../servicos/mundo-vivo.js';
 import { nomeOk } from '../../servicos/nomes.js';
 import { ranks } from '../../servicos/ranks.js';
@@ -331,6 +331,9 @@ async function mudaAmigos({ req, env, u }) {
   const now = Date.now();
   let id = +b.id || 0;
   if (b.act === 'add') {
+    /* cada pedido avisa o outro na tela: pedir e desfazer sem parar virava enxurrada de avisos */
+    if (freio('am' + u.id, 12, 60e3) || (id && freio('am' + u.id + '>' + id, 3, 60e3)))
+      return err('Muitos pedidos de amizade seguidos. Espere um minuto.', 429);
     if (
       id &&
       !((await mundo(env, { act: 'online', ids: [id] })).on || {})[id] &&

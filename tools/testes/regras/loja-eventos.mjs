@@ -4,6 +4,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { eventosConfere, EV_USO, evGasto } from '../../../server/regras.js';
 import { rotas } from '../../../server/http/rotas/economia.js';
 import { LabirintoMundo, mensagensLabirinto } from '../../../server/duraveis/world/labirinto.js';
+import { Agenda } from '../../../server/duraveis/world/agenda.js';
+import { Chefe } from '../../../server/duraveis/partidas/chefe.js';
 import { UmPorVez } from '../../../server/duraveis/world/um-por-vez.js';
 import { confere } from '../../../server/servicos/conferencia.js';
 import { Eventos } from '../../../server/duraveis/world/eventos.js';
@@ -249,6 +251,92 @@ ok(W.lbDe(1) && W.lbDe(1) === W.lbDe(2) && W.lbDe(1).m.P.size === 2, 'todos acei
     `tempo no evento não vale como dungeon: ${cheio | 0} ${meio | 0} ${zero | 0}`,
   );
   ok(conta([NaN, 'x']) === cheio && conta({}) === cheio, 'horário quebrado não muda a conta');
+}
+/* ---------- v156: classe, encantar, agenda, cura e reinício ---------- */
+{
+  const agora = Date.now(),
+    item = (aff, o = {}) => ({
+      uid: 'i1',
+      slot: 'elmo',
+      r: 3,
+      ilvl: 100,
+      ref: 0,
+      main: { def: 10 },
+      aff,
+      sock: [],
+      ...o,
+    }),
+    A = [
+      { stat: 'hp', v: 20 },
+      { stat: 'def', v: 12 },
+    ],
+    B = [
+      { stat: 'hp', v: 20 },
+      { stat: 'atk', v: 12 },
+    ],
+    roda = (a, c, w = 1e9) => {
+      const base = { lvl: 100, cls: 'guerreiro', gold: 1e6, inv: [], eq: {}, xp: 0 },
+        b = { t: agora - 5e3, x: 0, w },
+        n = { ...structuredClone(base), ...c },
+        q = confere(n, { ...structuredClone(base), ...a }, b, agora, { tab: () => null, ev: {}, andarMax: () => 99 });
+      return { n, b, q };
+    };
+  let r = roda({}, { cls: 'mago' });
+  ok(r.n.cls === 'guerreiro' && r.q.duro, 'trocar de classe no salvamento volta ao que era');
+  const igual = roda({ inv: [item(A)] }, { inv: [item(A)] }).b.w,
+    pago = roda({ inv: [item(A)] }, { inv: [item(B)], gold: 1e6 - 9000 }),
+    graca = roda({ inv: [item(A)] }, { inv: [item(B)] });
+  ok(!pago.q.duro && pago.n.inv[0].aff[1].stat === 'atk', 'quem pagou para encantar não perde nada');
+  ok(igual - graca.b.w > 4000, 'encantar sem pagar gasta a folga: ' + Math.round(igual - graca.b.w));
+  r = roda(
+    { inv: [item(A)] },
+    {
+      inv: [
+        item([
+          { stat: 'atk', v: 12 },
+          { stat: 'atk', v: 12 },
+        ]),
+      ],
+    },
+  );
+  ok(r.n.inv[0].aff[0].stat === 'hp', 'atributo repetido volta ao que era');
+
+  const g = new Map([
+      ['cht', agora - 400],
+      ['invt', agora + 36e5],
+    ]),
+    F = {
+      invH: ['12:00'],
+      svAgenda() {},
+      ctx: {
+        storage: {
+          get: async k => (Array.isArray(k) ? new Map(k.filter(x => g.has(x)).map(x => [x, g.get(x)])) : g.get(k)),
+          put: async (k, v) => void g.set(k, v),
+          delete: async k => void g.delete(k),
+          setAlarm: async t => void g.set('al', t),
+          deleteAlarm: async () => {},
+        },
+      },
+    };
+  await Agenda.agenda.call(F);
+  ok(
+    g.get('cht') === agora - 400 && g.get('al') < agora + 5000,
+    'chefe das 19h que ainda não nasceu não é trocado pelo de amanhã',
+  );
+  g.delete('cht');
+  await Agenda.agenda.call(F);
+  ok(g.get('cht') > agora, 'depois de atendido, marca o próximo');
+
+  const P = new Map([
+      [1, { uid: 1, cls: 'mago', x: 0, y: 0, hp: 1, heal: 0 }],
+      [2, { uid: 2, cls: 'sacerdotisa', x: 1, y: 0, hp: 0.5, heal: 0 }],
+      [3, { uid: 3, cls: 'mago', x: 1, y: 1, hp: 0.5, heal: 0 }],
+    ]),
+    cura = id => Chefe.chefeMsg.call({ to() {} }, { P }, P.get(id), { uid: id }, { t: 'xr', v: 0.4 }, agora);
+  await cura(1);
+  ok(P.get(2).hp === 0.5, 'mago não cura o grupo');
+  await cura(2);
+  ok(P.get(3).hp > 0.8, 'sacerdotisa cura');
 }
 clearInterval(W.lbT);
 process.exit(process.exitCode || 0);
