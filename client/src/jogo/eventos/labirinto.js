@@ -1,5 +1,6 @@
 /* O LABIRINTO VIVO (v152): a janela, o labirinto na tela, o convite do grupo e o resultado. O servidor decide tudo e só
    manda as casas que o grupo já viu. Sem internet, o aparelho roda as mesmas regras, sem prêmio e sem placar. */
+import { held } from '../heroi/movimento.js';
 import './labirinto-arte.js'; // ordem de carga
 import { esc, $ } from '../../core/util.js';
 import { CH, salvaJa } from '../../servicos/conta.js';
@@ -14,7 +15,7 @@ import { monSprite } from '../combate/monstros.js';
 import { LuzGrande, escuroNaTela, textoPronto } from '../../motor/desenho/carimbos.js';
 import { drawObj, objBox, objSrc } from '../../motor/desenho/objetos.js';
 import { flames, gq } from '../../motor/desenho/quadro.js';
-import { Compasso, Nitidez, Previsao } from './fluidez.js';
+import { Compasso, Nitidez, Previsao, horaDeMandar, rumo, segueCam, sumiu } from './fluidez.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
 import { ligaTela } from '../../motor/desenho/ajustes-safari.js';
 import { sfx } from '../../motor/audio.js';
@@ -218,6 +219,7 @@ function monta(d) {
   if (matchMedia('(pointer:coarse)').matches) el.classList.add('toque');
   document.body.append(el);
   window.SV_ON = true;
+  held.length = 0; // a tecla que estava apertada é solta aqui dentro, e o jogo de fora nunca ficaria sabendo
   ensureSprites([
     ...new Set([...Object.values(BICHO.bicho), ...BICHO.fera, BICHO.guarda, 'esqueleto'].map(k => MONSTERS[k].spr)),
   ]);
@@ -314,7 +316,7 @@ function monta(d) {
   sfx('tadaa', 0.6);
   requestAnimationFrame(desenha);
 }
-function fecha() {
+export function fecha() {
   const L = EST.jogo;
   if (!L) return;
   EST.jogo = null;
@@ -344,6 +346,8 @@ function tecla(e, v) {
   const L = EST.jogo;
   if (!L) return;
   e.stopImmediatePropagation();
+  /* recarregar, copiar e as teclas do navegador continuam funcionando */
+  if ((v && (e.ctrlKey || e.metaKey)) || /^F\d+$/.test(e.key)) return;
   e.preventDefault();
   if (DIR[e.code]) return void (v ? L.teclas.add(e.code) : L.teclas.delete(e.code));
   if (!v) return;
@@ -616,25 +620,13 @@ function fim(m) {
 
 /* ---------- tela ---------- */
 function comando(L) {
-  const k = L.teclas;
-  let x = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0),
-    y = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
-  if (!x && !y) [x, y] = L.stick;
-  x = Math.round(x * 50) / 50;
-  y = Math.round(y * 50) / 50;
+  let [x, y] = rumo(L);
   L.dx = x;
   L.dy = y;
-  if (Math.hypot(x, y) > 1) {
-    const n = Math.hypot(x, y);
-    L.dx = x / n;
-    L.dy = y / n;
-  }
-  const s = x + ',' + y,
-    t = performance.now();
-  if (s === L.ult ? t - L.ultT < 500 || (!x && !y) : t - L.ultT < 45) return;
-  L.ult = s;
-  L.ultT = t;
-  manda({ k: 'in', x, y });
+  x = Math.round(x * 100) / 100;
+  y = Math.round(y * 100) / 100;
+  const o = horaDeMandar(L, x + ',' + y, performance.now());
+  if (o) manda({ k: 'in', x, y, ...o });
 }
 const FASE = { espera: '…', dia: '☀ Dia', noite: '🌙 Noite', final: '🌀 Portal' };
 function painel(L) {
@@ -691,13 +683,14 @@ function painel(L) {
     u.classList.toggle('forte', f.u === 'ergue');
   }
 }
-function desenha() {
+function desenha(hora) {
   const L = EST.jogo;
   if (!L) return;
   requestAnimationFrame(desenha);
   const t = performance.now(),
-    dt = Math.min(0.1, (t - L.quadro) / 1000);
-  L.quadro = t;
+    /* a hora do quadro na tela, não a da conta: com ela o passo sai igual em todos */
+    dt = Math.max(0, Math.min(0.1, (hora - L.quadro) / 1000));
+  L.quadro = hora;
   if (L.m && !L.fim && t - (L.passoT || 0) >= 100) {
     L.passoT = t;
     L.m.passo(t);
@@ -705,6 +698,7 @@ function desenha() {
     for (const [para, o] of L.m.limpaPasso()) if (!para || para === L.eu) avisou(L, { ...o, q: o.k });
     if (L.m.fim) fim({ ...L.m.fim, selosG: L.m.fim.selos, selos: 0 });
   }
+  if (!L.m && sumiu(L, t)) return fecha();
   if (!L.fim) comando(L);
   if (!L.f) return;
   const c = L.c,
@@ -742,9 +736,7 @@ function desenha() {
       if (e.moving) e.mt = now;
     }
   const ol = L.P.get(f.o) || L.P.get(L.eu);
-  L.cam = L.cam || [ol.x, ol.y];
-  L.cam[0] += (ol.x - L.cam[0]) * Math.min(1, dt * 12);
-  L.cam[1] += (ol.y - L.cam[1]) * Math.min(1, dt * 12);
+  segueCam(L, ol.x, ol.y, ol.id === L.eu, dt);
   painel(L);
   const z = Math.max(1.15, Math.min(2.3, Math.min(W / (12 * T), H / (12 * T)))),
     vw = W / z,

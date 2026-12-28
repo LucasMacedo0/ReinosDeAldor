@@ -37,8 +37,9 @@ async function cassino({ req, env, u }) {
     cn = (s.b || {}).cn || 0,
     C = s.cas || { n: 0, q: [] },
     pend = C.q.filter(q => q[0] > cn),
-    tem =
-      (+r.f || 0) + (+r.g || 0) / 10 + pend.reduce((a, q) => a + q[1], 0) / 10 + Math.max(0, (s.b || {}).w || 0) / 10,
+    /* ouro ganho que ainda não foi salvo: uma folga pequena. Antes valia o crédito inteiro e dava para apostar o que não se tem */
+    folga = Math.min(Math.max(0, (s.b || {}).w || 0), 5000 + 0.25 * ((+r.g || 0) + 10 * (+r.f || 0))),
+    tem = (+r.f || 0) + (+r.g || 0) / 10 + pend.reduce((a, q) => a + q[1], 0) / 10 + folga / 10,
     mesa = JSON.stringify(s.bj || null),
     J = joga(b, s.bj, tem);
   if (J.erro) return err(J.erro);

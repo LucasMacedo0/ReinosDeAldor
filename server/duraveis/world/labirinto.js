@@ -67,7 +67,14 @@ export const LabirintoMundo = {
     const v = new Set();
     return this.all().filter(
       ([, b]) =>
-        b.party && b.party === a.party && b.name && b.cid && this.podeEvento(b) && !v.has(b.uid) && v.add(b.uid),
+        b.party &&
+        b.party === a.party &&
+        b.name &&
+        b.cid &&
+        !b.fan &&
+        this.podeEvento(b) &&
+        !v.has(b.uid) &&
+        v.add(b.uid),
     );
   },
   lbComeca(L) {
@@ -122,6 +129,7 @@ export const LabirintoMundo = {
       } catch (e) {
         this.falha('labirinto', e);
         this.lbL.delete(S.id);
+        this.quebrou(S);
       }
     }
     if (!this.lbL.size) {
@@ -211,7 +219,7 @@ export const mensagensLabirinto = {
     if (!a.name) return;
     const S = this.lbDe(a.uid);
     if (m.k === 'in' || m.k === 'usa' || m.k === 'bate') {
-      if (S) S.m.comando(a.uid, { k: m.k, x: m.x, y: m.y }, t);
+      if (S) S.m.comando(a.uid, { k: m.k, x: m.x, y: m.y, px: m.px, py: m.py }, t);
       return;
     }
     if (m.k === 'larga') {

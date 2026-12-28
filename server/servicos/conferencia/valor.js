@@ -1,6 +1,7 @@
 /* Conferência: quanto vale, em ouro, tudo o que o personagem tem. */
 import { ARM_P, COS_P, FISH, PETS, PRES_T, miticoCusto, petFeedCost, petVenda } from '../../regras.js';
 import { clampN, num, tem } from './base.js';
+import { bens } from './bens.js';
 import { itensDe } from './itens.js';
 
 /* quanto vale cada coisa, em ouro */
@@ -107,6 +108,7 @@ export function riqueza(c, NV) {
   return (
     v +
     (vCasa[clampN(c.house && c.house.lvl, 0, 5) | 0] || 0) +
-    (Math.max(0, num(c.ph)) + Math.max(0, num(c.pm))) * vPocao
+    (Math.max(0, num(c.ph)) + Math.max(0, num(c.pm))) * vPocao +
+    bens(c)
   );
 }

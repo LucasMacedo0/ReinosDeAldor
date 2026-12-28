@@ -4,7 +4,21 @@
    · Se dois aparelhos salvarem o mesmo personagem, a versão que perdeu também vira cópia.
    · O combate roda no jogo de cada um, então o servidor confere quanto ouro e nível subiram no tempo que passou e se os
      itens cabem nas regras. Estranho = aviso para o ADM. Impossível = volta ao limite (com cópia guardada). */
-import { ARMA_Q, COS_Q, PET_LADO, PET_Q, TIT_Q, eventosConfere, torreConfere } from '../regras.js';
+import {
+  ARM_P,
+  ARMA_Q,
+  COS_P,
+  COS_Q,
+  PET_EVOLVE,
+  PET_LADO,
+  PET_Q,
+  PRES_T,
+  RING_REQ,
+  TIT_Q,
+  eventosConfere,
+  torreConfere,
+  wheelFor,
+} from '../regras.js';
 import { BACKUP_KEEP, BACKUP_MS, CHAR_ID, MAX_CHARS, MAX_SAVE } from '../config.js';
 import { clip } from '../comum/texto.js';
 import { dgEditada, eventoDe } from '../persistencia/mundo-db.js';
@@ -67,6 +81,47 @@ function skinsConfere(c, srv) {
   };
   for (const o of Object.values((c.pets && c.pets.owned) || {})) if (o && o.sk && !skinDona(o.sk, dono)) delete o.sk;
 }
+/* v158: vestido só com o que é da pessoa. Traje, arma visual, cosmético e pet da loja que não foram comprados saem do corpo */
+function vesteConfere(c) {
+  const de = (o, k) => (o && Array.isArray(o[k]) ? o[k] : []),
+    L = c.look,
+    on = c.cosm && c.cosm.on,
+    P = c.pets || {},
+    tem = (T, k) => typeof k === 'string' && Object.hasOwn(T, k);
+  if (L && tem(PRES_T, L.of) && !de(c.ward, 'o').includes(L.of)) L.of = null;
+  if (L && tem(ARM_P, L.arm) && !de(c.ward, 'a').includes(L.arm)) L.arm = null;
+  if (on && typeof on === 'object')
+    for (const k in on) if (tem(COS_P, on[k]) && !de(c.cosm, 'owned').includes(on[k])) on[k] = null;
+  if (P.active && !(P.owned && Object.hasOwn(P.owned, P.active))) P.active = null;
+  for (const o of Object.values(P.owned || {}))
+    if (o && o.forma != null) {
+      const f = Math.floor(+o.forma) || 0,
+        m = PET_EVOLVE.filter(l => l <= (+o.lvl || 1)).length;
+      if (!(f >= 0 && f <= m)) o.forma = m;
+    }
+}
+/* v158: cada ponto da roda no lugar certo: dentro do máximo do nó e com o anel aberto. O que passar vai para a Maestria, que não
+   tem máximo: ninguém perde ponto, mas empilhar tudo no melhor nó não funciona mais */
+function rodaConfere(w, spec) {
+  const N = wheelFor(spec);
+  let sobra = 0;
+  for (const n of N)
+    if (w[n.id] > n.max) {
+      sobra += w[n.id] - n.max;
+      w[n.id] = n.max;
+    }
+  for (const r of [2, 3]) {
+    const dentro = N.filter(n => n.ring < r).reduce((a, n) => a + (w[n.id] || 0), 0);
+    if (dentro + sobra >= RING_REQ[r]) continue;
+    for (const n of N)
+      if (n.ring === r && w[n.id]) {
+        sobra += w[n.id];
+        delete w[n.id];
+      }
+  }
+  if (sobra) w.core = (w.core || 0) + sobra;
+  return sobra;
+}
 function checkChar(c, r, now, x) {
   const srv = srvDe(r),
     b = srv.b || {};
@@ -123,6 +178,15 @@ function checkChar(c, r, now, x) {
         hard = true;
       }
     }
+  /* a roda que já estava guardada assim (limites antigos) é só acertada, sem marcar ninguém */
+  const roda0 = JSON.stringify(c.wheel);
+  if (c.wheel && typeof c.wheel === 'object' && rodaConfere(c.wheel, c.spec)) {
+    q.toca = 1;
+    if (roda0 !== JSON.stringify(ant.wheel)) {
+      F.push(['roda', 'pontos da roda acima do máximo do nó ou em anel fechado']);
+      hard = true;
+    }
+  }
   for (const k in (c.pets && c.pets.owned) || {}) {
     const o = c.pets.owned[k];
     if (!o || typeof o !== 'object') {
@@ -198,6 +262,8 @@ function checkChar(c, r, now, x) {
   comitivaConfere(c, (srv.co && srv.co.n) || 0);
   eventosConfere(c, srv.fe, ant, srv.fg); // selos, loja e títulos dos eventos: só o que o servidor entregou
   skinsConfere(c, srv); // visual de pet: só o que foi comprado (depois das lojas, que já foram conferidas)
+  vesteConfere(c);
+  if (!r) c.name = clip(String(c.name || ''), 24).trim() || 'Herói';
   if (ofensa(c.name)) c.name = 'Herói';
   return { F, hard, toca: q.toca, b, loc: q.loc, k: q.k, ajuda: x.ajuda };
 }

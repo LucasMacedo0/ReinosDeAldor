@@ -15,6 +15,7 @@ export const SV = {
   vida: 160,
   andarMin: 4,
   vel: 4.2,
+  golpe: 0.85, // o passo enquanto golpeia: era 0,55 e o herói andava aos trancos
   raio: 0.34,
   contagem: 5000,
   duracao: 4 * 60e3,
@@ -40,6 +41,16 @@ const CLASSES = ['guerreiro', 'guardiao', 'arqueira', 'mago', 'sacerdotisa', 'ne
 
 /* o mapa: mesmo desenho para o mesmo número */
 export const svCenario = semente => cenario(semente, { tema: 'bosque', W: SV.W, H: SV.H, modo: 'arena' });
+
+/* para onde o corpo olha. Na diagonal, continua como estava: sem isso ele ficava virando de um lado para o outro */
+export const olhaPara = (dx, dy, dir) => {
+  const a = Math.abs(dx),
+    b = Math.abs(dy);
+  if (a > b * (dir > 1 ? 0.75 : 1.33)) return dx < 0 ? 2 : 3;
+  return dy < 0 ? 1 : 0;
+};
+/* posição que veio do jogo (px, py): só números de verdade */
+const lugar = c => (Number.isFinite(c.px) && Number.isFinite(c.py) ? [c.px, c.py] : null);
 
 export class Sobrevivencia {
   constructor(semente) {
@@ -181,7 +192,49 @@ export class Sobrevivencia {
     p.dx = x;
     p.dy = y;
     p.at = at;
+    this.mostra(p, c);
     if (c.p) this.bebe(p);
+  }
+  /* v158: o jogo diz onde o herói está na tela e o servidor leva a pessoa até lá, andando: mesma velocidade, mesmas paredes.
+     Assim ninguém é puxado de volta ao parar ou virar. Mentir a posição não adianta: o passo é o mesmo para todos */
+  mostra(p, c) {
+    if (!(p.nq > this.t)) p.q = lugar(c);
+  }
+  /* um passo de uma pessoa. vai(x, y) tenta andar até ali */
+  passoDe(p, vel, dt, vai = (x, y) => this.anda(p, x, y)) {
+    /* alguma regra mudou a pessoa de lugar (portal, mesa, queda): o que o jogo ainda mandar do lugar velho não vale */
+    if (p.ax != null && Math.hypot(p.x - p.ax, p.y - p.ay) > 0.05) {
+      p.q = null;
+      p.nq = this.t + 500;
+    }
+    const x0 = p.x,
+      y0 = p.y;
+    if (p.q && Math.hypot(p.q[0] - x0, p.q[1] - y0) > 2.5) p.q = null;
+    p.folga = Math.min((p.folga || 0) + vel * dt * 1.08, vel * 0.25);
+    if (!p.q) {
+      if (p.dx || p.dy) vai(x0 + p.dx * vel * dt, y0 + p.dy * vel * dt);
+      p.folga = 0;
+    } else {
+      let d = Math.hypot(p.q[0] - x0, p.q[1] - y0),
+        n = Math.min(d, p.folga);
+      while (n > 0.004) {
+        const s = Math.min(n, 0.12),
+          ax = p.x,
+          ay = p.y;
+        vai(ax + ((p.q[0] - ax) / d) * s, ay + ((p.q[1] - ay) / d) * s);
+        const foi = Math.hypot(p.x - ax, p.y - ay);
+        p.folga -= foi;
+        n -= s;
+        if (foi < 0.002) break;
+        d = Math.hypot(p.q[0] - p.x, p.q[1] - p.y);
+        if (d < 0.004) break;
+      }
+    }
+    p.ax = p.x;
+    p.ay = p.y;
+    const foi = Math.hypot(p.x - x0, p.y - y0) > 0.01;
+    if (p.dx || p.dy) p.dir = olhaPara(p.dx, p.dy, p.dir);
+    return p.dx || p.dy || foi ? 1 : 0;
   }
   bebe(p) {
     if (p.vivo && p.pot > 0 && p.hp < SV.vida) {
@@ -227,6 +280,7 @@ export class Sobrevivencia {
     if (q.hp > 0 || !q.vivo) return;
     q.hp = 0;
     q.vivo = 0;
+    q.ate = this.t;
     q.pos = [...this.P.values()].filter(z => z.vivo).length + 1;
     if (de) de.abates++;
     /* deixa no chão o que carregava */
@@ -349,8 +403,9 @@ export class Sobrevivencia {
     for (const p of vivos()) {
       if (!p.vivo) continue;
       if (p.bot) this.pensa(p, t);
-      const lento = p.golpe > t ? 0.55 : 1;
-      if (p.dx || p.dy) {
+      const lento = p.golpe > t ? SV.golpe : 1;
+      if (!p.bot) p.anda = this.passoDe(p, SV.vel * lento, dt);
+      else if (p.dx || p.dy) {
         this.anda(p, p.x + p.dx * SV.vel * lento * dt, p.y + p.dy * SV.vel * lento * dt);
         p.dir = Math.abs(p.dx) > Math.abs(p.dy) ? (p.dx < 0 ? 2 : 3) : p.dy < 0 ? 1 : 0;
       }
@@ -378,7 +433,15 @@ export class Sobrevivencia {
     L.sort((a, b) => b.hp - a.hp || b.abates - a.abates).forEach((p, i) => (p.pos = i + 1));
     this.fim = [...this.P.values()]
       .sort((a, b) => a.pos - b.pos)
-      .map(p => ({ id: p.id, nome: p.nome, pos: p.pos, abates: p.abates, bot: p.bot, mexeu: p.mexeu }));
+      .map(p => ({
+        id: p.id,
+        nome: p.nome,
+        pos: p.pos,
+        abates: p.abates,
+        bot: p.bot,
+        mexeu: p.mexeu,
+        seg: Math.max(0, ((p.ate || this.t) - this.t0) / 1000),
+      }));
   }
 
   /* o que muda a cada envio */
@@ -395,7 +458,7 @@ export class Sobrevivencia {
         p.arm,
         p.pot,
         p.dir,
-        p.dx || p.dy ? 1 : 0,
+        p.anda || p.dx || p.dy ? 1 : 0,
         p.vivo,
       ]),
       e: this.ev.splice(0),
@@ -403,10 +466,10 @@ export class Sobrevivencia {
   }
 }
 
-/* prêmio por colocação: fração da experiência do nível, ouro (vezes a base do nível) e selos */
+/* prêmio por colocação: quantas vezes o rendimento normal de um evento (pelo tempo que ficou de pé) e os selos */
 export function svPremio(pos) {
-  if (pos === 1) return { xp: 0.5, ouro: 30, selos: 6 };
-  if (pos <= 3) return { xp: 0.3, ouro: 15, selos: 4 };
-  if (pos <= 6) return { xp: 0.15, ouro: 8, selos: 2 };
-  return { xp: 0.08, ouro: 4, selos: 1 };
+  if (pos === 1) return { vezes: 2, selos: 6 };
+  if (pos <= 3) return { vezes: 1.5, selos: 4 };
+  if (pos <= 6) return { vezes: 1.2, selos: 2 };
+  return { vezes: 1, selos: 1 };
 }

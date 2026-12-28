@@ -14,10 +14,10 @@ import { lsPvp, pvpPar, pvpRefl } from '../dados/balanceamento-pvp.js';
 import { PETS } from '../dados/itens.js';
 import { MAP, P, MONS, $set_MONS, now, TX, ALLY, $set_ALLY } from '../core/estado.js';
 import { sfx } from '../motor/audio.js';
-import { svRecv } from '../jogo/eventos/sobrevivencia.js';
+import { svRecv, fecha as svFecha } from '../jogo/eventos/sobrevivencia.js';
 import { coRecv } from '../jogo/eventos/comitiva.js';
-import { trRecv } from '../jogo/eventos/traidor.js';
-import { lbRecv } from '../jogo/eventos/labirinto.js';
+import { trRecv, fecha as trFecha } from '../jogo/eventos/traidor.js';
+import { lbRecv, fecha as lbFecha } from '../jogo/eventos/labirinto.js';
 import { muRecv } from '../jogo/eventos/muralha.js';
 import { spr, ensureSprites } from '../motor/carregador.js';
 import { effLook, defaultLook, buildLook, chLook, gearOn } from '../motor/personagem/aparencia.js';
@@ -554,7 +554,13 @@ function olRecv(m) {
       muRecv(m);
       break;
     case 'foraev':
-      log('Você entrou em uma dungeon e saiu do evento.', 'b');
+      log(
+        m.k === 'erro' ? 'A partida deu um erro e foi encerrada.' : 'Você entrou em uma dungeon e saiu do evento.',
+        'b',
+      );
+      svFecha();
+      trFecha();
+      lbFecha();
       break;
     case 'evt':
     case 'evx':

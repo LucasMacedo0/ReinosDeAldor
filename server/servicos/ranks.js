@@ -105,7 +105,11 @@ export async function ranks(env, tipo, global) {
       await q(
         `SELECT r.mem, r.v, r.info, r.w, r.l AS d, r.srv FROM rk_g r WHERE r.tipo = '${tipo}'${W} ORDER BY r.v DESC, r.w DESC LIMIT 50`,
       )
-    ).map(r => ({ ...r, mem: JSON.parse(r.mem), info: JSON.parse(r.info || 'null') }));
+    ).map(r => ({
+      ...r,
+      mem: JSON.parse(r.mem).map(q => ({ ...q, n: nomeOk(q.n, q.id) })),
+      info: JSON.parse(r.info || 'null'),
+    }));
   if (tipo === 'guilda')
     L = await q(
       `SELECT r.id AS gid, r.nome AS n, r.icone AS ge, r.lvl AS l, r.tot AS v, (SELECT COUNT(*) FROM guild_mem m WHERE m.guild_id = r.id) AS q, r.srv FROM guilds r WHERE 1 = 1${W} ORDER BY r.lvl DESC, r.tot DESC LIMIT 50`,

@@ -172,7 +172,7 @@ export const Quest = {
     for (const p of I.P.values()) {
       const k = this.chaveQ(p),
         v = (await S.get(k)) || { m: {}, s: {}, v: {} },
-        fez = p.dmg > 0 || p.heal > 0 || p.ab > 0 || (!p.off && !p.fora),
+        fez = p.dmg > 0 || p.heal > 0 || p.ab > 0, // só estar presente não é vencer: dava o prêmio inteiro a quem ficava parado na entrada
         tem = p.lvl >= Q.nv,
         o = { gold: 0 },
         nv = Math.min(p.lvl, Q.nv);

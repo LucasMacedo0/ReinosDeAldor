@@ -150,6 +150,8 @@ async function fofocas({ req, env, m, u }) {
     } catch (e) {
       return err('Inválido.');
     }
+    /* cada troca refaz a lista inteira de ranks */
+    if (freio('fof' + u.id, 4, 60e3)) return err('Espere um minuto para mudar de novo.', 429);
     await env.DB.prepare(
       b.off ? 'INSERT OR IGNORE INTO sem_fofoca (user_id) VALUES (?)' : 'DELETE FROM sem_fofoca WHERE user_id = ?',
     )
@@ -296,7 +298,9 @@ async function casa({ env, url, u }) {
             .first()
         : 1;
   if (v === 'fechada' || !am) return err('Essa casa não está recebendo visitas.');
-  const ate = Math.min(+H.festaT || 0, Date.now()) + 6e5;
+  /* hora no futuro não vale: deixava a casa em festa para sempre */
+  const ini = +H.festaT || 0,
+    ate = ini <= Date.now() + 60e3 ? ini + 6e5 : 0;
   return json({
     casa: casaVisita({ id: r.id, name: nomeOk(r.name, id) }, c),
     festa: ate > Date.now() ? ate : 0,

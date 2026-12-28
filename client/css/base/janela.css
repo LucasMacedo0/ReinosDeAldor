@@ -446,3 +446,8 @@ body.cel .win input[type='checkbox'] {
   width: 26px;
   height: 26px;
 }
+
+/* as linhas das listas têm uma sobra de 8 px para o realce: sem isto a janela escorregava de lado no celular */
+#winB {
+  overflow-x: clip;
+}

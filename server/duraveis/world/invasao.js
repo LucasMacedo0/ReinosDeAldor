@@ -15,7 +15,8 @@ export const InvasaoCidade = {
   invIni() {
     const c = (this.invC = invCidade()),
       mapa = 'c:' + INVS[c].cidade,
-      na = () => this.all().filter(([, a]) => a.map === mapa);
+      na = () => this.all().filter(([, a]) => a.map === mapa && a.name),
+      alvos = () => na().filter(([, a]) => !a.fan); // monstro correndo atrás de quem ninguém vê entregava o ADM invisível
     for (const [w, a] of this.all()) if (a.name) this.send(w, { t: 'iv', k: 'ini', c });
     this.inv = new Invasao(
       o => {
@@ -25,7 +26,7 @@ export const InvasaoCidade = {
             w.send(s);
           } catch (e) {}
       },
-      () => na().map(([, a]) => ({ id: a.uid, name: a.name, x: a.x, y: a.y })),
+      () => alvos().map(([, a]) => ({ id: a.uid, name: a.name, x: a.x, y: a.y })),
       r => {
         clearInterval(this.invT);
         this.inv = null;
@@ -59,16 +60,20 @@ export const InvasaoCidade = {
 /* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
 export const mensagensInvasao = {
   ivh({ a, m, t }) {
-    if (!this.inv || a.map !== 'c:' + this.invC || !Array.isArray(m.L)) return;
+    if (!this.inv || !a.name || a.fan || a.map !== 'c:' + this.invC || !Array.isArray(m.L)) return;
     this.ivc = this.ivc || new Map();
-    const c = this.ivc.get(a.uid) || { t: 0, d: 0 };
+    const c = this.ivc.get(a.uid) || { t: 0, d: 0, v: 240, u: t };
     if (t - c.t > 1000) {
       c.t = t;
       c.d = 0;
     }
+    /* rajada de 120 num segundo; sem parar, 45 por segundo */
+    c.v = Math.min(240, c.v + ((t - c.u) / 1000) * 45);
+    c.u = t;
     for (const [id, d] of m.L.slice(0, 26).filter(Array.isArray)) {
-      const v = Math.max(0, Math.min(+d || 0, 25, 120 - c.d));
+      const v = Math.max(0, Math.min(+d || 0, 25, 120 - c.d, c.v));
       c.d += v;
+      c.v -= v;
       if (v) this.inv.golpe(a.uid, a.name, +id, v, t);
     }
     this.ivc.set(a.uid, c);

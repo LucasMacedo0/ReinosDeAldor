@@ -86,7 +86,7 @@ export const mensagensChat = {
       if (w === ws) continue;
       if (
         ch === 'global' ||
-        (ch === 'local' && b.map === a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= LOCAL_R) ||
+        (ch === 'local' && a.map && b.map === a.map && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) <= LOCAL_R) ||
         (ch === 'grupo' && a.party && b.party === a.party) ||
         (ch === 'guilda' && a.g && b.g && b.g.i === a.g.i)
       )

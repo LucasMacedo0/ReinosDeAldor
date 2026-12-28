@@ -1,5 +1,6 @@
 /* O TRAIDOR (v145): a janela de inscrição, o castelo na tela, a reunião e o resultado. O servidor decide tudo e só
    manda o que o personagem vê. No passeio o aparelho roda as mesmas regras, sem traidor e sem prêmio. */
+import { held } from '../heroi/movimento.js';
 import './comitiva.js'; // ordem de carga
 import './traidor-arte.js';
 import { esc, $ } from '../../core/util.js';
@@ -18,7 +19,7 @@ import { sfx } from '../../motor/audio.js';
 import { EV_TITS } from '../../dados/eventos.js';
 import { evGanhou, evRendeu } from './eventos.js';
 import { SV } from '../../compartilhado/sobrevivencia-motor.js';
-import { Compasso, Nitidez, Previsao } from './fluidez.js';
+import { Compasso, Nitidez, Previsao, horaDeMandar, rumo, segueCam, sumiu } from './fluidez.js';
 import { fecha as fechaArena, pessoa, svLuta } from './sobrevivencia.js';
 import { svChao, svLuzes, svPalco, svPeca, svPecas } from './sobrevivencia-arte.js';
 import { COR, trEscuro, trGrade, trSoltaLuz, trItem, trRuna, trSelo, trSombra, trVela } from './traidor-arte.js';
@@ -175,6 +176,7 @@ function monta(d) {
   if (matchMedia('(pointer:coarse)').matches) el.classList.add('toque');
   document.body.append(el);
   window.SV_ON = true;
+  held.length = 0;
   const L = Object.assign(d, {
     el,
     c: el.querySelector('#trC'),
@@ -276,7 +278,7 @@ function monta(d) {
   papel(L);
   requestAnimationFrame(desenha);
 }
-function fecha() {
+export function fecha() {
   const L = EST.jogo;
   if (!L) return;
   EST.jogo = null;
@@ -307,6 +309,8 @@ function tecla(e, v) {
   const L = EST.jogo;
   if (!L) return;
   e.stopImmediatePropagation();
+  /* recarregar, copiar e as teclas do navegador continuam funcionando */
+  if ((v && (e.ctrlKey || e.metaKey)) || /^F\d+$/.test(e.key)) return;
   if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) {
     L.teclas.clear();
     return;
@@ -321,6 +325,7 @@ function tecla(e, v) {
 }
 addEventListener('keydown', e => tecla(e, 1), true);
 addEventListener('keyup', e => tecla(e, 0), true);
+addEventListener('blur', () => EST.jogo && EST.jogo.teclas.clear());
 
 const muda = (id, v) => {
     const e = document.getElementById(id);
@@ -627,22 +632,14 @@ function fim(m) {
 
 /* ---------- tela ---------- */
 function comando(L) {
-  const k = L.teclas;
-  let x = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0),
-    y = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
-  if (!x && !y) [x, y] = L.stick;
+  let [x, y] = rumo(L);
   if (L.fase !== 'jogo' || !L.el.querySelector('#trRun').hidden) x = y = 0;
-  const n = Math.max(1, Math.hypot(x, y));
-  L.dx = x / n;
-  L.dy = y / n;
-  x = Math.round(x * 50) / 50;
-  y = Math.round(y * 50) / 50;
-  const s = x + ',' + y,
-    t = performance.now();
-  if (s === L.ult ? t - L.ultT < 500 || (!x && !y) : t - L.ultT < 45) return;
-  L.ult = s;
-  L.ultT = t;
-  manda({ k: 'in', x, y });
+  L.dx = x;
+  L.dy = y;
+  x = Math.round(x * 100) / 100;
+  y = Math.round(y * 100) / 100;
+  const o = horaDeMandar(L, x + ',' + y, performance.now());
+  if (o) manda({ k: 'in', x, y, ...o });
 }
 function objetivos(L) {
   const S = L.S.filter(q => !q[1]).map(([i, , p, d]) => {
@@ -707,13 +704,14 @@ function painel(L) {
   L.el.querySelector('#trFan').hidden = !!L.vivoEu || L.fase !== 'jogo' || !!L.so;
   if (L.reuFim) muda('trRel', String(Math.max(0, Math.ceil((L.reuFim - t) / 1000))));
 }
-function desenha() {
+function desenha(hora) {
   const L = EST.jogo;
   if (!L) return;
   requestAnimationFrame(desenha);
   const t = performance.now(),
-    dt = Math.min(0.1, (t - L.quadro) / 1000);
-  L.quadro = t;
+    /* a hora do quadro na tela, não a da conta: com ela o passo sai igual em todos */
+    dt = Math.max(0, Math.min(0.1, (hora - L.quadro) / 1000));
+  L.quadro = hora;
   if (L.m && !L.fim && t - (L.passoT || 0) >= 100) {
     L.passoT = t;
     L.m.passo(t);
@@ -734,6 +732,7 @@ function desenha() {
       });
     }
   }
+  if (!L.m && sumiu(L, t)) return fecha();
   if (!L.fim) comando(L);
   const c = L.c,
     g = L.g,
@@ -769,14 +768,13 @@ function desenha() {
   const eu = L.P.get(L.eu);
   painel(L);
   if (!L.f) return;
-  L.cam = L.cam || [eu.x, eu.y];
-  L.cam[0] += (eu.x - L.cam[0]) * Math.min(1, dt * 9);
-  L.cam[1] += (eu.y - L.cam[1]) * Math.min(1, dt * 9);
+  segueCam(L, eu.x, eu.y, eu.id === L.eu, dt);
   const z = Math.max(1.15, Math.min(2.4, Math.min(W / (12 * T), H / (12 * T)))),
     vw = W / z,
     vh = H / z,
-    ox = Math.round(L.cam[0] * T - vw / 2),
-    oy = Math.round(L.cam[1] * T - vh / 2);
+    qz = dpr * z,
+    ox = Math.round((L.cam[0] * T - vw / 2) * qz) / qz,
+    oy = Math.round((L.cam[1] * T - vh / 2) * qz) / qz;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = '#07060b';
   g.fillRect(0, 0, c.width, c.height);

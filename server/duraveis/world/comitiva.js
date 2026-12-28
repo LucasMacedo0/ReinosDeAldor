@@ -113,6 +113,7 @@ export const ComitivaMundo = {
       } catch (e) {
         this.falha('comitiva', e);
         this.coR.delete(R.id);
+        this.quebrou(R);
       }
     }
     if (!this.coR.size) {

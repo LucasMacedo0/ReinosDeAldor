@@ -8,6 +8,7 @@
 import { ARM_P, PRES_T, STORY, dgConverte, evoCusto, evoDegrau, ficha, torreConfere, xpFor } from '../regras.js';
 import { CHAVE, clampN, num, tem } from './conferencia/base.js';
 import { chave, fixItem, itemNovo, encantou, itemVelho, itensDe } from './conferencia/itens.js';
+import { bens, bensLimpa, bensVolta } from './conferencia/bens.js';
 import { limpa } from './conferencia/limpeza.js';
 import { nivelDe, xpTotal } from './conferencia/nivel.js';
 import { MINA, foraMax, matador, ritmo, xpMob } from './conferencia/ritmo.js';
@@ -38,7 +39,7 @@ export function confere(c, ant, b, now, o) {
   const F = [],
     L0 = Math.max(1, num(ant.lvl)),
     dr = clampN((now - (b.t || 0)) / 1000, 0, 6 * 3600),
-    dt = Math.min(dr, 600) + Math.max(0, dr - 600) * 0.6,
+    dt = Math.min(dr, 600) + Math.max(0, dr - 600) * 0.4, // v158: 40%, o mesmo do jogo fechado. Com 60%, guardar o salvamento por horas rendia mais que jogar
     novo = b.t == null;
   let duro = 0;
   /* v156: a classe nasce com o personagem. Trocar no salvamento dava outro herói, com o nível e os itens deste */
@@ -47,7 +48,10 @@ export function confere(c, ant, b, now, o) {
     F.push(['classe', 'classe diferente da que o personagem tem']);
     duro = 1;
   }
+  /* o nome também: muda-se só com o ADM. Trocar no salvamento servia para se passar por outra pessoa */
+  if (!novo && ant.name && c.name !== ant.name) c.name = ant.name;
   const N = limpa(c, now);
+  bensLimpa(c, ant);
   if (N) {
     F.push(['item', `${N} item(ns) com atributos impossíveis`]);
     duro = 1;
@@ -374,6 +378,11 @@ export function confere(c, ant, b, now, o) {
       ex -= x;
       return x / m;
     };
+    /* casa, horta, habilidade ou engaste que apareceu sem o ouro ter saído: volta antes de mexer no ouro */
+    if (bens(c) - bens(ant) > Math.max(0, num(ant.gold) - c.gold) + 100) {
+      bensVolta(c, ant);
+      ex = Math.max(0, rq() - w0 - cas + evo - podeW);
+    }
     c.gold -= corta(c.gold - num(ant.gold), 1);
     if (ex > 0) c.fichas = Math.floor(Math.max(0, num(c.fichas) - corta((num(c.fichas) - num(ant.fichas)) * 10, 10)));
     if (ex > 0)
@@ -437,6 +446,7 @@ export function confere(c, ant, b, now, o) {
       const p = Math.min(ex, c.gold);
       c.gold -= p;
     }
+    if (rq() - w0 - cas + evo - podeW > 1) bensVolta(c, ant);
     /* v107: ainda sobrou? equipamento de pet, pets e cosméticos novos voltam ao que eram; por fim, tudo */
     const sobra = () => rq() - w0 - cas + evo - podeW,
       A = ant.pets || {};
@@ -491,6 +501,10 @@ export function confere(c, ant, b, now, o) {
           'ph',
           'pm',
           'tools',
+          'farm',
+          'farmA',
+          'seeds',
+          'apr',
         ])
           if (k in ant) c[k] = structuredClone(ant[k]);
     }

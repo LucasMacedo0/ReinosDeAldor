@@ -275,7 +275,8 @@ export const Batalha = {
         tempo: t - I.t0,
         L,
         am: I.am,
-        premio: !I.am && t - I.t0 > 60e3,
+        /* parado na base não ganha o prêmio */
+        premio: !I.am && t - I.t0 > 60e3 && (p.dmg > 0 || p.heal > 0 || p.caps > 0 || p.tor > 0),
       });
   },
 };
@@ -299,7 +300,19 @@ export const mensagensBatalha = {
     }
     if (++p.da > 30) return true;
     const A = 1.5 * Math.max(1, p.atk);
-    let h = (Math.max(0, Math.min(+m.h || 0, p.cap)) * A) / (A + q.def);
+    /* v158: a mesma reserva do PvP, com folga para golpes que pegam o time inteiro. Só o limite por golpe deixava passar 30
+       golpes máximos por segundo */
+    const L = (this.w.info.get(a.uid) || {}).lim,
+      quis = Math.max(0, Math.min(+m.h || 0, p.cap));
+    let vale = quis;
+    if (L) {
+      const k = 5 * 1.3;
+      p.rv = Math.max(0, (p.rv || 0) - (L.ritmo * k * (t - (p.rvt || t))) / 1000);
+      p.rvt = t;
+      vale = Math.max(0, Math.min(quis, Math.max(L.reserva, L.golpe) * k - p.rv));
+      p.rv += vale;
+    }
+    let h = (vale * A) / (A + q.def);
     if (q.sh > 0) {
       const s = Math.min(q.sh, h * 0.5); // o escudo segura metade do golpe
       q.sh -= s;
@@ -317,7 +330,7 @@ export const mensagensBatalha = {
     return true;
   },
   bl({ I, p, m, t }) {
-    if (I.k !== 'batalha' || p.dead) return true;
+    if (I.k !== 'batalha' || p.dead || I.over || t < I.t0) return true;
     if (m.pot) {
       if (t - (p.pt || 0) < 3500 || (p.pn = p.pn || 0) >= 10) return true;
       p.pt = t;
@@ -341,7 +354,7 @@ export const mensagensBatalha = {
     return true;
   },
   bs({ I, p, m, t }) {
-    if (I.k === 'batalha' && !p.dead && t - (p.st || 0) > 6000) {
+    if (I.k === 'batalha' && !p.dead && !I.over && t >= I.t0 && t - (p.st || 0) > 6000) {
       p.st = t;
       p.sh = Math.max(0, Math.min(+m.v || 0, p.mhp * 0.45));
     }

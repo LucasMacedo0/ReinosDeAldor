@@ -2,7 +2,6 @@
    atacando. Posição, golpe, item e prêmio são decididos pelo servidor. */
 import { Sobrevivencia, SV, svPremio } from '../../../client/src/compartilhado/sobrevivencia-motor.js';
 import { diaBR } from '../../comum/numeros.js';
-import { xpFor } from '../../regras.js';
 
 /* v144: a arena é livre, a qualquer hora. Quem entra abre uma fila curta; encheu ou acabou o tempo, a luta começa.
    Várias lutas podem correr ao mesmo tempo. Os selos têm limite por dia, por conta */
@@ -71,6 +70,13 @@ export const ArenaSobrevivencia = {
         /* quem está numa expedição ou noutra luta não é puxado */
         .filter(([, a]) => this.podeEvento(a) && !vistos.has(a.uid) && vistos.add(a.uid))
         .slice(0, SV.vagas);
+    /* quem estava ocupado na hora sai da fila de verdade: antes ficava marcado como inscrito numa luta que já tinha começado */
+    for (const [w, a] of this.svInscritos(t0))
+      if (!L.some(([, b]) => b.uid === a.uid)) {
+        delete a.sv;
+        w.serializeAttachment(a);
+        this.svEnvia(w, { k: 'no', erro: 'A luta começou sem você: você estava em outra partida.' });
+      }
     if (!L.length) return;
     const semente = 1 + Math.floor(Math.random() * 1e9),
       m = new Sobrevivencia(semente),
@@ -136,6 +142,7 @@ export const ArenaSobrevivencia = {
       } catch (e) {
         this.falha('sobrevivencia', e);
         this.svL.delete(S.id);
+        this.quebrou(S);
       }
     }
     if (!this.svL.size) {
@@ -159,20 +166,17 @@ export const ArenaSobrevivencia = {
             .first());
         if (c) {
           const pr = svPremio(q.pos),
-            lvl = Math.max(1, c.lvl | 0),
             /* selos: até SV.selosDia por dia somando a conta toda; depois disso a luta ainda dá experiência e ouro */
             selos = Math.max(0, Math.min(pr.selos, SV.selosDia - (await this.svHoje(q.id)))),
             fe = await this.festaDa({ uid: q.id, cid: j.cid }, selos, 'sobre', q.pos === 1, S.id, diaBR(Date.now()));
           if (fe) {
-            r.xp = Math.floor(xpFor(lvl) * pr.xp);
-            r.ouro = pr.ouro * (50 + 10 * lvl);
             r.selos = selos;
             r.hoje = await this.svHoje(q.id);
             r.fe = fe;
             r.cid = j.cid;
-            await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts, cid, xp) VALUES (?, ?, ?, ?, ?)')
-              .bind(q.id, r.ouro, Date.now(), j.cid, r.xp)
-              .run();
+            /* v158: XP e ouro como nos outros eventos (uns 5% do que a dungeon dá no mesmo tempo). Antes era meio nível por luta,
+               sem limite, até contra bots */
+            Object.assign(r, await this.rende(q.id, j.cid, q.seg * pr.vezes));
           }
         }
       } catch (e) {

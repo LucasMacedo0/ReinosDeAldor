@@ -65,7 +65,13 @@ export const TraidorMundo = {
       .slice(0, TR.max);
     if (L.length < TR.min) return this.trMuda();
     this.trL = this.trL || new Map();
-    if (this.trL.size >= MAX_JOGOS) return;
+    if (this.trL.size >= MAX_JOGOS) {
+      /* tudo cheio: tenta de novo daqui a pouco. Antes a fila ficava parada até alguém entrar */
+      this.trT0 = Date.now() + 15e3;
+      this.trRel = setTimeout(() => this.trComeca().catch(e => this.falha('traidor começo', e)), 15e3);
+      for (const [w, a] of L) await this.trInfo(w, a);
+      return;
+    }
     /* número tirado do sorteio seguro: a semente nunca é mandada, porque dela dá para calcular os papéis */
     const m = new Traidor(1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646)),
       S = { id: 'tr' + crypto.randomUUID().slice(0, 12), m, jogam: new Map(), looks: {}, falas: 0 };
@@ -115,6 +121,7 @@ export const TraidorMundo = {
       } catch (e) {
         this.falha('traidor', e);
         this.trL.delete(S.id);
+        this.quebrou(S);
       }
     }
     if (!this.trL.size) {
@@ -171,7 +178,7 @@ export const mensagensTraidor = {
     if (!a.name) return;
     const S = this.trDe(a.uid);
     if (['in', 'usa', 'bate', 'runa', 'poder', 'voto'].includes(m.k)) {
-      if (S) S.m.comando(a.uid, { k: m.k, x: m.x, y: m.y, v: m.v });
+      if (S) S.m.comando(a.uid, { k: m.k, x: m.x, y: m.y, px: m.px, py: m.py, v: m.v });
       return;
     }
     if (m.k === 'fala') {

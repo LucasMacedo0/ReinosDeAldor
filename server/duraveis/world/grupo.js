@@ -56,7 +56,8 @@ export const mensagensGrupo = {
   async pinv({ ws, a, m, t }) {
     if (!a.name) return; // ainda não entrou com um personagem
     const to = this.all().find(
-      ([, b]) => !b.fan && (m.id ? b.uid === +m.id : b.name.toLowerCase() === clip(m.to, 24).toLowerCase()),
+      ([, b]) =>
+        !b.fan && (m.id ? b.uid === +m.id && b.name : b.name && b.name.toLowerCase() === clip(m.to, 24).toLowerCase()),
     );
     if (!to) {
       this.send(ws, { t: 'note', text: 'Jogador não encontrado ou fora do jogo.' });

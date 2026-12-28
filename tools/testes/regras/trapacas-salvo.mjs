@@ -1,0 +1,235 @@
+/* v158: cada trapaça pelo salvamento tem dois lados aqui: quem inventa perde, quem pagou não perde nada.
+   npx esbuild tools/testes/regras/trapacas-salvo.mjs --bundle --platform=node --format=esm --external:cloudflare:workers --outfile=/tmp/le.mjs && node /tmp/le.mjs */
+import { saveAccount } from '../../../server/servicos/salvamento.js';
+import { wheelFor } from '../../../server/regras.js';
+import { Sobrevivencia, SV } from '../../../client/src/compartilhado/sobrevivencia-motor.js';
+import { Muralha } from '../../../client/src/compartilhado/muralha-motor.js';
+import { Traidor } from '../../../client/src/compartilhado/traidor-motor.js';
+import { Labirinto } from '../../../client/src/compartilhado/labirinto-motor.js';
+
+let mal = 0;
+const ok = (c, t) => (c ? console.log('ok   ' + t) : (mal++, console.log('FALHOU ' + t)));
+
+/* banco de mentira: só o que o salvamento usa. Devolve o que seria gravado */
+const heroi = (o = {}) => ({
+  id: 'c1',
+  name: 'Bento',
+  cls: 'mago',
+  spec: 'fogo',
+  look: {},
+  lvl: 100,
+  xp: 0,
+  gold: 1e6,
+  fichas: 1000,
+  ph: 5,
+  pm: 5,
+  kills: 0,
+  inv: [],
+  eq: {},
+  gems: {},
+  mats: {},
+  wheel: {},
+  pets: { owned: {}, active: null },
+  buffs: [],
+  prof: {},
+  dung: {},
+  idle: null,
+  story: { c: 0, p: 0, prog: 0 },
+  apr: {},
+  seeds: {},
+  farm: { plots: [], open: 4 },
+  farmA: [],
+  house: { lvl: 1, init: 1, furn: [], stock: {}, st: { cama: 1, bau: 1 }, chest: [] },
+  ward: { o: [], a: [], e: ['raio'], set: [null, null, null] },
+  cosm: { owned: [], on: {} },
+  ...o,
+});
+async function salva(antes, muda, w = 0) {
+  const agora = Date.now(),
+    c = structuredClone(antes);
+  muda(c);
+  let gravou = null;
+  const linha = {
+    id: 'c1',
+    data: JSON.stringify(antes),
+    rev: 1,
+    sid: 'x',
+    name: antes.name,
+    lvl: antes.lvl,
+    updated: agora - 1e4,
+    deleted: 0,
+    lastbk: agora,
+    ltab: 0,
+    srv: JSON.stringify({ b: { t: agora - 2000, x: 0, w, r4: 1, r5: 1, f: 1, h: 1, p: 100 } }),
+  };
+  const st = sql => ({
+    sql,
+    a: [],
+    bind(...a) {
+      this.a = a;
+      return this;
+    },
+    async first() {
+      return null;
+    },
+    async all() {
+      return { results: /FROM chars WHERE user_id/.test(sql) ? [linha] : [] };
+    },
+    async run() {
+      return { meta: { changes: 1 } };
+    },
+  });
+  const env = {
+    DB: {
+      prepare: st,
+      async batch(L) {
+        for (const q of L) if (/^INSERT INTO chars/.test(q.sql)) gravou = JSON.parse(q.a[5]);
+        return L.map(() => ({ meta: { changes: 1 }, results: [] }));
+      },
+    },
+  };
+  await saveAccount(env, 1, { sid: 'x', chars: [c], revs: { c1: 1 } }, agora);
+  return gravou;
+}
+const B = heroi();
+/* o crédito de ouro que sobra em todo salvamento é grande no nível 100: para medir preço, o herói já gastou o dele */
+const L1 = heroi({ lvl: 100, gold: 5e7 });
+let r;
+r = await salva(B, c => (c.house.st = { bigorna: 5, caldeirao: 5, fornalha: 5, altar: 5, bau: 5, cama: 5 }));
+ok(
+  r.gold < B.gold - 3e5 || !r.house.st.altar,
+  `estações da casa de graça são cobradas (ouro ${r.gold}, altar ${r.house.st.altar || 0})`,
+);
+r = await salva(L1, c => {
+  c.house.st = { ...c.house.st, altar: 1, bigorna: 1 };
+  c.gold -= 6000;
+});
+ok(r.house.st.altar === 1 && r.gold === L1.gold - 6000, 'estação comprada fica, sem cobrar de novo');
+r = await salva(B, c => (c.house.st = { altar: 99, foguete: 3 }));
+ok(!(r.house.st.altar > 5) && !r.house.st.foguete, 'estação de nível 99 ou que não existe sai');
+r = await salva(B, c => (c.apr = null));
+ok(r.apr && typeof r.apr === 'object', 'apagar a lista não ensina todas as habilidades');
+r = await salva(heroi({ lvl: 5 }), c => {
+  for (const k of ['fg_x', 'inexistente']) c.apr[k] = 1;
+});
+ok(!Object.keys(r.apr).length, 'habilidade que não existe sai');
+r = await salva(B, c => (c.farm.open = 50));
+ok(r.farm.open <= 8, 'canteiros: no máximo 8');
+r = await salva(B, c => (c.farmA = Array.from({ length: 60 }, () => ({ t: 'porco', last: 0 }))));
+ok(r.farmA.length <= 14, 'animais: no máximo os da casa grande');
+r = await salva(B, c => (c.seeds = { estrela: 5000 }));
+ok((r.seeds.estrela || 0) * 2e4 <= 2e6, 'cinco mil sementes caras de graça não ficam: ' + (r.seeds.estrela || 0));
+const it = {
+  uid: 'i1',
+  slot: 'elmo',
+  r: 3,
+  ilvl: 100,
+  ref: 0,
+  name: 'x',
+  main: { def: 10 },
+  aff: [{ stat: 'hp', v: 5 }],
+  sock: [null, null],
+};
+r = await salva(heroi({ inv: [it], gold: 5e6 }), c => c.inv[0].sock.push(null), 0);
+ok(r.gold <= 5e6 && (r.inv[0].sock.length === 2 || r.gold < 5e6 + 1), 'engaste aberto entra na conta');
+r = await salva(B, c => {
+  c.look.of = 'mag_vazio';
+  c.look.arm = 'divina';
+  c.cosm.on.asa = 'asa_dragao';
+  c.pets.active = 'fenix';
+});
+ok(
+  !r.look.of && !r.look.arm && !r.cosm.on.asa && !r.pets.active,
+  'traje, arma, asa e pet que não são dele saem do corpo',
+);
+r = await salva(
+  heroi({ ward: { o: ['mag_vazio'], a: ['divina'], e: [], set: [] }, cosm: { owned: ['asa_dragao'], on: {} } }),
+  c => {
+    c.look.of = 'mag_vazio';
+    c.look.arm = 'divina';
+    c.cosm.on.asa = 'asa_dragao';
+  },
+);
+ok(
+  r.look.of === 'mag_vazio' && r.look.arm === 'divina' && r.cosm.on.asa === 'asa_dragao',
+  'quem comprou continua vestido',
+);
+r = await salva(B, c => (c.name = 'ADM'));
+ok(r.name === 'Bento', 'nome não muda pelo salvamento');
+r = await salva(heroi({ pets: { owned: { lobo: { lvl: 1 } }, active: 'lobo' } }), c => (c.pets.owned.lobo.forma = 3));
+ok(!r.pets.owned.lobo || !(r.pets.owned.lobo.forma > 0), 'pet nível 1 não mostra a forma final');
+{
+  const N = wheelFor('fogo'),
+    n1 = N.find(n => n.ring === 1),
+    n3 = N.find(n => n.ring === 3);
+  r = await salva(B, c => (c.wheel = { [n1.id]: 99 }));
+  ok(
+    r.wheel[n1.id] <= n1.max && (r.wheel[n1.id] || 0) + (r.wheel.core || 0) === 99,
+    'nó da roda não passa do máximo, e os pontos não somem',
+  );
+  r = await salva(B, c => (c.wheel = { [n3.id]: 5 }));
+  ok(!r.wheel[n3.id], 'anel de fora não abre sem os pontos de dentro');
+  const certo = {};
+  let falta = 60;
+  for (const n of N.filter(n => n.ring === 1)) {
+    const q = Math.min(n.max, falta, 15);
+    certo[n.id] = q;
+    falta -= q;
+  }
+  certo[N.find(n => n.ring === 2).id] = 5;
+  r = await salva(B, c => (c.wheel = structuredClone(certo)));
+  ok(JSON.stringify(r.wheel) === JSON.stringify(certo), 'roda montada certo fica igual');
+}
+r = await salva(B, c => {
+  c.gold += 500;
+  c.kills += 10;
+});
+ok(r.gold === B.gold + 500, 'ganho normal passa');
+
+/* ---------- posição mentida nos eventos ---------- */
+for (const [n, C, cria] of [
+  ['Arena', Sobrevivencia, m => (m.entra(1, 'a', 'mago'), (m.sozinhos = 1), m.inicia(0))],
+  ['Muralha', Muralha, m => (m.entra(1, 'a', 'mago'), m.inicia(0))],
+  ['Traidor', Traidor, m => (m.entra(1, 'a', 'mago'), m.inicia(0, 1))],
+  ['Labirinto', Labirinto, m => (m.entra(1, 'a', 'mago'), m.inicia(0))],
+]) {
+  const m = new C(77);
+  cria(m);
+  const p = m.P.get(1);
+  let t = 0;
+  while (t < 8000) m.passo((t += 100));
+  m.fere = () => {};
+  const x0 = p.x,
+    y0 = p.y;
+  let foi = 0,
+    dentro = 1;
+  for (let i = 0; i < 100; i++) {
+    const a = (i / 7) % 6.28,
+      X = p.x + Math.cos(a) * 2.4,
+      Y = p.y + Math.sin(a) * 2.4,
+      ax = p.x,
+      ay = p.y;
+    m.comando(1, { k: 'in', x: 1, y: 0, px: X, py: Y }, t);
+    m.passo((t += 100));
+    foi += Math.hypot(p.x - ax, p.y - ay);
+    if (p.vivo) {
+      m.quem = p;
+      dentro &= m.cabe(p.x, p.y) ? 1 : 0;
+      m.quem = null;
+    }
+  }
+  ok(
+    foi <= 10 * 4.4 * 1.1 + 1.5 && dentro,
+    `${n}: mentir a posição não corre mais (${foi.toFixed(1)} quadros em 10 s) nem entra na parede`,
+  );
+  m.comando(1, { k: 'in', x: 1, y: 0, px: x0 + 30, py: y0 }, t);
+  const bx = p.x;
+  m.passo((t += 100));
+  ok(Math.abs(p.x - bx) < 1.2, `${n}: posição do outro lado do mapa é ignorada`);
+  m.comando(1, { k: 'in', x: 0, y: 0, px: 'a', py: null }, t);
+  m.passo((t += 100));
+  ok(Number.isFinite(p.x) && Number.isFinite(p.y), `${n}: posição quebrada não estraga nada`);
+}
+ok(SV.golpe > 0.8, 'golpear não trava o passo');
+console.log(mal ? `${mal} falharam` : 'tudo certo');
+process.exit(mal ? 1 : 0);

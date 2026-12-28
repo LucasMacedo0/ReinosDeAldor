@@ -49,7 +49,7 @@ const fim = (id, pos, uid = 1, cid = 'a', mexeu = 1) =>
   W.svFim({
     id,
     jogam: new Map([[uid, { cid }]]),
-    m: { fim: [{ id: uid, pos, nome: 'x', abates: 0, bot: 0, mexeu }] },
+    m: { fim: [{ id: uid, pos, nome: 'x', abates: 0, bot: 0, mexeu, seg: 200 }] },
   });
 const ok = (c, t) => {
   console.log(c ? 'ok  ' : 'FALHOU', t);

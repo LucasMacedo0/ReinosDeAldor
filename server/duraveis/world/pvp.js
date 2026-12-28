@@ -163,6 +163,8 @@ export const mensagensPvp = {
   async pq({ ws, a, m, save }) {
     if (a.match) return;
     if (this.ocupado(a)) return this.send(ws, { t: 'note', text: 'Termine a outra partida antes.' });
+    if (freio('pq' + a.uid, 8, 20e3))
+      return this.send(ws, { t: 'note', text: 'Espere uns segundos para entrar na fila de novo.' });
     if (!(await this.snapV(a, m.snap, !!m.eq))) {
       this.send(ws, { t: 'note', text: 'Espere o seu personagem ser salvo e tente de novo.' });
       return;

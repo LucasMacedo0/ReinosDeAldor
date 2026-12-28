@@ -26,6 +26,20 @@ export const Placar = {
     if (L.length) this.env.DB.batch(L).catch(() => {});
   },
   rankG(tipo, mem, o) {
+    /* v158: o mesmo time só sobe no rank do 5×5 dez vezes por dia, como já era no PvP: dois times combinados subiam sem parar */
+    if (tipo === '5x5' && o.win) {
+      const k =
+          diaBR() +
+          ':' +
+          mem
+            .map(m => m.id)
+            .sort()
+            .join(),
+        M = (this.rgd = this.rgd || new Map());
+      M.set(k, (M.get(k) || 0) + 1);
+      if (M.size > 300) M.delete(M.keys().next().value);
+      if (M.get(k) > 10) return;
+    }
     const S = rankGrupo(this.env, tipo, mem, o);
     if (S.length) this.env.DB.batch(S).catch(e => this.falha('rank', e));
   },

@@ -2,6 +2,7 @@
 import { APPV } from '../../config.js';
 import { clip, small } from '../../comum/texto.js';
 import { guildaDe } from '../../servicos/guilda.js';
+import { freio } from '../../servicos/limites.js';
 
 /* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
 const CIDADES = /^c:(nevalia|aurora|porto)$/;
@@ -20,6 +21,21 @@ export const mensagensPresenca = {
     console.log('jogo tropeçou:', a.name, e);
   },
   async hello({ ws, a, m, t, save }) {
+    /* trocou de personagem no meio de uma fila ou desafio: a força que estava inscrita era a do outro */
+    if (a.name && a.cid && m.cid !== a.cid) {
+      if (freio('tp' + a.uid, 8, 30e3)) return;
+      /* no meio de uma partida, trocar de personagem é desistir dela */
+      if (a.match) {
+        const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match);
+        await this.finish(o, [ws, a]);
+        a.match = '';
+      }
+      if (a.inst) this.px.leave(a, ws);
+      this.saiDosEventos(a.uid);
+      this.largaFilas(ws, a, '');
+      a.duel = 0;
+      this.info.delete(a.uid);
+    }
     const first = !a.name,
       lv0 = a.lvl,
       fan = a.adm && m.fan ? 1 : 0;
@@ -192,7 +208,7 @@ export const mensagensPresenca = {
   },
   emote({ ws, a, m }) {
     const e = clip(m.e, 12);
-    if (/^[a-z]+$/.test(e)) this.near(ws, a, { t: 'emote', id: a.uid, e });
+    if (/^[a-z]+$/.test(e) && !freio('em' + a.uid, 4, 3000)) this.near(ws, a, { t: 'emote', id: a.uid, e });
   },
   ping({ ws }) {
     this.send(ws, { t: 'pong' });

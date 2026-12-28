@@ -170,23 +170,23 @@ await caso('lixo de todo tipo em cada campo do save nunca dá 500', async () => 
 });
 
 grupo('T2. Limites do tempo real');
-await caso('300 gestos de uma vez: passam no máximo 50; quem manda no ritmo normal não perde nenhum', async () => {
+await caso('300 golpes de uma vez: passam no máximo 50; quem manda no ritmo normal não perde nenhum', async () => {
   const a = await (await gente('gesto')).entra(),
     b = await (await gente('plateia')).entra();
   for (const q of [a, b]) q.manda({ t: 'pos', map: 'c:aurora', x: 120, y: 118, dir: 0 });
   await espera(1200);
   b.limpa();
-  for (let i = 0; i < 300; i++) a.manda({ t: 'emote', e: 'oi' });
+  for (let i = 0; i < 300; i++) a.manda({ t: 'act', s: '0', x: 120, y: 118, d: 0 });
   await espera(1200);
-  const n = b.cx.filter(m => m.t === 'emote').length;
+  const n = b.cx.filter(m => m.t === 'act').length;
   certo(n > 0 && n <= 50, 'passaram ' + n);
   b.limpa();
   for (let i = 0; i < 40; i++) {
-    a.manda({ t: 'emote', e: 'oi' });
+    a.manda({ t: 'act', s: '0', x: 120, y: 118, d: 0 });
     await espera(30);
   }
   await espera(400);
-  igual(b.cx.filter(m => m.t === 'emote').length, 40, 'ritmo normal');
+  igual(b.cx.filter(m => m.t === 'act').length, 40, 'ritmo normal');
   await a.fecha();
   await b.fecha();
 });
@@ -1088,6 +1088,59 @@ await caso('fila do PvP e evento mandados juntos: só um vale', async () => {
   await a.fecha();
   await b.fecha();
   certo(!(V[0] && V[1]), 'entrou nos dois');
+});
+
+grupo('T13. Casino sem fichas, avisos em massa, posição e troca de personagem (v158)');
+await caso('não aposta no cassino o que não tem', async () => {
+  const q = await gente('duro', { lvl: 50, gold: 100, fichas: 0 }),
+    r = await q.api('POST', 'cassino', { id: q.c.id, jogo: 'dados', q: 'baixo', v: 5000 });
+  certo(r.st >= 400, 'apostou sem ter: ' + JSON.stringify(r.d));
+});
+await caso('gestos e pedidos de janela repetidos são freados', async () => {
+  const a = await (await gente('ator')).entra(),
+    b = await (await gente('plateia')).entra();
+  for (const q of [a, b]) q.manda({ t: 'pos', map: 'c:nevalia', x: 20, y: 20, dir: 0 });
+  await espera(400);
+  b.limpa();
+  for (let i = 0; i < 30; i++) a.manda({ t: 'emote', e: 'oi' });
+  await espera(800);
+  const n = b.cx.filter(m => m.t === 'emote').length;
+  a.limpa();
+  for (let i = 0; i < 40; i++) a.manda({ t: 'mu', k: 'quero' });
+  await espera(1500);
+  const k = a.cx.filter(m => m.t === 'mu').length;
+  await a.fecha();
+  await b.fecha();
+  certo(n >= 1 && n <= 4, 'gestos: ' + n);
+  certo(k >= 1 && k <= 12, 'pedidos: ' + k);
+});
+await caso('treino da Muralha: posição mentida não teleporta, e a verdadeira é seguida', async () => {
+  const a = await (await gente('fantasma')).entra();
+  a.manda({ t: 'mu', k: 'so' });
+  const ini = await a.ve(m => m.t === 'mu' && m.k === 'ini', 6000),
+    eu = ini.eu,
+    onde = () =>
+      a.cx
+        .filter(m => m.t === 'mu' && m.k === 'f')
+        .pop()
+        .p.find(p => p[0] === eu);
+  await espera(3600);
+  const [, x, y] = onde();
+  a.manda({ t: 'mu', k: 'in', x: 1, y: 0, px: x + 14, py: y });
+  await espera(350);
+  const longe = Math.abs(onde()[1] - x);
+  a.manda({ t: 'mu', k: 'in', x: 0, y: 0, px: x, py: y });
+  await espera(1200);
+  const p = onde();
+  a.manda({ t: 'mu', k: 'in', x: 0, y: 1, px: p[1], py: p[2] + 0.8 });
+  await espera(500);
+  a.manda({ t: 'mu', k: 'in', x: 0, y: 0, px: p[1], py: p[2] + 0.8 });
+  await espera(600);
+  const q = onde();
+  a.manda({ t: 'mu', k: 'larga' });
+  await a.fecha();
+  certo(longe < 2.6, 'teleportou ' + longe);
+  certo(Math.abs(q[2] - p[2] - 0.8) < 0.1, 'não parou onde a tela mostrava: ' + (q[2] - p[2]));
 });
 
 for (const q of [D]) await q.fecha();

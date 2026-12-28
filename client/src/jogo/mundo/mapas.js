@@ -320,7 +320,9 @@ function move(e, nx, ny, dur) {
   e.fy = e.y;
   e.x = nx;
   e.y = ny;
-  e.mt = now;
+  /* emendando passos: o próximo começa na hora exata em que o anterior terminou. Antes sobrava uma parada mínima em cada quadro
+     do mapa, que na cidade (passo mais rápido) aparecia como tranco */
+  e.mt = e === P && now - e.fimT < 60 ? e.fimT : now;
   e.dur = dur;
   e.moving = true;
 }

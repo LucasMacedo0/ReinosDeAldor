@@ -24,7 +24,15 @@ const TORRE_MAX = 1e9,
 const TORRE_LOJA = [
   { id: 'r_infinito', k: 'cos', n: 'Rastro do Infinito', a: 10, p: 30, d: 'Poeira de estrelas atrás de você.' },
   { id: 'ch_relogio', k: 'cos', n: 'Cartola do Relojoeiro', a: 25, p: 60, d: 'O relógio da cartola anda de verdade.' },
-  { id: 'sk_livro', k: 'skin', sk: 'livro', n: 'Livro Vivo', a: 30, p: 70, d: 'Visual de pet: um livro que voa e folheia sozinho.' },
+  {
+    id: 'sk_livro',
+    k: 'skin',
+    sk: 'livro',
+    n: 'Livro Vivo',
+    a: 30,
+    p: 70,
+    d: 'Visual de pet: um livro que voa e folheia sozinho.',
+  },
   { id: 'aura_infinito', k: 'cos', n: 'Aura do Infinito', a: 50, p: 90, d: 'Raios e estrelas em volta do herói.' },
   { id: 'r_tempo', k: 'cos', n: 'Rastro das Horas', a: 75, p: 120, d: 'Mostradores de relógio pelo caminho.' },
   {
@@ -44,7 +52,15 @@ const TORRE_LOJA = [
     p: 220,
     d: 'Muda a aparência da arma de qualquer classe.',
   },
-  { id: 'sk_polvo', k: 'skin', sk: 'polvo', n: 'Polvo Astral', a: 150, p: 180, d: 'Visual de pet: um polvo com estrelas em volta.' },
+  {
+    id: 'sk_polvo',
+    k: 'skin',
+    sk: 'polvo',
+    n: 'Polvo Astral',
+    a: 150,
+    p: 180,
+    d: 'Visual de pet: um polvo com estrelas em volta.',
+  },
   { id: 'aura_tempo', k: 'cos', n: 'Aura do Tempo Parado', a: 300, p: 280, d: 'Bronze antigo e luz verde-água.' },
   {
     id: 'asa_infinito',

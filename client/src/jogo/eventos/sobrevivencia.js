@@ -1,6 +1,8 @@
 /* ARENA DE SOBREVIVÊNCIA (v135): janela de inscrição, a tela da luta e o resultado.
    No online o servidor decide tudo; aqui só se mostra e se manda para onde andar. No treino o aparelho
    roda as mesmas regras, sem prêmio. */
+import { evRende } from '../../regras/atributos.js';
+import { held } from '../heroi/movimento.js';
 import './eventos.js'; // ordem de carga
 import { esc, fmt, $ } from '../../core/util.js';
 import { CH, salvaJa } from '../../servicos/conta.js';
@@ -9,9 +11,8 @@ import { openWin, uiCloseAll, log } from '../../interface/base.js';
 import { OL, olSend } from '../../rede/online.js';
 import { buildLook, defaultLook, effLook } from '../../motor/personagem/aparencia.js';
 import { drawSprite } from '../../motor/personagem/sprites.js';
-import { xpFor } from '../../regras/atributos.js';
 import { bloqueados } from '../../compartilhado/cenarios.js';
-import { Compasso, Nitidez, Previsao } from './fluidez.js';
+import { Compasso, Nitidez, Previsao, horaDeMandar, rumo, segueCam, sumiu } from './fluidez.js';
 import { gainXp } from '../heroi/experiencia.js';
 import { evGanhou } from './eventos.js';
 import { EV_TITS } from '../../dados/eventos.js';
@@ -65,8 +66,9 @@ export function openSobrevivencia() {
   const w = (CH.fest && CH.fest.w && CH.fest.w.sobre) || 0,
     s = status(),
     premio = (rot, pos) => {
-      const p = svPremio(pos);
-      return `<tr><th>${rot}</th><td>${fmt(Math.floor(xpFor(CH.lvl) * p.xp))} XP</td><td>${fmt(p.ouro * (50 + 10 * CH.lvl))} ouro</td><td>✦ ${p.selos}</td></tr>`;
+      const p = svPremio(pos),
+        r = evRende(CH.lvl, (SV.duracao / 1000) * p.vezes);
+      return `<tr><th>${rot}</th><td>até ${fmt(r.xp)} XP</td><td>até ${fmt(r.ouro)} ouro</td><td>✦ ${p.selos}</td></tr>`;
     };
   openWin(
     'Arena de sobrevivência',
@@ -76,7 +78,7 @@ export function openSobrevivencia() {
         <div class="sv-est${s.aberta ? ' on' : ''}"><span>${s.t}</span>${s.btn ? `<button class="${s.btn[2]} big" data-sv="${s.btn[0]}">${s.btn[1]}</button>` : ''}</div>
         <div class="acts"><button class="sbtn" data-sv="treino">Treinar contra bots (sem prêmio)</button></div>
         <p class="sv-dia">✦ Selos de hoje: <b>${Math.min(SV.selosDia, (EST.info && EST.info.hoje) || 0)} de ${SV.selosDia}</b></p>
-        <p class="mut">Aberta o dia todo. A luta começa em 15 segundos; faltou gente, bots completam as ${SV.vagas} vagas. Depois dos ${SV.selosDia} selos do dia você ainda ganha XP e ouro.</p>
+        <p class="mut">Aberta o dia todo. A luta começa em 15 segundos; faltou gente, bots completam as ${SV.vagas} vagas. Depois dos ${SV.selosDia} selos do dia você ainda ganha XP e ouro. Quem fica mais tempo de pé ganha mais.</p>
       </div>
       <div class="sv-col">
         <h4>Prêmios no seu nível</h4>
@@ -168,6 +170,7 @@ export function monta(d) {
   if (matchMedia('(pointer:coarse)').matches) el.classList.add('toque');
   document.body.append(el);
   window.SV_ON = true;
+  held.length = 0; // a tecla que estava apertada é solta aqui dentro, e o jogo de fora nunca ficaria sabendo
   const cen = d.cenario || svCenario(d.semente),
     L = Object.assign(d, {
       el,
@@ -267,6 +270,8 @@ function tecla(e, v) {
   const L = EST.luta;
   if (!L) return;
   e.stopImmediatePropagation();
+  /* recarregar, copiar e as teclas do navegador continuam funcionando */
+  if ((v && (e.ctrlKey || e.metaKey)) || /^F\d+$/.test(e.key)) return;
   e.preventDefault();
   if (DIR[e.code]) v ? L.teclas.add(e.code) : L.teclas.delete(e.code);
   else if (e.code === 'Space' || e.code === 'KeyJ') L.atk = v;
@@ -276,6 +281,12 @@ function tecla(e, v) {
 }
 addEventListener('keydown', e => tecla(e, 1), true);
 addEventListener('keyup', e => tecla(e, 0), true);
+/* trocou de janela com a tecla apertada: sem isto o herói seguia andando sozinho */
+addEventListener('blur', () => {
+  if (!EST.luta) return;
+  EST.luta.teclas.clear();
+  EST.luta.atk = 0;
+});
 
 /* uma pessoa da arena, no formato que o desenho dos heróis entende */
 function pessoa(id, nome, cls, bot, look) {
@@ -363,20 +374,13 @@ function aplica(d) {
 }
 
 function comando(L) {
-  const k = L.teclas;
-  let x = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0),
-    y = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
-  if (!x && !y) [x, y] = L.stick;
-  const n = Math.max(1, Math.hypot(x, y));
-  L.dx = x / n;
-  L.dy = y / n;
+  const [x, y] = rumo(L);
+  L.dx = x;
+  L.dy = y;
   const c = { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, a: L.atk, p: L.pot },
-    s = `${c.x},${c.y},${c.a},${c.p}`,
-    t = performance.now();
-  if (s === L.ult && t - L.ultT < 250) return;
-  if (s !== L.ult && t - L.ultT < 45) return;
-  L.ult = s;
-  L.ultT = t;
+    o = horaDeMandar(L, `${c.x},${c.y},${c.a},${c.p}`, performance.now());
+  if (!o) return;
+  Object.assign(c, o);
   L.pot = 0;
   if (L.co) L.co.envia(c);
   else if (L.treino) L.m.comando(L.eu, c);
@@ -440,13 +444,15 @@ function painel(L, eu, vivos) {
   );
 }
 
-function desenha() {
+function desenha(hora) {
   const L = EST.luta;
   if (!L) return;
   requestAnimationFrame(desenha);
   const t = performance.now(),
-    dt = Math.min(0.1, (t - L.quadro) / 1000);
-  L.quadro = t;
+    /* a hora do quadro na tela, não a da conta: com ela o passo sai igual em todos */
+    dt = Math.max(0, Math.min(0.1, (hora - L.quadro) / 1000));
+  L.quadro = hora;
+  if (!L.treino && !(L.co && L.co.local) && sumiu(L, t)) return fecha();
   if (!L.fim) comando(L);
   if (L.treino && !L.fim && t - (L.passoT || 0) >= 100) {
     L.passoT = t;
@@ -475,7 +481,7 @@ function desenha() {
     if (e.tx == null) continue;
     if (e.id === L.eu && e.vivo) {
       const v =
-        L.fim || t < L.ini ? 0 : L.co && L.co.vel ? L.co.vel(e) : SV.vel * (!L.co && now - e.atkT < 260 ? 0.55 : 1);
+        L.fim || t < L.ini ? 0 : L.co && L.co.vel ? L.co.vel(e) : SV.vel * (!L.co && now - e.atkT < 260 ? SV.golpe : 1);
       e.moving = L.prev.andando = L.prev.anda(e, t, dt, L.dx || 0, L.dy || 0, v, cabe);
     } else {
       L.compasso.move(e, t);
@@ -489,14 +495,13 @@ function desenha() {
     alvo = L.P.get(L.segue);
     if (!alvo || !alvo.vivo) alvo = [...L.P.values()].find(e => e.vivo) || eu;
   }
-  L.cam = L.cam || [alvo.x, alvo.y];
-  L.cam[0] += (alvo.x - L.cam[0]) * Math.min(1, dt * 9);
-  L.cam[1] += (alvo.y - (L.co && L.co.olha ? L.co.olha(alvo) : 0) - L.cam[1]) * Math.min(1, dt * 9);
+  segueCam(L, alvo.x, alvo.y - (L.co && L.co.olha ? L.co.olha(alvo) : 0), alvo === eu, dt);
   const z = Math.max(1.1, Math.min(2.6, Math.min(W / (11 * T), H / (12 * T))) * ((L.co && L.co.zoom) || 1)),
     vw = W / z,
     vh = H / z,
-    ox = Math.round(Math.max(-40, Math.min(L.W * T - vw + 40, L.cam[0] * T - vw / 2))),
-    oy = Math.round(Math.max(-70, Math.min(L.H * T - vh + 110, L.cam[1] * T - vh / 2)));
+    qz = dpr * z,
+    ox = Math.round(Math.max(-40, Math.min(L.W * T - vw + 40, L.cam[0] * T - vw / 2)) * qz) / qz,
+    oy = Math.round(Math.max(-70, Math.min(L.H * T - vh + 110, L.cam[1] * T - vh / 2)) * qz) / qz;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = '#0a140a';
   g.fillRect(0, 0, c.width, c.height);

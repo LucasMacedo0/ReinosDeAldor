@@ -402,11 +402,7 @@ export class Comitiva extends Sobrevivencia {
           this.vaiAte(p, tx, ty, 3.6, dt);
           p.andou = 1;
         } else p.andou = 0;
-      } else if (p.dx || p.dy) {
-        this.anda(p, p.x + p.dx * 4.2 * dt, p.y + p.dy * 4.2 * dt);
-        p.dir = Math.abs(p.dx) > Math.abs(p.dy) ? (p.dx < 0 ? 2 : 3) : p.dy < 0 ? 1 : 0;
-        p.andou = 1;
-      } else p.andou = 0;
+      } else p.andou = this.passoDe(p, 4.2, dt);
       if (p.at && t >= p.cd && !this.parado(p)) {
         const q = this.perto(p, [...this.M.values()], p.alc + 0.35, p.alc > 2);
         const ferido =

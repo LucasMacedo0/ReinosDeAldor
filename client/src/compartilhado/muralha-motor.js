@@ -407,12 +407,7 @@ export class Muralha extends Comitiva {
     }
     if (this.perto_(p, MR.enfermaria, 3)) p.hp = Math.min(p.mhp, p.hp + p.mhp * 0.07 * dt);
     if (p.bot) this.pensaBot(p, t, dt);
-    else if (p.dx || p.dy) {
-      const v = MR.vel * (noPantano(p.x, p.y) ? 0.65 : 1);
-      this.anda(p, p.x + p.dx * v * dt, p.y + p.dy * v * dt);
-      p.dir = Math.abs(p.dx) > Math.abs(p.dy) ? (p.dx < 0 ? 2 : 3) : p.dy < 0 ? 1 : 0;
-      p.andou = 1;
-    } else p.andou = 0;
+    else p.andou = this.passoDe(p, MR.vel * (noPantano(p.x, p.y) ? 0.65 : 1), dt);
     if (!p.at || t < p.cd || this.parado(p)) return;
     const ferido =
       p.cura && [...this.P.values()].find(z => z !== p && z.vivo && z.hp < z.mhp * 0.8 && this.perto_(z, p, 6));

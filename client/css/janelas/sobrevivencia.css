@@ -502,3 +502,11 @@
 #sv.co .sv-equip span:nth-child(2) {
   display: none;
 }
+
+@media (max-width: 420px) {
+  .sv-tab th,
+  .sv-tab td {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+}

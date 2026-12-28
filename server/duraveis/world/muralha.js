@@ -67,7 +67,14 @@ export const MuralhaMundo = {
     const v = new Set();
     return this.all().filter(
       ([, b]) =>
-        b.party && b.party === a.party && b.name && b.cid && this.podeEvento(b) && !v.has(b.uid) && v.add(b.uid),
+        b.party &&
+        b.party === a.party &&
+        b.name &&
+        b.cid &&
+        !b.fan &&
+        this.podeEvento(b) &&
+        !v.has(b.uid) &&
+        v.add(b.uid),
     );
   },
   muComeca(L) {
@@ -128,6 +135,7 @@ export const MuralhaMundo = {
       } catch (e) {
         this.falha('muralha', e);
         this.muL.delete(S.id);
+        this.quebrou(S);
       }
     }
     if (!this.muL.size) {
@@ -214,7 +222,7 @@ export const mensagensMuralha = {
     if (!a.name) return;
     const S = this.muDe(a.uid);
     if (m.k === 'in') {
-      if (S) S.m.comando(a.uid, { x: m.x, y: m.y, a: m.a, p: m.p });
+      if (S) S.m.comando(a.uid, { x: m.x, y: m.y, px: m.px, py: m.py, a: m.a, p: m.p });
       return;
     }
     if (m.k === 'faz') {

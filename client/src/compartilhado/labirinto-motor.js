@@ -268,6 +268,7 @@ export class Labirinto extends Sobrevivencia {
       if (t && p.vivo && this.fase !== 'espera' && !this.fim) this.anda1(p, t);
       p.dx = x;
       p.dy = y;
+      this.mostra(p, c);
       return;
     }
     if (this.fase === 'espera' || !p.vivo) return;
@@ -529,20 +530,8 @@ export class Labirinto extends Sobrevivencia {
         if (!p.vivo) return;
       }
     }
-    if (p.dx || p.dy) {
-      const v =
-          LV.vel * dt * (p.lento > t ? 0.5 : 1) * (agua && !seca && p.tabua !== casa ? 0.55 : 1) * (p.ergue ? 0 : 1),
-        x = p.x + p.dx * v,
-        y = p.y + p.dy * v,
-        ax = p.x,
-        ay = p.y;
-      if (p.ergue) p.ergue = null;
-      if (this.cabe(x, p.y)) p.x = x;
-      if (this.cabe(p.x, y)) p.y = y;
-      p.andado += Math.hypot(p.x - ax, p.y - ay);
-      p.dir = Math.abs(p.dx) > Math.abs(p.dy) ? (p.dx < 0 ? 2 : 3) : p.dy < 0 ? 1 : 0;
-      p.anda = 1;
-    } else p.anda = 0;
+    if ((p.dx || p.dy) && p.ergue) p.ergue = null;
+    p.anda = this.passoDe(p, LV.vel * (p.lento > t ? 0.5 : 1) * (agua && !seca && p.tabua !== casa ? 0.55 : 1), dt);
     if (p.ergue) {
       const q = this.P.get(p.ergue.id);
       if (!q || q.vivo || q.saiu || dist(p, q) > 1.9) p.ergue = null;

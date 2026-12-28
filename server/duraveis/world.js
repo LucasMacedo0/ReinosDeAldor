@@ -1,6 +1,7 @@
 /* MUNDO EM TEMPO REAL: um Durable Object para o servidor inteiro.
    Usa a hibernação de WebSockets (barato no plano grátis): os dados de cada jogador ficam no "attachment" do socket.
    Aqui ficam o que a Cloudflare chama (fetch, alarm, webSocket*) e o envio. O resto da classe vem de duraveis/world/. */
+import { freio } from '../servicos/limites.js';
 import { DurableObject } from 'cloudflare:workers';
 import { tabela } from '../comum/tabela.js';
 import { clip } from '../comum/texto.js';
@@ -49,6 +50,10 @@ const MENSAGENS = tabela(
   mensagensLabirinto,
   mensagensMuralha,
 );
+
+/* mensagens que leem o banco: quantas a cada 10 segundos. As jogadas no meio da partida (JOGADA) não contam */
+const CARAS = { sv: 12, co: 12, tr: 12, lb: 12, mu: 12, semr: 6, plist: 8, ql: 8 },
+  JOGADA = new Set(['in', 'usa', 'bate', 'runa', 'poder', 'voto', 'fala', 'faz', 'pronto', 'larga', 'sai']);
 
 export class World extends DurableObject {
   constructor(ctx, env) {
@@ -243,6 +248,8 @@ export class World extends DurableObject {
       base = structuredClone(a);
     };
     if (await this.px.msg(ws, a, m, t, save)) return;
+    /* abrir a janela de um evento lê o banco: repetir sem parar gastava a cota do dia de todo mundo */
+    if (CARAS[m.t] && !JOGADA.has(m.k) && freio('ca' + a.uid + m.t, CARAS[m.t], 10e3)) return;
     const trata = MENSAGENS.get(m.t);
     if (trata)
       try {

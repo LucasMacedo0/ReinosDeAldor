@@ -50,15 +50,24 @@ export const UmPorVez = {
     for (const k of ['lb', 'mu']) if (fica !== k) this[k + 'Recusa'](a.uid);
     if (tr) this.trMuda().catch(e => this.falha('traidor fila', e));
   },
+  /* a partida deu erro e foi encerrada: a tela de quem estava nela não pode ficar parada para sempre */
+  quebrou(S) {
+    for (const [w, a] of this.all()) if (S.jogam.has(a.uid)) this.send(w, { t: 'foraev', k: 'erro' });
+  },
   /* abriu uma dungeon: sai das filas e, se estava num evento, perde o lugar */
   entrouDungeon(ws, a) {
     this.largaFilas(ws, a, '');
+    for (const k of this.saiDosEventos(a.uid)) this.send(ws, { t: 'foraev', k });
+  },
+  saiDosEventos(uid) {
+    const saiu = [];
     for (const k of EVENTOS) {
-      const S = this[k + 'De'](a.uid);
+      const S = this[k + 'De'](uid);
       if (!S) continue;
-      this[k + 'Sai'](S, a.uid);
-      this.send(ws, { t: 'foraev', k });
+      this[k + 'Sai'](S, uid);
+      saiu.push(k);
     }
+    return saiu;
   },
   /* anota o começo da partida. O fim entra quando a pessoa sai ou a partida acaba */
   ejComeca(L) {

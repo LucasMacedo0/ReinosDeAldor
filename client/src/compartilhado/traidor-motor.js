@@ -212,6 +212,7 @@ export class Traidor extends Sobrevivencia {
       }
       p.dx = x;
       p.dy = y;
+      this.mostra(p, c);
       return;
     }
     if (c.k === 'voto') return this.vota(p, c.v);
@@ -538,24 +539,15 @@ export class Traidor extends Sobrevivencia {
 
     for (const p of this.P.values()) {
       if (p.saiu) continue;
-      if ((p.dx || p.dy) && p.tonto <= t) {
-        const v = TR.vel * (p.vivo ? 1 : 1.25) * dt,
-          x = p.x + p.dx * v,
-          y = p.y + p.dy * v,
-          ax = p.x,
-          ay = p.y;
-        if (p.vivo) {
-          if (this.cabe(x, p.y)) p.x = x;
-          if (this.cabe(p.x, y)) p.y = y;
-        } else {
+      if (p.tonto <= t)
+        p.anda = this.passoDe(p, TR.vel * (p.vivo ? 1 : 1.25), dt, (x, y) => {
+          if (p.vivo) return this.anda(p, x, y);
           /* fantasma atravessa parede */
+          p.andado += Math.hypot(x - p.x, y - p.y);
           p.x = Math.max(2, Math.min(CAS.W - 2, x));
           p.y = Math.max(3, Math.min(CAS.H - 2, y));
-        }
-        p.andado += Math.hypot(p.x - ax, p.y - ay);
-        p.dir = Math.abs(p.dx) > Math.abs(p.dy) ? (p.dx < 0 ? 2 : 3) : p.dy < 0 ? 1 : 0;
-        p.anda = 1;
-      } else p.anda = 0;
+        });
+      else p.anda = 0;
       if (p.leva) {
         const c = this.K.get(p.leva);
         if (c) {

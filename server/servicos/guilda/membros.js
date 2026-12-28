@@ -3,13 +3,16 @@ import { err } from '../../comum/resposta.js';
 import { CARGOS, SAIU_MS } from '../guilda.js';
 import { mundo } from '../mundo-vivo.js';
 import { ofensa } from '../moderacao.js';
+import { freio } from '../limites.js';
 
-async function convida({ env, b, now, one, run, ok, gid, g, eu, pode, nao }) {
+async function convida({ env, u, b, now, one, run, ok, gid, g, eu, pode, nao }) {
   if (!pode(1)) return nao;
   const n = String(b.nome || '')
       .trim()
       .slice(0, 24),
     f = await mundo(env, { act: 'find', name: n, nf: 1 });
+  if (freio('gc' + u.id, 10, 60e3) || (f.uid && freio('gc' + u.id + '>' + f.uid, 1, 30e3)))
+    return err('Muitos convites seguidos. Espere um pouco.', 429);
   if (!f.uid) return err(f.many ? 'Há mais de um jogador com esse nome.' : 'Esse jogador não está online.');
   if (((await one('SELECT guild_id AS i FROM guild_mem WHERE user_id = ?', f.uid)) || {}).i)
     return err('Esse jogador já está numa guilda.');

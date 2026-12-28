@@ -10,6 +10,7 @@
   margin: 0;
 }
 .lj-o {
+  flex: none; /* no celular a fala espremia a caixa e o valor saía da tela */
   display: grid;
   grid-template-columns: auto auto;
   align-items: center;
@@ -100,7 +101,8 @@
   color: #0d1117;
 }
 .lj-b button:disabled {
-  opacity: 0.45;
+  opacity: 0.75; /* falta ouro: ainda dá para ler o preço */
+  filter: saturate(0.5);
 }
 .lj-p.caro {
   color: #ff8a8a;

@@ -85,7 +85,10 @@ function toggleSeguir() {
 }
 function updPlayer() {
   if (!P || P.dead) return;
-  if (P.moving && now - P.mt >= P.dur) P.moving = false;
+  if (P.moving && now - P.mt >= P.dur) {
+    P.moving = false;
+    P.fimT = P.mt + P.dur;
+  }
   if (P.emo && (P.moving || now - P.atkT < 60)) P.emo = null;
   const S = STATS,
     R = S.C.range;

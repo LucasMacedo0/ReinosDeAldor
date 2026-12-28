@@ -3,6 +3,7 @@ import { err } from '../../comum/resposta.js';
 import { cobra, recusou } from '../cobranca.js';
 import { CRIA, SRV, brasaoOk } from '../guilda.js';
 import { ofensa } from '../moderacao.js';
+import { freio } from '../limites.js';
 
 async function cria({ env, u, b, now, one, pp, entrou, espera, ok }) {
   const n = String(b.nome || '')
@@ -49,6 +50,7 @@ async function cria({ env, u, b, now, one, pp, entrou, espera, ok }) {
 
 async function pede({ u, b, a, now, one, run, toca, entra, espera, ok }) {
   if (espera) return err(espera);
+  if (freio('gp' + u.id, 8, 60e3)) return err('Muitos pedidos seguidos. Espere um minuto.', 429);
   const g = await one('SELECT * FROM guilds WHERE id = ?', +b.gid || 0);
   if (!g) return err('Essa guilda não existe mais.');
   const cv = await one('SELECT conv FROM guild_ped WHERE guild_id = ? AND user_id = ?', g.id, u.id);
