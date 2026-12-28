@@ -6,7 +6,7 @@ import { ADMF, CH, ACCT } from '../servicos/conta.js';
 import { MONSTERS } from '../dados/monstros.js';
 import { SLOTS, GEMS } from '../dados/itens.js';
 import { dgNova } from '../dados/dungeons/niveis.js';
-import { DUNGEONS } from '../dados/dungeons/dungeons.js';
+import { DUNGEONS, dgCaverna } from '../dados/dungeons/dungeons.js';
 import { P, now } from '../core/estado.js';
 import { ring, burst, proj, rnd, efeet } from '../motor/efeitos/particulas.js';
 import { ent } from '../jogo/mundo/mapas.js';
@@ -47,7 +47,7 @@ const isAdm = () => !!(ACCT && ACCT.adm);
 const DUN_ORIG = JSON.parse(JSON.stringify(DUNGEONS)),
   MON_ORIG = JSON.parse(JSON.stringify(MONSTERS)); // originais, para voltar atrás ao vivo
 for (const [k, v] of Object.entries(lsGet(ADM_LS.m, {}))) MONSTERS[k] = v;
-for (const d of lsGet(ADM_LS.d, []).map(dgNova)) {
+for (const d of lsGet(ADM_LS.d, []).map(d => dgCaverna(dgNova(d)))) {
   const i = DUNGEONS.findIndex(x => x.id === d.id);
   if (i >= 0) DUNGEONS[i] = d;
   else DUNGEONS.push(d);

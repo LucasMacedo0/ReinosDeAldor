@@ -168,50 +168,17 @@ const DUNGEONS = [
   },
   {
     id: 'natal',
+    cav: 'natal',
     nome: 'Oficina Gelada do Krampus',
     nivel: 1,
     tema: 'natal',
     nivelPorAndar: 1,
     killsPorAndar: 50,
     maxMonstros: 14,
-    monstros: ['floco', 'urso_polar', 'esqueleto_gelo'],
+    monstros: ['floco', 'urso_polar', 'esqueleto_gelo', 'duende_ladrao', 'boneco_maldito', 'rena_sombria'],
     chefe: 'krampus',
     evento: { mes: 12, escala: true },
     descricao: 'Evento de Natal: recupere os presentes que o Krampus roubou. Os monstros têm o seu nível.',
-    mapa: [
-      '##############################################',
-      '##############################################',
-      '############T##T##T###########################',
-      '###########...........#############T##T#######',
-      '###########..........,############o....,.#####',
-      '###########...m.....m......#######..m..m.#####',
-      '###########..m....m,........######o....m.#####',
-      '###########o....m..m........######..,m...#####',
-      '###########o.......,.o###...######o..,m..#####',
-      '###############...#######...######.......#####',
-      '###############...#######...######.......#####',
-      '###############...####T##...T#####.......#####',
-      '###############...###........,.#####...#######',
-      '###############...###..m.m.....#####...#######',
-      '###############...###.,c~~~~c..#####...#######',
-      '########T##T##T...###o.m~~~~...#####...#######',
-      '#######...........###.mc,..mc.o#####...#######',
-      '#######...........###.mm.......#####...#######',
-      '#######...........###o...,.....#####...#######',
-      '#######..X.P......######...#########...#######',
-      '#######..........#######...########T...#######',
-      '#######.........#####T##...T######........####',
-      '####################...........###.b....b.####',
-      '####################.m.......m.###....B...####',
-      '####################,.c.....c.o###...cc...####',
-      '####################.m....................####',
-      '####################..m...m........b....b.####',
-      '####################..c.....c.o...........####',
-      '####################...m...m.m.###############',
-      '####################.,.........###############',
-      '##############################################',
-      '##############################################',
-    ],
   },
 ];
 for (const d of DUNGEONS)
@@ -219,7 +186,21 @@ for (const d of DUNGEONS)
     d.nivel = DG_NV[d.id][0];
     d.nivelPorAndar = DG_NV[d.id][1];
     d.dv = 97;
-    if (d.cav) d.mapa = mapaCaverna(d.cav, 0);
   } // os níveis e a dificuldade ficam em js/data/dgniveis.js
+for (const d of DUNGEONS) if (d.cav) d.mapa = mapaCaverna(d.cav, 0);
+/* dungeon guardada pelo ADM antes da v160: os andares viram caverna também (nível, chefe e monstros dele continuam).
+   O que for editado daqui em diante já é salvo com `cav` e fica como ele deixar */
+const DE_FABRICA = Object.fromEntries(
+  DUNGEONS.filter(d => d.cav).map(d => [d.id, { cav: d.cav, mapa: d.mapa, mobs: d.mobs, descricao: d.descricao }]),
+);
+function dgCaverna(d) {
+  const F = d && DE_FABRICA[d.id];
+  if (!F || d.cav) return d;
+  const andares = (d.andares || []).map(a => {
+    const { mapa, deco, ...resto } = a || {};
+    return resto;
+  });
+  return { ...d, ...F, mobs: { ...F.mobs, ...d.mobs }, andares };
+}
 
-export { DUNGEONS };
+export { DUNGEONS, dgCaverna };

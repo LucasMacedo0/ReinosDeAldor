@@ -431,6 +431,51 @@ const CAV = {
     salpico: ['#c8a040', '#3a5860', '#243a42', '#e8c860'],
   },
 };
+CAV.natal = {
+  andares: [
+    'Porta dos Fundos',
+    'Esteira Parada',
+    'Depósito de Neve',
+    'Presentes Roubados',
+    'Pinheiral Preso',
+    'Estábulo Sombrio',
+    'Sala dos Bonecos',
+    'Forno Apagado',
+    'Pilha de Sacos',
+    'Sala do Krampus',
+  ],
+  agua: 0.3,
+  colunas: 0.3,
+  beira: [
+    'd:xtree0',
+    'x:ar_pinheiro_neve',
+    'x:en_caixa_presentes',
+    'd:crates0',
+    'x:cristal_azul',
+    'x:lenha',
+    'd:spikeI',
+    'x:sacos',
+    'x:en_caixa_presentes',
+  ],
+  meio: ['x:ch_neve_monte', 'x:ch_pedrinhas', 'x:ch_neve_monte', 'd:bones'],
+  marco: [
+    ['x:trono', 0, -3],
+    ['x:ar_pinheiro_neve', -4, -3],
+    ['x:ar_pinheiro_neve', 4, -3],
+    ['x:en_caixa_presentes', -2, -3],
+    ['x:en_caixa_presentes', 2, -3],
+    ['x:en_caixa_presentes', -5, 2],
+    ['x:en_caixa_presentes', 5, 2],
+    ['x:tesouro', 4, 3],
+    ['x:ch_tapete_redondo_vermelho', 0, 0],
+  ],
+  luz: [
+    [255, 190, 120],
+    [255, 110, 100],
+    [130, 220, 150],
+  ],
+  salpico: ['#f4f8ff', '#c8d4e4', '#a83a3a'],
+};
 /* sorteio fixo pela semente: o mesmo andar sai igual para todo mundo */
 function semente(txt) {
   let a = 2166136261;

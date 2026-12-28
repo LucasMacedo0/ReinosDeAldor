@@ -10,7 +10,7 @@ import { CLASSES } from '../dados/classes/base.js';
 import { MONSTERS } from '../dados/monstros.js';
 import { RARITIES, MATS } from '../dados/itens.js';
 import { dgNova, rarAte } from '../dados/dungeons/niveis.js';
-import { DUNGEONS } from '../dados/dungeons/dungeons.js';
+import { DUNGEONS, dgCaverna } from '../dados/dungeons/dungeons.js';
 import { RUN, MONS, now, P, MAP, $set_MONS, TX, CORPSES, $set_goal } from '../core/estado.js';
 import { sfx } from '../motor/audio.js';
 import { ensureSprites } from '../motor/carregador.js';
@@ -581,7 +581,7 @@ async function worldLive(k) {
   const J = v ? JSON.parse(v) : null;
   if (k === ADM_LS.d) {
     const L = JSON.parse(JSON.stringify(DUN_ORIG));
-    for (const d of (J || []).map(dgNova)) {
+    for (const d of (J || []).map(q => dgCaverna(dgNova(q)))) {
       const i = L.findIndex(x => x.id === d.id);
       if (i >= 0) L[i] = d;
       else L.push(d);
