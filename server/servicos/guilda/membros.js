@@ -45,7 +45,7 @@ async function cargo({ b, m, DB, one, pp, diz, nome, toca, ok, gid, pode, nao, a
   if (c === 3 && (await one('SELECT COUNT(*) AS n FROM guild_mem WHERE guild_id = ? AND cargo = 3', gid)).n >= 2)
     return err('A guilda pode ter até 2 sub-líderes.');
   await DB.batch([
-    pp('UPDATE guild_mem SET cargo = ? WHERE user_id = ? AND guild_id = ?', c, t.user_id, gid),
+    pp('UPDATE guild_mem SET cargo = ? WHERE user_id = ? AND guild_id = ? AND cargo < 4', c, t.user_id, gid),
     ...diz(gid, `${await nome(t.user_id)} agora é ${CARGOS[c]}.`),
   ]);
   await toca(gid);
@@ -56,11 +56,16 @@ async function lider({ u, DB, pp, diz, nome, toca, ok, gid, eu, pode, nao, alvo 
   if (!pode(4)) return nao;
   const t = await alvo();
   if (!t) return err('Escolha um membro.');
-  await DB.batch([
-    pp('UPDATE guild_mem SET cargo = 3 WHERE user_id = ? AND guild_id = ?', u.id, gid),
-    pp('UPDATE guild_mem SET cargo = 4 WHERE user_id = ? AND guild_id = ?', t.user_id, gid),
-    ...diz(gid, `${eu} passou a liderança para ${await nome(t.user_id)}.`),
-  ]);
+  /* as duas trocas numa gravação só, e só se quem passa ainda é o líder e o outro ainda está na guilda: dois pedidos
+     juntos deixavam a guilda com dois líderes */
+  const r = await pp(
+    'UPDATE guild_mem SET cargo = CASE WHEN user_id = ?2 THEN 4 ELSE 3 END WHERE guild_id = ?3 AND user_id IN (?1, ?2) AND (SELECT COUNT(*) FROM guild_mem WHERE guild_id = ?3 AND (user_id = ?2 OR (user_id = ?1 AND cargo = 4))) = 2',
+    u.id,
+    t.user_id,
+    gid,
+  ).run();
+  if (!r.meta.changes) return err('Tente de novo.', 409);
+  await DB.batch(diz(gid, `${eu} passou a liderança para ${await nome(t.user_id)}.`));
   await toca(gid);
   return ok();
 }

@@ -94,8 +94,9 @@ export const LabirintoMundo = {
       m.entra(a.uid, a.name, a.cls);
       S.jogam.set(a.uid, a.cid || '');
       S.looks[a.uid] = (this.info.get(a.uid) || {}).look || null;
-      if (a.sv || a.tr) {
+      if (a.sv || a.tr || a.q) {
         const tr = a.tr;
+        a.q = 0; // sai também da fila do PvP
         delete a.sv;
         delete a.tr;
         w.serializeAttachment(a);
@@ -194,6 +195,7 @@ export const LabirintoMundo = {
         ([, b]) =>
           b.name &&
           b.cid &&
+          !b.match &&
           (C.quem.get(b.uid) || {}).ok &&
           b.party === C.party &&
           !this.emEvento(b.uid) &&

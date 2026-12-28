@@ -39,7 +39,7 @@ import {
   $set_ch_,
   $set_cw,
 } from '../../core/estado.js';
-import { brilhoTex, luzTex, txtQ, textoPronto, APPLE, CELULAR } from './carimbos.js';
+import { brilhoTex, luzTex, txtQ, textoPronto, brilhaEm, zoomFirme, LuzGrande, APPLE, CELULAR } from './carimbos.js';
 import { spriteTop, drawSprite } from '../personagem/sprites.js';
 import { luzesDe, fumacasDe, chamasDe, drawObj, drawObjAnim, objBox, objsVis } from './objetos.js';
 import { tex, drawGround } from './chao.js';
@@ -288,11 +288,16 @@ function cantos(on) {
 function brilhosDoDia() {
   if (!gq().glow) return;
   const L = luzesDe(MAP),
+    q = zoom * dpr,
+    firme = zoomFirme(q),
+    /* o tamanho é fixo (a imagem já vem pronta nele); quem treme é a força da luz */
     poe = (x, y, r, c, a) => {
       if (x < camX - r || x > camX + vw + r || y < camY - r || y > camY + vh + r) return;
       ctx.globalAlpha = a;
-      ctx.drawImage(brilhoTex(c[0], c[1], c[2]), x - r, y - r, r * 2, r * 2);
+      brilhaEm(ctx, brilhoTex(c[0], c[1], c[2]), (x - r - camX) * q, (y - r - camY) * q, r * 2 * q, r * 2 * q, firme);
     };
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = 'lighter';
   for (const l of L) {
     if (l.n || l.lq || !l.c) continue; // acesa só de noite
@@ -301,13 +306,14 @@ function brilhosDoDia() {
       : l.p !== undefined
         ? 0.8 + 0.25 * Math.sin(now / 520 + l.p)
         : 1;
-    poe(l.x, l.y, l.r * 0.75 * fl, l.c, (l.f ? 0.2 : 0.12) * 0.4);
+    poe(l.x, l.y, l.r * 0.75 * (l.f ? 0.88 : l.p !== undefined ? 0.8 : 1), l.c, (l.f ? 0.2 : 0.12) * 0.4 * fl);
   }
   if (MAP.portals) for (const p of MAP.portals) poe(p.px, p.py - 50, 142, [70, 210, 255], 0.08);
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
 }
 let VIG = null;
+/* v153, computador: a luz já esticada no tamanho da tela (carimbos.js) */
+const LUZG = new LuzGrande();
 const LUZ9 = { m: 40, n: 9, x: 0, y: 0, vw: 0, M: null, lit: false };
 function resize() {
   const r = cv.getBoundingClientRect();
@@ -699,6 +705,7 @@ function render() {
   const LM = LUZ9.m,
     dia = MAP.kind === 'city' && !MAP.inside && amb[3] < 0.06 && !FX.lit;
   cantos(dia);
+  const grande = !CELULAR && !APPLE;
   const novaLuz =
     !dia &&
     (!LM ||
@@ -710,6 +717,7 @@ function render() {
       Math.abs(camX - LM - LUZ9.x) > LM - 2 ||
       Math.abs(camY - LM - LUZ9.y) > LM - 2);
   if (dia) {
+    if (LUZG.pronta) LUZG.solta();
     LUZ9.M = null; // ao escurecer, o mapa de luz é feito na hora
     brilhosDoDia();
   }
@@ -818,7 +826,10 @@ function render() {
   }
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'low';
-  if (!dia) ctx.drawImage(lc, LUZ9.x, LUZ9.y, vw + LM * 2, vh + LM * 2);
+  if (grande && !dia) {
+    if (novaLuz || LUZG.q !== q) LUZG.nova(lc, LUZ9.x, LUZ9.y, vw + LM * 2, vh + LM * 2, q);
+    LUZG.cola(ctx, Math.round(camX * q), Math.round(camY * q));
+  } else if (!dia) ctx.drawImage(lc, LUZ9.x, LUZ9.y, vw + LM * 2, vh + LM * 2);
   ctx.setTransform(q, 0, 0, q, -camX * q, -camY * q);
   if (MAP.portals)
     for (const p of MAP.portals) {

@@ -38,10 +38,12 @@ async function sobe({ DB, now, run, diz, toca, ok, gid, g, eu, pode, nao }) {
   if (g.sobe) return err('A guilda já está subindo de nível.');
   if (g.xp < xpG(g.lvl)) return err('Falta experiência da guilda.');
   const r = await run(
-    'UPDATE guilds SET ouro = ouro - ?1, sobe = ?2 WHERE id = ?3 AND sobe = 0 AND ouro >= ?1',
+    'UPDATE guilds SET ouro = ouro - ?1, sobe = ?2 WHERE id = ?3 AND sobe = 0 AND ouro >= ?1 AND lvl = ?4 AND xp >= ?5',
     ouroG(g.lvl),
     now + tempoG(g.lvl),
     gid,
+    g.lvl,
+    xpG(g.lvl),
   );
   if (!r.meta.changes) return err('Falta ouro no cofre da guilda.');
   await DB.batch(diz(gid, `${eu} começou a subir a guilda para o nível ${g.lvl + 1}.`));

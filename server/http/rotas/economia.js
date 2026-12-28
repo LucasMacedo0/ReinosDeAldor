@@ -39,6 +39,7 @@ async function cassino({ req, env, u }) {
     pend = C.q.filter(q => q[0] > cn),
     tem =
       (+r.f || 0) + (+r.g || 0) / 10 + pend.reduce((a, q) => a + q[1], 0) / 10 + Math.max(0, (s.b || {}).w || 0) / 10,
+    mesa = JSON.stringify(s.bj || null),
     J = joga(b, s.bj, tem);
   if (J.erro) return err(J.erro);
   let n = C.n;
@@ -46,10 +47,13 @@ async function cassino({ req, env, u }) {
     n++;
     pend.push([n, J.delta * 10, now]);
   }
+  /* v153: a mão da mesa também precisa ser a mesma que foi lida. Sem isso, um pedido de "ver" mandado junto com a jogada
+     devolvia as cartas antigas e desfazia uma mão perdida */
+  if (b.jogo === 'cartas' && b.q === 'ver') return json({ ...J.r, delta: 0, n });
   const up = await env.DB.prepare(
-    "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.cas', json(?), '$.bj', json(?)) WHERE user_id = ? AND id = ? AND COALESCE(json_extract(srv, '$.cas.n'), 0) = ?",
+    "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.cas', json(?), '$.bj', json(?)) WHERE user_id = ? AND id = ? AND COALESCE(json_extract(srv, '$.cas.n'), 0) = ? AND COALESCE(json_extract(srv, '$.bj'), 'null') = ?",
   )
-    .bind(JSON.stringify({ n, q: junta(pend) }), JSON.stringify(J.bj || null), u.id, id, C.n)
+    .bind(JSON.stringify({ n, q: junta(pend) }), JSON.stringify(J.bj || null), u.id, id, C.n, mesa)
     .run();
   if (!up.meta.changes) return err('Tente de novo.', 409);
   return json({ ...J.r, delta: J.delta, n });

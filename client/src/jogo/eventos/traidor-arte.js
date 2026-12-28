@@ -1,6 +1,7 @@
 /* O Traidor: desenhos feitos por código (selos, itens, sombras, grade da porta) e a escuridão do castelo. */
 import './sobrevivencia-arte.js'; // ordem de carga
 import { now } from '../../core/estado.js';
+import { LuzGrande, escuroNaTela } from '../../motor/desenho/carimbos.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
 
 const T = 32;
@@ -208,6 +209,8 @@ export function trRuna(g, i, z = 1) {
 /* ---------- escuridão ----------
    A luz sai de quem joga e para na parede. A máscara é pequena e esticada: fica macia e pesa pouco. */
 let MASC = null;
+const ESCURO = new LuzGrande();
+export const trSoltaLuz = () => ESCURO.solta();
 export function trEscuro(g, eu, raio, tapa, ox, oy, vw, vh, forca) {
   const k = 0.25;
   MASC = MASC || document.createElement('canvas');
@@ -246,6 +249,5 @@ export function trEscuro(g, eu, raio, tapa, ox, oy, vw, vh, forca) {
   }
   m.closePath();
   m.fill();
-  g.imageSmoothingEnabled = true;
-  g.drawImage(MASC, 0, 0, w, h, ox, oy, w / k, h / k);
+  escuroNaTela(ESCURO, g, MASC, ox, oy, w / k, h / k);
 }

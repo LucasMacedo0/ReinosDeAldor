@@ -721,6 +721,180 @@ await caso('imortal: quem não cai depois de tomar a vida inteira perde e o ADM 
   await b.fecha();
 });
 
+grupo('T8. Lixo em toda mensagem e em toda rota');
+const RUIM = [
+    null,
+    -1,
+    1e999,
+    NaN,
+    1.5,
+    'x',
+    '__proto__',
+    true,
+    [],
+    [null],
+    [[]],
+    {},
+    { a: { b: [1] } },
+    'é'.repeat(900),
+  ],
+  CAMPOS =
+    'id to k m L d x y s v p c n i r u w e o h t0 name text snap eq ts map cls spec lvl look cos pet cid q z uid item b g'.split(
+      ' ',
+    );
+await caso('cada mensagem do tempo real com lixo em todos os campos: ninguém cai e o servidor segue', async () => {
+  const fs2 = await import('node:fs'),
+    raiz = new URL('../../../server/duraveis/', import.meta.url),
+    T = new Set();
+  for (const p of ['world', 'partidas'])
+    for (const a of fs2.readdirSync(new URL(p, raiz))) {
+      const t = fs2.readFileSync(new URL(p + '/' + a, raiz), 'utf8'),
+        i = t.indexOf('export const mensagens');
+      for (const x of (i < 0 ? '' : t.slice(i)).matchAll(/^ {2}(?:async )?([a-z0-9]+)\(\{/gm)) T.add(x[1]);
+      for (const x of t.matchAll(/m\.t === '([a-z0-9]+)'|case '([a-z0-9]+)':/g)) T.add(x[1] || x[2]);
+    }
+  certo(T.size > 50, 'achou só ' + T.size);
+  const a = await (await gente('lixeiro')).entra(),
+    b = await (await gente('vizinho')).entra();
+  for (const q of [a, b]) q.manda({ t: 'pos', map: 'c:aurora', x: 120, y: 118, dir: 0 });
+  await espera(300);
+  for (const t of T)
+    for (const v of RUIM) {
+      const o = { t };
+      for (const c of CAMPOS) if (!(t === 'hello' && c === 'cid')) o[c] = v;
+      a.manda(o);
+      await espera(22);
+    }
+  await espera(800);
+  igual([a.fechou, b.fechou], [null, null], 'alguém caiu');
+  for (const q of [a, b]) {
+    q.limpa();
+    q.manda({ t: 'ping' });
+    await q.ve('pong');
+  }
+  await a.fecha();
+  await b.fecha();
+});
+await caso('cada rota de jogador com lixo em todos os campos nunca dá 500', async () => {
+  const ruins = new Set(),
+    A = {
+      cassino: [
+        { jogo: 'dados', q: 'alto' },
+        { jogo: 'roleta', q: 'n' },
+        { jogo: 'cartas', q: 'deal' },
+      ],
+      contrato: [{}, { cls: 'mago' }],
+      viajante: [{}],
+      petskin: [{}],
+      temporada: [{}, { act: 'pegar' }, { act: 'trocar' }, { act: 'comprar' }],
+      festa: [{}],
+      friends: [{ act: 'add' }, { act: 'del' }],
+      presentes: [{ a: 'manda' }, { a: 'abre' }],
+      gift: [{}],
+      report: [{ why: 'teste de lixo' }],
+      evfim: [{}],
+      entrar: [{}],
+      restore: [{}],
+      guilda:
+        'cria pede aceitaConv recusaConv desiste edita sobe salao doa bencao compra meta expIni expFim recado recadoTira convida aceita recusa cargo lider expulsa sai'
+          .split(' ')
+          .map(a => ({ a })),
+    },
+    C =
+      'id v q num k i cls name para tipo item eu cid p code nome icone gid uid cargo txt aviso modo bid old fora b'.split(
+        ' ',
+      );
+  for (const dono of [0, 1]) {
+    const q = dono ? D : await gente('rota');
+    for (const p in A)
+      for (const base of A[p]) {
+        if (dono && (p !== 'guilda' || ['sai', 'lider', 'edita'].includes(base.a))) continue;
+        for (const v of RUIM) {
+          q.ip = `10.9.${(Math.random() * 250) | 0}.${1 + ((Math.random() * 250) | 0)}`;
+          const o = {};
+          for (const c of C) o[c] = v;
+          Object.assign(o, base);
+          const r = await q.cru('POST', '/api/' + p, JSON.stringify(o));
+          if (r.status >= 500) ruins.add(p + ' ' + JSON.stringify(base) + ' ' + JSON.stringify(v).slice(0, 20));
+          /* só o personagem de verdade, com lixo no resto */
+          const r2 = await q.cru('POST', '/api/' + p, JSON.stringify({ ...o, id: q.c.id, eu: q.c.id, cid: q.c.id }));
+          if (r2.status >= 500) ruins.add(p + ' com id ' + JSON.stringify(base) + ' ' + JSON.stringify(v).slice(0, 20));
+        }
+      }
+  }
+  const q = await gente('busca');
+  for (const p of [
+    'casa?u=',
+    'comparar?eu=' + q.c.id + '&id=',
+    'presentes?para=',
+    'rank?t=',
+    'ranks?t=',
+    'guildas?q=',
+    'backups?uid=',
+    'world/',
+    'me?x=',
+  ])
+    for (const v of ['', '-1', '1e999', 'NaN', '%00', "'", '__proto__', '[]', '9'.repeat(40), '%F0%9F%98%80'])
+      if ((await q.cru('GET', '/api/' + p + v)).status >= 500) ruins.add('GET ' + p + v);
+  igual([...ruins], []);
+});
+grupo('T9. Pedidos ao mesmo tempo (v153)');
+await caso('liderança: dois pedidos juntos deixam um líder só', async () => {
+  const L = await gente('chefe', { gold: 5e5, lvl: 30 }),
+    um = await gente('vice'),
+    dois = await gente('outro');
+  /* o nível salvo pode ter sido cortado: a guilda é criada pelo ADM e passada para quem lidera */
+  if (!(await D.pronto('GET', 'guilda')).g)
+    await D.pronto('POST', 'guilda', {
+      a: 'cria',
+      nome: 'Trono ' + letras(6),
+      icone: '0.1.2.0.3.4',
+      id: cD.id,
+      livre: 1,
+    });
+  const g = (await D.pronto('GET', 'guilda')).g;
+  await D.pronto('POST', 'guilda', { a: 'edita', modo: 0 });
+  for (const q of [L, um, dois]) igual((await q.api('POST', 'guilda', { a: 'pede', gid: g.id })).st, 200);
+  const de = async q => (await D.pronto('GET', 'guilda')).mem.find(m => m.n === q.c.name).id;
+  const ids = [await de(L), await de(um), await de(dois)];
+  await D.pronto('POST', 'guilda', { a: 'lider', uid: ids[0] });
+  await Promise.all([1, 2, 1, 2].map(i => L.api('POST', 'guilda', { a: 'lider', uid: ids[i] })));
+  const M = (await L.pronto('GET', 'guilda')).mem;
+  igual(M.filter(m => m.cargo === 4).length, 1, 'líderes');
+});
+await caso('cartas: "ver" junto com a jogada não traz a mão de volta', async () => {
+  const q = await gente('baralho', { fichas: 500 });
+  const joga = o => q.api('POST', 'cassino', { id: q.c.id, jogo: 'cartas', ...o });
+  for (let vez = 0; vez < 6; vez++) {
+    await espera(380);
+    const r = await joga({ q: 'deal', v: 10 });
+    igual(r.st, 200, JSON.stringify(r.d));
+    if (r.d.fim) continue;
+    await espera(380);
+    const p = joga({ q: 'stand' }),
+      f = await p;
+    igual(f.d.fim, 1);
+    await espera(380);
+    igual((await joga({ q: 'ver' })).st, 400, 'a mão continuou na mesa');
+  }
+});
+await caso('quem está no labirinto não é puxado para uma luta', async () => {
+  const a = await (await gente('perdido')).entra(),
+    b = await (await gente('lutador')).entra();
+  a.manda({ t: 'pq', eq: true, snap: {} });
+  await a.ve('pqok');
+  a.manda({ t: 'lb', k: 'so' });
+  await a.ve(m => m.t === 'lb' && m.k === 'ini');
+  b.manda({ t: 'pq', eq: true, snap: {} });
+  await b.ve('pqok');
+  await a.naoVe('pm', 500);
+  a.manda({ t: 'pq', eq: true, snap: {} });
+  await a.ve('note');
+  await a.naoVe('pm', 300);
+  await a.fecha();
+  await b.fecha();
+});
+
 for (const q of [D]) await q.fecha();
 console.log(`\n${R.ok} passaram, ${R.falhas.length} falharam em ${Math.round((Date.now() - R.t0) / 1000)} s`);
 for (const f of R.falhas) console.log(' - ' + f);

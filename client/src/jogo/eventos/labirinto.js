@@ -11,7 +11,7 @@ import { drawSprite } from '../../motor/personagem/sprites.js';
 import { ensureSprites } from '../../motor/carregador.js';
 import { MONSTERS } from '../../dados/monstros.js';
 import { monSprite } from '../combate/monstros.js';
-import { textoPronto } from '../../motor/desenho/carimbos.js';
+import { LuzGrande, escuroNaTela, textoPronto } from '../../motor/desenho/carimbos.js';
 import { drawObj, objBox, objSrc } from '../../motor/desenho/objetos.js';
 import { flames, gq } from '../../motor/desenho/quadro.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
@@ -312,6 +312,7 @@ function fecha() {
   EST.jogo = null;
   window.SV_ON = !!svLuta();
   L.el.remove();
+  ESCURO.solta();
   lbSolta();
 }
 function manda(o) {
@@ -704,7 +705,14 @@ function desenha() {
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = '#05080a';
   g.fillRect(0, 0, c.width, c.height);
-  lbFundo(g, p, qz, ox, oy, vw, vh, par);
+  if (!lbFundo(g, p, qz, ox, oy, vw, vh, par, 1)) {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#d8e0c8';
+    g.font = '700 17px Cinzel, serif';
+    g.textAlign = 'center';
+    g.fillText('Entrando no labirinto…', W / 2, H / 2);
+    return;
+  }
   /* chão que mexe: espinhos, círculo e fogueiras */
   const tp = t - L.t0,
     ordem = [];
@@ -836,6 +844,7 @@ function desenha() {
 }
 /* a luz sai de quem joga e para na parede */
 let MASC = null;
+const ESCURO = new LuzGrande();
 function lbEscuro(g, L, eu, tapa, ox, oy, vw, vh) {
   const k = 0.25,
     raio = L.raio,
@@ -882,8 +891,7 @@ function lbEscuro(g, L, eu, tapa, ox, oy, vw, vh) {
   }
   m.imageSmoothingEnabled = true;
   m.drawImage(L.nevoa, 0, -10, LB.W * T, LB.H * T);
-  g.imageSmoothingEnabled = true;
-  g.drawImage(MASC, 0, 0, w, h, ox, oy, w / k, h / k);
+  escuroNaTela(ESCURO, g, MASC, ox, oy, w / k, h / k);
 }
 function barra(g, x, y, w, v, cor) {
   g.fillStyle = 'rgba(0,0,0,.72)';

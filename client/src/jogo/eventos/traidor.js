@@ -17,7 +17,7 @@ import { EV_TITS } from '../../dados/eventos.js';
 import { evGanhou } from './eventos.js';
 import { fecha as fechaArena, pessoa, svLuta } from './sobrevivencia.js';
 import { svChao, svLuzes, svPalco, svPeca, svPecas } from './sobrevivencia-arte.js';
-import { COR, trEscuro, trGrade, trItem, trRuna, trSelo, trSombra, trVela } from './traidor-arte.js';
+import { COR, trEscuro, trGrade, trSoltaLuz, trItem, trRuna, trSelo, trSombra, trVela } from './traidor-arte.js';
 import { ESPELHOS, PORTAS, SALAS, SELOS, SINO, VELAS, castelo, salaDe } from '../../compartilhado/traidor-castelo.js';
 import { PODERES, TR, Traidor } from '../../compartilhado/traidor-motor.js';
 import { Bonecos, NOMES_TESTE, escolhePapel } from '../../compartilhado/traidor-bonecos.js';
@@ -275,6 +275,7 @@ function fecha() {
   EST.jogo = null;
   window.SV_ON = !!svLuta();
   L.el.remove();
+  trSoltaLuz();
 }
 function manda(o) {
   const L = EST.jogo;

@@ -41,6 +41,100 @@ function brilhoTex(r, g, b) {
   x.fillRect(0, 0, 128, 128);
   return (CARIMBO[k] = c);
 }
+/* v153: esticar imagem com suavização é o que mais pesa num quadro; colar uma já do tamanho certo custa uns 15% disso.
+   naEscala guarda a imagem no tamanho exato em que ela aparece na tela (w, h em pontos da tela) */
+const ESCALA = { id: new WeakMap(), n: 0, M: new Map(), px: 0 };
+function naEscala(im, w, h) {
+  w = Math.max(1, Math.round(w));
+  h = Math.max(1, Math.round(h));
+  let i = ESCALA.id.get(im);
+  if (!i) ESCALA.id.set(im, (i = ++ESCALA.n));
+  const ch = i + '|' + w + '|' + h;
+  let c = ESCALA.M.get(ch);
+  if (c) return c;
+  if (ESCALA.px > 8e6) {
+    ESCALA.M.clear();
+    ESCALA.px = 0;
+  }
+  c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'low';
+  g.drawImage(im, 0, 0, w, h);
+  ESCALA.M.set(ch, c);
+  ESCALA.px += w * h;
+  return c;
+}
+/* brilho redondo somado à tela: g já está em pontos da tela, com 'lighter' ligado. Com o zoom mexendo o tamanho muda a cada
+   quadro: aí não vale a pena guardar */
+const ZOOM_ANT = { q: 0 };
+const zoomFirme = q => {
+  const ok = ZOOM_ANT.q === q;
+  ZOOM_ANT.q = q;
+  return ok;
+};
+function brilhaEm(g, im, x, y, w, h, firme) {
+  if (firme) {
+    const c = naEscala(im, w, h);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(c, Math.round(x), Math.round(y));
+  } else {
+    g.imageSmoothingEnabled = true;
+    g.drawImage(im, x, y, w, h);
+  }
+}
+/* a luz da tela inteira é um mapa pequeno esticado com suavização. Agora ele é suavizado só até metade do tamanho da tela
+   (e só quando muda) e dobrado sem suavizar na hora de colar: numa luz macia não dá para ver a diferença, e o quadro
+   gasta bem menos. No celular e no Safari a placa de vídeo já estica de graça: continua direto */
+class LuzGrande {
+  constructor() {
+    this.c = null;
+    this.pronta = false;
+  }
+  solta() {
+    if (this.c) this.c.width = this.c.height = 1;
+    this.pronta = false;
+  }
+  /* im cobre o pedaço do mundo que começa em (x, y) e mede larg × alt; q = pontos da tela por ponto do mundo */
+  nova(im, x, y, larg, alt, q) {
+    const w = Math.max(1, Math.round((larg * q) / 2)),
+      h = Math.max(1, Math.round((alt * q) / 2)),
+      c = (this.c = this.c || document.createElement('canvas'));
+    if (c.width !== w || c.height !== h) {
+      c.width = w;
+      c.height = h;
+    }
+    const g = c.getContext('2d');
+    g.globalCompositeOperation = 'copy';
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'low';
+    g.drawImage(im, 0, 0, w, h);
+    this.pronta = true;
+    Object.assign(this, { x, y, q });
+  }
+  /* cx, cy = canto da câmera em pontos da tela */
+  cola(g, cx, cy) {
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.imageSmoothingEnabled = false;
+    const { c, q } = this;
+    g.drawImage(c, Math.round(this.x * q) - cx, Math.round(this.y * q) - cy, c.width * 2, c.height * 2);
+    g.restore();
+  }
+}
+/* escuridão dos eventos (Traidor e Labirinto): im cobre o mundo a partir de (ox, oy) e mede larg × alt */
+function escuroNaTela(G, g, im, ox, oy, larg, alt) {
+  if (CELULAR || APPLE) {
+    g.imageSmoothingEnabled = true;
+    g.drawImage(im, ox, oy, larg, alt);
+    return;
+  }
+  const q = g.getTransform().a;
+  G.nova(im, ox, oy, larg, alt, q);
+  G.cola(g, Math.round(ox * q), Math.round(oy * q));
+}
 /* sombra oval dos personagens */
 function sombraTex() {
   if (CARIMBO.sombra) return CARIMBO.sombra;
@@ -138,7 +232,25 @@ function larg(el, v) {
   }
 }
 
-export { sombraTex, TINGIDA, folhaGelo, sombra, APPLE, CELULAR, brilhoTex, luzTex, txtQ, textoPronto, poeH, poe, larg };
+export {
+  sombraTex,
+  TINGIDA,
+  folhaGelo,
+  sombra,
+  APPLE,
+  CELULAR,
+  brilhoTex,
+  luzTex,
+  txtQ,
+  textoPronto,
+  poeH,
+  poe,
+  larg,
+  brilhaEm,
+  zoomFirme,
+  LuzGrande,
+  escuroNaTela,
+};
 export function $set_sombraTex(v) {
   return (sombraTex = v);
 }

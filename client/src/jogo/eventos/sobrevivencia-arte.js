@@ -3,6 +3,7 @@ import { now } from '../../core/estado.js';
 import { FLOORS } from '../../dados/pisos.js';
 import { objSrc, objBox, drawObj, luzesObj } from '../../motor/desenho/objetos.js';
 import { pisoIm } from '../../motor/desenho/chao.js';
+import { APPLE, CELULAR, brilhaEm, zoomFirme } from '../../motor/desenho/carimbos.js';
 import { flames, gq } from '../../motor/desenho/quadro.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
 import { CENARIOS, sorteio } from '../../compartilhado/cenarios.js';
@@ -490,6 +491,51 @@ export function svPalco(C) {
   }
   return palco;
 }
+/* v153, computador: o chão já no tamanho da tela, com uma sobra em volta. Só é esticado de novo ao andar uns passos */
+function chaoPronto(g, palco, c, k, ox, oy) {
+  const q = g.getTransform().a,
+    V = (palco.vista = palco.vista || { m: 160 }),
+    repete = V.g === g && V.qa === q; // desenho avulso (cartaz) ou zoom mexendo: direto
+  V.g = g;
+  V.qa = q;
+  if (!repete) return false;
+  const W = g.canvas.width,
+    H = g.canvas.height,
+    L = W + V.m * 2,
+    A = H + V.m * 2,
+    X = Math.round(ox * q),
+    Y = Math.round(oy * q);
+  if (
+    V.im !== c ||
+    V.q !== q ||
+    V.c.width !== L ||
+    V.c.height !== A ||
+    Math.abs(X - V.X) > V.m ||
+    Math.abs(Y - V.Y) > V.m
+  ) {
+    V.c = V.c || tela(1, 1);
+    V.c.width = L;
+    V.c.height = A;
+    Object.assign(V, { im: c, q, X, Y });
+    const v = V.c.getContext('2d'),
+      x0 = (X - V.m) / q,
+      y0 = (Y - V.m) / q,
+      x = Math.max(-MX, x0),
+      y = Math.max(-MY, y0),
+      w = Math.min(palco.C.W * T + MX, x0 + L / q) - x,
+      h = Math.min(palco.C.H * T + MB, y0 + A / q) - y;
+    v.setTransform(q, 0, 0, q, V.m - X, V.m - Y);
+    v.imageSmoothingEnabled = true;
+    v.drawImage(c, (x + MX) * k, (y + MY) * k, w * k, h * k, x, y, w, h);
+  }
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(V.c, X - V.X + V.m, Y - V.Y + V.m, W, H, 0, 0, W, H);
+  g.restore();
+  g.imageSmoothingEnabled = true;
+  return true;
+}
 export function svChao(g, palco, ox, oy, vw, vh) {
   const c = palco.chao,
     k = c.width / (palco.C.W * T + MX * 2),
@@ -498,6 +544,7 @@ export function svChao(g, palco, ox, oy, vw, vh) {
     w = Math.min(palco.C.W * T + MX, ox + vw) - x,
     h = Math.min(palco.C.H * T + MB, oy + vh) - y;
   if (w <= 0 || h <= 0) return;
+  if (!CELULAR && !APPLE && chaoPronto(g, palco, c, k, ox, oy)) return;
   g.imageSmoothingEnabled = true;
   g.drawImage(c, (x + MX) * k, (y + MY) * k, w * k, h * k, x, y, w, h);
 }
@@ -528,11 +575,24 @@ export function svLuzes(g, palco, ox, oy, vw, vh) {
     g.drawImage(flames('fire')[(f + ((q.x / 32) | 0)) % 4], q.x - 12 * s, q.y - 34 * s, 24 * s, 48 * s);
   }
   g.globalCompositeOperation = 'lighter';
+  const M = g.getTransform(),
+    firme = zoomFirme(M.a);
+  g.setTransform(1, 0, 0, 1, 0, 0);
   for (const l of palco.luzes) {
     if (l.x < ox - l.r || l.x > ox + vw + l.r || l.y < oy - l.r || l.y > oy + vh + l.r) continue;
     g.globalAlpha = 0.2 + 0.05 * Math.sin(now / 160 + l.x);
-    g.drawImage(glowTex(l.c), l.x - l.r, l.y - l.r * 0.8, l.r * 2, l.r * 1.6);
+    brilhaEm(
+      g,
+      glowTex(l.c),
+      (l.x - l.r) * M.a + M.e,
+      (l.y - l.r * 0.8) * M.d + M.f,
+      l.r * 2 * M.a,
+      l.r * 1.6 * M.d,
+      firme,
+    );
   }
+  g.setTransform(M);
+  g.imageSmoothingEnabled = true;
   const A1 = palco.ar;
   for (const p of A1.L) {
     /* posição sai do relógio: não guarda nem anda partícula por partícula */

@@ -45,31 +45,36 @@ export const Eventos = {
   async festaDa(b, s, k, venceu, ev, diaSv, campo = 'sv') {
     if (!b.cid) return null;
     try {
-      const r = await this.env.DB.prepare(
-        "SELECT json_extract(srv, '$.fe') AS fe FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
-      )
-        .bind(b.uid, b.cid)
-        .first();
-      if (!r) return null;
-      let fe = { s: 0, n: 0, w: {} };
-      try {
-        fe = { ...fe, ...JSON.parse(r.fe || '{}') };
-      } catch (e) {}
-      if (ev) {
-        if ((fe.u || []).includes(ev)) return null;
-        fe.u = [...(fe.u || []), ev].slice(-6);
+      /* v153: só grava se ninguém mexeu nos selos desde a leitura (dois eventos acabando juntos perdiam um dos prêmios) */
+      for (let vez = 0; vez < 4; vez++) {
+        const r = await this.env.DB.prepare(
+          "SELECT json_extract(srv, '$.fe') AS fe FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+        )
+          .bind(b.uid, b.cid)
+          .first();
+        if (!r) return null;
+        let fe = { s: 0, n: 0, w: {} };
+        try {
+          fe = { ...fe, ...JSON.parse(r.fe || '{}') };
+        } catch (e) {}
+        if (ev) {
+          if ((fe.u || []).includes(ev)) return null;
+          fe.u = [...(fe.u || []), ev].slice(-6);
+        }
+        fe.s += s;
+        /* arena de sobrevivência (sv) e O Traidor (tr): selos do dia, para o limite diário */
+        if (diaSv)
+          fe[campo] = [diaSv, (Array.isArray(fe[campo]) && fe[campo][0] === diaSv ? +fe[campo][1] || 0 : 0) + s];
+        fe.n++;
+        if (k && venceu) fe.w[k] = (fe.w[k] || 0) + 1;
+        const up = await this.env.DB.prepare(
+          "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.fe', json(?)) WHERE user_id = ? AND id = ? AND COALESCE(json_extract(srv, '$.fe'), '') = ?",
+        )
+          .bind(JSON.stringify(fe), b.uid, b.cid, r.fe || '')
+          .run();
+        if (up.meta.changes) return fe;
       }
-      fe.s += s;
-      /* arena de sobrevivência (sv) e O Traidor (tr): selos do dia, para o limite diário */
-      if (diaSv) fe[campo] = [diaSv, (Array.isArray(fe[campo]) && fe[campo][0] === diaSv ? +fe[campo][1] || 0 : 0) + s];
-      fe.n++;
-      if (k && venceu) fe.w[k] = (fe.w[k] || 0) + 1;
-      await this.env.DB.prepare(
-        "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.fe', json(?)) WHERE user_id = ? AND id = ?",
-      )
-        .bind(JSON.stringify(fe), b.uid, b.cid)
-        .run();
-      return fe;
+      return null;
     } catch (e) {
       this.falha('festa', e);
       return null;

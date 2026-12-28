@@ -334,8 +334,9 @@ const lad = id => {
     return p;
   };
 let AUX = null;
-/* pinta um pedaço do chão: x0, y0, w, h em pontos do mundo; g já está com a origem do mundo no lugar */
-function pintaChao(g, K, x0, y0, w, h) {
+/* pinta um pedaço do chão: x0, y0, w, h em pontos do mundo; g já está com a origem do mundo no lugar. Vai em etapas (yield):
+   o bloco que ainda não aparece é pintado um pouco por quadro, sem dar tranco */
+function* pintaChao(g, K, x0, y0, w, h) {
   const W = LB.W * T,
     H = LB.H * T,
     toca = (x, y, r) => x + r > x0 && y + r > y0 && x - r < x0 + w && y - r < y0 + h;
@@ -372,6 +373,7 @@ function pintaChao(g, K, x0, y0, w, h) {
     x.fillStyle = pad(x, q.id);
     x.fillRect(a0, b0, a1 - a0, b1 - b0);
     g.drawImage(AUX, 0, 0, lw, lh, a0, b0, lw / K, lh / K);
+    yield;
   }
   /* clareiras: roda de piso com beirada de pedra */
   const roda = (p, rx, ry, id, borda) => {
@@ -396,6 +398,7 @@ function pintaChao(g, K, x0, y0, w, h) {
     }
     g.restore();
   };
+  yield;
   for (const f of FOGOS) roda(f, 62, 50, 'terra', '#8a8070');
   roda(SELOS_LB[0], 70, 62, 'terra_arada', '');
   roda(SELOS_LB[1], 72, 62, 'marmore_verde', '#a8b088');
@@ -408,6 +411,7 @@ function pintaChao(g, K, x0, y0, w, h) {
     g.roundRect((ENTRADA.x - 1.4) * T, (ENTRADA.y - 2.4) * T, 2.8 * T, 5 * T, 14);
     g.fill();
   }
+  yield;
   /* água das ruínas */
   for (const i of AGUAS) {
     const m = meioCasa(i),
@@ -470,6 +474,7 @@ function pintaChao(g, K, x0, y0, w, h) {
     });
     g.globalAlpha = 1;
   }
+  yield;
   /* banho de cor de cada área */
   for (const [a, b, r, cor] of [
     [0.5, 0.05, 0.46, 'rgba(40,16,90,.42)'],
@@ -648,6 +653,7 @@ export function lbPalco() {
         if (PALCO !== p) return;
         for (const k in TEX) delete TEX[k];
         CUBO.clear();
+        p.entrou = 0;
         p.B.clear();
       }, 150);
     setTimeout(() => clearInterval(t), 15000);
@@ -678,19 +684,29 @@ export function lbSuja(p, x, y) {
     if (b) b.sujo = 1;
   }
 }
+function* chaoDe(p, b) {
+  const K = p.k,
+    c = tela(b.larg, b.alt),
+    g = c.getContext('2d', { alpha: false });
+  g.setTransform(K, 0, 0, K, -b.px, -b.py);
+  yield* pintaChao(g, K, b.px / K, b.py / K, b.larg / K, b.alt / K);
+  b.chao = c;
+  b.et = null;
+}
+/* anda uma etapa do bloco. Devolve verdadeiro quando o chão dele está pronto */
+function etapa(p, b) {
+  if (b.chao) return true;
+  (b.et = b.et || chaoDe(p, b)).next();
+  return !!b.chao;
+}
 function faz(p, b, par) {
   const K = p.k,
     X = b.x * BP,
     Y = b.y * BP,
     L = b.larg,
     A = b.alt;
-  if (!b.chao) {
-    b.chao = tela(L, A);
-    const g = b.chao.getContext('2d', { alpha: false });
-    g.setTransform(K, 0, 0, K, -b.px, -b.py);
-    pintaChao(g, K, b.px / K, b.py / K, L / K, A / K);
-    b.c = tela(L, A);
-  }
+  while (!etapa(p, b));
+  b.c = b.c || tela(L, A);
   const g = b.c.getContext('2d', { alpha: false });
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.drawImage(b.chao, 0, 0);
@@ -721,12 +737,13 @@ function faz(p, b, par) {
   b.sujo = 0;
 }
 /* cola os blocos da vista. q = pontos de tela por ponto do mundo; g fica com a origem do mundo */
-export function lbFundo(g, p, q, ox, oy, vw, vh, par) {
+export function lbFundo(g, p, q, ox, oy, vw, vh, par, calma) {
   const K = Math.min(3, q);
   if (p.q !== q) {
     p.B.clear();
     p.q = q;
     p.k = K;
+    p.entrou = 0;
   }
   p.n++;
   const x0 = Math.floor(ox / BP),
@@ -736,7 +753,7 @@ export function lbFundo(g, p, q, ox, oy, vw, vh, par) {
     dx = Math.round(ox * q),
     dy = Math.round(oy * q);
   let fiz = 0;
-  const pega = (x, y) => {
+  const acha = (x, y) => {
     const ch = x + ',' + y;
     let b = p.B.get(ch);
     if (!b) {
@@ -755,11 +772,30 @@ export function lbFundo(g, p, q, ox, oy, vw, vh, par) {
         }),
       );
     }
-    if (b.sujo) {
+    b.n = p.n;
+    return b;
+  };
+  /* acabou de entrar: monta o que aparece aos poucos, sem congelar a tela. Quem chama mostra o aviso enquanto isso */
+  if (calma && !p.entrou) {
+    const t0 = performance.now();
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        if (x < 0 || y < 0 || x * BL >= LB.W || y * BL >= LB.H) continue;
+        const b = acha(x, y);
+        while (!etapa(p, b)) if (performance.now() - t0 > 14) return false;
+        if (b.sujo) faz(p, b, par);
+        if (performance.now() - t0 > 14 && (x < x1 || y < y1)) return false;
+      }
+    p.entrou = 1;
+  }
+  /* quando as paredes mudam, vários blocos mudam juntos: refaz alguns por quadro (o desenho anterior fica um instante) */
+  const ini = performance.now();
+  const pega = (x, y) => {
+    const b = acha(x, y);
+    if (b.sujo && !(calma && b.c && performance.now() - ini > 9)) {
       faz(p, b, par);
       fiz++;
     }
-    b.n = p.n;
     return b;
   };
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -789,16 +825,20 @@ export function lbFundo(g, p, q, ox, oy, vw, vh, par) {
           b.n = p.n;
           continue;
         }
-        pega(x, y);
+        /* um pedacinho por quadro: primeiro o chão, em etapas; depois as paredes */
+        const v = acha(x, y);
+        if (v.chao) pega(x, y);
+        else etapa(p, v);
         break volta;
       }
   if (p.B.size > 36)
     for (const [ch, b] of p.B)
       if (b.n < p.n - 60) {
-        b.c.width = b.chao.width = 1;
+        for (const c of [b.c, b.chao]) if (c) c.width = 1;
         p.B.delete(ch);
         break;
       }
+  return true;
 }
 /* paredes e peças que passam na frente de quem está na lista (ordenada por k): entram na mesma fila */
 export function lbFrente(p, L, par) {
