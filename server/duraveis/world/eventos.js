@@ -1,5 +1,5 @@
 /* Eventos: o jogo manda os pontos; o servidor confere, junta a colocação e entrega os selos. */
-import { EV_GRANDE_P, EV_TIPOS, evHora, evPremio } from '../../regras.js';
+import { EV_CIDADE, EV_GRANDE_P, EV_TIPOS, evHora, evPremio, evRende } from '../../regras.js';
 import { clip } from '../../comum/texto.js';
 
 /* métodos do World */
@@ -32,12 +32,26 @@ export const Eventos = {
         const r = evPremio(e.k, b.ev[1], i + 1, L.length),
           fe = await this.festaDa(b, r.s, e.k, i === 0 && L.length > 1, id);
         if (!fe) return;
+        const g = await this.rende(b.uid, b.cid, (EV_TIPOS[e.k].dur * Math.min(1, b.ev[1] / EV_TIPOS[e.k].meta)) | 0);
         if (r.f)
           await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)')
             .bind(b.uid, r.f * 10, Date.now())
             .run();
         if (w)
-          this.send(w, { t: 'evfim', id, k: e.k, p: b.ev[1], pos: i + 1, n: L.length, s: r.s, f: r.f, L: top, fe });
+          this.send(w, {
+            t: 'evfim',
+            id,
+            k: e.k,
+            p: b.ev[1],
+            pos: i + 1,
+            n: L.length,
+            s: r.s,
+            f: r.f,
+            L: top,
+            fe,
+            cid: b.cid,
+            ...g,
+          });
       }),
     );
   },
@@ -80,11 +94,31 @@ export const Eventos = {
       return null;
     }
   },
+  /* v154: todo evento dá um pouco de experiência e ouro, pelo nível salvo e pelo tempo jogado. Fica guardado como prêmio
+     (grants): a conferência do salvamento aceita exatamente isso, uma vez */
+  async rende(uid, cid, seg) {
+    if (!cid || !(seg > 0)) return {};
+    try {
+      const r = await this.env.DB.prepare('SELECT lvl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0')
+        .bind(uid, cid)
+        .first();
+      if (!r) return {};
+      const v = evRende(r.lvl, seg);
+      if (!v.xp && !v.ouro) return {};
+      await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts, cid, xp) VALUES (?, ?, ?, ?, ?)')
+        .bind(uid, v.ouro, Date.now(), cid, v.xp)
+        .run();
+      return v;
+    } catch (e) {
+      this.falha('evento: xp e ouro', e);
+      return {};
+    }
+  },
   async festaGrande(ids) {
     for (const [w, b] of this.all())
       if (ids.includes(b.uid)) {
         const fe = await this.festaDa(b, EV_GRANDE_P.s);
-        if (fe) this.send(w, { t: 'evg', s: EV_GRANDE_P.s, fe });
+        if (fe) this.send(w, { t: 'evg', s: EV_GRANDE_P.s, fe, cid: b.cid, ...(await this.rende(b.uid, b.cid, 300)) });
       }
   },
 };
@@ -95,6 +129,8 @@ export const mensagensEventos = {
     const id = clip(m.id, 24),
       e = this.evDe(id, t);
     if (!e || t < e.ini || t > e.fim + 1500 || !a.name || (a.ev && a.ev[0] === id && a.ev[2])) return;
+    /* os eventos da hora são na praça de Valdória: ponto só vale para quem está lá, e não no meio de outra partida */
+    if (a.map !== 'c:' + EV_CIDADE || this.ocupado(a)) return;
     const Q = EV_TIPOS[e.k],
       v = Math.floor(Math.max(0, Math.min(Q.max, 25 + ((t - e.ini) / 1000) * Q.ritmo, +m.p || 0)));
     if (v > 0) {

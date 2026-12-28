@@ -1,9 +1,9 @@
 import '../mundo/viagem.js'; // ordem de carga
 import { SORTE } from '../heroi/saque.js';
 import { T, pick, ri, D4, cheb } from '../../core/util.js';
-import { OURO_DG, monStats } from '../../regras/atributos.js';
+import { DG_XP, OURO_DG, POUCO, monStats } from '../../regras/atributos.js';
 import { ADMF, CH } from '../../servicos/conta.js';
-import { dgDif } from '../../dados/dungeons/niveis.js';
+import { DG_NV, dgDif } from '../../dados/dungeons/niveis.js';
 import { P, RUN, MONS, now, MAP } from '../../core/estado.js';
 import { audioScene, sfx } from '../../motor/audio.js';
 import { spr } from '../../motor/carregador.js';
@@ -27,7 +27,13 @@ function makeMon(key, x, y, boss) {
     s = monStats(key, L, boss, M, RUN && RUN.fi ? RUN.fi.forca : 1),
     dif = RUN ? dgDif(RUN.d.id) : 1;
   s.gold *= dif * OURO_DG;
-  s.xp *= dif;
+  s.xp *= dif * (RUN && DG_NV[RUN.d.id] ? DG_XP : 1);
+  if (RUN && RUN.d.torre) {
+    /* Torre: a força é a do andar; o ganho é 5% do que um monstro do seu nível daria numa dungeon */
+    const q = monStats(key, CH.lvl, boss, M);
+    s.gold = q.gold * OURO_DG * POUCO;
+    s.xp = q.xp * POUCO;
+  }
   if (RUN && RUN.d.mina) {
     const q = monStats(key, CH.lvl, boss, M);
     s.gold = q.gold * 1.2 * OURO_DG;

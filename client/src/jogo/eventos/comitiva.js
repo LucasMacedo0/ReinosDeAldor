@@ -13,9 +13,9 @@ import { objSrc, $set_objSrc } from '../../motor/desenho/objetos.js';
 import { sfx } from '../../motor/audio.js';
 import { TIT_EXTRA } from '../../dados/eventos.js';
 import { FURN } from '../casa/casa.js';
-import { evGanhou } from './eventos.js';
+import { evGanhou, evRendeu } from './eventos.js';
 import { ganhaTitulo } from '../dungeon/torre.js';
-import { monta, pessoa, svLuta } from './sobrevivencia.js';
+import { monta, pessoa, svChega, svLuta } from './sobrevivencia.js';
 import { svCoroa, svBraseiro } from './sobrevivencia-arte.js';
 import { CO, CO_ETAPAS, CO_PREMIOS, coCenario, coPapel } from '../../compartilhado/comitiva-motor.js';
 
@@ -161,12 +161,12 @@ function comeca(d) {
     envia: c => olSend({ t: 'co', k: 'in', ...c }),
     sai: () => olSend({ t: 'co', k: 'sai' }),
     outros(k) {
+      const L = svLuta();
       R.x += (R.tx - R.x) * k;
       R.y += (R.ty - R.y) * k;
       for (const e of M.values()) {
         if (e.tx == null) continue;
-        e.x += (e.tx - e.x) * k;
-        e.y += (e.ty - e.y) * k;
+        L.compasso.move(e, performance.now());
         if (e.moving) e.mt = now;
       }
       return [...M.values(), { coroa: 1, y: R.y }];
@@ -242,30 +242,25 @@ function comeca(d) {
     quadro(d) {
       const L = svLuta();
       if (!L || L.co !== co) return;
+      L.compasso.chegou(performance.now());
       R.tx = d.r[0];
       R.ty = d.r[1];
       alvos = d.o;
       for (const [id, x, y, hp, pot, dir, anda, vivo] of d.p) {
         const e = L.P.get(id);
         if (!e) continue;
-        if (e.tx == null) {
-          e.x = x;
-          e.y = y;
-        }
         if (hp < e.hp - 0.9) e.hurtT = now;
         if (e.vivo && !vivo) e.deadT = now;
         if (vivo) e.deadT = 0;
-        Object.assign(e, { tx: x, ty: y, hp, pot, dir, anda, vivo });
+        svChega(L, e, x, y, dir, vivo);
+        Object.assign(e, { hp, pot, anda, vivo });
       }
       for (const [id, tipo, x, y, hp, dir, anda] of d.m) {
         let e = M.get(id);
         if (!e) M.set(id, (e = monstro(id, tipo)));
-        if (e.tx == null) {
-          e.x = x;
-          e.y = y;
-        }
         if (hp < e.hp - 0.001) e.hurtT = now;
-        Object.assign(e, { tx: x, ty: y, hp, dir, moving: !!anda });
+        L.compasso.vai(e, x, y, performance.now());
+        Object.assign(e, { hp, dir, moving: !!anda });
       }
       for (const v of d.e) {
         if (v[0] === 'golpe') {
@@ -340,7 +335,8 @@ function fim(m) {
   if (meu && m.s) EST.s = m.s;
   if (m.fe && m.cid === CH.id) {
     evGanhou(m.fe);
-    log(`Comitiva: etapa vencida. +${m.selos} selos.`, 'y');
+    m.g = evRendeu(m);
+    log(`Comitiva: etapa vencida. +${m.selos} selos.${m.g ? ` ${m.g}.` : ''}`, 'y');
     salvaJa();
   }
   if (meu && m.s) entrega(m.s);
@@ -349,7 +345,7 @@ function fim(m) {
   const E = CO_ETAPAS[m.etapa],
     f = document.createElement('div');
   f.className = 'sv-fim';
-  f.innerHTML = `<div class="sv-res co-res"><div><small>${E.n}</small><h3>${m.venceu ? (m.ultima ? '🔥 A Coroa queimou!' : 'Etapa vencida!') : 'A comitiva caiu'}</h3><p>${m.venceu ? (m.andou ? `✦ +${m.selos} selos` : m.lutou ? 'Você já tinha passado desta etapa.' : 'Para avançar é preciso lutar junto.') : 'Descansem e tentem de novo quando quiserem.'}</p><button class="gbtn big" id="svOk">Continuar</button></div></div>`;
+  f.innerHTML = `<div class="sv-res co-res"><div><small>${E.n}</small><h3>${m.venceu ? (m.ultima ? '🔥 A Coroa queimou!' : 'Etapa vencida!') : 'A comitiva caiu'}</h3><p>${m.venceu ? (m.andou ? `✦ +${m.selos} selos${m.g ? ` · ${m.g}` : ''}` : m.lutou ? 'Você já tinha passado desta etapa.' : 'Para avançar é preciso lutar junto.') : 'Descansem e tentem de novo quando quiserem.'}</p><button class="gbtn big" id="svOk">Continuar</button></div></div>`;
   L.el.append(f);
   f.querySelector('#svOk').onclick = () => {
     L.el.querySelector('#svSair').click();

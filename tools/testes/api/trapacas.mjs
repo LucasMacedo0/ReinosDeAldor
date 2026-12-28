@@ -895,6 +895,49 @@ await caso('quem está no labirinto não é puxado para uma luta', async () => {
   await b.fecha();
 });
 
+grupo('T10. Torre, eventos e duas partidas (v154)');
+await caso('Torre: o pouco de XP e ouro passa; XP de dungeon inventado na Torre é cortado', async () => {
+  const q = await gente('torrista', { lvl: 1, gold: 100 });
+  const c = structuredClone(q.c);
+  c.loc = { id: 'torre', f: 1 };
+  c.xp = 20;
+  c.gold += 60;
+  const r = await q.salva(c);
+  certo(!r.d.fix, 'cortou quem jogou direito');
+  const m = structuredClone(c);
+  m.lvl = 400;
+  m.gold = 5e8;
+  certo((await q.salva(m)).d.fix, 'aceitou o impossível');
+  const g = await q.banco();
+  certo(g.lvl < 60 && g.gold < 5e6, 'ficou com ' + g.lvl + ' ' + g.gold);
+});
+await caso('evento da hora: ponto só vale para quem está em Valdória', async () => {
+  const a = await (await gente('longe')).entra();
+  const id = 'e' + Math.floor((Date.now() - 3 * 36e5) / 36e5);
+  a.manda({ t: 'pos', map: 'c:porto', x: 9, y: 9, dir: 0 });
+  a.manda({ t: 'evp', id, p: 400 });
+  a.manda({ t: 'evf', id });
+  await a.naoVe('evt', 1500);
+  igual(a.fechou, null);
+  await a.fecha();
+});
+await caso('no labirinto não dá para abrir sala, quest nem outro evento', async () => {
+  const a = await (await gente('duplo')).entra();
+  a.manda({ t: 'lb', k: 'so' });
+  await a.ve(m => m.t === 'lb' && m.k === 'ini');
+  a.limpa();
+  a.manda({ t: 'xc', k: 'batalha', am: 1, snap: {} });
+  a.manda({ t: 'qe', q: 'gelo' });
+  a.manda({ t: 'sv', k: 'entrar' });
+  a.manda({ t: 'tr', k: 'entrar' });
+  a.manda({ t: 'co', k: 'vai' });
+  await a.naoVe(
+    m => m.t === 'xs' || m.t === 'xi' || (m.t === 'sv' && m.dentro) || (m.t === 'co' && m.k === 'ini'),
+    900,
+  );
+  await a.fecha();
+});
+
 for (const q of [D]) await q.fecha();
 console.log(`\n${R.ok} passaram, ${R.falhas.length} falharam em ${Math.round((Date.now() - R.t0) / 1000)} s`);
 for (const f of R.falhas) console.log(' - ' + f);

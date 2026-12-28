@@ -48,7 +48,7 @@ ok(!d.fest.loja.r_confete && d.fest.g === 40, 'selo gasto em pergaminho não com
 /* ---------- consumíveis ---------- */
 const db = new DatabaseSync(':memory:');
 db.exec(
-  "CREATE TABLE chars(user_id INT,id TEXT,name TEXT,cls TEXT,lvl INT,rev INT,data TEXT,deleted INT DEFAULT 0,srv TEXT);INSERT INTO chars VALUES(1,'aaaaaaaa','x','mago',10,1,'{\"fest\":{\"loja\":{\"r_confete\":1}}}',0,'{\"fe\":{\"s\":100,\"n\":3,\"w\":{}}}'),(2,'bbbbbbbb','y','mago',10,1,'{}',0,NULL),(1,'cccccccc','z','mago',10,1,'{}',1,'{\"fe\":{\"s\":100,\"n\":3,\"w\":{}}}')",
+  "CREATE TABLE grants(user_id INT,gold REAL,ts INT,cid TEXT,xp REAL);CREATE TABLE chars(user_id INT,id TEXT,name TEXT,cls TEXT,lvl INT,rev INT,data TEXT,deleted INT DEFAULT 0,srv TEXT);INSERT INTO chars VALUES(1,'aaaaaaaa','x','mago',10,1,'{\"fest\":{\"loja\":{\"r_confete\":1}}}',0,'{\"fe\":{\"s\":100,\"n\":3,\"w\":{}}}'),(2,'bbbbbbbb','y','mago',10,1,'{}',0,NULL),(1,'cccccccc','z','mago',10,1,'{}',1,'{\"fe\":{\"s\":100,\"n\":3,\"w\":{}}}')",
 );
 const DB = {
     prepare: s => ({
@@ -173,8 +173,19 @@ const fim = (id, uid, cid, venceu, valeu, tempo, n = 1) =>
   });
 await fim('l1', 1, 'aaaaaaaa', 1, 1, 300e3);
 ok(ult(0, 'fim').selos === 5 && ult(0, 'fim').lugar === 1, 'vitória: 5 selos e 1º lugar');
+{
+  const g = db.prepare('SELECT * FROM grants').all(),
+    r = ult(0, 'fim');
+  ok(
+    g.length === 1 && g[0].cid === 'aaaaaaaa' && g[0].xp === r.xp && g[0].gold === r.ouro && r.xp > 0,
+    'dá um pouco de XP e ouro, anotados no servidor',
+  );
+}
 await fim('l1', 1, 'aaaaaaaa', 1, 1, 300e3);
-ok(!ult(0, 'fim').fe, 'a mesma partida não paga duas vezes');
+ok(
+  !ult(0, 'fim').fe && db.prepare('SELECT COUNT(*) AS n FROM grants').get().n === 1,
+  'a mesma partida não paga duas vezes',
+);
 await fim('l2', 1, 'aaaaaaaa', 1, 1, 200e3);
 ok(ult(0, 'fim').selos === 1, 'segunda do dia: só o que falta para 6');
 await fim('l3', 1, 'aaaaaaaa', 1, 1, 400e3);

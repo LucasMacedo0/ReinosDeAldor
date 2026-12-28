@@ -21,7 +21,7 @@ export const Quest = {
   questNao(a, q, lider) {
     const Q = Object.hasOwn(QUESTS, q) ? QUESTS[q] : null;
     if (!Q) return 'Esse portal não existe.';
-    if (a.inst || a.match) return 'Termine a partida em que você está.';
+    if (this.w.ocupado(a)) return 'Termine a partida em que você está.';
     if (lider && !a.adm && a.lvl < Q.nv)
       return `${Q.n} exige nível ${Q.nv.toLocaleString('pt-BR')}. Você pode ir com um amigo que já tenha esse nível.`;
     if (a.lvl < 30 && !a.adm) return 'Junte pelo menos nível 30 antes de entrar no Santuário.';

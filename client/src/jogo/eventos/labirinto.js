@@ -14,10 +14,11 @@ import { monSprite } from '../combate/monstros.js';
 import { LuzGrande, escuroNaTela, textoPronto } from '../../motor/desenho/carimbos.js';
 import { drawObj, objBox, objSrc } from '../../motor/desenho/objetos.js';
 import { flames, gq } from '../../motor/desenho/quadro.js';
+import { Compasso, Nitidez, Previsao } from './fluidez.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
 import { sfx } from '../../motor/audio.js';
 import { EV_LOJA, EV_TITS } from '../../dados/eventos.js';
-import { evGanhou } from './eventos.js';
+import { evGanhou, evRendeu } from './eventos.js';
 import { fecha as fechaArena, pessoa, svLuta } from './sobrevivencia.js';
 import { svLuzes, svPeca } from './sobrevivencia-arte.js';
 import {
@@ -32,6 +33,7 @@ import {
   lbSuja,
 } from './labirinto-arte.js';
 import {
+  AGUAS,
   AREAS,
   CENTRO,
   ENTRADA,
@@ -44,12 +46,14 @@ import {
   SELOS_LB,
   abertoSempre,
   areaDe,
+  casaDe,
   espinho,
   fixo,
   meioCasa,
   pino,
   vao,
 } from '../../compartilhado/labirinto-mapa.js';
+import { SV } from '../../compartilhado/sobrevivencia-motor.js';
 import { LV, Labirinto } from '../../compartilhado/labirinto-motor.js';
 
 const T = 32,
@@ -221,6 +225,9 @@ function monta(d) {
     c: el.querySelector('#lbC'),
     palco: lbPalco(),
     M: new Map(),
+    prev: new Previsao(),
+    compasso: new Compasso(),
+    nit: new Nitidez(),
     par: new Int8Array(LB.W * LB.H).fill(-1), // -1 não sei, 0 livre, 1 parede
     viu: new Uint8Array(LB.CX * LB.CY),
     lig: new Uint8Array(LB.CX * LB.CY),
@@ -318,8 +325,15 @@ function fecha() {
 function manda(o) {
   const L = EST.jogo;
   if (!L || L.fim) return;
+  /* o golpe aparece na hora; quem decide se acertou é o servidor */
+  const eu = L.P.get(L.eu);
+  if (o.k === 'bate' && eu && eu.vivo && L.fase !== 'espera' && now - (L.golpeT || -9e9) >= 440) {
+    L.golpeT = eu.atkT = now;
+    eu.anim = 'slash';
+    sfx('melee', 0.7);
+  }
   if (L.m) {
-    if (o.k !== 'larga') L.m.comando(L.eu, o);
+    if (o.k !== 'larga') L.m.comando(L.eu, o, performance.now());
   } else olSend({ t: 'lb', ...o });
 }
 
@@ -415,20 +429,32 @@ function conhece(L, N) {
 
 /* ---------- o que chega ---------- */
 function aplica(L, f) {
+  const agora = performance.now();
   L.f = f;
+  L.compasso.chegou(agora);
   if (f.f !== L.fase) L.fase = f.f;
   L.t0 = performance.now() - f.h; // relógio da partida, para os espinhos
   if (f.n) conhece(L, f.n);
   const aqui = new Set();
-  for (const [id, x, y, dir, anda, hp, vivo, erg] of f.p) {
+  for (const [id, x, y, dir, anda, hp, vivo, erg, lento] of f.p) {
     const e = L.P.get(id);
     if (!e) continue;
     aqui.add(id);
-    if (e.tx == null || Math.hypot(x - e.x, y - e.y) > 3) {
-      e.x = x;
-      e.y = y;
+    if (id === L.eu) {
+      if (e.x == null || e.tx == null) {
+        e.x = x;
+        e.y = y;
+      }
+      e.tx = x;
+      e.ty = y;
+      if (!vivo) L.prev.zera();
+      else L.prev.confere(x, y);
+      if (!L.prev.andando) e.dir = dir;
+    } else {
+      L.compasso.vai(e, x, y, agora);
+      e.dir = dir;
     }
-    Object.assign(e, { tx: x, ty: y, dir, anda, hp, vivo, erg, aqui: 1 });
+    Object.assign(e, { anda, hp, vivo, erg, lento, aqui: 1 });
   }
   for (const [id, e] of L.P) if (!aqui.has(id)) e.aqui = 0;
   const ms = new Set();
@@ -456,13 +482,16 @@ function aplica(L, f) {
       e.prepT = now;
       if (tipo !== 'bicho') sfx('melee', 0.2);
     }
-    Object.assign(e, { tx: x, ty: y, dir, anda, hp, prep });
+    L.compasso.vai(e, x, y, agora);
+    Object.assign(e, { dir, anda, hp, prep });
   }
   for (const id of L.M.keys()) if (!ms.has(id)) L.M.delete(id);
   for (const v of f.e) {
     const [k, id, n, x, y] = v;
     if (k === 'golpe') {
       const e = L.P.get(id);
+      /* o próprio golpe já apareceu quando a pessoa apertou */
+      if (id === L.eu && now - (L.golpeT || -9e9) < 700) continue;
       if (e) {
         e.atkT = now;
         e.anim = 'slash';
@@ -556,7 +585,11 @@ function fim(m) {
   const L = EST.jogo;
   if (m.fe && m.cid === CH.id) {
     evGanhou(m.fe);
-    log(`Labirinto Vivo: ${m.venceu ? 'você escapou' : 'você não saiu'}.${m.selos ? ` +${m.selos} selos.` : ''}`, 'y');
+    m.g = evRendeu(m);
+    log(
+      `Labirinto Vivo: ${m.venceu ? 'você escapou' : 'você não saiu'}.${m.selos ? ` +${m.selos} selos.` : ''}${m.g ? ` ${m.g}.` : ''}`,
+      'y',
+    );
     salvaJa();
   }
   if (!L) return;
@@ -566,8 +599,8 @@ function fim(m) {
   f.className = 'sv-fim tr-fim lb-fim' + (m.venceu ? '' : ' mau');
   f.innerHTML = `<div class="sv-res"><div><small>${m.venceu ? `Tempo: ${relogio(m.tempo / 1000)}` : m.por === 'tempo' ? 'O tempo acabou.' : m.por === 'cairam' ? 'O labirinto venceu desta vez.' : 'A partida acabou.'}</small><h3>${m.venceu ? '🏆 Vocês escaparam!' : 'Vocês não saíram'}</h3><p>${m.venceu ? (m.lugar ? `<b>${m.lugar}º lugar</b> no placar da semana` : '') : `Selos no portal: ${st} de 3`}</p>${
     m.fe && m.selos
-      ? `<div class="sv-ganho"><span>✦ +${m.selos} selos</span></div>`
-      : `<p class="mut">${L.m ? 'Treino: não vale prêmio.' : m.fe ? 'Você já pegou os selos de hoje.' : 'Sem prêmio: solte pelo menos um selo e fique até o fim.'}</p>`
+      ? `<div class="sv-ganho"><span>✦ +${m.selos} selos</span>${m.g ? `<span>${m.g}</span>` : ''}</div>`
+      : `<p class="mut">${L.m ? 'Treino: não vale prêmio.' : m.fe ? `${m.g ? m.g + '. ' : ''}Você já pegou os selos de hoje.` : 'Sem prêmio: solte pelo menos um selo e fique até o fim.'}</p>`
   }<button class="gbtn big" id="lbOk">Continuar</button></div>
     <ol>${m.L.map(q => `<li class="${q.id === L.eu ? 'eu' : ''}"><span><b>${esc(q.nome)}</b><small>${q.saiu ? 'saiu antes do fim' : q.fora ? 'passou pelo portal' : 'ficou lá dentro'} · ${q.dano} de dano · ${q.quedas} queda${q.quedas === 1 ? '' : 's'}</small></span></li>`).join('')}</ol></div>`;
   if (m.L.length === 1 && !m.venceu) f.querySelector('h3').textContent = 'Você não saiu';
@@ -588,6 +621,13 @@ function comando(L) {
   if (!x && !y) [x, y] = L.stick;
   x = Math.round(x * 50) / 50;
   y = Math.round(y * 50) / 50;
+  L.dx = x;
+  L.dy = y;
+  if (Math.hypot(x, y) > 1) {
+    const n = Math.hypot(x, y);
+    L.dx = x / n;
+    L.dy = y / n;
+  }
   const s = x + ',' + y,
     t = performance.now();
   if (s === L.ult ? t - L.ultT < 500 || (!x && !y) : t - L.ultT < 45) return;
@@ -669,26 +709,41 @@ function desenha() {
   const c = L.c,
     g = L.g,
     f = L.f,
-    dpr = Math.min(2, gq().dpr || 2, devicePixelRatio || 1),
+    dpr = Math.min(2, gq().dpr || 2, devicePixelRatio || 1) * L.nit.mede(dt * 1000, t),
     W = c.clientWidth,
     H = c.clientHeight;
+  const cabe = (x, y) => {
+    const r = SV.raio,
+      livre = (a, b) => a >= 0 && b >= 0 && a < LB.W && b < LB.H && L.par[(a | 0) + (b | 0) * LB.W] === 0;
+    return livre(x - r, y - r) && livre(x + r, y - r) && livre(x - r, y + r) && livre(x + r, y + r);
+  };
   if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
     c.width = Math.round(W * dpr);
     c.height = Math.round(H * dpr);
   }
-  const k = 1 - Math.exp(-dt * 16);
+  const eu0 = L.P.get(L.eu);
   for (const M of [L.P, L.M])
     for (const e of M.values()) {
       if (e.tx == null) continue;
-      e.x += (e.tx - e.x) * k;
-      e.y += (e.ty - e.y) * k;
-      e.moving = !!e.anda;
+      if (e === eu0 && e.vivo) {
+        /* o mesmo passo do servidor: água e espinho deixam lento */
+        const i = casaDe(e.x, e.y),
+          v =
+            L.fim || f.f === 'espera'
+              ? 0
+              : LV.vel * (e.lento ? 0.5 : 1) * (AGUAS.includes(i) && L.queb.has(i) ? 0.55 : 1);
+        L.prev.andando = L.prev.anda(e, t, dt, L.dx || 0, L.dy || 0, v, cabe);
+        e.moving = L.prev.andando;
+      } else {
+        L.compasso.move(e, t);
+        e.moving = !!e.anda;
+      }
       if (e.moving) e.mt = now;
     }
   const ol = L.P.get(f.o) || L.P.get(L.eu);
   L.cam = L.cam || [ol.x, ol.y];
-  L.cam[0] += (ol.x - L.cam[0]) * Math.min(1, dt * 9);
-  L.cam[1] += (ol.y - L.cam[1]) * Math.min(1, dt * 9);
+  L.cam[0] += (ol.x - L.cam[0]) * Math.min(1, dt * 12);
+  L.cam[1] += (ol.y - L.cam[1]) * Math.min(1, dt * 12);
   painel(L);
   const z = Math.max(1.15, Math.min(2.3, Math.min(W / (12 * T), H / (12 * T)))),
     vw = W / z,

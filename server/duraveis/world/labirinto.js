@@ -18,6 +18,10 @@ export const LabirintoMundo = {
     for (const S of (this.lbL || new Map()).values()) if (S.jogam.has(uid)) return S;
     return null;
   },
+  /* ninguém fica em dois lugares ao mesmo tempo: evento, raide, 5×5, quest ou PvP */
+  ocupado(a) {
+    return !!(a.match || a.inst || this.emEvento(a.uid));
+  },
   /* está numa partida de qualquer evento? */
   emEvento(uid) {
     return !!(this.coDe(uid) || this.svDe(uid) || this.trDe(uid) || this.lbDe(uid));
@@ -70,15 +74,7 @@ export const LabirintoMundo = {
   lbTurma(a) {
     const v = new Set();
     return this.all().filter(
-      ([, b]) =>
-        b.party &&
-        b.party === a.party &&
-        b.name &&
-        b.cid &&
-        !b.match &&
-        !this.emEvento(b.uid) &&
-        !v.has(b.uid) &&
-        v.add(b.uid),
+      ([, b]) => b.party && b.party === a.party && b.name && b.cid && !this.ocupado(b) && !v.has(b.uid) && v.add(b.uid),
     );
   },
   lbComeca(L) {
@@ -168,7 +164,7 @@ export const LabirintoMundo = {
           const quer = F.venceu ? LV.selosVence : LV.selosPerde,
             s = Math.max(0, Math.min(quer, LV.selosDia - (await this.lbHoje(q.id)))),
             fe = await this.festaDa({ uid: q.id, cid }, s, 'lab', !!F.venceu, S.id, diaBR(Date.now()), 'lb');
-          if (fe) Object.assign(r, { fe, selos: s, cid });
+          if (fe) Object.assign(r, { fe, selos: s, cid, ...(await this.rende(q.id, cid, F.tempo / 1000)) });
         }
       } catch (e) {
         this.falha('labirinto premio', e);
@@ -196,6 +192,7 @@ export const LabirintoMundo = {
           b.name &&
           b.cid &&
           !b.match &&
+          !b.inst &&
           (C.quem.get(b.uid) || {}).ok &&
           b.party === C.party &&
           !this.emEvento(b.uid) &&
@@ -213,7 +210,7 @@ export const mensagensLabirinto = {
     if (!a.name) return;
     const S = this.lbDe(a.uid);
     if (m.k === 'in' || m.k === 'usa' || m.k === 'bate') {
-      if (S) S.m.comando(a.uid, { k: m.k, x: m.x, y: m.y });
+      if (S) S.m.comando(a.uid, { k: m.k, x: m.x, y: m.y }, t);
       return;
     }
     if (m.k === 'larga') {
@@ -224,7 +221,7 @@ export const mensagensLabirinto = {
     const C = a.party && this.lbC.get(a.party);
     if (m.k === 'so' || m.k === 'grupo') {
       if (S || !a.cid) return;
-      if (this.emEvento(a.uid) || a.match) return this.lbEnvia(ws, { k: 'no', erro: 'Termine a outra partida antes.' });
+      if (this.ocupado(a)) return this.lbEnvia(ws, { k: 'no', erro: 'Termine a outra partida antes.' });
       if (freio('lb' + a.uid, 1, 4000))
         return this.lbEnvia(ws, { k: 'no', erro: 'Espere um instante e tente de novo.' });
       if (m.k === 'so') return this.lbComeca([[ws, a]]);

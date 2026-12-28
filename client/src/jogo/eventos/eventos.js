@@ -2,7 +2,8 @@ import '../dungeon/torre.js'; // ordem de carga
 import { skinAtiva, skinUsa } from '../pets/visual-loja.js';
 import { fmt, esc, $, T, cheb, pick, D4 } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
-import { calcStats } from '../../regras/atributos.js';
+import { calcStats, evRende } from '../../regras/atributos.js';
+import { gainXp } from '../heroi/experiencia.js';
 import { CH, saveAcct, ACCT, salvaJa } from '../../servicos/conta.js';
 import { cloudOn, cloudFlush, api } from '../../servicos/nuvem.js';
 import { statLine } from '../../regras/itens.js';
@@ -927,6 +928,13 @@ export function evGanhou(fe) {
   for (const q of EV_TITS) if (evTem(T, q)) ganhaTitulo(q[0], 'Eventos');
   festaEntrega();
 }
+/* v154: experiência e ouro do evento (quem calcula é o servidor). Devolve o texto do ganho */
+export function evRendeu(m) {
+  if (!CH || (!m.xp && !m.ouro) || (m.cid && m.cid !== CH.id)) return '';
+  CH.gold = (CH.gold || 0) + (m.ouro || 0);
+  gainXp(m.xp || 0);
+  return `+${fmt(m.xp || 0)} XP · +${fmt(m.ouro || 0)} ouro`;
+}
 /* v95: os selos ficam no servidor. Se a conexão caiu no fim do evento, os pontos ficam guardados e são enviados quando ela voltar */
 const EVP_LS = 'aldor-evp';
 async function evTarde() {
@@ -972,6 +980,7 @@ function evLocalFim(E, p) {
     n: 1,
     s: r.s,
     f: r.f,
+    ...evRende(CH.lvl, EV_TIPOS[E.k].dur * Math.min(1, p / EV_TIPOS[E.k].meta)),
     L: [[CH.name, p]],
     fe: { s: T.s + r.s, n: T.n + 1, w: T.w },
   });
@@ -992,7 +1001,8 @@ function evRecv(m) {
   if (m.t === 'evg') {
     evGanhou(m.fe);
     tpEv('evento', { tag: (EVT.e && EVT.e.id) || 'ajuda' });
-    log(`Você ganhou ${m.s} Selos do Festival por ajudar.`, 'p');
+    const g = evRendeu(m);
+    log(`Você ganhou ${m.s} Selos do Festival por ajudar.${g ? ` ${g}.` : ''}`, 'p');
     return salvaJa();
   }
   if (m.t !== 'evfim' || !CH) return;
@@ -1001,13 +1011,14 @@ function evRecv(m) {
   } catch (e) {}
   CH.fichas = (CH.fichas || 0) + m.f;
   evGanhou(m.fe);
+  const g = evRendeu(m);
   tpEv('evento', { tag: String(m.k) });
   salvaJa();
   sfx('tadaa');
   const T0 = EV_TIPOS[m.k];
   openWin(
     'Resultado do evento',
-    `<div class="evF"><small>${T0.n}</small><b>${m.pos}º lugar</b><span>${m.p} pontos${m.n > 1 ? ` · ${m.n} participantes` : ''}</span><div><em class="selo">✦ +${m.s} selos</em><em>${ic('ficha', 'inl')} +${m.f} fichas</em></div></div>${m.L.length > 1 ? `<h4>Colocação</h4><div class="evL">${m.L.map((q, i) => `<div><span>${i + 1}. ${esc(q[0])}</span><b>${q[1]}</b></div>`).join('')}</div>` : ''}<div class="acts"><button class="gbtn big" data-x>Continuar</button><button class="sbtn" id="efL">Ver a loja</button></div>`,
+    `<div class="evF"><small>${T0.n}</small><b>${m.pos}º lugar</b><span>${m.p} pontos${m.n > 1 ? ` · ${m.n} participantes` : ''}</span><div><em class="selo">✦ +${m.s} selos</em><em>${ic('ficha', 'inl')} +${m.f} fichas</em></div>${g ? `<div><em>${g}</em></div>` : ''}</div>${m.L.length > 1 ? `<h4>Colocação</h4><div class="evL">${m.L.map((q, i) => `<div><span>${i + 1}. ${esc(q[0])}</span><b>${q[1]}</b></div>`).join('')}</div>` : ''}<div class="acts"><button class="gbtn big" data-x>Continuar</button><button class="sbtn" id="efL">Ver a loja</button></div>`,
     { cls: 'medio', after: b => (b.querySelector('#efL').onclick = () => openEventos('loja')) },
   );
 }
@@ -1056,12 +1067,12 @@ function openEventos(aba) {
       secao(
         'A qualquer hora',
         'Escolha um e entre',
-        `<div class="evCs tres">${carta('evLbB', '#8fd06a', '🌿', 'Labirinto Vivo', 'Três selos e paredes que mudam à noite.', ['1 a 5', '✦ 6 por dia'], 'Abrir')}${carta('evTrB', '#ff6a8a', '🎭', 'O Traidor', 'Alguém do grupo está mentindo.', ['3 a 8', '✦ 6 por dia'], 'Abrir')}${carta('evSvB', '#ffb35a', '⚔', 'Arena', 'De mãos vazias. O último de pé vence.', ['1 a 10', '✦ 6 por dia', 'XP e ouro'], 'Abrir')}</div>`,
+        `<div class="evCs tres">${carta('evLbB', '#8fd06a', '🌿', 'Labirinto Vivo', 'Três selos e paredes que mudam à noite.', ['1 a 5', '✦ 6 por dia', 'um pouco de XP e ouro'], 'Abrir')}${carta('evTrB', '#ff6a8a', '🎭', 'O Traidor', 'Alguém do grupo está mentindo.', ['3 a 8', '✦ 6 por dia', 'um pouco de XP e ouro'], 'Abrir')}${carta('evSvB', '#ffb35a', '⚔', 'Arena', 'De mãos vazias. O último de pé vence.', ['1 a 10', '✦ 6 por dia', 'XP e ouro'], 'Abrir')}</div>`,
       ) +
       secao(
         'Da semana',
         'Recomeçam na segunda-feira',
-        `<div class="evCs">${carta('evCoB', '#ff8a4a', '🔥', 'A Comitiva', 'Cinco etapas até o Monte Ardente.', ['1 a 6', '✦ 14 por jornada'], 'Abrir')}${carta('evSeB', '#ff6ae0', '☠', 'Chefe da semana', 'Sexta, sábado e domingo às 20h.', ['Todo o servidor'], 'Ver placar')}</div>`,
+        `<div class="evCs">${carta('evCoB', '#ff8a4a', '🔥', 'A Comitiva', 'Cinco etapas até o Monte Ardente.', ['1 a 6', '✦ 14 por jornada', 'um pouco de XP e ouro'], 'Abrir')}${carta('evSeB', '#ff6ae0', '☠', 'Chefe da semana', 'Sexta, sábado e domingo às 20h.', ['Todo o servidor'], 'Ver placar')}</div>`,
       ) +
       (mundo ? secao('No mundo agora', 'Vale a visita', `<div class="evM">${mundo}</div>`) : '') +
       (adm

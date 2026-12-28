@@ -251,7 +251,9 @@ export class Labirinto extends Sobrevivencia {
   }
 
   /* ---------- botões ---------- */
-  comando(id, c) {
+  /* t = agora: o que a pessoa andou até este comando é contado antes de mudar de direção (sem isso, cada curva saía até um
+     décimo de segundo torta) */
+  comando(id, c, t) {
     const p = this.P.get(id);
     if (!p || p.saiu || p.fora || this.fim) return;
     const n = v => (Number.isFinite(+v) ? Math.max(-1, Math.min(1, +v)) : 0);
@@ -263,6 +265,7 @@ export class Labirinto extends Sobrevivencia {
         x /= h;
         y /= h;
       }
+      if (t && p.vivo && this.fase !== 'espera' && !this.fim) this.anda1(p, t);
       p.dx = x;
       p.dy = y;
       return;
@@ -458,7 +461,8 @@ export class Labirinto extends Sobrevivencia {
       }
       if (t >= this.vira) this.fase === 'dia' ? this.anoitece() : this.amanhece();
     }
-    for (const p of this.vivos()) this.andaGente(p, dt);
+    for (const p of this.vivos()) this.anda1(p, t);
+    for (const p of this.P.values()) p.tm = t;
     this.desafios(dt);
     this.selos();
     this.feras(dt);
@@ -488,6 +492,11 @@ export class Labirinto extends Sobrevivencia {
     this.fogos = this.fogos.map((f, i) => (f && this.abrigou[i] ? ((apagou = 1), 0) : f));
     for (let i = 0; i < 6; i++) this.solta('bicho', 8);
     this.avisa({ k: 'dia', apagou });
+  }
+  anda1(p, t) {
+    const dt = Math.min(0.25, Math.max(0, (t - (p.tm ?? t)) / 1000));
+    p.tm = Math.max(t, p.tm ?? 0);
+    if (dt) this.andaGente(p, dt);
   }
   noFogo(q, r = LV.fogo) {
     return FOGOS.findIndex((f, i) => this.fogos[i] && dist(f, q) < r);
@@ -814,6 +823,7 @@ export class Labirinto extends Sobrevivencia {
             Math.ceil(p.hp),
             p.vivo,
             p.ergue ? r(Math.min(1, (this.t - p.ergue.t) / ERGUE)) : 0,
+            p.lento > this.t ? 1 : 0,
           ]),
         m: [...this.M.values()]
           .filter(ve)

@@ -50,6 +50,18 @@ const RITMO = { vel: 1.224, cd: 0.72, sup: 20000, mana: 0.85, vida: 0.25 };
 const PERTO = { mv: 5, dano: { guerreiro: 1.3, guardiao: 1.4, monge: 1.05 } };
 /* v94: o ouro dos monstros das dungeons rende 15% menos; v95: mais 10% a menos */
 const OURO_DG = 0.765;
+/* v154: dungeons com 5% a mais de experiência. A Torre e os eventos dão pouco: 5% do que uma dungeon renderia */
+const DG_XP = 1.05,
+  POUCO = 0.05;
+/* o que um evento de tantos segundos rende. Uma dungeon rende perto de 1,5 monstro do seu nível por segundo */
+function evRende(lvl, seg) {
+  const L = Math.max(1, Math.floor(+lvl) || 1),
+    k = POUCO * 1.5 * Math.max(0, Math.min(600, +seg || 0));
+  return {
+    xp: Math.floor(Math.min((k * xpFor(L)) / killsNeeded(L), xpFor(L) * 0.3)),
+    ouro: Math.round(k * (4 + L * 1.1) * OURO_DG),
+  };
+}
 function monStats(key, L, boss, M, forca = 1) {
   const m = M || MONSTERS[key],
     b = boss ? 1 : 0,
@@ -346,6 +358,9 @@ export {
   wheelPoints,
   LENTO,
   OURO_DG,
+  DG_XP,
+  POUCO,
+  evRende,
   monStats,
   xpPenalty,
   xpFor,

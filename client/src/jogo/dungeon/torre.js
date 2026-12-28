@@ -2,6 +2,8 @@ import './torre-cenario.js'; // ordem de carga
 import { skinAtiva, skinUsa, skinPrevia } from '../pets/visual-loja.js';
 import { clamp, esc, fmt, $ } from '../../core/util.js';
 import { calcStats, STATS } from '../../regras/atributos.js';
+import { gainXp } from '../heroi/experiencia.js';
+import { evMul } from '../../rede/social.js';
 import { CH, saveAcct, ACCT, salvaJa } from '../../servicos/conta.js';
 import { api } from '../../servicos/nuvem.js';
 import { CLASSES } from '../../dados/classes/base.js';
@@ -56,7 +58,7 @@ import { RK, rkLinha } from '../../interface/janelas/ranking.js';
 import { torreMapa, TORRE_CEU } from './torre-cenario.js';
 import { tpEv } from '../temporada/avisos.js';
 /* =====================================================================
-   TORRE INFINITA (v67) — sempre sozinho, sem ouro, xp nem itens.
+   TORRE INFINITA (v67) — sempre sozinho, sem itens. Ouro e xp: 5% de uma dungeon (v154).
    Vence o andar e sobe para o próximo, um por vez.
    Caiu, saiu ou o tempo acabou: volta depois do último andar vencido.
    Regras e preços: js/data/torre.js (o servidor confere com as mesmas contas).
@@ -158,6 +160,12 @@ function torreMata(m) {
   }
   if (m.boss || Math.random() < 0.25) sfx(m.boss ? 'evil' : 'die', 0.6);
   RUN.killsTotal++;
+  const ouro = m.gold * (1 + STATS.B.gold / 100) * evMul('gold'),
+    xp = m.xp * (1 + STATS.B.xp / 100) * evMul('xp');
+  CH.gold += ouro;
+  RUN.gold += ouro;
+  RUN.xp += xp;
+  gainXp(xp);
   if (m.boss) {
     RUN.bossAlive = false;
     RUN.boss = null;
@@ -301,7 +309,7 @@ function torreFim(pq) {
     torreSai(1);
     openWin(
       'Fim da subida',
-      `<div class="torF"><b>${esc(pq)}</b><span>${r.dupla ? 'A dupla parou' : 'Você parou'} no andar <b>${nAnd(f)}</b>. Seu recorde${r.dupla ? ' em dupla' : ''} é o <b>${nAnd(r.dupla ? T.d || 0 : T.f)}</b>.</span><div class="torG"><span class="fch">${ic('ficha', 'inl')} +${fmt(r.ganhoF || 0)} fichas</span><span class="frg">◆ +${fmt(r.ganhoG || 0)} fragmentos</span></div>${prox && !r.dupla ? `<p class="mut">Próximo título: <b>${prox[1]}</b>, no andar ${nAnd(prox[0])}.</p>` : ''}</div><div class="acts">${r.dupla ? '' : '<button class="gbtn big" id="tfV">Tentar de novo</button>'}<button class="sbtn" id="tfT">Ver a Torre</button></div>`,
+      `<div class="torF"><b>${esc(pq)}</b><span>${r.dupla ? 'A dupla parou' : 'Você parou'} no andar <b>${nAnd(f)}</b>. Seu recorde${r.dupla ? ' em dupla' : ''} é o <b>${nAnd(r.dupla ? T.d || 0 : T.f)}</b>.</span><div class="torG"><span class="fch">${ic('ficha', 'inl')} +${fmt(r.ganhoF || 0)} fichas</span><span class="frg">◆ +${fmt(r.ganhoG || 0)} fragmentos</span><span>+${fmt(r.xp || 0)} XP</span><span>+${fmt(r.gold || 0)} ouro</span></div>${prox && !r.dupla ? `<p class="mut">Próximo título: <b>${prox[1]}</b>, no andar ${nAnd(prox[0])}.</p>` : ''}</div><div class="acts">${r.dupla ? '' : '<button class="gbtn big" id="tfV">Tentar de novo</button>'}<button class="sbtn" id="tfT">Ver a Torre</button></div>`,
       {
         cls: 'medio',
         after: b => {
@@ -390,7 +398,7 @@ async function openTorre(t) {
   const B = {
     subir: () => {
       const d = torreDg(pr);
-      return `<div class="tor2"><section class="torS"><h4>Solo</h4><div class="torA"><small>Próximo andar</small><b>${nAnd(pr)}</b><span>${esc(d.faixa)}${pr % 10 === 0 ? ' · chefe' : ''} · monstros nível ${nAnd(pr)}</span></div><div class="torP"><small>Modo desafio</small>${TORRE_PESOS.map((p, i) => `<button data-tp="${i}" class="${(CH.set.torrePeso | 0) === i ? 'on' : ''}" title="${i ? `Monstros com ${p[0]}× a vida e ${p[1]}× o ataque. Cada chefe novo dá ${p[2]} fragmento${p[2] > 1 ? 's' : ''} a mais.` : 'Sem peso'}">${i ? `Peso ${i}<em>+${p[2]} ◆</em>` : 'Normal'}</button>`).join('')}</div><button class="gbtn big" id="toV">${T.f ? 'Continuar subindo' : 'Entrar na Torre'}</button><dl><div><dt>Seu recorde</dt><dd>${T.f ? 'andar ' + nAnd(T.f) : 'nenhum ainda'}</dd></div><div><dt>Próximo título</dt><dd>${mk ? `${mk[1]} (andar ${nAnd(mk[0])})` : 'você tem todos'}</dd></div></dl><p class="mut">Você sobe sozinho. Cada chefe vencido pela primeira vez dá ${TORRE_FG} fragmentos, e mais com peso. Se cair, continua depois de onde parou.</p></section>${DUPLA.botao ? DUPLA.botao() : ''}</div><p class="mut">Nos dois jeitos: derrote ${TORRE_KILLS} monstros em 4 minutos para passar de andar. A cada 10 andares há um chefe, com 6 minutos. A cada 25 vem um andar especial, com uma regra só dele. A Torre não dá ouro, experiência nem itens.</p>`;
+      return `<div class="tor2"><section class="torS"><h4>Solo</h4><div class="torA"><small>Próximo andar</small><b>${nAnd(pr)}</b><span>${esc(d.faixa)}${pr % 10 === 0 ? ' · chefe' : ''} · monstros nível ${nAnd(pr)}</span></div><div class="torP"><small>Modo desafio</small>${TORRE_PESOS.map((p, i) => `<button data-tp="${i}" class="${(CH.set.torrePeso | 0) === i ? 'on' : ''}" title="${i ? `Monstros com ${p[0]}× a vida e ${p[1]}× o ataque. Cada chefe novo dá ${p[2]} fragmento${p[2] > 1 ? 's' : ''} a mais.` : 'Sem peso'}">${i ? `Peso ${i}<em>+${p[2]} ◆</em>` : 'Normal'}</button>`).join('')}</div><button class="gbtn big" id="toV">${T.f ? 'Continuar subindo' : 'Entrar na Torre'}</button><dl><div><dt>Seu recorde</dt><dd>${T.f ? 'andar ' + nAnd(T.f) : 'nenhum ainda'}</dd></div><div><dt>Próximo título</dt><dd>${mk ? `${mk[1]} (andar ${nAnd(mk[0])})` : 'você tem todos'}</dd></div></dl><p class="mut">Você sobe sozinho. Cada chefe vencido pela primeira vez dá ${TORRE_FG} fragmentos, e mais com peso. Se cair, continua depois de onde parou.</p></section>${DUPLA.botao ? DUPLA.botao() : ''}</div><p class="mut">Nos dois jeitos: derrote ${TORRE_KILLS} monstros em 4 minutos para passar de andar. A cada 10 andares há um chefe, com 6 minutos. A cada 25 vem um andar especial, com uma regra só dele. A Torre dá só um pouco de experiência e ouro (5% de uma dungeon) e nenhum item.</p>`;
     },
     premios: () => {
       const c0 = torreF(T.f),

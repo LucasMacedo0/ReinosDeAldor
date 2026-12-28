@@ -1,7 +1,8 @@
 import './suavizacao.js'; // ordem de carga
 import { A, P, now } from '../../core/estado.js';
 import { GFX, gq } from '../desenho/quadro.js';
-import { FOLH, FOLW, camada, faixa, tinge, tingeTraje } from './aparencia.js';
+import { FOLH, FOLW, camada, camadaRef, faixa, tinge, tingeTraje } from './aparencia.js';
+import { OFI, blobDe, ofiPede } from './oficina.js';
 import { $set_sv93, sv93 } from './suavizacao.js';
 /* personagens em HD (v141): as mesmas camadas com o dobro do detalhe (quadros de 128), montadas só para
    os heróis que estão aparecendo. A folha antiga continua valendo até a HD ficar pronta. */
@@ -50,8 +51,34 @@ async function poeCamada(g, t, l, dom) {
   await respira();
   return dom;
 }
+/* na oficina (outro processador). Se não der, monta aqui, como antes */
+async function montaFora(im) {
+  const L = await Promise.all(
+    im._hdL.map(async l => {
+      const nome = l.f && l.f.replace('.png', ''),
+        q = { hex: l.hex || null, hue: l.hue || null };
+      if (nome && A.hdHeroi.has(nome)) {
+        const r = await fetch(`assets/chars/hd/${nome}.webp?v=143`);
+        if (!r.ok) throw new Error('sem a camada ' + nome);
+        return { ...q, b: await r.blob() };
+      }
+      const [arq, i] = l.a ? [l.a, l.i] : camadaRef(l.f);
+      return { ...q, b: await blobDe(arq), y: i * FOLH, s: 1 };
+    }),
+  );
+  return (await ofiPede({ hd: 1, W, H, L }))[0];
+}
 async function monta(im) {
   if (!VIVAS.has(im)) return;
+  if (!OFI.nao)
+    try {
+      const c = await montaFora(im);
+      if (VIVAS.has(im)) im._hd = { c, q: new Map(), u: now };
+      else c.close();
+      return;
+    } catch (e) {
+      if (!VIVAS.has(im)) return;
+    }
   const c = tela(W, H),
     g = c.getContext('2d');
   rasc = rasc || tela(W, H).getContext('2d', { willReadFrequently: true });
@@ -63,7 +90,7 @@ async function monta(im) {
 }
 function solta(im) {
   VIVAS.delete(im);
-  if (im._hd) im._hd.c.width = im._hd.c.height = 0;
+  if (im._hd) im._hd.c.close ? im._hd.c.close() : (im._hd.c.width = im._hd.c.height = 0);
   im._hd = null;
 }
 /* folha HD pronta, ou null enquanto monta (ou quando já há heróis demais na tela) */

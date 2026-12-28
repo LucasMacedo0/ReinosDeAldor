@@ -119,7 +119,8 @@ const comandos = {
       await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)')
         .bind(o.uid, q.f * 10, t)
         .run();
-    return r({ t: 'evfim', id: e.id, k: e.k, p: v, pos: 1, n: 1, s: q.s, f: q.f, L: [], fe });
+    const g = await this.rende(o.uid, o.cid, Q.dur * Math.min(1, v / Q.meta));
+    return r({ t: 'evfim', id: e.id, k: e.k, p: v, pos: 1, n: 1, s: q.s, f: q.f, L: [], fe, cid: o.cid, ...g });
   },
   // está mesmo numa dungeon com o grupo?
   junto({ o, L, r }) {

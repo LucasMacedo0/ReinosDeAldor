@@ -10,6 +10,8 @@ import { OL, olSend } from '../../rede/online.js';
 import { buildLook, defaultLook, effLook } from '../../motor/personagem/aparencia.js';
 import { drawSprite } from '../../motor/personagem/sprites.js';
 import { xpFor } from '../../regras/atributos.js';
+import { bloqueados } from '../../compartilhado/cenarios.js';
+import { Compasso, Nitidez, Previsao } from './fluidez.js';
 import { gainXp } from '../heroi/experiencia.js';
 import { evGanhou } from './eventos.js';
 import { EV_TITS } from '../../dados/eventos.js';
@@ -164,24 +166,29 @@ export function monta(d) {
   if (matchMedia('(pointer:coarse)').matches) el.classList.add('toque');
   document.body.append(el);
   window.SV_ON = true;
-  const L = Object.assign(d, {
-    el,
-    c: el.querySelector('#svC'),
-    g: null,
-    palco: svPalco(d.cenario || svCenario(d.semente)),
-    W: d.W || SV.W,
-    H: d.H || SV.H,
-    teclas: new Set(),
-    stick: [0, 0],
-    atk: 0,
-    pot: 0,
-    ult: '',
-    ultT: 0,
-    cam: null,
-    fx: [],
-    feed: [],
-    caiu: 0,
-  });
+  const cen = d.cenario || svCenario(d.semente),
+    L = Object.assign(d, {
+      el,
+      c: el.querySelector('#svC'),
+      g: null,
+      palco: svPalco(cen),
+      bloq: bloqueados(cen.O, d.W || SV.W),
+      prev: new Previsao(),
+      compasso: new Compasso(),
+      nit: new Nitidez(),
+      W: d.W || SV.W,
+      H: d.H || SV.H,
+      teclas: new Set(),
+      stick: [0, 0],
+      atk: 0,
+      pot: 0,
+      ult: '',
+      ultT: 0,
+      cam: null,
+      fx: [],
+      feed: [],
+      caiu: 0,
+    });
   L.g = L.c.getContext('2d');
   el.querySelector('#svSair').onclick = () => {
     if (L.fim || L.treino) return fecha();
@@ -294,19 +301,34 @@ function pessoa(id, nome, cls, bot, look) {
     ph: id % 7,
   };
 }
-function aplica(d) {
-  const L = EST.luta;
-  if (!L) return;
-  L.z = d.z;
-  for (const [id, x, y, hp, arma, arm, pot, dir, anda, vivo] of d.p) {
-    const e = L.P.get(id);
-    if (!e) continue;
+/* posição nova de uma pessoa: a própria só confere, as outras andam até lá (fluidez.js) */
+export function svChega(L, e, x, y, dir, vivo) {
+  if (e.id === L.eu && vivo) {
     if (e.tx == null) {
       e.x = x;
       e.y = y;
     }
+    e.tx = x;
+    e.ty = y;
+    L.prev.confere(x, y);
+    if (!L.prev.andando) e.dir = dir;
+  } else {
+    if (e.id === L.eu) L.prev.zera();
+    L.compasso.vai(e, x, y, performance.now());
+    e.dir = dir;
+  }
+}
+function aplica(d) {
+  const L = EST.luta;
+  if (!L) return;
+  L.compasso.chegou(performance.now());
+  L.z = d.z;
+  for (const [id, x, y, hp, arma, arm, pot, dir, anda, vivo] of d.p) {
+    const e = L.P.get(id);
+    if (!e) continue;
     if (hp < e.hp - 0.9) e.hurtT = now;
-    Object.assign(e, { tx: x, ty: y, hp, arma, arm, pot, dir, anda, vivo });
+    svChega(L, e, x, y, dir, vivo);
+    Object.assign(e, { hp, arma, arm, pot, anda, vivo });
   }
   for (const v of d.e) {
     if (v[0] === 'item') L.I.set(v[1], { k: v[2], x: v[3], y: v[4] });
@@ -342,6 +364,9 @@ function comando(L) {
   let x = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0),
     y = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
   if (!x && !y) [x, y] = L.stick;
+  const n = Math.max(1, Math.hypot(x, y));
+  L.dx = x / n;
+  L.dy = y / n;
   const c = { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, a: L.atk, p: L.pot },
     s = `${c.x},${c.y},${c.a},${c.p}`,
     t = performance.now();
@@ -428,21 +453,28 @@ function desenha() {
   }
   const c = L.c,
     g = L.g,
-    dpr = Math.min(2, devicePixelRatio || 1),
+    dpr = Math.min(2, devicePixelRatio || 1) * L.nit.mede(dt * 1000, t),
     W = c.clientWidth,
     H = c.clientHeight;
   if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
     c.width = Math.round(W * dpr);
     c.height = Math.round(H * dpr);
   }
-  const k = 1 - Math.exp(-dt * 16);
+  const k = 1 - Math.exp(-dt * 16),
+    r = SV.raio,
+    livre = (x, y) => x >= 1 && y >= 1 && x < L.W - 1 && y < L.H - 1 && !L.bloq.has((x | 0) + (y | 0) * L.W),
+    cabe = (x, y) => livre(x - r, y - r) && livre(x + r, y - r) && livre(x - r, y + r) && livre(x + r, y + r);
   let vivos = 0;
   for (const e of L.P.values()) {
     if (e.vivo) vivos++;
     if (e.tx == null) continue;
-    e.x += (e.tx - e.x) * k;
-    e.y += (e.ty - e.y) * k;
-    e.moving = !!e.anda && !!e.vivo;
+    if (e.id === L.eu && e.vivo) {
+      const v = L.fim || t < L.ini ? 0 : SV.vel * (!L.co && now - e.atkT < 260 ? 0.55 : 1);
+      e.moving = L.prev.andando = L.prev.anda(e, t, dt, L.dx || 0, L.dy || 0, v, cabe);
+    } else {
+      L.compasso.move(e, t);
+      e.moving = !!e.anda && !!e.vivo;
+    }
     if (e.moving) e.mt = now;
   }
   const eu = L.P.get(L.eu);

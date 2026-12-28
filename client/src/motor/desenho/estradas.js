@@ -231,15 +231,22 @@ function* estradaPassos(g, M, x0, y0, nq = CHUNK, k = chaoK()) {
   };
   /* em três tempos (textura, recorte, colagem): cada um mexe no bloco inteiro e junto pesava num quadro só */
   const pinta = function* (tx, m, al) {
-    const [c, q] = estCv('t', L, L, k);
-    for (let y = 0; y < L; y += 256) for (let x = 0; x < L; x += 256) tx(q, x, y);
-    yield;
-    q.globalCompositeOperation = 'destination-in';
-    q.drawImage(m, -EST_MG, -EST_MG, n * EST_S, n * EST_S);
-    yield;
-    g.globalAlpha = al;
-    g.drawImage(c, 0, 0, L, L);
-    g.globalAlpha = 1;
+    /* v154: um quarto do bloco de cada vez. O desenho é o mesmo e o passo mais pesado ficou quatro vezes menor */
+    const Q = 256;
+    for (let Y = 0; Y < L; Y += Q)
+      for (let X = 0; X < L; X += Q) {
+        const [c, q] = estCv('t4', Q, Q, k);
+        q.translate(-X, -Y);
+        tx(q, X, Y);
+        yield;
+        q.globalCompositeOperation = 'destination-in';
+        q.drawImage(m, -EST_MG, -EST_MG, n * EST_S, n * EST_S);
+        yield;
+        g.globalAlpha = al;
+        g.drawImage(c, X, Y, Q, Q);
+        g.globalAlpha = 1;
+        yield;
+      }
   };
   const du = ((ux % 256) + 256) % 256,
     dv = ((uy % 256) + 256) % 256; // blocos sempre começam em múltiplos de 256 nas cidades; nas dungeons também (16 quadros = 512)
@@ -360,8 +367,12 @@ function* estradaPassos(g, M, x0, y0, nq = CHUNK, k = chaoK()) {
         ]);
       }
     B.sort((a, b) => a[1] - b[1]);
-    for (const [x, y, i] of B)
+    yield;
+    let feitos = 0;
+    for (const [x, y, i] of B) {
       g.drawImage(A.tufos, i * 28 * kt, 0, 28 * kt, 24 * kt, Math.round(x) - 12, Math.round(y) - 18, 24, 20.6);
+      if (++feitos % 70 === 0) yield;
+    }
   }
 }
 /* prévia de um estilo para o botão do editor: um trecho de estrada curva na grama */

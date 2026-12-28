@@ -1,5 +1,5 @@
 /* Conferência: ritmo máximo de experiência e riqueza em cada lugar do jogo. */
-import { OURO_DG, dgDif, killsNeeded, monStats, xpFor, xpPenalty } from '../../regras.js';
+import { DG_XP, OURO_DG, POUCO, dgDif, killsNeeded, monStats, xpFor, xpPenalty } from '../../regras.js';
 import { num } from './base.js';
 
 export const xpMob = L => xpFor(L) / killsNeeded(L);
@@ -24,6 +24,11 @@ const CACA = 0.1; // covil: rende 10% (o mesmo número do jogo)
 export function ritmo(f, lvl, loc, tab, ev, ajuda) {
   const o = { x: xpMob(lvl) * 1.3 * 0.35, w: 0, ok: 1, k: 0 }; // na cidade: invasão, missões, pesca
   if (!loc || !loc.id) return o;
+  if (loc.id === 'torre') {
+    o.x += 3.2 * POUCO * xpMob(lvl) * 1.75 * (1 + (f.xp + 115) / 100) * (ev.xp || 1) * 1.3;
+    o.w += 3.2 * POUCO * OURO_DG * (4 + lvl * 1.1) * 2.4 * (1 + (f.ouro + 100) / 100) * (ev.gold || 1);
+    return o;
+  }
   const q = tab(loc.id);
   if (!q && !['natal', 'guilda', 'estrada', 'portal', 'fora', 'caca'].includes(loc.id) && !MINA(loc.id)) return o;
   const fl = Math.max(1, Math.floor(num(loc.f))),
@@ -47,7 +52,16 @@ export function ritmo(f, lvl, loc, tab, ev, ajuda) {
   }
   const pen = xpPenalty(L, lvl);
   o.x +=
-    k * dif * xpMob(L) * 1.75 * pen * (1 + (f.xp + 115) / 100) * (ev.xp || 1) * (loc.id === 'guilda' ? 2.5 : 1) * 1.3;
+    k *
+    dif *
+    (q ? DG_XP : 1) *
+    xpMob(L) *
+    1.75 *
+    pen *
+    (1 + (f.xp + 115) / 100) *
+    (ev.xp || 1) *
+    (loc.id === 'guilda' ? 2.5 : 1) *
+    1.3;
   o.w +=
     k * dif * OURO_DG * (4 + L * 1.1) * 2.4 * (1 + (f.ouro + 100) / 100) * (ev.gold || 1) +
     /* expedição da guilda não dá item: ali só entra ouro */
@@ -65,7 +79,7 @@ export function foraMax(f, lvl, loc, tab, ev, run) {
     dif = dgDif(loc.id),
     med = run.n >= 2,
     k = Math.max(0.27, med ? num(run.k) * 0.4 : 0) * 1.1,
-    xb = 0.27 * dif * xpMob(L) * 1.6 * xpPenalty(L, lvl) * (1 + (f.xp + 115) / 100) * (ev.xp || 1);
+    xb = 0.27 * dif * DG_XP * xpMob(L) * 1.6 * xpPenalty(L, lvl) * (1 + (f.xp + 115) / 100) * (ev.xp || 1);
   return {
     x: Math.max(xb, med ? num(run.x) * 0.4 * 1.1 : 0),
     w: k * dif * OURO_DG * (4 + L * 1.1) * 1.8 * (1 + (f.ouro + 100) / 100) * (ev.gold || 1),

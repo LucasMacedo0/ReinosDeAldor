@@ -14,7 +14,9 @@ import { textoPronto } from '../../motor/desenho/carimbos.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
 import { sfx } from '../../motor/audio.js';
 import { EV_TITS } from '../../dados/eventos.js';
-import { evGanhou } from './eventos.js';
+import { evGanhou, evRendeu } from './eventos.js';
+import { SV } from '../../compartilhado/sobrevivencia-motor.js';
+import { Compasso, Nitidez, Previsao } from './fluidez.js';
 import { fecha as fechaArena, pessoa, svLuta } from './sobrevivencia.js';
 import { svChao, svLuzes, svPalco, svPeca, svPecas } from './sobrevivencia-arte.js';
 import { COR, trEscuro, trGrade, trSoltaLuz, trItem, trRuna, trSelo, trSombra, trVela } from './traidor-arte.js';
@@ -177,6 +179,9 @@ function monta(d) {
     palco: svPalco(castelo()),
     C: castelo(),
     vis: new Map(),
+    prev: new Previsao(),
+    compasso: new Compasso(),
+    nit: new Nitidez(),
     X: new Map(),
     cai: [],
     I: [],
@@ -345,6 +350,8 @@ function papel(L) {
 
 /* ---------- o que chega ---------- */
 function aplica(L, f) {
+  const agora = performance.now();
+  L.compasso.chegou(agora);
   L.f = f;
   L.fase = f.f;
   if (f.eu[2] !== L.vivoEu) L.vivoEu = f.eu[2];
@@ -354,11 +361,22 @@ function aplica(L, f) {
     if (!e) continue;
     aqui.add(id);
     /* apareceu agora ou pulou longe: entra direto no lugar */
-    if (!L.vis.has(id) || Math.hypot(x - e.x, y - e.y) > 3) {
-      e.x = x;
-      e.y = y;
+    if (id === L.eu) {
+      if (e.tx == null || !L.vis.has(id)) {
+        e.x = x;
+        e.y = y;
+        L.prev.zera();
+      }
+      e.tx = x;
+      e.ty = y;
+      L.prev.confere(x, y);
+      if (!L.prev.andando) e.dir = dir;
+    } else {
+      if (!L.vis.has(id)) e.tx = null;
+      L.compasso.vai(e, x, y, agora);
+      e.dir = dir;
     }
-    Object.assign(e, { tx: x, ty: y, dir, anda, vivo, tonto, leva });
+    Object.assign(e, { anda, vivo, tonto, leva });
     L.vis.set(id, 1);
   }
   for (const id of L.vis.keys()) if (!aqui.has(id)) L.vis.delete(id);
@@ -366,7 +384,8 @@ function aplica(L, f) {
   for (const [id, x, y, dor] of f.x) {
     sx.add(id);
     const m = L.X.get(id) || { x, y };
-    Object.assign(m, { tx: x, ty: y, dor });
+    L.compasso.vai(m, x, y, agora);
+    m.dor = dor;
     L.X.set(id, m);
   }
   for (const id of L.X.keys()) if (!sx.has(id)) L.X.delete(id);
@@ -575,7 +594,11 @@ function fim(m) {
   const L = EST.jogo;
   if (m.fe && m.cid === CH.id) {
     evGanhou(m.fe);
-    log(`O Traidor: ${m.venceu ? 'vitória' : 'derrota'}.${m.selos ? ` +${m.selos} selos.` : ''}`, 'y');
+    m.g = evRendeu(m);
+    log(
+      `O Traidor: ${m.venceu ? 'vitória' : 'derrota'}.${m.selos ? ` +${m.selos} selos.` : ''}${m.g ? ` ${m.g}.` : ''}`,
+      'y',
+    );
     salvaJa();
   }
   if (!L) return;
@@ -589,7 +612,7 @@ function fim(m) {
     },
     f = document.createElement('div');
   f.className = 'sv-fim tr-fim' + (m.quem === 'traidor' ? ' mau' : '');
-  f.innerHTML = `<div class="sv-res"><div><small>${POR[m.por]}</small><h3>${L.so ? 'Passeio completo' : m.venceu ? '🏆 Você venceu!' : 'Você perdeu'}</h3><p>${L.so ? 'Agora você conhece o castelo.' : m.quem === 'traidor' ? 'Vitória do traidor' : 'Vitória do grupo'}</p>${L.so ? '' : m.selos ? `<div class="sv-ganho"><span>✦ +${m.selos} selos</span></div>` : `<p class="mut">${L.B ? 'Partida de teste: não vale prêmio.' : m.fe ? 'Você já pegou os selos de hoje.' : m.curta ? 'Partida curta demais: sem prêmio.' : 'Sem prêmio: é preciso jogar a partida.'}</p>`}<button class="gbtn big" id="trOk">Continuar</button></div>
+  f.innerHTML = `<div class="sv-res"><div><small>${POR[m.por]}</small><h3>${L.so ? 'Passeio completo' : m.venceu ? '🏆 Você venceu!' : 'Você perdeu'}</h3><p>${L.so ? 'Agora você conhece o castelo.' : m.quem === 'traidor' ? 'Vitória do traidor' : 'Vitória do grupo'}</p>${L.so ? '' : m.selos ? `<div class="sv-ganho"><span>✦ +${m.selos} selos</span>${m.g ? `<span>${m.g}</span>` : ''}</div>` : `<p class="mut">${L.B ? 'Partida de teste: não vale prêmio.' : m.fe ? `${m.g ? m.g + '. ' : ''}Você já pegou os selos de hoje.` : m.curta ? 'Partida curta demais: sem prêmio.' : 'Sem prêmio: é preciso jogar a partida.'}</p>`}<button class="gbtn big" id="trOk">Continuar</button></div>
     <ol>${m.L.map(([id, n, pa, vivo, ex, feito, der]) => `<li class="${id === L.eu ? 'eu' : ''}${pa ? ' mau' : ''}"><canvas width="48" height="48" data-i="${id}"></canvas><span><b>${esc(n)}</b><small>${pa ? `traidor${der ? ` · derrubou ${der}` : ''}` : `${feito} tarefa${feito === 1 ? '' : 's'}`}${ex ? ' · expulso' : vivo ? '' : ' · caiu'}</small></span></li>`).join('')}</ol></div>`;
   L.el.append(f);
   f.querySelectorAll('[data-i]').forEach(c => L.P.get(+c.dataset.i) && retrato(c, L.P.get(+c.dataset.i)));
@@ -607,6 +630,9 @@ function comando(L) {
     y = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
   if (!x && !y) [x, y] = L.stick;
   if (L.fase !== 'jogo' || !L.el.querySelector('#trRun').hidden) x = y = 0;
+  const n = Math.max(1, Math.hypot(x, y));
+  L.dx = x / n;
+  L.dy = y / n;
   x = Math.round(x * 50) / 50;
   y = Math.round(y * 50) / 50;
   const s = x + ',' + y,
@@ -709,24 +735,34 @@ function desenha() {
   if (!L.fim) comando(L);
   const c = L.c,
     g = L.g,
-    dpr = Math.min(2, devicePixelRatio || 1),
+    dpr = Math.min(2, devicePixelRatio || 1) * L.nit.mede(dt * 1000, t),
     W = c.clientWidth,
     H = c.clientHeight;
   if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
     c.width = Math.round(W * dpr);
     c.height = Math.round(H * dpr);
   }
-  const k = 1 - Math.exp(-dt * 16);
+  const tranca = new Set((L.tr || []).flatMap(i => PORTAS[i].q.map(([x, y]) => x + y * L.C.W))),
+    r0 = SV.raio,
+    livre = (x, y) => {
+      const i = (x | 0) + (y | 0) * L.C.W;
+      return x >= 0 && y >= 0 && x < L.C.W && y < L.C.H && !L.C.bloq.has(i) && !tranca.has(i);
+    },
+    cabe = (x, y) => livre(x - r0, y - r0) && livre(x + r0, y - r0) && livre(x - r0, y + r0) && livre(x + r0, y + r0),
+    fantasma = (x, y) => x >= 2 && y >= 3 && x <= L.C.W - 2 && y <= L.C.H - 2;
   for (const id of L.vis.keys()) {
     const e = L.P.get(id);
-    e.x += (e.tx - e.x) * k;
-    e.y += (e.ty - e.y) * k;
-    e.moving = !!e.anda;
+    if (id === L.eu) {
+      const v = L.fim || L.fase !== 'jogo' || e.tonto ? 0 : TR.vel * (e.vivo ? 1 : 1.25);
+      e.moving = L.prev.andando = L.prev.anda(e, t, dt, L.dx || 0, L.dy || 0, v, e.vivo ? cabe : fantasma);
+    } else {
+      L.compasso.move(e, t);
+      e.moving = !!e.anda;
+    }
     if (e.moving) e.mt = now;
   }
   for (const m of L.X.values()) {
-    m.x += (m.tx - m.x) * k;
-    m.y += (m.ty - m.y) * k;
+    L.compasso.move(m, t);
   }
   const eu = L.P.get(L.eu);
   painel(L);

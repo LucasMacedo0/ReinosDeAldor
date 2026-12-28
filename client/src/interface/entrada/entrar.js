@@ -1,6 +1,6 @@
 import '../../servicos/progresso-offline.js'; // ordem de carga
 import { fmt, esc, MAXLVL, isXmas, $ } from '../../core/util.js';
-import { xpFor, calcStats, xpPenalty, danoRoda, OURO_DG, monStats } from '../../regras/atributos.js';
+import { xpFor, calcStats, xpPenalty, danoRoda, OURO_DG, DG_XP, monStats } from '../../regras/atributos.js';
 import { genItem } from '../../regras/itens.js';
 import { CH, ACCT, fixChar, $set_CH } from '../../servicos/conta.js';
 import { track, rollMissions } from '../../regras/missoes.js';
@@ -83,7 +83,7 @@ function offRitmo(d, floor, r) {
         ((S.atk * danoRoda(S, { tag: CH.spec }) * (1 + ((S.crit / 100) * S.critDmg) / 100) * 1000) / S.aspd) * 2.2,
       hit = Math.max(1, st.mhp / Math.max(1, dps - st.def));
     k = OFF_PCT / (hit + 1.5);
-    x = k * dgDif(d.id) * st.xp * (1 + B.xp / 100) * xpPenalty(L, CH.lvl);
+    x = k * dgDif(d.id) * DG_XP * st.xp * (1 + B.xp / 100) * xpPenalty(L, CH.lvl);
   }
   return { k, x, g, o: k * g };
 }

@@ -115,7 +115,10 @@ export const mensagensSalas = {
           this.w.send(w2, { t: 'xn', from: a.name, k: 'quest', q, pes, id });
       return true;
     }
-    if (a.inst || a.match) return true;
+    if (this.w.ocupado(a)) {
+      note('Termine a partida em que você está.');
+      return true;
+    }
     const k = m.k === 'batalha' ? 'batalha' : 'raide',
       n = k === 'batalha' ? 10 : m.n === 10 ? 10 : 5;
     const tst = !!m.tst && !!a.adm;
@@ -165,7 +168,7 @@ export const mensagensSalas = {
   },
   async xj({ a, m, note }) {
     const r = this.rooms.get(String(m.id));
-    if (!r || a.inst || a.match) {
+    if (!r || this.w.ocupado(a)) {
       note('Essa sala não existe mais.');
       return true;
     }
@@ -235,7 +238,7 @@ export const mensagensSalas = {
     if (!r || r.mem[0] !== a.uid) return true;
     r.mem = [...new Set(r.mem)].filter(u => {
       const s = this.sock(u);
-      return s && !s[1].inst && !s[1].match;
+      return s && !this.w.ocupado(s[1]);
     });
     if (r.mem[0] !== a.uid) return true;
     const need = r.k === 'quest' ? 1 : r.am ? 2 : r.n,

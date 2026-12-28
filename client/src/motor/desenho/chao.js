@@ -362,7 +362,7 @@ function* blocoPassos(M, cx, cy) {
   yield;
   yield* tomChao(g, M, x0, y0);
   yield;
-  tufosChao(g, M, x0, y0);
+  yield* tufosChao(g, M, x0, y0);
   yield;
   yield* estradaPassos(g, M, x0, y0, CHUNK, c._k);
   if (c._k >= chaoK()) c._pos = [M, cx, cy]; // rascunho não vai para o disco
@@ -415,7 +415,7 @@ function* tomChao(g, M, x0, y0) {
 }
 /* capim nas beiradas dos caminhos e espalhado pela grama */
 const GRAMAS = { grama: 0, flores: 0, floresta: 0, grama_seca: 1, neve: 2 };
-function tufosChao(g, M, x0, y0) {
+function* tufosChao(g, M, x0, y0) {
   if (!A.tufos) return;
   const h = (a, b, s) => vruido(a * 7.31 + s * 13.7 + 0.5, b * 5.17 + s * 3.9 + 0.5),
     L = [];
@@ -447,8 +447,12 @@ function tufosChao(g, M, x0, y0) {
     }
   const k = A.tufos.width / 672;
   L.sort((a, b) => a[1] - b[1]);
-  for (const [x, y, i] of L)
+  yield;
+  let feitos = 0;
+  for (const [x, y, i] of L) {
     g.drawImage(A.tufos, i * 28 * k, 0, 28 * k, 24 * k, Math.round(x) - 14, Math.round(y) - 21, 28, 24);
+    if (++feitos % 70 === 0) yield;
+  }
 }
 function chunkOf(M, cx, cy) {
   const k = cx + ',' + cy;

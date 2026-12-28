@@ -82,6 +82,34 @@ const OFI_FONTE = () => {
     }
     return o;
   }
+  /* v154: a folha em HD também é montada aqui. Tingir as camadas dela na página dava trancos de 20 ms ao aparecer gente nova.
+     s = camada sem versão HD: a antiga, ampliada */
+  async function heroiHd(m) {
+    const { W, H } = m,
+      c = new OffscreenCanvas(W, H),
+      g = c.getContext('2d'),
+      t = new OffscreenCanvas(W, H).getContext('2d', { willReadFrequently: true });
+    let dom = null;
+    for (const l of m.L) {
+      const im = await (l.s ? createImageBitmap(l.b, 0, l.y, W / 2, H / 2) : createImageBitmap(l.b));
+      if (!l.hex && !l.hue) {
+        l.s ? g.drawImage(im, 0, 0, W, H) : g.drawImage(im, 0, 0);
+        im.close();
+        continue;
+      }
+      t.clearRect(0, 0, W, H);
+      l.s ? t.drawImage(im, 0, 0, W, H) : t.drawImage(im, 0, 0);
+      im.close();
+      if (l.hex) tinge(t, l.hex, W, H);
+      if (l.hue) {
+        const d = t.getImageData(0, 0, W, H);
+        dom = tingeTraje(d.data, l.hue, dom);
+        t.putImageData(d, 0, 0);
+      }
+      g.drawImage(t.canvas, 0, 0);
+    }
+    return [c.transferToImageBitmap()];
+  }
   let FX = null;
   async function efeito(m) {
     // folha de magia pintada com as cores da especialização
@@ -106,7 +134,7 @@ const OFI_FONTE = () => {
     while (fila.length) {
       const m = fila.shift();
       try {
-        const o = await (m.fx ? efeito(m) : heroi(m));
+        const o = await (m.fx ? efeito(m) : m.hd ? heroiHd(m) : heroi(m));
         self.postMessage({ id: m.id, o }, o);
       } catch (e) {
         self.postMessage({ id: m.id, erro: String((e && e.message) || e) });

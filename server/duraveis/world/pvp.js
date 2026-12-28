@@ -162,7 +162,7 @@ export const mensagensPvp = {
   /* PvP de ranking (fila) e duelo na cidade (convite, sem ranking) */
   async pq({ ws, a, m, save }) {
     if (a.match) return;
-    if (this.emEvento(a.uid)) return this.send(ws, { t: 'note', text: 'Termine a outra partida antes.' });
+    if (this.ocupado(a)) return this.send(ws, { t: 'note', text: 'Termine a outra partida antes.' });
     if (!(await this.snapV(a, m.snap, !!m.eq))) {
       this.send(ws, { t: 'note', text: 'Espere o seu personagem ser salvo e tente de novo.' });
       return;
@@ -171,7 +171,7 @@ export const mensagensPvp = {
     a.eq = !!m.eq;
     save();
     if (a.match) return;
-    const opp = this.all().find(([w, b]) => w !== ws && b.q && b.eq === a.eq && !b.match && !this.emEvento(b.uid));
+    const opp = this.all().find(([w, b]) => w !== ws && b.q && b.eq === a.eq && !this.ocupado(b));
     if (opp) this.start([ws, a], opp, 'm', !!m.eq);
     else
       this.send(ws, {
@@ -187,7 +187,7 @@ export const mensagensPvp = {
   async dinv({ ws, a, m, t, save }) {
     if (a.match) return;
     const to = this.all().find(([, b]) => b.uid === +m.id && b.map === a.map && !b.fan);
-    if (!to || to[1].match || to[1].uid === a.uid || this.emEvento(a.uid) || this.emEvento(to[1].uid)) {
+    if (!to || to[1].match || to[1].uid === a.uid || this.ocupado(a) || this.ocupado(to[1])) {
       this.send(ws, { t: 'note', text: 'Esse jogador não pode duelar agora.' });
       return;
     }
@@ -205,7 +205,7 @@ export const mensagensPvp = {
   },
   async dacc({ ws, a, m, t, save }) {
     let o = this.all().find(([, b]) => b.uid === +m.id && b.duel === a.uid && t - b.duelT < 60000);
-    if (!o || o[1].match || a.match || o[1].map !== a.map || this.emEvento(a.uid) || this.emEvento(o[1].uid)) {
+    if (!o || o[1].match || a.match || o[1].map !== a.map || this.ocupado(a) || this.ocupado(o[1])) {
       this.send(ws, { t: 'note', text: 'O desafio não vale mais.' });
       return;
     }
