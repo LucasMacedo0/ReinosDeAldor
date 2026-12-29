@@ -7,6 +7,7 @@ import { SPEC_SKILLS } from '../../dados/classes/habilidades.js';
 import { PVP_POT, PVP_CURA, pvpConta, pvpDano, PVP_CD_CURA, PVP_MP } from '../../dados/balanceamento-pvp.js';
 import { $set_goal, P, MONS, now, TX, ZONES, $set_ZONES, dt, ALLY, MAP, RUN } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
+import { marcaMagia } from '../../motor/efeitos/dissolve.js';
 import { spr, ensureSprites } from '../../motor/carregador.js';
 import { ecen, ring, efeet, FXP } from '../../motor/efeitos/particulas.js';
 import { eColumn } from '../../motor/efeitos/pecas.js';
@@ -536,6 +537,7 @@ function lineOf(a, b, R) {
 }
 /* mostra a habilidade de OUTRO jogador (só o visual, sem dano) */
 function castVisual(e, s, ts) {
+  marcaMagia(ts, s);
   const fx = fxOf(s),
     t = ts[0],
     here = () => {

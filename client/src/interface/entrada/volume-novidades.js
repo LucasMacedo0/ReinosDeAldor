@@ -89,6 +89,18 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    173,
+    'Água, chuva e terra',
+    [
+      'Rios com correnteza: a água desvia das pedras, faz espuma e leva folhas. A margem agora é curva.',
+      'Chuva: gotas no chão, água escorrendo dos telhados e respingo em volta de quem está na rua.',
+      'Chão das cidades e estradas: falhas de terra, barro, pedrinhas e mato alto. A divisa entre areia, terra e grama não é mais reta.',
+      'Monstro vencido vira cinza, gelo ou fumaça, conforme a magia que acertou nele.',
+      'Cada lugar tem a sua cor: caverna fria, forja quente, floresta verde.',
+      'Upscaling em Menu, Gráficos: para ganhar quadros em aparelho lento. No Automático ele só fica ligado se ajudar.',
+    ],
+  ],
+  [
     172,
     'Cada coisa no seu tempo',
     [

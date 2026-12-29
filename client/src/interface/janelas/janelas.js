@@ -59,6 +59,7 @@ import {
 } from '../../jogo/heroi/grupo.js';
 import { story, storyStep } from '../../jogo/heroi/historia.js';
 import { LIMITE, GFX, setGfx } from '../../motor/desenho/quadro.js';
+import { UPS, setUps } from '../../motor/desenho/nitido.js';
 import { walkToNpc, keyOf, keyLabel } from '../../motor/controles.js';
 import { INV_MAX } from './mochila.js';
 import { ic, openWin, uiCloseAll, log, $set_uiCloseAll, $set_show, show, $set_openWin } from '../base.js';
@@ -235,7 +236,15 @@ $set_openMenu(function (tab) {
       .map(([k, n]) => `<button data-gfx="${k}" aria-pressed="${GFX.mode === k}">${n}</button>`)
       .join(
         '',
-      )}</div>${LIMITE.ms ? '<p><b>O aparelho está segurando o jogo em 30 FPS.</b> Desligue a economia de bateria (no iPhone: Ajustes, Bateria, Modo Pouca Energia).</p>' : ''}<p class="mut">No Automático, o jogo baixa a qualidade se começar a travar. Em computador mais simples, use Média ou Baixa.</p>${liga('oFps', 'Mostrar os quadros por segundo', GFX.showFps)}<h4>Painéis na tela</h4><div class="acts"><button class="sbtn" id="oLay">Mover e mudar o tamanho</button><button class="sbtn" id="oLayP">Voltar ao padrão</button></div>`,
+      )}</div>${LIMITE.ms ? '<p><b>O aparelho está segurando o jogo em 30 FPS.</b> Desligue a economia de bateria (no iPhone: Ajustes, Bateria, Modo Pouca Energia).</p>' : ''}<p class="mut">No Automático, o jogo baixa a qualidade se começar a travar. Em computador mais simples, use Média ou Baixa.</p><h4>Upscaling</h4><div class="nseg">${[
+      ['auto', 'Automático'],
+      ['on', 'Ligado'],
+      ['off', 'Desligado'],
+    ]
+      .map(([k, n]) => `<button data-ups="${k}" aria-pressed="${UPS.modo === k}">${n}</button>`)
+      .join(
+        '',
+      )}</div><p class="mut">Desenha o mundo menor e aumenta com nitidez, para ganhar quadros. No Automático só entra se o jogo estiver lento e só fica se ajudar. ${UPS.on ? '<b>Está funcionando agora.</b>' : UPS.ruim ? 'Este aparelho não consegue usar.' : ''}</p>${liga('oFps', 'Mostrar os quadros por segundo', GFX.showFps)}<h4>Painéis na tela</h4><div class="acts"><button class="sbtn" id="oLay">Mover e mudar o tamanho</button><button class="sbtn" id="oLayP">Voltar ao padrão</button></div>`,
     som: `${liga('oMute', 'Som e música', !CFG.mute)}${liga('oNotif', 'Avisos no celular', CH.set.notif, 'Avisa quando o modo idle termina e quando há invasão')}`,
     controles: `<div class="nkeys">${(ehCel()
       ? [
@@ -287,6 +296,13 @@ $set_openMenu(function (tab) {
           x =>
             (x.onclick = () => {
               setGfx(x.dataset.gfx);
+              openMenu();
+            }),
+        );
+        b.querySelectorAll('[data-ups]').forEach(
+          x =>
+            (x.onclick = () => {
+              setUps(x.dataset.ups);
               openMenu();
             }),
         );

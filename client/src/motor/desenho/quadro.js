@@ -101,6 +101,10 @@ import { cosFront, cosBack } from '../../jogo/heroi/cosmeticos.js';
 import { drawCrops } from '../../jogo/profissoes/horta.js';
 import { drawFarmBubbles } from '../../jogo/profissoes/animais.js';
 import { drawClima, dayDark, gameHour } from '../../jogo/mundo/clima.js';
+import { pingos, respingos, telhado } from './chuva.js';
+import { dissolve } from '../efeitos/dissolve.js';
+import { corDeCinema } from './cor.js';
+import { menor, upsInicia, upsMede, upsPinta } from './nitido.js';
 import { uiArea, log, SCREEN } from '../../interface/base.js';
 import { admHud, admDraw } from '../../adm/desenho.js';
 import { drawBubbles } from '../../interface/hud/chat.js';
@@ -143,6 +147,7 @@ const GFX = {
     }
   })(),
   lvl: 'alta',
+  nat: 1,
   fps: 60,
   n: 0,
   t0: 0,
@@ -199,6 +204,7 @@ function gfxTick(t) {
   GFX.t0 = t;
   if (GFX.teste) return; // o teste do aparelho está medindo: nada muda no meio
   tetoAviso();
+  if (upsMede(GFX.fps)) return; // o upscaling está medindo se ajuda neste aparelho
   const soc = socorro(t); // os dois sempre rodam: no socorro a qualidade já é a Baixa, e a nitidez ainda pode descer
   if (leve(t) || soc) return;
   if (GFX.mode !== 'auto' || document.hidden || SCREEN !== 'game') {
@@ -221,7 +227,7 @@ function gfxTick(t) {
   if (++GFX.low < 2) return;
   GFX.low = 0;
   const antes = GFX.antes;
-  const fundo = GFX.lvl === 'baixa' && !(dpr > nitidezMin() + 0.05 && GFX.res > 0.65);
+  const fundo = GFX.lvl === 'baixa' && !(GFX.nat > nitidezMin() + 0.05 && GFX.res > 0.65);
   if (antes && fundo && GFX.fps < antes.fps * 1.12) {
     /* abaixo de 24 não é limite de tela: fica no leve. Antes voltava para a Alta e piorava */
     if (GFX.fps < 24) return void (GFX.preso = 1);
@@ -231,7 +237,7 @@ function gfxTick(t) {
   }
   if (!antes) GFX.antes = { fps: GFX.fps, lvl: GFX.lvl };
   GFX.sobe = t + 120e3;
-  if (dpr > nitidezMin() + 0.05 && GFX.res > 0.65) {
+  if (GFX.nat > nitidezMin() + 0.05 && GFX.res > 0.65) {
     GFX.res -= 0.12;
     resize();
     return;
@@ -309,7 +315,7 @@ function leve(t) {
     }
     return false;
   }
-  const chao = dpr <= nitidezMin() + 0.05;
+  const chao = GFX.nat <= nitidezMin() + 0.05;
   if (++LEVE.n < (chao ? 5 : 1)) return true;
   LEVE.n = 0;
   LEVE.fps = LEVE.fps || LEVE.max;
@@ -460,6 +466,8 @@ function resize() {
     if (mp > lim) $set_dpr(dpr * Math.sqrt(lim / mp));
   }
   $set_dpr(Math.max(Math.min(dpr, nitidezMin()), dpr * GFX.res));
+  GFX.nat = dpr; // a nitidez sem o upscaling: é ela que as contas de qualidade comparam
+  $set_dpr(menor(dpr));
   VIG = null;
   cv.width = Math.max(1, Math.round(cw * dpr));
   cv.height = Math.max(1, Math.round(ch_ * dpr));
@@ -776,6 +784,7 @@ function render() {
   }
   correnteza(ctx);
   marcas(ctx);
+  pingos(ctx);
   drawDecals(ctx);
   if (typeof drawAnims === 'function') drawAnims(ctx, 'g');
   drawCrops(ctx);
@@ -885,6 +894,7 @@ function render() {
       }
       if (o.anim) drawObjAnim(ctx, o, a);
       else if (!balanca(ctx, o, a, b)) drawObj(ctx, o, a);
+      telhado(ctx, o, b, a);
       halo(ctx, o, b);
     } else {
       const e = it.e,
@@ -895,12 +905,14 @@ function render() {
               ? 0.5
               : 1,
         cs = e === P || e.cos;
+      if (e.deadT && e.kind === 'm' && dissolve(ctx, e, it.x, it.y)) continue;
       if (cs) cosBack(ctx, e, it.x, it.y);
       drawSprite(ctx, e, it.x, it.y, al);
       if (cs) cosFront(ctx, e, it.x, it.y);
       rastroArma(ctx, e, it.x, it.y);
     }
   }
+  respingos(ctx, list);
   $set_CORPSES(CORPSES.filter(c => now - c.deadT < 1500));
   const fi = Math.floor(now / 110) % 4;
   for (const f of chamasDe(MAP)) {
@@ -1264,6 +1276,9 @@ function render() {
     area = z[0];
     uiArea(z);
   }
+  upsInicia();
+  upsPinta();
+  corDeCinema();
 }
 
 /* trilha até o destino (NPC, ponto de coleta ou lugar clicado no mapa) */
@@ -1307,6 +1322,8 @@ function drawWalkTrail(c) {
 
 export {
   LIMITE,
+  fpsBom,
+  semPlaca,
   sonda,
   placaVideo,
   gq,

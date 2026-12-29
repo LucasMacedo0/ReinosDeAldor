@@ -8,6 +8,7 @@ import { objBox } from './objetos.js';
 import { ESTIM, estMini, estradaPassos } from './estradas.js';
 import { GFX } from './quadro.js';
 import { detalhesBloco } from './atmosfera.js';
+import { terrenoVivo } from './terreno.js';
 import { ladrilhos, marca } from './ladrilhos.js';
 import { CE, renderCityEd } from '../../adm/editores/cidade.js';
 import { estDe } from './estacoes.js';
@@ -362,6 +363,8 @@ function* blocoPassos(M, cx, cy) {
     }
   }
   yield;
+  yield* terrenoVivo(g, M, x0, y0, CHUNK, c._k);
+  yield;
   yield* tomChao(g, M, x0, y0);
   yield;
   yield* tufosChao(g, M, x0, y0);
@@ -373,19 +376,19 @@ function* blocoPassos(M, cx, cy) {
   return c;
 }
 /* manchas grandes de luz e cor, para o piso repetido não parecer um azulejo */
+const vh2 = (a, b) => {
+  let n = (a * 374761393 + b * 668265263) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+};
 const vruido = (x, y) => {
-  const h = (a, b) => {
-      let n = (a * 374761393 + b * 668265263) | 0;
-      n = Math.imul(n ^ (n >>> 13), 1274126177);
-      return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
-    },
-    i = Math.floor(x),
+  const i = Math.floor(x),
     j = Math.floor(y);
   let f = x - i,
     g = y - j;
   f = f * f * (3 - 2 * f);
   g = g * g * (3 - 2 * g);
-  return (h(i, j) * (1 - f) + h(i + 1, j) * f) * (1 - g) + (h(i, j + 1) * (1 - f) + h(i + 1, j + 1) * f) * g;
+  return (vh2(i, j) * (1 - f) + vh2(i + 1, j) * f) * (1 - g) + (vh2(i, j + 1) * (1 - f) + vh2(i + 1, j + 1) * f) * g;
 };
 function* tomChao(g, M, x0, y0) {
   if (!M.fl.some(v => v)) return;
@@ -967,6 +970,8 @@ export {
   tex,
   FLOOR_LIST,
   vruido,
+  texPiso,
+  texXY,
   chaoK,
   hasBase,
   GRAMAS,
@@ -980,8 +985,6 @@ export {
   _tg,
   edgeMasks,
   drawGround,
-  texPiso,
-  texXY,
   BLOCO,
   blocoPassos,
 };

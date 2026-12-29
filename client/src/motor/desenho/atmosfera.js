@@ -638,6 +638,8 @@ export {
   forca,
   enfeitaDungeon,
   detalhesBloco,
+  pedrinha,
+  tufo,
   achaPocas,
   pesDe,
   pocasDe,

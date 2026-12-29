@@ -32,3 +32,26 @@
 .cantos[hidden] {
   display: none;
 }
+
+/* upscaling (nitido.js) e cor de cinema (cor.js): entre o mundo e os painéis */
+#cvN {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.cor9 {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  transition: background-color 1.2s linear;
+}
+.cor9.cel {
+  mix-blend-mode: normal;
+}
+.cor9[hidden] {
+  display: none;
+}

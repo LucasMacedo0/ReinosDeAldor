@@ -15,6 +15,8 @@ import { brilhoTex, CELULAR, colaFeita, colaServe, imId, sombraTex } from './car
 import { carimba, forca, sorte } from './atmosfera.js';
 import { chaoObj, drawObj, objBox, objCanvas, objSrc, objsVis } from './objetos.js';
 import { floorAt, GRAMAS } from './chao.js';
+import { noRio, rio } from './rio.js';
+import { curvo } from './terreno.js';
 
 const folha = (w, h, f) => {
     const c = document.createElement('canvas');
@@ -759,31 +761,43 @@ function blocosDeAgua(M) {
     if (!b)
       B.set(
         k,
-        (b = { x0: ((x / N) | 0) * N * T, y0: ((y / N) | 0) * N * T, p: new Path2D(), m: new Path2D(), f: [], n: 0 }),
+        (b = {
+          x0: ((x / N) | 0) * N * T,
+          y0: ((y / N) | 0) * N * T,
+          p: new Path2D(),
+          m: new Path2D(),
+          f: [],
+          n: 0,
+        }),
       );
     b.p.rect(x * T, y * T, T, T);
     b.n++;
+    b.i = i;
     /* margens: em cima e dos lados */
     const terra = (a, z) => a >= 0 && z >= 0 && a < M.W && z < M.H && !S.has(a + z * M.W);
+    const linha = new Path2D();
     if (terra(x, y - 1)) {
-      b.m.moveTo(x * T, y * T + 5);
-      b.m.quadraticCurveTo(x * T + 8, y * T + 8, x * T + 16, y * T + 5);
-      b.m.quadraticCurveTo(x * T + 24, y * T + 2, x * T + 32, y * T + 5);
+      linha.moveTo(x * T, y * T + 5);
+      linha.quadraticCurveTo(x * T + 8, y * T + 8, x * T + 16, y * T + 5);
+      linha.quadraticCurveTo(x * T + 24, y * T + 2, x * T + 32, y * T + 5);
     }
     for (const [d, X] of [
       [-1, x * T + 4],
       [1, x * T + 28],
     ])
       if (terra(x + d, y)) {
-        b.m.moveTo(X, y * T);
-        b.m.quadraticCurveTo(X + 3, y * T + 8, X, y * T + 16);
-        b.m.quadraticCurveTo(X - 3, y * T + 24, X, y * T + 32);
+        linha.moveTo(X, y * T);
+        linha.quadraticCurveTo(X + 3, y * T + 8, X, y * T + 16);
+        linha.quadraticCurveTo(X - 3, y * T + 24, X, y * T + 32);
       }
+    b.m.addPath(linha);
+    /* água da pintura antiga ou de mapa sem beira em curva: fica com a própria linha */
+    if (!curvo(M) || !floorAt(M, x, y)) (b.so || (b.so = new Path2D())).addPath(linha);
     /* folha descendo o rio: só onde há um trecho livre à frente */
     if (M.kind === 'city' && sorte(x, y, 140) < 0.02) {
       let l = 0;
       while (l < 9 && S.has(x + l + y * M.W)) l++;
-      if (l > 4) b.f.push([x * T, y * T + 10 + sorte(x, y, 141) * 12, (l - 0.6) * T, sorte(x, y, 142)]);
+      if (l > 4) b.f.push([x * T, y * T + 10 + sorte(x, y, 141) * 12, (l - 0.6) * T, sorte(x, y, 142), i]);
     }
   }
   return (M._agB = [...B.values()]);
@@ -812,24 +826,28 @@ function correnteza(c) {
     c.fillStyle = P1;
     c.globalAlpha = alfa;
     c.fill(b.p);
-    if (f === 2 && !CELULAR) {
+    /* no rio as linhas da corrente fazem o papel da segunda camada de ondas */
+    if (f === 2 && !CELULAR && !noRio(b.i)) {
       P1.setTransform(new DOMMatrix([1.35, 0, 0, 1.35, (t * 11 * v + 90) % 345.6, (-t * 5 * v + 700) % 345.6]));
       c.globalAlpha = alfa * 0.7;
       c.fill(b.p);
     }
     c.globalCompositeOperation = 'source-over';
     if (tipo === 'lava') continue;
+    const curva = MAP._rio && MAP._rio.margem, // a beira em curva tem a própria espuma (rio.js)
+      margem = curva ? b.so : b.m;
     c.strokeStyle = tipo === 'agua' ? '#eefaff' : '#cfe8a0';
     c.lineWidth = 1.8;
-    for (let i = 0; i < 2; i++) {
+    for (let i = margem ? 0 : 2; i < 2; i++) {
       const w = Math.sin(t * 1.5 + i * 3.14);
       c.globalAlpha = (tipo === 'agua' ? 0.34 : 0.16) * (0.55 + 0.45 * w);
       c.save();
       c.translate(w * 1.4, i * 3.2 + w * 1.3);
-      c.stroke(b.m);
+      c.stroke(margem);
       c.restore();
     }
-    for (const [x, y, l, s] of b.f) {
+    for (const [x, y, l, s, i] of b.f) {
+      if (noRio(i)) continue; // no rio as folhas seguem a corrente (rio.js)
       const w = (s + t / (l / 15)) % 1,
         X = x + w * l,
         Y = y + Math.sin(t * 1.2 + s * 9) * 2;
@@ -845,6 +863,7 @@ function correnteza(c) {
     }
   }
   c.globalAlpha = 1;
+  rio(c);
   if (tipo === 'lava') calor(c);
 }
 /* lava: faíscas que sobem e o ar tremendo logo acima */
