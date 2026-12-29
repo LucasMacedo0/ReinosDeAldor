@@ -2,6 +2,7 @@ import '../personagem/heroi-hd.js'; // ordem de carga
 import { T, $ } from '../../core/util.js';
 import { A, now, MAP } from '../../core/estado.js';
 import { rnd, part, glowTex } from '../efeitos/particulas.js';
+import { cola } from './carimbos.js';
 import { CE, cePal } from '../../adm/editores/cidade.js';
 import { ESTC, estSprite, EST_BORDA, EST_TETO, EST_FOLHA } from './estacoes.js';
 /* =====================================================================
@@ -244,10 +245,10 @@ function objBox(o) {
 }
 /* desenha um canvas de objeto; os HD (c.k) voltam ao tamanho do mapa */
 function poeCanvas(c, cv, x, y) {
-  if (!cv.k) return c.drawImage(cv, x, y);
+  if (!cv.k) return cola(c, cv, 0, 0, cv.width, cv.height, x, y, cv.width, cv.height);
   const liso = c.imageSmoothingEnabled;
   c.imageSmoothingEnabled = true;
-  c.drawImage(cv, x, y, cv.width / cv.k, cv.height / cv.k);
+  cola(c, cv, 0, 0, cv.width, cv.height, x, y, cv.width / cv.k, cv.height / cv.k);
   c.imageSmoothingEnabled = liso;
 }
 function drawObj(c, o, alpha = 1) {
@@ -261,9 +262,9 @@ function drawObj(c, o, alpha = 1) {
         const h = S.hd.r,
           liso = c.imageSmoothingEnabled;
         c.imageSmoothingEnabled = true;
-        c.drawImage(S.hd.im, h[0], h[1], h[2], h[3], b.x, b.y, f[2], f[3]);
+        cola(c, S.hd.im, h[0], h[1], h[2], h[3], b.x, b.y, f[2], f[3]);
         c.imageSmoothingEnabled = liso;
-      } else c.drawImage(S.im, f[0], f[1], f[2], f[3], b.x, b.y, f[2], f[3]);
+      } else if (S.im !== VAZIA9) cola(c, S.im, f[0], f[1], f[2], f[3], b.x, b.y, f[2], f[3]);
     }
   } // direto do atlas: a placa de vídeo junta tudo num desenho só
   else {

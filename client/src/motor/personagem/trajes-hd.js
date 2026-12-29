@@ -1,4 +1,5 @@
 import './armas.js'; // ordem de carga
+import { cola } from '../desenho/carimbos.js';
 import { clamp } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
 import { now, P } from '../../core/estado.js';
@@ -964,7 +965,7 @@ function peca88(c, q, i, X, Y, sc, esp, alpha, u, luz) {
   if (esp) c.scale(-1, 1);
   c.imageSmoothingEnabled = true;
   c.globalAlpha = alpha;
-  c.drawImage(q.im, i * G, 0, G, G, -108 * z, -204 * z, G * z, G * z);
+  cola(c, q.im, i * G, 0, G, G, -108 * z, -204 * z, G * z, G * z);
   if (luz) {
     c.globalCompositeOperation = 'lighter';
     if (gq().glow) {

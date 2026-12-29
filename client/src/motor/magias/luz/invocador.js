@@ -1,4 +1,5 @@
 import './monge.js'; // ordem de carga
+import { colaInteira, colaLuz } from '../../desenho/carimbos.js';
 import { T } from '../../../core/util.js';
 import { P } from '../../../core/estado.js';
 import { flash, shake, ecen, efeet, rnd } from '../../efeitos/particulas.js';
@@ -93,8 +94,7 @@ for (const k of ['maresia', 'rocha', 'voltz', 'dracon', 'alem']) {
     em(g, x, y, inc, 1, 1, () => {
       g.imageSmoothingEnabled = true;
       comA(g, a, () => {
-        g.drawImage(im, -h * 0.225, -h * u, h * 0.45, h * u);
-        soma(g, () => comA(g, 0.25, () => g.drawImage(im, -h * 0.225, -h * u, h * 0.45, h * u)));
+        colaLuz(g, im, 0.25, -h * 0.225, -h * u, h * 0.45, h * u);
       });
     });
   };
@@ -266,7 +266,7 @@ for (const k of ['maresia', 'rocha', 'voltz', 'dracon', 'alem']) {
                 des = () =>
                   comA(g, a * (cam ? 0.9 : 0.25 + 0.5 * Math.pow(Math.abs(Math.sin(tm / 170 + o)), 8)), () =>
                     em(g, x + dx * R + Math.sin(tm / 600 + o) * 5, y - H + dy * 40, tm / 2400 + o, 1, 1, () =>
-                      g.drawImage(nevoa80(cam ? A : Z, v, cam), -e, -e * 0.8, e * 2, e * 1.6),
+                      colaInteira(g, nevoa80(cam ? A : Z, v, cam), -e, -e * 0.8, e * 2, e * 1.6),
                     ),
                   );
               cam ? des() : soma(g, des);
@@ -558,7 +558,9 @@ for (const k of ['maresia', 'rocha', 'voltz', 'dracon', 'alem']) {
         f3(
           sk.dur,
           (g, k, tm) => {
-            comA(g, env(k, 0.02, 0.1) * 0.7, () => g.drawImage(MANCHA78, x - R * 1.4, y - R * 0.75, R * 2.8, R * 1.5));
+            comA(g, env(k, 0.02, 0.1) * 0.7, () =>
+              colaInteira(g, MANCHA78, x - R * 1.4, y - R * 0.75, R * 2.8, R * 1.5),
+            );
             poca80(g, x, y, R * 1.05 * eo(clamp01(tm / 380)), D, tm * 0.8, env(k, 0.03, 0.1));
           },
           { ground: 1 },
@@ -871,7 +873,9 @@ for (const k of ['maresia', 'rocha', 'voltz', 'dracon', 'alem']) {
         f3(
           sk.dur,
           (g, k, tm) => {
-            comA(g, env(k, 0.02, 0.1) * 0.7, () => g.drawImage(MANCHA78, x - R * 1.4, y - R * 0.75, R * 2.8, R * 1.5));
+            comA(g, env(k, 0.02, 0.1) * 0.7, () =>
+              colaInteira(g, MANCHA78, x - R * 1.4, y - R * 0.75, R * 2.8, R * 1.5),
+            );
             poca80(g, x, y, R * eo(clamp01(tm / 380)), E, tm, env(k, 0.03, 0.1) * 0.8);
             selo80(g, x, y, R * 1.04, E, env(k, 0.06, 0.1) * 0.8, -tm, 7);
           },

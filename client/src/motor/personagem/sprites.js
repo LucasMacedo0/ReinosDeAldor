@@ -5,7 +5,7 @@ import { CH } from '../../servicos/conta.js';
 import { P, now } from '../../core/estado.js';
 import { TRAJE } from '../../dados/trajes/base.js';
 import { miniLook } from './aparencia.js';
-import { folhaGelo, sombra } from '../desenho/carimbos.js';
+import { cola, folhaGelo, sombra } from '../desenho/carimbos.js';
 import { armaDepois, corpoVento, armaDe, armaAntes } from './armas.js';
 import { traje88, hdInfo } from './trajes-hd.js';
 import { sv93 } from './suavizacao.js';
@@ -48,8 +48,9 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
   const hurt = now - e.hurtT < 110;
   if (alpha < 1) c.globalAlpha = alpha;
   const SI = !hurt && e.kind === 'm' && now < e.slow && S.type !== 'obj' ? folhaGelo(S.img) : S.img,
+    /* folha de monstro não muda depois de pronta: o quadro já esticado serve de um desenho para o outro */
     pinta = (...a) => {
-      c.drawImage(SI, ...a);
+      S.type === 'm3' ? cola(c, SI, ...a) : c.drawImage(SI, ...a);
       if (hurt) {
         c.globalCompositeOperation = 'lighter';
         c.drawImage(SI, ...a);

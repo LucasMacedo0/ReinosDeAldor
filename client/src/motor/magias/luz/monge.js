@@ -1,4 +1,5 @@
 import './guardiao.js'; // ordem de carga
+import { colaInteira, colaLuz } from '../../desenho/carimbos.js';
 import { T } from '../../../core/util.js';
 import { P } from '../../../core/estado.js';
 import { flash, shake, ecen, efeet, rnd } from '../../efeitos/particulas.js';
@@ -465,8 +466,7 @@ for (const k of ['chi', 'jade', 'rosa']) {
               g.imageSmoothingEnabled = true;
               for (let i = 0; i < 3; i++)
                 em(g, x, y, tm / 42 + i * 2.094, 0.3, 0.3, () => {
-                  g.drawImage(F[4], -128, -128);
-                  soma(g, () => comA(g, 0.7, () => g.drawImage(F[4], -128, -128)));
+                  colaLuz(g, F[4], 0.7, -128, -128);
                 });
             },
           },
@@ -785,7 +785,7 @@ for (const k of ['chi', 'jade', 'rosa']) {
               Y = y - 58 + 94 * w + Math.sin(z) * 8;
             comA(g, a * Math.sin(w * Math.PI), () =>
               em(g, X, Y, z * 2, 1, 0.4 + 0.6 * Math.abs(Math.sin(tm / 210 + i)), () =>
-                g.drawImage(im, -5.5, -11, 11, 22),
+                colaInteira(g, im, -5.5, -11, 11, 22),
               ),
             );
           }
@@ -861,7 +861,7 @@ for (const k of ['chi', 'jade', 'rosa']) {
             const [x, y] = efeet(s),
               a = env(k, 0.05, 0.1),
               u = eo(clamp01(tm / 500));
-            comA(g, a * 0.45, () => g.drawImage(MANCHA78, x - R * 1.4, y - R * 0.72, R * 2.8, R * 1.44));
+            comA(g, a * 0.45, () => colaInteira(g, MANCHA78, x - R * 1.4, y - R * 0.72, R * 2.8, R * 1.44));
             selo80(g, x, y, R * u, H, a * 0.9, tm * 0.8, 6);
             em(g, x, y, 0, 1, 0.5, () => {
               const im = pet80(H);
@@ -873,7 +873,7 @@ for (const k of ['chi', 'jade', 'rosa']) {
                 for (let i = 0; i < n; i++)
                   em(g, 0, 0, (i / n) * TAU + (tm / 4000) * (n === 8 && r > 0.4 ? 1 : -1) + r * 3, 1, 1, () =>
                     comA(g, a * 0.8, () =>
-                      g.drawImage(im, -R * l * 0.27 * u, -R * (r + l * 0.8) * u, R * l * 0.54 * u, R * l * u),
+                      colaInteira(g, im, -R * l * 0.27 * u, -R * (r + l * 0.8) * u, R * l * 0.54 * u, R * l * u),
                     ),
                   );
             });
@@ -913,7 +913,7 @@ for (const k of ['chi', 'jade', 'rosa']) {
           ])
             for (let i = 0; i < n; i++)
               em(g, x, Y, (i / n) * TAU + tm / v, u, u, () =>
-                comA(g, a * 0.6, () => g.drawImage(im, -l * 0.24, -r - l * 0.8, l * 0.48, l)),
+                comA(g, a * 0.6, () => colaInteira(g, im, -l * 0.24, -r - l * 0.8, l * 0.48, l)),
               );
           soma(g, () => {
             for (const [r, w] of [
@@ -995,7 +995,7 @@ for (const k of ['chi', 'jade', 'rosa']) {
               g.imageSmoothingEnabled = true;
               for (let i = 0; i < 16; i++)
                 em(g, 0, 0, (i / 16) * TAU + tm / 3000, 1, 1, () =>
-                  comA(g, u * 0.85, () => g.drawImage(im, -R * 0.15, -R * 1.02 * u, R * 0.3, R * 0.62 * u)),
+                  comA(g, u * 0.85, () => colaInteira(g, im, -R * 0.15, -R * 1.02 * u, R * 0.3, R * 0.62 * u)),
                 );
             });
           },

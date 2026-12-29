@@ -40,10 +40,22 @@ import {
   $set_ch_,
   $set_cw,
 } from '../../core/estado.js';
-import { brilhoTex, luzTex, txtQ, textoPronto, brilhaEm, zoomFirme, LuzGrande, APPLE, CELULAR } from './carimbos.js';
+import {
+  colaQuadro,
+  brilhoTex,
+  luzTex,
+  txtQ,
+  textoPronto,
+  brilhaEm,
+  zoomFirme,
+  LuzGrande,
+  APPLE,
+  CELULAR,
+} from './carimbos.js';
 import { spriteTop, drawSprite } from '../personagem/sprites.js';
 import { luzesDe, fumacasDe, chamasDe, drawObj, drawObjAnim, objBox, objsVis } from './objetos.js';
-import { tex, drawGround, floorAt } from './chao.js';
+import { CHAO_PRONTO, tex, drawGround, floorAt } from './chao.js';
+import { marca } from './ladrilhos.js';
 import {
   desenhaPocas,
   enfeitaDungeon,
@@ -65,6 +77,7 @@ import {
   correnteza,
   feixes,
   janelaAcesa,
+  LADO,
   marcas,
   novoQuadro,
   raios,
@@ -72,6 +85,7 @@ import {
   relampago,
   sombraDeGente,
   sombrasDoSol,
+  sombrasProntas,
   tempestade,
 } from './natureza.js';
 import { FX, drawFX, rnd, part, ecen, drawDecals } from '../efeitos/particulas.js';
@@ -569,6 +583,54 @@ function nameCol(m) {
   const d = m.lvl - CH.lvl;
   return d >= 5 ? '#ff7b7b' : d >= -2 ? '#ffd166' : '#c8f7b8';
 }
+/* sombra do sol e poças entram nos quadrados prontos do chão da cidade */
+function camadasDoChao(S, P) {
+  const M = [];
+  if (S && S.L.length) {
+    const toca = ([, x, y], x0, y0, x1, y1) =>
+      x * LADO < x1 + 1 && (x + 1) * LADO > x0 - 1 && y * LADO < y1 + 1 && (y + 1) * LADO > y0 - 1;
+    M.push({
+      marca: (...r) => {
+        let v = 0;
+        for (const b of S.L) if (toca(b, ...r)) v = (Math.imul(v, 31) + marca(b[0]) * 64 + b[0]._v + S.a * 1e4) | 0;
+        return v;
+      },
+      pinta: (g, X, Y, lado, q, ...r) => {
+        g.setTransform(q, 0, 0, q, -X, -Y);
+        g.imageSmoothingEnabled = true;
+        g.globalAlpha = S.a;
+        for (const b of S.L) if (toca(b, ...r)) g.drawImage(b[0], b[1] * LADO, b[2] * LADO, LADO, LADO);
+        g.globalAlpha = 1;
+        g.setTransform(1, 0, 0, 1, 0, 0);
+      },
+    });
+  }
+  const V = P.filter(p => p.im && p.visto === now);
+  if (V.length) {
+    const toca = (p, x0, y0, x1, y1) =>
+      p.x - p.rx < x1 + 1 && p.x + p.rx > x0 - 1 && p.y - p.ry < y1 + 1 && p.y + p.ry > y0 - 1;
+    M.push({
+      marca: (...r) => {
+        let v = 0;
+        for (const p of V) if (toca(p, ...r)) v = (Math.imul(v, 31) + marca(p.im)) | 0;
+        return v;
+      },
+      pinta: (g, X, Y, lado, q, ...r) => {
+        g.imageSmoothingEnabled = true;
+        for (const p of V)
+          if (toca(p, ...r))
+            g.drawImage(
+              p.im,
+              Math.round((p.x - p.rx) * q) - X,
+              Math.round((p.y - p.ry) * q) - Y,
+              p.k === Math.round(q * 100) / 100 ? p.im.width : p.rx * 2 * q,
+              p.k === Math.round(q * 100) / 100 ? p.im.height : p.ry * 2 * q,
+            );
+      },
+    });
+  }
+  return M;
+}
 /* quem está de pé perto de poça, água ou gelo aparece refletido */
 function reflexos(c, list, pocas) {
   const f = forca();
@@ -664,6 +726,13 @@ function render() {
     sw = Math.min(W - sx, Math.ceil(vw) + 2),
     sh = Math.min(H - sy, Math.ceil(vh) + 2);
   if (MAP.ground && !MAP._atm && MAP.kind === 'dungeon') enfeitaDungeon(MAP);
+  colaQuadro(q);
+  const pocas = pocasDe(MAP),
+    sombras = sombrasProntas();
+  if (MAP.chunks) {
+    desenhaPocas(ctx, pocas, camX, camY, vw, vh, p => pertoDe(MAP, p), 1);
+    CHAO_PRONTO.mais = camadasDoChao(sombras, pocas);
+  }
   drawGround(ctx, MAP);
   // líquidos e água
   if (MAP.kind === 'dungeon') {
@@ -699,10 +768,11 @@ function render() {
     drawInteriorWindows(ctx);
     drawHouseOverlay(ctx);
   }
+  if (!CHAO_PRONTO.v) {
+    sombrasDoSol(ctx, sombras);
+    desenhaPocas(ctx, pocas, camX, camY, vw, vh, p => pertoDe(MAP, p));
+  }
   correnteza(ctx);
-  sombrasDoSol(ctx);
-  const pocas = pocasDe(MAP);
-  desenhaPocas(ctx, pocas, camX, camY, vw, vh, p => pertoDe(MAP, p));
   marcas(ctx);
   drawDecals(ctx);
   if (typeof drawAnims === 'function') drawAnims(ctx, 'g');

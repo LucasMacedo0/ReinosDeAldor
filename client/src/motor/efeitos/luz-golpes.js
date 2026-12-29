@@ -1,4 +1,5 @@
 import './espiritos-selos.js'; // ordem de carga
+import { colaInteira, colaLuz } from '../desenho/carimbos.js';
 import { now } from '../../core/estado.js';
 import { rnd } from './particulas.js';
 import { f3, oval, PAL3, eo, hsh, poly, TAU, nq, clamp01 } from './pecas.js';
@@ -220,7 +221,7 @@ function sombra78(x, y, R, life = 500, a = 0.6, delay = 0) {
     (g, k) =>
       comA(g, a * Math.min(1, k * 9, (1 - k) * 2.6), () => {
         g.imageSmoothingEnabled = true;
-        g.drawImage(MANCHA78, x - R, y - R * 0.72, R * 2, R * 1.44);
+        colaInteira(g, MANCHA78, x - R, y - R * 0.72, R * 2, R * 1.44);
       }),
     { ground: 1, delay: delay || 0 },
   );
@@ -236,8 +237,7 @@ function golpe78(x, y, R, a0, pal, o = {}) {
       em(g, typeof x === 'function' ? x() : x, y, o.rot || 0, 1, o.flat || 1, () =>
         em(g, 0, 0, a0, z, z * (o.dir || 1), () => {
           g.imageSmoothingEnabled = true;
-          g.drawImage(im, -128, -128);
-          soma(g, () => comA(g, o.luz ?? 0.4, () => g.drawImage(im, -128, -128)));
+          colaLuz(g, im, o.luz ?? 0.4, -128, -128);
         }),
       );
     },
@@ -262,8 +262,7 @@ function risca78(x, y, a, L, pal, o = {}) {
       em(g, x + tr, y + tr, a, 1, 1, () => {
         g.imageSmoothingEnabled = true;
         comA(g, Math.min(1, f * 2), () => {
-          g.drawImage(im, -L + (o.lado ? 0 : L * (1 - u)), -H / 2, W, H);
-          soma(g, () => comA(g, 0.6, () => g.drawImage(im, -L + (o.lado ? 0 : L * (1 - u)), -H / 2, W, H)));
+          colaLuz(g, im, 0.6, -L + (o.lado ? 0 : L * (1 - u)), -H / 2, W, H);
         });
       });
     },
@@ -452,8 +451,7 @@ function espada78(g, x, y, a, tam, pal, al = 1, luz = 0.5) {
   comA(g, al, () =>
     em(g, x, y, a, z, z, () => {
       g.imageSmoothingEnabled = true;
-      g.drawImage(im, -92, -48);
-      soma(g, () => comA(g, luz, () => g.drawImage(im, -92, -48)));
+      colaLuz(g, im, luz, -92, -48);
     }),
   );
 }

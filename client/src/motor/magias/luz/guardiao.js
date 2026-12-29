@@ -1,4 +1,5 @@
 import './necromante.js'; // ordem de carga
+import { colaInteira } from '../../desenho/carimbos.js';
 import { T } from '../../../core/util.js';
 import { P } from '../../../core/estado.js';
 import { flash, shake, ecen, efeet, rnd } from '../../efeitos/particulas.js';
@@ -755,7 +756,7 @@ for (const k of ['real', 'brasao', 'sacro']) {
             const [x, y] = efeet(s),
               a = env(k, 0.04, 0.08),
               u = eo(clamp01(tm / 400));
-            comA(g, a * 0.5, () => g.drawImage(MANCHA78, x - R * 1.4, y - R * 0.72, R * 2.8, R * 1.44));
+            comA(g, a * 0.5, () => colaInteira(g, MANCHA78, x - R * 1.4, y - R * 0.72, R * 2.8, R * 1.44));
             selo80(g, x, y, R * u, J, a, tm, 4);
             selo80(g, x, y, R * 0.6 * u, J, a * 0.8, -tm * 1.4, 6);
             soma(g, () =>

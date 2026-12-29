@@ -10,6 +10,7 @@ import { gearOn } from './aparencia.js';
 import { AN } from './sprites.js';
 import { traje88Previa } from './trajes-hd.js';
 import { rnd, beam, part, glowTex } from '../efeitos/particulas.js';
+import { colaInteira } from '../desenho/carimbos.js';
 import { gq } from '../desenho/quadro.js';
 /* =====================================================================
    ARMAS GRANDES E BRILHO DO REFINO (v57)
@@ -654,11 +655,11 @@ function armaDesenha(c, e, w, cx, by, sc, dir, frente, alpha) {
         alpha * (g >= 4 ? 0.56 + 0.2 * pul : g === 3 ? 0.5 + 0.2 * pul : g === 2 ? 0.26 + 0.14 * pul : 0.26);
       const n = g >= 4 && alto ? 2 : 1;
       for (let i = 0; i < n; i++)
-        c.drawImage(q.halo, X - q.M - i * 3, Y - q.M - i * 3, q.halo.width * 2 + i * 6, q.halo.height * 2 + i * 6);
+        colaInteira(c, q.halo, X - q.M - i * 3, Y - q.M - i * 3, q.halo.width * 2 + i * 6, q.halo.height * 2 + i * 6);
       c.globalCompositeOperation = 'source-over';
     }
     c.globalAlpha = alpha;
-    c.drawImage(q.im, X, Y);
+    colaInteira(c, q.im, X, Y, q.im.width, q.im.height);
     if (q.luz && (t > 0 || sk)) {
       // runas e joias acesas, respirando
       const u = 0.5 + 0.5 * Math.sin(now / 420 + (e.ph || 0) * 3),
@@ -666,10 +667,10 @@ function armaDesenha(c, e, w, cx, by, sc, dir, frente, alpha) {
       c.globalCompositeOperation = 'lighter';
       if (alto) {
         c.globalAlpha = Math.min(1, alpha * fo * (0.34 + 0.5 * u + (p.bate ? 0.3 : 0)));
-        c.drawImage(q.bri, X, Y, q.W, q.H);
+        colaInteira(c, q.bri, X, Y, q.W, q.H);
       }
       c.globalAlpha = alpha * fo * (0.12 + 0.4 * u);
-      c.drawImage(q.luz, X, Y, q.W, q.H);
+      colaInteira(c, q.luz, X, Y, q.W, q.H);
       c.globalCompositeOperation = 'source-over';
       if (
         !e.pv &&

@@ -11,9 +11,9 @@ import { trovao } from '../audio.js';
 import { gameHour } from '../../jogo/mundo/clima.js';
 import { pos } from '../../jogo/mundo/mapas.js';
 import { part, rnd } from '../efeitos/particulas.js';
-import { brilhoTex, CELULAR, sombraTex } from './carimbos.js';
+import { brilhoTex, CELULAR, colaFeita, colaServe, sombraTex } from './carimbos.js';
 import { carimba, forca, sorte } from './atmosfera.js';
-import { chaoObj, drawObj, objBox, objCanvas, objsVis } from './objetos.js';
+import { chaoObj, drawObj, objBox, objCanvas, objSrc, objsVis } from './objetos.js';
 import { floorAt, GRAMAS } from './chao.js';
 
 const folha = (w, h, f) => {
@@ -42,7 +42,35 @@ function balanca(c, o, a, b) {
   if (k <= 0) return false;
   VENTO.n++;
   const s = Math.sin(now / 780 + b.cx * 0.013 + b.foot * 0.021) * 0.02 * k * rajada(b.cx) * (b.h < 50 ? 2 : 1),
-    liso = c.imageSmoothingEnabled;
+    liso = c.imageSmoothingEnabled,
+    m = c.getTransform();
+  const fonte = colaServe(m) && b.w * b.h * m.a * m.a < 4e5 && objSrc(o.s);
+  if (fonte && fonte.im && fonte.im.width > 8) {
+    /* inclinações de ponto em ponto, cada uma pintada só na primeira vez */
+    const q = m.a,
+      n = Math.round(s * b.h * q),
+      t = n / (b.h * q),
+      pad = Math.abs(n) + 3;
+    if (o._vk === undefined)
+      o._vk = [o.s, o.tint || 0, o.ta || 0, o.fl ? 1 : 0, o.sc || 1, b.w, b.h, b.foot - b.y].join();
+    const im = colaFeita(
+      'v' + o._vk + (fonte.hd ? 'h' : '') + '|' + n,
+      Math.ceil(b.w * q) + pad * 2,
+      Math.ceil(b.h * q) + 4,
+      g => {
+        g.setTransform(q, 0, t * q, q, pad - b.x * q - t * b.foot * q, 2 - b.y * q);
+        drawObj(g, o, 1);
+      },
+    );
+    if (a < 1) c.globalAlpha = a;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.imageSmoothingEnabled = false;
+    c.drawImage(im, Math.round(b.x * q + m.e) - pad, Math.round(b.y * q + m.f) - 2);
+    c.setTransform(m);
+    c.imageSmoothingEnabled = liso;
+    if (a < 1) c.globalAlpha = 1;
+    return true;
+  }
   c.save();
   c.imageSmoothingEnabled = true;
   c.transform(1, 0, s, 1, -s * b.foot, 0);
@@ -77,9 +105,11 @@ function capimVivo(c, gente) {
     q = A.tufos.width / 672,
     liso = c.imageSmoothingEnabled,
     M = c.getTransform(),
+    pronto = colaServe(M),
     perto = gente.filter(g => Math.abs(g.x - hx) < R && Math.abs(g.y - hy) < R),
     chance = f === 2 ? (CELULAR ? 0.2 : 0.34) : 0.12;
   c.imageSmoothingEnabled = true;
+  if (pronto) c.setTransform(1, 0, 0, 1, 0, 0);
   for (let ty = Math.max(0, y0); ty <= y0 + 12 && ty < MAP.H; ty++)
     for (let tx = Math.max(0, x0); tx <= x0 + 15 && tx < MAP.W; tx++) {
       if (sorte(tx, ty, 90) > chance || MAP.blk[ty * MAP.W + tx]) continue;
@@ -108,6 +138,21 @@ function capimVivo(c, gente) {
         }
       }
       const i = i0 + Math.floor(sorte(tx, ty, 93) * (i0 ? 4 : 16) * 0.999);
+      if (pronto) {
+        const q9 = M.a,
+          kq = Math.round(k * 10) / 10,
+          aq = Math.round(alt * 10) / 10,
+          n = Math.round((s * kq * 21 * q9) / 2) * 2,
+          s9 = n / (21 * q9),
+          px = Math.ceil(15 * q9) + Math.abs(n) + 1,
+          py = Math.ceil(21 * q9) + 1,
+          im = colaFeita('t' + i + '|' + kq + '|' + aq + '|' + n, px * 2, py + Math.ceil(4 * q9), g => {
+            g.setTransform(q9 * kq, 0, q9 * s9, q9 * kq * aq, px, py);
+            g.drawImage(A.tufos, i * 28 * q, 0, 28 * q, 24 * q, -14, -21, 28, 24);
+          });
+        c.drawImage(im, Math.round(X * q9 + M.e) - px, Math.round(Y * q9 + M.f) - py);
+        continue;
+      }
       c.setTransform(M.a * k, 0, M.a * s * k, M.d * k * alt, X * M.a + M.e, Y * M.d + M.f);
       c.drawImage(A.tufos, i * 28 * q, 0, 28 * q, 24 * q, -14, -21, 28, 24);
     }
@@ -168,11 +213,13 @@ function blocoSombra(M, cx, cy, S, velho) {
   c._n = M.objs.length;
   c._tem = tem;
   c._t = now;
+  c._v = (c._v | 0) + 1;
   return c;
 }
-function sombrasDoSol(c) {
+/* blocos de sombra que aparecem na tela, já em dia (um refeito por quadro). null = sem sol */
+function sombrasProntas() {
   const S = sol();
-  if (!S || !forca() || S.f * nublado() < 0.05) return;
+  if (!S || !forca() || S.f * nublado() < 0.05) return null;
   if (SB.M !== MAP) {
     for (const q of SB.B.values()) q.width = q.height = 0;
     SB.B.clear();
@@ -182,10 +229,8 @@ function sombrasDoSol(c) {
     y0 = Math.max(0, Math.floor(camY / LADO)),
     x1 = Math.min(Math.ceil((MAP.W * T) / LADO) - 1, Math.floor((camX + vw) / LADO)),
     y1 = Math.min(Math.ceil((MAP.H * T) / LADO) - 1, Math.floor((camY + vh) / LADO)),
-    liso = c.imageSmoothingEnabled;
+    L = [];
   let feitos = 0;
-  c.imageSmoothingEnabled = true;
-  c.globalAlpha = 0.38 * S.f * nublado();
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const k = x + ',' + y;
@@ -199,10 +244,8 @@ function sombrasDoSol(c) {
         SB.B.set(k, b);
         feitos++;
       }
-      if (b && b._tem) c.drawImage(b, x * LADO, y * LADO, LADO, LADO);
+      if (b && b._tem) L.push([b, x, y]);
     }
-  c.globalAlpha = 1;
-  c.imageSmoothingEnabled = liso;
   if (SB.B.size > 40)
     for (const [k, b] of SB.B) {
       const [x, y] = k.split(',').map(Number);
@@ -211,6 +254,16 @@ function sombrasDoSol(c) {
         SB.B.delete(k);
       }
     }
+  return { L, a: Math.round(0.38 * S.f * nublado() * 50) / 50 };
+}
+function sombrasDoSol(c, Q = sombrasProntas()) {
+  if (!Q || !Q.L.length) return;
+  const liso = c.imageSmoothingEnabled;
+  c.imageSmoothingEnabled = true;
+  c.globalAlpha = Q.a;
+  for (const [b, x, y] of Q.L) c.drawImage(b, x * LADO, y * LADO, LADO, LADO);
+  c.globalAlpha = 1;
+  c.imageSmoothingEnabled = liso;
 }
 /* herói, moradores e monstros: a mesma sombra deitada, numa mancha macia */
 function sombraDeGente(c, V) {
@@ -980,6 +1033,8 @@ export {
   relampago,
   sol,
   sombraDeGente,
+  LADO,
   sombrasDoSol,
+  sombrasProntas,
   tempestade,
 };

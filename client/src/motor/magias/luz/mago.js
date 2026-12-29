@@ -1,4 +1,5 @@
 import './invocador.js'; // ordem de carga
+import { colaInteira, colaLuz } from '../../desenho/carimbos.js';
 import { T } from '../../../core/util.js';
 import { P } from '../../../core/estado.js';
 import { flash, shake, rnd, ecen, efeet } from '../../efeitos/particulas.js';
@@ -67,8 +68,7 @@ for (const k of ['lume', 'neve', 'arca']) {
     em(g, x, y, inc, 1, 1, () => {
       g.imageSmoothingEnabled = true;
       comA(g, a, () => {
-        g.drawImage(im, (-h * w) / 2, -h * u, h * w, h * u);
-        soma(g, () => comA(g, 0.2, () => g.drawImage(im, (-h * w) / 2, -h * u, h * w, h * u)));
+        colaLuz(g, im, 0.2, (-h * w) / 2, -h * u, h * w, h * u);
       });
     });
   };
@@ -512,8 +512,7 @@ for (const k of ['lume', 'neve', 'arca']) {
               const e = (R / 118) * (1 - Math.abs(j - 1.2) * 0.2);
               em(g, x, y + 6 - j * 19, 0, 1, 0.4, () =>
                 em(g, 0, 0, tm / (66 + j * 12) + q * Math.PI + j, e, e, () => {
-                  comA(g, a * 0.7, () => g.drawImage(FQ[3 + (j % 3)], -128, -128));
-                  soma(g, () => comA(g, a * 0.4, () => g.drawImage(FQ[3 + (j % 3)], -128, -128)));
+                  comA(g, a * 0.7, () => colaLuz(g, FQ[3 + (j % 3)], 0.4 / 0.7, -128, -128));
                 }),
               );
             }
@@ -1088,7 +1087,7 @@ for (const k of ['lume', 'neve', 'arca']) {
               for (let i = 0; i < 3; i++) {
                 g.globalAlpha = 0.4;
                 const e = 90;
-                g.drawImage(nevoa80(A, i, 0), D * (0.2 + i * 0.27) - e, -e * 0.7, e * 2, e * 1.4);
+                colaInteira(g, nevoa80(A, i, 0), D * (0.2 + i * 0.27) - e, -e * 0.7, e * 2, e * 1.4);
               }
             });
             g.restore();

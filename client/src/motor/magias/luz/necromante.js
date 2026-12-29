@@ -1,4 +1,5 @@
 import '../../efeitos/luz-formas.js'; // ordem de carga
+import { colaInteira } from '../../desenho/carimbos.js';
 import { T } from '../../../core/util.js';
 import { P } from '../../../core/estado.js';
 import { flash, shake, ecen, efeet, rnd } from '../../efeitos/particulas.js';
@@ -459,7 +460,9 @@ for (const k of ['almas', 'acido', 'carmim']) {
                 e = 46 * z * (cam ? 1 : 0.72);
               const des = () =>
                 comA(g, a * (cam ? 0.62 : 0.3 + 0.16 * Math.sin(tm / 260 + o)), () =>
-                  em(g, X, Y, tm / 1500 + o, 1, 1, () => g.drawImage(nevoa80(Q, v, cam), -e, -e * 0.8, e * 2, e * 1.6)),
+                  em(g, X, Y, tm / 1500 + o, 1, 1, () =>
+                    colaInteira(g, nevoa80(Q, v, cam), -e, -e * 0.8, e * 2, e * 1.6),
+                  ),
                 );
               cam ? des() : soma(g, des);
             }
@@ -505,7 +508,7 @@ for (const k of ['almas', 'acido', 'carmim']) {
           (g, k, tm) => {
             const u = eo(clamp01(tm / 380));
             comA(g, env(k, 0.02, 0.1) * 0.7, () => {
-              g.drawImage(MANCHA78, x - R * 1.4, y - R * 0.75, R * 2.8, R * 1.5);
+              colaInteira(g, MANCHA78, x - R * 1.4, y - R * 0.75, R * 2.8, R * 1.5);
             });
             poca80(g, x, y, R * 1.04 * u, Q, tm, env(k, 0.03, 0.1));
           },
@@ -624,7 +627,7 @@ for (const k of ['almas', 'acido', 'carmim']) {
               luz = i % 3 === 0;
             const des = () =>
               comA(g, a * Math.sin(w * Math.PI) * (luz ? 0.55 : 0.7), () =>
-                em(g, X, Y, z, 1, 1, () => g.drawImage(nevoa80(Q, i % 3, luz ? 0 : 1), -e, -e, e * 2, e * 2)),
+                em(g, X, Y, z, 1, 1, () => colaInteira(g, nevoa80(Q, i % 3, luz ? 0 : 1), -e, -e, e * 2, e * 2)),
               );
             luz ? soma(g, des) : des();
           }
@@ -661,7 +664,7 @@ for (const k of ['almas', 'acido', 'carmim']) {
                   q = (28 + 14 * hsh(i)) * (0.6 + 0.6 * e) * (cam ? 1 : 0.7),
                   des = () =>
                     comA(g, (1 - k) * (cam ? 0.8 : 0.7), () =>
-                      em(g, X, Y, i + k * 2, 1, 1, () => g.drawImage(nevoa80(Q, i % 3, cam), -q, -q, q * 2, q * 2)),
+                      em(g, X, Y, i + k * 2, 1, 1, () => colaInteira(g, nevoa80(Q, i % 3, cam), -q, -q, q * 2, q * 2)),
                     );
                 cam ? des() : soma(g, des);
               }
@@ -975,7 +978,9 @@ for (const k of ['almas', 'acido', 'carmim']) {
           sk.dur,
           (g, k, tm) => {
             const u = eo(clamp01(tm / 380));
-            comA(g, env(k, 0.02, 0.1) * 0.7, () => g.drawImage(MANCHA78, x - R * 1.4, y - R * 0.75, R * 2.8, R * 1.5));
+            comA(g, env(k, 0.02, 0.1) * 0.7, () =>
+              colaInteira(g, MANCHA78, x - R * 1.4, y - R * 0.75, R * 2.8, R * 1.5),
+            );
             poca80(g, x, y, R * 1.04 * u, S, tm * 1.5, env(k, 0.03, 0.1));
             comA(g, env(k, 0.06, 0.1), () =>
               em(g, x, y, 0, 1, 0.5, () => {

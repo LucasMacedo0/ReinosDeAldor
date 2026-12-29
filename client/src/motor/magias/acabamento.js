@@ -1,4 +1,5 @@
 import './arqueira/base.js'; // ordem de carga
+import { cola, colaInteira, colaMacia } from '../desenho/carimbos.js';
 import { T } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
 import { now, P } from '../../core/estado.js';
@@ -410,9 +411,9 @@ function lum(g, im, x, y, w, h, a = 1, rot = 0, m = 'lighter') {
     g.save();
     g.translate(x, y);
     g.rotate(rot);
-    g.drawImage(im, -w / 2, -h / 2, w, h);
+    colaInteira(g, im, -w / 2, -h / 2, w, h);
     g.restore();
-  } else g.drawImage(im, x - w / 2, y - h / 2, w, h);
+  } else colaMacia(g, im, x, y, w, h);
   g.globalAlpha = a0;
   g.globalCompositeOperation = c0;
 }
@@ -519,9 +520,9 @@ function quadro4(g, c, q, ph, x, y, w, h, m = 'lighter', fl = 0) {
     g.save();
     g.translate(x, y);
     g.scale(-1, 1);
-    g.drawImage(c, i * c._w, 0, c._w, c.height, -w / 2, 0, w, h);
+    cola(g, c, i * c._w, 0, c._w, c.height, -w / 2, 0, w, h);
     g.restore();
-  } else g.drawImage(c, i * c._w, 0, c._w, c.height, x - w / 2, y, w, h);
+  } else cola(g, c, i * c._w, 0, c._w, c.height, x - w / 2, y, w, h);
   g.globalCompositeOperation = c0;
 }
 /* chama viva: bolhas de luz que sobem, afinam e esfriam (altura 70, largura 30, pé em y = 100) */
@@ -1089,7 +1090,7 @@ function faixa4(g, pal, x, y, w, h, a) {
   g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 6; i++) {
     g.globalAlpha = (a0 * Math.max(0, a) * (i + 0.5)) / 6;
-    g.drawImage(im, 0, i * 20, 64, 20, x - w / 2, y - h + (i * h) / 6, w, h / 6 + 0.4);
+    cola(g, im, 0, i * 20, 64, 20, x - w / 2, y - h + (i * h) / 6, w, h / 6 + 0.4);
   }
   g.globalAlpha = a0;
   g.globalCompositeOperation = c0;

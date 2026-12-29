@@ -1,4 +1,5 @@
 import '../../dados/efeitos/atlas-fluido.js'; // ordem de carga
+import { cola } from '../desenho/carimbos.js';
 import { A } from '../../core/estado.js';
 import { rnd } from './particulas.js';
 import {
@@ -33,7 +34,9 @@ import { FXA } from '../../dados/efeitos/atlas-base.js';
    ===================================================================== */
 const TINT4 = new Map();
 let FXN = 0;
+const LUT4 = {};
 function lut4(pal) {
+  if (LUT4[pal]) return LUT4[pal];
   const h = c => {
       const n = parseInt(c.slice(1), 16);
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -41,18 +44,23 @@ function lut4(pal) {
     p = PAL3[pal].map(h),
     S = [p[0].map(v => v * 0.35), ...p],
     X = [0, 0.25, 0.5, 0.78, 1],
-    L = new Uint8Array(768);
+    L = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
     const u = i / 255;
     let k = 0;
     while (k < 3 && u > X[k + 1]) k++;
-    const f = (u - X[k]) / (X[k + 1] - X[k]);
-    for (let j = 0; j < 3; j++) L[i * 3 + j] = S[k][j] + (S[k + 1][j] - S[k][j]) * f;
+    const f = (u - X[k]) / (X[k + 1] - X[k]),
+      c = j => Math.max(0, Math.min(255, S[k][j] + (S[k + 1][j] - S[k][j]) * f)) | 0;
+    L[i] = c(0) | (c(1) << 8) | (c(2) << 16);
   }
-  return L;
+  return (LUT4[pal] = L);
 }
-function sheet4(n, pal) {
-  const key = n + '|' + pal;
+/* v166: pinta só o quadro que vai aparecer. Antes a folha inteira era pintada de uma vez na primeira magia de cada cor, e o
+   jogo engasgava; e, por ficar na memória comum, ela era mandada de novo para a placa de vídeo a cada desenho */
+const RASC4 = {};
+let PX4 = 0;
+function quadro4(n, pal, f) {
+  const key = n + '|' + pal + '|' + f;
   let c = TINT4.get(key);
   if (c) {
     c._u = ++FXN;
@@ -60,35 +68,43 @@ function sheet4(n, pal) {
   }
   const F = FXA[n][5] ? A[FXA[n][5]] : A.fx4;
   if (!F) return null;
-  const [x, y, w, h, q] = FXA[n];
-  c = document.createElement('canvas');
-  c.width = w * q;
-  c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  g.drawImage(F, x, y, w * q, h, 0, 0, w * q, h);
-  const d = g.getImageData(0, 0, w * q, h),
-    a = d.data,
+  const [x, y, w, h] = FXA[n],
+    r = w + 'x' + h;
+  if (!RASC4[r]) {
+    const q = document.createElement('canvas');
+    q.width = w;
+    q.height = h;
+    RASC4[r] = q.getContext('2d', { willReadFrequently: true });
+  }
+  const g = RASC4[r];
+  g.clearRect(0, 0, w, h);
+  g.drawImage(F, x + f * w, y, w, h, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h),
+    u = new Uint32Array(d.data.buffer),
     L = lut4(PAL3[pal] ? pal : 'arcano');
-  for (let i = 0; i < a.length; i += 4)
-    if (a[i + 3]) {
-      const v = a[i] * 3;
-      a[i] = L[v];
-      a[i + 1] = L[v + 1];
-      a[i + 2] = L[v + 2];
-    }
-  g.putImageData(d, 0, 0);
+  for (let i = 0; i < u.length; i++) {
+    const v = u[i];
+    if (v >>> 24) u[i] = (v & 0xff000000) | L[v & 255];
+  }
+  c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  c.getContext('2d').putImageData(d, 0, 0);
   c._u = ++FXN;
   TINT4.set(key, c);
-  if (TINT4.size > 90) {
-    const old = [...TINT4.entries()].sort((p, r) => p[1]._u - r[1]._u).slice(0, 20);
-    for (const [k] of old) TINT4.delete(k);
+  PX4 += w * h;
+  if (PX4 > 14e6) {
+    const old = [...TINT4.entries()].sort((p, r) => p[1]._u - r[1]._u);
+    for (const [k, v] of old) {
+      if (PX4 < 10e6 || v === c) break;
+      PX4 -= v.width * v.height;
+      TINT4.delete(k);
+    }
   }
   return c;
 }
 /* desenha um quadro; o = { s, sx, sy, rot, flip, vira, a, ax, ay } (ax, ay = ponto de apoio de 0 a 1) */
 function put4(g, n, pal, f, x, y, o = {}) {
-  const c = sheet4(n, pal);
-  if (!c) return;
   const [, , w, h, q] = FXA[n],
     s = o.s ?? 1,
     W = w * s * (o.sx ?? 1),
@@ -96,6 +112,8 @@ function put4(g, n, pal, f, x, y, o = {}) {
     ax = o.ax ?? 0.5,
     ay = o.ay ?? 0.5;
   f = ((Math.floor(f) % q) + q) % q;
+  const c = quadro4(n, pal, f);
+  if (!c) return;
   const a0 = g.globalAlpha;
   if (o.a != null) g.globalAlpha = a0 * Math.max(0, Math.min(1, o.a));
   if (o.rot || o.flip || o.vira) {
@@ -103,9 +121,9 @@ function put4(g, n, pal, f, x, y, o = {}) {
     g.translate(Math.round(x), Math.round(y));
     if (o.rot) g.rotate(o.rot);
     g.scale(o.flip ? -1 : 1, o.vira ? -1 : 1);
-    g.drawImage(c, f * w, 0, w, h, -W * ax, -H * ay, W, H);
+    cola(g, c, 0, 0, w, h, -W * ax, -H * ay, W, H);
     g.restore();
-  } else g.drawImage(c, f * w, 0, w, h, Math.round(x - W * ax), Math.round(y - H * ay), Math.round(W), Math.round(H));
+  } else cola(g, c, 0, 0, w, h, Math.round(x - W * ax), Math.round(y - H * ay), Math.round(W), Math.round(H));
   g.globalAlpha = a0;
 }
 /* toca a folha inteira uma vez (ou em laço por "life" ms) */

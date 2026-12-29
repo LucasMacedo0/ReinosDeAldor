@@ -1,4 +1,5 @@
 import './arqueira-sombria.js'; // ordem de carga
+import { colaInteira, colaLuz } from '../../desenho/carimbos.js';
 import { T } from '../../../core/util.js';
 import { P } from '../../../core/estado.js';
 import { flash, shake, ecen, efeet, rnd } from '../../efeitos/particulas.js';
@@ -152,7 +153,7 @@ for (const k of ['mestre', 'rubro', 'arena']) {
               const z = tm / 210 + i * Math.PI;
               comA(g, a * 0.55, () =>
                 em(g, x, y + (i ? 12 : -12), 0, 1, 0.42, () =>
-                  em(g, 0, 0, z, 0.42 * u, 0.42 * u, () => g.drawImage(F[4], -128, -128)),
+                  em(g, 0, 0, z, 0.42 * u, 0.42 * u, () => colaInteira(g, F[4], -128, -128)),
                 ),
               );
             }
@@ -508,7 +509,7 @@ for (const k of ['mestre', 'rubro', 'arena']) {
                   z = 12 + 30 * u;
                 comA(g, Math.sin(Math.min(1, u) * Math.PI) * 0.62, () =>
                   em(g, r.x + Math.cos(a) * d, r.y + Math.sin(a) * d, i + k * 2, 1, 1, () => {
-                    g.drawImage(nevoa80(A, i % 3, 0), -z, -z, z * 2, z * 2);
+                    colaInteira(g, nevoa80(A, i % 3, 0), -z, -z, z * 2, z * 2);
                   }),
                 );
               }
@@ -646,8 +647,7 @@ for (const k of ['mestre', 'rubro', 'arena']) {
                   (R / 122) * (1 - j * 0.16),
                   (R / 122) * (1 - j * 0.16),
                   () => {
-                    comA(g, a * 0.7, () => g.drawImage(F[3 + j], -128, -128));
-                    soma(g, () => comA(g, a * 0.5, () => g.drawImage(F[3 + j], -128, -128)));
+                    comA(g, a * 0.7, () => colaLuz(g, F[3 + j], 0.5 / 0.7, -128, -128));
                   },
                 ),
               );

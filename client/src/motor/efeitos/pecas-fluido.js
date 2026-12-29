@@ -1,4 +1,5 @@
 import '../magias/acabamento.js'; // ordem de carga
+import { cola } from '../desenho/carimbos.js';
 import { CH } from '../../servicos/conta.js';
 import { A } from '../../core/estado.js';
 import { oficina, oficinaFora, OFI, ofiPede } from '../personagem/oficina.js';
@@ -135,7 +136,7 @@ function q5(g, n, pal, f, x, y, zx, zy, ax, ay) {
   if (!c) return;
   const [, , w, h, q, por] = FXB[n],
     i = ((Math.floor(f) % q) + q) % q;
-  g.drawImage(c, (i % por) * (w + 1), ((i / por) | 0) * (h + 1), w, h, x - ax * zx, y - ay * zy, w * zx, h * zy);
+  cola(g, c, (i % por) * (w + 1), ((i / por) | 0) * (h + 1), w, h, x - ax * zx, y - ay * zy, w * zx, h * zy);
 }
 const uma = (n, k) => Math.min(FXB[n][4] - 1, k * FXB[n][4]),
   some5 = (k, d = 0.8) => (k > d ? Math.max(0, (1 - k) / (1 - d)) : 1);

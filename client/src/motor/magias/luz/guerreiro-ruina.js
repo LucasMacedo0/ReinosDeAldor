@@ -1,4 +1,5 @@
 import '../../efeitos/luz-golpes.js'; // ordem de carga
+import { colaInteira } from '../../desenho/carimbos.js';
 import { T } from '../../../core/util.js';
 import { CH } from '../../../servicos/conta.js';
 import { now, P } from '../../../core/estado.js';
@@ -220,8 +221,8 @@ import { SCREEN } from '../../../interface/base.js';
           const q = i * 13;
           comA(g, i ? 0.22 : 1, () =>
             em(g, x - Math.cos(r.a) * (q + 30), y - Math.sin(r.a) * (q + 30), r.a - 1.72, z, z, () => {
-              g.drawImage(im[5], -128, -128);
-              soma(g, () => g.drawImage(im[5], -128, -128));
+              colaInteira(g, im[5], -128, -128);
+              soma(g, () => colaInteira(g, im[5], -128, -128));
             }),
           );
         }
@@ -269,8 +270,8 @@ import { SCREEN } from '../../../interface/base.js';
           em(g, x, y + 4 - (j - 1) * 17, 0, 1, 0.36, () =>
             em(g, 0, 0, (tm / (150 + j * 26)) * (j % 2 ? -1 : 1) + j * 2, 0.36, 0.36 * (j % 2 ? -1 : 1), () =>
               comA(g, a * 0.9, () => {
-                g.drawImage(im, -128, -128);
-                soma(g, () => g.drawImage(im, -128, -128));
+                colaInteira(g, im, -128, -128);
+                soma(g, () => colaInteira(g, im, -128, -128));
               }),
             ),
           );

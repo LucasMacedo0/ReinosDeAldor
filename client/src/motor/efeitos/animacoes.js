@@ -97,34 +97,50 @@ const FXC = new Map();
 function fxRect(name) {
   return A.fxj && (A.fxj.l[name] ? { r: A.fxj.l[name], c: 0 } : A.fxj.c[name] ? { r: A.fxj.c[name], c: 1 } : null);
 }
-function fxSheet(name, pal) {
-  const key = name + '|' + pal;
-  if (FXC.has(key)) return FXC.get(key);
+/* v166: um quadro de cada vez, na hora em que aparece. Pintar a folha inteira segurava o jogo na primeira magia */
+const RASCX = {};
+function fxQuadro(name, pal, fi) {
+  const key = name + '|' + pal + '|' + fi,
+    pronto = FXC.get(key);
+  if (pronto) return pronto;
   const R = fxRect(name);
   if (!R) return null;
-  const r = R.r;
-  const rows = Math.ceil(r.n / r.per),
-    w = r.fw * r.per,
-    h = r.fh * rows,
+  const r = R.r,
+    w = r.fw,
+    h = r.fh,
+    sx = r.x + (fi % r.per) * w,
+    sy = r.y + Math.floor(fi / r.per) * h,
     cv = document.createElement('canvas');
   cv.width = w;
   cv.height = h;
   const g = cv.getContext('2d');
   if (R.c) {
-    g.drawImage(A.fxc, r.x, r.y, w, h, 0, 0, w, h);
+    g.drawImage(A.fxc, sx, sy, w, h, 0, 0, w, h);
     FXC.set(key, cv);
     return cv;
   }
-  g.drawImage(A.fxl, r.x, r.y, w, h, 0, 0, w, h);
-  const d = g.getImageData(0, 0, w, h),
+  const t = w + 'x' + h;
+  if (!RASCX[t]) {
+    const q = document.createElement('canvas');
+    q.width = w;
+    q.height = h;
+    RASCX[t] = q.getContext('2d', { willReadFrequently: true });
+  }
+  const s = RASCX[t];
+  s.clearRect(0, 0, w, h);
+  s.drawImage(A.fxl, sx, sy, w, h, 0, 0, w, h);
+  const d = s.getImageData(0, 0, w, h),
     p = d.data,
     P = FXPAL[pal] || FXPAL.aco,
-    lut = new Uint8Array(768);
-  for (let v = 0; v < 256; v++) {
-    const t = (v / 255) * (P.length - 1),
-      i = Math.min(P.length - 2, Math.floor(t)),
-      f = t - i;
-    for (let k = 0; k < 3; k++) lut[v * 3 + k] = P[i][k] + (P[i + 1][k] - P[i][k]) * f;
+    lut = P._lut || (P._lut = new Uint8Array(768));
+  if (!P._ok) {
+    P._ok = 1;
+    for (let v = 0; v < 256; v++) {
+      const t = (v / 255) * (P.length - 1),
+        i = Math.min(P.length - 2, Math.floor(t)),
+        f = t - i;
+      for (let k = 0; k < 3; k++) lut[v * 3 + k] = P[i][k] + (P[i + 1][k] - P[i][k]) * f;
+    }
   }
   for (let i = 0; i < p.length; i += 4) {
     const v = p[i];
@@ -175,13 +191,11 @@ function drawAnims(c, layer) {
   for (const a of FX.anims) {
     if (a.layer !== layer || a.t < 0) continue;
     const R = fxRect(a.name),
-      r = R.r,
-      cv = fxSheet(a.name, a.pal);
-    if (!cv) continue;
+      r = R.r;
     const k = a.t / a.life,
       fi = a.loop ? Math.floor(a.t / a.loop) % r.n : Math.min(r.n - 1, Math.floor(k * r.n)),
-      sx = (fi % r.per) * r.fw,
-      sy = Math.floor(fi / r.per) * r.fh;
+      cv = fxQuadro(a.name, a.pal, fi);
+    if (!cv) continue;
     let x = a.x,
       y = a.y;
     if (a.follow) {
@@ -196,7 +210,7 @@ function drawAnims(c, layer) {
     c.globalAlpha = a.a * (a.fade ? Math.min(1, (1 - k) * 4, a.t / 120) : 1);
     c.translate(x, y);
     if (a.rot) c.rotate(a.rot);
-    c.drawImage(cv, sx, sy, r.fw, r.fh, -w / 2, -h * a.ay, w, h);
+    c.drawImage(cv, 0, 0, r.fw, r.fh, -w / 2, -h * a.ay, w, h);
     c.restore();
   }
 }
@@ -238,11 +252,11 @@ function drawProjSprite(c, p) {
     pal = p.pal || m[1] || 'aco',
     R = fxRect(name);
   if (!R) return false;
-  const r = R.r,
-    cv = fxSheet(name, pal);
-  if (!cv) return false;
+  const r = R.r;
   const ang = p.fall ? Math.atan2(p.ty - p.sy, p.tx - p.sx) : Math.atan2(p.ty - p.y || 0.001, p.tx - p.x || 0.001),
-    fi = Math.floor(p.t / 60) % r.n;
+    fi = Math.floor(p.t / 60) % r.n,
+    cv = fxQuadro(name, pal, fi);
+  if (!cv) return false;
   const base =
     name === 'p_orbe'
       ? p.size / 12
@@ -258,17 +272,7 @@ function drawProjSprite(c, p) {
   c.globalAlpha = 1;
   c.translate(p.x, p.y);
   c.rotate(name === 'p_orbe' ? p.t / 120 : ang);
-  c.drawImage(
-    cv,
-    (fi % r.per) * r.fw,
-    Math.floor(fi / r.per) * r.fh,
-    r.fw,
-    r.fh,
-    -w * (name === 'p_orbe' ? 0.5 : 0.72),
-    -h / 2,
-    w,
-    h,
-  );
+  c.drawImage(cv, 0, 0, r.fw, r.fh, -w * (name === 'p_orbe' ? 0.5 : 0.72), -h / 2, w, h);
   c.restore();
   if (name === 'p_flecha') {
     c.save();

@@ -1,4 +1,5 @@
 import '../magias/luz/guerreiro-ruina.js'; // ordem de carga
+import { colaGiro, colaInteira, colaLuz } from '../desenho/carimbos.js';
 import { CH } from '../../servicos/conta.js';
 import { now } from '../../core/estado.js';
 import { rnd, efeet, ecen } from './particulas.js';
@@ -95,8 +96,7 @@ function espada80(g, x, y, a, tam, pal, o = {}) {
     em(g, x, y, a, z, z * (o.gor || 1), () => {
       g.imageSmoothingEnabled = true;
       const px = o.ponta ? -408 : -96;
-      g.drawImage(im, px, -48);
-      soma(g, () => comA(g, o.luz ?? 0.55, () => g.drawImage(im, px, -48)));
+      colaLuz(g, im, o.luz ?? 0.55, px, -48);
     }),
   );
 }
@@ -118,10 +118,10 @@ function pilar80(g, x, y, w, h, pal, a = 1, o = {}) {
   soma(g, () =>
     comA(g, a, () => {
       g.imageSmoothingEnabled = true;
-      g.drawImage(im, x - w, y - h, w * 2, h);
+      colaInteira(g, im, x - w, y - h, w * 2, h);
       if (o.base !== 0) {
         const q = LUZ4.quente(pal);
-        g.drawImage(q, x - w * 1.7, y - w * 0.85, w * 3.4, w * 1.7);
+        colaInteira(g, q, x - w * 1.7, y - w * 0.85, w * 3.4, w * 1.7);
       }
     }),
   );
@@ -184,8 +184,7 @@ function plasma80(g, x, y, R, pal, tm, a = 1, esc = 0) {
   comA(g, a, () =>
     em(g, x, y, tm / 900, 1, 1, () => {
       g.imageSmoothingEnabled = true;
-      g.drawImage(im, -z, -z, z * 2, z * 2);
-      soma(g, () => comA(g, 0.5, () => g.drawImage(im, -z, -z, z * 2, z * 2)));
+      colaLuz(g, im, 0.5, -z, -z, z * 2, z * 2);
     }),
   );
 }
@@ -229,9 +228,7 @@ function tufos80(x, y, n, pal, o = {}) {
             X = x + dx * (1 + (o.abre || 0.8) * eo(u)),
             Y = y + dy * (1 + (o.abre || 0.8) * eo(u)) - (o.up ?? 22) * u;
           comA(g, Math.min(1, u * 6) * Math.pow(1 - u, 1.3) * (o.a ?? 0.8), () =>
-            em(g, X, Y, ro + vr * u, 1, 1, () => {
-              g.drawImage(nevoa80(pal, v, esc), -s, -s, s * 2, s * 2);
-            }),
+            colaGiro(g, nevoa80(pal, v, esc), X, Y, ro + vr * u, s),
           );
         }
       };
@@ -262,7 +259,7 @@ function domo80(g, x, y, R, pal, a, tm, o = {}) {
   soma(g, () =>
     comA(g, a, () => {
       g.imageSmoothingEnabled = true;
-      g.drawImage(im, x - R, y - R, R * 2, R * 2);
+      colaInteira(g, im, x - R, y - R, R * 2, R * 2);
       g.lineCap = 'round';
       for (let i = 0; i < (o.arcos ?? 5); i++) {
         const z = (tm / (420 + i * 90)) * (i % 2 ? -1 : 1) + i * 1.3,
@@ -305,7 +302,7 @@ function feixe80(g, x0, y0, x1, y1, w, pal, tm, a = 1) {
         g.beginPath();
         g.rect(0, -w, D, w * 2);
         g.clip();
-        for (let x = off - L; x < D; x += L) g.drawImage(im, x, -w / 2, L + 0.5, w);
+        for (let x = off - L; x < D; x += L) colaInteira(g, im, x, -w / 2, L + 0.5, w);
       }),
     ),
   );
@@ -530,8 +527,7 @@ function caveira80(g, x, y, R, pal, a = 1, rot = 0, luz = 0.5) {
   comA(g, a, () =>
     em(g, x, y, rot, 1, 1, () => {
       g.imageSmoothingEnabled = true;
-      g.drawImage(im, -z, -z, z * 2, z * 2);
-      soma(g, () => comA(g, luz, () => g.drawImage(im, -z, -z, z * 2, z * 2)));
+      colaLuz(g, im, luz, -z, -z, z * 2, z * 2);
     }),
   );
 }
@@ -561,10 +557,10 @@ function poca80(g, x, y, R, pal, tm, a = 1, esc = 1) {
   g.imageSmoothingEnabled = true;
   comA(g, a, () =>
     em(g, x, y, 0, 1, 0.5, () => {
-      em(g, 0, 0, tm / 2600, 1, 1, () => g.drawImage(im, -R, -R, R * 2, R * 2));
+      em(g, 0, 0, tm / 2600, 1, 1, () => colaInteira(g, im, -R, -R, R * 2, R * 2));
       soma(g, () =>
         comA(g, 0.55 + 0.2 * Math.sin(tm / 260), () =>
-          em(g, 0, 0, -tm / 1900 + 2, 0.94, 0.94, () => g.drawImage(im, -R, -R, R * 2, R * 2)),
+          em(g, 0, 0, -tm / 1900 + 2, 0.94, 0.94, () => colaInteira(g, im, -R, -R, R * 2, R * 2)),
         ),
       );
     }),
@@ -642,8 +638,7 @@ function escudo80(g, x, y, R, pal, a = 1, rot = 0, sx = 1, luz = 0.26) {
   comA(g, a, () =>
     em(g, x, y, rot, sx, 1, () => {
       g.imageSmoothingEnabled = true;
-      g.drawImage(im, -w, -h, w * 2, h * 2);
-      soma(g, () => comA(g, luz, () => g.drawImage(im, -w, -h, w * 2, h * 2)));
+      colaLuz(g, im, luz, -w, -h, w * 2, h * 2);
     }),
   );
 }
@@ -680,8 +675,7 @@ function muro80(g, x, y, w, h, pal, a = 1, luz = 0.16) {
   const im = mur80t(pal);
   comA(g, a, () => {
     g.imageSmoothingEnabled = true;
-    g.drawImage(im, x - w / 2, y - h, w, h);
-    soma(g, () => comA(g, luz, () => g.drawImage(im, x - w / 2, y - h, w, h)));
+    colaLuz(g, im, luz, x - w / 2, y - h, w, h);
   });
 }
 /* martelo de luz, cabeça para a direita, centro no meio da cabeça */
@@ -728,8 +722,7 @@ function martelo80(g, x, y, a, tam, pal, al = 1, luz = 0.5) {
   comA(g, al, () =>
     em(g, x, y, a, z, z, () => {
       g.imageSmoothingEnabled = true;
-      g.drawImage(im, -178, -80);
-      soma(g, () => comA(g, luz, () => g.drawImage(im, -178, -80)));
+      colaLuz(g, im, luz, -178, -80);
     }),
   );
 }
@@ -774,8 +767,7 @@ function asa80(g, x, y, R, lado, pal, ab, a = 1) {
           l = R * l0 * (1 - 0.42 * w),
           h = R * w0 * 1.5;
         em(g, 5 + 9 * (1 - w) * l0, dy + w * 13, z, 1, 1, () => {
-          comA(g, a * al, () => g.drawImage(im, 0, -h / 2, l, h));
-          soma(g, () => comA(g, a * 0.14, () => g.drawImage(im, 0, -h / 2, l, h)));
+          comA(g, a * al, () => colaLuz(g, im, 0.14 / al, 0, -h / 2, l, h));
         });
       }
   });
@@ -927,8 +919,7 @@ function poe80(g, im, x, y, H, a = 0, l = 1, al = 1, luz = 0.28) {
   comA(g, al, () =>
     em(g, x, y, a, l, 1, () => {
       g.imageSmoothingEnabled = true;
-      g.drawImage(im, -w / 2, -H / 2, w, H);
-      if (luz) soma(g, () => comA(g, luz, () => g.drawImage(im, -w / 2, -H / 2, w, H)));
+      colaLuz(g, im, luz, -w / 2, -H / 2, w, H);
     }),
   );
 }
@@ -1256,7 +1247,7 @@ function lotus80(g, x, y, R, pal, ab, a = 1) {
       const q = n > 1 ? (i - (n - 1) / 2) / ((n - 1) / 2) : 0,
         z = q * 1.5 * e * (0.25 + 0.75 * ab),
         l = R * l0 * (1 - 0.24 * Math.abs(q) * ab);
-      comA(g, a, () => em(g, x + q * R * 0.1, y, z, 1, 1, () => g.drawImage(im, -l * 0.24, -l, l * 0.48, l * 1.05)));
+      comA(g, a, () => em(g, x + q * R * 0.1, y, z, 1, 1, () => colaInteira(g, im, -l * 0.24, -l, l * 0.48, l * 1.05)));
     }
 }
 function petalas80(x, y, n, pal, o = {}) {
@@ -1279,7 +1270,7 @@ function petalas80(x, y, n, pal, o = {}) {
         Y = y + Math.sin(z + q * (o.giro || 0.8)) * e * 0.6 - (o.up || 24) * q;
       comA(g, 1 - q * q, () =>
         em(g, X, Y, r + w * q, 1, 0.5 + 0.5 * Math.abs(Math.sin(tm / 140 + r)), () =>
-          g.drawImage(im, -s * 0.5, -s, s, s * 2),
+          colaInteira(g, im, -s * 0.5, -s, s, s * 2),
         ),
       );
     }
@@ -1455,8 +1446,7 @@ function asaD80(g, x, y, R, lado, pal, ab, a = 1) {
     em(g, x, y, 0, lado, 1, () =>
       em(g, 0, 0, (1 - ab) * 0.9 - 0.1, z * (0.35 + 0.65 * ab), z, () => {
         g.imageSmoothingEnabled = true;
-        g.drawImage(im, -10, -122);
-        soma(g, () => comA(g, 0.3, () => g.drawImage(im, -10, -122)));
+        colaLuz(g, im, 0.3, -10, -122);
       }),
     ),
   );
@@ -1869,8 +1859,7 @@ function lua80(g, x, y, R, pal, a = 1, rot = 0, luz = 0.12) {
   comA(g, a, () =>
     em(g, x, y, rot, 1, 1, () => {
       g.imageSmoothingEnabled = true;
-      g.drawImage(im, -z, -z, z * 2, z * 2);
-      if (luz) soma(g, () => comA(g, luz, () => g.drawImage(im, -z, -z, z * 2, z * 2)));
+      colaLuz(g, im, luz, -z, -z, z * 2, z * 2);
     }),
   );
 }

@@ -8,6 +8,7 @@ import { objBox } from './objetos.js';
 import { ESTIM, estMini, estradaPassos } from './estradas.js';
 import { GFX } from './quadro.js';
 import { detalhesBloco } from './atmosfera.js';
+import { ladrilhos, marca } from './ladrilhos.js';
 import { CE, renderCityEd } from '../../adm/editores/cidade.js';
 import { estDe } from './estacoes.js';
 /* =====================================================================
@@ -537,8 +538,11 @@ function vistaPronta(c, M, q, k) {
   c.restore();
   return true;
 }
+/* v = o chão desta vez saiu dos quadrados prontos, já com as camadas de "mais" (sombra do sol e poças) */
+const CHAO_PRONTO = { v: false, mais: [] };
 function drawGround(c, M) {
   if (M.ground) {
+    CHAO_PRONTO.v = false;
     const W = M.W * T,
       H = M.H * T,
       sx = Math.max(0, Math.floor(camX)),
@@ -591,19 +595,45 @@ function drawGround(c, M) {
       else F.push([cx, cy, 0]);
     }
   M._cheio = L.length === (cx1 - cx0 + 1) * (cy1 - cy0 + 1) || !!M.mini; // tudo coberto: não precisa limpar a tela antes
-  c.save();
-  c.setTransform(1, 0, 0, 1, 0, 0);
-  c.imageSmoothingEnabled = true;
-  c.imageSmoothingQuality = 'low';
-  const em = (cx, cy) => {
+  const em = (cx, cy, ox, oy) => {
     const x = Math.round(cx * CPX * q) - ox,
       y = Math.round(cy * CPX * q) - oy;
     return [x, y, Math.round((cx + 1) * CPX * q) - ox - x, Math.round((cy + 1) * CPX * q) - oy - y];
   };
-  for (const [im, cx, cy] of L) c.drawImage(im, ...em(cx, cy));
-  if (M.mini)
-    for (const [cx, cy] of F) c.drawImage(M.mini, cx * CHUNK * 4, cy * CHUNK * 4, CHUNK * 4, CHUNK * 4, ...em(cx, cy));
-  c.restore();
+  const bloco = (g, im, cx, cy, ox, oy) =>
+    im === M.mini
+      ? g.drawImage(im, cx * CHUNK * 4, cy * CHUNK * 4, CHUNK * 4, CHUNK * 4, ...em(cx, cy, ox, oy))
+      : g.drawImage(im, ...em(cx, cy, ox, oy));
+  const B = L.concat(M.mini ? F.map(([cx, cy]) => [M.mini, cx, cy]) : []);
+  /* v166, computador: tudo já no tamanho da tela, em quadrados prontos */
+  CHAO_PRONTO.v = false;
+  if (M._cheio && c.canvas.id === 'cv' && !(typeof CE !== 'undefined' && CE.on)) {
+    const toca = ([, cx, cy], x0, y0, x1, y1) =>
+      cx * CPX < x1 + 1 && (cx + 1) * CPX > x0 - 1 && cy * CPX < y1 + 1 && (cy + 1) * CPX > y0 - 1;
+    CHAO_PRONTO.v = ladrilhos(c, q, [
+      {
+        marca: (...r) => {
+          let v = 7;
+          for (const b of B) if (toca(b, ...r)) v = (Math.imul(v, 31) + marca(b[0])) | 0;
+          return v;
+        },
+        pinta: (g, X, Y, lado, q, ...r) => {
+          g.imageSmoothingEnabled = true;
+          g.imageSmoothingQuality = 'low';
+          for (const b of B) if (toca(b, ...r)) bloco(g, ...b, X, Y);
+        },
+      },
+      ...CHAO_PRONTO.mais,
+    ]);
+  }
+  if (!CHAO_PRONTO.v) {
+    c.save();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = 'low';
+    for (const b of B) bloco(c, ...b, ox, oy);
+    c.restore();
+  }
   c.imageSmoothingEnabled = false;
   PEDE = { M, t: agora, velho, x0: cx0, y0: cy0, x1: cx1, y1: cy1, faltam: F.filter(f => !f[2]) };
   if (FOLGA_T < agora - 400) chaoFolga(agora + 3); // ninguém chamou a folga (tela fora do laço do jogo): trabalha aqui mesmo
@@ -927,6 +957,7 @@ function chaoSalva(M, cx, cy, c) {
 }
 
 export {
+  CHAO_PRONTO,
   pisoIm,
   chaoFolga,
   aquecerChao,

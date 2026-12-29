@@ -1,4 +1,5 @@
 import './mago.js'; // ordem de carga
+import { colaInteira, cola, colaLuz } from '../../desenho/carimbos.js';
 import { T } from '../../../core/util.js';
 import { P } from '../../../core/estado.js';
 import { rnd, flash, shake, ecen, efeet } from '../../efeitos/particulas.js';
@@ -313,7 +314,7 @@ for (const k of ['aurea', 'mata', 'luar']) {
           (g, k, tm) => {
             const a = env(k, 0.04, 0.08),
               u = eo(clamp01(tm / 450));
-            comA(g, a * 0.6, () => g.drawImage(MANCHA78, x - R * 1.4, y - R * 0.72, R * 2.8, R * 1.44));
+            comA(g, a * 0.6, () => colaInteira(g, MANCHA78, x - R * 1.4, y - R * 0.72, R * 2.8, R * 1.44));
             em(g, x, y, tm / 9000, 1, 1, () => 0);
             em(g, x, y, 0, 1, 0.5, () => {
               g.imageSmoothingEnabled = true;
@@ -325,7 +326,7 @@ for (const k of ['aurea', 'mata', 'luar']) {
                   const im = pet80(C4[i % 4]);
                   em(g, 0, 0, (i / n) * TAU + tm / v, 1, 1, () =>
                     comA(g, a * 0.9, () =>
-                      g.drawImage(im, -R * l * 0.28 * u, -R * (r + l) * u, R * l * 0.56 * u, R * l * 1.05 * u),
+                      colaInteira(g, im, -R * l * 0.28 * u, -R * (r + l) * u, R * l * 0.56 * u, R * l * 1.05 * u),
                     ),
                   );
                 }
@@ -416,8 +417,7 @@ for (const k of ['aurea', 'mata', 'luar']) {
             em(g, x + l * w * 0.92, Y, 0, -l * (1 - 0.74 * op), 1, () =>
               comA(g, u * f, () => {
                 g.imageSmoothingEnabled = true;
-                g.drawImage(im, 0 - w * 0.06, -h / 2, w, h);
-                soma(g, () => comA(g, 0.25, () => g.drawImage(im, -w * 0.06, -h / 2, w, h)));
+                colaLuz(g, im, 0.25, 0 - w * 0.06, -h / 2, w, h);
               }),
             );
           for (let i = 0; i < 9; i++) {
@@ -490,7 +490,7 @@ for (const k of ['aurea', 'mata', 'luar']) {
     em(g, x, y, a, sx, 1, () =>
       comA(g, al, () => {
         g.imageSmoothingEnabled = true;
-        g.drawImage(pet80(N), -h * 0.25, -h * 0.95, h * 0.5, h);
+        colaInteira(g, pet80(N), -h * 0.25, -h * 0.95, h * 0.5, h);
       }),
     );
   const vinha = (g, P0, w, a, tm, n = 5) => {
@@ -556,7 +556,7 @@ for (const k of ['aurea', 'mata', 'luar']) {
             if (u > 0.9)
               for (let i = 0; i < 5; i++)
                 em(g, e[0], e[1], (i * TAU) / 5 + tm / 900, 1, 1, () =>
-                  comA(g, a, () => g.drawImage(pet80('rosa'), -5, -17, 10, 18)),
+                  comA(g, a, () => colaInteira(g, pet80('rosa'), -5, -17, 10, 18)),
                 );
           }
           glow3(X, Y - 24, 50, pn[1], 0.45 * a);
@@ -634,7 +634,7 @@ for (const k of ['aurea', 'mata', 'luar']) {
               ])
                 for (let i = 0; i < n; i++)
                   em(g, 0, 0, (i / n) * TAU + tm / v, u, u, () =>
-                    comA(g, a, () => g.drawImage(pet80(p), -l * 0.25, -l, l * 0.5, l)),
+                    comA(g, a, () => colaInteira(g, pet80(p), -l * 0.25, -l, l * 0.5, l)),
                   );
             });
           },
@@ -789,7 +789,7 @@ for (const k of ['aurea', 'mata', 'luar']) {
           sk.dur,
           (g, k, tm) => {
             const a = env(k, 0.05, 0.08);
-            comA(g, a * 0.4, () => g.drawImage(MANCHA78, x - R * 1.4, y - R * 0.72, R * 2.8, R * 1.44));
+            comA(g, a * 0.4, () => colaInteira(g, MANCHA78, x - R * 1.4, y - R * 0.72, R * 2.8, R * 1.44));
             selo80(g, x, y, R, N, a * 0.8, tm * 0.7, 6);
           },
           { ground: 1 },
@@ -854,8 +854,7 @@ for (const k of ['aurea', 'mata', 'luar']) {
             comA(g, f * Math.min(1, u * 3), () => {
               g.imageSmoothingEnabled = true;
               const w = 312;
-              g.drawImage(im, -w / 2, -h, w, h);
-              soma(g, () => comA(g, b, () => g.drawImage(im, -w / 2, -h, w, h)));
+              colaLuz(g, im, b, -w / 2, -h, w, h);
             }),
           );
           if (tm > 420) sobe(g, x, y - 90, 130, 150, N, tm * 1.6, f, 30);
@@ -1021,7 +1020,7 @@ for (const k of ['aurea', 'mata', 'luar']) {
           sk.dur + 200,
           (g, k, tm) => {
             const a = env(k, 0.06, 0.12);
-            comA(g, a * 0.7, () => g.drawImage(MANCHA78, x - R * 1.4, y - R * 0.72, R * 2.8, R * 1.44));
+            comA(g, a * 0.7, () => colaInteira(g, MANCHA78, x - R * 1.4, y - R * 0.72, R * 2.8, R * 1.44));
             selo80(g, x, y, R, M, a * 0.8, tm, 7);
             soma(g, () => {
               for (let i = 0; i < 16; i++) {
@@ -1368,7 +1367,7 @@ for (const k of ['aurea', 'mata', 'luar']) {
                   g.closePath();
                   g.save();
                   g.clip();
-                  g.drawImage(im, qx, qy, 60, 60, -S0 / 2, -S0 / 2, S0, S0);
+                  cola(g, im, qx, qy, 60, 60, -S0 / 2, -S0 / 2, S0, S0);
                   g.restore();
                   soma(g, () => {
                     g.strokeStyle = pm[2];

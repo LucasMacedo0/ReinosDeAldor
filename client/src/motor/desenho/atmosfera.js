@@ -418,8 +418,8 @@ function imagemPoca(p, objs, k) {
   g.drawImage(m, 0, 0, c.width, c.height);
   return c;
 }
-/* poças na tela. objs(p) = o que está parado perto dela */
-function desenhaPocas(c, L, ox, oy, lw, lh, objs) {
+/* poças na tela. objs(p) = o que está parado perto dela. so = só deixa as imagens prontas, sem desenhar */
+function desenhaPocas(c, L, ox, oy, lw, lh, objs, so) {
   if (!L || !L.length) return;
   const liso = c.imageSmoothingEnabled;
   c.imageSmoothingEnabled = true;
@@ -444,7 +444,7 @@ function desenhaPocas(c, L, ox, oy, lw, lh, objs) {
       p.t = now;
       p.im = imagemPoca(p, objs(p), k);
     }
-    if (!p.im) continue;
+    if (!p.im || so) continue;
     if (exato && p.k === k) {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.imageSmoothingEnabled = false;

@@ -1,4 +1,5 @@
 import './animacoes.js'; // ordem de carga
+import { colaInteira } from '../desenho/carimbos.js';
 import { ecen, efeet, rnd, hexA, $set_updFX, updFX, FX } from './particulas.js';
 import { $set_drawAnims, drawAnims } from './animacoes.js';
 import { gq, GFX, cv } from '../desenho/quadro.js';
@@ -189,7 +190,8 @@ function drawF3(c, ground) {
     c.globalCompositeOperation = 'lighter';
     for (const [x, y, r, col, a] of F3.gl) {
       c.globalAlpha = a;
-      c.drawImage(softTex(col), x - r, y - r * 0.8, r * 2, r * 1.6);
+      const z = Math.round(r / 2) * 2 || 2; // de 2 em 2: quase sempre a imagem já existe nesse tamanho
+      colaInteira(c, softTex(col), Math.round(x) - z, Math.round(y - z * 0.8), z * 2, z * 1.6);
     }
     c.globalCompositeOperation = 'source-over';
     c.globalAlpha = 1;

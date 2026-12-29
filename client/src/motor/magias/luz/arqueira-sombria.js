@@ -1,4 +1,5 @@
 import './sacerdotisa.js'; // ordem de carga
+import { colaInteira, colaLuz } from '../../desenho/carimbos.js';
 import { T } from '../../../core/util.js';
 import { P } from '../../../core/estado.js';
 import { flash, shake, efeet, ecen, rnd } from '../../efeitos/particulas.js';
@@ -63,8 +64,7 @@ for (const k of ['breu', 'brasaS']) {
         h = (l * 70) / 260;
       comA(g, al, () => {
         g.imageSmoothingEnabled = true;
-        g.drawImage(im, -l * 0.97, -h / 2, l, h);
-        soma(g, () => comA(g, 0.35, () => g.drawImage(im, -l * 0.97, -h / 2, l, h)));
+        colaLuz(g, im, 0.35, -l * 0.97, -h / 2, l, h);
       });
     });
   const fumo = (x, y, n, r, o = {}) => tufos80(x, y, n, B, { r, s: 26, esc: 1, life: 760, up: 18, ...o });
@@ -151,7 +151,7 @@ for (const k of ['breu', 'brasaS']) {
                   z + w * k,
                   1,
                   1,
-                  () => comA(g, 1 - k, () => g.drawImage(pena80t(B), 0, -5, 27, 10)),
+                  () => comA(g, 1 - k, () => colaInteira(g, pena80t(B), 0, -5, 27, 10)),
                 ),
               );
             }
@@ -541,7 +541,7 @@ for (const k of ['breu', 'brasaS']) {
               e = 52 + 14 * hsh(i);
             comA(g, 0.85 * f * Math.min(1, tm / 200), () =>
               em(g, x + Math.cos(z) * d * 1.2, Y + Math.sin(z) * d * 0.42, z, 1, 1, () =>
-                g.drawImage(nevoa80(B, i % 3, 1), -e, -e * 0.8, e * 2, e * 1.6),
+                colaInteira(g, nevoa80(B, i % 3, 1), -e, -e * 0.8, e * 2, e * 1.6),
               ),
             );
           }
