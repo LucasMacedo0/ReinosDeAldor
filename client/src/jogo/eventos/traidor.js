@@ -608,7 +608,7 @@ function fim(m) {
     );
     salvaJa();
   }
-  if (!L) return;
+  if (!L || m.tarde) return;
   L.fim = 1;
   const POR = {
       selos: 'Todos os selos foram acesos.',

@@ -11,7 +11,7 @@ import { trovao } from '../audio.js';
 import { gameHour } from '../../jogo/mundo/clima.js';
 import { pos } from '../../jogo/mundo/mapas.js';
 import { part, rnd } from '../efeitos/particulas.js';
-import { brilhoTex, CELULAR, colaFeita, colaServe, sombraTex } from './carimbos.js';
+import { brilhoTex, CELULAR, colaFeita, colaServe, imId, sombraTex } from './carimbos.js';
 import { carimba, forca, sorte } from './atmosfera.js';
 import { chaoObj, drawObj, objBox, objCanvas, objSrc, objsVis } from './objetos.js';
 import { floorAt, GRAMAS } from './chao.js';
@@ -54,7 +54,7 @@ function balanca(c, o, a, b) {
     if (o._vk === undefined)
       o._vk = [o.s, o.tint || 0, o.ta || 0, o.fl ? 1 : 0, o.sc || 1, b.w, b.h, b.foot - b.y].join();
     const im = colaFeita(
-      'v' + o._vk + (fonte.hd ? 'h' : '') + '|' + n,
+      'v' + o._vk + '|' + imId(fonte.hd ? fonte.hd.im : fonte.im) + '|' + n,
       Math.ceil(b.w * q) + pad * 2,
       Math.ceil(b.h * q) + 4,
       g => {

@@ -146,8 +146,8 @@ export const coSelos = (etapa, ultima) => (ultima ? 6 : 2);
 export const coCenario = (semente, etapa) => cenario(semente, { tema: CO_ETAPAS[etapa].tema, W: CO.W, H: CO.H });
 
 export class Comitiva extends Sobrevivencia {
-  constructor(semente, etapa) {
-    super(semente);
+  constructor(semente, etapa, segredo) {
+    super(semente, segredo);
     this.etapa = etapa;
     this.E = CO_ETAPAS[etapa];
     this.C = coCenario(semente, etapa);

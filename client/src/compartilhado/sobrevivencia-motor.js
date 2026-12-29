@@ -53,9 +53,11 @@ export const olhaPara = (dx, dy, dir) => {
 const lugar = c => (Number.isFinite(c.px) && Number.isFinite(c.py) ? [c.px, c.py] : null);
 
 export class Sobrevivencia {
-  constructor(semente) {
+  /* segredo = número que o servidor não conta a ninguém. A semente vai para o jogo (o mapa sai dela); se os sorteios saíssem dela
+     também, daria para calcular onde a área vai fechar */
+  constructor(semente, segredo) {
     this.semente = semente;
-    this.R = sorte(semente + 7);
+    this.R = sorte(segredo || semente + 7);
     this.mapa();
     this.P = new Map();
     this.I = new Map();

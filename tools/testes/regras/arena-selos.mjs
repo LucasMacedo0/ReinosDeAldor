@@ -102,3 +102,26 @@ ok(!W.svDe(1) && W.svDe(2), 'quem sai larga a luta sem prêmio');
 clearInterval(W.svT);
 clearTimeout(W.svRel);
 process.exit(process.exitCode || 0); // o relógio dos eventos fica ligado
+
+/* v166: quem caiu bem no fim, ou estava com outro personagem, recebe quando voltar. Uma vez só */
+{
+  const guarda = W.all;
+  W.all = () => [];
+  await fim('sv90', 3);
+  W.all = guarda;
+  ok(st.has('evp1'), 'sem conexão no fim: o resultado fica guardado');
+  const w = { L: [] };
+  await W.evAtrasado({ uid: 1, cid: 'b' }, w);
+  ok(!w.L.length && st.has('evp1'), 'com outro personagem, continua esperando');
+  await W.evAtrasado({ uid: 1, cid: 'a' }, w);
+  ok(w.L.length === 1 && w.L[0].t === 'sv' && w.L[0].tarde === 1 && !st.has('evp1'), 'com o personagem certo, chega');
+  await W.evAtrasado({ uid: 1, cid: 'a' }, w);
+  ok(w.L.length === 1, 'e não chega de novo');
+  const { Sobrevivencia } = await import('../../../client/src/compartilhado/sobrevivencia-motor.js');
+  const a = new Sobrevivencia(5, 111),
+    b = new Sobrevivencia(5, 222);
+  a.inicia(0);
+  b.inicia(0);
+  ok(JSON.stringify(a.C.O) === JSON.stringify(b.C.O), 'mesma semente: mesmo mapa');
+  ok(a.zx !== b.zx, 'onde a área fecha não sai da semente que o jogo recebe');
+}

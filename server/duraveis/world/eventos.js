@@ -115,6 +115,31 @@ export const Eventos = {
       return {};
     }
   },
+  /* resultado de evento: quem estava sem conexão (ou com outro personagem) na hora recebe quando voltar. Sem isso a experiência e o
+     ouro ficavam guardados e o jogo nunca somava */
+  async entregaEv(uid, o) {
+    let foi = 0;
+    for (const [w, a] of this.all())
+      if (a.uid === uid && a.name) {
+        this.send(w, o);
+        if (!o.cid || a.cid === o.cid) foi = 1;
+      }
+    if (foi || !o.cid) return;
+    const k = 'evp' + uid,
+      L = ((await this.ctx.storage.get(k)) || []).filter(q => Date.now() - q.em < 7 * 864e5);
+    L.push({ em: Date.now(), o: { ...o, tarde: 1 } });
+    await this.ctx.storage.put(k, L.slice(-6));
+  },
+  async evAtrasado(a, ws) {
+    const k = 'evp' + a.uid,
+      L = await this.ctx.storage.get(k);
+    if (!L) return;
+    const meu = L.filter(q => q.o.cid === a.cid),
+      resto = L.filter(q => q.o.cid !== a.cid && Date.now() - q.em < 7 * 864e5);
+    if (resto.length) await this.ctx.storage.put(k, resto);
+    else await this.ctx.storage.delete(k);
+    for (const q of meu) this.send(ws, q.o);
+  },
   async festaGrande(ids, k = 'chefe') {
     this.tpDe(ids, 'evento', k).catch(() => {});
     for (const [w, b] of this.all())

@@ -168,7 +168,7 @@ export const MuralhaMundo = {
       } catch (e) {
         this.falha('muralha premio', e);
       }
-      for (const [w, a] of this.all()) if (a.uid === q.id && a.name) this.muEnvia(w, r);
+      await this.entregaEv(q.id, { t: 'mu', ...r }).catch(e => this.falha('muralha entrega', e));
     }
   },
   /* ---------- chamar o grupo ---------- */

@@ -299,7 +299,9 @@ export const mensagensPvp = {
       pl = (PR.get(par) || []).filter(x => t - x < 3600e3);
     pl.push(t);
     PR.set(par, pl);
-    const vale = !!LT && t - LT.t > PVP_RAPIDA + 3e3 && pl.length <= 5 && (await this.parDia(par));
+    /* sem nenhum golpe dado, o outro ter saído não é vitória: valia ponto ficar escondido esperando a internet dele cair */
+    const D = (this.duo || new Map()).get(a.match + ':' + a.uid),
+      vale = !!LT && !!D && D.tot > 0 && t - LT.t > PVP_RAPIDA + 3e3 && pl.length <= 5 && (await this.parDia(par));
     a.match = '';
     a.q = 0;
     save();

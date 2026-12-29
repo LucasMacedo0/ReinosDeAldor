@@ -89,6 +89,20 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    166,
+    'O vento, o sol e a tempestade',
+    [
+      'Árvores e capim balançam com o vento, e o capim abre quando alguém passa. A sombra das casas, das árvores e dos heróis acompanha o sol.',
+      'Raios de luz com poeira entram pelas cavernas e pelas copas. Na chuva forte tem relâmpago, e o trovão chega depois.',
+      'Borboletas e pássaros de dia, vaga-lumes à noite, ratos nas dungeons. As casas acendem as janelas uma a uma e apagam de madrugada.',
+      'Rio e mar correm e batem na margem. A lava solta faíscas e faz o ar tremer. Magia forte deixa o chão marcado por mais tempo.',
+      'Item lendário solta um feixe de luz da cor dele. Arma com refino alto deixa um rastro ao atacar.',
+      'Ao entrar na dungeon, a tela abre do escuro e mostra o salão com o nome do lugar.',
+      'Cidades e estradas ficaram bem mais leves.',
+      'Quem perdia a conexão no fim de um evento ficava sem a experiência e o ouro. Agora o prêmio espera você voltar.',
+    ],
+  ],
+  [
     165,
     'O mundo ficou mais vivo',
     [

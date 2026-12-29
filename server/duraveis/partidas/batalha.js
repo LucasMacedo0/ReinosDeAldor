@@ -175,6 +175,7 @@ export const Batalha = {
         if (q) {
           Object.assign(b, { st: 1, quem: q.uid });
           q.band = 1;
+          q.prot = 0;
           this.allIn(I, { t: 'xo', k: 'pegou', id: q.uid, time: k });
           I.suja = 1;
         } else if (b.st === 2 && (t - b.tt > 20000 || V.some(p => p.time === k && dist(p, bx, by) <= 1.6))) {
@@ -302,6 +303,7 @@ export const mensagensBatalha = {
       p.da = 0;
     }
     if (++p.da > 30) return true;
+    p.prot = 0; // a proteção de quem acabou de voltar é para fugir, não para bater sem levar
     const A = 1.5 * Math.max(1, p.atk);
     /* v158: a mesma reserva do PvP, com folga para golpes que pegam o time inteiro. Só o limite por golpe deixava passar 30
        golpes máximos por segundo */

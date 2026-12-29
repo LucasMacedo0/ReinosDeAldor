@@ -33,8 +33,9 @@ export const mensagensPresenca = {
     console.log('jogo tropeçou:', a.name, e);
   },
   async hello({ ws, a, m, t, save }) {
+    const trocou = !!(a.name && a.cid && m.cid !== a.cid);
     /* trocou de personagem no meio de uma fila ou desafio: a força que estava inscrita era a do outro */
-    if (a.name && a.cid && m.cid !== a.cid) {
+    if (trocou) {
       if (freio('tp' + a.uid, 8, 30e3)) return;
       /* no meio de uma partida, trocar de personagem é desistir dela */
       if (a.match) {
@@ -117,6 +118,11 @@ export const mensagensPresenca = {
         } else await this.ctx.storage.delete('g' + a.uid);
       }
     }
+    /* prêmio que esperava justamente por este personagem */
+    if (trocou) {
+      this.px.atrasado(a, ws).catch(e => this.falha('prêmio atrasado', e));
+      this.evAtrasado(a, ws).catch(e => this.falha('evento atrasado', e));
+    }
     if (first) {
       this.send(ws, {
         t: 'welcome',
@@ -128,6 +134,7 @@ export const mensagensPresenca = {
       });
       this.px.volta(a, ws);
       this.px.atrasado(a, ws).catch(e => this.falha('prêmio atrasado', e));
+      this.evAtrasado(a, ws).catch(e => this.falha('evento atrasado', e));
       this.ejSolta(a.uid);
       this.visita(a);
       this.send(ws, this.invProx());

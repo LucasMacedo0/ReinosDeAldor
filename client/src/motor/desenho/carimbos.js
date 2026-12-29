@@ -206,6 +206,12 @@ function colaFeita(k, W, H, fn) {
   q._u = COLA.v;
   return q;
 }
+/* número fixo de cada imagem */
+const imId = im => {
+  let i = ESCALA.id.get(im);
+  if (!i) ESCALA.id.set(im, (i = ++ESCALA.n));
+  return i;
+};
 /* a câmera desta tela aceita imagem pronta? devolve a escala dela */
 const colaServe = m => COLA.ok && !m.b && !m.c && m.a === COLA.q && m.d === COLA.q;
 const colaInteira = (c, im, x, y, w = im.width, h = im.height) => cola(c, im, 0, 0, im.width, im.height, x, y, w, h);
@@ -501,6 +507,7 @@ export {
   larg,
   cola,
   colaFeita,
+  imId,
   colaServe,
   colaGiro,
   colaInteira,

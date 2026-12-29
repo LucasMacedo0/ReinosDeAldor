@@ -167,7 +167,7 @@ export const TraidorMundo = {
       } catch (e) {
         this.falha('traidor premio', e);
       }
-      for (const [w, a] of this.all()) if (a.uid === q.id && a.name) this.trEnvia(w, r);
+      await this.entregaEv(q.id, { t: 'tr', ...r }).catch(e => this.falha('traidor entrega', e));
     }
   },
 };

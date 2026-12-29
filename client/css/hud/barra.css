@@ -299,3 +299,12 @@ body.cel #slots .sl.pot .pi,
 body.cel #esqB .pi {
   font-size: min(36px, 9vw) !important;
 }
+
+/* o aviso "aprenda com um mestre" é parte da linha pequena, e não um segundo título */
+#skT .skh small b,
+.skt small b {
+  display: inline;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+}

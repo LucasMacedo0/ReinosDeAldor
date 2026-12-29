@@ -676,7 +676,7 @@ function fim(m) {
         : '<p class="mut">Sem prêmio desta vez: é preciso ajudar na defesa.</p>',
     h = `<div class="sv-res mu-res"><div><small>A Muralha</small><h3>${m.venceu ? '🔥 A Chama resistiu!' : 'A Chama apagou'}</h3><p>${m.venceu ? `As ${MU.ondas} ondas caíram, com ${m.chama}% de fogo.` : m.onda ? `Vocês venceram ${m.onda} onda${m.onda > 1 ? 's' : ''}.` : 'Nem a primeira onda caiu.'}</p>${premio}<button class="gbtn big" id="svOk">Continuar</button></div><ol>${lista}</ol></div>`;
   sfx(m.venceu ? 'levelup' : 'die');
-  if (L && L.co && !L.fim) {
+  if (L && L.co && !L.fim && !m.tarde) {
     L.fim = 1;
     const f = document.createElement('div');
     f.className = 'sv-fim';

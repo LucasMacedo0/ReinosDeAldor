@@ -340,7 +340,7 @@ function fim(m) {
     salvaJa();
   }
   if (meu && m.s) entrega(m.s);
-  if (!L || !L.co) return;
+  if (!L || !L.co || m.tarde) return;
   L.fim = 1;
   const E = CO_ETAPAS[m.etapa],
     f = document.createElement('div');

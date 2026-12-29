@@ -164,7 +164,7 @@ export const LabirintoMundo = {
       } catch (e) {
         this.falha('labirinto premio', e);
       }
-      for (const [w, a] of this.all()) if (a.uid === q.id && a.name) this.lbEnvia(w, r);
+      await this.entregaEv(q.id, { t: 'lb', ...r }).catch(e => this.falha('labirinto entrega', e));
     }
   },
   /* ---------- chamar o grupo ---------- */

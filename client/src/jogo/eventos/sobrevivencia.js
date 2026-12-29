@@ -658,7 +658,7 @@ function resultado(r) {
 }
 function mostraFim(r) {
   const L = EST.luta;
-  if (L) {
+  if (L && !r.tarde) {
     L.fim = 1;
     const f = document.createElement('div');
     f.className = 'sv-fim';

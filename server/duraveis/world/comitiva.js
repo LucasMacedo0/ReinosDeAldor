@@ -64,7 +64,7 @@ export const ComitivaMundo = {
           L.push([w, b]);
         }
     const semente = 1 + Math.floor(Math.random() * 1e9),
-      m = new Comitiva(semente, s.p),
+      m = new Comitiva(semente, s.p, 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646)),
       R = { id: 'co' + semente, m, etapa: s.p, semente, jogam: new Map(), looks: {} };
     for (const [, b] of L) {
       m.entra(b.uid, b.name, b.cls, 0);
@@ -171,7 +171,7 @@ export const ComitivaMundo = {
       } catch (e) {
         this.falha('comitiva premio', e);
       }
-      for (const [w, a] of this.all()) if (a.uid === q.id && a.name) this.coEnvia(w, r);
+      await this.entregaEv(q.id, { t: 'co', ...r }).catch(e => this.falha('comitiva entrega', e));
     }
   },
 };

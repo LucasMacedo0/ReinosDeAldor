@@ -79,7 +79,7 @@ export const ArenaSobrevivencia = {
       }
     if (!L.length) return;
     const semente = 1 + Math.floor(Math.random() * 1e9),
-      m = new Sobrevivencia(semente),
+      m = new Sobrevivencia(semente, 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 2147483646)),
       jogam = new Map(),
       looks = {};
     for (const [, a] of L) {
@@ -182,13 +182,7 @@ export const ArenaSobrevivencia = {
       } catch (e) {
         this.falha('sobrevivencia premio', e);
       }
-      let entregue = 0;
-      for (const [w, a] of this.all())
-        if (a.uid === q.id && a.name) {
-          this.svEnvia(w, r);
-          if (!r.cid || a.cid === r.cid) entregue = 1; // trocou de personagem: o prêmio espera o dono
-        }
-      if (!entregue && r.fe) await this.ctx.storage.put('svr' + q.id, r); // caiu a conexão: recebe quando voltar
+      await this.entregaEv(q.id, { t: 'sv', ...r }).catch(e => this.falha('sobrevivencia entrega', e));
     }
   },
 };

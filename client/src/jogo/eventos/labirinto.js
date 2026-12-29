@@ -597,7 +597,7 @@ function fim(m) {
     );
     salvaJa();
   }
-  if (!L) return;
+  if (!L || m.tarde) return;
   L.fim = 1;
   const f = document.createElement('div'),
     st = m.selosG ?? m.selos;
