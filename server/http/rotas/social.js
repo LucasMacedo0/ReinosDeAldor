@@ -450,6 +450,13 @@ async function usaCodigo({ req, env, u }) {
         CHAR_ID.test(String(b.eu || '')) ? String(b.eu) : null,
       ),
     );
+  /* material raro não tem preço, então o ouro liberado não basta: o personagem guarda quantos vieram de código */
+  if (rw.mat && rw.matN)
+    Q.push(
+      env.DB.prepare(
+        "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.cm.' || ?1, COALESCE(json_extract(srv, '$.cm.' || ?1), 0) + ?2) WHERE user_id = ?3 AND id = ?4 AND deleted = 0",
+      ).bind(rw.mat, rw.matN, u.id, String(b.eu || '')),
+    );
   try {
     await env.DB.batch(Q);
   } catch (e) {

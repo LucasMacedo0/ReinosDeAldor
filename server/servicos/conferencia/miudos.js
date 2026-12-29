@@ -48,8 +48,28 @@ const PEIXE = Object.fromEntries(FISH.map(f => [f.id, f.kg[1]])),
     ...TP_PREMIOS.filter(q => q[1] === 'movel').map(q => q[0]),
     ...CO_PREMIOS.filter(q => q.t === 'movel').map(q => q.id),
   ]),
-  /* visual trocado por material da noite: [material, quanto] */
-  TROCA = { r_noite: ['po_lunar', 40], aura_nevasca: ['po_lunar', 20], asa_trovoada: ['pena_trovao', 14] },
+  /* visual trocado por material da noite: o que cada um gasta */
+  TROCA = {
+    r_noite: { presa_sombria: 10, po_lunar: 40 },
+    aura_nevasca: { coracao_gelo: 10, po_lunar: 20 },
+    asa_trovoada: { pena_trovao: 14, presa_sombria: 5 },
+  },
+  /* material que só sai de lugar com hora marcada: [por segundo, folga]. Não tem preço de venda, então a conta do ouro não segurava */
+  RAROS = {
+    po_lunar: [0.25, 40],
+    couro_noturno: [0.09, 16],
+    presa_sombria: [0.03, 12],
+    coracao_gelo: [0.02, 10],
+    pena_trovao: [0.02, 10],
+    pedaco_chave: [0.2, 20],
+    presente: [0.5, 80],
+  },
+  /* roupas que só os moradores usam: nunca estiveram à venda para quem joga hoje */
+  SO_NPC = new Set(
+    'mag_real mag_piromante mag_gelo mag_astronomo arq_noite arq_neve arq_pirata arq_falcoeira gua_templario gua_anao gua_imperial gua_cristal sac_sol sac_druida sac_lua sac_oraculo sac_serafim npc_rei_aurora npc_rei_porto npc_rei_nevalia npc_mestre'.split(
+      ' ',
+    ),
+  ),
   REI_Q = { nevalia: 60, aurora: 12, porto: 2 },
   /* chaves de um item. O que não está aqui só ocupava espaço no salvamento */
   ITEM = new Set(['uid', 'slot', 'cls', 'r', 'ilvl', 'main', 'aff', 'ref', 'sock', 'set', 'name', 'lock']),
@@ -59,16 +79,27 @@ const PEIXE = Object.fromEntries(FISH.map(f => [f.id, f.kg[1]])),
 const ultima = {};
 for (const e in SPEC_SKILLS) ultima[e] = SPEC_SKILLS[e].reduce((a, s) => (s.lvl > a.lvl ? s : a), SPEC_SKILLS[e][0]);
 
+/* caixinha de um contador: enche no ritmo do jogo e guarda no máximo "folga" (ou o tempo que passou, para quem jogou sem internet).
+   Uma folga fixa a cada salvamento virava número de graça para quem salvasse sem parar */
+function caixa(b, k, rit, folga, dr) {
+  const B = (b.cx = obj(b.cx)),
+    v = B[k] == null ? folga : num(B[k]);
+  return (B[k] = Math.min(Math.max(folga, rit * dr), v + rit * dr));
+}
+const gasta = (b, k, n) => (b.cx[k] = +Math.max(0, b.cx[k] - n).toFixed(3));
+
 /* contadores: nunca voltam e só sobem no ritmo do jogo. Devolve quantos monstros caíram desde o salvamento anterior */
-function contadores(c, ant, dr, off) {
+function contadores(c, ant, b, dr, off) {
   const k0 = Math.max(0, num(ant.kills));
-  c.kills = Math.floor(clampN(c.kills, k0, k0 + 8 * dr + 3 * off + 300));
+  c.kills = Math.floor(clampN(c.kills, k0, k0 + caixa(b, 'k', 5, 300, dr) + 3 * off));
   const caiu = c.kills - k0;
+  gasta(b, 'k', Math.max(0, caiu - 3 * off));
   /* Livro de monstros: só monstro que existe, e a soma do que é novo não passa do que caiu */
   if (c.best != null) {
     const A = obj(ant.best),
       B = {};
-    let pode = caiu * 1.2 + 20;
+    const sobra = caixa(b, 'b', 1 / 60, 20, dr);
+    let pode = caiu * 1.2 + sobra;
     for (const k in obj(c.best)) {
       if (!tem(MONSTERS, k)) continue;
       const a = Math.max(0, num(A[k])),
@@ -76,21 +107,29 @@ function contadores(c, ant, dr, off) {
       pode -= n;
       if (a + n > 0) B[k] = a + n;
     }
+    gasta(b, 'b', Math.max(0, sobra - pode));
     for (const k in A) if (B[k] === undefined && tem(MONSTERS, k)) B[k] = A[k];
     c.best = B;
   }
   /* lutas: arena de treino e duelos levam pelo menos uns segundos cada */
-  const lutas = 3 + Math.floor(dr / 12);
+  const lutas = Math.floor(caixa(b, 'l', 1 / 12, 5, dr));
+  let lutou = 0;
   for (const q of ['arena', 'duels'])
     if (c[q] != null) {
       const a = obj(ant[q]),
         n = obj(c[q]);
       c[q] = {};
-      for (const k of ['w', 'l']) c[q][k] = int(n[k], num(a[k]), num(a[k]) + lutas);
-      if (q === 'arena') c[q].pts = int(n.pts, 0, num(a.pts) + 30 * lutas);
+      for (const k of ['w', 'l']) {
+        c[q][k] = int(n[k], num(a[k]), num(a[k]) + lutas - lutou);
+        lutou += c[q][k] - num(a[k]);
+      }
+      if (q === 'arena') c[q].pts = int(n.pts, 0, num(a.pts) + 30 * (num(c[q].w) - num(a.w)));
     }
-  /* peixes: recorde dentro do peso da espécie */
+  gasta(b, 'l', lutou);
+  /* peixes: recorde dentro do peso da espécie. A linha leva pelo menos 1,2 s na água e o peixe uns 2,5 s para sair; a conta é de
+     todas as espécies juntas (antes cada espécie tinha a sua, e dava para encher o álbum inteiro de uma vez) */
   let pescou = 0;
+  const pode = Math.floor(caixa(b, 'p', 1 / 3.6, 12, dr));
   if (c.fish != null) {
     const A = obj(ant.fish),
       N = {};
@@ -98,7 +137,7 @@ function contadores(c, ant, dr, off) {
       const q = obj(c.fish[k]),
         a = obj(A[k]);
       if (!tem(PEIXE, k)) continue;
-      const n = int(q.n, num(a.n), num(a.n) + 5 + dr / 1.2);
+      const n = int(q.n, num(a.n), num(a.n) + pode - pescou);
       pescou += n - num(a.n);
       N[k] = {
         ...q,
@@ -110,11 +149,48 @@ function contadores(c, ant, dr, off) {
     for (const k in A) if (!N[k] && tem(PEIXE, k)) N[k] = A[k];
     c.fish = N;
   }
+  gasta(b, 'p', pescou);
   return { caiu, pescou };
 }
 
+/* materiais raros: só no ritmo em que caem. "dado" = os que vieram de um código do servidor. Visual trocado gasta o material */
+function raros(c, ant, b, dr, dado) {
+  const M = obj(c.mats),
+    A = obj(ant.mats),
+    novo = ehObj(c.cosm)
+      ? lista(c.cosm.owned).filter(k => tem(TROCA, k) && !lista(obj(ant.cosm).owned).includes(k))
+      : [],
+    gastou = {};
+  for (const k in RAROS) {
+    const D = (b.dm = obj(b.dm)),
+      ritmo = caixa(b, 'm_' + k, ...RAROS[k], dr),
+      tinha = Math.max(0, num(A[k]));
+    if (dado[k]) D[k] = num(D[k]) + num(dado[k]);
+    const cred = ritmo + num(D[k]);
+    let pode = tinha + Math.floor(cred);
+    for (const v of novo) pode -= num(TROCA[v][k]);
+    if (pode < 0) gastou[k] = 1;
+    pode = Math.max(0, pode);
+    if (num(M[k]) > pode) M[k] = pode;
+    let usou = 0;
+    for (const v of novo) usou += num(TROCA[v][k]);
+    const veio = Math.max(0, num(M[k]) + usou - tinha),
+      doCodigo = Math.min(veio, num(D[k]));
+    if (doCodigo) D[k] -= doCodigo;
+    if (D[k] === 0) delete D[k];
+    gasta(b, 'm_' + k, veio - doCodigo);
+  }
+  /* não tinha material para a troca: o visual não entra */
+  if (novo.length)
+    c.cosm.owned = c.cosm.owned.filter(v => !novo.includes(v) || !Object.keys(TROCA[v]).some(k => gastou[k]));
+}
+
 /* missões do dia e da semana: as do sorteio, com a meta do jogo, e as de hoje não se trocam por outras mais fáceis */
-function missoes(c, ant, now, { caiu, pescou }) {
+function missoes(c, ant, b, dr, now, { caiu, pescou }) {
+  /* folga pequena para o que ficou entre dois salvamentos. Não se repete a cada um */
+  const fo = Math.floor(caixa(b, 'q', 1 / 90, 8, dr));
+  let usouF = 0;
+  const passa = (de, para, veio) => (usouF = Math.max(usouF, para - de - veio));
   for (const [k, campo, max, cedo] of [
     ['daily', 'day', 4, diaTxt(now + 3 * MIN)],
     ['weekly', 'week', 3, semTxt(now + 3 * MIN)],
@@ -137,8 +213,9 @@ function missoes(c, ant, now, { caiu, pescou }) {
       const p = MISSAO[q.id],
         a = mesmo ? V.get(q.id) || {} : {},
         de = num(a.prog),
-        teto = p.ev === 'kill' ? de + caiu + 5 : p.ev === 'pesca' ? de + pescou + 3 : p.n,
+        teto = p.ev === 'kill' ? de + caiu + fo : p.ev === 'pesca' ? de + pescou + fo : p.n,
         prog = int(q.prog, 0, Math.min(p.n, teto));
+      if (p.ev === 'kill' || p.ev === 'pesca') passa(de, prog, p.ev === 'kill' ? caiu : pescou);
       return {
         id: p.id,
         ev: p.ev,
@@ -165,13 +242,15 @@ function missoes(c, ant, now, { caiu, pescou }) {
           typeof q.d === 'string' && q.d <= diaTxt(now + 3 * MIN) && !(a.d && q.d < a.d) ? q.d : a.d || diaTxt(now),
         seguia = a.d === d && num(a.ac) >= 1,
         n0 = seguia ? num(a.n) : 0,
-        teto = k === 'nevalia' ? n0 + caiu + 5 : k === 'aurora' ? n0 + pescou + 3 : REI_Q[k],
+        teto = k === 'nevalia' ? n0 + caiu + fo : k === 'aurora' ? n0 + pescou + fo : REI_Q[k],
         n = int(q.n, 0, Math.min(REI_Q[k], teto)),
         ac = a.d === d && num(a.ac) === 2 ? 2 : int(q.ac, 0, 2);
+      if (k !== 'porto') passa(n0, n, k === 'nevalia' ? caiu : pescou);
       N[k] = { d, n, ac: ac === 2 && num(a.ac) !== 2 && n < REI_Q[k] ? 1 : ac };
     }
     c.mrei = N;
   }
+  gasta(b, 'q', Math.max(0, usouF));
   /* o que já foi feito hoje continua feito (acampamentos, bichos perdidos, conversa com a Lia) */
   if (ant.arr) {
     const N = obj(c.arr);
@@ -222,7 +301,7 @@ function aparencia(c, ant) {
   if (ehObj(W)) {
     const antO = new Set(lista(A.o)),
       antA = new Set(lista(A.a));
-    W.o = un(W.o).filter(k => antO.has(k) || TRAJE_CLS[k] === c.cls);
+    W.o = un(W.o).filter(k => antO.has(k) || (TRAJE_CLS[k] === c.cls && !SO_NPC.has(k)));
     W.a = un(W.a).filter(k => antA.has(k) || ARMAS.has(k));
     for (const k of ['p', 'v', 'b', 'e']) if (W[k] != null) W[k] = un(W[k]).filter(i => tem(ESTILO_P[k], i));
     if (W.t != null) W.t = un(W.t).filter(i => Number.isInteger(i) && i > 0 && i < 60);
@@ -236,9 +315,7 @@ function aparencia(c, ant) {
     const O0 = new Set(lista(obj(ant.cosm).owned));
     M.owned = un(M.owned).filter(k => {
       if (O0.has(k)) return true;
-      if (!tem(COS_T, k)) return false;
-      const q = TROCA[k];
-      return !q || num(obj(ant.mats)[q[0]]) >= q[1] * 0.7;
+      return tem(COS_T, k);
     });
     if (!ehObj(M.on)) M.on = {};
     for (const k in M.on)
@@ -343,9 +420,12 @@ function mochila(c, ant) {
 }
 
 function casa(c, ant) {
+  /* a casa não some, e a mobília de boas-vindas vem uma vez só: apagar as marcas dava os móveis de novo a cada salvamento */
+  if (ehObj(ant.house) && !ehObj(c.house)) c.house = structuredClone(ant.house);
   const H = c.house,
     A = obj(ant.house);
   if (!ehObj(H)) return;
+  for (const k of ['init', 'v34']) if (A[k] && !H[k]) H[k] = A[k];
   const st = obj(H.st),
     vale = f =>
       ehObj(f) &&
@@ -478,14 +558,15 @@ function resto(c, ant, now, antes) {
 }
 
 /* antes = hora do salvamento anterior (0 = personagem novo) · fa = força do herói salvo. Devolve se algo mudou */
-export function miudos(c, ant, now, antes, off, fa) {
+export function miudos(c, ant, b, now, antes, off, fa, dado = {}) {
   /* arredondar o ouro e jogar fora sobra não é correção: não faz o jogo recarregar o personagem a cada salvamento */
   arredonda(c);
   const j0 = canon(c),
     dr = antes ? clampN((now - antes) / 1000, 0, 6 * 3600) : 600;
   resto(c, ant, now, antes);
-  const n = contadores(c, ant, dr, off);
-  missoes(c, ant, now, n);
+  const n = contadores(c, ant, b, dr, off);
+  raros(c, ant, b, dr, dado);
+  missoes(c, ant, b, dr, now, n);
   mestre(c, ant, fa);
   rodas(c);
   mochila(c, ant);

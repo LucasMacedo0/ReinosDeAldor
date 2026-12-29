@@ -136,6 +136,7 @@ export const mensagensEventos = {
     const Q = EV_TIPOS[e.k],
       v = Math.floor(Math.max(0, Math.min(Q.max, 25 + ((t - e.ini) / 1000) * Q.ritmo, +m.p || 0)));
     if (v > 0) {
+      this.ejMarca(a, t);
       if (!a.ev || a.ev[0] !== id) await this.ctx.storage.delete('ep' + a.uid);
       a.ev = [id, v, 0];
     } else if (a.ev) a.ev[1] = 0;

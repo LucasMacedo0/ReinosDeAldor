@@ -35,6 +35,7 @@ const mensagensChefe = {
       const s = I.sv.get(+id);
       if (!s || dist(p, s.x, s.y) > 13) continue;
       const d = lim(x);
+      if (d) this.agiu(p, t);
       s.hp -= d;
       s.suja = 1;
       p.dmg += d * 0.3;
@@ -43,7 +44,9 @@ const mensagensChefe = {
     }
     if (!m.d || !I.luta || t < I.luta) return true;
     let d = lim(m.d);
-    if (!d || dist(p, BX, BY) > 24) return true;
+    /* na quest, só de dentro da sala do chefe: do corredor ele não alcança ninguém, e dava para vencer sem correr risco */
+    if (!d || dist(p, BX, BY) > 24 || (I.Q && p.y >= 33)) return true;
+    this.agiu(p, t);
     if (I.tonto > t) d *= 1.5;
     if (I.escudo) d *= 0.15;
     if (I.cura) {
@@ -86,6 +89,7 @@ const mensagensChefe = {
     const v = Math.max(0, Math.min(+m.v || 0, 0.4, 0.7 - p.ra));
     p.ra += v;
     if (!v) return true;
+    this.agiu(p, t);
     for (const [u, q] of I.P)
       if (u !== a.uid && !q.dead && dist(q, p.x, p.y) <= 9) {
         p.heal += Math.max(0, Math.min(v, 1 - q.hp));
@@ -322,7 +326,7 @@ export const Chefe = {
     I.over = t + 90e3;
     const G = [...I.P.values()],
       s = semana(t),
-      fez = p => p.dmg > 0 || p.heal > 0 || p.ab > 0 || I.tst;
+      fez = p => this.lutou(I, p, t) || I.tst;
     if (!I.tst)
       this.w.placar(
         'raide',

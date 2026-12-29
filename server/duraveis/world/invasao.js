@@ -58,7 +58,8 @@ export const InvasaoCidade = {
 /* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
 export const mensagensInvasao = {
   ivh({ a, m, t }) {
-    if (!this.inv || !a.name || a.fan || a.map !== 'c:' + this.invC || !Array.isArray(m.L)) return;
+    if (!this.inv || !a.name || a.fan || !this.podeEvento(a) || a.map !== 'c:' + this.invC || !Array.isArray(m.L))
+      return;
     this.ivc = this.ivc || new Map();
     const c = this.ivc.get(a.uid) || { t: 0, d: 0, v: 240, u: t };
     if (t - c.t > 1000) {
@@ -69,11 +70,14 @@ export const mensagensInvasao = {
     c.v = Math.min(240, c.v + ((t - c.u) / 1000) * 45);
     c.u = t;
     for (const [id, d] of m.L.slice(0, 26).filter(Array.isArray)) {
+      const q = this.inv.M.get(+id);
+      if (!q || Math.max(Math.abs(a.x - q.x), Math.abs(a.y - q.y)) > 24) continue; // monstro do outro lado da cidade
       const v = Math.max(0, Math.min(+d || 0, 25, 120 - c.d, c.v));
       c.d += v;
       c.v -= v;
       if (v) this.inv.golpe(a.uid, a.name, +id, v, t);
     }
+    if (c.d) this.ejMarca(a, t);
     this.ivc.set(a.uid, c);
   },
 };

@@ -8,7 +8,8 @@ import { tpAvisos, tpMexe, tpServidor } from '../../servicos/temporada.js';
 
 const txt = v => String(v || '').slice(0, 24),
   FOLGA = 20e3, // o aviso chega alguns segundos depois: vale onde a pessoa esteve há pouco
-  RUA_MIN = 15e3, // ninguém atravessa uma estrada em menos que isto
+  RUA_MIN = 30e3, // a estrada tem 430 quadros e o herói mais rápido leva uns 38 s
+  RUA_TRECHOS = 25, // dos 43 trechos de 10 quadros, quantos o servidor precisa ver a pessoa atravessar
   CIDADE = /^c:(nevalia|aurora|porto)$/,
   RUA = /^c:r_/,
   NA_DUNGEON = new Set(['mob', 'elite', 'chefe', 'torre', 'portal']),
@@ -45,8 +46,11 @@ function limpaAviso(W, e, a, t) {
       return null;
     q.tag = d[0];
     const n = Object.hasOwn(DG_NV, d[0]) ? DG_NV[d[0]] : null;
-    q.fundo = (n ? n[0] + (d[1] - 1) * n[1] : (a.lvl || 1) * 1.1 + 30) >= DG_NV.gelo[0];
+    /* dungeon funda: quem não tem nível nem para o primeiro andar dela não está lá, a não ser levado por um amigo */
     q.dupla = W.tpDupla(a);
+    q.fundo =
+      (q.dupla || (a.lvl || 1) >= DG_NV.gelo[0] * 0.8) &&
+      (n ? n[0] + (d[1] - 1) * n[1] : (a.lvl || 1) * 1.1 + 30) >= DG_NV.gelo[0];
   } else if (NO_LUGAR.has(k)) {
     /* baú, emboscada, acampamento: no mapa em que aconteceu */
     if (!W.tpEsteve(a, 'c:' + tag, t)) return null;
@@ -116,12 +120,21 @@ export const Temporada = {
     if (RUA.test(a.map)) q.rua = a.map;
     M.set(a.uid, q);
     if (M.size > 600) M.delete(M.keys().next().value);
-    if (old === a.map) return;
+    if (old === a.map) {
+      /* na estrada: conta os trechos vizinhos por onde passou. Ficar parado na entrada e sair pelo outro lado não é viagem */
+      if (a.sai && RUA.test(a.map)) {
+        const q = Math.floor(a.x / 10),
+          d = Math.abs(q - (a.sai[2] ?? q));
+        if (d && d <= 4) a.sai[3] = (a.sai[3] || 0) + d;
+        a.sai[2] = q;
+      }
+      return;
+    }
     if (RUA.test(a.map)) {
-      if (CIDADE.test(old)) a.sai = [old.slice(2), t];
+      if (CIDADE.test(old)) a.sai = [old.slice(2), t, Math.floor(a.x / 10), 0];
     } else if (CIDADE.test(a.map)) {
       const c = a.map.slice(2);
-      if (RUA.test(old) && a.sai && a.sai[0] !== c && t - a.sai[1] >= RUA_MIN) a.via = c;
+      if (RUA.test(old) && a.sai && a.sai[0] !== c && t - a.sai[1] >= RUA_MIN && a.sai[3] >= RUA_TRECHOS) a.via = c;
       a.sai = null;
     }
   },

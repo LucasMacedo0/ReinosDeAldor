@@ -77,11 +77,27 @@ export class Partidas {
     if (a.x < 0 || a.y < 0 || a.x >= W || a.y >= H) return;
     p.pb = Math.min(16, (p.pb ?? 16) + ((t - (p.pt0 || t)) / 1000) * 14);
     p.pt0 = t;
+    /* parede é parede: na quest o servidor conhece o mapa */
+    if (I.k === 'quest' && I.rows && (I.rows[a.y] || '')[a.x] === '#') return;
     const d = Math.max(Math.abs(a.x - p.x), Math.abs(a.y - p.y));
-    if (d > p.pb && t > I.t0) return;
-    p.pb -= d;
-    p.x = a.x;
-    p.y = a.y;
+    /* longe demais para o tempo que passou: anda na direção certa só o que dava. Antes a posição ficava parada, e quem tinha uma
+       travada de internet maior que 16 quadros nunca mais era visto no lugar dele */
+    const f = d > p.pb && t > I.t0 ? p.pb / d : 1;
+    p.pb -= d * f;
+    p.x = f < 1 ? Math.round(p.x + (a.x - p.x) * f) : a.x;
+    p.y = f < 1 ? Math.round(p.y + (a.y - p.y) * f) : a.y;
+  }
+
+  /* quem lutou de verdade: conta os segundos em que a pessoa fez alguma coisa. Um golpe só não vale o prêmio de uma luta inteira */
+  agiu(p, t) {
+    const s = Math.floor(t / 1000);
+    if (p.as === s) return;
+    p.as = s;
+    p.ac = (p.ac || 0) + 1;
+  }
+
+  lutou(I, p, t) {
+    return (p.ac || 0) >= Math.max(1, Math.min(10, Math.floor(((t - I.t0) / 1000) * 0.03)));
   }
 
   gente(I) {

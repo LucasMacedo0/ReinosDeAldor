@@ -20,6 +20,17 @@ import { pic, profTot, riqueza, vCusto, vItem, vMat, vMit, vRef } from './confer
 /* v63: quatro trajes da arqueira saíram da loja e as fichas voltam uma vez só. Vale apenas para quem já tinha o traje guardado aqui; ninguém consegue colocá-lo de novo. */
 const TRAJE_SAIU = { arq_arconte: 15000, arq_astral: 15000, arq_abismo: 15000, arq_monarca: 12000 };
 
+/* materiais que vieram de código: srv.cm guarda o total de cada um. O que ainda não foi visto aqui entra uma vez */
+function dadosMat(b, cm) {
+  const D = {},
+    V = (b.cm = b.cm && typeof b.cm === 'object' ? b.cm : {});
+  for (const k in cm && typeof cm === 'object' ? cm : {}) {
+    const n = Math.max(0, num(cm[k]) - num(V[k]));
+    if (n) D[k] = n;
+    V[k] = num(cm[k]);
+  }
+  return D;
+}
 function trajeDevolve(ant, c) {
   const A = ant && ant.ward && Array.isArray(ant.ward.o) ? ant.ward.o : [],
     W = c.ward;
@@ -36,7 +47,7 @@ export function confere(c, ant, b, now, o) {
   dgConverte(ant);
   dgConverte(c);
   limpa(ant, now);
-  for (const k of ['x', 'w', 'xo', 'wo', 'r4', 'r5', 'f', 'h', 'p', 'tw', 'dv', 'gd', 'esp'])
+  for (const k of ['x', 'w', 'xo', 'wo', 'r4', 'r5', 'f', 'h', 'p', 'tw', 'td', 'mi', 'dv', 'gd', 'esp'])
     if (b[k] != null && !Number.isFinite(b[k])) b[k] = 0;
   if (o.loc0 && o.loc0.id === 'guilda' && !o.exped) o.loc0 = null;
   const F = [],
@@ -57,12 +68,13 @@ export function confere(c, ant, b, now, o) {
   bensLimpa(c, ant);
   const prazo = prazos(c, ant, b, now, novo ? 0 : num(b.t));
   const f0 = ficha(ant),
-    mexeu = miudos(c, ant, now, novo ? 0 : num(b.t), clampN(o.off, 0, 12 * 3600), f0),
+    mexeu = miudos(c, ant, b, now, novo ? 0 : num(b.t), clampN(o.off, 0, 12 * 3600), f0, dadosMat(b, o.cm)),
     E = efeitos(c, ant, b, now, o);
   if (N) {
     F.push(['item', `${N} item(ns) com atributos impossíveis`]);
     duro = 1;
   }
+  f0.amigo = o.amigo;
   const fa = f0,
     loc =
       c.loc && typeof c.loc === 'object' ? { id: String(c.loc.id || '').slice(0, 30), f: c.loc.f, g: c.loc.g } : null,
@@ -136,16 +148,21 @@ export function confere(c, ant, b, now, o) {
     exW = (fm ? Math.min(fm.w, rw * 0.5) * of + fm.i : Math.max(rw * 0.5, 0) * of) + (b.wo || 0),
     tf0 = num((ant.torre || {}).f),
     tf1 = num((c.torre || {}).f);
-  b.tw = Math.min(Math.max(6, dt / 2), (b.tw == null ? 6 : num(b.tw)) + dt / 2);
-  const sobe =
-      tf1 > tf0 && (o.ajuda || matador(fa, Math.max(1, Math.min(tf1, tf0 + b.tw) * 0.6), 1, 0)) ? Math.floor(b.tw) : 0,
+  /* um andar da Torre pede 50 monstros, com 14 vivos de cada vez e 4,5 s para cada um voltar: ninguém vence em menos de uns 14 s.
+     td = o mesmo para a Torre em dupla */
+  for (const k of ['tw', 'td']) b[k] = Math.min(Math.max(6, dt / 12), (b[k] == null ? 6 : num(b[k])) + dt / 12);
+  const sobe = tf1 > tf0 && matador(fa, Math.max(1, Math.min(tf1, tf0 + b.tw) * 0.6), 1, 0) ? Math.floor(b.tw) : 0, // sobe-se sozinho: aventureiro contratado não entra na conta
+    td0 = num((ant.torre || {}).d),
+    casaNova = b.mb ? 0 : mobiliada(c, ant),
     doa =
       num(b.gd) +
       num(o.doado) +
-      mobiliada(c, ant) +
+      casaNova +
       trajeDevolve(ant, c) +
-      torreConfere(c, ant, (sobe - 4) * 2, L0, o.ajuda === 2) * 10;
+      torreConfere(c, ant, (sobe - 4) * 2, L0, o.ajuda === 2 ? Math.floor(b.td) : 0) * 10;
+  if (casaNova) b.mb = 1;
   b.tw = Math.max(0, b.tw - Math.max(0, num((c.torre || {}).f) - tf0));
+  b.td = Math.max(0, b.td - Math.max(0, num((c.torre || {}).d) - td0));
   b.xo = b.wo = 0;
   if (of) {
     b.r4 = Math.min(30, b.r4 + 12);
@@ -159,7 +176,9 @@ export function confere(c, ant, b, now, o) {
     let v = Math.max(0, Math.floor(num(c.dung[k])));
     if (MINA(k)) {
       /* uma camada de cada vez: a escada fica longe e a mina tem monstros. Antes dava para já nascer na 10 */
-      c.dung[k] = Math.max(1, v0, Math.min(10, v, Math.max(1, v0) + 1 + Math.floor(dr / 15)));
+      b.mi = Math.min(Math.max(2, dr / 15), (b.mi == null ? 1 : num(b.mi)) + dr / 15);
+      c.dung[k] = Math.max(1, v0, Math.min(10, v, Math.max(1, v0) + Math.floor(b.mi)));
+      b.mi -= c.dung[k] - Math.max(1, v0);
       if (c.dung[k] < v) mina0 = 1;
       continue;
     }

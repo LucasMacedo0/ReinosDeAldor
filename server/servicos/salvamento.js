@@ -154,9 +154,11 @@ function checkChar(c, r, now, x) {
       exped: x.exped,
       fu: srv.fu,
       gu: srv.gu,
+      cm: srv.cm,
       lojas: x.lojas,
       cassino: cas,
       ajuda: x.ajuda,
+      amigo: x.amigo,
       andarMax: (k, l) => andarMax(k, l, x.ed),
     }),
     F = q.F;
@@ -358,6 +360,7 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
     G = [],
     ev = {},
     junto = 0,
+    amigo = null,
     exped = 0;
   if (!adm && ids.length) {
     G = (
@@ -377,7 +380,11 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
       if (g && g.exp_i > 0 && g.exp_ms + now - g.exp_i < 2 * 3600e3 + 180e3) exped = g.exp_c || 1;
     }
     ev = await eventoDe(env);
-    if (list.some(c => c.loc && c.loc.g)) junto = (await mundo(env, { act: 'junto', uid })).ok ? 1 : 0;
+    if (list.some(c => c.loc && c.loc.g)) {
+      const q = await mundo(env, { act: 'junto', uid });
+      junto = q.ok ? 1 : 0;
+      amigo = q.nv;
+    }
   }
   for (const c of list) {
     const r = cur.get(c.id),
@@ -402,6 +409,7 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
         grant: premio.ouro,
         xpDado: premio.xp,
         exped: exped === 1 || exped === c.id,
+        amigo,
         ajuda: junto ? 2 : (srvDe(r).ct || []).some(q => q.u > now) ? 1 : 0,
       });
       if (K.invalido) {

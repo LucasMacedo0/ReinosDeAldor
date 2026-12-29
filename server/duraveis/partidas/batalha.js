@@ -238,6 +238,7 @@ export const Batalha = {
   batEnd(I, w, t) {
     if (I.over) return;
     I.over = t + 90e3;
+    const fez = p => p.caps > 0 || p.tor > 0 || this.lutou(I, p, t);
     if (!I.am && w >= 0)
       this.w.placar(
         'batalha',
@@ -247,7 +248,9 @@ export const Batalha = {
       for (const k of [0, 1])
         this.w.rankG(
           '5x5',
-          [...I.P.values(), ...I.saiu].filter(p => p.time === k).map(p => ({ id: p.uid, name: p.name, cls: p.cls })),
+          [...I.P.values(), ...I.saiu]
+            .filter(p => p.time === k && (k !== w || fez(p)))
+            .map(p => ({ id: p.uid, name: p.name, cls: p.cls })),
           { win: k === w },
         );
     const L = [...I.P.values(), ...I.saiu].map(p => ({
@@ -276,7 +279,7 @@ export const Batalha = {
         L,
         am: I.am,
         /* parado na base não ganha o prêmio */
-        premio: !I.am && t - I.t0 > 60e3 && (p.dmg > 0 || p.heal > 0 || p.caps > 0 || p.tor > 0),
+        premio: !I.am && t - I.t0 > 60e3 && fez(p),
       });
   },
 };
@@ -318,6 +321,7 @@ export const mensagensBatalha = {
       q.sh -= s;
       h -= s;
     }
+    if (h > 0) this.agiu(p, t);
     q.hp -= h;
     p.dmg += h;
     q.tank += h;
@@ -340,6 +344,7 @@ export const mensagensBatalha = {
     p.rt = t; // cura: guarda até 90% da vida e junta 6% por segundo; poção é contada à parte
     const v = m.pot ? p.mhp * 0.35 : Math.max(0, Math.min(+m.v || 0, p.mhp * cb));
     p.cb = m.pot ? cb : cb - v / p.mhp;
+    if (p.hp < p.mhp && v > 0) this.agiu(p, t);
     p.heal += Math.min(v, p.mhp - p.hp);
     p.hp = Math.min(p.mhp, p.hp + v);
     p.suja = 1;
@@ -349,6 +354,7 @@ export const mensagensBatalha = {
           const h = Math.min(q.mhp - q.hp, (v / p.mhp / 3) * q.mhp);
           q.hp += h;
           p.heal += h;
+          this.agiu(p, t);
           q.suja = 1;
         }
     return true;

@@ -1,9 +1,9 @@
 /* PvP: fila, duelo, golpes conferidos e fim de luta. */
 import { pvpConta, pvpPar } from '../../regras.js';
-import { diaBR } from '../../comum/numeros.js';
+import { diaBR, dist } from '../../comum/numeros.js';
 import { small } from '../../comum/texto.js';
 import { freio } from '../../servicos/limites.js';
-import { PVP_ESQ, PVP_FOLGA, PVP_RAPIDA, eqm, limpaPa, nPv } from '../../servicos/pvp.js';
+import { PVP_ESQ, PVP_FOLGA, PVP_LONGE, PVP_RAPIDA, eqm, limpaPa, nPv } from '../../servicos/pvp.js';
 
 /* métodos do World */
 export const Pvp = {
@@ -16,6 +16,8 @@ export const Pvp = {
     (this.lutas = this.lutas || new Map()).set(id, { t: Date.now() });
     if (this.lutas.size > 300) this.lutas.delete(this.lutas.keys().next().value);
     const du = kind === 'd';
+    /* quem estava numa fila e aceitou um duelo sai dela: a partida começava sem ele, ou não começava para ninguém */
+    for (const [w, x] of [A1, B1]) this.largaFilas(w, x, '');
     for (const [w, x, y, eu, ele] of [
       [aw, a, b, sa, sb],
       [bw, b, a, sb, sa],
@@ -70,6 +72,19 @@ export const Pvp = {
     if (this.passou(b, q.tot, dur)) q.t5 = q.t5 || t;
     else q.t5 = 0;
     return q.t5 && t - q.t5 > 3000 ? 'aguenta' : '';
+  },
+  /* anda no ritmo de quem corre, com folga para as habilidades de salto. Quem pula de um canto ao outro aparece no meio do caminho */
+  andaPvp(v, d, t) {
+    if (!('x' in d)) return v && v.x != null ? { x: v.x, y: v.y, pb: v.pb, pt: v.pt } : null;
+    if (!v || v.x == null) return { x: d.x, y: d.y, pb: 16, pt: t };
+    const pb = Math.min(16, v.pb + ((t - v.pt) / 1000) * 14),
+      q = dist(v, d.x, d.y);
+    if (q > pb) {
+      d.x = Math.round(v.x + ((d.x - v.x) * pb) / q);
+      d.y = Math.round(v.y + ((d.y - v.y) * pb) / q);
+      delete d.o;
+    }
+    return { x: d.x, y: d.y, pb: Math.max(0, pb - q), pt: t };
   },
   /* tempo de luta, sem os 3 segundos de espera */
   pvpDur(id, t) {
@@ -233,8 +248,13 @@ export const mensagensPvp = {
     const o = this.all().find(([, b]) => b.uid === a.opp && b.match === a.match);
     if (!o) return;
     const d = limpaPa(small(m.d, 1500));
-    const V = (this.visto = this.visto || new Map());
+    const V = (this.visto = this.visto || new Map()),
+      lugar = this.andaPvp(V.get(a.uid), d, t),
+      dele = V.get(o[1].uid);
+    /* golpe de um lado ao outro do mapa não existe: a habilidade que vai mais longe não passa disto */
+    if (d.hit > 0 && lugar && dele && dele.x != null && dist(lugar, dele.x, dele.y) > PVP_LONGE) d.hit = 0;
     V.set(a.uid, {
+      ...lugar,
       t,
       hp:
         'hp' in d

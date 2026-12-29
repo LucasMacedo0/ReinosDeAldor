@@ -128,12 +128,12 @@ const comandos = {
     const x = L.find(([, a]) => a.uid === o.uid),
       a = x && x[1],
       s = m => (/^g:/.test(m || '') ? m.split(':')[1] : '');
-    return r({
-      ok:
-        a && a.party && s(a.map) && L.some(([, b]) => b.uid !== a.uid && b.party === a.party && s(b.map) === s(a.map))
-          ? 1
-          : 0,
-    });
+    /* nv = nível do mais forte dos outros: uma segunda conta de nível 1 parada ao lado não ajuda ninguém a vencer monstro forte */
+    const T =
+      a && a.party && s(a.map)
+        ? L.filter(([, b]) => b.uid !== a.uid && b.party === a.party && s(b.map) === s(a.map))
+        : [];
+    return r({ ok: T.length ? 1 : 0, nv: Math.max(0, ...T.map(([, b]) => (b.adm ? 1e12 : b.lvl || 0))) });
   },
   log({ o, L, r, nm }) {
     let uid = o.uid,

@@ -98,11 +98,22 @@ export const UmPorVez = {
     if (this.emEvento(uid)) return;
     const t = Date.now();
     this.env.DB.prepare(
-      "UPDATE chars SET srv = json_set(srv, '$.ej', json(?)) WHERE user_id = ? AND json_extract(srv, '$.ej[1]') > ?",
+      "UPDATE chars SET srv = json_set(srv, '$.ej[1]', ?1) WHERE user_id = ?2 AND json_extract(srv, '$.ej[1]') > ?1",
     )
-      .bind(JSON.stringify([0, 0]), uid, t)
+      .bind(t, uid)
       .run()
       .catch(e => this.falha('evento: horário', e));
+  },
+  /* evento da praça, chefe da cidade e invasão também contam: quem está pontuando ali não está numa dungeon ao mesmo tempo.
+     Grava no máximo a cada 30 s e vale até 35 s depois do último ponto */
+  ejMarca(a, t) {
+    const M = (this.ejm = this.ejm || new Map()),
+      q = M.get(a.uid);
+    if (!a.cid || this.ej?.has(a.uid) || (q && q.cid === a.cid && t - q.t < 30e3)) return;
+    const ini = q && q.cid === a.cid && t - q.t < 60e3 ? q.ini : t;
+    M.set(a.uid, { cid: a.cid, ini, t });
+    if (M.size > 600) M.delete(M.keys().next().value);
+    this.ejGrava(a.uid, a.cid, ini, t + 35e3);
   },
   ejGrava(uid, cid, t0, t1) {
     this.env.DB.prepare(

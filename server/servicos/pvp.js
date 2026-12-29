@@ -45,5 +45,6 @@ export const CLS = Object.keys(CLS_N);
 export const PVP_MAX = { atk: 4e3, ref: 4e3, mhp: 3e6, def: 4e3 }; // só para a conta do ADM, que não tem ficha conferida
 export const PVP_FOLGA = 1.05; // sobra para arredondamento e atraso da rede (o jogo salva antes de pedir a luta)
 export const PVP_RAPIDA = 20e3;
+export const PVP_LONGE = 18; // quadros
 export const PVP_ESQ = { dura: 800, volta: 5500 };
 export const eqm = a => a.me !== 0; // luta no modo balanceado

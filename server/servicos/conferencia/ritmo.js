@@ -45,7 +45,9 @@ export function ritmo(f, lvl, loc, tab, ev, ajuda) {
               : lvl + 25,
     dif = loc.id === 'caca' ? CACA : dgDif(loc.id),
     forca = q ? dif * (1 + ((fl - 1) % 10) * 0.06) * (1 + 0.12 * Math.log(1 + Math.floor((fl - 1) / 10))) : 1;
-  const k = (o.k = matador(f, L, forca, ajuda));
+  /* em grupo a força é de todos, mas o amigo precisa ter pelo menos metade do nível dos monstros */
+  const so = ajuda > 1 && f.amigo != null && f.amigo < L * 0.5,
+    k = (o.k = matador(f, L, forca, so ? 0 : ajuda));
   if (!k) {
     o.ok = 0;
     return o;

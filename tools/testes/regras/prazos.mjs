@@ -360,8 +360,19 @@ const lista = (n, day, id = 'm') => ({
     a.map = m;
     W.tpAnda(a, old, (t += seg * 1000));
   };
+  const anda = seg => {
+    for (let x = 5; x < 430; x += 10) ((a.x = x), W.tpAnda(a, a.map, (t += (seg * 1000) / 43)));
+  };
+  a.x = 5;
   vai('c:r_na', 5);
   vai('c:aurora', 70);
+  g = await conta(a, [{ k: 'viagem' }], t);
+  ok(!g || !g.d.p, 'ficar parado na entrada da estrada e sair do outro lado não');
+  vai('c:nevalia', 5);
+  a.x = 5;
+  vai('c:r_na', 5);
+  anda(60);
+  vai('c:aurora', 2);
   g = await conta(a, [{ k: 'viagem' }], t);
   ok(g && g.d.p === 1, 'atravessou a estrada: conta');
   vai('c:r_na', 5);

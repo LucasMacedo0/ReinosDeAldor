@@ -332,7 +332,7 @@ ok(W.lbDe(1) && W.lbDe(1) === W.lbDe(2) && W.lbDe(1).m.P.size === 2, 'todos acei
       [2, { uid: 2, cls: 'sacerdotisa', x: 1, y: 0, hp: 0.5, heal: 0 }],
       [3, { uid: 3, cls: 'mago', x: 1, y: 1, hp: 0.5, heal: 0 }],
     ]),
-    cura = id => Chefe.chefeMsg.call({ to() {} }, { P }, P.get(id), { uid: id }, { t: 'xr', v: 0.4 }, agora);
+    cura = id => Chefe.chefeMsg.call({ to() {}, agiu() {} }, { P }, P.get(id), { uid: id }, { t: 'xr', v: 0.4 }, agora);
   await cura(1);
   ok(P.get(2).hp === 0.5, 'mago não cura o grupo');
   await cura(2);

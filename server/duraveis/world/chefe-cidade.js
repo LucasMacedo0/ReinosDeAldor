@@ -158,7 +158,7 @@ export const mensagensChefeCidade = {
   /* golpe no chefe da cidade: "d" vem em múltiplos da força do jogador, então todo nível ajuda igual (uns 8 por segundo) */
   async wbh({ a, m, t, save }) {
     const b = this.boss;
-    if (!a.name || a.fan) return; // ADM invisível não aparece no placar
+    if (!a.name || a.fan || !this.podeEvento(a)) return; // ADM invisível não aparece no placar
     if (!b || a.map !== 'c:' + b.city || b.hp <= 0 || Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) > 24) return;
     a.wb = a.wbt && t - a.wbt < 1000 ? a.wb || 0 : 0;
     if (!a.wb) a.wbt = t;
@@ -173,6 +173,7 @@ export const mensagensChefeCidade = {
     a.wb += d;
     save();
     if (!d) return;
+    this.ejMarca(a, t);
     const e = b.dmg[a.uid] || (b.dmg[a.uid] = { n: a.name, d: 0 });
     e.d += d;
     b.hp -= d;
