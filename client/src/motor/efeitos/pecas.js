@@ -1,5 +1,5 @@
 import './animacoes.js'; // ordem de carga
-import { colaInteira } from '../desenho/carimbos.js';
+import { colaInteira, ECON } from '../desenho/carimbos.js';
 import { ecen, efeet, rnd, hexA, $set_updFX, updFX, FX } from './particulas.js';
 import { $set_drawAnims, drawAnims } from './animacoes.js';
 import { gq, GFX, cv } from '../desenho/quadro.js';
@@ -177,6 +177,29 @@ function drawF3(c, ground) {
     c.drawImage(TOU79.c, 0, 0, TOU79.c.width * 2, TOU79.c.height * 2);
     c.restore();
   }
+  /* tela com metade dos pontos só para as magias: entra se o teste do aparelho mostrou que ajuda */
+  let meia = null;
+  if (ECON.meia && FX.s3.some(e => !!e.gr === !!ground && e.t >= 0 && !(e.ou && vis < 1))) {
+    const M = MEIA79,
+      w = Math.ceil(cv.width / 2),
+      h = Math.ceil(cv.height / 2);
+    if (!M.c) {
+      M.c = document.createElement('canvas');
+      M.g = M.c.getContext('2d');
+    }
+    if (M.c.width !== w || M.c.height !== h) {
+      M.c.width = w;
+      M.c.height = h;
+    } else {
+      M.g.setTransform(1, 0, 0, 1, 0, 0);
+      M.g.clearRect(0, 0, w, h);
+    }
+    const m = c.getTransform();
+    M.g.setTransform(m.a / 2, 0, 0, m.d / 2, m.e / 2, m.f / 2);
+    M.g.imageSmoothingEnabled = true;
+    meia = c;
+    c = M.g;
+  }
   for (const e of FX.s3) {
     if (!!e.gr !== !!ground || e.t < 0 || (e.ou && vis < 1)) continue;
     if (!n++) {
@@ -185,8 +208,7 @@ function drawF3(c, ground) {
     }
     um(c, e);
   }
-  if (!n) return;
-  if (gq().glow && F3.gl.length) {
+  if (n && gq().glow && F3.gl.length) {
     c.globalCompositeOperation = 'lighter';
     for (const [x, y, r, col, a] of F3.gl) {
       c.globalAlpha = a;
@@ -197,7 +219,17 @@ function drawF3(c, ground) {
     c.globalAlpha = 1;
   }
   c.imageSmoothingEnabled = S;
+  if (meia) {
+    meia.save();
+    meia.setTransform(1, 0, 0, 1, 0, 0);
+    meia.globalAlpha = 1;
+    meia.globalCompositeOperation = 'source-over';
+    meia.imageSmoothingEnabled = true;
+    meia.drawImage(MEIA79.c, 0, 0, MEIA79.c.width * 2, MEIA79.c.height * 2);
+    meia.restore();
+  }
 }
+const MEIA79 = { c: null, g: null };
 const SOFT = {};
 function softTex(col) {
   if (SOFT[col]) return SOFT[col];

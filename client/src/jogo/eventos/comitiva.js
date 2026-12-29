@@ -18,6 +18,7 @@ import { ganhaTitulo } from '../dungeon/torre.js';
 import { monta, pessoa, svChega, svLuta } from './sobrevivencia.js';
 import { svCoroa, svBraseiro } from './sobrevivencia-arte.js';
 import { CO, CO_ETAPAS, CO_PREMIOS, coCenario, coPapel } from '../../compartilhado/comitiva-motor.js';
+import { larg } from '../../motor/desenho/carimbos.js';
 
 const T = 32,
   EST = { s: null, cid: '', pedido: null };
@@ -230,7 +231,7 @@ function comeca(d) {
       );
       muda('svCentro', passou < 0 ? `<div class="sv-num">${Math.ceil(-passou / 1000)}</div>` : '');
       if (eu) {
-        document.getElementById('svHp').style.width = (100 * eu.hp) / eu.mhp + '%';
+        larg(document.getElementById('svHp'), (100 * eu.hp) / eu.mhp);
         muda('svHpN', String(eu.hp | 0));
         const longe = coPapel(eu.cls)[2] > 2;
         icone('svIc1', longe ? 'arco' : 'espada');

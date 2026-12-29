@@ -6,7 +6,7 @@ import { CH, livreNv, saveAcct } from '../../servicos/conta.js';
 import { CLASSES } from '../../dados/classes/base.js';
 import { skIc } from '../../dados/icones/habilidades.js';
 import { P, MAP, MONS, NPCE, A, now, WX, RUN } from '../../core/estado.js';
-import { CELULAR, poeH, poe, larg } from '../../motor/desenho/carimbos.js';
+import { CELULAR, poeH, poe, larg, tampa } from '../../motor/desenho/carimbos.js';
 import { armaDe } from '../../motor/personagem/armas.js';
 import { floorInfo } from '../../jogo/dungeon/andares.js';
 import { openMines, mineHud, MINE_LAYERS } from '../../jogo/dungeon/minas.js';
@@ -219,7 +219,7 @@ function uiTick() {
       1,
       CR.edit && P ? { ...armaDe(P), look: CR.look } : { cls: CR.cls, r: 0, ref: 0, ar: 0, look: CR.look },
     );
-  if (SCREEN !== 'game' || !CH || !P || now - lastUi < 100) return;
+  if (SCREEN !== 'game' || !CH || !P || now - lastUi < (CELULAR ? 150 : 100)) return;
   lastUi = now;
   if (TUTS.lx !== undefined && (TUTS.lx !== P.x || TUTS.ly !== P.y)) TUTS.moved++;
   TUTS.lx = P.x;
@@ -257,7 +257,7 @@ function uiTick() {
     const hc = left > 0 ? Math.min(100, Math.round((100 * left) / cd / PASSO_CD) * PASSO_CD) : 0;
     if (b._hc !== hc) {
       b._hc = hc;
-      b.querySelector('.cd').style.height = hc + '%';
+      tampa(b.querySelector('.cd'), hc);
     }
     const sc = left > 0 ? Math.ceil(left / 1000) : '';
     if (b._sc !== sc) {
@@ -267,9 +267,13 @@ function uiTick() {
     if (left > 0) b._cd = 1;
     else if (b._cd) {
       b._cd = 0;
-      b.classList.remove('pronta');
-      void b.offsetWidth;
+      if (!CELULAR) {
+        b.classList.remove('pronta');
+        void b.offsetWidth;
+      }
       b.classList.add('pronta');
+      clearTimeout(b._pr);
+      b._pr = setTimeout(() => b.classList.remove('pronta'), 600);
     }
     b.classList.toggle('off', P.mp < custoOf(s));
   });

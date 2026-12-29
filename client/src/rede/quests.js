@@ -492,9 +492,9 @@ function openQuests() {
   );
 }
 function openQuest(id) {
-  const Q = QUESTS[id],
-    B = CHEFES[Q.chefe];
+  const Q = QUESTS[id];
   if (!Q) return;
+  const B = CHEFES[Q.chefe];
   QS.sel = id;
   questPede();
   const ok = CH.lvl >= Q.nv || isAdm(),

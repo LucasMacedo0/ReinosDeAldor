@@ -3,7 +3,7 @@ import { $, T, cheb } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
 import { now, P, TX } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
-import { poe } from '../../motor/desenho/carimbos.js';
+import { poe, tampa } from '../../motor/desenho/carimbos.js';
 import { drawSprite } from '../../motor/personagem/sprites.js';
 import { efeet, ecen, FX, $set_drawDecals, drawDecals } from '../../motor/efeitos/particulas.js';
 import { eSquares, ePuffs, PAL3 } from '../../motor/efeitos/pecas.js';
@@ -145,7 +145,7 @@ setInterval(() => {
     t = keyLabel(keyOf('esq')),
     k = b.querySelector('.k'),
     tk = t.length > 3 ? t.slice(0, 3) : t;
-  b.querySelector('.cd').style.height = Math.min(100, (100 * f) / ESQ.cd) + '%';
+  tampa(b.querySelector('.cd'), Math.round(Math.min(100, (100 * f) / ESQ.cd)));
   poe(b.querySelector('.cs'), f > 0 ? String(Math.ceil(f / 1000)) : '');
   if (k.textContent !== tk) k.textContent = tk;
   const tit = `Esquiva (${t}): passo rápido que evita o golpe`;

@@ -81,7 +81,12 @@ async function compra(q, pr, botao) {
   try {
     await cloudFlush(); // o servidor cobra do ouro que está salvo
     const r = await api('viajante', { method: 'POST', body: { id: CH.id, k: q[0] } });
-    if (CH !== dono) return;
+    if (CH !== dono) {
+      /* trocou de personagem no meio da compra: o visual pago fica com quem comprou */
+      dono.gold = Math.max(0, dono.gold - r.custo);
+      if (!M.owned.includes(q[0])) M.owned.push(q[0]);
+      return;
+    }
     CH.gold = Math.max(0, CH.gold - r.custo);
     gastoNo(r.cn);
     entrega();

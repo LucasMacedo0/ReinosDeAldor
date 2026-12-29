@@ -536,6 +536,7 @@ function openJeweler() {
             (x.onclick = () => {
               const k = x.dataset.cb,
                 [id, t] = k.split('_');
+              if (!(CH.gems[k] >= 3)) return openJeweler();
               CH.gems[k] -= 3;
               const nk = id + '_' + (+t + 1);
               CH.gems[nk] = (CH.gems[nk] || 0) + 1;

@@ -14,3 +14,11 @@ body.cel #hud .frame {
     0 0 0 1px rgba(0, 0, 0, 0.6),
     0 3px 10px rgba(0, 0, 0, 0.35);
 }
+
+/* v167: aparelho em que sombra e máscara nas peças da tela pesam (o próprio jogo mede e liga) */
+body.econ #hud *,
+body.econ #ui * {
+  filter: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}

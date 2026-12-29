@@ -99,8 +99,10 @@
 
 .sl .cd {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 0;
+  inset: 0;
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  will-change: transform;
   background: rgba(0, 0, 0, 0.68);
 }
 
@@ -307,4 +309,46 @@ body.cel #esqB .pi {
   font: inherit;
   font-weight: 700;
   color: inherit;
+}
+
+/* v167: cada peça da barra que muda durante a luta fica numa camada só dela. Antes, mudar um número repintava a barra inteira,
+   com as sombras de todos os ícones, a cada quadro. No iPhone isso pesava mais que desenhar o jogo */
+.sl > span:not(.k),
+.sl svg,
+.sl .cs,
+.bigbar span {
+  will-change: transform;
+}
+
+.sl {
+  contain: layout paint;
+}
+
+body.cel .sl.pronta .skp {
+  animation: none;
+}
+
+body.cel .sl.pronta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: clarao 0.5s ease-out;
+}
+
+/* a barra já muda dez vezes por segundo: não precisa de mais uma animação por cima */
+body.cel .bigbar i {
+  transition: none;
+}
+
+@keyframes clarao {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
 }

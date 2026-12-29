@@ -89,6 +89,18 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    167,
+    'iPhone mais leve e consertos',
+    [
+      'Lutas no iPhone e no iPad: o jogo parou de copiar imagens escondido a cada quadro, e a barra de habilidades não é mais repintada o tempo todo.',
+      'Com o jogo travando, os monstros e as magias não ficam mais em câmera lenta.',
+      'Se o celular ficar lento, o jogo testa sozinho o que pesa nele e guarda a melhor opção. Leva uns quinze segundos, uma vez só.',
+      'Baú que morde: se você cair na luta, o baú continua lá esperando.',
+      'Casa: móvel largo não tampa mais a porta, e mudar a casa de lugar não prende mais você.',
+      'Bichos da fazenda guardam o tempo que já passou para o próximo produto. A festa em casa não some mais ao recarregar a página.',
+    ],
+  ],
+  [
     166,
     'O vento, o sol e a tempestade',
     [

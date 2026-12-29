@@ -12,7 +12,7 @@ import { drawSprite } from '../../motor/personagem/sprites.js';
 import { ensureSprites } from '../../motor/carregador.js';
 import { MONSTERS } from '../../dados/monstros.js';
 import { monSprite } from '../combate/monstros.js';
-import { LuzGrande, escuroNaTela, textoPronto } from '../../motor/desenho/carimbos.js';
+import { LuzGrande, escuroNaTela, textoPronto, larg } from '../../motor/desenho/carimbos.js';
 import { drawObj, objBox, objSrc } from '../../motor/desenho/objetos.js';
 import { flames, gq } from '../../motor/desenho/quadro.js';
 import { Compasso, Nitidez, Previsao, horaDeMandar, rumo, segueCam, sumiu } from './fluidez.js';
@@ -670,7 +670,7 @@ function painel(L) {
     hp = eu.aqui ? eu.hp : 0;
   if (v._v !== hp) {
     v._v = hp;
-    v.firstChild.style.width = hp + '%';
+    larg(v.firstChild, hp);
     v.lastChild.textContent = hp ? `${hp}` : eu.aqui ? 'Caído' : 'Fora';
     v.classList.toggle('baixa', hp > 0 && hp < 35);
   }

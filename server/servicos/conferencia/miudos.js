@@ -169,7 +169,8 @@ function raros(c, ant, b, dr, dado) {
     const cred = ritmo + num(D[k]);
     let pode = tinha + Math.floor(cred);
     for (const v of novo) pode -= num(TROCA[v][k]);
-    if (pode < 0) gastou[k] = 1;
+    /* na troca, o material já tinha que estar guardado: a folga do que caiu agora há pouco conta só um pedaço */
+    if (pode < 0 || (novo.some(v => TROCA[v][k]) && pode < Math.floor(cred * 0.7))) gastou[k] = 1;
     pode = Math.max(0, pode);
     if (num(M[k]) > pode) M[k] = pode;
     let usou = 0;
@@ -183,6 +184,16 @@ function raros(c, ant, b, dr, dado) {
   /* não tinha material para a troca: o visual não entra */
   if (novo.length)
     c.cosm.owned = c.cosm.owned.filter(v => !novo.includes(v) || !Object.keys(TROCA[v]).some(k => gastou[k]));
+}
+
+/* marca dos arredores: letra, cidade e a vez em que aquilo apareceu. Só vale o que apareceu desde o salvamento anterior (o
+   cemitério conta noites do jogo, com um acerto do relógio: dele só se olha o formato) */
+const VEZ = { a: 20, c: 5, p: 30 };
+function existiu(q, dr, now) {
+  const m = typeof q === 'string' && /^(?:([acm])(?:aurora|porto|nevalia)|(p))(\d{1,9})$/.exec(q);
+  if (!m) return false;
+  const v = VEZ[m[1] || m[2]];
+  return !v || (+m[3] <= now / (v * MIN) + 1 && +m[3] >= (now - dr * 1000) / (v * MIN) - 3);
 }
 
 /* missões do dia e da semana: as do sorteio, com a meta do jogo, e as de hoje não se trocam por outras mais fáceis */
@@ -255,8 +266,14 @@ function missoes(c, ant, b, dr, now, { caiu, pescou }) {
   if (ant.arr) {
     const N = obj(c.arr);
     for (const k in obj(ant.arr))
-      if (N[k] == null || (Array.isArray(ant.arr[k]) && lista(N[k]).length < ant.arr[k].length))
-        N[k] = structuredClone(ant.arr[k]);
+      if (Array.isArray(ant.arr[k])) {
+        /* o que já estava marcado continua. Só sai empurrado por um novo, e os novos chegam um ou dois por vez */
+        const V = ant.arr[k].slice(-6),
+          novos = lista(N[k])
+            .filter(q => !V.includes(q) && existiu(q, dr, now))
+            .slice(0, 2);
+        N[k] = [...V, ...novos].slice(-6);
+      } else if (N[k] == null) N[k] = structuredClone(ant.arr[k]);
     c.arr = N;
   }
   for (const k of ['lia', 'bichos']) {

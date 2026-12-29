@@ -42,6 +42,7 @@ import {
   muPreco,
   muSelos,
 } from '../../compartilhado/muralha-motor.js';
+import { larg } from '../../motor/desenho/carimbos.js';
 
 const T = 32,
   EST = { info: null, at: 0, pedido: null, sala: null },
@@ -489,7 +490,7 @@ function comeca(d) {
         document.getElementById('muFaz').innerHTML = L.fim ? '' : h;
       }
       if (e) {
-        document.getElementById('svHp').style.width = (100 * e.hp) / e.mhp + '%';
+        larg(document.getElementById('svHp'), (100 * e.hp) / e.mhp);
         muda('svHpN', String(e.hp | 0));
         const longe = muPapel(e.cls)[2] > 2;
         icone('svIc1', longe ? 'arco' : 'espada');

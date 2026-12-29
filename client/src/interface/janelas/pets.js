@@ -79,6 +79,7 @@ async function openPets(shop) {
           x =>
             (x.onclick = () => {
               const p = PETS.find(q => q.id === x.dataset.buy);
+              if (CH.gold < p.price || CH.pets.owned[p.id]) return openPets(shop);
               CH.gold -= p.price;
               CH.pets.owned[p.id] = { lvl: 1 };
               CH.pets.active = p.id;

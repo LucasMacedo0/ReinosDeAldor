@@ -40,6 +40,7 @@ import { olSend, OL, pvpPede, pvpModo } from './online.js';
 import { inspect } from './inspecionar.js';
 import { PT } from './partidas.js';
 import { poseDe } from '../interface/janelas/estilo.js';
+import { larg } from '../motor/desenho/carimbos.js';
 /* =====================================================================
    VIDA ONLINE — amigos, mensagens, duelo na cidade, emotes, denúncia,
    códigos de presente, eventos do ADM, chefe da cidade e mudanças do
@@ -761,7 +762,7 @@ setInterval(() => {
   if (b && !RUN) {
     $('bossbar').hidden = false;
     $('bbN').textContent = b.M.n + ' · chefe da cidade';
-    $('bbF').style.width = (100 * b.hp) / b.mhp + '%';
+    larg($('bbF'), (100 * b.hp) / b.mhp);
     $('bbT').textContent = Math.max(0, Math.ceil((100 * b.hp) / b.mhp)) + '%';
   } else if (!RUN && !PT && !$('bossbar').hidden) $('bossbar').hidden = true;
 }, 500);

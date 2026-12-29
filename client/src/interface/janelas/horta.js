@@ -29,6 +29,7 @@ function openPlot(i) {
       {
         after: b =>
           (b.querySelector('#fpU').onclick = () => {
+            if (CH.gold < cost) return;
             CH.gold -= cost;
             F.open++;
             sfx('coins');
@@ -105,6 +106,7 @@ function openSeedShop(n) {
           x =>
             (x.onclick = () => {
               const S = SEEDS.find(q => q.id === x.dataset.buy);
+              if (CH.gold < S.preco) return;
               CH.gold -= S.preco;
               CH.seeds[S.id] = (CH.seeds[S.id] || 0) + 1;
               sfx('coins');

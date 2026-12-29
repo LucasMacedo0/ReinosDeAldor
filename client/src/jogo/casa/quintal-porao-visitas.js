@@ -305,7 +305,18 @@ function yCabe(k, x, y) {
 function yRefaz() {
   const p = [P.x, P.y];
   saveAcct();
-  enterCity(p, 'casa').then(uiYard);
+  return enterCity(p, 'casa').then(() => {
+    /* a peça caiu em cima de quem estava arrumando: sai para a entrada em vez de ficar preso no vão */
+    let n = 0;
+    if (!isBlk(P.x, P.y)) findPath(P.x, P.y, () => (n++, false), 200);
+    if (n < 60) {
+      P.x = P.fx = MAP.start[0];
+      P.y = P.fy = MAP.start[1];
+      P.path = null;
+      P.moving = false;
+    }
+    uiYard();
+  });
 }
 function uiYard() {
   let el = $('yardBar');
@@ -1309,8 +1320,9 @@ function sairVisita() {
 }
 const FESTA = { dur: 10 * 60e3, cd: 4 * 36e5 },
   festaCusto = () => 5000 + CH.lvl * 250;
-let festaAte = 0;
-const temFesta = () => casaMapa() && RELOGIO.agora() < (VIS ? VIS.festa : festaAte);
+/* a festa é da casa: continua se o dono recarregar a página e não vai junto para outro personagem */
+const festaFim = () => (VIS ? VIS.festa : (houseData().festaT || 0) + FESTA.dur),
+  temFesta = () => casaMapa() && RELOGIO.agora() < festaFim();
 function openFesta() {
   const H = houseData(),
     c = festaCusto(),
@@ -1321,25 +1333,26 @@ function openFesta() {
     {
       after: b =>
         (b.querySelector('#fsG').onclick = () => {
+          if (CH.gold < c || temFesta()) return;
           CH.gold -= c;
           H.festaT = RELOGIO.agora();
-          festaAte = H.festaT + FESTA.dur;
           if ((H.vis || 'amigos') === 'fechada') H.vis = 'amigos';
           saveAcct();
           cloudSave(true);
           if (window.ONLINE && OL.on) olSend({ t: 'hfesta' });
           uiCloseAll();
           banner('Festa em casa!', 'os convites foram enviados');
-          festaBonus(festaAte);
+          festaBonus(festaFim());
           uiYard();
         }),
     },
   );
 }
-let festaJa = 0;
+let festaJa = '';
 function festaBonus(f) {
-  if (festaJa === f) return;
-  festaJa = f;
+  const k = CH.id + f;
+  if (festaJa === k) return;
+  festaJa = k;
   CH.buffs = CH.buffs.filter(q => q.n !== 'Festa');
   CH.buffs.push({ n: 'Festa', b: { xp: 10, gold: 10 }, until: RELOGIO.agora() + 1800e3 });
   calcStats(CH);

@@ -212,6 +212,9 @@ function drawFarmBubbles(c) {
     c.restore();
   }
 }
+/* o tempo que já andou para o próximo produto continua valendo (só quem estava cheio recomeça do zero) */
+const faColhe = (a, n) =>
+  (a.last = n >= 3 ? RELOGIO.agora() : Math.min(RELOGIO.agora(), a.last + n * FA_TYPES[a.t].min * 60000));
 function collectAnimal(e) {
   const a = e.fa,
     n = faReady(a),
@@ -223,7 +226,7 @@ function collectAnimal(e) {
   }
   const q = n * T0.q;
   CH.mats[T0.prod] = (CH.mats[T0.prod] || 0) + q;
-  a.last = RELOGIO.agora();
+  faColhe(a, n);
   const [x, y] = ecen(e);
   TX.push({ x, y: y - 30, t: `+${q} ${MATS[T0.prod].n}`, c: '#ffe9a0', t0: now, small: 1 });
   burst(x, y, { n: 10, col: ['#ffffff', '#ffe9a0'], spd: 70, life: 500, size: 4, up: 30 });
@@ -244,7 +247,7 @@ function collectAllAnimals() {
       if (n > 0) {
         const T0 = FA_TYPES[a.t];
         CH.mats[T0.prod] = (CH.mats[T0.prod] || 0) + n * T0.q;
-        a.last = RELOGIO.agora();
+        faColhe(a, n);
         t++;
       }
     }

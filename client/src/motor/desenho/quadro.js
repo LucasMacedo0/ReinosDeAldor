@@ -51,6 +51,7 @@ import {
   LuzGrande,
   APPLE,
   CELULAR,
+  ECON,
 } from './carimbos.js';
 import { spriteTop, drawSprite } from '../personagem/sprites.js';
 import { luzesDe, fumacasDe, chamasDe, drawObj, drawObjAnim, objBox, objsVis } from './objetos.js';
@@ -196,6 +197,7 @@ function gfxTick(t) {
   GFX.fps = (GFX.n * 1000) / (t - GFX.t0);
   GFX.n = 0;
   GFX.t0 = t;
+  if (GFX.teste) return; // o teste do aparelho está medindo: nada muda no meio
   tetoAviso();
   const soc = socorro(t); // os dois sempre rodam: no socorro a qualidade já é a Baixa, e a nitidez ainda pode descer
   if (leve(t) || soc) return;
@@ -1250,6 +1252,10 @@ function render() {
       Y = CELULAR ? 122 : ch_ - 8;
     ctx.fillText(`${Math.round(GFX.fps)} FPS · ${GFX.lvl} ${dpr.toFixed(1)}x · ${Math.round(GFX.js || 0)} ms`, X, Y);
     if (LIMITE.ms) ctx.fillText('limite do aparelho: 30', X, Y + 14);
+    if (ECON.txt) {
+      ctx.font = '800 9px "Nunito Sans", sans-serif';
+      ctx.fillText(ECON.txt, X, Y + (LIMITE.ms ? 27 : 13));
+    }
     ctx.textAlign = 'left';
   }
   if (typeof admHud === 'function') admHud(ctx);

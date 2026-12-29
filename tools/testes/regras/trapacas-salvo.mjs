@@ -231,5 +231,28 @@ for (const [n, C, cria] of [
   ok(Number.isFinite(p.x) && Number.isFinite(p.y), `${n}: posição quebrada não estraga nada`);
 }
 ok(SV.golpe > 0.8, 'golpear não trava o passo');
+/* v167: arredores */
+{
+  const M = { po_lunar: 60, coracao_gelo: 25, presa_sombria: 30, pena_trovao: 20 },
+    troca = c => {
+      c.cosm.owned.push('aura_nevasca');
+      c.mats.coracao_gelo = (c.mats.coracao_gelo || 0) - 10;
+      c.mats.po_lunar = (c.mats.po_lunar || 0) - 20;
+    };
+  r = await salva(heroi({ mats: M }), troca);
+  ok(r.cosm.owned.includes('aura_nevasca'), 'visual dos arredores trocado com material guardado fica');
+  r = await salva(heroi(), c => c.cosm.owned.push('aura_nevasca', 'r_noite', 'asa_trovoada'));
+  ok(!r.cosm.owned.length, 'visual dos arredores sem material nenhum não entra');
+  const vez = Math.floor(Date.now() / 12e5),
+    feitos = [6, 5, 4, 3, 2, 1].map(i => 'aporto' + (vez - i)),
+    novo = 'aaurora' + vez;
+  r = await salva(
+    heroi({ arr: { campo: feitos } }),
+    c => (c.arr.campo = ['z', 'aporto1', 'aporto2', 'x', 'y', 'aporto999999999']),
+  );
+  ok(r.arr.campo.join() === feitos.join(), 'acampamento já feito não é desmarcado trocando a lista');
+  r = await salva(heroi({ arr: { campo: feitos } }), c => (c.arr.campo = [...feitos.slice(1), novo]));
+  ok(r.arr.campo.join() === [...feitos.slice(1), novo].join(), 'acampamento novo entra na lista normalmente');
+}
 console.log(mal ? `${mal} falharam` : 'tudo certo');
 process.exit(mal ? 1 : 0);

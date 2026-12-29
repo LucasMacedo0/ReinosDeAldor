@@ -1,5 +1,5 @@
 import './quadro.js'; // ordem de carga
-import { APPLE, CELULAR } from './carimbos.js';
+import { APPLE, CELULAR, ECON } from './carimbos.js';
 import { lx, ctx } from './quadro.js';
 /* =====================================================================
    IPHONE, IPAD E SAFARI (v105)
@@ -12,7 +12,7 @@ import { lx, ctx } from './quadro.js';
    · Quem muda depois de guardado é copiado de novo; quem muda sempre
      continua como antes.
    ===================================================================== */
-const ALB = { N: 2048, MIN: 257 * 256, MAXP: 4, pgs: [], ger: 1, vez: 0, cop: 0, dir: 0, alb: 0 };
+const ALB = { N: 1024, MIN: 257 * 256, MAXP: 16, pgs: [], ger: 1, vez: 0, cop: 0, dir: 0, alb: 0 };
 /* ---------------------------------------------------------------------
    v144, celular: as folhas grandes (cidade em HD, magias, armas) somavam
    mais de 500 MB abertas. O aparelho jogava fora e abria a mesma folha de
@@ -50,7 +50,7 @@ function recorte(im, a, b, c, d) {
     if (F.q.size > 3000) F.q.clear();
     F.q.set(k, (e = { n: 0, c: null, u: 0 }));
   }
-  if (++e.n < 3) return null;
+  if (++e.n < (APPLE ? 2 : 3)) return null; // no Safari cada uso da folha grande pode custar abrir ela inteira de novo
   const t = document.createElement('canvas');
   t.width = c;
   t.height = d;
@@ -177,31 +177,31 @@ if (APPLE)
       p.ger++;
       return lugar(w, h);
     };
-    const INF = new WeakMap(),
-      bmp = window.ImageBitmap;
-    /* onde está a cópia boa desta imagem: null = desenhar como sempre */
-    function acha(im) {
-      const tela = im instanceof HTMLCanvasElement || (window.OffscreenCanvas && im instanceof OffscreenCanvas),
-        map = !tela && bmp && im instanceof bmp;
-      if (!tela && !map) return null;
-      const w = im.width,
-        h = im.height,
-        area = w * h,
-        peq = area < ALB.MIN;
-      if (!w || !h || (tela && !peq && !im._cpu) || area > 1e7) return null;
-      let e = INF.get(im);
-      if (!e) INF.set(im, (e = { v: -1, n: 0, tr: 0, ger: 0 }));
-      const v = im._mv | 0;
-      if (e.ok && e.v === v && (e.g || e.ger === e.p.ger)) return e;
-      if (e.v !== v) {
-        if (e.ok && ++e.tr > 12) e.fora = 1;
-        e.v = v;
-        e.n = 0;
-        e.ok = 0;
-      }
-      if (e.fora) return null;
-      if (++e.n < 2 && !map) return null; // ainda sendo pintada
-      if (peq) {
+    /* cópias grandes que ninguém usa há 20 s devolvem a memória */
+    const GRANDES = new Set();
+    let faxG = 0;
+    const faxina = t => {
+      faxG = t;
+      for (const e of GRANDES)
+        if (t - e.ut > 20e3) {
+          GRANDES.delete(e);
+          e.c.width = e.c.height = 0;
+          e.c = null;
+          e.ok = e.n = 0;
+        }
+    };
+    /* v167: gravar numa folha que acabou de ser usada faz o Safari copiar a folha inteira. Nas lutas isso acontecia de uma a duas vezes
+       por quadro (13 a 25 MB copiados em cada um). Agora as figuras novas esperam na fila e entram juntas, poucas vezes por segundo;
+       até lá são desenhadas direto, iguais */
+    const FILA = [];
+    let filaT = 0;
+    const guarda = t => {
+      filaT = t;
+      for (const [im, e] of FILA) {
+        e.fila = 0;
+        const w = im.width,
+          h = im.height;
+        if (e.ok || e.v !== (im._mv | 0) || !w || !h || w * h >= ALB.MIN) continue; // mudou enquanto esperava
         const [p, x, y] = lugar(w + 2, h + 2);
         p.g.clearRect(x, y, w + 2, h + 2);
         cru.call(p.g, im, x + 1, y + 1);
@@ -211,6 +211,48 @@ if (APPLE)
         e.g = 0;
         e.p = p;
         e.ger = p.ger;
+        e.ok = 1;
+        ALB.cop++;
+      }
+      FILA.length = 0;
+    };
+    const INF = new WeakMap(),
+      bmp = window.ImageBitmap;
+    /* onde está a cópia boa desta imagem: null = desenhar como sempre */
+    function acha(im) {
+      const tela = im instanceof HTMLCanvasElement || (window.OffscreenCanvas && im instanceof OffscreenCanvas),
+        map = !tela && bmp && im instanceof bmp;
+      if (!tela && !map) return null;
+      if (FILA.length) {
+        const t = performance.now();
+        if (t - filaT > 200) guarda(t);
+      }
+      const w = im.width,
+        h = im.height,
+        area = w * h,
+        peq = area < ALB.MIN;
+      if (!w || !h || (tela && !peq && !im._cpu) || area > 1e7) return null;
+      let e = INF.get(im);
+      if (!e) INF.set(im, (e = { v: -1, n: 0, tr: 0, ger: 0 }));
+      const v = im._mv | 0;
+      if (e.ok && e.v === v && (e.g || e.ger === e.p.ger)) {
+        if (e.g) e.ut = performance.now();
+        return e;
+      }
+      if (e.v !== v) {
+        if (e.ok && ++e.tr > 12) e.fora = 1;
+        e.v = v;
+        e.n = 0;
+        e.ok = 0;
+      }
+      if (e.fora) return null;
+      if (++e.n < 2 && !map) return null; // ainda sendo pintada
+      if (peq) {
+        if (e.fila || w + 2 > ALB.N || h + 2 > ALB.N) return null;
+        e.fila = 1;
+        e.ok = 0;
+        FILA.push([im, e]);
+        return null;
       } else {
         const p = e.c && e.g && e.c.width === w && e.c.height === h ? { c: e.c, g: e.c.getContext('2d') } : nova(w, h);
         p.g.clearRect(0, 0, w, h);
@@ -218,6 +260,9 @@ if (APPLE)
         e.c = p.c;
         e.x = e.y = 0;
         e.g = 1;
+        e.ut = performance.now();
+        GRANDES.add(e);
+        if (e.ut - faxG > 5e3) faxina(e.ut);
       }
       e.ok = 1;
       ALB.cop++;
@@ -232,7 +277,7 @@ if (APPLE)
             a = b = 0;
           }
         }
-        const e = acha(im);
+        const e = ECON.alb ? acha(im) : null;
         if (!e) {
           ALB.dir++;
           return arguments.length > 5

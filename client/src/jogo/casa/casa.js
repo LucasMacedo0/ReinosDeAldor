@@ -417,6 +417,8 @@ function hbCanPlace(def, tx, ty) {
     if (x <= 0 || x >= L.w - 1) return false;
     if (!def.flat && def.b.length && ty >= 3 && MAP.blk[ty * MAP.W + x]) return false;
     if (P && P.x === x && P.y === ty && def.b.length) return false;
+    /* a frente da porta fica livre: um móvel largo encostado nela prendia o dono dentro de casa */
+    if (def.b.length && x === MAP.exitDoor[0] && ty >= L.h - 2) return false;
   }
   if (tx === MAP.exitDoor[0] && ty >= L.h - 2) return false;
   return true;
@@ -599,6 +601,7 @@ function openHouseUpgrades() {
         const l = b.querySelector('#huL');
         if (l)
           l.onclick = () => {
+            if (!canPay(nx.cost)) return;
             pay(nx.cost);
             H.lvl++;
             sfx('tadaa');
@@ -793,6 +796,7 @@ function openStation(id) {
       const s2 = b.querySelector('#alS');
       if (s2)
         s2.onclick = () => {
+          if (!canPay(cs)) return;
           pay(cs);
           sel.sock.push(null);
           sfx('magic');
@@ -820,6 +824,7 @@ function openStation(id) {
           (x.onclick = () => {
             if (CH.inv.length >= INV_MAX) return alertWin('Mochila cheia.');
             const i = H.chest.findIndex(q => q.uid === +x.dataset.uid);
+            if (i < 0) return openStation(id);
             CH.inv.push(H.chest.splice(i, 1)[0]);
             openStation(id);
           }),
@@ -829,6 +834,7 @@ function openStation(id) {
           (x.onclick = () => {
             if (H.chest.length >= cap) return alertWin('Baú cheio. Melhore o baú em Melhorias.');
             const i = CH.inv.findIndex(q => q.uid === +x.dataset.uid);
+            if (i < 0) return openStation(id);
             H.chest.push(CH.inv.splice(i, 1)[0]);
             openStation(id);
           }),

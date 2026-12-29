@@ -30,6 +30,7 @@ import { updParty } from '../jogo/heroi/grupo.js';
 import { updFishing } from '../jogo/profissoes/pesca.js';
 import { updWeather } from '../jogo/mundo/clima.js';
 import { render, zoomTela, ZOOM, gfxTick, sonda, LIMITE, GFX, placaVideo } from '../motor/desenho/quadro.js';
+import { CELULAR, ECON } from '../motor/desenho/carimbos.js';
 import { chaoFolga } from '../motor/desenho/chao.js';
 import { SCREEN, log } from '../interface/base.js';
 import { drawTitle } from '../interface/entrada/titulo.js';
@@ -161,6 +162,12 @@ function quadro(t) {
   }
   if (typeof zoomChefe79 === 'function') zoomChefe79();
   try {
+    /* aparelho lento: o tempo que passou entra em pedaços de 50 ms. Antes o que passava disso se perdia, o jogo andava em
+       câmera lenta e as magias ficavam mais tempo na tela, uma por cima da outra, deixando tudo ainda mais lento */
+    for (let i = 0; i < 4 && t - last > 58 && t - last < 1500 && SCREEN === 'game'; i++) {
+      passo(last + 50);
+      updFX(dt);
+    }
     passo(t);
   } catch (e) {
     /* um erro nas regras não impede a tela de ser desenhada */
@@ -179,17 +186,107 @@ function quadro(t) {
   updWeather();
   if (SCREEN === 'game' || t - titT >= 48) {
     titT = t;
-    if (MAP && !window.SV_ON) render();
+    if (MAP && !window.SV_ON && !ECON.para) render();
   }
   drawFishUI();
   uiTick();
   requestAnimationFrame(frame);
+  if (CELULAR) testaAparelho(t);
   medeQuadro(t, performance.now() - ini);
   /* o tempo que sobrou até o próximo quadro vai para montar o chão que ainda falta */
   const d = t - tAnt;
   tAnt = t;
   if (d > 3 && d < 50) PERIODO = Math.min(d, PERIODO * 0.9 + d * 0.1);
   if (SCREEN === 'game' && MAP && MAP.chunks) chaoFolga(t + PERIODO - 1, !RUN && !MONS.length);
+}
+/* v167: teste do aparelho. Cada celular tem um ponto fraco diferente, e daqui não dá para adivinhar qual. Com o jogo abaixo de
+   28 quadros, ele troca um caminho de desenho por vez durante um segundo e pouco, compara com antes e depois, e fica só com o que
+   rendeu mais de 12%. Roda uma vez por visita e guarda o resultado neste aparelho */
+const PROVAS = ['alb', 'lad', 'css', 'meia', 'para'], // cada prova troca o que está valendo pelo contrário
+  /* só estas podem ficar: não mudam nada na imagem. As outras servem para saber onde está o peso e voltam ao que eram */
+  FICA = ['alb', 'lad'],
+  TA = { ligado: 0, feito: 0, ult: 0, L: [], i: -1, fase: 0, t0: 0, a: 0, b: 0, res: [] };
+const poeCss = () => document.body.classList.toggle('econ', !!ECON.css);
+try {
+  const g = CELULAR && JSON.parse(localStorage.getItem('aldor-econ') || 'null');
+  if (g) for (const k of FICA) if (g[k] === 0 || g[k] === 1) ECON[k] = g[k];
+} catch (e) {}
+function testaAparelho(t) {
+  const gap = t - TA.ult;
+  TA.ult = t;
+  if (TA.feito) return;
+  if (SCREEN !== 'game' || document.hidden || gap > 1500 || t - GFX.desde < 12e3 || LIMITE.ms) {
+    if (TA.ligado) desfaz();
+    TA.t0 = 0;
+    return;
+  }
+  if (!TA.ligado) {
+    /* seis segundos seguidos abaixo de 28 */
+    if (!TA.t0) ((TA.t0 = t), (TA.L = []));
+    TA.L.push(gap);
+    if (t - TA.t0 < 6e3) return;
+    const lento = TA.L.length < 28 * 6;
+    TA.t0 = 0;
+    if (!lento) return;
+    Object.assign(TA, { ligado: 1, i: -1, fase: 0, res: [], L: [], t0: t });
+    GFX.teste = 1;
+    return;
+  }
+  if (t - TA.t0 < 250) return; // o quadro da troca não conta
+  TA.L.push(gap);
+  const k = PROVAS[Math.max(0, TA.i)];
+  if (t - TA.t0 < (k === 'para' && TA.fase ? 700 : 1500)) return;
+  const m = TA.L.sort((a, b) => a - b)[TA.L.length >> 1];
+  TA.L = [];
+  TA.t0 = t;
+  if (TA.i < 0) {
+    TA.a = m;
+    TA.i = 0;
+    TA.fase = 1;
+    TA.velho = ECON[PROVAS[0]];
+    return troca(PROVAS[0], 1 - ECON[PROVAS[0]]);
+  }
+  if (TA.fase) {
+    TA.b = m;
+    TA.fase = 0;
+    troca(k, TA.velho);
+    return;
+  }
+  /* m = de volta ao normal: só vale o que ganhou das duas medidas */
+  const bom = TA.b < Math.min(TA.a, m) * 0.88;
+  TA.res.push(`${k} ${Math.round(TA.b)}${bom ? '*' : ''}`);
+  TA.a = m;
+  /* os ladrilhos só existem na cidade: numa dungeon a diferença é acaso */
+  if (bom && FICA.includes(k) && (k !== 'lad' || MAP.kind === 'city')) {
+    troca(k, 1 - TA.velho);
+    TA.a = TA.b;
+  }
+  /* a última congela a imagem por um instante: nunca no meio de uma luta */
+  if (++TA.i < PROVAS.length && !(PROVAS[TA.i] === 'para' && (MONS.length || window.SV_ON))) {
+    TA.fase = 1;
+    TA.velho = ECON[PROVAS[TA.i]];
+    return troca(PROVAS[TA.i], 1 - TA.velho);
+  }
+  TA.feito = 1;
+  TA.ligado = GFX.teste = 0;
+  ECON.txt = `${Math.round(m)} · ${TA.res.join(' · ')}`;
+  try {
+    localStorage.setItem('aldor-econ', JSON.stringify({ alb: ECON.alb, lad: ECON.lad }));
+    if (window.ONLINE && window.olErro)
+      window.olErro(
+        `Teste do aparelho (ms por quadro): normal ${ECON.txt} · contas ${(GFX.js || 0).toFixed(0)} · ${dpr.toFixed(2)}x`,
+      );
+  } catch (e) {}
+}
+function troca(k, v) {
+  ECON[k] = v;
+  if (k === 'css') poeCss();
+}
+/* saiu do jogo no meio do teste: tudo volta como estava, e o teste recomeça depois */
+function desfaz() {
+  if (TA.i >= 0 && TA.fase) troca(PROVAS[TA.i], TA.velho);
+  TA.ligado = GFX.teste = 0;
+  TA.L = [];
 }
 /* FPS baixo por meio minuto seguido: manda uma linha com o que gastou o tempo (uma vez por visita), para dar para achar a causa */
 const MED = { cop: 0, n: 0, js: 0, t0: 0, ruim: 0, foi: 0, ult: 0, max: 0 };

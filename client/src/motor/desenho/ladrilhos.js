@@ -6,7 +6,7 @@
    máximo dois por quadro. O resultado é ponto por ponto o mesmo desenho.
    ===================================================================== */
 import { MAP, camX, camY, now, vh, vw } from '../../core/estado.js';
-import { CELULAR } from './carimbos.js';
+import { CELULAR, ECON } from './carimbos.js';
 
 /* na tela de celular (muitos pontos por centímetro) os quadrados são maiores: menos colagens por quadro */
 const L = CELULAR ? 512 : 256,
@@ -24,7 +24,16 @@ let ID = 0;
 const marca = c => (c ? c._ld || (c._ld = ++ID) : 0);
 /* fontes: [{ marca(x0,y0,x1,y1), pinta(g,x0,y0,x1,y1) }] em medidas do mapa. falta = ainda há pedaço chegando */
 function ladrilhos(c, q, fontes) {
-  if (MAP.kind !== 'city' || !MAP.chunks) return false;
+  if (MAP.kind !== 'city' || !MAP.chunks || !ECON.lad) {
+    /* fora da cidade o celular devolve essa memória */
+    if (CELULAR && LD.C.size) {
+      solta();
+      for (const c of LD.livres) c.width = c.height = 0;
+      LD.livres.length = 0;
+      LD.M = null;
+    }
+    return false;
+  }
   if (LD.M !== MAP || LD.q !== q) {
     solta();
     LD.M = MAP;

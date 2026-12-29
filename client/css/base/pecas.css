@@ -310,7 +310,7 @@ svg.inl {
   position: absolute;
   inset: 0 auto 0 0;
   display: block;
-  transition: width 0.15s;
+  transition: transform 0.15s;
 }
 
 .bigbar span {

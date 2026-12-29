@@ -28,7 +28,7 @@ function plotStage(p) {
 function plantSeed(i, id) {
   const F = farm(),
     S = SEEDS.find(x => x.id === id);
-  if (!S || i >= F.open) return;
+  if (!S || i >= F.open || F.plots[i]) return;
   if ((CH.seeds[id] || 0) < 1) {
     if (CH.gold < S.preco) {
       log('Ouro insuficiente.', 'r');

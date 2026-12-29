@@ -17,7 +17,7 @@ import { gainXp } from '../heroi/experiencia.js';
 import { evGanhou } from './eventos.js';
 import { EV_TITS } from '../../dados/eventos.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
-import { textoPronto } from '../../motor/desenho/carimbos.js';
+import { textoPronto, larg } from '../../motor/desenho/carimbos.js';
 import { gq } from '../../motor/desenho/quadro.js';
 import { ligaTela } from '../../motor/desenho/ajustes-safari.js';
 import { sfx } from '../../motor/audio.js';
@@ -424,7 +424,7 @@ function painel(L, eu, vivos) {
         : '',
   );
   if (eu) {
-    document.getElementById('svHp').style.width = (100 * eu.hp) / SV.vida + '%';
+    larg(document.getElementById('svHp'), (100 * eu.hp) / SV.vida);
     muda('svHpN', String(eu.hp | 0));
     icone('svIc1', eu.arma);
     muda('svArma', SV_ARMAS[eu.arma].n);

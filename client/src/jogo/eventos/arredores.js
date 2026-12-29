@@ -429,7 +429,7 @@ function eventos() {
           ['orc_chefe', 1, { nome: 'Líder do Bando', forca: 1.7, vida: 6, tam: 1.2, aura: '#ff6a3a' }],
         ],
       ]);
-      ARREDOR.bau = { x: q.x, y: q.y, aberto: g.limpo, id };
+      if (!GRUPOS.has('x' + id)) ARREDOR.bau = { x: q.x, y: q.y, aberto: g.limpo, id }; // o baú que morde está solto: não há baú para abrir
       AGORA.push({ n: g.limpo ? 'Baú do acampamento' : 'Acampamento', q: g });
     }
   }
@@ -549,6 +549,10 @@ function passo() {
       banner('Mais mortos se levantam', g.onda + 1 === g.ondas.length ? 'E alguém antigo vem junto…' : '');
       sfx('evil');
       povoa(g);
+    } else if (!g.meu) {
+      /* sumiram sem eu ter batido em nenhum: a vitória não é minha */
+      tira(g);
+      GRUPOS.delete(g.id);
     } else if (g.fim) {
       if (temGente(g)) envia({ k: 'fim', g: g.id });
       conclui(g);
@@ -605,17 +609,15 @@ const DROPS = {
 function abreBau(b) {
   const g = GRUPOS.get(b.id);
   if (!g || !g.limpo || jaFiz('campo', b.id)) return;
-  marcaFeito('campo', b.id);
-  tpEv('acampamento', { tag: MAP.id });
-  GRUPOS.delete(b.id);
   ARREDOR.bau = null;
-  if (Math.random() < 0.08) {
-    // baú que morde
+  /* baú que morde. O prêmio só sai (e o acampamento só fica feito) quando ele cai: antes, quem morria na luta perdia os dois */
+  if (g.morde == null) g.morde = Math.random() < 0.08;
+  if (g.morde) {
     const h = grupo(
       `x${b.id}`,
       { x: b.x, y: b.y },
       [[['observador', 1, { nome: 'Baú Faminto', forca: 1.8, vida: 8, tam: 1.3, aura: '#e8b93c' }]]],
-      { so: 1, fim: () => premioBau() },
+      { so: 1, fim: () => premioBau(b.id) },
     );
     povoa(h);
     banner('Era uma armadilha!', 'O baú está vivo');
@@ -623,9 +625,13 @@ function abreBau(b) {
     shake(8);
     return;
   }
-  premioBau();
+  premioBau(b.id);
 }
-function premioBau() {
+function premioBau(id) {
+  if (jaFiz('campo', id)) return;
+  marcaFeito('campo', id);
+  tpEv('acampamento', { tag: MAP.id });
+  GRUPOS.delete(id);
   const L = CH.lvl,
     ouro = Math.round((4 + L * 1.1) * OURO_DG * 40);
   CH.gold += ouro;

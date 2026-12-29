@@ -12,6 +12,10 @@ const APPLE =
 const CELULAR =
   /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
   (navigator.maxTouchPoints > 1 && matchMedia('(pointer:coarse)').matches);
+/* v167: caminhos de desenho que o teste do aparelho (core/laco.js) pode trocar.
+   alb = álbum de imagens do Safari · lad = chão em quadrados prontos · meia = magias numa tela com metade dos pontos ·
+   css = sem sombra e máscara nas peças da tela · para = desenho parado (só para medir) */
+const ECON = { alb: 1, lad: 1, meia: 0, css: 0, para: 0, txt: '' };
 const CARIMBO = {};
 /* luz redonda usada para abrir a escuridão */
 function luzTex() {
@@ -455,6 +459,7 @@ function textoPronto(t, col, font, q) {
 }
 /* folha de personagem tingida (gelo): pintada uma vez por folha, sem filtro */
 const TINGIDA = new WeakMap();
+const GELADAS = [];
 function folhaGelo(im) {
   let c = TINGIDA.get(im);
   if (c) return c;
@@ -468,6 +473,15 @@ function folhaGelo(im) {
   g.fillStyle = '#6fc3ff';
   g.fillRect(0, 0, c.width, c.height);
   TINGIDA.set(im, c);
+  /* no celular cada folha destas pesa uns 7 MB: ficam só as três últimas */
+  if (CELULAR && GELADAS.push(im) > 3) {
+    const v = GELADAS.shift(),
+      q = TINGIDA.get(v);
+    if (q && v !== im) {
+      TINGIDA.delete(v);
+      q.width = q.height = 0;
+    }
+  }
   return c;
 }
 /* só mexe na página quando o valor muda (evita recalcular a tela) */
@@ -483,17 +497,31 @@ function poeH(el, t) {
     el.innerHTML = t;
   }
 }
+/* barras: a peça tem sempre o tamanho todo e só é esticada. Mudar a largura fazia o Safari pintar a barra inteira de novo a cada quadro */
 function larg(el, v) {
-  v = Math.round(v * 5) / 5;
+  v = Math.max(0, Math.round(v * 5) / 5);
   if (el && el._w !== v) {
+    if (el._w === undefined) {
+      el.style.width = '100%';
+      el.style.transformOrigin = '0 50%';
+      el.style.willChange = 'transform';
+    }
     el._w = v;
-    el.style.width = v + '%';
+    el.style.transform = `scaleX(${v / 100})`;
   }
 }
+/* sombra da recarga por cima do ícone (0 a 100) */
+const tampa = (el, v) => {
+  if (el && el._t9 !== v) {
+    el._t9 = v;
+    el.style.transform = `scaleY(${v / 100})`;
+  }
+};
 
 export {
   sombraTex,
   TINGIDA,
+  ECON,
   folhaGelo,
   sombra,
   APPLE,
@@ -505,6 +533,7 @@ export {
   poeH,
   poe,
   larg,
+  tampa,
   cola,
   colaFeita,
   imId,
