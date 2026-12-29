@@ -191,6 +191,7 @@ export class World extends DurableObject {
       x: a.x,
       y: a.y,
       dir: a.dir,
+      o: a.o,
       party: a.party,
     };
   }

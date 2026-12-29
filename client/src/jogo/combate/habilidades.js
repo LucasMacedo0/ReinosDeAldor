@@ -15,7 +15,7 @@ import { raioFx } from '../../motor/magias/arqueira/precisao-tempestade.js';
 import { face, alcanca, vendo, blocked, ent, findPath } from '../mundo/mapas.js';
 import { stepToward, findFree } from './monstros.js';
 import { playerHit, dmgMon, rollDmg } from './dano.js';
-import { held, KD } from '../heroi/movimento.js';
+import { rumo8 } from '../heroi/movimento.js';
 import { ARN } from './arena.js';
 import { log } from '../../interface/base.js';
 import { TUTS } from '../../interface/entrada/tutorial.js';
@@ -239,7 +239,7 @@ function castSkill(i, auto) {
       const [ox, oy] = efeet(P),
         de = { x: P.x, y: P.y };
       seen.push(de);
-      const hd = held.length ? KD[held[held.length - 1]] : null,
+      const hd = rumo8(),
         ini = nearest(P, 3)[0],
         d =
           hd ||

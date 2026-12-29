@@ -1,7 +1,7 @@
 import '../../adm/poderes.js'; // ordem de carga
 import { $ } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
-import { held } from '../../jogo/heroi/movimento.js';
+import { held, DIREC } from '../../jogo/heroi/movimento.js';
 import { cv } from '../../motor/desenho/quadro.js';
 import { SCREEN, $set_show, show, uiCloseAll, ic, openWin } from '../base.js';
 import { $set_openWheel, openWheel } from '../janelas/roda.js';
@@ -173,6 +173,7 @@ setInterval(() => {
     },
     solta = () => {
       id = null;
+      DIREC.on = 0;
       poe('');
       k.style.transform = '';
       j.classList.remove('usa');
@@ -185,7 +186,15 @@ setInterval(() => {
       d = Math.hypot(x, y),
       m = Math.min(1, (R * 0.72) / (d || 1));
     k.style.transform = `translate(${x * m}px,${y * m}px)`;
-    if (d < R * 0.22) return poe('');
+    if (d < R * 0.22) {
+      DIREC.on = 0;
+      return poe('');
+    }
+    /* anda no ângulo exato do dedo. Empurrando de leve, anda devagar */
+    DIREC.x = x / d;
+    DIREC.y = y / d;
+    DIREC.k = d < R * 0.45 ? 0.6 : 1;
+    DIREC.on = 1;
     const h = t === 'pl' || t === 'pr' ? 1.25 : t ? 0.8 : 1;
     poe(Math.abs(x) * h > Math.abs(y) ? (x < 0 ? 'pl' : 'pr') : y < 0 ? 'pu' : 'pd');
   };

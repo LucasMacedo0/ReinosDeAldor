@@ -251,6 +251,12 @@ window.olErro = e => {
       o: (MAP && (MAP.id || MAP.kind)) || '',
     });
 };
+/* quanto o herói está fora do meio do quadro, em centésimos, para os outros verem ele no lugar certo (v164) */
+function fora() {
+  if (P.lx == null || P._x !== P.x || P._y !== P.y) return [0, 0];
+  const f = v => Math.max(-50, Math.min(50, Math.round(v * 20) * 5));
+  return [f(P.lx - P.x), f(P.ly - P.y)];
+}
 function olMap() {
   return MAP && MAP.kind === 'city' && !MAP.arena && (!MAP.inside || MAP.inside.castelo)
     ? 'c:' + (MAP.id || CH.city)
@@ -269,7 +275,7 @@ function olTick() {
   }
   olMuda();
   const rr = ondeRun(),
-    k = (rr || '') + '|' + olMap() + ':' + P.x + ':' + P.y + ':' + P.dir;
+    k = (rr || '') + '|' + olMap() + ':' + P.x + ':' + P.y + ':' + P.dir + ':' + fora();
   /* no mesmo mapa, no máximo 5 posições por segundo: o servidor junta em pacotes nesse ritmo */
   const mapa = (rr || '') + '|' + olMap();
   if (k !== OL.last && mapa === OL.lastM && now - OL.lastT < 190) return;
@@ -277,7 +283,7 @@ function olTick() {
     OL.lastM = mapa;
     OL.last = k;
     OL.lastT = now;
-    olSend({ t: 'pos', map: olMap(), x: P.x, y: P.y, dir: P.dir, ...(rr ? { r: rr } : {}) });
+    olSend({ t: 'pos', map: olMap(), x: P.x, y: P.y, dir: P.dir, o: fora(), ...(rr ? { r: rr } : {}) });
   }
   for (const e of OL.rp.values()) {
     if (e.moving && now - e.mt >= e.dur) e.moving = false;
@@ -321,7 +327,7 @@ function pvpEstado(ja) {
   p.lastS = t;
   olSend({
     t: 'pa',
-    d: { x: P.x, y: P.y, dir: P.dir, hp: Math.max(0, P.hp), mhp: STATS.mhp, at: P.atkT, r: p.rec || 0 },
+    d: { x: P.x, y: P.y, o: fora(), dir: P.dir, hp: Math.max(0, P.hp), mhp: STATS.mhp, at: P.atkT, r: p.rec || 0 },
   });
 }
 /* a luta começa 3 s depois do aviso, contados no relógio do computador, igual para os dois */
@@ -366,7 +372,7 @@ function olRemote(p) {
       hp: 1,
     });
     OL.rp.set(p.id, e);
-  } else olMove(e, p.x, p.y, p.dir);
+  } else olMove(e, p.x, p.y, p.dir, p.o);
   e.name = p.name;
   e.look = p.look;
   e.lvl = p.lvl;
@@ -409,17 +415,27 @@ function olRemote(p) {
     }
   }
 }
-function olMove(e, x, y, dir) {
-  const d = Math.max(Math.abs(x - e.x), Math.abs(y - e.y));
+const desvio = v => Math.max(-50, Math.min(50, +v || 0)) / 100;
+function olMove(e, x, y, dir, o) {
+  const ox = desvio(o && o[0]),
+    oy = desvio(o && o[1]),
+    d = Math.max(Math.abs(x - e.x), Math.abs(y - e.y));
   if (d > 3) {
     e.x = e.fx = x;
     e.y = e.fy = y;
+    e.ox = ox;
+    e.oy = oy;
     e.moving = false;
     if (e.petE) {
       e.petE.x = e.petE.fx = x;
       e.petE.y = e.petE.fy = y;
     }
-  } else if (d > 0) move(e, x, y, 150);
+  } else if (d > 0 || Math.abs(ox - (e.ox || 0)) > 0.04 || Math.abs(oy - (e.oy || 0)) > 0.04) {
+    /* os passos chegam a cada 200 ms: anda um pouco mais devagar que isso, para não parar entre um e outro */
+    const t = now - (e.pasT || 0);
+    move(e, x, y, t < 420 ? 235 : 180, ox, oy);
+    e.pasT = now;
+  }
   if (dir != null) e.dir = dir & 3;
 }
 /* pet e criaturas dos outros jogadores andam atrás do dono */
@@ -598,10 +614,10 @@ function olRecv(m) {
       sorteChega(m);
       break;
     case 'mvs': // pacote de passos do mapa (5 por segundo)
-      for (const [id, x, y, d] of m.L || []) {
+      for (const [id, x, y, d, ox, oy] of m.L || []) {
         if (id === OL.me) continue;
         const e = OL.rp.get(id);
-        if (e) olMove(e, x, y, d);
+        if (e) olMove(e, x, y, d, [ox, oy]);
         else olSend({ t: 'who', id });
       }
       break;
@@ -928,7 +944,12 @@ function pvpRemote(d) {
       e.x = e.fx = d.x;
       e.y = e.fy = d.y;
       e.moving = false;
-    } else if (dd > 0) move(e, d.x, d.y, 130);
+    } else {
+      const ox = desvio(d.o && d.o[0]),
+        oy = desvio(d.o && d.o[1]);
+      if (dd > 0 || Math.abs(ox - (e.ox || 0)) > 0.04 || Math.abs(oy - (e.oy || 0)) > 0.04)
+        move(e, d.x, d.y, 130, ox, oy);
+    }
     e.dir = d.dir & 3;
   }
   if ('hp' in d) {

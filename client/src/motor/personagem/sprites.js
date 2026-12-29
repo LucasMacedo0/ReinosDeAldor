@@ -111,7 +111,8 @@ function drawSprite(c, e, fx, fy, alpha = 1) {
       row = A2.r + dr;
       const f = A2.f || 0;
       col = Math.min(A2.n - 1, f + Math.floor((at / A2.d) * (A2.n - f)));
-    } else if (e.moving && now - e.mt < e.dur) col = 1 + (Math.floor(now / 70) % 8);
+    } else if (e.moving && now - e.mt < e.dur)
+      col = 1 + (Math.floor((e === P && P.fase != null ? P.fase : now) / 70) % 8);
     else if (S.img._lend) col = 9 + (Math.floor(now / 190 + (e.ph || 0)) % 4);
     else breathe = Math.sin(now / 420 + (e.ph || 0)) > 0 ? 1 : 0;
     if (S.img.pronto && !S.img._ok && !S.img._pv) {

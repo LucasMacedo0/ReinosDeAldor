@@ -9,7 +9,7 @@ import { efeet, ecen, FX, $set_drawDecals, drawDecals } from '../../motor/efeito
 import { eSquares, ePuffs, PAL3 } from '../../motor/efeitos/pecas.js';
 import { $set_hurtPlayer, hurtPlayer } from './dano.js';
 import { fuga } from './habilidades.js';
-import { held, KD } from '../heroi/movimento.js';
+import { rumo8 } from '../heroi/movimento.js';
 import { keyOf, keyLabel } from '../../motor/controles.js';
 import { SCREEN, uiPlaying } from '../../interface/base.js';
 import {
@@ -35,11 +35,10 @@ function esquiva() {
   const falta = (P.esqCd || 0) - now;
   if (falta > 0) return;
   if (P.presoT > now) return;
-  const hd = held.length ? KD[held[held.length - 1]] : null,
-    h2 = held.length > 1 ? KD[held[held.length - 2]] : null,
+  const hd = rumo8(),
     al = P.tgt,
     d = hd
-      ? [hd[0] || (h2 ? h2[0] : 0), hd[1] || (h2 ? h2[1] : 0)]
+      ? hd
       : P.path && P.path.length
         ? [Math.sign(P.path[0].x - P.x), Math.sign(P.path[0].y - P.y)]
         : al && cheb(P, al) < 9

@@ -11,6 +11,13 @@ const specDe = (cls, s) => {
   const L = (CLASSES[cls] || CLASSES.guerreiro).specs;
   return (L.find(q => q.id === s) || L[0]).id;
 };
+/* quanto o herói está fora do meio do quadro, em centésimos (v164): só para os outros verem no lugar certo */
+const foraDoMeio = o => {
+  if (!Array.isArray(o)) return undefined;
+  const f = v => Math.max(-50, Math.min(50, Math.round(+v) || 0)),
+    r = [f(o[0]), f(o[1])];
+  return r[0] || r[1] ? r : undefined;
+};
 const CIDADES = /^c:(nevalia|aurora|porto)$/;
 
 export const mensagensPresenca = {
@@ -151,6 +158,7 @@ export const mensagensPresenca = {
     a.x = Math.max(-5, Math.min(2000, m.x | 0));
     a.y = Math.max(-5, Math.min(2000, m.y | 0));
     a.dir = m.dir & 3;
+    a.o = foraDoMeio(m.o);
     a.rn = Array.isArray(m.r) ? [clip(m.r[0], 40), Math.max(1, m.r[1] | 0)] : undefined;
     this.tpAnda(a, old, t);
     save();

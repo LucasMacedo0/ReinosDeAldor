@@ -4,6 +4,7 @@ import { P, $set_goal, now, RUN, MAP, CITIZ, NPCE, zoom, camY, camX } from '../c
 import { CFG } from './audio.js';
 import { FALA_POVO } from '../dados/falas.js';
 import { findPath, isBlk, face, blocked } from '../jogo/mundo/mapas.js';
+import { pontoLivre } from '../jogo/mundo/passo-livre.js';
 import { openMines } from '../jogo/dungeon/minas.js';
 import { setMode } from '../jogo/mundo/viagem.js';
 import { nextTarget, usePot, castSkill } from '../jogo/combate/habilidades.js';
@@ -253,6 +254,11 @@ cv.addEventListener('pointerdown', e => {
   if (!blocked(tx, ty, P)) {
     $set_goal({ x: tx, y: ty });
     P.path = findPath(P.x, P.y, (x, y) => x === tx && y === ty);
+    /* vai até o ponto clicado, e não até o meio do quadro */
+    if (P.path)
+      P.path.length
+        ? Object.assign(P.path[P.path.length - 1], pontoLivre(tx, ty, wx / T - 0.5, wy / T - 0.7))
+        : P.path.push({ x: tx, y: ty, ...pontoLivre(tx, ty, wx / T - 0.5, wy / T - 0.7) });
   } else {
     $set_goal(null);
     P.path = findPath(P.x, P.y, (x, y) => Math.max(Math.abs(x - tx), Math.abs(y - ty)) <= 1);

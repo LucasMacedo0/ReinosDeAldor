@@ -3,11 +3,12 @@ import { cheb, pick, T, D4 } from '../../core/util.js';
 import { STATS, PERTO } from '../../regras/atributos.js';
 import { CH, saveAcct, ADMF } from '../../servicos/conta.js';
 import { PVP_MP, PVP_REGEN } from '../../dados/balanceamento-pvp.js';
-import { MONS, P, now, MAP, RUN, $set_lastRegen, lastRegen, $set_goal, goal } from '../../core/estado.js';
+import { MONS, P, now, dt, MAP, RUN, $set_lastRegen, lastRegen, $set_goal, goal } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { FX, efeet, FXP } from '../../motor/efeitos/particulas.js';
 import { BAS3 } from '../../motor/magias/receitas.js';
-import { findPath, move, vendo, alcanca, blocked, face } from '../mundo/mapas.js';
+import { findPath, vendo, alcanca, blocked, face } from '../mundo/mapas.js';
+import { sincroniza, levanta, andaLivre, segueTrilha, para, deslize } from '../mundo/passo-livre.js';
 import { mineTick } from '../dungeon/minas.js';
 import { leaveRun } from '../mundo/viagem.js';
 import { playerHit } from '../combate/dano.js';
@@ -45,6 +46,37 @@ const KD = {
   pr: [1, 0],
 };
 const held = [];
+/* direcional de arrastar: qualquer ângulo. k = quanto a pessoa empurrou (de leve, o herói vai mais devagar) */
+const DIREC = { on: 0, x: 0, y: 0, k: 1 };
+/* para onde a pessoa aponta agora: [x, y, força] com tamanho 1, ou null. Duas teclas juntas = diagonal */
+function rumoAtual() {
+  if (!held.length) return null;
+  if (DIREC.on) return [DIREC.x, DIREC.y, DIREC.k];
+  let x = 0,
+    y = 0;
+  for (const t of new Set(held)) {
+    x += (KD[t] || [0, 0])[0];
+    y += (KD[t] || [0, 0])[1];
+  }
+  /* teclas opostas: vale a última */
+  const u = KD[held[held.length - 1]] || [0, 0];
+  if (!x && u[0]) x = u[0];
+  if (!y && u[1]) y = u[1];
+  x = Math.sign(x);
+  y = Math.sign(y);
+  const n = Math.hypot(x, y);
+  return n ? [x / n, y / n, 1] : null;
+}
+/* o mesmo, em oito direções: a esquiva e os saltos vão por quadro */
+function rumo8() {
+  const r = rumoAtual();
+  return r ? [Math.abs(r[0]) > 0.38 ? Math.sign(r[0]) : 0, Math.abs(r[1]) > 0.38 ? Math.sign(r[1]) : 0] : null;
+}
+/* vai por este caminho até a próxima decisão, daqui a pouco */
+function segue(p) {
+  P.seg = p;
+  P.segT = now + 150;
+}
 const stepDur = () =>
   (((P.tb.some(b => b.b.spd && b.until > now) ? 143 : 214) / ADMF.spd) * (P.slowT > now ? 1.7 : 1)) /
   (1 +
@@ -85,47 +117,47 @@ function toggleSeguir() {
 }
 function updPlayer() {
   if (!P || P.dead) return;
-  if (P.moving && now - P.mt >= P.dur) {
-    P.moving = false;
-    P.fimT = P.mt + P.dur;
-  }
+  sincroniza();
   if (P.emo && (P.moving || now - P.atkT < 60)) P.emo = null;
   const S = STATS,
     R = S.C.range;
   if (P.tgt && (P.tgt.hp <= 0 || !MONS.includes(P.tgt))) P.tgt = null;
   const idle = RUN && RUN.mode === 'idle';
-  if (!P.moving && !(P.presoT > now)) {
-    const hd = held.length ? KD[held[held.length - 1]] : null;
-    if (hd) {
-      P.path = null;
-      P.talk = null;
-      P.gather = null;
-      $set_goal(null);
-      const nx = P.x + hd[0],
-        ny = P.y + hd[1];
-      if (!blocked(nx, ny, P)) move(P, nx, ny, stepDur());
-      else {
-        P.dir = hd[1] > 0 ? 0 : hd[1] < 0 ? 1 : hd[0] < 0 ? 2 : 3;
-        if (hd[1] < 0) {
-          const dr = doorAt(P.x, P.y);
-          if (dr) enterHouse(dr);
-        }
-      }
-    } else if (idle && idleAI()) {
+  /* andar solto (v164): aqui se decide para onde ir; quem mexe o herói é o passo-livre.js */
+  const vel = 1 / stepDur(),
+    r = P.presoT > now ? null : rumoAtual();
+  let andou = 0;
+  if (P.saida && (r || P.seg || (P.path && P.path.length))) levanta();
+  P.ritmo = 1;
+  if (P.presoT > now) P.seg = null;
+  else if (deslize()) andou = 1;
+  else if (r) {
+    P.path = null;
+    P.talk = null;
+    P.gather = null;
+    P.seg = null;
+    $set_goal(null);
+    P.ritmo = r[2];
+    const y0 = P.ly;
+    andou = andaLivre(r[0], r[1], vel * r[2] * dt);
+    if (r[1] < -0.6 && Math.abs(P.ly - y0) < 0.002) {
+      const dr = doorAt(P.x, P.y);
+      if (dr) enterHouse(dr);
+    }
+  } else if (P.seg && now < P.segT && segueTrilha(P.seg, vel)) andou = 1;
+  else {
+    P.seg = null;
+    if (idle && idleAI()) {
     } else if (P.path && P.path.length) {
-      const n = P.path[0];
-      if (cheb(P, n) > 1)
-        P.path = null; // passo que não é vizinho: o caminho ficou velho
-      else if (blocked(n.x, n.y, P)) {
+      if (cheb(P, P.path[0]) > 1 && P.fio !== P.path)
+        P.path = null; // o caminho saía de outro lugar: ficou velho
+      else if (segueTrilha(P.path, vel)) andou = 1;
+      else
         P.path = goal
           ? findPath(P.x, P.y, (x, y) => x === goal.x && y === goal.y)
           : P.talk
             ? findPath(P.x, P.y, (x, y) => cheb({ x, y }, P.talk) <= (P.talk.alc || 1))
             : null;
-      } else {
-        P.path.shift();
-        move(P, n.x, n.y, stepDur());
-      }
       if (P.path && !P.path.length) $set_goal(null);
     } else if (P.talk) {
       const n = P.talk;
@@ -156,9 +188,11 @@ function updPlayer() {
           (x, y) => Math.max(Math.abs(x - tg.x) - (tg.rx || 0), Math.abs(y - tg.y)) <= R && vendo({ x, y }, tg),
           2500,
         );
-      if (p && p.length) move(P, p[0].x, p[0].y, stepDur());
+      if (p && p.length) segue(p);
     }
+    if (P.seg) andou = segueTrilha(P.seg, vel) ? 1 : 0;
   }
+  if (!andou) para();
   /* ligado, o ataque básico não para enquanto o herói anda: se o alvo ficou longe (ou não há alvo), bate em quem estiver ao alcance */
   if (atkAuto() && P.moving && (!P.tgt || !alcanca(P, P.tgt, R)) && !(P.tgt && (P.tgt.pvp || P.tgt.bt || P.tgt.rd))) {
     const q = nearest(P, R, 1, m => !m.dummy)[0];
@@ -239,7 +273,7 @@ function idleAI() {
     )[0];
     if (best) {
       P.path = null;
-      move(P, best.x, best.y, stepDur());
+      segue([best]);
       return true;
     }
   }
@@ -267,7 +301,7 @@ function idleAI() {
       P.tgt = chefe;
       P.follow = true;
       P.path = null;
-      move(P, p[0].x, p[0].y, stepDur());
+      segue(p);
       return true;
     }
     chefe.semRota = now + 2000; // sem caminho agora: tenta de novo daqui a pouco
@@ -292,7 +326,7 @@ function idleAI() {
       P.tgt = hit(e.x, e.y);
       P.follow = true;
       P.path = null; // o caminho antigo saía de outro lugar: seguir ele daqui faria o herói pular
-      move(P, p[0].x, p[0].y, stepDur());
+      segue(p);
       return true;
     }
     P.tgt = null;
@@ -328,7 +362,7 @@ function autoSkills() {
   }
 }
 
-export { held, KD, toggleSeguir, toggleAtk, stepDur, updPlayer };
+export { held, KD, DIREC, rumo8, toggleSeguir, toggleAtk, stepDur, updPlayer };
 export function $set_updPlayer(v) {
   return (updPlayer = v);
 }

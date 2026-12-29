@@ -89,6 +89,14 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    164,
+    'Andar solto',
+    [
+      'Agora o herói anda em qualquer direção, sem ir de quadrado em quadrado. No teclado, segure duas teclas para ir na diagonal.',
+      'No celular, o direcional segue o dedo. Puxe só um pouco para andar devagar.',
+    ],
+  ],
+  [
     109,
     'O Mítico evolui com você',
     [

@@ -317,19 +317,32 @@ function blocked(x, y, who) {
   for (const n of NPCE) if (n !== who && !n.dentro && !n.cam && n.x === x && n.y === y) return true;
   return false;
 }
-function move(e, nx, ny, dur) {
+/* ox, oy = quanto fica fora do meio do quadro (v164): só aparece na tela, a conta continua pelo quadro */
+function move(e, nx, ny, dur, ox = 0, oy = 0) {
   const dx = nx - e.x,
-    dy = ny - e.y;
-  e.dir = dy > 0 ? 0 : dy < 0 ? 1 : dx < 0 ? 2 : 3;
-  e.fx = e.x;
-  e.fy = e.y;
+    dy = ny - e.y,
+    fim = (e.mt || 0) + (e.dur || 0),
+    /* emendando passos: o próximo começa na hora exata em que o anterior terminou, sem parada mínima em cada quadro do mapa */
+    emenda = !e.moving && now >= fim && now - fim < 60,
+    de = pos(e);
+  if (dx || dy) e.dir = Math.abs(dy) >= Math.abs(dx) ? (dy > 0 ? 0 : 1) : dx < 0 ? 2 : 3;
+  /* começa de onde ele aparece agora: quem muda de rumo no meio do passo não volta para o quadro de antes */
+  e.fx = de[0] / T;
+  e.fy = de[1] / T;
   e.x = nx;
   e.y = ny;
-  /* emendando passos: o próximo começa na hora exata em que o anterior terminou. Antes sobrava uma parada mínima em cada quadro
-     do mapa, que na cidade (passo mais rápido) aparecia como tranco */
-  e.mt = e === P && now - e.fimT < 60 ? e.fimT : now;
+  e.ox = ox;
+  e.oy = oy;
+  e.mt = emenda ? fim : now;
   e.dur = dur;
   e.moving = true;
+  if (e === P) {
+    e.lx = e.fx;
+    e.ly = e.fy;
+    e._x = nx;
+    e._y = ny;
+    e.desl = { x0: e.fx, y0: e.fy, x: nx, y: ny, t0: now, dur };
+  }
 }
 function face(e, t) {
   const dx = t.x - e.x,
@@ -338,12 +351,24 @@ function face(e, t) {
   e.dir = Math.abs(dy) >= Math.abs(dx) ? (dy > 0 ? 0 : 1) : dx < 0 ? 2 : 3;
 }
 function pos(e) {
-  if (!e.moving) return [e.x * T, e.y * T];
+  if (e.lx != null) return e._x === e.x && e._y === e.y ? [e.lx * T, e.ly * T] : [e.x * T, e.y * T]; // o próprio herói (passo-livre.js)
+  const X = e.x + (e.ox || 0),
+    Y = e.y + (e.oy || 0);
+  if (!e.moving) return [X * T, Y * T];
   const k = Math.min(1, (now - e.mt) / e.dur);
-  return [(e.fx + (e.x - e.fx) * k) * T, (e.fy + (e.y - e.fy) * k) * T];
+  return [(e.fx + (X - e.fx) * k) * T, (e.fy + (Y - e.fy) * k) * T];
 }
+const DIAG = [
+  [1, 1],
+  [-1, 1],
+  [1, -1],
+  [-1, -1],
+];
 function findPath(sx, sy, isGoal, max = 4000, who = P) {
   if (isGoal(sx, sy)) return [];
+  /* sentado num banco cercado de mesas: o caminho sai do lugar de onde ele se sentou */
+  const s = who === P && P ? P.saida : null;
+  if (s && s.x === sx && s.y === sy && s.mapa === MAP) [sx, sy] = [s.fx, s.fy];
   const W = MAP.W,
     prev = new Map(),
     key = (x, y) => y * W + x,
@@ -371,6 +396,16 @@ function findPath(sx, sy, isGoal, max = 4000, who = P) {
       prev.set(k, key(x, y));
       q.push(nx, ny);
     }
+    /* o herói também corta na diagonal, desde que não raspe em parede (v164) */
+    if (who === P)
+      for (const [dx, dy] of DIAG) {
+        const nx = x + dx,
+          ny = y + dy,
+          k = key(nx, ny);
+        if (prev.has(k) || isBlk(nx, y) || isBlk(x, ny) || blocked(nx, ny, who)) continue;
+        prev.set(k, key(x, y));
+        q.push(nx, ny);
+      }
   }
   return null;
 }

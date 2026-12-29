@@ -239,7 +239,7 @@ $set_openMenu(function (tab) {
     som: `${liga('oMute', 'Som e música', !CFG.mute)}${liga('oNotif', 'Avisos no celular', CH.set.notif, 'Avisa quando o modo idle termina e quando há invasão')}`,
     controles: `<div class="nkeys">${(ehCel()
       ? [
-          ['Direcional', 'Arraste para andar'],
+          ['Direcional', 'Arraste para andar em qualquer direção'],
           ['Chão', 'Toque para ir até lá'],
           ['Monstro ou pessoa', 'Toque para atacar ou falar'],
           ['Habilidade', 'Toque para usar, segure para ver o que faz'],

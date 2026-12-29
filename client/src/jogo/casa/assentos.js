@@ -48,6 +48,10 @@ setInterval(() => {
   if (!alvo || !P || MAP !== alvo.mapa || P.dead || held.length || P.tgt) return (alvo = null);
   if (P.moving || (P.path && P.path.length)) return;
   if (cheb(P, alvo) <= 1) {
+    /* por onde ele chegou: é por ali que levanta */
+    const s =
+      P.saida && P.saida.mapa === MAP && P.saida.x === P.x && P.saida.y === P.y ? P.saida : { fx: P.x, fy: P.y };
+    P.saida = { x: alvo.x, y: alvo.y, fx: s.fx, fy: s.fy, mapa: MAP };
     Object.assign(P, { x: alvo.x, fx: alvo.x, y: alvo.y, fy: alvo.y, dir: alvo.d, path: null, moving: false });
     /* espera o lugar novo chegar aos outros antes de avisar que sentou */
     const a = alvo;

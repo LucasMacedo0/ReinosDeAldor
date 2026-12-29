@@ -416,14 +416,14 @@ function drawMini() {
     const s = 4,
       vwT = Math.min(MAP.W, m.width / 3),
       vhT = Math.min(MAP.H, m.height / 3);
-    const x0 = clamp(P.x - vwT / 2, 0, MAP.W - vwT),
-      y0 = clamp(P.y - vhT / 2, 0, MAP.H - vhT);
+    const x0 = clamp((P.lx ?? P.x) - vwT / 2, 0, MAP.W - vwT),
+      y0 = clamp((P.ly ?? P.y) - vhT / 2, 0, MAP.H - vhT);
     g.drawImage(MAP.mini || A.cityMini, x0 * s, y0 * s, vwT * s, vhT * s, 0, 0, m.width, m.height);
     g.fillStyle = '#f2d488';
     for (const n of NPCE) g.fillRect((n.x - x0) * 3 - 1, (n.y - y0) * 3 - 1, 4, 4);
     miniMarks(g, (x, y) => [(x - x0) * 3, (y - y0) * 3], m.width, m.height);
     g.fillStyle = '#fff';
-    g.fillRect((P.x - x0) * 3 - 2, (P.y - y0) * 3 - 2, 5, 5);
+    g.fillRect(((P.lx ?? P.x) - x0) * 3 - 2, ((P.ly ?? P.y) - y0) * 3 - 2, 5, 5);
   } else if (miniCnv) {
     const sc = Math.min(m.width / miniCnv.width, m.height / miniCnv.height);
     const ox = (m.width - miniCnv.width * sc) / 2,
@@ -435,7 +435,7 @@ function drawMini() {
     if (MAP.exit) g.fillRect(ox + MAP.exit[0] * 3 * sc - 1, oy + MAP.exit[1] * 3 * sc - 1, 5, 5);
     miniMarks(g, (x, y) => [ox + x * 3 * sc, oy + y * 3 * sc], m.width, m.height);
     g.fillStyle = '#fff';
-    g.fillRect(ox + P.x * 3 * sc - 2, oy + P.y * 3 * sc - 2, 5, 5);
+    g.fillRect(ox + (P.lx ?? P.x) * 3 * sc - 2, oy + (P.ly ?? P.y) * 3 * sc - 2, 5, 5);
   }
 }
 document.querySelectorAll('#top [data-m]').forEach(b =>

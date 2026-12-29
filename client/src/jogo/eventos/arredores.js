@@ -240,7 +240,7 @@ function acompanha(g, d) {
     m.hp = now - m.hurtT < 600 ? Math.min(m.hp, hp) : hp;
     const dd = cheb(m, { x, y });
     if (dd > 3) Object.assign(m, { x, y, fx: x, fy: y, moving: false });
-    else if (dd && !m.moving && !isBlk(x, y)) {
+    else if (dd && !isBlk(x, y)) {
       face(m, { x, y });
       move(m, x, y, 280);
     }

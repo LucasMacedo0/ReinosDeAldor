@@ -10,7 +10,7 @@ import { audioScene, sfx } from '../../motor/audio.js';
 import { spr } from '../../motor/carregador.js';
 import { tintSheet } from '../../motor/personagem/aparencia.js';
 import { FX, efeet, FXP, burst, rnd, onIce, shake, flash } from '../../motor/efeitos/particulas.js';
-import { face, move, blocked, vendo, ent } from '../mundo/mapas.js';
+import { isBlk, face, move, blocked, vendo, ent } from '../mundo/mapas.js';
 import { runMon } from '../dungeon/andares.js';
 import { monLevel } from '../mundo/viagem.js';
 import { hurtPlayer, dmgMon } from './dano.js';
@@ -151,18 +151,28 @@ function findFree(x, y) {
       for (let dx = -r; dx <= r; dx++) if (!blocked(x + dx, y + dy, null)) return [x + dx, y + dy];
   return null;
 }
+/* cada um para num ponto um pouco diferente do quadro, sem encostar em parede: o bando não anda mais em fila certinha (v164) */
+const D8 = [...D4, [1, 1], [-1, 1], [1, -1], [-1, -1]],
+  folga = (x, y, a, b) => {
+    const v = (Math.random() - 0.5) * 0.5;
+    return isBlk(x + a * Math.sign(v), y + b * Math.sign(v)) ? 0 : v;
+  };
+function solto(e, p, dur) {
+  /* na diagonal o caminho é mais comprido, então demora mais */
+  move(e, p.x, p.y, p.d ? dur * 1.38 : dur, folga(p.x, p.y, 1, 0), folga(p.x, p.y, 0, 1));
+}
 function stepToward(e, tx, ty, dur, avoid) {
   const d2 = a => (a.x - tx) ** 2 + (a.y - ty) ** 2;
-  const o = D4.map(([dx, dy]) => ({ x: e.x + dx, y: e.y + dy }))
-    .filter(p => !blocked(p.x, p.y, e))
+  const o = D8.map(([dx, dy]) => ({ x: e.x + dx, y: e.y + dy, d: dx && dy }))
+    .filter(p => !blocked(p.x, p.y, e) && !(p.d && (isBlk(p.x, e.y) || isBlk(e.x, p.y))))
     .sort((a, b) => (avoid ? d2(b) - d2(a) : d2(a) - d2(b)));
   if (o.length && (avoid ? d2(o[0]) > d2(e) : d2(o[0]) < d2(e))) {
-    move(e, o[0].x, o[0].y, dur);
+    solto(e, o[0], dur);
     return true;
   }
   if (o.length && Math.random() < 0.3) {
     const p = pick(o);
-    move(e, p.x, p.y, dur);
+    solto(e, p, dur);
     return true;
   }
   return false;
@@ -188,14 +198,14 @@ function updMonsters() {
     const passo = M.spd * slow * passoIA(m);
     if (!m.moving && !(m.preso > now) && now - m.lastStep >= passo) {
       m.lastStep = now;
-      const dur = passo * 0.9;
+      const dur = passo; // um passo emenda no outro, sem parada no meio
       if (d <= 8 && !ve) {
         const q = alvoIA(m, d);
         stepToward(m, q.x, q.y, dur);
       } else if (rng > 1 && (d <= 1 || recuaIA(m, d))) stepToward(m, P.x, P.y, dur, true);
       else if (d > 8 && Math.random() < 0.25) {
         const [dx, dy] = pick(D4);
-        if (!blocked(m.x + dx, m.y + dy, m)) move(m, m.x + dx, m.y + dy, dur * 1.3);
+        if (!blocked(m.x + dx, m.y + dy, m)) solto(m, { x: m.x + dx, y: m.y + dy }, dur * 1.2);
       }
       if (ve) face(m, P);
     }

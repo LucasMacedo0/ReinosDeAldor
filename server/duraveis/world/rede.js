@@ -21,7 +21,7 @@ export const Rede = {
     const F = this.fila || (this.fila = new Map());
     let M = F.get(a.map);
     if (!M) F.set(a.map, (M = new Map()));
-    M.set(a.uid, [a.uid, a.x, a.y, a.dir]);
+    M.set(a.uid, a.o ? [a.uid, a.x, a.y, a.dir, a.o[0], a.o[1]] : [a.uid, a.x, a.y, a.dir]);
     this.conta('passos');
     if (!this.filaT) this.filaT = setTimeout(() => this.loteVai(), LOTE_MS);
   },

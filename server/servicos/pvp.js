@@ -14,6 +14,7 @@ export function limpaPa(d) {
     o.x = nPv(d.x, 400) | 0;
     o.y = nPv(d.y, 400) | 0;
     o.dir = d.dir & 3;
+    if (Array.isArray(d.o)) o.o = [0, 1].map(i => Math.max(-50, Math.min(50, Math.round(+d.o[i]) || 0)));
   }
   for (const k of ['hp', 'mhp', 'at', 'r', 'i']) if (k in d) o[k] = nPv(d[k], 1e15);
   if ('hit' in d) o.hit = +d.hit || 0;

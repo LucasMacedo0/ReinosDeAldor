@@ -256,7 +256,7 @@ function gChase(m, r) {
   if (m.hp <= 0) return;
   if (!m.moving && !(m.preso > now) && now - m.lastStep >= M.spd * slow) {
     m.lastStep = now;
-    const dur = M.spd * 0.9 * slow;
+    const dur = M.spd * slow;
     if (!ve) stepToward(m, r.x, r.y, dur);
     else if (rng > 1 && d <= 1) stepToward(m, r.x, r.y, dur, true);
     if (ve) face(m, r);
@@ -335,9 +335,9 @@ function gSync(d) {
       m.x = m.fx = x;
       m.y = m.fy = y;
       m.moving = false;
-    } else if (dd > 0 && !m.moving) {
+    } else if (dd > 0) {
       face(m, { x, y });
-      move(m, x, y, 200);
+      move(m, x, y, 230); // um pouco mais que o intervalo: o próximo lugar chega antes de ele parar
     }
     if (atk && now - m.atkT > 300) {
       m.atkT = now;
