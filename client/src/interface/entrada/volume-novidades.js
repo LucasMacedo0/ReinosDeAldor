@@ -89,6 +89,15 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    165,
+    'O mundo ficou mais vivo',
+    [
+      'Poças, rios e chão de gelo agora refletem o herói, os monstros e os cristais. Vale nas dungeons, na Torre, nas cidades, nas estradas e nos eventos.',
+      'Cristais, monstros de fogo e magias colorem o chão em volta com uma luz fraca.',
+      'Mais capim, pedrinhas, flores e cogumelos espalhados pelo chão.',
+    ],
+  ],
+  [
     164,
     'Andar solto',
     [

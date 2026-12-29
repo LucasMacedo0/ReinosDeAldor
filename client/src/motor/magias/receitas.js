@@ -41,6 +41,8 @@ import {
 } from '../efeitos/pecas.js';
 import { put4, eSpr } from '../efeitos/pecas-folhas.js';
 import { feixe4 } from './acabamento.js';
+import { luzMagia } from '../desenho/atmosfera.js';
+import { SPEC_SKILLS } from '../../dados/classes/habilidades.js';
 /* =====================================================================
    RECEITAS VISUAIS DE CADA HABILIDADE (usa as peças de fx3.js)
    SKFX[id] = função (de, alvo, centro, aoAcertar, habilidade)
@@ -1976,7 +1978,31 @@ for (const k in BAS3) {
   BAS3[k] = (s, t, c, hit) => f(s, t, c || {}, hit, { tag: 'arcano' });
 }
 /* efeito de uma habilidade (receita nova ou, se não houver, o efeito antigo) */
-const fxOf = s => SKFX[s.id] || FXP[s.fx] || FXP.slash;
+const DE_QUEM = {};
+/* v165: a magia também colore o chão em volta de quem solta e de onde ela cai. O desenho dela não muda */
+function acende(e, t, c, s) {
+  if (!DE_QUEM[s.id]) {
+    DE_QUEM[s.id] = 'arcano';
+    for (const k in SPEC_SKILLS) if (SPEC_SKILLS[k].some(q => q.id === s.id)) DE_QUEM[s.id] = k;
+  }
+  const cor = (PAL3[DE_QUEM[s.id]] || PAL3.arcano)[1],
+    r = Math.min(150, 80 + (s.rad || 1) * 14);
+  if (e && e.x != null) {
+    const [x, y] = efeet(e);
+    luzMagia(x, y, cor, 74, 520);
+  }
+  if (t && t !== e && t.x != null) {
+    const [x, y] = efeet(t);
+    luzMagia(x, y, cor, r, 950);
+  } else if (c && c.x != null) luzMagia(c.x, c.y, cor, r, 950);
+}
+const fxOf = s => {
+  const f = SKFX[s.id] || FXP[s.fx] || FXP.slash;
+  return (e, t, c, hit, sk) => {
+    acende(e, t, c, s);
+    return f(e, t, c, hit, sk);
+  };
+};
 /* efeitos gerais do jogo no estilo novo */
 const PALC = {};
 function palOf(col) {

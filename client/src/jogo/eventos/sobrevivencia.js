@@ -29,7 +29,7 @@ import {
   SV_ARMADURAS,
   svPremio,
 } from '../../compartilhado/sobrevivencia-motor.js';
-import { svPalco, svChao, svPecas, svPeca, svLuzes, svCartaz, svItem } from './sobrevivencia-arte.js';
+import { svPalco, svChao, svReflexo, svPecas, svPeca, svLuzes, svCartaz, svItem } from './sobrevivencia-arte.js';
 
 const T = 32,
   EST = { info: null, at: 0, pedido: null, luta: null };
@@ -519,6 +519,7 @@ function desenha(hora) {
   }
   const ordem = [...L.P.values(), ...(L.co ? L.co.outros(k) : [])];
   for (const e of ordem) e.k = e.y * T + (e.vivo === 0 ? -14 : 8);
+  svReflexo(g, L.palco, ordem);
   ordem.push(...svPecas(L.palco, ox, oy, vw, vh));
   ordem.sort((a, b) => a.k - b.k);
   const nomes = [];

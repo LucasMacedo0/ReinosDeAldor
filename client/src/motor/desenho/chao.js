@@ -7,6 +7,7 @@ import { APPLE, CELULAR } from './carimbos.js';
 import { objBox } from './objetos.js';
 import { ESTIM, estMini, estradaPassos } from './estradas.js';
 import { GFX } from './quadro.js';
+import { detalhesBloco } from './atmosfera.js';
 import { CE, renderCityEd } from '../../adm/editores/cidade.js';
 import { estDe } from './estacoes.js';
 /* =====================================================================
@@ -365,6 +366,8 @@ function* blocoPassos(M, cx, cy) {
   yield* tufosChao(g, M, x0, y0);
   yield;
   yield* estradaPassos(g, M, x0, y0, CHUNK, c._k);
+  yield;
+  yield* detalhesBloco(g, M, x0, y0, CHUNK);
   if (c._k >= chaoK()) c._pos = [M, cx, cy]; // rascunho não vai para o disco
   return c;
 }

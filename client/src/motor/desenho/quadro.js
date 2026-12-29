@@ -43,7 +43,19 @@ import {
 import { brilhoTex, luzTex, txtQ, textoPronto, brilhaEm, zoomFirme, LuzGrande, APPLE, CELULAR } from './carimbos.js';
 import { spriteTop, drawSprite } from '../personagem/sprites.js';
 import { luzesDe, fumacasDe, chamasDe, drawObj, drawObjAnim, objBox, objsVis } from './objetos.js';
-import { tex, drawGround } from './chao.js';
+import { tex, drawGround, floorAt } from './chao.js';
+import {
+  desenhaPocas,
+  enfeitaDungeon,
+  forca,
+  halo,
+  luzNoChao,
+  pertoDe,
+  pocasDe,
+  refleteAgua,
+  refleteLiso,
+  refletePocas,
+} from './atmosfera.js';
 import { FX, drawFX, rnd, part, ecen, drawDecals } from '../efeitos/particulas.js';
 import { drawAnims, animLights } from '../efeitos/animacoes.js';
 import { cityZone } from '../../jogo/mundo/cidades.js';
@@ -539,6 +551,44 @@ function nameCol(m) {
   const d = m.lvl - CH.lvl;
   return d >= 5 ? '#ff7b7b' : d >= -2 ? '#ffd166' : '#c8f7b8';
 }
+/* quem está de pé perto de poça, água ou gelo aparece refletido */
+function reflexos(c, list, pocas) {
+  const f = forca();
+  if (!f || (MAP.inside && !MAP.inside.castelo)) return;
+  const gelo = MAP.theme === 'gelo' && !MAP.arena,
+    ag = MAP.liquid.length || (MAP.fl && MAP.water.length);
+  if (!gelo && !ag && !pocas.length && !MAP.inside) return;
+  const V = [];
+  for (const { e, x, y } of list)
+    if (
+      e &&
+      x > camX - 50 &&
+      x < camX + vw + 20 &&
+      y > camY - 50 &&
+      y < camY + vh + 20 &&
+      !e.gig &&
+      !e.deadT &&
+      !e.lift &&
+      !(e.M && e.M.fly)
+    )
+      V.push({ eu: e === P, x: x + 16, pe: y + T - 2, faz: (g, a) => drawSprite(g, e, x, y, a) });
+  /* o herói vem primeiro: se o limite acabar, é o reflexo dos outros que falta */
+  V.sort((a, b) => (b.eu | 0) - (a.eu | 0));
+  const max = f === 2 ? (CELULAR ? 3 : 8) : 2;
+  refletePocas(c, pocas, V, max);
+  if (gelo || MAP.inside) refleteLiso(c, V, CELULAR ? 1 : 3, 0.14);
+  else if (ag && !MAP.glow) refleteAgua(c, V, aguaEm, max);
+}
+/* quadro de água: no mapa das dungeons e no piso das cidades */
+function aguaEm(x, y) {
+  if (x < 0 || y < 0 || x >= MAP.W || y >= MAP.H) return false;
+  if (!MAP.liquid.length) {
+    const p = MAP.fl && floorAt(MAP, x, y);
+    return !!(p && p.agua);
+  }
+  const S = MAP._agS || (MAP._agS = new Set(MAP.liquid.map(q => q[0] + q[1] * MAP.W)));
+  return S.has(x + y * MAP.W);
+}
 function render() {
   const noCel = document.body.classList.contains('cel');
   if (!MAP) {
@@ -589,6 +639,7 @@ function render() {
     sy = Math.max(0, Math.floor(camY)),
     sw = Math.min(W - sx, Math.ceil(vw) + 2),
     sh = Math.min(H - sy, Math.ceil(vh) + 2);
+  if (MAP.ground && !MAP._atm && MAP.kind === 'dungeon') enfeitaDungeon(MAP);
   drawGround(ctx, MAP);
   // líquidos e água
   if (MAP.kind === 'dungeon') {
@@ -624,6 +675,8 @@ function render() {
     drawInteriorWindows(ctx);
     drawHouseOverlay(ctx);
   }
+  const pocas = pocasDe(MAP);
+  desenhaPocas(ctx, pocas, camX, camY, vw, vh, p => pertoDe(MAP, p));
   drawDecals(ctx);
   if (typeof drawAnims === 'function') drawAnims(ctx, 'g');
   drawCrops(ctx);
@@ -691,6 +744,8 @@ function render() {
       list.push({ k: y + T - (e.deadT ? 20 : 0), e, x, y });
   }
   list.sort((a, b) => a.k - b.k);
+  luzNoChao(ctx, MONS);
+  reflexos(ctx, list, pocas);
   for (const it of list) {
     if (it.qp) {
       drawQPortal(ctx, it.qp);
@@ -723,6 +778,7 @@ function render() {
           a = 0.5;
       }
       o.anim ? drawObjAnim(ctx, o, a) : drawObj(ctx, o, a);
+      halo(ctx, o, b);
     } else {
       const e = it.e,
         al =

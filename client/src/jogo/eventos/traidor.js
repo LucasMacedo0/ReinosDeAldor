@@ -21,7 +21,7 @@ import { evGanhou, evRendeu } from './eventos.js';
 import { SV } from '../../compartilhado/sobrevivencia-motor.js';
 import { Compasso, Nitidez, Previsao, horaDeMandar, rumo, segueCam, sumiu } from './fluidez.js';
 import { fecha as fechaArena, pessoa, svLuta } from './sobrevivencia.js';
-import { svChao, svLuzes, svPalco, svPeca, svPecas } from './sobrevivencia-arte.js';
+import { svChao, svReflexo, svLuzes, svPalco, svPeca, svPecas } from './sobrevivencia-arte.js';
 import { COR, trEscuro, trGrade, trSoltaLuz, trItem, trRuna, trSelo, trSombra, trVela } from './traidor-arte.js';
 import { ESPELHOS, PORTAS, SALAS, SELOS, SINO, VELAS, castelo, salaDe } from '../../compartilhado/traidor-castelo.js';
 import { PODERES, TR, Traidor } from '../../compartilhado/traidor-motor.js';
@@ -780,6 +780,11 @@ function desenha(hora) {
   g.fillRect(0, 0, c.width, c.height);
   g.setTransform(dpr * z, 0, 0, dpr * z, -ox * dpr * z, -oy * dpr * z);
   svChao(g, L.palco, ox, oy, vw, vh);
+  svReflexo(
+    g,
+    L.palco,
+    [...L.vis.keys()].map(id => L.P.get(id)).filter(e => e.vivo),
+  );
   for (const [i, ok, p] of L.S) trSelo(g, SELOS[i].x, SELOS[i].y, SELOS[i].t, ok, p);
   for (const [q, x, y] of L.I) {
     g.save();

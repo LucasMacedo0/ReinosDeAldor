@@ -6,7 +6,17 @@ import { pisoIm } from '../../motor/desenho/chao.js';
 import { APPLE, CELULAR, brilhaEm, zoomFirme } from '../../motor/desenho/carimbos.js';
 import { flames, gq } from '../../motor/desenho/quadro.js';
 import { glowTex } from '../../motor/efeitos/particulas.js';
-import { CENARIOS, sorteio } from '../../compartilhado/cenarios.js';
+import {
+  achaPocas,
+  desenhaPocas,
+  forca,
+  pertoDe,
+  pesDe,
+  refleteLiso,
+  refletePocas,
+} from '../../motor/desenho/atmosfera.js';
+import { drawSprite } from '../../motor/personagem/sprites.js';
+import { bloqueados, CENARIOS, sorteio } from '../../compartilhado/cenarios.js';
 import { detalhaChao } from './detalhes-chao.js';
 import { PORTAS, SALAS } from '../../compartilhado/traidor-castelo.js';
 import { svCenario } from '../../compartilhado/sobrevivencia-motor.js';
@@ -485,6 +495,20 @@ export function svPalco(C) {
   }));
   const palco = { C, P, luzes: luz.length ? luz.concat(F) : F, chamas: M.fo, chao: pinta(C, K), ar: ares(C) };
   palco.mini = tela(C.W * 3, C.H * 3);
+  /* v165: poças que refletem. No castelo o piso é encerado, na praia e no monte de cinzas não junta água */
+  palco.liso = cas;
+  palco.pocas = [];
+  if (!cas && !/praia|cinza/.test(C.tema || '')) {
+    const pe = pesDe(P, C.W),
+      bloq = bloqueados(C.O, C.W);
+    palco.pocas = achaPocas({
+      W: C.W,
+      H: C.H,
+      livre: (x, y) => x > 1 && y > 1 && x < C.W - 2 && y < C.H - 2 && !bloq.has(x + y * C.W) && !pe.has(x + y * C.W),
+      chance: () => 0.2,
+      cor: () => (C.tema === 'neve' ? [92, 134, 164] : [26, 42, 54]),
+    });
+  }
   const faz = () => {
     const m = palco.mini.getContext('2d'),
       k = palco.chao.width / (C.W * T + MX * 2);
@@ -552,6 +576,26 @@ function chaoPronto(g, palco, c, k, ox, oy) {
   return true;
 }
 export function svChao(g, palco, ox, oy, vw, vh) {
+  fundo(g, palco, ox, oy, vw, vh);
+  desenhaPocas(g, palco.pocas, ox, oy, vw, vh, p => pertoDe({ objs: palco.P }, p));
+}
+/* reflexo de quem está em cena. L = pessoas e monstros com spr, em quadros */
+export function svReflexo(g, palco, L) {
+  const f = forca();
+  if (!f || (!palco.liso && !(palco.pocas || []).length)) return;
+  const V = [];
+  for (const e of L)
+    if (e.spr && e.vivo !== 0 && !e.lift && !e.peca && !e.corpo)
+      V.push({
+        x: e.x * T,
+        pe: e.y * T + 7,
+        faz: (q, a) => drawSprite(q, e, e.x * T - T / 2, e.y * T + 9 - T, a),
+      });
+  const max = f === 2 ? (CELULAR ? 3 : 8) : 2;
+  if (palco.liso) refleteLiso(g, V, max, 0.12);
+  else refletePocas(g, palco.pocas, V, max);
+}
+function fundo(g, palco, ox, oy, vw, vh) {
   const c = palco.chao,
     k = c.width / (palco.C.W * T + MX * 2),
     x = Math.max(-MX, ox),
