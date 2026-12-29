@@ -515,7 +515,7 @@ function estHD(s, hd) {
 /* ---------- clima de cada estação ---------- */
 const EST_CLIMA = {
   q: { inverno: [0.45, 0], primavera: [0, 0.24], verao: [0, 0.1], outono: [0, 0.34] },
-  f: { inverno: [0.8, 0], primavera: [0, 0.24], verao: [0, 0.08], outono: [0.22, 0.18] },
+  f: { inverno: [0.8, 0], primavera: [0, 0.24], verao: [0, 0.08], outono: [0, 0.34] },
 }; // [chance de neve, chance de chuva] · q = cidades comuns, f = Valdória
 {
   const c0 = climaAgora;

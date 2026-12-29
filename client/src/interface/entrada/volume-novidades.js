@@ -88,6 +88,7 @@ setInterval(() => {
 
 /* ---------- novidades ---------- */
 const NOVIDADES = [
+  [174, 'Neve só no inverno', ['No outono de Valdória não neva mais: agora chove, como nas outras cidades.']],
   [
     173,
     'Água, chuva e terra',
