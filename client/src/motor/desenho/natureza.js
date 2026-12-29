@@ -5,7 +5,7 @@
    objeto, e só existe conta para o que está na tela.
    ===================================================================== */
 import { T, clamp } from '../../core/util.js';
-import { RELOGIO, sorteio } from '../../core/relogio.js';
+import { RELOGIO, sorteio, epoca } from '../../core/relogio.js';
 import { A, MAP, P, RUN, WX, now, camX, camY, vw, vh, amb } from '../../core/estado.js';
 import { trovao } from '../audio.js';
 import { gameHour } from '../../jogo/mundo/clima.js';
@@ -454,6 +454,7 @@ function bichos(c) {
   const h = gameHour(),
     dia = h > 6.5 && h < 17.5,
     noite = amb[3] > 0.22,
+    frio = epoca() === 'inverno', // na neve não há borboleta nem vaga-lume
     C = 9 * T,
     max = f === 2 ? 14 : 5;
   let n = 0;
@@ -469,7 +470,7 @@ function bichos(c) {
       const p = floorAt(MAP, tx, ty);
       if (!p || p.agua || p.blk) continue;
       const mato = p.id in GRAMAS;
-      if (dia && mato && s < 0.34) {
+      if (dia && mato && !frio && s < 0.34) {
         const t = now / 1000 + s * 90,
           x = X + Math.sin(t * 0.7) * 44 + Math.sin(t * 1.9) * 12,
           y = Y + Math.cos(t * 0.53) * 26 + Math.sin(t * 3.1) * 5 - 18,
@@ -519,7 +520,7 @@ function bichos(c) {
         }
         n++;
       }
-      if (noite && mato && sorte(i, j, 115) < 0.7) {
+      if (noite && mato && !frio && sorte(i, j, 115) < 0.7) {
         const M = c.getTransform();
         c.globalCompositeOperation = 'lighter';
         c.setTransform(1, 0, 0, 1, 0, 0);

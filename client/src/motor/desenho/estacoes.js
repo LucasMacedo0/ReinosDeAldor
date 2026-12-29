@@ -1,6 +1,6 @@
 import './objetos-hd.js'; // ordem de carga
 import { pick, clamp, T } from '../../core/util.js';
-import { RELOGIO, sorteio } from '../../core/relogio.js';
+import { RELOGIO, sorteio, EPOCA } from '../../core/relogio.js';
 import { FLOORS } from '../../dados/pisos.js';
 import { ESTRADAS } from '../../dados/estradas.js';
 import { MAP, P, CITIZ, NPCE, now, vh, camY, vw, camX } from '../../core/estado.js';
@@ -45,6 +45,7 @@ const estMundo = () => {
   if (EST_NOME[f]) return f;
   return EST_ORD[((Math.floor((RELOGIO.agora() - EST_T0) / EST_DUR) % 4) + 4) % 4];
 };
+EPOCA.fn = estMundo; // para quem carrega antes deste arquivo
 const ESTC = { k: '', at: {}, ok: new Set(), hd: new Map(), fl: null };
 const estFria = M => !!(M && M.def && M.def.clima === 'neve');
 const estVale = M => !!(M && M.kind === 'city' && !M.inside && !M.arena && M.def && M.id !== 'casa');

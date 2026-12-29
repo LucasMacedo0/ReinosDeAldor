@@ -1,5 +1,6 @@
 import './cidades/enfeites.js'; // ordem de carga
 import { CITIES } from '../jogo/mundo/cidades.js';
+import { epoca } from '../core/relogio.js';
 /* =====================================================================
    FALAS DOS NPCs (v48) — cada um fala como quem trabalha com aquilo.
    dia = o que solta sozinho de dia · noite = na taverna ou de noite
@@ -181,7 +182,7 @@ const FALAS = {
   },
   elsa: {
     dia: ['Poção de inverno: esquenta por dentro, congela a língua.', 'Agite antes de usar. A poção, não você.'],
-    noite: ['Congelou o estoque. Agora vendo picolé de mana.'],
+    noite: ['Congelou o estoque. Agora vendo picolé de mana.', 'Última poção do dia! A de amanhã é a mesma.'],
   },
   orvalho: {
     dia: ['Essa plantinha cura. Aquela mata. São gêmeas.', 'Conversei com as árvores. Elas acham você barulhento.'],
@@ -239,7 +240,7 @@ const FALAS = {
   },
   ulf: {
     dia: ['Lutar no gelo é igual a dançar, só que dói.', 'Escorregou? Conta como esquiva!'],
-    noite: ['A arena está vazia. Vou lutar com o boneco de neve.'],
+    noite: ['A arena está vazia. Vou lutar com o boneco de neve.', 'A arena está vazia. Até o eco foi embora.'],
   },
   bjorn: {
     dia: [
@@ -282,7 +283,10 @@ const FALAS = {
       'Vim do deserto. Alguém pode me explicar essa areia gelada?',
       'Meu camelo olhou para a neve e voltou sozinho.',
     ],
-    noite: ['No deserto também faz frio à noite. Mas lá ele pede licença.'],
+    noite: [
+      'No deserto também faz frio à noite. Mas lá ele pede licença.',
+      'Este céu tem menos estrelas que o meu. Eu contei.',
+    ],
     fala: [
       'Vim de longe. Em Porto Coral o rei já foi pirata. Contei os meus anéis duas vezes.',
       'Troquei um tapete voador por este casaco. Melhor negócio da minha vida.',
@@ -383,7 +387,7 @@ const FALAS = {
     ],
   },
   cap_nevalia: {
-    dia: ['Aqui se treina no frio. Quem treme conta como abdominal.'],
+    dia: ['Aqui se treina no frio. Quem treme conta como abdominal.', 'Mais dez voltas! O lago não vai fugir.'],
     fala: [
       'O inimigo não avisa quando vem. Por isso eu grito o tempo todo.',
       'Os fantoches aguentam qualquer golpe. O meu soldado novo, não.',
@@ -504,6 +508,15 @@ const FALA_VAI = [
     'Conta aquela do goblin de novo!',
     'O bardo parou. Ninguém fala nada, aproveitem.',
   ];
+/* ninguém reclama de neve no verão, nem espera vaga-lume no inverno: tira da lista o que não é da época */
+const DE_FRIO = /neve|gelo|gelad|congel|inverno|no frio|faz frio|está frio|O frio|mais fria|casaco/i,
+  DE_CALOR = /vagalume|vaga-lume/i;
+function daEpoca(L) {
+  if (!L || !L.length || !epoca()) return L;
+  const fora = epoca() === 'inverno' ? DE_CALOR : DE_FRIO,
+    Q = L.filter(t => !fora.test(t));
+  return Q.length === L.length ? L : Q;
+}
 /* põe as falas novas nos NPCs que o ADM não editou */
 function poeFalas(d) {
   const o = CITIES[d.id],
@@ -522,4 +535,4 @@ function poeFalas(d) {
   }
 }
 
-export { poeFalas, FALA_POVO, FALA_TAV, FALAS, FALA_VOLTA, FALA_VAI };
+export { poeFalas, daEpoca, FALA_POVO, FALA_TAV, FALAS, FALA_VOLTA, FALA_VAI };

@@ -5,6 +5,7 @@ import {
   CLASSES,
   COS_T,
   DAILY_POOL,
+  DG_MON,
   DG_NV,
   ESTILO_P,
   FISH,
@@ -200,12 +201,28 @@ function existiu(q, dr, now) {
   return !v || (+m[3] <= now / (v * MIN) + 1 && +m[3] >= (now - dr * 1000) / (v * MIN) - 3);
 }
 
+/* missão → [quantas por segundo, folga]. Bem mais solto do que se consegue jogando; fazer 30 pratos é um clique só */
+const RITMO_M = {
+  floor: [1 / 8, 6],
+  boss: [1 / 8, 4],
+  refine: [1, 30],
+  min: [1, 20],
+  erva: [1, 20],
+  craft: [2, 60],
+  rare: [1 / 4, 12],
+};
 /* missões do dia e da semana: as do sorteio, com a meta do jogo, e as de hoje não se trocam por outras mais fáceis */
 function missoes(c, ant, b, dr, now, { caiu, pescou }) {
   /* folga pequena para o que ficou entre dois salvamentos. Não se repete a cada um */
   const fo = Math.floor(caixa(b, 'q', 1 / 90, 8, dr));
   let usouF = 0;
   const passa = (de, para, veio) => (usouF = Math.max(usouF, para - de - veio));
+  /* o resto das missões não tem contador próprio no personagem, mas tem tempo: subir andar, vencer chefe, minerar. Antes bastava
+     escrever a semana inteira pronta num salvamento só */
+  const usouE = {},
+    ritmoDe = ev => (tem(RITMO_M, ev) ? Math.floor(caixaDe(ev)) : Infinity),
+    caixas = {},
+    caixaDe = ev => (caixas[ev] ??= caixa(b, 'q_' + ev, ...RITMO_M[ev], dr));
   for (const [k, campo, max, cedo] of [
     ['daily', 'day', 4, diaTxt(now + 3 * MIN)],
     ['weekly', 'week', 3, semTxt(now + 3 * MIN)],
@@ -228,9 +245,10 @@ function missoes(c, ant, b, dr, now, { caiu, pescou }) {
       const p = MISSAO[q.id],
         a = mesmo ? V.get(q.id) || {} : {},
         de = num(a.prog),
-        teto = p.ev === 'kill' ? de + caiu + fo : p.ev === 'pesca' ? de + pescou + fo : p.n,
+        teto = p.ev === 'kill' ? de + caiu + fo : p.ev === 'pesca' ? de + pescou + fo : de + ritmoDe(p.ev),
         prog = int(q.prog, 0, Math.min(p.n, teto));
       if (p.ev === 'kill' || p.ev === 'pesca') passa(de, prog, p.ev === 'kill' ? caiu : pescou);
+      else if (tem(RITMO_M, p.ev)) usouE[p.ev] = Math.max(usouE[p.ev] || 0, prog - de);
       return {
         id: p.id,
         ev: p.ev,
@@ -268,6 +286,7 @@ function missoes(c, ant, b, dr, now, { caiu, pescou }) {
     c.mrei = N;
   }
   gasta(b, 'q', Math.max(0, usouF));
+  for (const ev in usouE) gasta(b, 'q_' + ev, usouE[ev]);
   /* o que já foi feito hoje continua feito (acampamentos, bichos perdidos, conversa com a Lia) */
   if (ant.arr) {
     const N = obj(c.arr);
@@ -370,9 +389,15 @@ function aparencia(c, ant) {
   /* títulos: os do jogo, cada um uma vez. Os do Livro de monstros pedem o nível da dungeon e o livro começado */
   if (c.tits != null) {
     const T0 = new Set(lista(ant.tits)),
-      n = Object.keys(obj(c.best)).length;
+      /* a página é da dungeon: quatro monstros quaisquer davam os dez títulos */
+      viu = d =>
+        DG_MON[d]
+          .join()
+          .split(',')
+          .filter(k => num(obj(c.best)[k]) > 0).length;
     c.tits = un(c.tits).filter(
-      t => TITULOS.has(t) && (T0.has(t) || !LIVRO_DG[t] || (num(c.lvl) >= DG_NV[LIVRO_DG[t]][0] && n >= 4)),
+      t =>
+        TITULOS.has(t) && (T0.has(t) || !LIVRO_DG[t] || (num(c.lvl) >= DG_NV[LIVRO_DG[t]][0] && viu(LIVRO_DG[t]) >= 3)),
     );
   }
   if (L && L.tt && !lista(c.tits).includes(L.tt)) L.tt = '';

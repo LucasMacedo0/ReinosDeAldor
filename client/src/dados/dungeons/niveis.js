@@ -116,4 +116,4 @@ function dgConverte(c) {
   return c;
 }
 
-export { dgPorNivel, DG_DROP, dgSorteia, dgConverte, DG_NV, dgDif, rarAte, rarMax, dgNova };
+export { DG_MON, dgPorNivel, DG_DROP, dgSorteia, dgConverte, DG_NV, dgDif, rarAte, rarMax, dgNova };

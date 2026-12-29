@@ -422,7 +422,25 @@ function hbCanPlace(def, tx, ty) {
     if (def.b.length && x === MAP.exitDoor[0] && ty >= L.h - 2) return false;
   }
   if (tx === MAP.exitDoor[0] && ty >= L.h - 2) return false;
-  return true;
+  return !def.b.length || ty < 3 || saida(def.b.map(dx => ty * MAP.W + tx + dx));
+}
+/* com estes quadros tapados, o dono ainda chega até a porta? Uma fila de móveis fechava a sala com ele dentro */
+function saida(tapa) {
+  if (!P) return true;
+  const W = MAP.W,
+    fim = MAP.exitDoor[1] * W + MAP.exitDoor[0],
+    viu = new Set([P.y * W + P.x, ...tapa]),
+    q = [P.y * W + P.x];
+  while (q.length) {
+    const k = q.pop();
+    if (k === fim) return true;
+    for (const j of [k + 1, k - 1, k + W, k - W])
+      if (!viu.has(j) && !isBlk(j % W, (j / W) | 0)) {
+        viu.add(j);
+        q.push(j);
+      }
+  }
+  return false;
 }
 function furnAt(tx, ty) {
   const H = houseData();

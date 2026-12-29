@@ -25,7 +25,7 @@ import { tintSheet } from '../../motor/personagem/aparencia.js';
 import { rnd, part, efeet } from '../../motor/efeitos/particulas.js';
 import { eFly } from '../../motor/efeitos/pecas.js';
 import { npcSprite, getCity } from './cidades.js';
-import { FALA_TAV, FALAS, FALA_POVO, FALA_VOLTA, FALA_VAI } from '../../dados/falas.js';
+import { daEpoca, FALA_TAV, FALAS, FALA_POVO, FALA_VOLTA, FALA_VAI } from '../../dados/falas.js';
 import { face, ent, isBlk, move, blocked, pos, findPath } from './mapas.js';
 import { $set_enterCity, enterCity } from './viagem.js';
 import { stepToward, findFree } from '../combate/monstros.js';
@@ -242,10 +242,10 @@ function updRotina(ja) {
       }
     }
   if (VIDA.noite !== nt) {
-    if (VIDA.noite !== null && d)
+    if (VIDA.noite !== null && d && NPCE.some(npcRotina))
       log(
         nt
-          ? 'Anoiteceu: os lojistas estão indo para a taverna do Hiro. Eles atendem lá dentro.'
+          ? `Anoiteceu: os lojistas estão indo para a ${nomeTaverna(d)}. Eles atendem lá dentro.`
           : 'Amanheceu: os lojistas estão voltando para as lojas.',
         'b',
       );
@@ -270,7 +270,9 @@ function falasDaRua(nt) {
     const F = FALAS[n.id],
       r = sorteio('fala', MAP.id, n.id, s);
     if (r > 0.14) continue;
-    const L = n.cam ? (nt ? FALA_VAI : FALA_VOLTA) : n.id === 'lia' ? FALA_LIA : F && (nt && F.noite ? F.noite : F.dia);
+    const L = daEpoca(
+      n.cam ? (nt ? FALA_VAI : FALA_VOLTA) : n.id === 'lia' ? FALA_LIA : F && (nt && F.noite ? F.noite : F.dia),
+    );
     if (L && L.length) bolhaNpc(n, L[Math.floor((r / 0.14) * L.length * 0.999)]);
   }
   const C = CITIZ.filter(c => !c.bicho && !c.animal && c.roam && cheb(c, P) <= 13);
@@ -323,7 +325,7 @@ function tavernaGente() {
     if (L.length && sorteio('tq', s) < 0.75) {
       const n = L[Math.floor(sorteio('tn', s) * L.length)],
         F = FALAS[n.id],
-        T0 = [...FALA_TAV, ...((F && F.noite) || []), ...((F && F.noite) || [])];
+        T0 = [...FALA_TAV, ...(daEpoca(F && F.noite) || []), ...(daEpoca(F && F.noite) || [])];
       bolhaNpc(n, T0[Math.floor(sorteio('tf', s) * T0.length)]);
     }
   }
@@ -377,19 +379,15 @@ MINIX.push((dot, g, grande) => {
     }
   }
 });
+const nomeTaverna = d =>
+  (d.o.s === 'x:casa_taverna' &&
+    { nevalia: 'Taverna do Lago', aurora: 'Taverna do Palco', porto: 'Taverna dos Piratas' }[MAP.id]) ||
+  'Taverna do Hiro';
 function drawVida(c) {
   {
     const d = !MAP.inside && MAP.kind === 'city' && !MAP.arena && portaTaverna();
     if (d && Math.abs(d.x * T - camX - vw / 2) < vw && Math.abs(d.y * T - camY - vh / 2) < vh)
-      label(
-        (d.o.s === 'x:casa_taverna' &&
-          { nevalia: 'Taverna do Lago', aurora: 'Taverna do Palco', porto: 'Taverna dos Piratas' }[MAP.id]) ||
-          'Taverna do Hiro',
-        d.x * T + 16,
-        d.y * T - 74,
-        '#ffcf7a',
-        '800 11px Cinzel, Georgia, serif',
-      );
+      label(nomeTaverna(d), d.x * T + 16, d.y * T - 74, '#ffcf7a', '800 11px Cinzel, Georgia, serif');
   }
   for (const n of NPCE)
     if (n.id === 'lia' && !n.dentro && CH && liaNova()) {
@@ -504,6 +502,8 @@ $set_updCitizens(function () {
   for (const c of CITIZ) {
     if (c.moving && now - c.mt >= c.dur) c.moving = false;
     if (c.animal || c.nobre || !c.roam || MAP.inside) {
+      /* bicho do cercado dorme das 22h às 5h: deitado, ele saía deslizando pelo chão */
+      if (c.animal && (gameHour() >= 22 || gameHour() < 5)) continue;
       if (!c.moving && c.roam && now - c.lastStep > 900 + Math.random() * 1600) {
         c.lastStep = now;
         const [dx, dy] = pick(D4),

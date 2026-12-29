@@ -8,7 +8,10 @@ import { WEEKLY_POOL, DAILY_POOL } from '../dados/itens.js';
 function rollMissions(ch) {
   const L = ch.lvl;
   if (!ch.daily || ch.daily.day !== today()) {
-    const pool = [...DAILY_POOL].sort(() => Math.random() - 0.5).slice(0, 4);
+    /* até o nível 500 nenhuma dungeon solta item Raro: a missão de achar três deles não tinha como ser cumprida */
+    const pool = DAILY_POOL.filter(p => p.id !== 'd_item' || L >= 500)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 4);
     ch.daily = {
       day: today(),
       list: pool.map(p => ({ id: p.id, ev: p.ev, goal: p.n, label: p.t.replace('{n}', p.n), prog: 0, claimed: false })),

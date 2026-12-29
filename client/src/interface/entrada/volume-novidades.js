@@ -89,6 +89,20 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    172,
+    'Cada coisa no seu tempo',
+    [
+      'Moradores de Valdória só reclamam da neve quando há neve. Borboletas e vaga-lumes somem no inverno.',
+      'Porão secreto: a escada para o próximo subsolo não some mais quando uma sala se abre em cima dela.',
+      'Dá para pescar nos dois pontos do laguinho da sua casa, e móvel não prende mais o dono lá dentro.',
+      'Todas as salas secretas das dungeons agora têm caminho até a parede oca.',
+      'Missão de achar itens raros só aparece a partir do nível 500, quando eles começam a cair.',
+      'Celular: painéis do porão, da mina e dos eventos não cobrem mais o herói, os botões e os Arredores.',
+      'Encomenda da temporada: tem que ir a pé até a outra cidade.',
+      'Convite para festa no meio da luta vira aviso no chat.',
+    ],
+  ],
+  [
     171,
     'Caminho livre',
     [

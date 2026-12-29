@@ -1,6 +1,7 @@
 import './guarda-roupa.js'; // ordem de carga
 import { RELOGIO } from '../../core/relogio.js';
 import { fmt, esc, pick, clamp } from '../../core/util.js';
+import { daEpoca } from '../../dados/falas.js';
 import { calcStats } from '../../regras/atributos.js';
 import { statLine, genItem } from '../../regras/itens.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
@@ -95,7 +96,7 @@ function openNpc(n) {
   if (n.fn === 'fala' || (n.fala && n.fala.length)) {
     openWin(
       n.n,
-      say(esc(pick(n.fala && n.fala.length ? n.fala : ['Bom dia, aventureiro!']))) +
+      say(esc(pick([daEpoca(n.fala), n.fala, ['Bom dia, aventureiro!']].find(L => L && L.length)))) +
         '<div class="acts"><button class="sbtn" data-x>Até logo</button></div>',
     );
     return;

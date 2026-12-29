@@ -13,6 +13,13 @@ const txt = v => String(v || '').slice(0, 24),
   CIDADE = /^c:(nevalia|aurora|porto)$/,
   RUA = /^c:r_/,
   NA_DUNGEON = new Set(['mob', 'elite', 'chefe', 'torre', 'portal']),
+  /* pescar, minerar e colher também têm lugar: antes dava para mandar 300 peixes de dentro de uma dungeon, ou sem sair da taverna */
+  ONDE = {
+    peixe: /^c:(nevalia|aurora|porto|casa)/,
+    peixeraro: /^c:(nevalia|aurora|porto|casa)/,
+    minerio: /^(c:|d:minas_aldor)/,
+    colheita: /^c:casa/,
+  },
   NO_LUGAR = new Set(['bau', 'acampamento', 'emboscada', 'vampiro']),
   SEM_CHEFE = /^(torre|guilda|arena|minas_aldor)/,
   noite = h => h >= 19 || h < 6;
@@ -34,6 +41,7 @@ function limpaAviso(W, e, a, t) {
       enc: e && e.enc ? txt(e.enc) : '',
     };
   if (q.enc) return q;
+  if (Object.hasOwn(ONDE, k) && !W.tpPassou(a, ONDE[k], t)) return null;
   const tag = txt(e && e.tag);
   if (NA_DUNGEON.has(k)) {
     const d = W.tpDungeon(a, t);
@@ -116,6 +124,11 @@ export const Temporada = {
       if (i >= 0) q.L.splice(i, 1);
       q.L.push([p, t]);
     }
+    /* a hora em que saiu do lugar: parado, a posição só chega a cada 25 s, e o que foi feito ali há pouco era recusado */
+    if (old && old !== a.map) {
+      const o = q.L.find(x => x[0] === old);
+      if (o) o[1] = t;
+    }
     if (q.L.length > 8) q.L.splice(0, q.L.length - 8);
     if (RUA.test(a.map)) q.rua = a.map;
     M.set(a.uid, q);
@@ -134,7 +147,10 @@ export const Temporada = {
       if (CIDADE.test(old)) a.sai = [old.slice(2), t, Math.floor(a.x / 10), 0];
     } else if (CIDADE.test(a.map)) {
       const c = a.map.slice(2);
-      if (RUA.test(old) && a.sai && a.sai[0] !== c && t - a.sai[1] >= RUA_MIN && a.sai[3] >= RUA_TRECHOS) a.via = c;
+      if (RUA.test(old) && a.sai && a.sai[0] !== c && t - a.sai[1] >= RUA_MIN && a.sai[3] >= RUA_TRECHOS) {
+        a.via = c;
+        if (a.tpc) a.tpc.pe = c; // a encomenda chegou a pé
+      } else if (a.tpc && a.tpc.id !== 'entrega_' + c) a.tpc = null; // chegou em outra cidade sem atravessar a estrada: foi portal
       a.sai = null;
     }
   },
@@ -142,6 +158,12 @@ export const Temporada = {
     if (a.map === p) return true;
     const q = this.tpL && this.tpL.get(a.uid);
     return !!q && q.L.some(x => x[0] === p && t - x[1] < FOLGA);
+  },
+  /* esteve há pouco num lugar deste tipo? */
+  tpPassou(a, re, t) {
+    if (re.test(a.map || '') || (this.emDungeon(a) && re.test('d:' + a.rn.join(':')))) return true;
+    const q = this.tpL && this.tpL.get(a.uid);
+    return !!q && q.L.some(x => re.test(x[0]) && t - x[1] < FOLGA);
   },
   /* [dungeon, andar] de agora ou de há pouco */
   tpDungeon(a, t) {

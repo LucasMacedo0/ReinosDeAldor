@@ -64,10 +64,11 @@ async function lider({ u, DB, pp, diz, nome, toca, ok, gid, eu, pode, nao, alvo 
   if (!pode(4)) return nao;
   const t = await alvo();
   if (!t) return err('Escolha um membro.');
+  /* quem passa a liderança vira sub-líder se houver vaga (são no máximo dois); se não houver, fica um cargo abaixo */
   /* as duas trocas numa gravação só, e só se quem passa ainda é o líder e o outro ainda está na guilda: dois pedidos
      juntos deixavam a guilda com dois líderes */
   const r = await pp(
-    'UPDATE guild_mem SET cargo = CASE WHEN user_id = ?2 THEN 4 ELSE 3 END WHERE guild_id = ?3 AND user_id IN (?1, ?2) AND (SELECT COUNT(*) FROM guild_mem WHERE guild_id = ?3 AND (user_id = ?2 OR (user_id = ?1 AND cargo = 4))) = 2',
+    'UPDATE guild_mem SET cargo = CASE WHEN user_id = ?2 THEN 4 WHEN (SELECT COUNT(*) FROM guild_mem WHERE guild_id = ?3 AND cargo = 3 AND user_id <> ?2) < 2 THEN 3 ELSE 2 END WHERE guild_id = ?3 AND user_id IN (?1, ?2) AND (SELECT COUNT(*) FROM guild_mem WHERE guild_id = ?3 AND (user_id = ?2 OR (user_id = ?1 AND cargo = 4))) = 2',
     u.id,
     t.user_id,
     gid,

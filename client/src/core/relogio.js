@@ -30,6 +30,9 @@ const RELOGIO = (() => {
     clima: () => (cl && cl.ate > RELOGIO.agora() ? cl.t : null),
   });
 })();
+/* estação de agora: quem responde é motor/desenho/estacoes.js, que carrega depois */
+const EPOCA = { fn: null };
+const epoca = () => (EPOCA.fn ? EPOCA.fn() : '');
 /* número fixo entre 0 e 1 para cada combinação: o mesmo em todos os computadores */
 function sorteio(...a) {
   let h = 2166136261;
@@ -49,4 +52,4 @@ function sorteio(...a) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-export { RELOGIO, sorteio };
+export { RELOGIO, sorteio, EPOCA, epoca };

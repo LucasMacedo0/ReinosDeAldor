@@ -505,6 +505,28 @@ p(
   c => c.weekly.list[0] && c.weekly.list[0].goal == 1,
 );
 p(
+  'semana de andares e chefes pronta num salvamento só',
+  c => {
+    c.weekly = {
+      week: semTxt(N),
+      list: [
+        { id: 'w_floor', prog: 20, claimed: true },
+        { id: 'w_boss', prog: 8, claimed: true },
+      ],
+    };
+  },
+  c => c.weekly.list.some(q => q.claimed),
+);
+p(
+  'título do livro com monstros de outra dungeon',
+  c => {
+    c.lvl = 1e4;
+    c.best = { lobo: 5, goblin: 5, orc: 5, sapo: 5 };
+    c.tits.push('Quebra-Ossos');
+  },
+  c => c.tits.length,
+);
+p(
   'daily html',
   c => {
     c.daily = { day: dia(N), list: [{ id: 'd_kill', ev: 'kill', goal: 80, label: '<img src=x onerror=1>', prog: 1 }] };
@@ -939,6 +961,19 @@ await passa(
     const L = perdeu(cheio, g);
     return L.length ? L : 0;
   },
+);
+await passa(
+  '5 minutos de dungeon: andares, chefe e minério contam na missão',
+  c => {
+    c.daily.list = [
+      { id: 'd_floor', prog: 3, claimed: true },
+      { id: 'd_boss', prog: 1, claimed: true },
+      { id: 'd_mine', prog: 8, claimed: false },
+      { id: 'd_craft', prog: 3, claimed: false },
+    ];
+    c.daily.day = dia(N - 864e5);
+  },
+  g => (g.daily.list.every(q => q.prog >= 1) && g.daily.list[0].claimed ? 0 : g.daily),
 );
 await passa(
   '5 minutos de caça: monstros, livro, missões e peixe andam',

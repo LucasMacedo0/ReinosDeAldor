@@ -385,6 +385,8 @@ function marcas() {
 
 let dono = '',
   mapaAntes = '',
+  foraAntes = '', // última cidade ou estrada
+  meio = false, // estava no meio da estrada: sair dali direto para uma cidade é portal
   rotulo = 0;
 setInterval(() => {
   if (SCREEN !== 'game' || !CH || !P || !MAP) return;
@@ -395,8 +397,12 @@ setInterval(() => {
     mapaAntes = '';
   }
   if (MAP.id !== mapaAntes) {
-    /* cidade direto para outra cidade é portal: a encomenda se perde */
-    if (CARGA && TP_CIDADES.includes(mapaAntes) && TP_CIDADES.includes(MAP.id)) {
+    /* cidade direto para outra cidade é portal: a encomenda se perde. Passar por dentro de casa, taverna ou dungeon no caminho não
+       esconde o portal */
+    const lugar = TP_CIDADES.includes(MAP.id) || MAP.rota ? MAP.id : '',
+      antes = foraAntes;
+    if (lugar) foraAntes = lugar;
+    if (CARGA && TP_CIDADES.includes(lugar) && (TP_CIDADES.includes(antes) ? antes !== lugar : meio)) {
       CARGA = null;
       log('Você usou um portal: a encomenda foi perdida.', 'r');
     }
@@ -406,6 +412,7 @@ setInterval(() => {
     feitos.clear();
     limpa();
   }
+  meio = !!MAP.rota && P.x > 14 && P.x < MAP.W - 15;
   if (CARGA && now - CARGA.t0 > TP_PRAZO_ENTREGA) {
     CARGA = null;
     log('O prazo da encomenda acabou.', 'r');

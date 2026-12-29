@@ -42,3 +42,71 @@ body.cel #rapido {
   opacity: 0.6;
   cursor: progress;
 }
+
+/* ---------- celular: painéis que ficavam um em cima do outro (v172) ---------- */
+/* porão: uma faixa baixa, longe do herói e do analógico */
+body.cel #porB {
+  top: auto;
+  bottom: 330px;
+  left: calc(6px + var(--sal));
+  right: calc(6px + var(--sar));
+  width: auto;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 5px 8px;
+  font-size: 11px;
+}
+
+body.cel #porB b {
+  white-space: nowrap;
+}
+
+body.cel #porB span {
+  flex: 1;
+  line-height: 1.25;
+}
+
+body.cel #porB button {
+  flex: none;
+  min-height: 38px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+body.cel.deitado #porB {
+  top: calc(6px + var(--sat));
+  bottom: auto;
+  left: 300px;
+  right: calc(122px + var(--sar));
+}
+
+/* mina deitada: as dez camadas em fila, em cima. Do lado direito a lista cobria o botão de ataque e a metade dela sumia */
+body.cel.deitado #mineL {
+  top: calc(6px + var(--sat)) !important;
+  left: 300px;
+  right: auto;
+  width: auto;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+}
+
+body.cel.deitado #mineL[hidden] {
+  display: none;
+}
+
+body.cel.deitado #mineL .mh {
+  display: none;
+}
+
+body.cel.deitado #mineL .ml {
+  flex-direction: column;
+  gap: 2px;
+  width: 30px;
+  padding: 3px 0;
+}
+
+/* evento ou invasão na tela: o botão Arredores desce para não ficar embaixo do painel */
+body.cel:not(.deitado):has(#evH:not([hidden]), #ivH:not([hidden])) #arrH {
+  top: calc(var(--ct) + 100px);
+}

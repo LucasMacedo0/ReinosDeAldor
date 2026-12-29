@@ -908,8 +908,10 @@ function porTem(p, x, y) {
 }
 const MOB_POR = ['rei', 'minotauro_rei', 'lamia', 'gigante_gelo', 'balrog'];
 function porMapa() {
-  const p = porDados(),
-    A0 = new Set(p.a),
+  const p = porDados();
+  /* antes uma sala podia abrir por cima da escada, e o subsolo ficava sem saída para baixo: ela volta a aparecer */
+  for (const k of p.a) if (!p.b.includes(k) && porTem(p, ...k.split(',').map(Number)) === 'escada') p.b.push(k);
+  const A0 = new Set(p.a),
     rows = [];
   for (let y = 0; y < POR.h; y++) {
     let r = '';
@@ -1020,6 +1022,8 @@ function porCava(x, y) {
   p.q--;
   const abre = (a, b) => {
       const q = a + ',' + b;
+      /* a sala abre a terra em volta, mas não engole a escada nem o baú que estavam ali: eles ainda têm de ser cavados */
+      if ((a !== x || b !== y) && ['escada', 'bau'].includes(porTem(p, a, b))) return;
       if (a >= 3 && b >= 2 && a <= POR.w - 4 && b <= POR.h - 3 && !p.a.includes(q)) p.a.push(q);
     },
     X = x * T + 16,
@@ -1455,6 +1459,9 @@ setInterval(() => {
         festaBonus(m.ate);
         return;
       }
+      /* no meio da luta a janela tapava a tela: vira aviso no chat, como o convite de grupo */
+      if (PT || RUN || ARN || OL.pvp)
+        return log(`${m.from} está dando uma festa em casa! Quando terminar aqui, visite pela janela da casa.`, 'y');
       openWin(
         'Convite para festa',
         `<p><b>${esc(m.from)}</b> está dando uma festa em casa! Quem passar por lá ganha +10% de experiência e ouro por 30 minutos.</p><div class="acts"><button class="gbtn" id="hfY">Ir para a festa</button><button class="sbtn" data-x>Agora não</button></div>`,

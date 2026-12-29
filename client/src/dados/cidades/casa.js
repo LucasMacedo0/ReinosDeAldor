@@ -235,7 +235,7 @@ registerCity({
     { k: 'horta', x: 14, y: 21, i: 5 },
     { k: 'horta', x: 17, y: 21, i: 6 },
     { k: 'horta', x: 20, y: 21, i: 7 },
-    { k: 'pesca', x: 29, y: 21 },
+    { k: 'pesca', x: 27, y: 21 },
     { k: 'pesca', x: 33, y: 23 },
   ],
   npcs: [

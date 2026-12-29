@@ -29,7 +29,7 @@ const CHANCE = 0.3,
   LARG = 6,
   ALT = 4;
 /* procura um trecho de rocha maciça encostado num corredor ou numa sala. Devolve a porta, o retângulo e o mapa com a sala aberta */
-function plano(rows, semente) {
+function plano(rows, semente, M) {
   const H = rows.length,
     W = Math.max(...rows.map(r => r.length)),
     R = seeded(semente),
@@ -40,6 +40,7 @@ function plano(rows, semente) {
       if (ch(x, y) !== '#') continue;
       for (const s of [1, -1]) {
         if (!'.,'.includes(ch(x - s, y)) || ch(x - s, y - 1) === '#') continue;
+        if (M && [-1, 0, 1].every(j => M.blk[(y + j) * M.W + x - s])) continue; // tudo tapado na frente: ninguém chegaria à parede
         const x0 = s > 0 ? x + 1 : x - LARG,
           y0 = y - 1;
         let ok = true;
@@ -77,7 +78,7 @@ const serve = () =>
     if (!serve()) return;
     const sem = `sec:${RUN.d.id}:${RUN.floor}`;
     if (sorteio('sec', RUN.d.id, RUN.floor) > CHANCE) return;
-    const S = plano(RUN.fi.mapa, sem);
+    const S = plano(RUN.fi.mapa, sem, MAP);
     if (!S) return;
     MAP.sec = S;
     MAP.nodes.push({ k: 'oca', x: S.porta[0], y: S.porta[1], lbl: 'Parede oca', tx: 'O som é diferente das outras.' });

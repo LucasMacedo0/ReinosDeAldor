@@ -103,7 +103,7 @@ export function tpAvisos(s, r, L, a, t) {
       if (E.k === 'entrega' && t - T.t > TP_PRAZO_ENTREGA) continue;
       /* onde o herói está ao terminar: a encomenda acaba em outra cidade; o resto, no mapa onde começou */
       const na = String(a.map || '').startsWith('c:') ? a.map.slice(2) : '';
-      if (E.k === 'entrega' ? !TP_CIDADES.includes(na) || na === E.mapa : na !== E.mapa) continue;
+      if (E.k === 'entrega' ? !TP_CIDADES.includes(na) || na === E.mapa || T.pe !== na : na !== E.mapa) continue;
       a[onde] = null;
       tpFimEncontro(s, E);
       tpConta(s, { ...e, k: E.k, tag: E.mapa });

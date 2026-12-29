@@ -375,6 +375,8 @@ setInterval(() => {
   if (!naTorre()) {
     const h = $('torH');
     if (h && !h.hidden) h.hidden = true;
+    const b = $('torB'); // saiu por convite de grupo com a escolha da bênção aberta: ela ficava tapando a tela
+    if (b) b.remove();
     return;
   }
   if (RUN.fimT) return;
