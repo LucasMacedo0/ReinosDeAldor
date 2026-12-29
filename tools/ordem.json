@@ -201,6 +201,7 @@
  "client/src/jogo/mundo/rotas.js",
  "client/src/jogo/mundo/obras-valdoria.js",
  "client/src/jogo/mundo/obras-arredores.js",
+ "client/src/jogo/mundo/passagem.js",
  "client/src/motor/desenho/objetos-hd.js",
  "client/src/motor/desenho/estacoes.js",
  "client/src/interface/hud/arauto.js",

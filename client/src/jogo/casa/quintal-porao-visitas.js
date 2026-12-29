@@ -1,6 +1,6 @@
 import '../pets/lados.js'; // ordem de carga
 import { $, D4, T, cheb, clamp, esc, fmt, pick, pl, pls, ri } from '../../core/util.js';
-import { RELOGIO } from '../../core/relogio.js';
+import { RELOGIO, sorteio } from '../../core/relogio.js';
 import { calcStats, STATS, monStats } from '../../regras/atributos.js';
 import '../../regras/itens.js';
 import { CH, saveAcct, ACCT } from '../../servicos/conta.js';
@@ -92,7 +92,7 @@ import {
   collectAnimal,
   $set_collectAnimal,
 } from '../profissoes/animais.js';
-import { gameHour } from '../mundo/clima.js';
+import { gameHour, climaAgora, $set_climaAgora } from '../mundo/clima.js';
 import { cv, $set_area } from '../../motor/desenho/quadro.js';
 import { openWin, log, banner, uiCloseAll, uiPlaying, uiDead } from '../../interface/base.js';
 import { alertWin } from '../../interface/entrada/personagens.js';
@@ -103,7 +103,7 @@ import { olSend, OL, $set_olMap, olMap } from '../../rede/online.js';
 import { strHash } from '../../rede/dungeon-grupo.js';
 import { $set_socRecv, socRecv, needNet } from '../../rede/social.js';
 import { PT } from '../../rede/partidas.js';
-import { estMundo } from '../../motor/desenho/estacoes.js';
+import { EST_CLIMA, estMundo } from '../../motor/desenho/estacoes.js';
 /* =====================================================================
    A CASA (v60) — quintal que o jogador arruma, porão secreto, vitrine,
    pets soltos, estações do ano, festa e visitas.
@@ -414,6 +414,16 @@ const estacao = () => {
   if (e && e !== 'auto' && EST_N[e]) return e;
   return estMundo();
 };
+/* o tempo no quintal segue a estação dele: nevava em qualquer época do ano */
+{
+  const c0 = climaAgora;
+  $set_climaAgora(function () {
+    if (!casaMapa() || RELOGIO.clima()) return c0();
+    const [n, c] = EST_CLIMA.q[estacao()],
+      r = sorteio('clima', MAP.id, Math.floor(RELOGIO.agora() / 300000));
+    return r < n ? 'snow' : r < n + c ? 'rain' : 'clear';
+  });
+}
 const NEVEC = new Map();
 /* neve em cima de um objeto: cobre os primeiros pixels de cada coluna */
 function neveTopo(s, S, esp = 8) {

@@ -1,4 +1,4 @@
-import '../../jogo/mundo/obras-arredores.js'; // ordem de carga
+import '../../jogo/mundo/passagem.js'; // ordem de carga
 import { A } from '../../core/estado.js';
 import { $set_objSrc, objSrc, rFull, OBJC } from './objetos.js';
 import { GFX } from './quadro.js';

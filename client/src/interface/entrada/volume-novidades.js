@@ -89,6 +89,19 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    171,
+    'Caminho livre',
+    [
+      'Neve só no inverno: parou de nevar fora de época em Valdória e no quintal, e os castelos perdem a neve quando ela derrete.',
+      'Dungeons e Torre: pedra, barril e enfeite não deixam mais passagem apertada, onde o herói ficava preso.',
+      'Cidades: sumiram as paredes invisíveis, e não dá mais para atravessar casa, barraca e pedra.',
+      'Portas que ficavam tapadas por enfeite voltaram a abrir.',
+      'Garganta Congelada, Oficina Gelada e Neves Eternas: neve nova no chão, no lugar das manchas que pareciam nuvens.',
+      'Poças, rios e lava das cavernas ganharam margem de pedra.',
+      'Invasão em Nevália: os monstros não saem mais de dentro de uma casa.',
+    ],
+  ],
+  [
     170,
     'Janelas e guilda',
     [

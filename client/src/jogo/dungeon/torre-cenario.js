@@ -795,20 +795,14 @@ function enfeitaTerraco(M, d, rows, g, F, C) {
             );
     }
   /* objetos */
-  const { poe } = kitObjetos(M, ch, longe),
+  const { poe, marco } = kitObjetos(M, ch, longe, g),
     usado = [],
     espaco = (x, y, n) => !usado.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < n),
     [bx, by] = M.boss;
-  for (const [s, dx, dy, sc] of E.marco)
-    for (const k of [0, 1, 2, 3]) {
-      const x = bx + dx,
-        y = by + dy + k;
-      if (!piso(x, y) || M.blk[y * TOR_W + x] || ponte(x, y)) continue;
-      if (poe(s, x, y, sc, 1)) {
-        usado.push([x, y]);
-        break;
-      }
-    }
+  for (const [s, dx, dy, sc] of E.marco) {
+    const onde = marco(s, bx + dx, by + dy, sc, (x, y) => piso(x, y) && !M.blk[y * TOR_W + x] && !ponte(x, y));
+    if (onde) usado.push(onde);
+  }
   const V = [];
   for (let y = 2; y < TOR_H - 2; y++)
     for (let x = 2; x < TOR_W - 2; x++) {

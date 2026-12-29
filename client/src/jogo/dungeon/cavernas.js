@@ -73,9 +73,43 @@ function mancha(c, x, y, r, cor, a, modo) {
   if (modo) c.globalCompositeOperation = 'source-over';
 }
 
+/* neve acumulada no chão: montinho baixo, de borda macia, com sombra azulada embaixo. O desenho antigo parecia uma nuvem parada */
+function neve(c, tx, ty) {
+  const R = semente('neve:' + tx + ':' + ty),
+    X = tx * T + 16,
+    Y = ty * T + 16,
+    B = [];
+  for (let i = 0; i < 15; i++) {
+    const a = R() * 6.283,
+      d = Math.sqrt(R());
+    B.push([X + Math.cos(a) * d * 40, Y + Math.sin(a) * d * 17, 13 + R() * 11]);
+  }
+  const borrao = (cor, al, dy, k) => {
+    for (const [x, y, r] of B) {
+      c.save();
+      c.translate(x, y + dy);
+      c.scale(1, 0.56);
+      const G = c.createRadialGradient(0, 0, 0, 0, 0, r * k);
+      G.addColorStop(0, rgba(cor, al));
+      G.addColorStop(0.55, rgba(cor, al * 0.7));
+      G.addColorStop(1, rgba(cor, 0));
+      c.fillStyle = G;
+      c.fillRect(-r * k, -r * k, r * k * 2, r * k * 2);
+      c.restore();
+    }
+  };
+  borrao([38, 62, 98], 0.16, 4, 1.12);
+  borrao([206, 224, 240], 0.34, 0, 1);
+  borrao([246, 251, 255], 0.3, -2.5, 0.62);
+  for (let i = 0; i < 12; i++) {
+    c.fillStyle = `rgba(255,255,255,${0.45 + R() * 0.45})`;
+    c.fillRect(X + (R() - 0.5) * 78, Y + (R() - 0.5) * 32, 1, 1);
+  }
+}
+
 /* coloca objetos sem fechar caminho: cada peça só fica se todo o resto continuar ligado ao começo.
    ch(x, y) = letra do mapa; longe(x, y, n) = a n quadros do começo, da saída e do chefe */
-function kitObjetos(M, ch, longe) {
+function kitObjetos(M, ch, longe, c) {
   const W = M.W,
     H = M.H;
   const conta = () => {
@@ -94,6 +128,23 @@ function kitObjetos(M, ch, longe) {
       }
       return n;
     },
+    /* a peça deixaria só um quadro para passar onde antes cabiam dois ou mais? Era aí que o herói enroscava em pedra e barril */
+    solto = (x, y) => !'#T~'.includes(ch(x, y)),
+    aperta = F =>
+      F.some(([a, b]) =>
+        [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ].some(([dx, dy]) => {
+          const X = a + dx,
+            Y = b + dy,
+            livre = (p, q) => solto(p, q) && !M.blk[q * W + p];
+          if (!livre(X, Y) || livre(X + dx, Y + dy) || livre(X - dx, Y - dy)) return false;
+          return livre(X + dy, Y + dx) && livre(X - dy, Y - dx);
+        }),
+      ),
     poe = (s, x, y, sc = 1, forca = 0) => {
       const S = objSrc(s);
       if (!S || !S.r) return false;
@@ -109,16 +160,29 @@ function kitObjetos(M, ch, longe) {
         if (F.some(([a, b]) => !'.,'.includes(ch(a, b)) || !longe(a, b, forca ? 2 : 3))) return false;
         const n = conta();
         for (const [a, b] of F) M.blk[b * W + a] = 1;
-        if (conta() !== n - F.length) {
+        if ((forca < 2 && aperta(F)) || conta() !== n - F.length) {
           for (const [a, b] of F) M.blk[b * W + a] = 0;
           return false;
         }
+      }
+      if (c && s === 'x:ch_neve_monte') {
+        neve(c, x, y);
+        return true;
       }
       M.objs.push(o);
       if (s.startsWith('d:')) decoAnim(M, s, x * T, y * T);
       return true;
     };
-  return { conta, poe };
+  /* o marco do chefe entra sempre: procura um lugar folgado em volta do ponto certo e, se não houver, fica no próprio ponto */
+  const marco = (s, x, y, sc, vale) => {
+    for (const forca of [1, 2])
+      for (let r = 0; r <= (forca === 1 ? 4 : 2); r++)
+        for (let dy = -r; dy <= r; dy++)
+          for (const dx of r === Math.abs(dy) ? [0] : [r - Math.abs(dy), Math.abs(dy) - r])
+            if (vale(x + dx, y + dy) && poe(s, x + dx, y + dy, sc, forca)) return [x + dx, y + dy];
+    return null;
+  };
+  return { conta, poe, marco };
 }
 
 /* rows = mapa em texto; c = tela do chão; TI = textura do tema */
@@ -164,13 +228,23 @@ function pintaCaverna(M, d, rows, c, TI) {
 
   /* ---------- borda de pedra: esconde o quadriculado da parede ---------- */
   const alto = tintaPedra(c, TI, 256),
-    face = tintaPedra(c, TI, 512);
+    face = tintaPedra(c, TI, 512),
+    RM = semente('margem:' + d.cav + ':' + (d.andar | 0));
   for (let y = 1; y < H - 1; y++)
     for (let x = 1; x < W - 1; x++) {
       if (par(x, y)) continue;
       const px = x * T,
         py = y * T,
         liq = ch(x, y) === '~';
+      /* margem da poça e do rio: pedrinhas quebram o corte reto do quadro */
+      if (liq && ch(x, y - 1) !== '~' && !par(x, y - 1))
+        for (let n = 0; n < 4; n++) pedra(c, RM, px + n * 9 + RM() * 5, py + 1 + RM() * 4, 2.6 + RM() * 3, face);
+      if (liq && ch(x, y + 1) !== '~' && !par(x, y + 1))
+        for (let n = 0; n < 4; n++) pedra(c, RM, px + n * 9 + RM() * 5, py + 31 - RM() * 4, 2.6 + RM() * 3, face);
+      for (const s of [-1, 1])
+        if (liq && ch(x + s, y) !== '~' && !par(x + s, y))
+          for (let n = 0; n < 4; n++)
+            pedra(c, RM, px + 16 + s * (15 - RM() * 4), py + n * 9 + RM() * 5, 2.6 + RM() * 3, face);
       if (par(x, y - 1) && !liq)
         for (let n = 0; n < 2; n++) if (R() < 0.55) pedra(c, R, px + R() * 32, py + 1 + R() * 5, 2.4 + R() * 4, face);
       for (const s of [-1, 1])
@@ -199,23 +273,15 @@ function pintaCaverna(M, d, rows, c, TI) {
 
   if (d.soChao) return;
   /* ---------- objetos ---------- */
-  const { poe } = kitObjetos(M, ch, longe),
+  const { poe, marco } = kitObjetos(M, ch, longe, c),
     usado = [],
     espaco = (x, y, n) => !usado.some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) < n);
 
   /* o marco do salão do chefe entra primeiro */
   const [bx, by] = M.boss || M.start;
   for (const [s, dx, dy, sc] of C.marco) {
-    /* se o lugar certo for parede, procura o chão mais perto na mesma coluna */
-    for (const k of [0, 1, -1, 2]) {
-      const x = bx + dx,
-        y = by + dy + k;
-      if (!chao(x, y) || M.blk[y * W + x]) continue;
-      if (poe(s, x, y, sc, 1)) {
-        usado.push([x, y]);
-        break;
-      }
-    }
+    const onde = marco(s, bx + dx, by + dy, sc, (x, y) => chao(x, y) && !M.blk[y * W + x]);
+    if (onde) usado.push(onde);
   }
   /* trilhos da mina, nos trechos retos */
   if (C.trilho) {

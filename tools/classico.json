@@ -111,6 +111,7 @@
  "public/js/game/cidades46.js": "client/src/jogo/mundo/valdoria-principal.js",
  "public/js/game/valdoria101.js": "client/src/jogo/mundo/obras-valdoria.js",
  "public/js/game/obras102.js": "client/src/jogo/mundo/obras-arredores.js",
+ "public/js/game/passagem171.js": "client/src/jogo/mundo/passagem.js",
  "public/js/game/rotas96.js": "client/src/jogo/mundo/rotas.js",
  "public/js/game/reinos.js": "client/src/jogo/mundo/castelos.js",
  "public/js/game/interior.js": "client/src/jogo/mundo/interiores.js",

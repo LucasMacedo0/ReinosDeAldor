@@ -1007,3 +1007,4 @@ function rotaMons() {
     return d;
   });
 }
+export { ROTAS };

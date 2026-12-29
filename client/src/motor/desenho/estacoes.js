@@ -282,6 +282,24 @@ const EST_FOLHA =
     /^(house|temple|x:casa_(?!cogumelo|nevada)|x:sobrado|x:cabana|x:capela|x:ferraria|x:celeiro|x:moinho|x:torre_vigia|x:torre_mago|x:coreto|x:poco_coberto|x:estabulo|x:galinheiro|x:casinha_c|x:silo|x:torre_relogio|x:castelo_|x:torre_muralha|x:iurta|x:tenda|x:barraca|tent|stall|x:banca)/,
   EST_BORDA =
     /^(x:muralha|x:muro|x:portao|x:guarita|x:estatua|x:fonte|x:banco|x:cerca|x:carr|x:lenha|x:tronco|x:barris|x:caixas|x:sacos|x:obelisco|x:poste|x:canhao|x:arvore_morta|x:palicada|x:mr_|x:cr_|x:es_|x:arco_|x:en_(banco|mesa|fonte|totem|circulo|dolmen|carrinho)|x:quartel|x:quadro|x:placa|fenceH|hay|carts|crates|barrels|bench|boulder|rcluster|mboulder|anvil|well|lamp|fountain|pillar|lion|goddess)/;
+/* castelo e muralhas de Valdória vêm com neve no próprio desenho: fora do inverno ela derrete e aparece a pedra */
+const EST_GELO = /^x:(muralha_gelo|muralha_v_gelo|torre_muralha_gelo|portao_castelo_gelo|castelo_nevalia)$/;
+function derrete(a, w, h) {
+  for (let o = 0; o < w * h * 4; o += 4) {
+    if (a[o + 3] < 40) continue;
+    const r = a[o],
+      g = a[o + 1],
+      b = a[o + 2],
+      l = r * 0.3 + g * 0.59 + b * 0.11;
+    if (l < 150 || b < r - 4) continue; // só o branco azulado da neve; janela, tocha e bandeira ficam como estão
+    const k = clamp((l - 150) / 45, 0, 1) * clamp((34 - (b - r)) / 12, 0, 1),
+      n = 0.9 + vruido(((o / 4) % w) / 5, Math.floor(o / 4 / w) / 4) * 0.28,
+      z = (62 + (l - 150) * 0.42) * n;
+    a[o] += (z * 1.0 - r) * k;
+    a[o + 1] += (z * 1.03 - g) * k;
+    a[o + 2] += (z * 1.02 - b) * k;
+  }
+}
 /* cores de cada árvore no outono e quem floresce na primavera */
 const E_OUT = [
     [1.75, 0.78, 0.3],
@@ -311,6 +329,7 @@ function estSprite(s, e, a, w, h, k0 = 1) {
     out = /^maple/.test(s) ? E_OUT[2] : E_OUT[H0 % 5],
     fl = Object.keys(E_FLOR).find(k => s.startsWith(k)),
     seed = H0 % 97;
+  if (e !== 'inverno' && EST_GELO.test(s)) return derrete(a, w, h);
   const rasteira = /^(mixed|bush|flowering|tgrass|planted|x:cerca_viva|x:trigo)/.test(s);
   if (folha && !(e === 'inverno' && /^x:trigo/.test(s)))
     for (let y = 0; y < h; y++)
@@ -439,10 +458,10 @@ function estHD(s, hd) {
         ESTC.ok.has(s) ||
         s.startsWith('d:') ||
         s.startsWith('x:ch_') ||
-        !(EST_FOLHA.test(s) || (e === 'inverno' && (EST_TETO.test(s) || EST_BORDA.test(s))))
+        !(EST_FOLHA.test(s) || (e === 'inverno' ? EST_TETO.test(s) || EST_BORDA.test(s) : EST_GELO.test(s)))
       )
         continue;
-      if (e === 'verao' && !/^cherry/.test(s)) continue;
+      if (e === 'verao' && !/^cherry/.test(s) && !EST_GELO.test(s)) continue;
       const S = s0(s);
       if (!S || S.im === VAZIA9) continue;
       const i = S.r.at || (s[1] === ':' ? 1 : 0);
@@ -495,7 +514,7 @@ function estHD(s, hd) {
 /* ---------- clima de cada estação ---------- */
 const EST_CLIMA = {
   q: { inverno: [0.45, 0], primavera: [0, 0.24], verao: [0, 0.1], outono: [0, 0.34] },
-  f: { inverno: [0.8, 0], primavera: [0.06, 0.2], verao: [0, 0.08], outono: [0.22, 0.18] },
+  f: { inverno: [0.8, 0], primavera: [0, 0.24], verao: [0, 0.08], outono: [0.22, 0.18] },
 }; // [chance de neve, chance de chuva] · q = cidades comuns, f = Valdória
 {
   const c0 = climaAgora;
@@ -607,4 +626,4 @@ setInterval(() => {
   estViE = m;
 }, 900);
 
-export { ESTC, estSprite, EST_BORDA, EST_TETO, EST_FOLHA, estDe, estMundo, EST_NOME, estVale, EST_ORD };
+export { EST_CLIMA, ESTC, estSprite, EST_BORDA, EST_TETO, EST_FOLHA, estDe, estMundo, EST_NOME, estVale, EST_ORD };
