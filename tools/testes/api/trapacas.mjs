@@ -574,7 +574,6 @@ await caso('encantar, refinar, equipar e guardar no baú não são corrigidos', 
     { stat: 'hp', v: 4, n: 'y' },
   ];
   c.inv[0].ref = 1;
-  c.inv[0].sock = [null, null];
   c.gold -= 500;
   c.eq = { arma: c.inv[0] };
   c.house = { lvl: 1, chest: [c.inv[1]] };

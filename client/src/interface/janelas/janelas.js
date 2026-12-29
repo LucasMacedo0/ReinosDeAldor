@@ -527,8 +527,9 @@ $set_openProf(function (kind) {
           x =>
             (x.onclick = () => {
               const [id, q] = x.dataset.cr.split(':'),
-                r = RECIPES[profTab].find(z => z.id === id),
-                n = Math.min(+q, max(r));
+                r = (RECIPES[profTab] || []).find(z => z.id === id); // já trocou de aba: o botão antigo não vale
+              if (!r) return;
+              const n = Math.min(+q, max(r));
               if (n < 1 || PR[profTab].l < r.lvl) return;
               for (const [m, k] of Object.entries(r.need)) CH.mats[m] -= k * n;
               if (r.give.pot) CH[r.give.pot === 'h' ? 'ph' : 'pm'] += r.give.n * n;
@@ -848,6 +849,7 @@ $set_openPets(async function (shop) {
             re();
           },
           poe: () => {
+            if (!petItens().includes(sel)) return re(); // clique repetido: a peça já saiu da mochila
             const v = eq[sel.s];
             eq[sel.s] = sel;
             CH.pets.itens = petItens().filter(i => i !== sel);
@@ -858,6 +860,7 @@ $set_openPets(async function (shop) {
           },
           tira: () => {
             if (petItens().length >= PET_MAX) return alertWin('A mochila dos pets está cheia.');
+            if (eq[sel.s] !== sel) return re();
             delete eq[sel.s];
             petItens().push(sel);
             troca();
@@ -865,6 +868,7 @@ $set_openPets(async function (shop) {
           },
           ref: () => {
             const c = petCusto(sel);
+            if ((sel.ref || 0) >= PET_REF) return;
             if (CH.gold < c.ouro || (CH.mats.fragmento || 0) < c.fragmento) return;
             CH.gold -= c.ouro;
             CH.mats.fragmento -= c.fragmento;
@@ -874,6 +878,7 @@ $set_openPets(async function (shop) {
             re();
           },
           ven: () => {
+            if (!petItens().includes(sel)) return re();
             CH.gold += petVenda(sel);
             CH.pets.itens = petItens().filter(i => i !== sel);
             petPk = null;
@@ -885,7 +890,7 @@ $set_openPets(async function (shop) {
               .filter(i => i !== sel && i.s === sel.s && i.r === sel.r)
               .sort((a, c) => a.ref - c.ref)
               .slice(0, 2);
-            if (g.length < 2) return;
+            if (g.length < 2 || !petItens().includes(sel) || sel.r >= 5) return;
             CH.pets.itens = petItens().filter(i => !g.includes(i) && i !== sel);
             const n = { u: sel.u, s: sel.s, r: sel.r + 1, ref: Math.max(sel.ref - 2, 0) };
             CH.pets.itens.push(n);

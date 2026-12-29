@@ -1,7 +1,8 @@
 /* v158: cada trapaça pelo salvamento tem dois lados aqui: quem inventa perde, quem pagou não perde nada.
    npx esbuild tools/testes/regras/trapacas-salvo.mjs --bundle --platform=node --format=esm --external:cloudflare:workers --outfile=/tmp/le.mjs && node /tmp/le.mjs */
 import { saveAccount } from '../../../server/servicos/salvamento.js';
-import { wheelFor } from '../../../server/regras.js';
+import { petCusto, wheelFor } from '../../../server/regras.js';
+import { lookLimpo } from '../../../server/comum/texto.js';
 import { Sobrevivencia, SV } from '../../../client/src/compartilhado/sobrevivencia-motor.js';
 import { Muralha } from '../../../client/src/compartilhado/muralha-motor.js';
 import { Traidor } from '../../../client/src/compartilhado/traidor-motor.js';
@@ -270,6 +271,69 @@ ok(SV.golpe > 0.8, 'golpear não trava o passo');
     c => (c.gold += 1),
   );
   ok(r.buffs.length === 1, 'bônus que já estava valendo continua');
+}
+{
+  /* abrir o segundo engaste custa 100 mil no altar: quem pagou fica com ele, quem só escreveu não */
+  const arma = {
+      uid: 1,
+      slot: 'arma',
+      cls: 'mago',
+      r: 2,
+      ilvl: 1,
+      main: { atk: 5 },
+      aff: [],
+      ref: 0,
+      sock: [null],
+      set: null,
+      name: 'Cajado',
+    },
+    novato = heroi({ lvl: 1, gold: 15e4, fichas: 0, inv: [arma] });
+  r = await salva(novato, c => {
+    c.inv[0].sock = [null, null];
+    c.gold -= 1e5;
+  });
+  ok(r.inv[0].sock.length === 2 && r.gold === 5e4, 'engaste pago fica, sem cobrar de novo');
+  r = await salva(heroi({ lvl: 1, gold: 5000, fichas: 0, inv: [arma] }), c => (c.inv[0].sock = [null, null]));
+  ok(r.inv[0].sock.length === 1, 'engaste escrito de graça no nível 1 não entra');
+}
+/* v169: peça de pet, atributo que cresce devagar e cores do visual */
+{
+  const peca = (u, r, ref) => ({ u, s: 'arma', r, ref }),
+    rico = heroi({
+      gold: 5e7,
+      pets: { owned: { gato: { lvl: 50, eq: {} } }, active: 'gato', itens: [peca('a1', 5, 0)] },
+    });
+  r = await salva(rico, c => {
+    c.pets.itens[0].ref = 10;
+  });
+  const cobrou = 5e7 - r.gold;
+  ok(
+    r.pets.itens[0].ref < 10 || cobrou > 1e6,
+    `peça de pet +10 escrita no salvamento é cobrada (${Math.round(cobrou)})`,
+  );
+  r = await salva(rico, c => {
+    c.pets.itens[0].ref = 1;
+    c.gold -= petCusto({ r: 5, ref: 0 }).ouro;
+    c.fragmento = 0;
+  });
+  ok(
+    r.pets.itens[0].ref === 1 && 5e7 - r.gold <= petCusto({ r: 5, ref: 0 }).ouro * 1.01,
+    'peça de pet refinada e paga não custa duas vezes',
+  );
+  const tres = heroi({
+    pets: {
+      owned: { gato: { lvl: 50, eq: {} } },
+      active: 'gato',
+      itens: [peca('b1', 2, 0), peca('b2', 2, 0), peca('b3', 2, 0)],
+    },
+  });
+  r = await salva(tres, c => (c.pets.itens = [peca('b4', 3, 0)]));
+  ok(r.gold === tres.gold && r.pets.itens.length === 1, 'fundir três peças de pet não custa nada a mais');
+  const L = lookLimpo({ hairC: '"><img>', skin: '#aabbcc', tt: 'x<b>' });
+  ok(
+    L.hairC === '#808080' && L.skin === '#aabbcc' && !/[<>]/.test(L.tt),
+    'cor inventada no visual vira cinza e a de verdade fica',
+  );
 }
 console.log(mal ? `${mal} falharam` : 'tudo certo');
 process.exit(mal ? 1 : 0);

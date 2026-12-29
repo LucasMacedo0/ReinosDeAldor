@@ -14,6 +14,7 @@ import { nivelDe, xpTotal } from './conferencia/nivel.js';
 import { MINA, foraMax, matador, ritmo, xpMob } from './conferencia/ritmo.js';
 import { prazos } from './conferencia/prazos.js';
 import { efeitos } from './conferencia/efeitos.js';
+import { petPecas } from './conferencia/pet-pecas.js';
 import { miudos } from './conferencia/miudos.js';
 import { pic, profTot, riqueza, vCusto, vItem, vMat, vMit, vRef } from './conferencia/valor.js';
 
@@ -45,6 +46,9 @@ function trajeDevolve(ant, c) {
    b = caixinha guardada · dt em segundos · o = { tab, ev, loc0, off, doado, cassino, ajuda, andarMax } */
 export function confere(c, ant, b, now, o) {
   dgConverte(ant);
+  /* marcas de versão do personagem: servem para converter uma vez só. Voltar a marca dava pontos da roda de volta de graça */
+  for (const k of ['wv', 'nv46']) if (num(ant[k]) > 0) c[k] = ant[k];
+  if (num(c.dv) > num(ant.dv)) c.dv = ant.dv;
   dgConverte(c);
   limpa(ant, now);
   for (const k of ['x', 'w', 'xo', 'wo', 'r4', 'r5', 'f', 'h', 'p', 'tw', 'td', 'mi', 'dv', 'gd', 'esp'])
@@ -90,7 +94,7 @@ export function confere(c, ant, b, now, o) {
   const R = [ritmo(fa, L0, loc, o.tab, ev, o.ajuda), ritmo(fa, L0, o.loc0, o.tab, ev, o.ajuda)],
     rx = Math.max(R[0].x, R[1].x),
     P = c.prof || {},
-    wb = 150 + Math.min(60, num(P.pesca && P.pesca.l)) * 9 + 5 * (L0 + 10),
+    wb = 150 + Math.min(60, num(P.pesca && P.pesca.l)) * 9 + 0.5 * (L0 + 10), // missões, porão e baús do dia somam umas duas horas disto, e a sobra guardada cobre tudo de uma vez. Com 5, ficar parado na praça rendia mais que dungeon
     pr = P.min || {},
     pl = Math.min(num(pr.l) || 1, (num(((ant.prof || {}).min || {}).l) || 1) + 10),
     pk = pic(ant),
@@ -125,7 +129,15 @@ export function confere(c, ant, b, now, o) {
   const ej = Array.isArray(o.ej) ? o.ej.map(num) : [0, 0],
     antes = num(b.t),
     fora =
-      1 - (now > antes ? clampN(Math.min(now, ej[1]) - Math.max(antes, ej[0]), 0, now - antes) / (now - antes) : 0),
+      1 -
+      (now > antes
+        ? clampN(
+            Math.max(0, Math.min(now, ej[1]) - Math.max(antes, ej[0])) + (ej[0] > antes ? num(ej[2]) : 0),
+            0,
+            now - antes,
+          ) /
+          (now - antes)
+        : 0),
     C0 = ritmo(fa, L0, null, o.tab, ev, 0);
   b.x = Math.min(maxX, num(b.x) + (rx * fora + Math.min(rx, C0.x) * (1 - fora)) * dt);
   b.w = Math.min(maxW, num(b.w) + (rw * fora + Math.min(rw, wm + wb) * (1 - fora)) * dt);
@@ -206,12 +218,13 @@ export function confere(c, ant, b, now, o) {
   }
   /* missões da história: o prêmio entra quando o passo é cumprido */
   const st0 = ant.story || {},
-    st1 = c.story && typeof c.story === 'object' ? c.story : (c.story = { c: 0, p: 0, prog: 0 }),
-    pos = s => {
-      let n = 0;
-      for (let i = 0; i < Math.min(num(s.c), STORY.length); i++) n += STORY[i].passos.length;
-      return n + num(s.p);
-    };
+    st1 = c.story && typeof c.story === 'object' ? c.story : (c.story = { c: 0, p: 0, prog: 0 });
+  for (const k of ['c', 'p']) st1[k] = Math.max(0, Math.floor(num(st1[k])));
+  const pos = s => {
+    let n = 0;
+    for (let i = 0; i < Math.min(num(s.c), STORY.length); i++) n += STORY[i].passos.length;
+    return n + num(s.p);
+  };
   let a0 = pos(st0),
     a1 = pos(st1),
     hist = 0;
@@ -411,6 +424,7 @@ export function confere(c, ant, b, now, o) {
   }
   /* riqueza */
   c.gold = Math.max(0, num(c.gold));
+  evo += petPecas(c, ant, b, dr);
   for (const k of ['ph', 'pm', 'fichas']) if (c[k] != null) c[k] = clampN(c[k], 0, 1e9);
   for (const q of ['mats', 'gems']) {
     if (!c[q] || typeof c[q] !== 'object') c[q] = {};

@@ -54,6 +54,7 @@ $('dlgGo').onclick = () => {
 addEventListener(
   'keydown',
   e => {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target && e.target.tagName)) return; // escrevendo no chat: espaço e Enter são da mensagem
     if (DLG && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       e.stopImmediatePropagation();

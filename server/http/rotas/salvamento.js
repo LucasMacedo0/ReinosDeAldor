@@ -1,5 +1,5 @@
 /* Rotas de salvamento: salvar, entrar com um personagem, cópias de segurança e restauração. */
-import { CHAR_ID, CONTRATO_CLS, CONTRATO_MS, MAX_CHARS, MAX_SAVE, OFF_MAX } from '../../config.js';
+import { CHAR_ID, MAX_CHARS, MAX_SAVE, OFF_MAX } from '../../config.js';
 import { body } from '../../comum/pedido.js';
 import { err, json } from '../../comum/resposta.js';
 import { clip } from '../../comum/texto.js';
@@ -72,7 +72,7 @@ async function entraNoJogo({ req, env, u }) {
     now = Date.now();
   if (!CHAR_ID.test(id)) return err('Inválido.');
   const r = await env.DB.prepare(
-    "SELECT srv, updated, json_extract(data, '$.party.members') AS pm, json_extract(data, '$.afkMine') AS am FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+    "SELECT srv, updated, json_extract(data, '$.afkMine') AS am FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
   )
     .bind(u.id, id)
     .first();
@@ -86,13 +86,7 @@ async function entraNoJogo({ req, env, u }) {
     out = { el: 0, xps: 0, kps: 0, agora: now, fz: B.agora, foi: 0 };
   let ct = o.ct;
   const cx = o.b && o.b.t ? `, '$.b.t', ${Math.floor(Math.max(+o.b.t || 0, now - 180e3))}` : ''; // o tempo com o jogo fechado não vale também como tempo jogado
-  if (!ct) {
-    ct = [];
-    try {
-      for (const m of JSON.parse(r.pm || '[]').slice(0, 4))
-        if (m && CONTRATO_CLS.includes(m.cls)) ct.push({ n: clip(m.name, 24), c: m.cls, u: now + CONTRATO_MS });
-    } catch (e) {}
-  } // quem já tinha aventureiros ganha um último contrato de 2 horas
+  if (!ct) ct = []; // a troca para contratos foi na v53. Aceitar a lista do salvamento dava quatro aventureiros de graça a cada personagem novo
   ct = ct.filter(q => q.u > now);
   const novo = { ...(run || { on: 0 }), t: now };
   if (el >= 60e3 && ((run && run.on) || r.am || !run)) {

@@ -81,7 +81,7 @@ export const PP = Object.fromEntries(PETS.map(p => [p.id, p.price || 0]));
 const ORE = { carvao: 4, cobre: 8, ferro: 12, prata: 25, ouro: 50, mitril: 80, cristal: 60, adamantita: 150 };
 export const vMat = (k, L) =>
   tem(ORE, k) ? Math.max(PRECO[k], ORE[k] * (1 + L * 0.05)) : tem(PRECO, k) ? PRECO[k] : 15;
-const PICARETA = [0, 800, 6000, 4e4, 25e4, 1.5e6];
+const PICARETA = [0, 800, 6800, 46800, 296800, 1796800]; // somadas: pular direto para a última saía mais barato
 export const PIC_NV = [0, 0, 15, 40, 90, 200];
 export const pic = c => clampN(c.tools && c.tools.picareta, 0, 5) | 0;
 

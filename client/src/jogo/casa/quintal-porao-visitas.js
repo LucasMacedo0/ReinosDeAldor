@@ -934,9 +934,11 @@ function porMapa() {
 }
 async function openPorao() {
   if (visSo()) return;
+  const M0 = MAP;
   if (!A.theme.mina) A.theme.mina = await img('assets/dungeon/mina.webp?v=34');
   if (!A.theme.cripta) A.theme.cripta = await img('assets/dungeon/cripta.webp?v=34');
   await ensureSprites(MOB_POR.map(k => MONSTERS[k].spr));
+  if (MAP !== M0 || !CH || !P || RUN) return; // saiu dali enquanto as imagens carregavam
   $set_MAP(porMapa());
   $set_MONS([]);
   $set_ALLY([]);
@@ -1289,7 +1291,7 @@ async function visita(uid) {
   if (!needNet()) return;
   let r;
   try {
-    r = await api('casa?u=' + uid);
+    r = await api('casa?u=' + uid + '&eu=' + encodeURIComponent(CH.id));
   } catch (e) {
     return alertWin(e.message || 'Não foi possível visitar agora.');
   }

@@ -3,7 +3,9 @@ import { diaBR } from '../../comum/numeros.js';
 import { err, json } from '../../comum/resposta.js';
 import { tem } from '../../comum/tabela.js';
 import { clip } from '../../comum/texto.js';
+import { CHAR_ID } from '../../config.js';
 import { cobra, recusou } from '../cobranca.js';
+import { freio } from '../limites.js';
 import { BEN, EXP_MS, G_MAX, LOJA, METAS, benCusto, brasaoOk, doaMax, ouroG, tempoG, xpG } from '../guilda.js';
 import { ofensa } from '../moderacao.js';
 import { mundo } from '../mundo-vivo.js';
@@ -12,6 +14,7 @@ import { comprasDaSemana } from './contexto.js';
 
 async function edita({ env, u, b, now, DB, pp, toca, ok, gid, g, pode, nao }) {
   if (!pode(3)) return nao;
+  if (freio('ge' + u.id, 12, 60e3)) return err('Muitas mudanças seguidas. Espere um minuto.', 429); // cada uma faz a guilda inteira recarregar
   const Q = [];
   if ('aviso' in b) {
     const t = clip(b.aviso, 240)
@@ -140,6 +143,12 @@ async function compra({ u, b, m, now, one, run, ok, gid, g }) {
   const it = LOJA.find(x => x[0] === b.item);
   if (!it) return err('Item inválido.');
   if (g.lvl < it[4]) return err(`A guilda precisa do nível ${it[4]}.`);
+  /* o elixir fica anotado no personagem: sem um personagem salvo, as moedas iam embora e o efeito não valia */
+  if (
+    it[6].buff &&
+    !(await one('SELECT 1 AS x FROM chars WHERE user_id = ? AND id = ? AND deleted = 0', u.id, String(b.id || '')))
+  )
+    return err('Espere o personagem ser salvo e tente de novo.');
   if (it[7]) {
     const c = await one('SELECT lvl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0', u.id, String(b.id || ''));
     if (!c || c.lvl < it[7]) return err(`Seu personagem precisa do nível ${it[7].toLocaleString('pt-BR')}.`);
@@ -187,7 +196,14 @@ async function meta({ u, b, m, now, run, ok, g }) {
   return r.meta.changes ? ok({ ganhou: M[1] }) : err('Tente de novo.');
 }
 
-async function expIni({ u, b, m, now, run, exped, livre }) {
+async function expIni({ u, b, m, now, one, run, exped, livre }) {
+  /* a expedição é de um personagem só. Sem dizer qual, ela valia para todos os da conta ao mesmo tempo */
+  const id = String(b.id || '');
+  if (
+    !CHAR_ID.test(id) ||
+    !(await one('SELECT 1 AS x FROM chars WHERE user_id = ? AND id = ? AND deleted = 0', u.id, id))
+  )
+    return err('Espere o personagem ser salvo e tente de novo.');
   const e = await exped(m),
     d = diaBR(now);
   if (e.ativa && !livre) return json({ fim: e.fim, agora: now });
@@ -198,7 +214,7 @@ async function expIni({ u, b, m, now, run, exped, livre }) {
     d,
     e.ms,
     now,
-    clip(b.id, 40),
+    id,
     u.id,
   );
   return json({ fim: now + EXP_MS - e.ms, agora: now });

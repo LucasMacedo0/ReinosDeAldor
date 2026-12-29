@@ -48,7 +48,8 @@ export const mensagensPresenca = {
       this.largaFilas(ws, a, '');
       a.duel = 0;
       a.tel = 0; // elites sorteadas, encomenda e encontro da temporada eram do outro personagem
-      a.tpc = a.tpk = a.via = null;
+      a.tpc = a.tpk = a.via = a.sai = null; // meia estrada andada com um não conta para o outro
+      if (this.tpL) this.tpL.delete(a.uid);
       a.ev = null; // pontos do evento da hora: o prêmio cresce com o nível de quem recebe
       this.info.delete(a.uid);
     }
@@ -254,12 +255,12 @@ export const mensagensPresenca = {
     if (to) {
       a.insp = to[1].uid;
       save();
-      this.send(to[0], { t: 'insp', id: a.uid });
+      this.send(to[0], { t: 'insp', id: a.fan ? 0 : a.uid }); // quem está invisível não se entrega ao olhar
     }
   },
   // enquanto a janela estiver aberta, cada troca de set chega na hora
   async inspr({ ws, a, m }) {
-    const to = this.all().find(([, b]) => b.uid === +m.to && b.insp === a.uid),
+    const to = this.all().find(([, b]) => (+m.to ? b.uid === +m.to : b.fan) && b.insp === a.uid),
       d = to ? await this.inspReal(a, small(m.d, 5000)) : null;
     if (to && d) this.send(to[0], { t: 'inspr', id: a.uid, lvl: a.lvl, d });
     else if (!to) this.send(ws, { t: 'inspf', id: +m.to });

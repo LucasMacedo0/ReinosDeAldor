@@ -4,7 +4,7 @@ import { CO_PREMIOS } from '../../../client/src/compartilhado/comitiva-motor.js'
 import { skinDona } from '../../../client/src/compartilhado/pet-skins.js';
 import { ARMA_Q, COS_Q, ESTILO_P, PET_EVOLVE, PET_Q, TIT_Q, ficha, pvpLimite } from '../../regras.js';
 import { tem } from '../../comum/tabela.js';
-import { clip, small } from '../../comum/texto.js';
+import { clip, lookLimpo, small } from '../../comum/texto.js';
 import { itensDe } from '../../servicos/conferencia/itens.js';
 import { TITULOS } from '../../servicos/titulos.js';
 import { nomeOk } from '../../servicos/nomes.js';
@@ -101,6 +101,7 @@ function donoTira(m, D) {
 export const Ficha = {
   /* o visual que os outros veem: título só da lista do jogo, e prêmio exclusivo de quest só para quem venceu (chars.srv.qs) */
   visual(a, m) {
+    if (m.look) lookLimpo(m.look);
     if (a.adm) return m;
     tpTira(m, a.tpo || [], a.sks);
     coTira(m, a.con || 0);

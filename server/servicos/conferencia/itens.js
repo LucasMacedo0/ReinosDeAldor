@@ -102,9 +102,15 @@ export const itensDe = c =>
 export function itemVelho(i, L) {
   const igual = a =>
       (a.set || null) === (i.set || null) &&
-      Object.keys(i.main || {}).every(k => tem(a.main, k) && num(i.main[k]) <= num(a.main[k]) * 1.001 + 0.01),
+      Object.keys(i.main || {}).every(k => tem(a.main, k) && num(i.main[k]) <= num(a.main[k]) + 1e-6),
     lim = Math.max(RARITIES[i.r].aff, ...L.map(a => (Array.isArray(a.aff) ? a.aff.length : 0)));
   let mal = false;
+  /* folga só para número arredondado, e sempre de volta ao valor guardado: um milésimo a mais por salvamento, salvando sem parar,
+     levava qualquer item ao máximo da raridade */
+  const perto = L.find(a =>
+    Object.keys(i.main || {}).every(k => tem(a.main, k) && num(i.main[k]) <= num(a.main[k]) * 1.001 + 0.01),
+  );
+  if (perto && !L.some(igual)) for (const k in i.main) i.main[k] = Math.min(num(i.main[k]), num(perto.main[k]));
   if (!L.some(igual)) {
     i.set = L[0].set || null;
     i.main = { ...L[0].main };

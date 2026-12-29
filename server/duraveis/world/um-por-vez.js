@@ -115,11 +115,18 @@ export const UmPorVez = {
     if (M.size > 600) M.delete(M.keys().next().value);
     this.ejGrava(a.uid, a.cid, ini, t + 35e3);
   },
+  /* [começo, fim, tempo das partidas anteriores que nenhum salvamento contou ainda]. Só com o último horário, bastava jogar várias
+     partidas sem salvar para o tempo das primeiras valer também como dungeon */
   ejGrava(uid, cid, t0, t1) {
+    const E = i => `COALESCE(json_extract(srv, '$.ej[${i}]'), 0)`,
+      B = "COALESCE(json_extract(srv, '$.b.t'), 0)";
     this.env.DB.prepare(
-      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.ej', json(?)) WHERE user_id = ? AND id = ?",
+      `UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.ej', json_array(?1, ?2,
+         CASE WHEN ${E(0)} = ?1 THEN ${E(2)}
+         ELSE (CASE WHEN ${E(0)} > ${B} THEN ${E(2)} ELSE 0 END) + MAX(0, MIN(${E(1)}, ?1) - MAX(${E(0)}, ${B})) END))
+       WHERE user_id = ?3 AND id = ?4`,
     )
-      .bind(JSON.stringify([t0, t1]), uid, cid)
+      .bind(t0, t1, uid, cid)
       .run()
       .catch(e => this.falha('evento: horário', e));
   },

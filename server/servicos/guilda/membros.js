@@ -48,7 +48,13 @@ async function cargo({ b, m, DB, one, pp, diz, nome, toca, ok, gid, pode, nao, a
   if (c === 3 && (await one('SELECT COUNT(*) AS n FROM guild_mem WHERE guild_id = ? AND cargo = 3', gid)).n >= 2)
     return err('A guilda pode ter até 2 sub-líderes.');
   await DB.batch([
-    pp('UPDATE guild_mem SET cargo = ? WHERE user_id = ? AND guild_id = ? AND cargo < 4', c, t.user_id, gid),
+    /* a conta de sub-líderes também na gravação: duas promoções juntas deixavam três */
+    pp(
+      'UPDATE guild_mem SET cargo = ?1 WHERE user_id = ?2 AND guild_id = ?3 AND cargo < 4 AND (?1 < 3 OR (SELECT COUNT(*) FROM guild_mem WHERE guild_id = ?3 AND cargo = 3 AND user_id <> ?2) < 2)',
+      c,
+      t.user_id,
+      gid,
+    ),
     ...diz(gid, `${await nome(t.user_id)} agora é ${CARGOS[c]}.`),
   ]);
   await toca(gid);
@@ -114,6 +120,7 @@ async function recado({ env, u, b, now, one, DB, pp, ok, gid, eu }) {
   if (txt.length < 2) return err('Escreva o recado.');
   if (ofensa(txt)) return err('Esse recado tem palavras que não são aceitas aqui.');
   if ((await mundo(env, { act: 'calado', uid: u.id })).ate > now) return err('Você está sem falar no momento.');
+  if (freio('gr' + u.id, 1, 5000)) return err('Espere um pouco antes de escrever outro recado.'); // dez pedidos no mesmo instante passavam todos pela conta de 30 s
   const ult = await one('SELECT MAX(ts) AS t FROM guild_mural WHERE guild_id = ? AND user_id = ?', gid, u.id);
   if (ult && ult.t && now - ult.t < 30e3) return err('Espere um pouco antes de escrever outro recado.');
   await DB.batch([

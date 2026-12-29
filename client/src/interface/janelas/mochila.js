@@ -455,7 +455,9 @@ function openBag() {
         if (q('#bQ')) {
           q('#bQ').oninput = e => {
             BAGF.q = e.target.value.toLowerCase().trim();
-            b.querySelectorAll('.igrid .it').forEach(c => (c.hidden = BAGF.q && !c.dataset.n.includes(BAGF.q)));
+            b.querySelectorAll('.igrid .it').forEach(
+              c => (c.hidden = !!BAGF.q && c.dataset.n != null && !c.dataset.n.includes(BAGF.q)),
+            );
           };
           q('#bQ').onchange = () => openBag();
         }

@@ -242,9 +242,14 @@ export const mensagensLabirinto = {
         party: a.party,
         dono: a.uid,
         ate: t + CONVITE,
-        quem: new Map(L.slice(0, LV.max).map(([, b]) => [b.uid, { n: b.name, ok: b.uid === a.uid ? 1 : 0 }])),
+        /* quem chamou vem primeiro: em grupo cheio ele podia ficar de fora da própria partida */
+        quem: new Map(
+          [[ws, a], ...L.filter(([, b]) => b.uid !== a.uid)]
+            .slice(0, LV.max)
+            .map(([, b]) => [b.uid, { n: b.name, ok: b.uid === a.uid ? 1 : 0 }]),
+        ),
       };
-      if (!N.quem.has(a.uid)) N.quem.set(a.uid, { n: a.name, ok: 1 });
+      this.largaFilas(ws, a, 'lb');
       this.lbC.set(a.party, N);
       N.rel = setTimeout(() => {
         try {

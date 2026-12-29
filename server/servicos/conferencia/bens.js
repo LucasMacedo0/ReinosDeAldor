@@ -68,6 +68,7 @@ export function bensLimpa(c, ant) {
     c.apr = structuredClone(ant.apr);
   if (c.rod != null) c.rod = Math.floor(clampN(c.rod, 0, RODS.length - 1));
   if (c.bait && (typeof c.bait !== 'object' || !BAITS.some(q => q.id === c.bait.id))) c.bait = null;
+  if (c.bait) c.bait.n = Math.floor(clampN(c.bait.n, 0, 1e6));
   const H = obj(c.house);
   if (H.st && typeof H.st === 'object')
     for (const k in H.st) {

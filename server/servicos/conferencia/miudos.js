@@ -24,6 +24,7 @@ import { diaTxt, semTxt } from '../../../client/src/compartilhado/dias.js';
 import { TP_PREMIOS } from '../../../client/src/compartilhado/temporada-regras.js';
 import { CO_PREMIOS } from '../../../client/src/compartilhado/comitiva-motor.js';
 import { LIVRO_DG, TITULOS } from '../titulos.js';
+import { lookLimpo } from '../../comum/texto.js';
 import { clampN, num, tem } from './base.js';
 import { ESTACAO } from './bens.js';
 import { itensDe } from './itens.js';
@@ -251,7 +252,9 @@ function missoes(c, ant, b, dr, now, { caiu, pescou }) {
       }
       const d =
           typeof q.d === 'string' && q.d <= diaTxt(now + 3 * MIN) && !(a.d && q.d < a.d) ? q.d : a.d || diaTxt(now),
-        seguia = a.d === d && num(a.ac) >= 1,
+        /* cumprida ontem e entregue hoje: vale a de ontem */
+        ontem = num(q.ac) === 2 && a.d && a.d < d && num(a.ac) === 1 && num(a.n) >= REI_Q[k],
+        seguia = ontem || (a.d === d && num(a.ac) >= 1),
         n0 = seguia ? num(a.n) : 0,
         teto = k === 'nevalia' ? n0 + caiu + fo : k === 'aurora' ? n0 + pescou + fo : REI_Q[k],
         n = int(q.n, 0, Math.min(REI_Q[k], teto)),
@@ -345,6 +348,7 @@ function aparencia(c, ant) {
   }
   const L = c.look;
   if (ehObj(L)) {
+    lookLimpo(L);
     for (const k in L)
       if (k.length > 20 || (typeof L[k] === 'string' && L[k].length > 60) || (L[k] && typeof L[k] === 'object'))
         delete L[k];
@@ -371,7 +375,11 @@ function aparencia(c, ant) {
   if (L && L.tt && !lista(c.tits).includes(L.tt)) L.tt = '';
   /* pet do Natal: só de quem derrotou o Krampus */
   const P = obj(obj(c.pets).owned);
-  if (P.rena && !obj(obj(ant.pets).owned).rena && !(num(obj(c.best).krampus) > 0)) {
+  if (
+    P.rena &&
+    !obj(obj(ant.pets).owned).rena &&
+    !(num(obj(c.best).krampus) > 0 && (num(obj(c.dung).natal) >= 9 || obj(c.loc).g))
+  ) {
     delete P.rena;
     if (c.pets.active === 'rena') c.pets.active = null;
   }
@@ -406,6 +414,7 @@ function mochila(c, ant) {
   for (const i of itensDe(c)) {
     for (const k in i) if (!ITEM.has(k)) delete i[k];
     if (i.lock != null) i.lock = !!i.lock;
+    for (const q of lista(i.aff)) if (q && q.n != null) q.n = LIMPO(q.n).slice(0, 24);
     const a = V.get(i.uid + '|' + i.slot),
       nome = LIMPO(i.name || 'Item').slice(0, 80);
     if (nome !== i.name) {

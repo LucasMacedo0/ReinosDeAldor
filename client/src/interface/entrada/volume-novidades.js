@@ -89,6 +89,20 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    169,
+    'Mais consertos',
+    [
+      'Quintal no inverno, noite de festa e Santuário: a tela não trava mais durante o dia.',
+      'Conversa: espaço e Enter voltaram a funcionar com uma história aberta.',
+      'Missão do rei: a que foi cumprida perto da meia-noite pode ser entregue no dia seguinte.',
+      'Roda: “Dividir por igual” com poucos pontos abre os anéis na ordem certa.',
+      'Pets: tocar duas vezes no botão não repete mais a troca, a venda ou a fusão de peças.',
+      'Guilda: o elixir comprado antes do primeiro salvamento não some mais com as moedas.',
+      'Mochila: a busca por nome não para mais no meio da lista.',
+      'Atalhos: fechar a janela no meio da troca de uma tecla não muda mais o atalho sozinho.',
+    ],
+  ],
+  [
     168,
     'Consertos por toda parte',
     [

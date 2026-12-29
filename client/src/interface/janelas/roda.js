@@ -96,8 +96,27 @@ function rodaIgual(ch) {
   const ns = wheelFor(ch.spec).filter(n => !LENTO[n.stat]),
     usado = () => Object.values(ch.wheel).reduce((a, b) => a + b, 0);
   let left = wheelPoints(ch.lvl) - usado();
+  /* com poucos pontos, primeiro abre os anéis de fora. Ponto em anel fechado voltava para o centro ao salvar */
+  const todos = wheelFor(ch.spec);
+  let fora = 4;
+  for (const r of [2, 3]) {
+    const tem = todos.filter(n => n.ring < r).reduce((a, n) => a + (ch.wheel[n.id] || 0), 0);
+    let falta = RING_REQ[r] - tem;
+    if (falta > left) {
+      fora = r;
+      break;
+    }
+    while (falta > 0) {
+      const L = ns.filter(n => n.ring < r && (ch.wheel[n.id] || 0) < n.max);
+      if (!L.length) break;
+      const n = L.reduce((a, b) => ((ch.wheel[b.id] || 0) < (ch.wheel[a.id] || 0) ? b : a));
+      ch.wheel[n.id] = (ch.wheel[n.id] || 0) + 1;
+      falta--;
+      left--;
+    }
+  }
   for (let q = 0; q < 8 && left > 0; q++) {
-    const L = ns.filter(n => (ch.wheel[n.id] || 0) < n.max);
+    const L = ns.filter(n => n.ring < fora && (ch.wheel[n.id] || 0) < n.max);
     if (!L.length) break;
     const k = Math.max(1, Math.floor(left / L.length));
     for (const n of L) {

@@ -883,10 +883,9 @@ const PREMIOS_REI = [
 function missaoRei(id) {
   const d = today(),
     Q = (CH.mrei = CH.mrei || {});
-  if (!Q[id] || (Q[id].d !== d && Q[id].ac !== 2)) {
-    if (!Q[id] || Q[id].d !== d) Q[id] = { d, n: 0, ac: 0 };
-  }
-  if (Q[id].ac === 2 && Q[id].d !== d) Q[id] = { d, n: 0, ac: 0 };
+  const M = REIS[id].miss;
+  /* virou o dia: missão nova. A que já estava cumprida espera ser entregue (antes, quem terminava perto da meia-noite perdia) */
+  if (!Q[id] || (Q[id].d !== d && !(Q[id].ac === 1 && Q[id].n >= M.q))) Q[id] = { d, n: 0, ac: 0 };
   return Q[id];
 }
 {
@@ -952,6 +951,7 @@ function openRei(n) {
           e.onclick = () => {
             if (q.n < M.q || q.ac !== 1) return;
             q.ac = 2;
+            q.d = today();
             CH.favor[id] = favorDe(id) + 1;
             giveReward(pr);
             log(`O rei agradece: ${fmt(pr.gold)} ouro, ${pl(pr.fichas, 'ficha', 'fichas')} e +1 favor.`, 'y');

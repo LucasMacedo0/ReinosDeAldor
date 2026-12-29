@@ -100,15 +100,15 @@ export function confereJogo(c, r, now, ed, kMax = 6, exped = true) {
   /* aventureiros: só fica quem tem contrato valendo */
   const p = c.party;
   if (p && Array.isArray(p.members)) {
-    const ct = o.ct ? o.ct.filter(q => q.u > now) : null;
-    if (ct) {
+    const ct = (o.ct || []).filter(q => q.u > now);
+    {
       p.members = p.members.filter(m => m && ct.some(q => q.n === m.name)).slice(0, 4);
       for (const m of p.members) {
         const q = ct.find(q => q.n === m.name);
         m.cls = q.c;
         m.ate = q.u;
       }
-    } else p.members = p.members.slice(0, 4);
+    }
   }
   /* ranks: poder com teto pelo nível, e o andar mais fundo já vencido (pelo nível dos monstros) */
   let pve = [0, '', 0];

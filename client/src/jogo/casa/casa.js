@@ -679,6 +679,7 @@ function openStation(id) {
                 [CRAFT_ORE[R - 1]]: 10 * R + Math.floor(CH.lvl / 10),
               };
             if (!canPay(c)) return;
+            if (CH.inv.length >= INV_MAX) return alertWin('Mochila cheia.');
             pay(c);
             const it = genItem(CH.lvl, CH.cls, { slot: sl, r: R });
             CH.inv.push(it);
@@ -770,7 +771,7 @@ function openStation(id) {
             const [i, q] = x.dataset.sm.split(':'),
               [a, b2] = ORE_UP[+i],
               n = q === 'all' ? Math.floor((CH.mats[a] || 0) / 5) : 1;
-            if (n < 1) return;
+            if (n < 1 || (CH.mats[a] || 0) < n * 5) return;
             CH.mats[a] -= n * 5;
             CH.mats[b2] = (CH.mats[b2] || 0) + n;
             sfx('hammer');

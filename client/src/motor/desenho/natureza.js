@@ -195,6 +195,7 @@ function blocoSombra(M, cx, cy, S, velho) {
   let tem = 0;
   g.imageSmoothingEnabled = true;
   for (const { o, b } of L) {
+    if (!o || !b) continue; // neve no telhado, luz da festa e portal de quest são desenhos avulsos, sem objeto
     if (chaoObj(o.s) || b.h < 34 || /^(portal|web|d:web|x:veio|x:ponte|x:luz)/.test(o.s)) continue;
     const im = objCanvas(o);
     if (!im || im.width < 2) continue;

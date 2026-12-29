@@ -163,6 +163,9 @@ addEventListener(
   'keydown',
   e => {
     if (!REBIND) return;
+    /* fechou a janela sem escolher: a próxima tecla apertada no jogo (ou no chat) virava o atalho */
+    if (document.getElementById('win').hidden || !document.querySelector('#winB .kb.wait'))
+      return void $set_REBIND(null);
     e.preventDefault();
     e.stopImmediatePropagation();
     const a = REBIND;

@@ -305,9 +305,10 @@ async function casa({ env, url, u }) {
   /* a visita a uma festa fica anotada: é ela que dá direito ao bônus na conferência do salvamento */
   if (ate > Date.now())
     await env.DB.prepare(
-      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.ft', ?) WHERE user_id = ? AND deleted = 0",
+      /* só o personagem que foi à festa. Quem está com o jogo de antes não diz qual é: vale o último salvo */
+      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.ft', ?1) WHERE user_id = ?2 AND deleted = 0 AND id = COALESCE((SELECT id FROM chars WHERE user_id = ?2 AND id = ?3 AND deleted = 0), (SELECT id FROM chars WHERE user_id = ?2 AND deleted = 0 ORDER BY updated DESC LIMIT 1))",
     )
-      .bind(Date.now(), u.id)
+      .bind(Date.now(), u.id, String(url.searchParams.get('eu') || ''))
       .run();
   return json({
     casa: casaVisita({ id: r.id, name: nomeOk(r.name, id) }, c),

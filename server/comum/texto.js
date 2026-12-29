@@ -10,6 +10,18 @@ export const quanto = ms => {
 
 export const clip = (s, n) => String(s ?? '').slice(0, n);
 
+/* aparência do herói: cor é #rrggbb e nome de peça é texto simples. Uma cor quebrada parava o desenho no aparelho de quem visse a pessoa */
+export function lookLimpo(L) {
+  if (!L || typeof L !== 'object') return L;
+  for (const k in L) {
+    const v = L[k];
+    if (typeof v !== 'string') continue;
+    if (/^(hair|chest|legs|feet|acc|eye|tat)C$/.test(k)) {
+      if (!/^#[0-9a-f]{6}$/i.test(v)) L[k] = '#808080';
+    } else if (/[<>&"`\u0000-\u001f]/.test(v)) L[k] = '';
+  }
+  return L;
+}
 export const small = (o, n) => {
   if (!o || typeof o !== 'object') return null;
   const t = JSON.stringify(o);

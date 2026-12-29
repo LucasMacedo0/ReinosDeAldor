@@ -105,6 +105,7 @@ export const mensagensGrupo = {
     if (!this.all().some(([, b]) => b.uid === +m.id)) return;
     let inv = this.all().find(([, b]) => b.uid === +m.id);
     const pid = inv[1].party || 'p' + inv[1].uid + '_' + t;
+    if (a.party === pid) return; // já está no grupo: aceitar de novo gastava uma vaga
     const nao = await this.vagaEntra(pid, inv[1].uid, a, 1);
     if (nao) {
       this.send(ws, { t: 'note', text: nao });

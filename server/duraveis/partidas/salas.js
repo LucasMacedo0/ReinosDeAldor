@@ -88,6 +88,11 @@ export const mensagensSalas = {
         return true;
       }
     }
+    /* cada entrada lê a ficha inteira no banco: entrar e sair sem parar gastava a cota de todo mundo */
+    if (!tst && freio('qe' + a.uid, 5, 30e3)) {
+      note('Você entrou várias vezes seguidas. Espere alguns segundos.');
+      return true;
+    }
     this.w.largaFilas(ws, a, '');
     await this.questStart({ mem: [a.uid], q, tst, pes, deco: tst && m.deco ? 1 : 0 }, t);
     return true;
@@ -248,10 +253,13 @@ export const mensagensSalas = {
   async xg({ a, t, note }) {
     const r = this.roomOf(a.uid);
     if (!r || r.mem[0] !== a.uid) return true;
+    if (this.mexe(a)) return true;
+    const antes = r.mem.length;
     r.mem = [...new Set(r.mem)].filter(u => {
       const s = this.sock(u);
       return s && !this.w.ocupado(s[1]) && (r.tst || r.k !== 'raide' || s[1].lvl >= 50);
     });
+    if (r.mem.length < antes) this.push(); // alguém saiu da lista: a tela dos outros continuava mostrando a pessoa
     if (r.mem[0] !== a.uid) return true;
     /* alguém forte abria a sala da quest e saía antes de começar: os outros entravam sem ninguém do nível dela */
     if (r.k === 'quest' && !r.tst) {

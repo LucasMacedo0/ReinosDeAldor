@@ -2,6 +2,7 @@
    O progresso da semana fica em chars.srv.co e só o servidor escreve ali. */
 import { CO, CO_ETAPAS, Comitiva, coEstado, coSelos } from '../../../client/src/compartilhado/comitiva-motor.js';
 import { srvDe } from '../../servicos/progresso.js';
+import { freio } from '../../servicos/limites.js';
 
 const MAX_JUNTAS = 8;
 
@@ -35,6 +36,9 @@ export const ComitivaMundo = {
     };
   },
   async coComeca(ws, a) {
+    /* cada começo leva junto quem é do grupo: começar e sair sem parar arrastava os outros o tempo todo */
+    if (freio('co' + a.uid, 3, 60e3))
+      return this.coEnvia(ws, { k: 'no', erro: 'Você começou várias vezes seguidas. Espere um minuto.' });
     const s = a.cid && (await this.coLe(a.uid, a.cid));
     if (!s) return;
     if (s.p >= CO_ETAPAS.length) return this.coEnvia(ws, { k: 'no', erro: 'A jornada desta semana já terminou.' });

@@ -74,6 +74,7 @@ export const Registro = {
     for (const [k, v] of await S.list({ prefix: 'evp' }))
       if (!(Array.isArray(v) && v.some(q => t - q.em < 7 * DIA))) fora.push(k);
     for (const [k, v] of await S.list({ prefix: 'hf' })) if (t - v > DIA) fora.push(k);
+    for (const [k, v] of await S.list({ prefix: 'cv' })) if (!(t - v < 36e5)) fora.push(k); // convite de grupo que ninguém aceitou
     for (let i = 0; i < fora.length; i += 128) await S.delete(fora.slice(i, i + 128));
     const D = (sql, ...v) => this.env.DB.prepare(sql).bind(...v);
     await this.env.DB.batch([

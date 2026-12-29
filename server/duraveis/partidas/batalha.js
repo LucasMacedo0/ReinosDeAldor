@@ -243,7 +243,7 @@ export const Batalha = {
     if (!I.am && w >= 0)
       this.w.placar(
         'batalha',
-        [...I.P.values()].map(p => [p.cls, p.time === w]),
+        [...I.P.values()].filter(fez).map(p => [p.cls, p.time === w]), // quem ficou parado não conta na tabela das classes
       );
     if (!I.am && !I.tst && w >= 0 && t - I.t0 > 60e3)
       for (const k of [0, 1])
