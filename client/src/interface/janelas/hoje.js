@@ -20,7 +20,7 @@ import { petName } from '../../jogo/pets/aliados.js';
 import { PET_NV } from '../../jogo/pets/equipamento.js';
 import { plotStage, readyPlots, farm } from '../../jogo/profissoes/horta.js';
 import { faReady, farmA } from '../../jogo/profissoes/animais.js';
-import { SCREEN, ic, openWin, banner, log, uiCloseAll, WINSTACK } from '../base.js';
+import { SCREEN, ic, openWin, banner, log, uiCloseAll, WINSTACK, janelaFica } from '../base.js';
 import { alertWin } from '../entrada/personagens.js';
 import { openMissions } from './missoes.js';
 import { openPets } from './pets.js';
@@ -535,14 +535,16 @@ async function comparar(p) {
   } else {
     if (!needNet()) return;
     openWin('Comparar', '<p class="mut">Carregando…</p>');
+    const fica = janelaFica();
     try {
       await cloudFlush().catch(() => {});
       const r = await api(`comparar?id=${p.id}&eu=${encodeURIComponent(CH.id)}`);
       E = r.eu;
       L = r.ele;
     } catch (e) {
-      return alertWin(esc(e.message));
+      return fica() && alertWin(esc(e.message));
     }
+    if (!fica()) return;
   }
   const f = (k, v) => (k === 1 ? (+v || 0).toFixed(1).replace('.', ',').replace(',0', '') + '%' : k(+v || 0)),
     sp = q => {

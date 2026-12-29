@@ -12,7 +12,7 @@ import { txtQ, textoPronto } from '../../motor/desenho/carimbos.js';
 import { mapaProprio } from '../../dados/dungeons/cavernas.js';
 import { leaveRun, startRun } from '../../jogo/mundo/viagem.js';
 import { ctx, ZOOM } from '../../motor/desenho/quadro.js';
-import { banner, log, uiCloseAll, openWin, SCREEN } from '../base.js';
+import { banner, log, uiCloseAll, openWin, SCREEN, janelaFica } from '../base.js';
 import { alertWin } from '../entrada/personagens.js';
 import { durTxt, gastoNo } from '../../servicos/progresso-offline.js';
 import { isAdm } from '../../adm/base.js';
@@ -347,11 +347,12 @@ async function openMural(d) {
       ico: 'scroll-unfurled',
       after: b => {
         const manda = async o => {
+          const fica = janelaFica();
           try {
             const r = await api('guilda', { method: 'POST', body: o });
             MURAL.d = r;
             MURAL.t = Date.now();
-            openMural(r);
+            if (fica()) openMural(r);
           } catch (e) {
             log(e.message, 'r');
           }

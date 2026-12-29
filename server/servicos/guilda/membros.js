@@ -47,16 +47,15 @@ async function cargo({ b, m, DB, one, pp, diz, nome, toca, ok, gid, pode, nao, a
   if (!t || t.cargo >= m.cargo || !(c >= 0 && c <= 3) || c >= m.cargo || !Number.isInteger(c)) return nao;
   if (c === 3 && (await one('SELECT COUNT(*) AS n FROM guild_mem WHERE guild_id = ? AND cargo = 3', gid)).n >= 2)
     return err('A guilda pode ter até 2 sub-líderes.');
-  await DB.batch([
-    /* a conta de sub-líderes também na gravação: duas promoções juntas deixavam três */
-    pp(
-      'UPDATE guild_mem SET cargo = ?1 WHERE user_id = ?2 AND guild_id = ?3 AND cargo < 4 AND (?1 < 3 OR (SELECT COUNT(*) FROM guild_mem WHERE guild_id = ?3 AND cargo = 3 AND user_id <> ?2) < 2)',
-      c,
-      t.user_id,
-      gid,
-    ),
-    ...diz(gid, `${await nome(t.user_id)} agora é ${CARGOS[c]}.`),
-  ]);
+  /* a conta de sub-líderes também na gravação: duas promoções juntas deixavam três */
+  const r = await pp(
+    'UPDATE guild_mem SET cargo = ?1 WHERE user_id = ?2 AND guild_id = ?3 AND cargo < 4 AND (?1 < 3 OR (SELECT COUNT(*) FROM guild_mem WHERE guild_id = ?3 AND cargo = 3 AND user_id <> ?2) < 2)',
+    c,
+    t.user_id,
+    gid,
+  ).run();
+  if (!r.meta.changes) return err('Não deu para mudar o cargo. Tente de novo.', 409);
+  await DB.batch(diz(gid, `${await nome(t.user_id)} agora é ${CARGOS[c]}.`));
   await toca(gid);
   return ok();
 }

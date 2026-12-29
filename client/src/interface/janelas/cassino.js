@@ -5,7 +5,7 @@ import { api, cloudFlush, CLOUD } from '../../servicos/nuvem.js';
 import { track } from '../../regras/missoes.js';
 import { sfx } from '../../motor/audio.js';
 import { openCosmetics } from '../../jogo/heroi/cosmeticos.js';
-import { openWin, ic, log } from '../base.js';
+import { openWin, ic, log, janelaFica } from '../base.js';
 import { alertWin } from '../entrada/personagens.js';
 /* =====================================================================
    CASSINO DA TAVERNA — dados, cartas (21) e roleta, jogados com fichas.
@@ -160,6 +160,7 @@ async function playDice(kind) {
   const on = casOn(),
     v = on ? casAposta() : takeBet();
   if (!v) return;
+  const fica = janelaFica();
   const R = on ? await casPede({ jogo: 'dados', q: kind, v }) : null;
   if (on && !R) return;
   if (on) track('cassino');
@@ -190,7 +191,7 @@ async function playDice(kind) {
     if (aberta) openCasino();
     else if (win) log(`Dados: você ganhou ${pl(fmt(v * mult), 'ficha', 'fichas')}.`, 'y');
   };
-  openCasino();
+  if (fica()) openCasino();
   requestAnimationFrame(anim);
 }
 function drawDice(a, b, k = 1) {
@@ -302,6 +303,7 @@ async function bjOnline(act) {
     v = casAposta();
     if (!v) return;
   } else if (!CAS.bj || CAS.bj.done) return;
+  const fica = janelaFica();
   let d = await casPede({ jogo: 'cartas', q: act, v });
   if (!d && act === 'deal') {
     d = await casPede({ jogo: 'cartas', q: 'ver' });
@@ -314,7 +316,7 @@ async function bjOnline(act) {
   const b = (CAS.bj = { dk: [], bet: d.v, p: d.p.map(casCarta), d: d.d.map(casCarta), done: d.fim ? 1 : 0, msg: '' });
   if (!d.fim) {
     if (b.d.length < 2) b.d.push({ s: NAIPES[0], v: '2' });
-    return openCasino();
+    return void (fica() && openCasino());
   }
   const pv = bjVal(b.p),
     dv = bjVal(b.d),
@@ -329,7 +331,8 @@ async function bjOnline(act) {
           : pay === b.bet
             ? 'Empate: a aposta volta para você.'
             : `<span class="down">A banca venceu com ${dv}. Perdeu ${pl(fmt(b.bet), 'ficha', 'fichas')}.</span>`;
-  openCasino();
+  if (fica()) openCasino();
+  else if (pay > 0) log(`Cartas: voltaram ${pl(fmt(pay), 'ficha', 'fichas')}.`, 'y');
 }
 function playBJ(act) {
   if (casOn()) return bjOnline(act);
@@ -395,6 +398,7 @@ async function playRoulette(kind, num) {
   const on = casOn(),
     v = on ? casAposta() : takeBet();
   if (!v) return;
+  const fica = janelaFica();
   const R = on ? await casPede({ jogo: 'roleta', q: kind, num, v }) : null;
   if (on && !R) return;
   if (on) {
@@ -407,7 +411,7 @@ async function playRoulette(kind, num) {
     end = Math.PI * 2 * 5 - idx * seg - seg / 2 - Math.PI / 2;
   CAS.spin = { t0: performance.now(), ang: 0, end, n, done: 0, msg: 'Girando…' };
   sfx('click');
-  openCasino('roleta');
+  if (fica()) openCasino('roleta');
   const win =
       kind === 'v'
         ? RED.has(n)

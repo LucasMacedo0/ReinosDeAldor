@@ -10,7 +10,7 @@ import { drawSprite } from '../../motor/personagem/sprites.js';
 import { part, rnd, efeet, glowTex } from '../../motor/efeitos/particulas.js';
 import { refreshLook } from '../mundo/viagem.js';
 import { GFX } from '../../motor/desenho/quadro.js';
-import { openWin, log } from '../../interface/base.js';
+import { openWin, log, janelaFica } from '../../interface/base.js';
 import { PET_SKINS, skinDona } from '../../compartilhado/pet-skins.js';
 import { DONO, skinAtiva, skinUsa, skinPrevia } from '../pets/visual-loja.js';
 import { api, cloudFlush } from '../../servicos/nuvem.js';
@@ -2005,13 +2005,14 @@ function ligaPets(b) {
 /* online a compra é do servidor: ele cobra as fichas e guarda que o visual é seu */
 async function compraSkin(botao, k) {
   const q = PET_SKINS[k],
+    fica = janelaFica(),
     entrega = () => {
       CH.ps = [...(CH.ps || []), k];
       sfx('tadaa');
       log(`${q.n} é seu!`, 'p');
       saveAcct();
       if (skinAtiva() !== k) skinUsa(k);
-      openCosmetics();
+      if (fica()) openCosmetics();
     };
   if ((CH.fichas || 0) < q.p) return;
   botao.disabled = true;
@@ -2029,7 +2030,7 @@ async function compraSkin(botao, k) {
     entrega();
   } catch (e) {
     log(e.message || 'Não deu para comprar agora.', 'r');
-    openCosmetics();
+    if (fica()) openCosmetics();
   }
 }
 /* figuras da loja (v95): o próprio herói com cada item, animado, só as que estão à vista */

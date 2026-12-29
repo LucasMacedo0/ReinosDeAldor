@@ -89,6 +89,17 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    170,
+    'Janelas e guilda',
+    [
+      'Janela fechada não volta sozinha quando a internet demora: amigos, presentes, mural, loja de eventos, Viajante, pets, comparar e cassino.',
+      'Convite de grupo no meio de um duelo vira aviso no chat, sem tapar a tela.',
+      'Trocar asa, aura, chapéu ou visual do pet aparece na hora para os outros.',
+      'Código de presente: o prêmio não se perde mais se o personagem ainda não foi salvo.',
+      'Expedição da guilda: avisa quando outro personagem seu já está lá.',
+    ],
+  ],
+  [
     169,
     'Mais consertos',
     [

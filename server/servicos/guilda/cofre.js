@@ -206,6 +206,9 @@ async function expIni({ u, b, m, now, one, run, exped, livre }) {
     return err('Espere o personagem ser salvo e tente de novo.');
   const e = await exped(m),
     d = diaBR(now);
+  /* outro personagem da conta já está lá: antes este entrava, e nada do que ele fazia contava */
+  if (e.ativa && !livre && m.exp_c && m.exp_c !== id)
+    return err('Outro personagem seu está na expedição. Saia com ele primeiro.');
   if (e.ativa && !livre) return json({ fim: e.fim, agora: now });
   if (livre) e.ms = 0;
   if (e.ms >= EXP_MS) return err('Você já usou as 2 horas de hoje. A expedição volta à meia-noite.');

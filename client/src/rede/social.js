@@ -5,7 +5,7 @@ import { RELOGIO } from '../core/relogio.js';
 import { STATS, chefeRef, calcStats } from '../regras/atributos.js';
 import { genItem } from '../regras/itens.js';
 import { CH, saveAcct } from '../servicos/conta.js';
-import { api, cloudSave } from '../servicos/nuvem.js';
+import { api, cloudFlush, cloudSave } from '../servicos/nuvem.js';
 import { CLASSES } from '../dados/classes/base.js';
 import { MONSTERS } from '../dados/monstros.js';
 import { RARITIES, MATS } from '../dados/itens.js';
@@ -31,7 +31,7 @@ import { cosmOf, cosItem } from '../jogo/heroi/cosmeticos.js';
 import { ARN } from '../jogo/combate/arena.js';
 import { farmSpawn } from '../jogo/profissoes/animais.js';
 import { keyOf, keyLabel } from '../motor/controles.js';
-import { ic, log, banner, uiCloseAll, openWin, WINSTACK } from '../interface/base.js';
+import { ic, log, banner, uiCloseAll, openWin, WINSTACK, janelaFica } from '../interface/base.js';
 import { alertWin } from '../interface/entrada/personagens.js';
 import { admMsg, MON_ORIG, ADM_LS, DUN_ORIG } from '../adm/base.js';
 import { ceReload, CE } from '../adm/editores/cidade.js';
@@ -214,12 +214,14 @@ async function addFriend(o) {
 async function openFriends() {
   if (!needNet()) return;
   openWin('Amigos', '<p class="mut">Carregando…</p>');
+  const fica = janelaFica();
   let d;
   try {
     d = await api('friends');
   } catch (e) {
-    return alertWin(esc(e.message));
+    return fica() && alertWin(esc(e.message));
   }
+  if (!fica()) return;
   SOC.asks = d.asks.length;
   qkDots();
   const F = (SOC.fr = d.friends.sort((a, b) => !!b.on - !!a.on || (a.name || '').localeCompare(b.name || ''))),
@@ -239,14 +241,16 @@ async function openFriends() {
         b.querySelector('#frN').onkeydown = e => e.stopPropagation();
         b.querySelector('#frF').onsubmit = async e => {
           e.preventDefault();
-          const n = b.querySelector('#frN').value.trim();
-          if (n && (await addFriend({ name: n }))) openFriends();
+          const n = b.querySelector('#frN').value.trim(),
+            fica = janelaFica();
+          if (n && (await addFriend({ name: n })) && fica()) openFriends();
         };
         b.querySelectorAll('[data-fa]').forEach(
           x =>
             (x.onclick = async () => {
+              const fica = janelaFica();
               await addFriend({ id: +x.dataset.fa });
-              openFriends();
+              if (fica()) openFriends();
             }),
         );
         b.querySelectorAll('[data-fd]').forEach(
@@ -257,8 +261,11 @@ async function openFriends() {
                 x.textContent = 'Certeza?';
                 return;
               }
-              await api('friends', { method: 'POST', body: { act: 'del', id: +x.dataset.fd } }).catch(() => {});
-              openFriends();
+              const fica = janelaFica();
+              await api('friends', { method: 'POST', body: { act: 'del', id: +x.dataset.fd } }).catch(e =>
+                log(e.message, 'r'),
+              );
+              if (fica()) openFriends();
             }),
         );
         b.querySelectorAll('[data-fm]').forEach(
@@ -371,6 +378,8 @@ function openGift() {
           if (!i.value.trim()) return void (b.querySelector('#gfE').textContent = 'Escreva o código.');
           bt.disabled = true;
           try {
+            saveAcct();
+            await cloudFlush().catch(() => {}); // personagem novo: o prêmio precisa de alguém salvo para receber
             const r = await api('gift', { method: 'POST', body: { code: i.value, eu: CH.id } });
             if (CH !== dono) return;
             const L = giveReward(r.reward);

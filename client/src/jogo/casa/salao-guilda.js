@@ -13,7 +13,7 @@ import { leaveHouse } from '../mundo/interiores.js';
 import { cosmOn, $set_cosFront, cosFront, cosmOf } from '../heroi/cosmeticos.js';
 import { label } from '../../motor/desenho/quadro.js';
 import { $set_useNode, useNode } from '../../motor/controles.js';
-import { banner, openWin, log, uiCloseAll } from '../../interface/base.js';
+import { banner, openWin, log, uiCloseAll, janelaFica } from '../../interface/base.js';
 import { alertWin } from '../../interface/entrada/personagens.js';
 import { OL, olHello, olSend, $set_olMap, olMap } from '../../rede/online.js';
 import { PT } from '../../rede/partidas.js';
@@ -543,11 +543,12 @@ const fofTxt = (q, i) => {
     d.innerHTML =
       '<span><b>A Dona Lia pode falar de mim</b><small>Desligado, ela não conta nada sobre você para ninguém</small></span><i></i>';
     d.onclick = async () => {
+      const fica = janelaFica();
       try {
         const r = await api('fofocas', { method: 'POST', body: { off: FOF.off ? 0 : 1 } });
         FOF.off = r.off;
         FOF.t = -1e9;
-        openLia(n);
+        if (fica()) openLia(n);
       } catch (e) {
         alertWin(esc(e.message));
       }

@@ -426,6 +426,14 @@ async function usaCodigo({ req, env, u }) {
   if (c.expires && c.expires < now) return err('Este código já venceu.');
   if (await env.DB.prepare('SELECT 1 FROM code_uses WHERE code = ? AND user_id = ?').bind(code, u.id).first())
     return err('Você já usou este código.');
+  /* o prêmio vai para um personagem da conta. Com um que não existe, o código era gasto e o prêmio se perdia */
+  if (
+    b.eu && // aba aberta de antes não diz o personagem: vale para a conta, como sempre foi
+    !(await env.DB.prepare('SELECT 1 AS x FROM chars WHERE user_id = ? AND id = ? AND deleted = 0')
+      .bind(u.id, String(b.eu || ''))
+      .first())
+  )
+    return err('Espere o personagem ser salvo e tente de novo.');
   const rw = JSON.parse(c.reward),
     vale =
       (rw.gold || 0) +

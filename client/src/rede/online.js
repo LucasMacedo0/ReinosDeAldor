@@ -228,7 +228,8 @@ function olMuda() {
         .map(i => (i ? i.r + '.' + (i.ref | 0) : ''))
         .join('') +
       '|' +
-      (o ? id + o.lvl + (o.lado || '') : '');
+      (o ? [id, o.lvl, o.lado, o.forma, o.sk, ...Object.values(o.eq || {}).map(q => (q ? q.r : ''))].join() : '') +
+      JSON.stringify((CH.cosm && CH.cosm.on) || 0);
   if (s !== olSg) {
     const p = olSg;
     olSg = s;
@@ -402,7 +403,7 @@ function olRemote(p) {
         },
         ev = petForm(d, o);
       ensureSprites(petKeys(d, o)).then(() => {
-        if (e.petK === pk)
+        if (e.petK === pk && MAP)
           e.petE = ent({
             kind: 'q',
             x: e.x,
@@ -667,6 +668,11 @@ function olRecv(m) {
       break;
     case 'pinv':
       if (SOC.mute.has(m.from)) break;
+      /* no meio de uma luta a janela tapava a tela e engolia as teclas */
+      if (emLuta()) {
+        log(`${m.from} chamou você para o grupo. Quando terminar, peça outro convite.`, 'p');
+        break;
+      }
       openWin(
         'Convite de grupo',
         `<p><b>${esc(m.from)}</b> chamou você para o grupo.</p><div class="acts"><button class="gbtn" id="piY">Aceitar</button><button class="sbtn" data-x>Recusar</button></div>`,

@@ -13,7 +13,7 @@ import { findFree } from '../combate/monstros.js';
 import { COSM, cosmOf, equipCos } from '../heroi/cosmeticos.js';
 import { NPC_FN } from '../../interface/janelas/npc.js';
 import { setNpcList } from '../../interface/hud/hud.js';
-import { log, banner, openWin, ic, SCREEN } from '../../interface/base.js';
+import { log, banner, openWin, ic, SCREEN, janelaFica } from '../../interface/base.js';
 import { sfx } from '../../motor/audio.js';
 import { EVX } from './eventos.js';
 /* =====================================================================
@@ -64,13 +64,14 @@ function openViajante() {
 /* online a compra é do servidor: ele confere a hora, cobra o preço certo e guarda que o visual é seu */
 async function compra(q, pr, botao) {
   const M = cosmOf(CH),
+    fica = janelaFica(),
     entrega = () => {
       M.owned.push(q[0]);
       equipCos(q[0]);
       saveAcct();
       sfx('tadaa');
       log(`Você comprou ${COSM.find(c => c.id === q[0]).n} do Viajante.`, 'y');
-      openViajante();
+      if (fica()) openViajante();
     };
   if (!(window.ONLINE && ACCT && ACCT.online)) {
     CH.gold -= pr;
@@ -92,7 +93,7 @@ async function compra(q, pr, botao) {
     entrega();
   } catch (e) {
     log(e.message || 'Não deu para comprar agora.', 'r');
-    openViajante();
+    if (fica()) openViajante();
   }
 }
 NPC_FN.viajante = ['Ver o que ele trouxe', () => openViajante()];

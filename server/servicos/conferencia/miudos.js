@@ -65,6 +65,7 @@ const PEIXE = Object.fromEntries(FISH.map(f => [f.id, f.kg[1]])),
     pedaco_chave: [0.2, 20],
     presente: [0.5, 80],
   },
+  LUGAR = { presente: 'natal', pedaco_chave: 'covil' },
   /* roupas que só os moradores usam: nunca estiveram à venda para quem joga hoje */
   SO_NPC = new Set(
     'mag_real mag_piromante mag_gelo mag_astronomo arq_noite arq_neve arq_pirata arq_falcoeira gua_templario gua_anao gua_imperial gua_cristal sac_sol sac_druida sac_lua sac_oraculo sac_serafim npc_rei_aurora npc_rei_porto npc_rei_nevalia npc_mestre'.split(
@@ -162,9 +163,11 @@ function raros(c, ant, b, dr, dado) {
       ? lista(c.cosm.owned).filter(k => tem(TROCA, k) && !lista(obj(ant.cosm).owned).includes(k))
       : [],
     gastou = {};
+  /* presente só cai na Oficina Gelada e pedaço de chave só no Covil: fora de lá a folga não enche */
+  const aqui = [c.loc, ant.loc].map(l => l && l.id);
   for (const k in RAROS) {
     const D = (b.dm = obj(b.dm)),
-      ritmo = caixa(b, 'm_' + k, ...RAROS[k], dr),
+      ritmo = caixa(b, 'm_' + k, ...RAROS[k], !LUGAR[k] || aqui.includes(LUGAR[k]) ? dr : 0),
       tinha = Math.max(0, num(A[k]));
     if (dado[k]) D[k] = num(D[k]) + num(dado[k]);
     const cred = ritmo + num(D[k]);
@@ -464,7 +467,7 @@ function casa(c, ant) {
       /* cada estação é uma só */
       .filter(f => vale(f) && !(f.st && (vi.has(f.id) || !vi.add(f.id))))
       .slice(0, Math.max(300, lista(A.furn).length))
-      .map(f => ({ ...f, x: int(f.x, 0, 99), y: int(f.y, 0, 99) }));
+      .map(f => ({ ...f, x: int(f.x, 0, 40), y: int(f.y, 0, 40), ...(f.st ? { st: 1 } : {}) }));
   if (H.stock != null) {
     if (!ehObj(H.stock)) H.stock = {};
     for (const k in H.stock) {

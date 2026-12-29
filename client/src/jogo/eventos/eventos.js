@@ -64,7 +64,7 @@ import {
   pickFish,
 } from '../profissoes/pesca.js';
 import { label, ctx } from '../../motor/desenho/quadro.js';
-import { SCREEN, ic, log, uiCloseAll, openWin, banner } from '../../interface/base.js';
+import { SCREEN, ic, log, uiCloseAll, openWin, banner, janelaFica } from '../../interface/base.js';
 import { wardOf } from '../../interface/janelas/guarda-roupa.js';
 import { uiFishing } from '../../interface/janelas/pesca.js';
 import { admPost } from '../../adm/painel-online.js';
@@ -1342,7 +1342,8 @@ async function usoCompra(id, bt) {
       bt.disabled = false;
       return log('Sem conexão agora. Tente de novo daqui a pouco.', 'w');
     }
-    const dono = CH;
+    const dono = CH,
+      fica = janelaFica();
     try {
       await cloudFlush(); // o que acabou de ser comprado precisa estar no servidor antes de gastar mais
       const r = await api('festa', { method: 'POST', body: { id: CH.id, k: id } });
@@ -1350,7 +1351,7 @@ async function usoCompra(id, bt) {
       T.g = r.g;
     } catch (e) {
       log(e.message || 'Não deu certo. Tente de novo.', 'r');
-      return openEventos('loja');
+      return void (fica() && openEventos('loja'));
     }
   } else T.g = (T.g || 0) + q.p;
   const t = RELOGIO.agora(),

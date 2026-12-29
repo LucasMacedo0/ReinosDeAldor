@@ -168,6 +168,12 @@ function openWin(title, html, o = {}) {
   if (o.after) o.after($('winB'));
   return $('winB');
 }
+/* para quem espera o servidor com uma janela aberta: guarda qual era e diz depois se ela ainda está na tela. Sem isto, a resposta
+   atrasada reabria uma janela que a pessoa já tinha fechado, às vezes no meio da luta */
+function janelaFica() {
+  const t = TUTS.win;
+  return () => !$('win').hidden && TUTS.win === t;
+}
 function uiCloseTop() {
   if (!$('win').hidden) {
     $('win').hidden = true;
@@ -191,6 +197,7 @@ export {
   SCREEN,
   uiCloseAll,
   openWin,
+  janelaFica,
   ic,
   banner,
   uiLoading,

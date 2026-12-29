@@ -45,7 +45,7 @@ const heroi = (o = {}) => ({
   cosm: { owned: [], on: {} },
   ...o,
 });
-async function salva(antes, muda, w = 0) {
+async function salva(antes, muda, w = 0, srv = null) {
   const agora = Date.now(),
     c = structuredClone(antes);
   muda(c);
@@ -61,7 +61,7 @@ async function salva(antes, muda, w = 0) {
     deleted: 0,
     lastbk: agora,
     ltab: 0,
-    srv: JSON.stringify({ b: { t: agora - 2000, x: 0, w, r4: 1, r5: 1, f: 1, h: 1, p: 100 } }),
+    srv: JSON.stringify(srv || { b: { t: agora - 2000, x: 0, w, r4: 1, r5: 1, f: 1, h: 1, p: 100 } }),
   };
   const st = sql => ({
     sql,
@@ -334,6 +334,19 @@ ok(SV.golpe > 0.8, 'golpear não trava o passo');
     L.hairC === '#808080' && L.skin === '#aabbcc' && !/[<>]/.test(L.tt),
     'cor inventada no visual vira cinza e a de verdade fica',
   );
+}
+/* v170 */
+{
+  r = await salva(heroi({ favor: { nevalia: 4 } }), c => (c.favor.nevalia = -9.5));
+  ok(r.favor.nevalia === 4, 'favor do rei não fica negativo nem quebrado');
+  r = await salva(heroi({ favor: { nevalia: 4 } }), c => (c.favor.nevalia = 5));
+  ok(r.favor.nevalia === 5, 'favor ganho no dia entra');
+  /* presente: a primeira leva passa; depois, só quem está na Oficina Gelada continua juntando */
+  const srv = { b: { t: Date.now() - 6e5, x: 0, w: 0, r4: 1, r5: 1, f: 1, h: 1, p: 100, cx: { m_presente: 0 } } };
+  r = await salva(heroi(), c => (c.mats.presente = 50), 0, srv);
+  ok(!r.mats.presente, 'presente roubado não aparece longe da Oficina Gelada');
+  r = await salva(heroi({ loc: { id: 'natal', f: 1 } }), c => (c.mats.presente = 50), 0, srv);
+  ok(r.mats.presente === 50, 'na Oficina Gelada o presente entra normalmente');
 }
 console.log(mal ? `${mal} falharam` : 'tudo certo');
 process.exit(mal ? 1 : 0);

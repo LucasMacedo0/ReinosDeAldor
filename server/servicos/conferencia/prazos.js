@@ -74,8 +74,10 @@ function favor(c, ant, b, now) {
         cred = Math.min(2, q[1] + Math.max(0, now - q[0]) / DIA),
         a = Math.max(0, num(A[k])),
         pode = a + Math.floor(cred + 0.01);
-      if (num(F[k]) > pode) {
-        F[k] = pode;
+      /* favor é número inteiro e nunca volta */
+      const v = Math.max(a, Math.min(pode, Math.floor(num(F[k]))));
+      if (v !== F[k] && (F[k] != null || v)) {
+        F[k] = v;
         mexeu = true;
       }
       N[k] = [now, +(cred - Math.max(0, num(F[k]) - a)).toFixed(4)];

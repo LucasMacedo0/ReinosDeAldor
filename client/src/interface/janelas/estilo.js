@@ -12,7 +12,7 @@ import { flash, glowTex, FX, rnd, shake, part, efeet } from '../../motor/efeitos
 import { f3, eShock, eColumn } from '../../motor/efeitos/pecas.js';
 import { refreshLook } from '../../jogo/mundo/viagem.js';
 import { cosItem, cosmOf, COSM, cosFront, cosBack } from '../../jogo/heroi/cosmeticos.js';
-import { SCREEN, log, uiCloseAll, ic, openWin } from '../base.js';
+import { SCREEN, log, uiCloseAll, ic, openWin, janelaFica } from '../base.js';
 import { alertWin } from '../entrada/personagens.js';
 import { wardOf, openWardrobe } from './guarda-roupa.js';
 import { OL } from '../../rede/online.js';
@@ -680,14 +680,16 @@ const presNome = q => (q.tipo === 'of' ? (TRAJE[q.item] || {}).n || 'Traje' : (c
 async function openPresentear(f) {
   if (!needNet()) return;
   openWin('Presentear', '<p class="mut">Carregando…</p>');
+  const fica = janelaFica();
   let d;
   try {
     saveAcct();
     await cloudFlush().catch(() => {});
     d = await api('presentes?para=' + f.id);
   } catch (e) {
-    return alertWin(esc(e.message));
+    return fica() && alertWin(esc(e.message));
   }
+  if (!fica()) return;
   const tela = () => {
     const fi = CH.fichas || 0,
       tem = new Set(d.tem),
@@ -744,7 +746,8 @@ async function openPresentear(f) {
                 x.disabled = true;
                 const id = x.dataset.pd,
                   tipo = PRES.tab === 'of' ? 'of' : 'cos';
-                const dono = CH;
+                const dono = CH,
+                  ficou = janelaFica();
                 try {
                   const r = await api('presentes', {
                     method: 'POST',
@@ -757,7 +760,7 @@ async function openPresentear(f) {
                   d.tem.push(id);
                   sfx('tadaa');
                   log(`Presente enviado para ${d.nome}: ${presNome({ tipo, item: id })}.`, 'p');
-                  tela();
+                  if (ficou()) tela();
                 } catch (e) {
                   alertWin(esc(e.message));
                 }
