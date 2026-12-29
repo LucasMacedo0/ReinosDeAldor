@@ -272,7 +272,12 @@ async function admLive(tab, b) {
           on(el, '[data-go]', x => openAdm(x.dataset.go));
           const say = () => {
             const t = el.querySelector('#adSay').value.trim();
-            if (t) admPost('say', { text: t }, r => `Aviso enviado para ${r.n} jogador(es).`).then(again);
+            if (t)
+              admPost(
+                'say',
+                { text: t },
+                r => `Aviso enviado para ${r.n} ${r.n === 1 ? 'jogador' : 'jogadores'}.`,
+              ).then(again);
           };
           el.querySelector('#adSayG').onclick = say;
           on(el, '#adErrs', x => sure(x, () => admPost('errs', {}, r => `${r.n} erro(s) apagado(s).`).then(again)));

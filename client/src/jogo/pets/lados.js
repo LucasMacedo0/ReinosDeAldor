@@ -36,7 +36,7 @@ const petAtivo = () => {
 const PHAB = {};
 const petVale = () => PET && P && !P.dead && !(CH._pvp === 1);
 /* golpe do pet em % do ataque do dono. No PvP com poder real vale menos; no balanceado o pet não luta */
-const petForca = () => (!emLuta() ? PET.pct : petVale() ? Math.min(40, PET.pct) * PVP_PETG : 0);
+const petForca = () => (!PET || !CH ? 0 : !emLuta() ? PET.pct : petVale() ? Math.min(40, PET.pct) * PVP_PETG : 0);
 const petBate = (m, k, o = {}) => {
   if (!m || m.hp <= 0) return;
   const r = rollDmg((petForca() / 100) * k, {});

@@ -46,7 +46,16 @@ import { larg } from '../motor/desenho/carimbos.js';
    códigos de presente, eventos do ADM, chefe da cidade e mudanças do
    mundo feitas pelo ADM, que chegam na hora para todos.
    ===================================================================== */
-const SOC = { ev: null, dm: {}, mute: new Set(), wbAcc: 0, asks: 0, boss: null };
+/* quem foi silenciado continua assim depois de recarregar a página */
+function mudosLe() {
+  try {
+    const L = JSON.parse(localStorage.getItem('aldor-mudos') || '[]');
+    return Array.isArray(L) ? L.slice(-200) : [];
+  } catch (e) {
+    return [];
+  }
+}
+const SOC = { ev: null, dm: {}, mute: new Set(mudosLe()), wbAcc: 0, asks: 0, boss: null };
 const needNet = () => {
   if (OL.ws && OL.ws.readyState === 1) return true;
   alertWin(
@@ -104,6 +113,9 @@ function openPlayer(p) {
               const k = x.dataset.pm;
               if (k === 'mute') {
                 SOC.mute.has(p.name) ? SOC.mute.delete(p.name) : SOC.mute.add(p.name);
+                try {
+                  localStorage.setItem('aldor-mudos', JSON.stringify([...SOC.mute].slice(-200)));
+                } catch (e) {}
                 log(`${p.name} ${SOC.mute.has(p.name) ? 'silenciado' : 'pode falar de novo'}.`, 'w');
                 uiCloseAll();
                 return;
@@ -149,7 +161,10 @@ function olClickAt(tx, ty, wx, wy) {
 }
 /* ---------- mensagens particulares ---------- */
 function openDm(p) {
-  const L = SOC.dm[p.id] || (SOC.dm[p.id] = []);
+  const L = SOC.dm[p.id] || (SOC.dm[p.id] = []),
+    i0 = WINSTACK[0] === 'dm' && SOC.dmOpen === p.id && $('dmI'),
+    texto = i0 ? i0.value : '', // chegou mensagem enquanto a pessoa escrevia: o que ela digitou continua lá
+    foco = !i0 || document.activeElement === i0;
   openWin(
     'Conversa com ' + esc(p.name),
     `<div class="dmbox" id="dmL">${L.map(m => `<p class="${m.me ? 'me' : ''}">${esc(m.t)}</p>`).join('') || '<p class="mut">Nenhuma mensagem ainda.</p>'}</div><form id="dmF" class="acts"><input id="dmI" maxlength="160" placeholder="Escreva e aperte Enter" style="flex:1" autocomplete="off"><button class="gbtn">Enviar</button></form>`,
@@ -160,7 +175,8 @@ function openDm(p) {
         const i = b.querySelector('#dmI'),
           box = b.querySelector('#dmL');
         box.scrollTop = 1e6;
-        i.focus();
+        i.value = texto;
+        if (foco) i.focus();
         i.onkeydown = e => e.stopPropagation();
         b.querySelector('#dmF').onsubmit = e => {
           e.preventDefault();
@@ -522,6 +538,7 @@ function wbEnd(r) {
     log(`${r.name} foi derrotado!`, 'p');
     return;
   }
+  if (r.meu && r.meu !== CH.id) return log(`${r.name} foi derrotado! O prêmio é do personagem que lutou.`, 'p');
   const rw = r.ev
       ? { fichas: r.pos === 1 ? 200 : r.pos <= 3 ? 120 : 60 }
       : {
@@ -729,7 +746,8 @@ function natalMuda(on) {
 }
 const evText = () => {
   const e = SOC.ev;
-  return [e.xp > 1 && `XP ×${e.xp}`, e.drop > 1 && `Itens ×${e.drop}`, e.gold > 1 && `Ouro ×${e.gold}`]
+  const v = n => '×' + String(n).replace('.', ',');
+  return [e.xp > 1 && `XP ${v(e.xp)}`, e.drop > 1 && `Itens ${v(e.drop)}`, e.gold > 1 && `Ouro ${v(e.gold)}`]
     .filter(Boolean)
     .join(' · ');
 };

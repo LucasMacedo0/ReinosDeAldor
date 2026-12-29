@@ -140,13 +140,22 @@ export const Eventos = {
     else await this.ctx.storage.delete(k);
     for (const q of meu) this.send(ws, q.o);
   },
-  async festaGrande(ids, k = 'chefe') {
-    this.tpDe(ids, 'evento', k).catch(() => {});
-    for (const [w, b] of this.all())
-      if (ids.includes(b.uid)) {
-        const fe = await this.festaDa(b, EV_GRANDE_P.s);
-        if (fe) this.send(w, { t: 'evg', s: EV_GRANDE_P.s, fe, cid: b.cid, ...(await this.rende(b.uid, b.cid, 300)) });
-      }
+  /* L = [[conta, personagem que lutou], ...]. O prêmio é de quem bateu: antes ia para o personagem que estivesse aberto no fim,
+     e quem perdia a conexão no último golpe ficava sem nada */
+  async festaGrande(L, k = 'chefe') {
+    this.tpDe(
+      L.map(q => q[0]),
+      'evento',
+      k,
+    ).catch(() => {});
+    for (const [uid, c] of L) {
+      const cid = c || ((this.all().find(([, b]) => b.uid === uid && b.name) || [0, {}])[1].cid ?? '');
+      if (!cid) continue;
+      const fe = await this.festaDa({ uid, cid }, EV_GRANDE_P.s);
+      if (!fe) continue;
+      const o = { t: 'evg', s: EV_GRANDE_P.s, fe, cid, ...(await this.rende(uid, cid, 300)) };
+      await this.entregaEv(uid, o).catch(e => this.falha('evento grande entrega', e));
+    }
   },
 };
 
@@ -159,11 +168,20 @@ export const mensagensEventos = {
     /* os eventos da hora são na praça de Valdória: ponto só vale para quem está lá, e não no meio de outra partida */
     if (a.map !== 'c:' + EV_CIDADE || !this.podeEvento(a)) return;
     const Q = EV_TIPOS[e.k],
-      v = Math.floor(Math.max(0, Math.min(Q.max, 25 + ((t - e.ini) / 1000) * Q.ritmo, +m.p || 0)));
+      quer = Math.floor(Math.max(0, Math.min(Q.max, 25 + ((t - e.ini) / 1000) * Q.ritmo, +m.p || 0)));
+    /* o teto conta de quando a pessoa começou a pontuar (com 20 s de folga), e não do começo do evento: chegar no último
+       segundo e dizer que fez tudo valia o prêmio cheio. Quem caiu e voltou continua de onde estava */
+    let de = a.ev && a.ev[0] === id ? a.ev[3] || e.ini : 0;
+    if (quer > 0 && !de) {
+      const r = await this.ctx.storage.get('ep' + a.uid),
+        meu = r && r.id === id && (!r.cid || r.cid === a.cid);
+      de = Math.max(e.ini, t - 20e3 - (meu ? (r.v / Q.ritmo) * 1000 + Math.min(90e3, Math.max(0, t - r.t)) : 0));
+    }
+    const v = Math.floor(Math.min(quer, 25 + ((t - de) / 1000) * Q.ritmo));
     if (v > 0) {
       this.ejMarca(a, t);
       if (!a.ev || a.ev[0] !== id) await this.ctx.storage.delete('ep' + a.uid);
-      a.ev = [id, v, 0];
+      a.ev = [id, v, 0, de];
     } else if (a.ev) a.ev[1] = 0;
     save();
     if (t - (this.evt || 0) > 1200) {

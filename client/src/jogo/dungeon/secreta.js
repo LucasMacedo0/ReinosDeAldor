@@ -8,7 +8,7 @@ import { T, cheb, fmt } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { OURO_DG } from '../../regras/atributos.js';
 import { P, RUN, MAP, MONS, now } from '../../core/estado.js';
-import { sorteio } from '../../core/relogio.js';
+import { RELOGIO, sorteio } from '../../core/relogio.js';
 import { DUNGEONS } from '../../dados/dungeons/dungeons.js';
 import { sfx } from '../../motor/audio.js';
 import { flash, shake, burst } from '../../motor/efeitos/particulas.js';
@@ -161,9 +161,19 @@ function bau() {
   if (!S || !S.aberta || S.pego) return;
   if (now - S.aberta < 1500 || guardiaoVivo(S)) return log('O guardião ainda está de pé.', 'w');
   S.pego = 1;
+  /* o mesmo baú enche de novo em 30 minutos: sair e entrar no andar dava ouro, gema e item sem parar */
+  const kb = RUN.d.id + ':' + RUN.floor,
+    tb = RELOGIO.agora(),
+    B = Object.entries(CH.secT && typeof CH.secT === 'object' ? CH.secT : {}).filter(
+      q => tb - q[1] < 30 * 60e3 && q[1] <= tb,
+    ),
+    vazio = B.some(q => q[0] === kb);
+  if (!vazio) B.push([kb, tb]);
+  CH.secT = Object.fromEntries(B.slice(-60));
   MAP.nodes = MAP.nodes.filter(n => n.k !== 'bausec');
   MAP.objs = MAP.objs.filter(o => !o.sec).concat([objBau(S, true)]);
   MAP._fx = null;
+  if (vazio) return log('O baú está vazio: você já pegou o que havia aqui há pouco.', 'w');
   const L = monLevel(),
     ouro = Math.round((4 + L * 1.1) * OURO_DG * 30),
     eu = { lvl: L, x: P.x, y: P.y, boss: false, scale: 1 };

@@ -49,6 +49,7 @@ export const mensagensPresenca = {
       a.duel = 0;
       a.tel = 0; // elites sorteadas, encomenda e encontro da temporada eram do outro personagem
       a.tpc = a.tpk = a.via = null;
+      a.ev = null; // pontos do evento da hora: o prêmio cresce com o nível de quem recebe
       this.info.delete(a.uid);
     }
     /* o jogo manda no máximo um aviso por segundo */

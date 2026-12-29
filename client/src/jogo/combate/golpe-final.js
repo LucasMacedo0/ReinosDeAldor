@@ -55,7 +55,8 @@ const cmbOn = () => CH && CH.set.combo !== false,
     const h0 = m ? m.hp : 0,
       v = d0(m, a, o);
     if (!m || o.final || !(v > 0) || !P || P.dead || !cmbOn()) return v;
-    CMB.soma += a * Math.min(1, h0 / v);
+    /* carregado e sem poder abrir (janela aberta, tela sem foco): para de juntar. Minutos assim viravam um golpe que matava chefe */
+    if (CMB.carga < CMB_N || CMB.ab || now - CMB.fim < CMB_ESP + 4000) CMB.soma += a * Math.min(1, h0 / v);
     if (o.dot || o.summ || o.small || now - CMB.hit < 90) return v;
     CMB.hit = CMB.last = now;
     CMB.n++;

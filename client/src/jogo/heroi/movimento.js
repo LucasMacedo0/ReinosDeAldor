@@ -230,7 +230,13 @@ function updPlayer() {
     if (CH.set.autoPot && P.mp < S.mmp * 0.2) usePot('m', 1);
     if (!MACRO.on) autoSkills();
   }
-  if (P.gather) updGather();
+  if (P.gather) {
+    updGather();
+    P.semMina = 0;
+  } else if (CH.afkMine && now - (P.semMina = P.semMina || now) > 60000) {
+    /* longe da pedra há um minuto: não está mais minerando. Antes contava até com o jogo fechado, horas depois */
+    CH.afkMine = null;
+  }
   houseTick();
   mineTick();
   if (now - lastRegen >= 1000) {

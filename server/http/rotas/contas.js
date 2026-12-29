@@ -67,10 +67,14 @@ async function entraNaConta({ req, env, ip }) {
   const alvo = 'l' + clip(id.toLowerCase(), 60);
   if (await tooMany(env, alvo)) return err('Muitas tentativas nesta conta. Espere 15 minutos.', 429); // também por conta, para quem troca de endereço
   const u = await env.DB.prepare('SELECT * FROM users WHERE login = ? OR email = ?').bind(id, id.toLowerCase()).first();
+  /* e pela conta de verdade: tentar com o login e depois com o e-mail dava o dobro de chances */
+  const conta = u ? 'u' + u.id : '';
+  if (conta && (await tooMany(env, conta))) return err('Muitas tentativas nesta conta. Espere 15 minutos.', 429);
   const h = u ? await pbkdf2(pass, u.salt) : await pbkdf2(pass, 'x'.repeat(32));
   if (!u || !safeEq(h, u.pass)) {
     await failed(env, ip);
     await failed(env, alvo);
+    if (conta) await failed(env, conta);
     return err('Login ou senha incorretos.', 401);
   }
   if (u.banned) return err('Esta conta está bloqueada.', 403);

@@ -31,6 +31,7 @@ function betBox() {
 }
 function openCasino(game) {
   if (game) CAS.game = game;
+  if (CAS.de !== CH.id) Object.assign(CAS, { de: CH.id, bj: null, dice: null, spin: null }); // a mesa era do outro personagem
   const g = CAS.game;
   const tabs = `<div class="tabs"><button data-g="dados" aria-pressed="${g === 'dados'}">Dados</button><button data-g="cartas" aria-pressed="${g === 'cartas'}">Cartas · 21</button><button data-g="roleta" aria-pressed="${g === 'roleta'}">Roleta</button><button data-g="caixa" aria-pressed="${g === 'caixa'}">Caixa</button></div>`;
   let body = '';
@@ -55,7 +56,7 @@ function openCasino(game) {
   } else {
     body = `${betBox()}<div class="rol"><canvas id="rolC" width="230" height="230"></canvas><div class="cas-res" id="rolR">${CAS.spin && CAS.spin.msg ? CAS.spin.msg : 'Aposte numa cor, em par/ímpar ou num número.'}</div></div>
       <div class="cas-opts"><button data-rol="v">Vermelho<small>1×</small></button><button data-rol="p">Preto<small>1×</small></button><button data-rol="par">Par<small>1×</small></button><button data-rol="imp">Ímpar<small>1×</small></button><button data-rol="baixo">1–18<small>1×</small></button><button data-rol="alto">19–36<small>1×</small></button></div>
-      <div class="cas-num"><input id="rolN" type="number" min="0" max="36" value="7"><button data-rol="n">Número exato<small>35×</small></button></div>`;
+      <div class="cas-num"><input id="rolN" type="number" min="0" max="36" value="${CAS.num ?? 7}"><button data-rol="n">Número exato<small>35×</small></button></div>`;
   }
   openWin('Cassino da Taverna', casinoHead() + tabs + body, {
     wide: 1,
@@ -388,6 +389,8 @@ const ROL = [
 const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 async function playRoulette(kind, num) {
   if (CAS.spin && !CAS.spin.done) return;
+  num = Math.floor(num);
+  if (kind === 'n') CAS.num = num; // continua no campo para a próxima rodada
   if (kind === 'n' && (num < 0 || num > 36)) return alertWin('Escolha um número de 0 a 36.');
   const on = casOn(),
     v = on ? casAposta() : takeBet();

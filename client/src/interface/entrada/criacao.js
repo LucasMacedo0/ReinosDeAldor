@@ -20,6 +20,8 @@ function bootCreate() {
   fundoCidade();
   CR = { cls: 'guerreiro', spec: 'furia', look: defaultLook('guerreiro'), dir: 0, name: 'Herói' + ri(10, 99) };
   show('create');
+  $('crGo').textContent = 'Criar e entrar'; // quem mudou o visual antes via "Salvar visual" aqui
+  $('crName').disabled = false;
   $('crName').value = CR.name;
   renderCreate();
 }
@@ -144,6 +146,7 @@ function openAppearance() {
   CR = { cls: CH.cls, spec: CH.spec, look: { ...CH.look }, dir: 0, edit: 1 };
   show('create');
   $('crName').value = CH.name;
+  $('crName').disabled = true; // o nome não muda por aqui
   renderCreate(1);
   $('crGo').textContent = 'Salvar visual';
 }

@@ -99,6 +99,7 @@ function openDungeons() {
           set(inp.value);
           box.querySelectorAll('[data-st]').forEach(x => (x.onclick = () => set(+inp.value + +x.dataset.st, 1)));
           inp.oninput = () => {
+            if (inp.value === '') return; // apagou para digitar outro: virava 1 na hora e o número saía errado
             if (+inp.value > max) set(inp.value, 1);
             else set(inp.value);
           };

@@ -296,6 +296,7 @@ function html() {
 const aberta = () => !document.getElementById('win').hidden && !!document.querySelector('#winB .tp');
 function openTemporada() {
   if (!CH) return;
+  if (!aberta()) VIS.certo = VIS.msg = ''; // o "Confirmar" de antes não fica armado para a próxima vez
   const rola = document.querySelector('#win .win'),
     y = aberta() && rola ? rola.scrollTop : 0;
   openWin('Temporada', html(), {

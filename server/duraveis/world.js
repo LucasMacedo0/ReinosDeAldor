@@ -81,8 +81,10 @@ export class World extends DurableObject {
         if (/^c\d+$/.test(k)) this.said.set(+k.slice(1), v);
         else if (/^cv/.test(k) && agora - v > 180e3) velhas.push(k);
       for (let i = 0; i < velhas.length; i += 128) await ctx.storage.delete(velhas.slice(i, i + 128));
+      /* só 'm' + número da conta: o placar semanal da Muralha ('mur') era apagado a cada reinício */
       for (const [k, v] of await ctx.storage.list({ prefix: 'm' }))
-        v > Date.now() ? this.mudo.set(+k.slice(1), v) : ctx.storage.delete(k);
+        if (!/^m\d+$/.test(k)) continue;
+        else v > Date.now() ? this.mudo.set(+k.slice(1), v) : ctx.storage.delete(k);
       this.invH = (await ctx.storage.get('invh')) || ['12:00', '21:00'];
       if (this.invH.join() === '12:00,18:00,21:00') {
         this.invH = ['12:00', '21:00'];

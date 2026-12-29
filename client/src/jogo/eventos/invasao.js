@@ -251,6 +251,8 @@ function ivFim(m) {
   );
   sfx(m.win ? 'tadaa' : 'evil');
   if (!eu) return;
+  /* o prêmio cresce com o nível: é do personagem que lutou, não de quem estiver aberto no fim */
+  if (m.meu && m.meu !== CH.id) return log('O prêmio da invasão é do personagem que lutou.', 'w');
   const bom = m.win ? 1 : 0.35,
     pr = giveReward({
       gold: Math.round((400 + CH.lvl * 60) * bom),

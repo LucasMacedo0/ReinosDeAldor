@@ -312,8 +312,11 @@ async function mineTick() {
     if (RUN !== run || MAP !== mapa || P.dead) return;
     RUN.floor++;
     RUN.kills = 0;
-    if (RUN.floor > mineBest()) CH.dung[MINE_D.id] = RUN.floor;
-    track('floor');
+    const nova = RUN.floor > mineBest();
+    if (nova) CH.dung[MINE_D.id] = RUN.floor;
+    /* descer correndo não é vencer andar: vale camada nova ou com pelo menos 3 monstros derrotados desde a última */
+    if (nova || RUN.killsTotal - (RUN.desceu || 0) >= 3) track('floor');
+    RUN.desceu = RUN.killsTotal;
     flash('#000000', 0.7);
     loadFloor();
     sfx('door');

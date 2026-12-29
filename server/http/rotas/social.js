@@ -276,6 +276,7 @@ async function fimDeEvento({ req, env, u }) {
 
 /* visita: só o que aparece na casa. O dono escolhe quem entra (house.vis) */
 async function casa({ env, url, u }) {
+  if (freio('cs' + u.id, 15, 60e3)) return err('Muitas visitas seguidas. Espere um pouco.', 429);
   const id = +url.searchParams.get('u') || 0,
     r =
       id &&
@@ -301,6 +302,13 @@ async function casa({ env, url, u }) {
   /* hora no futuro não vale: deixava a casa em festa para sempre */
   const ini = +H.festaT || 0,
     ate = ini <= Date.now() + 60e3 ? ini + 6e5 : 0;
+  /* a visita a uma festa fica anotada: é ela que dá direito ao bônus na conferência do salvamento */
+  if (ate > Date.now())
+    await env.DB.prepare(
+      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.ft', ?) WHERE user_id = ? AND deleted = 0",
+    )
+      .bind(Date.now(), u.id)
+      .run();
   return json({
     casa: casaVisita({ id: r.id, name: nomeOk(r.name, id) }, c),
     festa: ate > Date.now() ? ate : 0,

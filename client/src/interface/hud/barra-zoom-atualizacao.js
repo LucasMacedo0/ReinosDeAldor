@@ -227,7 +227,9 @@ async function mandaAtualizar(nome) {
   try {
     const r = await api('admin/mundo', { method: 'POST', body: { atualiza: String(nome || 'todos').trim() } });
     admMsg(
-      r.n ? `${r.n} jogador(es) salvando e voltando com a versão nova.` : 'Ninguém com esse nome está online.',
+      r.n
+        ? `${r.n} ${r.n === 1 ? 'jogador' : 'jogadores'} salvando e voltando com a versão nova.`
+        : 'Ninguém com esse nome está online.',
       r.n ? 'p' : 'r',
     );
   } catch (e) {

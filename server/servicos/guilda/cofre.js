@@ -10,7 +10,7 @@ import { mundo } from '../mundo-vivo.js';
 import { SAL_N, SAL_P, salao } from '../salao.js';
 import { comprasDaSemana } from './contexto.js';
 
-async function edita({ env, b, DB, pp, toca, ok, gid, g, pode, nao }) {
+async function edita({ env, u, b, now, DB, pp, toca, ok, gid, g, pode, nao }) {
   if (!pode(3)) return nao;
   const Q = [];
   if ('aviso' in b) {
@@ -18,6 +18,7 @@ async function edita({ env, b, DB, pp, toca, ok, gid, g, pode, nao }) {
       .replace(/[\u0000-\u001f\u202a-\u202e]/g, ' ')
       .trim();
     if (ofensa(t)) return err('Esse aviso tem palavras que não são permitidas.');
+    if (t && (await mundo(env, { act: 'calado', uid: u.id })).ate > now) return err('Você está sem falar no momento.');
     Q.push(pp('UPDATE guilds SET aviso = ? WHERE id = ?', t, gid));
   }
   if ('modo' in b) Q.push(pp('UPDATE guilds SET modo = ? WHERE id = ?', b.modo ? 1 : 0, gid));

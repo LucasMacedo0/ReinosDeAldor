@@ -1,5 +1,5 @@
 import '../pets/lados.js'; // ordem de carga
-import { $, D4, T, cheb, clamp, esc, fmt, pick, pl, ri } from '../../core/util.js';
+import { $, D4, T, cheb, clamp, esc, fmt, pick, pl, pls, ri } from '../../core/util.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { calcStats, STATS, monStats } from '../../regras/atributos.js';
 import '../../regras/itens.js';
@@ -703,7 +703,11 @@ function vitCanvas(g2) {
     return s0(s);
   });
 }
-const vitDe = f => (houseData().vit || {})[f.x + ',' + f.y];
+/* o que está à mostra é guardado pelo lugar: outra vitrine posta ali não herda o que não sabe desenhar */
+const vitDe = f => {
+  const v = (houseData().vit || {})[f.x + ',' + f.y];
+  return v && (f.id === 'vitrine_g' ? v.k && GEMS.some(q => q.id === v.k.split('_')[0]) : !v.k) ? v : null;
+};
 {
   const o0 = objsVis;
   $set_objsVis(function (M, a, b, c, d, L) {
@@ -961,7 +965,7 @@ function porBarra() {
     el.className = 'frame';
     $('hud').appendChild(el);
     el.addEventListener('click', e => {
-      if (e.target.dataset.p) enterOwnHouse(PORD);
+      if (e.target.dataset.p && P && !P.dead) enterOwnHouse(PORD);
     });
   }
   const on = MAP && MAP.porao;
@@ -974,7 +978,7 @@ function porBarra() {
   if (on) {
     const p = porDados(),
       t = POR.w * POR.h;
-    el.innerHTML = `<b>Porão · ${p.n}º subsolo</b><span>⛏ ${p.q}/${POR.dia} escavadas hoje · ${Math.round((100 * p.a.length) / (17 * 13))}% aberto</span><button class="sbtn" data-p="1">Subir para casa</button>`;
+    el.innerHTML = `<b>Porão · ${p.n}º subsolo</b><span>⛏ ${pls(p.q, 'Resta', 'Restam')} ${p.q} de ${POR.dia} escavadas hoje · ${Math.round((100 * p.a.length) / (17 * 13))}% aberto</span><button class="sbtn" data-p="1">Subir para casa</button>`;
   }
 }
 let PORD = null;
@@ -1141,9 +1145,10 @@ function porChefe(x, y) {
       P.hp = 0;
       P.tgt = null;
       uiDead(true);
+      const p0 = P;
       setTimeout(() => {
         uiDead(false);
-        if (!P) return;
+        if (!P || P !== p0) return; // já saiu dali ou trocou de personagem
         P.dead = false;
         P.deadT = 0;
         enterOwnHouse(PORD);
@@ -1279,6 +1284,7 @@ function openCasaCfg() {
   );
 }
 async function visita(uid) {
+  const eu = CH;
   if (PT || RUN || ARN || OL.pvp) return log('Termine o que está fazendo antes de visitar alguém.', 'w');
   if (!needNet()) return;
   let r;
@@ -1287,6 +1293,7 @@ async function visita(uid) {
   } catch (e) {
     return alertWin(e.message || 'Não foi possível visitar agora.');
   }
+  if (CH !== eu || PT || RUN || ARN || OL.pvp) return; // entrou em outra coisa enquanto a casa carregava
   VIS = {
     uid,
     ch: { pets: { owned: {} }, farm: { plots: [], open: 4 }, farmA: [], ...r.casa },

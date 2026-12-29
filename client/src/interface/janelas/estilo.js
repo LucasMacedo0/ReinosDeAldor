@@ -491,6 +491,7 @@ const ESTI = { t: 'tinta', a: 'of', po: '', bl: '' },
   };
 function openEstilo(t) {
   if (t) ESTI.t = t;
+  ESTI.pv = 0; // a cor que era só prévia continuava no desenho depois de trocar de aba
   const w = estW(),
     L = CH.look,
     on = cosmOf(CH).on,
@@ -783,7 +784,9 @@ async function presBusca() {
   if (PRES.L.length && !RUN && !PT && !OL.pvp && $('win').hidden) presAbre();
 }
 function presAbre() {
-  const q = PRES.L[0];
+  /* um traje de outra classe na frente da fila escondia todos os outros presentes */
+  const serve = z => z.tipo !== 'of' || !TRAJE[z.item] || TRAJE[z.item].cls === CH.cls,
+    q = PRES.L.find(serve) || PRES.L[0];
   if (!q) return;
   openWin(
     'Você ganhou um presente!',
@@ -819,7 +822,7 @@ function presAbre() {
           }
           refreshLook();
           saveAcct();
-          PRES.L.shift();
+          PRES.L = PRES.L.filter(z => z !== q);
           uiCloseAll();
           vitoriaFx(P, 'petalas');
           log(`${presNome(q)} é seu! Presente de ${q.de}.`, 'p');

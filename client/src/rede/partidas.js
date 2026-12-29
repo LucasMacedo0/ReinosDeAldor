@@ -1157,6 +1157,15 @@ function ptPanel() {
         if (e.target.dataset.ok !== '1' && !PT.over) {
           e.target.dataset.ok = '1';
           e.target.textContent = 'Sair mesmo?';
+          const x = e.target; // passou o tempo sem confirmar: o próximo toque pergunta de novo
+          setTimeout(() => {
+            const q = document.getElementById('ptX');
+            for (const z of [x, q])
+              if (z) {
+                delete z.dataset.ok;
+                z.textContent = 'Sair da partida';
+              }
+          }, 5000);
           return;
         }
         ptSai();

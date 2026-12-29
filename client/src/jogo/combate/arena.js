@@ -730,7 +730,9 @@ function arenaEnd(win) {
   }
   sfx(win ? 'tadaa' : 'evil', win ? 1 : 0.6);
   saveAcct();
+  const luta = ARN;
   setTimeout(() => {
+    if (ARN !== luta || !MAP || !MAP.arena) return; // já saiu da arena: o resultado abria no meio da cidade
     openWin(
       win ? 'Vitória!' : 'Derrota',
       `<p class="say">${win ? '“A arena inteira grita o seu nome!”' : '“Não foi desta vez. Treine nos fantoches e volte mais forte!”'}</p>

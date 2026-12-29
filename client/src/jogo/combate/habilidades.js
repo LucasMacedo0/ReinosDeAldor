@@ -73,6 +73,8 @@ function within(cx, cy, rad) {
     return dx * dx + dy * dy <= R * R;
   });
 }
+/* demonstração do mestre: o efeito aparece e some logo. Era um jeito de sair dali com escudo, bônus e aliados de graça */
+const DEMO_T = 4000;
 function castSkill(i, auto) {
   if (!P || P.dead || !CH) return false;
   const s = typeof i === 'object' ? i : skillList()[i];
@@ -145,8 +147,8 @@ function castSkill(i, auto) {
       seen.push(t);
       const de = ecen(P),
         f = findPath(P.x, P.y, (x, y) => cheb({ x, y }, t) <= 1, 900);
-      if (f && f.length) {
-        const e = f[f.length - 1];
+      if (f && f.length && !(P.presoT > now)) {
+        const e = f[f.length - 1]; // preso no lugar: bate, mas não sai do quadro
         P.x = P.fx = e.x;
         P.y = P.fy = e.y;
         P.moving = false;
@@ -258,7 +260,7 @@ function castSkill(i, auto) {
       if (al) seen.push(al);
       fx(P, null, { x: nx, y: ny, de: [ox, oy], chao: [cx, cy] }, null, s);
       P.tb = P.tb.filter(q => q.id !== s.id);
-      P.tb.push({ id: s.id, b: s.b, until: now + s.dur * 1.3 });
+      P.tb.push({ id: s.id, b: s.b, until: now + (SKDEMO ? DEMO_T : s.dur * 1.3) });
       calcStats(CH);
       ZONES.push({
         s: { id: s.id + 'z', rad: s.rad, tick: s.tick, tag: s.tag },
@@ -393,18 +395,25 @@ function castSkill(i, auto) {
     case 'hot':
       fx(P);
       P.tb = P.tb.filter(q => q.id !== s.id);
-      P.tb.push({ id: s.id, b: {}, until: now + s.dur, hot: s.pct, tick: s.tick, next: now + s.tick });
+      P.tb.push({
+        id: s.id,
+        b: {},
+        until: now + (SKDEMO ? DEMO_T : s.dur),
+        hot: s.pct,
+        tick: s.tick,
+        next: now + s.tick,
+      });
       break;
     case 'shield':
       P.shield = ((STATS.mhp * s.pct) / 100) * curaMul();
-      P.shieldEnd = now + s.dur;
+      P.shieldEnd = now + (SKDEMO ? DEMO_T : s.dur);
       fx(P, null, null, null, s);
       break;
     case 'buff':
       fx(P, null, null, null, s);
       if (s.cost) P.hp = Math.max(1, P.hp - (STATS.mhp * s.cost) / 100);
       P.tb = P.tb.filter(q => q.id !== s.id);
-      P.tb.push({ id: s.id, b: s.b, raios: s.raios, until: now + s.dur * 1.3 });
+      P.tb.push({ id: s.id, b: s.b, raios: s.raios, until: now + (SKDEMO ? DEMO_T : s.dur * 1.3) });
       calcStats(CH);
       break;
     case 'summon': {
@@ -421,7 +430,7 @@ function castSkill(i, auto) {
           spr: spr(A2.spr),
           scale: A2.scale,
           aura: A2.tint,
-          end: now + s.dur,
+          end: now + (SKDEMO ? DEMO_T : s.dur),
           pct: A2.atkPct,
           rng: A2.rng || 1,
           orb: A2.orb,

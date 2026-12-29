@@ -9,15 +9,15 @@ import { sfx, audioScene } from '../../motor/audio.js';
 import { flash, efeet, rnd, ecen, shake } from '../../motor/efeitos/particulas.js';
 import { eFlare } from '../../motor/efeitos/pecas.js';
 import { FLOORS_PER, floorInfo } from '../dungeon/andares.js';
-import { monLevel, loadFloor, enterCity } from '../mundo/viagem.js';
+import { monLevel, loadFloor, enterCity, chefeCaiu } from '../mundo/viagem.js';
 import { spawnBoss } from './monstros.js';
 import { gainXp } from '../heroi/experiencia.js';
-import { giveGem, dropItem } from '../heroi/saque.js';
+import { giveGem, dropItem, dungeonDeItens } from '../heroi/saque.js';
 import { emLuta, marcaConta, fixo, clsSfx, pvpMul, pvpGolpe } from './habilidades.js';
 import { petDrop } from '../pets/equipamento.js';
 import { dummyHit } from './fantoches.js';
 import { arDown } from './arena.js';
-import { partyMf, partyXpMul } from '../heroi/grupo.js';
+import { partyXpMul } from '../heroi/grupo.js';
 import { storyEvent } from '../heroi/historia.js';
 import { banner, log, uiDead } from '../../interface/base.js';
 import { uiTrava } from '../../interface/hud/hud.js';
@@ -50,7 +50,8 @@ function rollDmg(mult, o = {}) {
   return { v, crit };
 }
 function dmgMon(m, amount, o = {}) {
-  if (m.hp <= 0) return 0;
+  /* tiro de pet ou aliado que ainda voava na troca de andar: o monstro ficou para trás e não conta neste */
+  if (m.hp <= 0 || !(m.ah || m.pm || MONS.includes(m))) return 0;
   const v =
     m.ah && m.bs
       ? o.bot
@@ -80,7 +81,7 @@ function dmgMon(m, amount, o = {}) {
   return v;
 }
 function playerHit(m, mult, sk = {}) {
-  if (!m || m.hp <= 0 || !CH || !P) return 0; // golpe que ainda estava no ar quando a pessoa saiu do jogo
+  if (!m || m.hp <= 0 || !CH || !P || !MONS.includes(m)) return 0; // o alvo ficou em outro andar ou outro lugar, ou o golpe que ainda estava no ar quando a pessoa saiu do jogo
   sfx(clsSfx(), 0.45);
   const r = rollDmg(mult, sk);
   let v = r.v;
@@ -292,12 +293,7 @@ function killMon(m) {
   }
   const [x, y] = efeet(m);
   TX.push({ x, y: y - 50 * m.scale, t: '+' + fmt(gold) + ' ouro', c: '#f2c94c', t0: now, small: 1 });
-  const chance = m.boss
-    ? 1
-    : Math.min(
-        1,
-        0.055 * (1 + (B.mf + (typeof partyMf === 'function' ? partyMf() : 0)) / 200) * ADMF.drop * evMul('drop'),
-      );
+  const chance = m.boss ? 1 : Math.min(1, 0.055 * (1 + (B.mf + (m.heroic || 0)) / 200) * ADMF.drop * evMul('drop'));
   const guilda = !!(RUN && RUN.d.guilda); // expedição da guilda: só ouro e experiência
   if (Math.random() < chance) dropItem(m, {});
   if (guilda) {
@@ -305,10 +301,12 @@ function killMon(m) {
   } else if (m.boss) {
     dropItem(m, { set: Math.random() < 0.35 });
     if (Math.random() < 0.5 * evMul('drop')) dropItem(m, {});
-    giveGem(ri(1, 2), 1);
+    /* a prova já vencida pode ser refeita, mas não dá gema nem pet: em segundos se fazia outra e outra */
+    const deNovo = !!(RUN && RUN.d.prova && CH.prova && CH.prova[CH.spec]);
+    if (!deNovo) giveGem(ri(1, 2), 1);
     track('boss');
     if (RUN && !RUN.d.torre) tpEv('chefe', { tag: RUN.d.id });
-    if (Math.random() < 0.4 * evMul('drop')) petDrop(m.lvl > 500 ? 2 : 1, 0, 1);
+    if (!deNovo && Math.random() < 0.4 * evMul('drop')) petDrop(m.lvl > 500 ? 2 : 1, 0, 1);
   } else if (RUN && Math.random() < 0.004 * evMul('drop')) petDrop(0, 0, 1);
   if (RUN && RUN.d.id === 'natal' && Math.random() < 0.12) {
     CH.mats.presente = (CH.mats.presente || 0) + 1;
@@ -327,10 +325,14 @@ function killMon(m) {
     storyEvent('boss', RUN.d.id);
     audioScene();
     RUN.venceuChefe = 1;
+    if (dungeonDeItens() && !(OL.dg && OL.dg.role)) chefeCaiu(RUN.d.id, RUN.floor);
     nextFloor();
   } else if (!RUN.bossAlive) {
     RUN.kills++;
-    if (RUN.kills >= RUN.fi.kills) nextFloor();
+    if (RUN.kills >= RUN.fi.kills) {
+      if (RUN.espera && RUN.floor % FLOORS_PER === 0 && !RUN.d.guilda) repeteAndar();
+      else nextFloor();
+    }
   }
 }
 function nextFloor() {

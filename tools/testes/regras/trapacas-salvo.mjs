@@ -254,5 +254,22 @@ ok(SV.golpe > 0.8, 'golpear não trava o passo');
   r = await salva(heroi({ arr: { campo: feitos } }), c => (c.arr.campo = [...feitos.slice(1), novo]));
   ok(r.arr.campo.join() === [...feitos.slice(1), novo].join(), 'acampamento novo entra na lista normalmente');
 }
+/* v168: bônus de festa */
+{
+  const festa = c => (c.buffs = [{ n: 'Festa', b: { xp: 10, gold: 10 }, until: Date.now() + 18e5 }]);
+  r = await salva(heroi(), festa);
+  ok(!r.buffs.length, 'bônus de festa sem festa nenhuma não entra');
+  r = await salva(heroi(), c => {
+    festa(c);
+    c.house.festaT = Date.now();
+    c.gold -= 30000;
+  });
+  ok(r.buffs.length === 1, 'quem deu a festa fica com o bônus');
+  r = await salva(
+    heroi({ buffs: [{ n: 'Festa', b: { xp: 10, gold: 10 }, until: Date.now() + 6e5 }] }),
+    c => (c.gold += 1),
+  );
+  ok(r.buffs.length === 1, 'bônus que já estava valendo continua');
+}
 console.log(mal ? `${mal} falharam` : 'tudo certo');
 process.exit(mal ? 1 : 0);

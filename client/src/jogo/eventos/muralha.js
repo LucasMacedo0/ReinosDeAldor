@@ -68,14 +68,14 @@ export function openMuralha() {
   const I = EST.info,
     S = EST.sala,
     n = ((CH.fest && CH.fest.w) || {}).mura || 0,
-    meu = S && S.L.find(q => q[0] === OL.id),
+    meu = S && S.L.find(q => q[0] === OL.me),
     junto = I && I.grupo > 1,
     st = !online()
       ? '<p class="mut">Sem internet você pode treinar, mas não vale prêmio nem placar.</p><button class="gbtn big" id="muSo">Treinar com ajudantes</button>'
       : S
         ? `<p><b>Chamando o grupo…</b> <i class="sv-conta" id="muConta">${relogio(Math.max(0, (S.em - (Date.now() - S.at)) / 1000))}</i></p><div class="lb-turma">${S.L.map(q => `<span class="${q[2] ? 'on' : ''}">${esc(q[1])}${q[2] ? ' ✓' : ''}</span>`).join('')}</div><div class="acts">${
             meu && !meu[2] ? '<button class="gbtn" id="muVou">Vou junto</button>' : ''
-          }${S.dono === OL.id ? '<button class="gbtn" id="muJa">Começar agora</button>' : ''}<button class="sbtn" id="muNao">Desistir</button></div>`
+          }${S.dono === OL.me ? '<button class="gbtn" id="muJa">Começar agora</button>' : ''}<button class="sbtn" id="muNao">Desistir</button></div>`
         : `<div class="acts lb-ir"><button class="${junto ? 'sbtn' : 'gbtn'} big" id="muSo">Ir com ajudantes</button><button class="${junto ? 'gbtn' : 'sbtn'} big" id="muGr" ${junto ? '' : 'disabled'}>Ir com o grupo${junto ? ` (${Math.min(MU.max, I.grupo)})` : ''}</button></div>${I && !junto ? '<p class="mut">Para ir com amigos, convide eles para o seu grupo.</p>' : ''}`,
     placar =
       I && online()

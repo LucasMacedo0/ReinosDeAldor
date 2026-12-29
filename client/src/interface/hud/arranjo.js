@@ -539,7 +539,7 @@ function layMenu(refaz) {
 const PTY = { v: new Map(), t: 0, l: '', td: 0, txt: '' };
 /* cada um manda a própria vida para o grupo, só quando muda */
 function ptyEnvia() {
-  if (!window.ONLINE || !OL.on || !P || !STATS || !gOthers().length || OL.match || PT) return;
+  if (!window.ONLINE || !OL.on || !P || !STATS || !gOthers().length || OL.pvp || PT) return;
   const h = P.dead ? 0 : Math.max(0, Math.round((100 * P.hp) / STATS.mhp)),
     s = P.shield > 0 ? Math.min(100, Math.round((100 * P.shield) / STATS.mhp)) : 0,
     d = { k: 'v', h, s, l: CH.lvl, m: olMap(), n: zoneName()[0], x: P.x, y: P.y, hp: Math.round(P.hp) },

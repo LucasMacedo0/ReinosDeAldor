@@ -3,7 +3,7 @@ import { skinDe } from '../compartilhado/pet-skins.js';
 import { SORTE, sorteChega } from '../jogo/heroi/saque.js';
 import { puxado } from '../jogo/eventos/puxar.js';
 import { ARREDOR } from '../jogo/eventos/arredores-estado.js';
-import { esc, fmt, cheb } from '../core/util.js';
+import { esc, fmt, cheb, pl } from '../core/util.js';
 import { RELOGIO } from '../core/relogio.js';
 import { STATS, calcStats, pvpFicha } from '../regras/atributos.js';
 import { saveAcct, CH, ADMF } from '../servicos/conta.js';
@@ -107,6 +107,7 @@ function olConnect() {
   ws.onopen = () => {
     OL.tries = 0;
     OL.last = '';
+    OL.ptT = 0; // hora da última lista do grupo nesta conexão
     olHello();
     olStatus(true);
   };
@@ -171,7 +172,7 @@ function olStatus(on) {
   const el = document.getElementById('olDot');
   if (el) {
     el.dataset.on = on ? 1 : 0;
-    el.title = on ? `Online · ${OL.online} jogador(es)` : 'Desconectado do online';
+    el.title = on ? `Online · ${pl(OL.online, 'jogador', 'jogadores')}` : 'Desconectado do online';
   }
 }
 function olHello() {
@@ -516,15 +517,24 @@ function olRecv(m) {
     case 'atualiza':
       atualiza(1, 400 + Math.random() * (m.todos ? 5000 : 300));
       break;
-    case 'welcome':
+    case 'welcome': {
+      const ws0 = OL.ws;
       RELOGIO.acerta(m);
       checkVersion(m.v);
       CHAT.mudo = m.mudo || 0;
       OL.me = m.id;
       OL.online = m.online;
       olStatus(true);
-      log(`Conectado ao servidor · ${m.online} jogador(es) online.`, 'b');
+      /* voltou sem grupo (passou do tempo ou o grupo acabou): a lista antiga ficava na tela */
+      setTimeout(() => {
+        if (OL.ptT || OL.ws !== ws0 || !OL.party.length) return;
+        OL.party = [];
+        OL.pl = 0;
+        OL.pv = [];
+      }, 3000);
+      log(`Conectado ao servidor · ${pl(m.online, 'jogador online', 'jogadores online')}.`, 'b');
       break;
+    }
     case 'pos': {
       const novo = m.nv && m.p && !OL.rp.has(m.p.id);
       olRemote(m.p);
@@ -682,6 +692,7 @@ function olRecv(m) {
       break;
     case 'party': {
       OL.party = m.members || [];
+      OL.ptT = 1;
       OL.pv = m.v || [];
       OL.pl = m.l || 0;
       if (document.querySelector('.ngp') && !document.querySelector('.ngp :focus, #pInvN:focus')) openParty();

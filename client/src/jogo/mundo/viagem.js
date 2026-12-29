@@ -60,11 +60,12 @@ function makePlayer(at) {
       },
       lk: JSON.stringify(effLook()),
       anim: C.anim,
-      hp: old ? old.hp : STATS.mhp,
+      hp: old && old.hp > 0 ? old.hp : STATS.mhp, // viajou caído: chegava de pé com zero de vida
       mp: old ? old.mp : STATS.mmp,
       cds: old ? old.cds : {},
       shield: 0,
-      tb: old ? old.tb : [],
+      /* as bênçãos da Torre ficam na Torre, também para quem sai por um atalho */
+      tb: old ? (RUN && RUN.d.torre ? old.tb : old.tb.filter(q => !/^ben/.test(q.id))) : [],
       lastAtk: 0,
       path: null,
       tgt: null,
@@ -133,6 +134,7 @@ async function enterCity(at, id) {
   $set_area('');
   uiMapChanged();
   if (typeof audioScene === 'function') audioScene();
+  const dono = CH;
   if (CH && P) {
     const tela = telaViagem(def.nome);
     try {
@@ -140,11 +142,11 @@ async function enterCity(at, id) {
     } finally {
       tela.remove();
     }
-    if (!P) return; // saiu para a tela de personagens no meio da viagem
+    if (!P || CH !== dono) return; // saiu para a tela de personagens no meio da viagem
     await Promise.race([P.spr.img.pronto, new Promise(r => setTimeout(r, 4000))]);
     if (MAP && MAP.kind === 'city' && !MAP.inside && P) entrada(P, CH.look.en);
   }
-  if (typeof storyEvent === 'function') storyEvent('cidade', id);
+  if (CH === dono && typeof storyEvent === 'function') storyEvent('cidade', id);
 }
 /* tela curta enquanto o chão é pintado; só aparece se demorar mais que um instante */
 function telaViagem(nome) {
@@ -212,6 +214,7 @@ async function startRun(d, floor, mode) {
     ),
   ];
   uiLoading(true);
+  const dono = CH;
   try {
     await Promise.all([
       ensureSprites(keys),
@@ -226,7 +229,7 @@ async function startRun(d, floor, mode) {
     return;
   }
   uiLoading(false);
-  if (!CH) return; // saiu para a tela de personagens enquanto carregava
+  if (!CH || CH !== dono) return; // saiu para a tela de personagens (ou já entrou com outro) enquanto carregava
   CH.afkMine = null; // entrou numa dungeon: parou de minerar na pedreira
   $set_RUN({
     d,
@@ -276,6 +279,13 @@ function runMonSpr(d, k) {
   for (const a of d.andares || []) if (a.mobs && a.mobs[k] && a.mobs[k].spr) out.push(a.mobs[k].spr);
   return out;
 }
+/* quando cada chefe caiu, neste personagem: sair e entrar no mesmo andar dava o chefe e a gema de novo, sem lutar com mais ninguém */
+const CHF = { de: '', q: {} },
+  chefeRecente = (id, f) => CHF.de === CH.id && Date.now() - (CHF.q[id + ':' + f] || 0) < 180e3;
+function chefeCaiu(id, f) {
+  if (CHF.de !== CH.id) Object.assign(CHF, { de: CH.id, q: {} });
+  CHF.q[id + ':' + f] = Date.now();
+}
 /* monta o mapa do andar atual */
 function loadFloor() {
   const d = RUN.d,
@@ -299,7 +309,13 @@ function loadFloor() {
   spawnPet();
   if (d.mina) mineSetup();
   for (let i = 0; i < maxMon(); i++) spawnMon();
-  if (RUN.floor % FLOORS_PER === 0 && !d.mina) spawnBoss();
+  if (RUN.floor % FLOORS_PER === 0 && !d.mina) {
+    /* venceu este chefe há menos de 3 minutos e entrou de novo: ele volta depois da leva, como para quem fica no andar */
+    if (!RUN.deaths && chefeRecente(d.id, RUN.floor)) {
+      RUN.espera = 1;
+      log('O chefe deste andar acabou de cair. Ele volta depois que você derrotar a leva de monstros.', 'w');
+    } else spawnBoss();
+  }
   $set_area('');
   uiMapChanged();
   audioScene();
@@ -350,6 +366,7 @@ function setMode(m) {
 }
 
 export {
+  chefeCaiu,
   refreshLook,
   loadFloor,
   enterCity,

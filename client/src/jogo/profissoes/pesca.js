@@ -58,6 +58,7 @@ function startFishing(node) {
   const f = pickFish(MAP.id || 'aurora'),
     rod = RODS[CH.rod || 0];
   FISHG = {
+    sorte: fishLuck(), // a isca é gasta agora: a última também conta
     node,
     f,
     map: MAP,
@@ -131,7 +132,7 @@ function updFishing() {
 function catchFish() {
   const g = FISHG,
     f = g.f,
-    L = fishLuck();
+    L = g.sorte ?? fishLuck();
   g.st = 'won';
   g.t0 = now;
   const kg = +(

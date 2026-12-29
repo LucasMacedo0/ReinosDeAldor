@@ -125,25 +125,35 @@ export const Pvp = {
       imortal = !!levou && !!LT && this.passou(win[1], levou.tot, t - LT.t - 3000);
     if (imortal) this.suspeito(win[1], 'venceu no PvP depois de tomar mais dano do que aguenta');
     const valeu = !!win && !!LT && !imortal && tot > 0 && (t - LT.t - 3000 >= PVP_RAPIDA || tot >= 0.85);
-    this.send(lw, { t: 'pend', win: false, pts: du || !valeu ? 0 : -10, duel: du });
-    if (!win) return;
+    if (!win) {
+      this.send(lw, { t: 'pend', win: false, pts: 0, duel: du });
+      return;
+    }
     const [ww, wa] = win;
     wa.match = '';
     wa.q = 0;
     ww.serializeAttachment(wa);
-    this.send(ww, { t: 'pend', win: true, pts: du || !valeu ? 0 : 15, duel: du });
+    /* conta os encontros da dupla antes de anunciar: a tela dizia +15 pontos mesmo quando a luta não valia mais */
+    let muitas = false,
+      pts = 0;
+    const par = [wa.uid, la.uid].sort().join('_');
+    if (!du) {
+      const PR = (this.pares = this.pares || new Map()),
+        pl = (PR.get(par) || []).filter(x => t - x < 3600e3);
+      pl.push(t);
+      PR.set(par, pl);
+      if (PR.size > 500) PR.delete(PR.keys().next().value);
+      if (valeu) muitas = pl.length > 5 || !(await this.parDia(par));
+      pts = valeu && !muitas ? 1 : 0;
+    }
+    this.send(lw, { t: 'pend', win: false, pts: -10 * pts, duel: du });
+    this.send(ww, { t: 'pend', win: true, pts: 15 * pts, duel: du });
     if (du) {
       for (const [w, b] of this.all())
         if (b.map === wa.map && w !== ww && w !== lw)
           this.send(w, { t: 'note', text: `${wa.name} venceu ${la.name} num duelo!` });
       return;
     }
-    const par = [wa.uid, la.uid].sort().join('_'),
-      PR = (this.pares = this.pares || new Map()),
-      pl = (PR.get(par) || []).filter(x => t - x < 3600e3);
-    pl.push(t);
-    PR.set(par, pl);
-    if (PR.size > 500) PR.delete(PR.keys().next().value);
     if (!valeu) {
       this.send(ww, {
         t: 'note',
@@ -153,7 +163,7 @@ export const Pvp = {
       });
       return;
     }
-    if (pl.length > 5 || !(await this.parDia(par))) {
+    if (muitas) {
       this.send(ww, { t: 'note', text: 'Vocês já lutaram muitas vezes hoje: esta não valeu pontos no ranking.' });
       return;
     } // evita combinar vitórias

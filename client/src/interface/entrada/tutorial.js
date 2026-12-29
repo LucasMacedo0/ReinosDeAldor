@@ -45,7 +45,11 @@ $('hud').insertAdjacentHTML(
 function startTutorial(force) {
   if (!CH) return;
   if (force || CH.tut == null) CH.tut = 0;
-  if (CH.tut >= TUT.length) return;
+  if (CH.tut >= TUT.length) {
+    /* o tutorial do personagem anterior não fica na tela deste */
+    $('tut').hidden = $('tutRing').hidden = true;
+    return;
+  }
   Object.assign(TUTS, { moved: 0, npc: 0, win: '', cast: 0, kills: 0 });
   $('tut').hidden = false;
   tutShow();

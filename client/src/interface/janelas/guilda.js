@@ -369,6 +369,7 @@ async function openMural(d) {
 }
 /* barra da meta da semana, para o painel do salão */
 function metaSalao() {
+  if (!guildaOn()) return ''; // salão de exemplo no jogo local: não há a quem perguntar
   muralBusca().catch(() => {});
   const d = MURAL.d;
   if (!d || !d.g) return '';

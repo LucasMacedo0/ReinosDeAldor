@@ -195,7 +195,11 @@ addEventListener('online', () => {
 });
 async function cloudFlush() {
   if (!cloudOn()) return;
-  if (CLOUD.busy) return CLOUD.busy; // já tem um salvamento a caminho
+  /* já tem um salvamento a caminho: espera e manda o que mudou depois dele. Quem ia pagar algo com ouro recém-ganho ouvia que não tinha */
+  if (CLOUD.busy) {
+    await CLOUD.busy;
+    if (CLOUD.busy || CLOUD.fails || !CLOUD.dirty) return CLOUD.busy || undefined;
+  }
   const { b, texts, any } = cloudPack();
   CLOUD.dirty = false;
   if (!any) return;
@@ -315,7 +319,7 @@ function cloudStatus(s) {
   const el = document.getElementById('cloudS');
   if (!el) return;
   el.dataset.s = s;
-  el.title = s === 'ok' ? 'Salvo no servidor' : s === 'off' ? 'Sem conexão — tentando de novo' : 'Não salvou';
+  el.title = s === 'ok' ? 'Salvo no servidor' : s === 'off' ? 'Sem conexão. Tentando de novo…' : 'Não salvou';
 }
 /* ---------- cópia neste aparelho, para quando a internet falha ---------- */
 const safeKey = u => 'aldor-safe-' + String(u || (ACCT && ACCT.user) || '').toLowerCase();
@@ -476,7 +480,7 @@ function checkVersion(v) {
   d.id = 'newV';
   d.className = 'gbtn';
   d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:900';
-  d.textContent = 'Nova versão do jogo — clique para atualizar';
+  d.textContent = 'Nova versão do jogo. Clique para atualizar';
   d.onclick = async () => {
     d.disabled = true;
     if (typeof saveAcct === 'function') saveAcct();

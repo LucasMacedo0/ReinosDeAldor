@@ -140,7 +140,7 @@ async function evEntra() {
 }
 function evZera(e) {
   evLimpa();
-  Object.assign(EVT, { e, p: 0, env: -1, top: null, d: {}, fim: 0 });
+  Object.assign(EVT, { e, ch: CH && CH.id, p: 0, env: -1, top: null, d: {}, fim: 0 });
 }
 function evLimpa() {
   if (EVT.d.ent) $set_CITIZ(CITIZ.filter(c => !EVT.d.ent.includes(c)));
@@ -839,6 +839,12 @@ setInterval(() => {
 }, 70);
 setInterval(() => {
   if (SCREEN !== 'game' || !CH) return;
+  /* trocou de personagem: os pontos eram do outro */
+  if (EVT.e && EVT.ch !== CH.id) {
+    EVT.on = 0;
+    evZera(null);
+    evHud();
+  }
   const t = evT(),
     e = evAgora(t);
   if (!e.g && t < e.fim && t >= e.ini && EVT.avis !== e.id && P) {
@@ -986,6 +992,8 @@ function evLocalFim(E, p) {
   });
 }
 function evRecv(m) {
+  /* prêmio de outro personagem da conta: ele recebe quando entrar (fichas e selos iam para quem estivesse aberto) */
+  if ((m.t === 'evg' || m.t === 'evfim') && m.cid && CH && m.cid !== CH.id) return;
   if (m.t === 'evx') {
     EVT.x = m.e;
     EVT.avis = '';

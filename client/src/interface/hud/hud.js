@@ -113,7 +113,7 @@ function uiTrava() {
   const cai = RUN.segura && !CH.set.trava,
     on = andarPreso(),
     falta = on ? 0 : nivelQueFalta();
-  b.hidden = !!(RUN.d.mina || RUN.d.guilda || RUN.d.torre || RUN.d.portal || RUN.d.caca);
+  b.hidden = !!(RUN.d.mina || RUN.d.guilda || RUN.d.torre || RUN.d.portal || RUN.d.caca || RUN.d.prova);
   b.setAttribute('aria-pressed', on);
   b.title = on ? 'Fica repetindo este andar' : 'Sobe de andar sozinho';
   b.innerHTML = on
@@ -162,7 +162,7 @@ function uiSkills() {
     skillList()
       .map((s, i) => {
         if (!s)
-          return `<button class="sl empty" data-s="${i}" title="Espaço vazio — monte em Habilidades"><span class="k">${(i + 1) % 10}</span><i class="cd"></i><span class="cs"></span></button>`;
+          return `<button class="sl empty" data-s="${i}" title="Espaço vazio. Monte em Habilidades"><span class="k">${(i + 1) % 10}</span><i class="cd"></i><span class="cs"></span></button>`;
         const lock = !skOk(s),
           sp = C.specs.find(x => x.id === s.tag),
           col = sp ? sp.c : '#f2d488',
@@ -316,7 +316,7 @@ function uiTick() {
     const hrs = Math.max(1 / 60, (Date.now() - RUN.t0) / 3600e3);
     poeH(
       $('runS'),
-      `<span>${fmt(RUN.killsTotal)} abates</span><span class="gold">${fmt(RUN.gold / hrs)} ouro/h</span><span class="xp">${fmt(RUN.xp / hrs)} xp/h</span>`,
+      `<span>${pl(fmt(RUN.killsTotal), 'abate', 'abates')}</span><span class="gold">${fmt(RUN.gold / hrs)} ouro/h</span><span class="xp">${fmt(RUN.xp / hrs)} xp/h</span>`,
     );
     const b = RUN.boss;
     if (b && b.hp > 0) {

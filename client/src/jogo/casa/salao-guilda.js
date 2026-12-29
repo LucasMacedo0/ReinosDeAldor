@@ -244,6 +244,7 @@ async function entraSalao(demo) {
     } catch (e) {
       return alertWin(esc(e.message));
     }
+    if (PT || OL.pvp || dgPreso() || RUN) return; // entrou em outra coisa enquanto o salão carregava
   }
   uiCloseAll();
   await salaoPoe(D);
@@ -324,6 +325,7 @@ function openArruma() {
                   return alertWin(esc(e.message));
                 }
               }
+              if (!noSalao()) return; // saiu do salão antes da resposta: não é puxado de volta
               sfx('hammer');
               await salaoPoe(N, [P.x, P.y]);
               openArruma();

@@ -383,10 +383,17 @@ function marcas() {
   return out;
 }
 
-let mapaAntes = '',
+let dono = '',
+  mapaAntes = '',
   rotulo = 0;
 setInterval(() => {
   if (SCREEN !== 'game' || !CH || !P || !MAP) return;
+  if (dono !== CH.id) {
+    /* outro personagem: a encomenda e o encontro eram de quem saiu */
+    dono = CH.id;
+    CARGA = null;
+    mapaAntes = '';
+  }
   if (MAP.id !== mapaAntes) {
     /* cidade direto para outra cidade é portal: a encomenda se perde */
     if (CARGA && TP_CIDADES.includes(mapaAntes) && TP_CIDADES.includes(MAP.id)) {

@@ -1,6 +1,7 @@
 /* Grupo: convites, vagas por classe, lista e repasse da dungeon em grupo. */
 import { clip } from '../../comum/texto.js';
 import { freio } from '../../servicos/limites.js';
+import { ofensa } from '../../servicos/moderacao.js';
 import { CLS, CLS_N } from '../../servicos/pvp.js';
 
 /* métodos do World */
@@ -177,6 +178,8 @@ export const mensagensGrupo = {
   pg({ a, m }) {
     // dungeon em grupo: repassa para os outros membros do grupo (ou só para um, com "to")
     if (!m.d || typeof m.d !== 'object') return;
+    /* o nome do lugar aparece no painel do grupo: não vira jeito de falar para quem está calado, nem de xingar */
+    if (m.d.k === 'v' && m.d.n && (this.mudoAte(a.uid) || ofensa(String(m.d.n)))) m.d.n = '';
     const d = JSON.stringify(m.d);
     if (d.length > 5000) return; // o ADM que foi até um jogador (vg) também recebe e fala com ele, mesmo sem grupo
     for (const [w, b] of this.all())

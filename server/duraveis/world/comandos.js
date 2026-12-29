@@ -50,6 +50,10 @@ const comandos = {
     }
     return r({ n: L.filter(([, a]) => a.uid === o.uid).length });
   },
+  /* está sem falar? O mural e o aviso da guilda também seguem isso */
+  calado({ o, r }) {
+    return r({ ate: this.mudoAte(o.uid) });
+  },
   unmute(c) {
     return comandos.mute.call(this, c);
   },
@@ -109,7 +113,7 @@ const comandos = {
         Q.max,
         25 + ((e.fim - e.ini) / 1000) * Q.ritmo,
         +o.p || 0,
-        rec.v + (Math.max(0, e.fim - rec.t) / 1000) * Q.ritmo,
+        rec.v + (Math.min(90e3, Math.max(0, e.fim - rec.t)) / 1000) * Q.ritmo, // cair logo no começo não vale o evento inteiro
       );
     if (v < 1) return r({ no: 1 });
     const q = evPremio(e.k, v, 1, 1),

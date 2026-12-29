@@ -43,7 +43,7 @@ const DO_EVENTO = new Set(EV_USO.map(q => q.n));
 
 /* lojas = o que o ADM pôs à venda (nome → efeito) · fu e gu = até quando valem os comprados com selos e na guilda.
    Devolve o ouro que os efeitos novos custam e se alguma coisa mudou */
-export function efeitos(c, ant, b, now, { fu = {}, gu = {}, lojas = {} } = {}) {
+export function efeitos(c, ant, b, now, { fu = {}, gu = {}, lojas = {}, ft = 0 } = {}) {
   const L = Math.max(1, num(c.lvl)),
     tinha = new Map((Array.isArray(ant.buffs) ? ant.buffs : []).filter(Boolean).map(f => [f.n, num(f.until)])),
     fica = [];
@@ -74,6 +74,8 @@ export function efeitos(c, ant, b, now, { fu = {}, gu = {}, lojas = {} } = {}) {
       else if (q.dia) {
         /* de graça, mas com conta: um cafezinho por dia, e o bônus de festa só dura o que a festa dá */
         ate = Math.min(ate, now + q.min * MIN + FOLGA);
+        /* o bônus de festa só para quem deu a sua ou visitou uma de verdade há pouco */
+        if (f.n === 'Festa' && now - Math.max(num(ft), num((c.house || {}).festaT)) > 45 * MIN) ate = antes;
         if (
           ate > antes + 3 * MIN &&
           conta(b, 'e' + (q.dia > 1 ? 'f' : 'l'), diaTxt(now), [diaTxt(now), diaTxt(now - 864e5)], 1, q.dia) > 0

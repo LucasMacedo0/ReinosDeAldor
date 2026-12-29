@@ -94,6 +94,8 @@ async function sai({ u, DB, now, one, pp, avisa, tira, ok, gid, eu, pode }) {
       pp('DELETE FROM guilds WHERE id = ?', gid),
       pp('DELETE FROM guild_ped WHERE guild_id = ?', gid),
       pp('DELETE FROM guild_log WHERE guild_id = ?', gid),
+      pp('DELETE FROM guild_sal WHERE guild_id = ?', gid), // salão e mural ficavam para trás no banco
+      pp('DELETE FROM guild_mural WHERE guild_id = ?', gid),
     ]);
     await avisa(u.id, null);
     return ok();
@@ -104,13 +106,14 @@ async function sai({ u, DB, now, one, pp, avisa, tira, ok, gid, eu, pode }) {
 
 /* ação (campo "a" do pedido) → função */
 /* mural de recados do salão (v124): qualquer membro escreve; o autor e os cargos altos apagam */
-async function recado({ u, b, now, one, DB, pp, ok, gid, eu }) {
+async function recado({ env, u, b, now, one, DB, pp, ok, gid, eu }) {
   const txt = String(b.txt || '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 140);
   if (txt.length < 2) return err('Escreva o recado.');
   if (ofensa(txt)) return err('Esse recado tem palavras que não são aceitas aqui.');
+  if ((await mundo(env, { act: 'calado', uid: u.id })).ate > now) return err('Você está sem falar no momento.');
   const ult = await one('SELECT MAX(ts) AS t FROM guild_mural WHERE guild_id = ? AND user_id = ?', gid, u.id);
   if (ult && ult.t && now - ult.t < 30e3) return err('Espere um pouco antes de escrever outro recado.');
   await DB.batch([

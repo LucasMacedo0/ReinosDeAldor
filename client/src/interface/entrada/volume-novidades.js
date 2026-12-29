@@ -89,6 +89,19 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    168,
+    'Consertos por toda parte',
+    [
+      'O recorde da semana na Muralha não se perde mais.',
+      'Lojas de minério: o preço agora acompanha o seu nível, e não dá mais para comprar num balcão e vender no outro com lucro.',
+      'Ao entrar de novo num andar de chefe logo depois de vencer, o chefe só volta quando você derrotar a leva de monstros.',
+      'Quitutes e poções de efeito compradas de novo somam o tempo, até 6 horas.',
+      'Fazenda: vender um animal guarda o que ele já tinha produzido.',
+      'Conversa: a mensagem particular que não foi enviada continua escrita. Quem você silenciou continua silenciado depois de recarregar.',
+      'Trocar de personagem não leva mais efeitos, eventos nem prévias do anterior.',
+    ],
+  ],
+  [
     167,
     'iPhone mais leve e consertos',
     [

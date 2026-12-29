@@ -26,6 +26,7 @@ import { openWardrobe } from './guarda-roupa.js';
 import { openTravel } from './viagem.js';
 import { openBaitShop, openFishMarket } from './pesca.js';
 import { openSeedShop } from './horta.js';
+import { VIS } from '../../jogo/casa/quintal-porao-visitas.js';
 import { openStory } from './historia.js';
 import { TUTS } from '../entrada/tutorial.js';
 import { openLia } from '../../jogo/mundo/dona-lia.js';
@@ -79,6 +80,8 @@ function openNpc(n) {
   const id = n.id,
     say = t => `<p class="say">“${t}”</p>`;
   sfx('click');
+  /* na casa de um amigo, Tio Zeca e o mordomo trabalham para o dono: dava para colher a horta dele quantas vezes quisesse */
+  if (VIS) return log(`${n.n} só atende ${VIS.ch.name}. Você está de visita.`, 'w');
   TUTS.npc = 1;
   if (typeof storyTalk === 'function' && storyTalk(id)) return;
   if (id === 'lia') {
@@ -156,8 +159,16 @@ function openNpc(n) {
                 CH.gold -= pr;
                 if (s.pot) CH[s.pot === 'h' ? 'ph' : 'pm'] += s.qty || 1;
                 else {
+                  /* comprar de novo soma o tempo, como nas outras lojas (antes o que restava se perdia) */
+                  const t = RELOGIO.agora(),
+                    v = CH.buffs.find(q => q.n === s.n && q.until > t),
+                    ate = (v ? v.until : t) + s.dur;
+                  if (ate > t + 6 * 3600e3) {
+                    CH.gold += pr;
+                    return alertWin('Este efeito já está no máximo de 6 horas.');
+                  }
                   CH.buffs = CH.buffs.filter(q => q.n !== s.n);
-                  CH.buffs.push({ n: s.n, b: s.buff, until: RELOGIO.agora() + s.dur });
+                  CH.buffs.push({ n: s.n, b: s.buff, until: ate });
                   calcStats(CH);
                 }
                 openNpc(n);

@@ -68,12 +68,16 @@ export const mensagensSorteios = {
   an({ ws, a, m, t, save }) {
     if (!a.name || t - (a.ant || 0) < 1500) return;
     a.ant = t;
+    const d = String(m.d || '').slice(0, 24),
+      f = m.f | 0,
+      k = d + ':' + f,
+      /* o mesmo andar dá a mesma resposta por 3 minutos: sair e entrar até o totem aparecer não adianta */
+      L = (Array.isArray(a.anx) ? a.anx : []).filter(q => t - q[2] < 180e3),
+      ja = L.find(q => q[0] === k),
+      tt = ja ? ja[1] : Math.random() < TOTEM ? (Math.random() < 0.5 ? 'totem_f' : 'totem_v') : '';
+    if (!ja) L.push([k, tt, t]);
+    a.anx = L.slice(-5);
     save();
-    this.send(ws, {
-      t: 'anr',
-      d: String(m.d || '').slice(0, 24),
-      f: m.f | 0,
-      tt: Math.random() < TOTEM ? (Math.random() < 0.5 ? 'totem_f' : 'totem_v') : '',
-    });
+    this.send(ws, { t: 'anr', d, f, tt });
   },
 };

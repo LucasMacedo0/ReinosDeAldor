@@ -228,6 +228,7 @@ function aviso(k, x = {}) {
     return;
   }
   if (!CH || !ativa()) return;
+  filaDono();
   const e = {
     k,
     c: x.c || (MAP && MAP.id) || '',
@@ -263,7 +264,14 @@ function aviso(k, x = {}) {
 TPEV.fn = aviso;
 /* manda em pacotes: se a conexão cair, a fila espera */
 let mandou = 0;
+/* o que ficou esperando a conexão é de quem fez: trocar de personagem passava as missões para o outro */
+function filaDono() {
+  if (TP.dono === CH.id) return;
+  TP.dono = CH.id;
+  TP.fila = [];
+}
 function manda() {
+  if (CH) filaDono();
   if (!CH || !TP.fila.length || !OL.ws || OL.ws.readyState !== 1 || now - mandou < 2300) return;
   mandou = now;
   const L = TP.fila.splice(0, 40);

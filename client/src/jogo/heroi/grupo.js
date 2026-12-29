@@ -210,7 +210,7 @@ $set_makeMon(function (...args) {
     m.atk *= 1 + 0.25 * (n - 1);
     m.gold *= 1.25;
     m.xp *= 1.3;
-    m.heroic = 1;
+    m.heroic = partyMf(); // a chance de item é a da hora em que ele nasceu: ligar o modo depois não vale
     if (!m.aura) m.aura = '#ff7ad9';
   }
   return m;

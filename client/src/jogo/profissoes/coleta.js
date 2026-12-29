@@ -33,7 +33,7 @@ for (let i = 1; i < PICKS.length; i++)
     p: PICKS[i].p,
     pl: 0,
     lvl: PICKS[i].lvl,
-    d: `Minera ${i * 12}% mais rápido · +${Math.floor(i / 2) + (i >= 1 ? 0 : 0)} minério por golpe${i >= 3 ? ' · mais chance de gemas' : ''}`,
+    d: `Minera ${i * 12}% mais rápido${i >= 2 ? ` · +${Math.floor(i / 2)} minério por golpe` : ''}${i >= 3 ? ' · mais chance de gemas' : ''}`,
   });
 function startGather(n) {
   const G = GATHER[n.k];

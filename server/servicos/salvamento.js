@@ -152,6 +152,7 @@ function checkChar(c, r, now, x) {
       doado: x.grant || 0,
       xpDado: x.xpDado || 0,
       exped: x.exped,
+      ft: srv.ft,
       fu: srv.fu,
       gu: srv.gu,
       cm: srv.cm,

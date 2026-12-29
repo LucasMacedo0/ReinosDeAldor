@@ -176,7 +176,7 @@ const CASA_INI = () => [
   { id: 'caixotes', x: 3, y: 9 },
   { id: 'vaso', x: 9, y: 9 },
 ];
-const nomeEst = (id, ch = CH) => (id === 'bau' ? `Baú de ${ch.name}` : STATIONS[id].n);
+const nomeEst = (id, ch = VIS ? VIS.ch : CH) => (id === 'bau' ? `Baú de ${ch.name}` : STATIONS[id].n);
 function houseData(ch = CH) {
   const H = ch.house || (ch.house = { lvl: 1, furn: [], stock: {}, st: {}, chest: [] });
   H.furn = H.furn || [];
@@ -209,7 +209,7 @@ function houseData(ch = CH) {
   } // quem já arrumou a casa não perde nada: ganha as peças novas guardadas
   return H;
 }
-function comfort(ch = CH) {
+function comfort(ch = VIS ? VIS.ch : CH) {
   const H = ch.house;
   if (!H) return 0;
   return H.furn.reduce((a, f) => a + (f.st ? 3 : FURN[f.id] ? FURN[f.id].c : 0), 0);
@@ -348,7 +348,8 @@ function enterOwnHouse(d) {
   uiMapChanged();
   audioScene();
   sfx('door');
-  banner(`Casa de ${VIS ? VIS.ch.name : CH.name}`, 'Sua propriedade');
+  banner(`Casa de ${VIS ? VIS.ch.name : CH.name}`, VIS ? 'você está de visita' : 'Sua propriedade');
+  if (VIS) return uiHouseBar();
   log(`Bem-vindo à sua casa, ${CH.name}! Aperte o botão Construir para decorar. Conforto dá bônus de XP e ouro.`, 'b');
   if (houseData().pres) {
     houseData().pres = 0;

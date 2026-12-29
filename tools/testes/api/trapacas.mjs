@@ -1177,6 +1177,62 @@ await caso('treino da Muralha: posição mentida não teleporta, e a verdadeira 
   certo(Math.abs(q[2] - p[2] - 0.8) < 0.1, 'não parou onde a tela mostrava: ' + (q[2] - p[2]));
 });
 
+grupo('T12. Repetir, chegar atrasado e trocar de lugar (v168)');
+await caso('totem: sair e entrar no mesmo andar dá sempre a mesma resposta', async () => {
+  const a = await (await gente('totem')).entra(),
+    V = [];
+  for (let i = 0; i < 6; i++) {
+    a.limpa();
+    a.manda({ t: 'an', d: 'toca', f: 7 });
+    V.push((await a.ve('anr')).tt);
+    await espera(1550);
+  }
+  igual(new Set(V).size, 1, V.join());
+  await a.fecha();
+});
+await caso('login: errar pelo nome e pelo e-mail conta junto', async () => {
+  const q = await gente('cofre');
+  let ult = 0;
+  for (let i = 0; i < 16; i++)
+    ult = (
+      await new Cliente('x').api('POST', 'login', {
+        id: i % 2 ? q.login : q.login + '@teste.local',
+        senha: 'errada123',
+      })
+    ).st;
+  igual(ult, 429);
+  const o = await gente('outra');
+  igual(
+    (await new Cliente('x').api('POST', 'login', { id: o.login, senha })).st,
+    200,
+    'outra conta não pode ser afetada',
+  );
+});
+await caso('calado não escreve no mural da guilda; com a voz de volta, escreve', async () => {
+  const g = (await D.pronto('GET', 'guilda')).g,
+    a = await gente('calado'),
+    diz = () => a.api('POST', 'guilda', { a: 'recado', txt: 'oi pessoal' });
+  igual((await a.api('POST', 'guilda', { a: 'pede', gid: g.id })).st, 200);
+  await D.pronto('POST', 'admin/mod', { act: 'mute', name: a.login, q: a.login + ' 5 teste' });
+  const r = await diz();
+  await D.pronto('POST', 'admin/mod', { act: 'unmute', name: a.login });
+  igual(r.st, 400, JSON.stringify(r.d).slice(0, 200));
+  igual((await diz()).st, 200);
+});
+await caso('evento da hora: quem chega no meio não leva os pontos do começo', async () => {
+  const a = await (await gente('atrasado')).entra();
+  a.manda({ t: 'pos', map: 'c:nevalia', x: 121, y: 104, dir: 0 });
+  a.limpa();
+  await D.pronto('POST', 'admin/evento', { act: 'ja', k: 'ladrao' });
+  const e = (await a.ve('evx')).e;
+  await espera(e.ini - Date.now() + 45e3);
+  a.manda({ t: 'evp', id: e.id, p: 200 });
+  const r = await a.ve(m => m.t === 'evt' && m.id === e.id, 4000),
+    p = r.L.find(q => q[0] === a.c.name)[1];
+  certo(p >= 80 && p <= 90, 'valeu ' + p);
+  await a.fecha();
+});
+
 for (const q of [D]) await q.fecha();
 console.log(`\n${R.ok} passaram, ${R.falhas.length} falharam em ${Math.round((Date.now() - R.t0) / 1000)} s`);
 for (const f of R.falhas) console.log(' - ' + f);

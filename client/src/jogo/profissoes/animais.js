@@ -248,6 +248,7 @@ function collectAllAnimals() {
         const T0 = FA_TYPES[a.t];
         CH.mats[T0.prod] = (CH.mats[T0.prod] || 0) + n * T0.q;
         faColhe(a, n);
+        track('farm');
         t++;
       }
     }
@@ -309,7 +310,14 @@ function openBarn() {
         b.querySelectorAll('[data-fs]').forEach(
           x =>
             (x.onclick = () => {
-              const a = farmA().splice(+x.dataset.fs, 1)[0];
+              const a = L[+x.dataset.fs],
+                i = farmA().indexOf(a);
+              if (i < 0) return;
+              /* o que ele já tinha produzido fica com você */
+              const n = faReady(a),
+                p = FA_TYPES[a.t];
+              if (n) CH.mats[p.prod] = (CH.mats[p.prod] || 0) + n * p.q;
+              farmA().splice(i, 1);
               CH.gold += Math.round(FA_TYPES[a.t].preco / 2);
               farmSpawn();
               saveAcct();

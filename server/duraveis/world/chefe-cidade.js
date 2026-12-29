@@ -124,6 +124,7 @@ export const ChefeCidade = {
         top: rank.slice(0, 5).map(x => ({ n: x.n, p: Math.round((x.d / tot) * 100) })),
         pos: i + 1,
         pct: i >= 0 ? rank[i].d / tot : 0,
+        meu: (b.dmg[a.uid] || {}).c || '',
       });
     }
     /* missões da temporada: quem lutou de verdade, vencendo ou não */
@@ -135,7 +136,7 @@ export const ChefeCidade = {
     if (b.ev) {
       if (win) {
         for (const x of rank.slice(0, 60)) this.doa(x.id, 2000);
-        await this.festaGrande(rank.map(x => x.id));
+        await this.festaGrande(rank.map(x => [x.id, (b.dmg[x.id] || {}).c]));
       }
       return;
     }
@@ -174,7 +175,7 @@ export const mensagensChefeCidade = {
     save();
     if (!d) return;
     this.ejMarca(a, t);
-    const e = b.dmg[a.uid] || (b.dmg[a.uid] = { n: a.name, d: 0 });
+    const e = b.dmg[a.uid] || (b.dmg[a.uid] = { n: a.name, d: 0, c: a.cid || '' });
     e.d += d;
     b.hp -= d;
     if (b.hp <= 0) {

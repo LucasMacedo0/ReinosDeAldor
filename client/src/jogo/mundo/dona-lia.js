@@ -1,5 +1,5 @@
 import '../../interface/hud/arranjo.js'; // ordem de carga
-import { today, esc, fmt, pl } from '../../core/util.js';
+import { today, esc, fmt, pl, pls } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
 import { calcStats, wheelPoints } from '../../regras/atributos.js';
 import { itemScore } from '../../regras/itens.js';
@@ -116,7 +116,7 @@ function liaDicas() {
   if (CH.ph < 5)
     ad(
       'health-potion',
-      `Você tem <b>${CH.ph}</b> poções de vida. Isso não é coragem, é teimosia.`,
+      `Você tem <b>${CH.ph}</b> ${pls(CH.ph, 'poção', 'poções')} de vida. Isso não é coragem, é teimosia.`,
       'Ir até o Tobias',
       () => irNpc(['tobias']),
     );

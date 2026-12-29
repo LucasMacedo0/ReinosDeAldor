@@ -213,9 +213,10 @@ function updMonsters() {
       m.lastAtk = now;
       m.atkT = now;
       face(m, P);
+      const p0 = P; // mudou de andar ou voltou para a cidade: o golpe fica para trás
       if (M.ia && golpeIA(m));
-      else if (rng > 1) (FXP[M.shot] || FXP.shadowShot)(m, P, null, () => hurtPlayer(m, m.atk));
-      else setTimeout(() => hurtPlayer(m, m.atk), 160);
+      else if (rng > 1) (FXP[M.shot] || FXP.shadowShot)(m, P, null, () => P === p0 && hurtPlayer(m, m.atk));
+      else setTimeout(() => P === p0 && hurtPlayer(m, m.atk), 160);
     }
     if (m.boss || m.chefeIv) bossAI(m);
   }

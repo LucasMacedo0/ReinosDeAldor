@@ -221,7 +221,8 @@ const TORRE_BEN = [
 ];
 function torreBencao() {
   return new Promise(ok => {
-    const L = [...TORRE_BEN].sort(() => Math.random() - 0.5).slice(0, 3),
+    const run = RUN,
+      L = [...TORRE_BEN].sort(() => Math.random() - 0.5).slice(0, 3),
       d = document.createElement('div');
     d.id = 'torB';
     d.innerHTML = `<div class="frame"><h3>Escolha uma bênção</h3><p>Vale até o fim desta subida.</p><div>${L.map((q, i) => `<button data-b="${i}">${ic(q[3])}<b>${q[0]}</b><span>${q[1]}</span></button>`).join('')}</div></div>`;
@@ -232,7 +233,8 @@ function torreBencao() {
         foi = 1;
         clearTimeout(t);
         d.remove();
-        if (!P) return ok();
+        /* saiu da Torre com a escolha aberta: a bênção caía no herói na cidade e não acabava mais */
+        if (!P || RUN !== run) return ok();
         RUN.bn = (RUN.bn || 0) + 1;
         P.tb.push({ id: 'ben' + RUN.bn, b: L[i][2], until: now + 9e9 });
         calcStats(CH);

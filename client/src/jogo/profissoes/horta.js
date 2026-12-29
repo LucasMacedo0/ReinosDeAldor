@@ -11,6 +11,7 @@ import { glowTex, burst } from '../../motor/efeitos/particulas.js';
 import { storyEvent } from '../heroi/historia.js';
 import { label } from '../../motor/desenho/quadro.js';
 import { log } from '../../interface/base.js';
+import { VIS } from '../casa/quintal-porao-visitas.js';
 import { tpEv } from '../temporada/avisos.js';
 /* =====================================================================
    FAZENDA — canteiros da horta em "Sua Casa". O crescimento usa o relógio
@@ -54,6 +55,7 @@ function waterPlot(i) {
   }
 }
 function harvestPlot(i) {
+  if (VIS) return null; // a horta da visita é do dono
   const F = farm(),
     p = F.plots[i];
   if (!p || plotStage(p) < 1) return null;

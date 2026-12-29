@@ -29,16 +29,20 @@ export const InvasaoCidade = {
       () => alvos().map(([, a]) => ({ id: a.uid, name: a.name, x: a.x, y: a.y })),
       r => {
         clearInterval(this.invT);
+        const cids = this.ivp || new Map(); // conta → personagem que lutou
         this.inv = null;
-        this.ivc = null;
+        this.ivc = this.ivp = null;
         const luta = r.L.filter(q => q.d >= 1).map(q => q.id); // d = parte do dano, em %
-        this.festaGrande(luta, 'invasao').catch(() => {});
+        this.festaGrande(
+          luta.map(u => [u, cids.get(u)]),
+          'invasao',
+        ).catch(() => {});
         this.tpDe(luta, 'invasao').catch(() => {});
         const s = JSON.stringify({ t: 'iv', k: 'fim', c, ...r });
         for (const [w, a] of this.all())
           if (a.name)
             try {
-              w.send(s);
+              w.send(cids.has(a.uid) ? JSON.stringify({ t: 'iv', k: 'fim', c, ...r, meu: cids.get(a.uid) }) : s);
             } catch (e) {}
       },
       Date.now(),
@@ -77,7 +81,11 @@ export const mensagensInvasao = {
       c.v -= v;
       if (v) this.inv.golpe(a.uid, a.name, +id, v, t);
     }
-    if (c.d) this.ejMarca(a, t);
+    if (c.d) {
+      this.ejMarca(a, t);
+      this.ivp = this.ivp || new Map();
+      if (!this.ivp.has(a.uid)) this.ivp.set(a.uid, a.cid || '');
+    }
     this.ivc.set(a.uid, c);
   },
 };

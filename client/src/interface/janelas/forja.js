@@ -280,6 +280,15 @@ function doGema(id) {
   }
 }
 function openForge(it) {
+  /* veio da mochila com um item que a última aba usada não aceita: abre no refino, que aceita todos */
+  if (
+    it &&
+    ((forgeTab === 'mitica' && it.r !== 4) ||
+      (forgeTab === 'evoluir' && it.r !== 5) ||
+      (forgeTab === 'encantar' && it.r < 1) ||
+      forgeTab === 'gemas')
+  )
+    forgeTab = 'refino';
   if (forgeTab === 'gemas') {
     openWin('Forja do Mestre Brasa', forgeTabs() + openGemForge(), {
       wide: 1,
@@ -365,7 +374,7 @@ function openForge(it) {
       .join('');
     det =
       itemInfo(sel) +
-      `<div class="forge"><h4>Refino +${sel.ref} → +${sel.ref + 1}</h4>${
+      `<div class="forge"><h4>Refino +${sel.ref}${sel.ref >= 15 ? '' : ` → +${sel.ref + 1}`}</h4>${
         sel.ref >= 15
           ? '<p class="rew">Refino máximo!</p>'
           : `<p>Chance de sucesso: <b>${ch}%</b>${sel.ref >= 7 ? ' · se falhar, pode cair 1 nível' : ''}</p><p>Custo: <b class="gold">${fmt(c.gold)} ouro</b> + <b>${c.oreN}× ${MATS[c.ore].n}</b> (você tem ${fmt(CH.mats[c.ore] || 0)})</p>${forjaFalta({ gold: c.gold, [c.ore]: c.oreN })}${(() => {

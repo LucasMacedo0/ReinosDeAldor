@@ -253,6 +253,19 @@ export const mensagensSalas = {
       return s && !this.w.ocupado(s[1]) && (r.tst || r.k !== 'raide' || s[1].lvl >= 50);
     });
     if (r.mem[0] !== a.uid) return true;
+    /* alguém forte abria a sala da quest e saía antes de começar: os outros entravam sem ninguém do nível dela */
+    if (r.k === 'quest' && !r.tst) {
+      const nivel = u => (this.sock(u) || [0, {}])[1];
+      if (!r.mem.some(u => nivel(u).adm || nivel(u).lvl >= QUESTS[r.q].nv)) {
+        note(`${QUESTS[r.q].n} precisa de alguém no nível ${QUESTS[r.q].nv.toLocaleString('pt-BR')} no grupo.`);
+        return true;
+      }
+      const n2 = r.pes ? await this.pesadeloNao(a, r.q) : '';
+      if (n2) {
+        note(n2);
+        return true;
+      }
+    }
     const need = r.k === 'quest' ? 1 : r.am ? 2 : r.n,
       n = r.mem.length;
     if (!this.teste && !r.tst && (n < need || (r.am && n % 2))) {

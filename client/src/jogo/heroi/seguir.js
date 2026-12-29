@@ -1,5 +1,5 @@
 /* Seguir um jogador: o herói anda atrás dele até você andar, clicar no chão ou ele sumir. */
-import { cheb, esc } from '../../core/util.js';
+import { cheb } from '../../core/util.js';
 import { P, MAP, now, $set_goal } from '../../core/estado.js';
 import { cv } from '../../motor/desenho/quadro.js';
 import { findPath, isBlk } from '../mundo/mapas.js';
@@ -22,7 +22,7 @@ function segue(p) {
     P.emo = null;
     $set_goal(null);
   }
-  log(`Seguindo ${esc(p.name)}. Ande ou clique no chão para parar.`, 'b');
+  log(`Seguindo ${p.name}. Ande ou clique no chão para parar.`, 'b');
 }
 setInterval(() => {
   if (!SEGUE.id || !P || !MAP) return;

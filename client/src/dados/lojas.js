@@ -80,8 +80,13 @@ function getShop(id) {
 function shopIds() {
   return [...new Set([...Object.keys(SHOPS_BASE), ...Object.keys(shopOverrides())])];
 }
+/* quanto a Durga paga por minério no nível 1 (ela paga 5% a mais por nível). A loja cobra sempre 25% acima disso: com o preço
+   parado, dava para comprar carvão num balcão e vender no outro com lucro, sem fim */
+const REVENDA = { carvao: 4, cobre: 8, ferro: 12, prata: 25, ouro: 50, mitril: 80, cristal: 60, adamantita: 150 };
 function shopPrice(s) {
-  return Math.max(0, Math.round((+s.p || 0) + (+s.pl || 0) * CH.lvl));
+  const p = Math.max(0, Math.round((+s.p || 0) + (+s.pl || 0) * CH.lvl)),
+    r = s.t === 'mat' && REVENDA[s.id];
+  return r ? Math.max(p, Math.ceil(r * (1 + CH.lvl * 0.05) * (+s.q || 1) * 1.25)) : p;
 }
 const SHOP_T = {
   pot: 'Poções',

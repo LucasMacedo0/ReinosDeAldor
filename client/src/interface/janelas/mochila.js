@@ -75,9 +75,13 @@ function vendeCerto(list, how, go) {
       .filter(q => q[1])
       .reverse(),
     all = list.filter(i => !i.lock),
-    g = all.reduce((a, i) => a + itemValue(i), 0),
-    f = all.reduce((a, i) => a + Math.ceil(FRAG_BY_RARITY[i.r] * (1 + (i.ref || 0) * 0.3)), 0),
-    v = how === 'dis' ? 'desmontar' : 'vender';
+    mix = how === 'mix' && lootRule, // venda e desmonte juntos, pela regra de cada raridade
+    g = all.reduce((a, i) => a + (mix && mix(i.r) === 2 ? 0 : itemValue(i)), 0),
+    f = all.reduce(
+      (a, i) => a + (mix && mix(i.r) !== 2 ? 0 : 1) * Math.ceil(FRAG_BY_RARITY[i.r] * (1 + (i.ref || 0) * 0.3)),
+      0,
+    ),
+    v = how === 'dis' ? 'desmontar' : mix ? 'vender ou desmontar' : 'vender';
   openWin(
     how === 'dis' ? 'Confirmar desmonte' : 'Confirmar venda',
     `<p>Você vai ${v} ${all.length === 1 ? '<b>1 item</b>' : `<b>${pl(all.length, 'item', 'itens')}</b>`}, entre eles ${cont.map(([R, n]) => `<b style="color:${R.c}">${n} ${R.n}${n > 1 && !/s$/.test(R.n) ? 's' : ''}</b>`).join(', ')}.</p><div class="igrid">${L.slice(
@@ -86,7 +90,7 @@ function vendeCerto(list, how, go) {
     )
       .map(i => itemCell(i))
       .join('')}</div>${L.length > 24 ? `<p class="mut">e mais ${L.length - 24}.</p>` : ''}
-    <p>Você recebe <b class="gold">${how === 'dis' ? pl(fmt(f), 'fragmento', 'fragmentos') : fmt(g) + ' ouro'}</b>. Isso não tem volta.</p><p class="mut">Para nunca vender um item sem querer, use Travar na mochila.</p><div class="acts"><button class="gbtn red" id="vcS">${how === 'dis' ? 'Desmontar' : 'Vender'}</button><button class="sbtn" id="vcN">Cancelar</button></div>`,
+    <p>Você recebe <b class="gold">${how === 'dis' ? pl(fmt(f), 'fragmento', 'fragmentos') : fmt(g) + ' ouro' + (mix ? ` e ${pl(fmt(f), 'fragmento', 'fragmentos')}` : '')}</b>. Isso não tem volta.</p><p class="mut">Para nunca vender um item sem querer, use Travar na mochila.</p><div class="acts"><button class="gbtn red" id="vcS">${how === 'dis' ? 'Desmontar' : mix ? 'Aplicar' : 'Vender'}</button><button class="sbtn" id="vcN">Cancelar</button></div>`,
     {
       after: b => {
         b.querySelector('#vcS').onclick = go;
@@ -548,7 +552,7 @@ function openBag() {
               const n = dismantle(sel);
               CH.inv = CH.inv.filter(i => i !== sel);
               bagSel = null;
-              log(`Desmontado: +${n} Fragmentos Arcanos.`, 'p');
+              log(`Desmontado: +${pl(n, 'Fragmento Arcano', 'Fragmentos Arcanos')}.`, 'p');
               sfx('clang');
               openBag();
             });
@@ -616,29 +620,34 @@ function openLootRules(tab) {
               CH.pets.itens = petItens().filter(i => !v.includes(i));
               CH.gold += g;
               sfx('coins');
-              log(`${pl(v.length, 'item', 'itens')} de pet vendidos por ${fmt(g)} ouro.`, 'y');
+              log(`${pl(v.length, 'item de pet vendido', 'itens de pet vendidos')} por ${fmt(g)} ouro.`, 'y');
               saveAcct();
               openLootRules();
               return;
             }
             const vai = CH.inv.filter(i => !i.lock && L[i.r]);
-            vendeCerto(vai, 'sell', () => {
-              const inv = CH.inv;
-              CH.inv = [];
-              let g = 0,
-                f = 0;
-              for (const it of inv) {
-                const r = it.lock ? 0 : L[it.r];
-                if (r === 1) {
-                  g += itemValue(it);
-                } else if (r === 2) f += dismantle(it);
-                else CH.inv.push(it);
-              }
-              CH.gold += g;
-              log(`Mochila organizada: +${fmt(g)} ouro, +${pl(fmt(f), 'fragmento', 'fragmentos')}.`, 'y');
-              if (g) sfx('coins');
-              openLootRules();
-            });
+            if (!vai.length) return log('Nenhum item da mochila com essas regras.', 'w');
+            vendeCerto(
+              vai,
+              vai.every(i => L[i.r] === 2) ? 'dis' : vai.every(i => L[i.r] === 1) ? 'sell' : 'mix',
+              () => {
+                const inv = CH.inv;
+                CH.inv = [];
+                let g = 0,
+                  f = 0;
+                for (const it of inv) {
+                  const r = it.lock ? 0 : L[it.r];
+                  if (r === 1) {
+                    g += itemValue(it);
+                  } else if (r === 2) f += dismantle(it);
+                  else CH.inv.push(it);
+                }
+                CH.gold += g;
+                log(`Mochila organizada: +${fmt(g)} ouro, +${pl(fmt(f), 'fragmento', 'fragmentos')}.`, 'y');
+                if (g) sfx('coins');
+                openLootRules();
+              },
+            );
           };
         b.querySelector('#lrBack').onclick = () => openBag();
       },

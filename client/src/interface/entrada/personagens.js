@@ -97,7 +97,7 @@ $('cDel').addEventListener('click', () => {
   if (!c) return;
   openWin(
     'Excluir personagem',
-    `<p>Excluir <b>${esc(c.name)}</b> (nível ${fmt(c.lvl)}) ${ACCT.online ? '— se mudar de ideia, use <b>Recuperar personagem</b> nesta tela.' : ' para sempre? Isso não pode ser desfeito.'}</p><div class="acts"><button class="gbtn red" id="delY">Excluir</button><button class="sbtn" data-x>Cancelar</button></div>`,
+    `<p>Excluir <b>${esc(c.name)}</b> (nível ${fmt(c.lvl)})${ACCT.online ? '? Se mudar de ideia, use <b>Recuperar personagem</b> nesta tela.' : ' para sempre? Isso não pode ser desfeito.'}</p><div class="acts"><button class="gbtn red" id="delY">Excluir</button><button class="sbtn" data-x>Cancelar</button></div>`,
     {
       after: b =>
         (b.querySelector('#delY').onclick = () => {

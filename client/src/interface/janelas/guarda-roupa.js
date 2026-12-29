@@ -1,7 +1,7 @@
 import './menu.js'; // ordem de carga
-import { T, fmt, esc, pl } from '../../core/util.js';
+import { $, T, fmt, esc, pl } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
-import { now, P } from '../../core/estado.js';
+import { now, P, RUN } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { TRAJE, ARMAS_V, TRAJES } from '../../dados/trajes/base.js';
 import { effLook, miniLook, chLook, MINIS, folhaDe, gearOn } from '../../motor/personagem/aparencia.js';
@@ -12,7 +12,7 @@ import { sv93 } from '../../motor/personagem/suavizacao.js';
 import { refreshLook } from '../../jogo/mundo/viagem.js';
 import { cosFront, cosBack, cosmOf, openCosmetics } from '../../jogo/heroi/cosmeticos.js';
 import { ENTRADA, entrada, ENTRADAS } from '../../jogo/mundo/entradas.js';
-import { uiCloseAll, openWin } from '../base.js';
+import { uiCloseAll, openWin, SCREEN } from '../base.js';
 import { openAppearance } from '../entrada/criacao.js';
 import { openEstilo } from './estilo.js';
 /* =====================================================================
@@ -53,6 +53,7 @@ function grImg() {
 function openWardrobe(tab) {
   if (!CH) return;
   if (tab) GR.tab = tab;
+  if (GR.de !== CH.id) Object.assign(GR, { de: CH.id, try: {}, key: '' }); // a prova era do outro personagem
   const w = wardOf(),
     L = grLook(),
     fi = CH.fichas || 0,
@@ -187,7 +188,9 @@ function openWardrobe(tab) {
               if (K === 'en') {
                 uiCloseAll();
                 entrada(P, v);
-                setTimeout(() => openWardrobe(), 1900);
+                setTimeout(() => {
+                  if ($('win').hidden && !RUN && SCREEN === 'game') openWardrobe(); // abriu outra coisa enquanto via: não atropela
+                }, 1900);
               } else openWardrobe();
             }),
         );

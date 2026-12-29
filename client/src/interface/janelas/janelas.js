@@ -1188,6 +1188,7 @@ let mapCat = '';
         .filter(q => !q[0].guarda)
         .sort((a, b) => a[3] - b[3]),
       cats = [...new Map(N.map(q => [q[2][1], q[2][0]]))];
+    if (!cats.some(q => q[0] === mapCat)) mapCat = ''; // o filtro da outra cidade escondia todo mundo nesta
     openWin(
       'Mapa de ' + esc(MAP.def.nome),
       `<div class="nmapa"><div class="nmc"><canvas id="bm" width="${mw}" height="${mh}"></canvas><div class="nleg"><span><i style="background:#fff"></i>você</span><span><i style="background:#f2d488"></i>NPC</span><span><i style="background:#7ee0a8"></i>jogador</span><span><i style="background:#4fc3ff"></i>grupo</span><span><i style="background:#ffd166"></i>objetivo</span></div></div>

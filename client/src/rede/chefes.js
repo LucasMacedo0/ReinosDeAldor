@@ -630,7 +630,7 @@ function chefeBarra() {
     PT.cura
       ? `Interrompa a cura! ${PT.cura.q || 0}/${PT.cura.g} jogadores batendo`
       : q
-        ? `Escudo ativo: faltam ${q} alvos (${Math.ceil((PT.esc - now) / 1000)} s)`
+        ? `Escudo ativo: ${pls(q, 'falta', 'faltam')} ${pl(q, 'alvo', 'alvos')} (${Math.ceil((PT.esc - now) / 1000)} s)`
         : `${PT.B.n} · nível ${fmt(PT.m.nv)}`,
   );
   const f = PT.cura ? PT.cura.p || 0 : PT.boss.hp / PT.boss.mhp;

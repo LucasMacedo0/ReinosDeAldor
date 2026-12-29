@@ -85,7 +85,7 @@ export function openLabirinto() {
     w = (CH.fest && CH.fest.w) || {},
     S = EST.sala,
     n = w.lab || 0,
-    meu = S && S.L.find(q => q[0] === OL.id),
+    meu = S && S.L.find(q => q[0] === OL.me),
     linha = L =>
       L.length
         ? L.slice(0, 5)
@@ -100,7 +100,7 @@ export function openLabirinto() {
       : S
         ? `<p><b>Chamando o grupo…</b> <i class="sv-conta" id="lbConta">${relogio(Math.max(0, (S.em - (Date.now() - S.at)) / 1000))}</i></p><div class="lb-turma">${S.L.map(q => `<span class="${q[2] ? 'on' : ''}">${esc(q[1])}${q[2] ? ' ✓' : ''}</span>`).join('')}</div><div class="acts">${
             meu && !meu[2] ? '<button class="gbtn" id="lbVou">Vou junto</button>' : ''
-          }${S.dono === OL.id ? '<button class="gbtn" id="lbJa">Começar agora</button>' : ''}<button class="sbtn" id="lbNao">Desistir</button></div>`
+          }${S.dono === OL.me ? '<button class="gbtn" id="lbJa">Começar agora</button>' : ''}<button class="sbtn" id="lbNao">Desistir</button></div>`
         : `<div class="acts lb-ir"><button class="gbtn big" id="lbSo">Ir sozinho</button><button class="${I && I.grupo > 1 ? 'gbtn' : 'sbtn'} big" id="lbGr" ${I && I.grupo > 1 ? '' : 'disabled'}>Ir com o grupo${I && I.grupo > 1 ? ` (${Math.min(LV.max, I.grupo)})` : ''}</button></div>${I && I.grupo < 2 ? '<p class="mut">Para ir junto, convide os amigos para o seu grupo.</p>' : ''}`;
   openWin(
     'Labirinto Vivo',
