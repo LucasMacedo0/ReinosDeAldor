@@ -84,6 +84,8 @@ function rFull(r) {
 /* enfeites de chão: desenhados sempre embaixo de tudo, ninguém tropeça */
 const chaoObj = s => s.startsWith('x:ch_');
 /* luz, chama e fumaça que já vêm com o objeto (poste, fogueira, janela…): seguem o objeto quando ele muda de lugar ou de tamanho */
+const CASA9 =
+  /^(casa_(?!cogumelo)|sobrado|cabana|celeiro|capela|ferraria|moinho|iurta|torre_mago|quartel|estabulo|observatorio|iglu)/;
 function luzesObj(M) {
   const L = [],
     F = [],
@@ -109,6 +111,8 @@ function luzesObj(M) {
         c: o.cl ? [1, 3, 5].map(j => parseInt(o.cl.slice(j, j + 2), 16)) : c,
         f: fl ? 1 : 0,
         ...(n ? { n: 1 } : {}),
+        /* janela de casa: a hora em que acende e apaga sai do lugar dela */
+        ...(n && CASA9.test(k) ? { jan: Math.abs(Math.sin(X * 12.9898 + Y * 78.233) * 43758.5453) % 1 } : {}),
       });
       if (fl) F.push({ x: X, y: Y + 8 * fl, k: 'fire', s: fl * s * 0.9 });
     }

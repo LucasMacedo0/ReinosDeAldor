@@ -173,7 +173,7 @@ const TORRE_MARCOS2 = [
   [150, 'Dois contra o Infinito', '#ff9ad8'],
 ];
 /* confere o que veio do jogo: devolve quantas fichas a mais são justas */
-/* juntos = o servidor viu a outra pessoa do grupo na mesma Torre */
+/* juntos = quantos andares em dupla cabem no tempo que passou (0 se o servidor não viu a outra pessoa na mesma Torre; true = sem limite) */
 function torreConfere(c, ant, dt, lvl, juntos = true) {
   const N = v => (Number.isFinite(+v) ? Math.max(0, Math.floor(+v)) : 0),
     A = (ant && ant.torre) || {},
@@ -190,9 +190,7 @@ function torreConfere(c, ant, dt, lvl, juntos = true) {
   const d0 = N(A.d),
     d = Math.max(
       d0,
-      juntos
-        ? Math.min(T ? Math.min(TORRE_MAX, N(T.d)) : 0, d0 + Math.min(6000, 4 + Math.floor(Math.max(0, dt) / 2)))
-        : 0,
+      juntos ? Math.min(T ? Math.min(TORRE_MAX, N(T.d)) : 0, d0 + (juntos === true ? 6000 : juntos)) : 0,
     );
   /* modo desafio (v123): cada chefe novo vencido com peso dá até 3 fragmentos a mais. O que vier acima disso não conta */
   const base = torreG(A) + torreGanho(a0, f),

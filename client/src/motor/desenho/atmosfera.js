@@ -633,6 +633,8 @@ function luzNoChao(c, mons) {
 }
 
 export {
+  carimba,
+  sorte,
   forca,
   enfeitaDungeon,
   detalhesBloco,

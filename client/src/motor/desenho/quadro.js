@@ -56,6 +56,24 @@ import {
   refleteLiso,
   refletePocas,
 } from './atmosfera.js';
+import {
+  balanca,
+  bichos,
+  camChegada,
+  capimVivo,
+  chamine,
+  correnteza,
+  feixes,
+  janelaAcesa,
+  marcas,
+  novoQuadro,
+  raios,
+  rastroArma,
+  relampago,
+  sombraDeGente,
+  sombrasDoSol,
+  tempestade,
+} from './natureza.js';
 import { FX, drawFX, rnd, part, ecen, drawDecals } from '../efeitos/particulas.js';
 import { drawAnims, animLights } from '../efeitos/animacoes.js';
 import { cityZone } from '../../jogo/mundo/cidades.js';
@@ -600,6 +618,12 @@ function render() {
   let [fx, fy] = P
     ? pos(P)
     : [MAP.start[0] * T + Math.sin(now / 16000) * 520, MAP.start[1] * T - 200 + Math.cos(now / 21000) * 260];
+  const cg = camChegada();
+  if (cg) {
+    fx += cg[0];
+    fy += cg[1];
+  }
+  novoQuadro();
   const W = MAP.W * T,
     H = MAP.H * T;
   /* v79: o herói fica no centro do espaço livre entre os painéis, e perto da borda a câmera continua andando para ele não entrar embaixo de nada */
@@ -675,8 +699,11 @@ function render() {
     drawInteriorWindows(ctx);
     drawHouseOverlay(ctx);
   }
+  correnteza(ctx);
+  sombrasDoSol(ctx);
   const pocas = pocasDe(MAP);
   desenhaPocas(ctx, pocas, camX, camY, vw, vh, p => pertoDe(MAP, p));
+  marcas(ctx);
   drawDecals(ctx);
   if (typeof drawAnims === 'function') drawAnims(ctx, 'g');
   drawCrops(ctx);
@@ -746,6 +773,13 @@ function render() {
   list.sort((a, b) => a.k - b.k);
   luzNoChao(ctx, MONS);
   reflexos(ctx, list, pocas);
+  if (forca() && !MAP.inside) {
+    const V = [];
+    for (const { e, x, y } of list)
+      if (e && !e.gig && !e.deadT) V.push({ x: x + 16, y: y + 26, pe: y + T - 3, k: e.scale || 1 });
+    sombraDeGente(ctx, V);
+    capimVivo(ctx, V);
+  }
   for (const it of list) {
     if (it.qp) {
       drawQPortal(ctx, it.qp);
@@ -777,7 +811,8 @@ function render() {
         if (px > b.cx - hw && px < b.cx + hw && py > b.foot - (b.lh || b.h) - 16 && py < by - 8 && pp[1] + T < by + 2)
           a = 0.5;
       }
-      o.anim ? drawObjAnim(ctx, o, a) : drawObj(ctx, o, a);
+      if (o.anim) drawObjAnim(ctx, o, a);
+      else if (!balanca(ctx, o, a, b)) drawObj(ctx, o, a);
       halo(ctx, o, b);
     } else {
       const e = it.e,
@@ -791,6 +826,7 @@ function render() {
       if (cs) cosBack(ctx, e, it.x, it.y);
       drawSprite(ctx, e, it.x, it.y, al);
       if (cs) cosFront(ctx, e, it.x, it.y);
+      rastroArma(ctx, e, it.x, it.y);
     }
   }
   $set_CORPSES(CORPSES.filter(c => now - c.deadT < 1500));
@@ -816,10 +852,11 @@ function render() {
       });
   }
   if (MAP.kind === 'dungeon' && MAP.liquid.length) liquidBubbles();
-  const FUM = fumacasDe(MAP);
+  const FUM = fumacasDe(MAP),
+    fumo = chamine();
   if (FUM)
     for (const s of FUM)
-      if (Math.random() < 0.02 && s.x > camX && s.x < camX + vw && s.y > camY - 40 && s.y < camY + vh)
+      if (Math.random() < fumo && s.x > camX && s.x < camX + vw && s.y > camY - 40 && s.y < camY + vh)
         part({
           x: s.x,
           y: s.y,
@@ -841,7 +878,10 @@ function render() {
     target = MAP.inside.castelo ? [22, 14, 16, MAP.inside.castelo > 1 ? 0.68 : 0.42] : [34, 18, 8, 0.5];
   else {
     const h = gameHour(),
-      d = dayDark(h) + (WX.type === 'rain' ? 0.12 : WX.type === 'snow' ? 0.05 : 0) + (MAP.def.escuro || 0);
+      d =
+        dayDark(h) +
+        (WX.type === 'rain' ? (tempestade() ? 0.22 : 0.12) : WX.type === 'snow' ? 0.05 : 0) +
+        (MAP.def.escuro || 0);
     const dusk = h >= 16 && h < 20 ? 1 - Math.abs(h - 18) / 2 : 0,
       ab = MAP.amb || [14, 16, 40];
     target = [ab[0] + dusk * 50, ab[1] + dusk * 10, ab[2] - dusk * 10, Math.min(0.75, d)];
@@ -901,7 +941,7 @@ function render() {
       return true;
     };
     for (const l of luzesDe(MAP)) {
-      if (l.n && night < 0.2) continue;
+      if (l.jan !== undefined ? !janelaAcesa(l.jan) : l.n && night < 0.2) continue;
       const fl = l.f
         ? 0.88 + Math.sin(now / 95 + l.x) * 0.06 + Math.sin(now / 37 + l.y) * 0.04 + (Math.random() < 0.03 ? -0.08 : 0)
         : l.p !== undefined
@@ -1013,6 +1053,9 @@ function render() {
       y = MAP.exit[1] * T + 20;
     part({ x: x + rnd(-12, 12), y, vy: rnd(-50, -20), life: 800, s0: 5, col: '#9fd0ff' });
   }
+  raios(ctx, list);
+  feixes(ctx);
+  bichos(ctx);
   drawFX(ctx);
   if (typeof drawAnims === 'function') drawAnims(ctx, 't');
   if (typeof admDraw === 'function') admDraw(ctx);
@@ -1119,6 +1162,7 @@ function render() {
   }
   drawArredores(ctx);
   drawClima(ctx);
+  relampago(ctx);
   // tela: vinheta, flash
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (FX.flash) {

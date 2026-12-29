@@ -104,6 +104,33 @@ function audioUnlock() {
 }
 addEventListener('pointerdown', audioUnlock, { once: false, passive: true });
 addEventListener('keydown', audioUnlock, { passive: true });
+/* trovão feito na hora: ruído grave que rola e some. perto = 0 a 1 */
+let TROVAO = null;
+function trovao(perto = 0.6) {
+  if (!ACX || CFG.mute || !CFG.sfx || document.hidden) return;
+  if (!TROVAO) {
+    const n = ACX.sampleRate * 3.2,
+      b = ACX.createBuffer(1, n, ACX.sampleRate),
+      d = b.getChannelData(0);
+    let v = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / ACX.sampleRate;
+      v = (v + 0.02 * (Math.random() * 2 - 1)) / 1.02; // ruído marrom
+      d[i] = v * 5 * Math.min(1, t * 14) * Math.exp(-t * 1.3) * (0.7 + 0.3 * Math.sin(t * 9 + Math.sin(t * 23)));
+    }
+    TROVAO = b;
+  }
+  const s = ACX.createBufferSource(),
+    f = ACX.createBiquadFilter(),
+    g = ACX.createGain();
+  s.buffer = TROVAO;
+  s.playbackRate.value = 0.8 + Math.random() * 0.3;
+  f.type = 'lowpass';
+  f.frequency.value = 160 + perto * 420;
+  g.gain.value = CFG.sfx * (0.5 + perto * 0.9);
+  s.connect(f).connect(g).connect(ACX.destination);
+  s.start();
+}
 async function abuf(name) {
   if (ABUF[name]) return ABUF[name];
   return (ABUF[name] = fetch('assets/audio/sfx/' + name + '.ogg')
@@ -227,7 +254,7 @@ function audioScene() {
   playMusic(MAP.def.musica || MUSIC.aurora);
 }
 
-export { musicVolume, CFG, sfx, audioScene, saveCfg, MUSIC_LIST, playMusic, MUSIC, ACX };
+export { musicVolume, CFG, sfx, trovao, audioScene, saveCfg, MUSIC_LIST, playMusic, MUSIC, ACX };
 export function $set_audioScene(v) {
   return (audioScene = v);
 }

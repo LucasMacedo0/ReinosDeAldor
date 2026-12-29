@@ -42,6 +42,7 @@ import {
 import { put4, eSpr } from '../efeitos/pecas-folhas.js';
 import { feixe4 } from './acabamento.js';
 import { luzMagia } from '../desenho/atmosfera.js';
+import { marcaDeLuta } from '../desenho/natureza.js';
 import { SPEC_SKILLS } from '../../dados/classes/habilidades.js';
 /* =====================================================================
    RECEITAS VISUAIS DE CADA HABILIDADE (usa as peças de fx3.js)
@@ -1995,6 +1996,12 @@ function acende(e, t, c, s) {
     const [x, y] = efeet(t);
     luzMagia(x, y, cor, r, 950);
   } else if (c && c.x != null) luzMagia(c.x, c.y, cor, r, 950);
+  /* as três últimas habilidades de cada classe são as fortes: marcam o chão */
+  if (+/\d+$/.exec(s.id) >= 8 && !/cura|buff|escudo|shield|summon|heal/.test(s.k)) {
+    const q =
+      t && t !== e && t.x != null ? efeet(t) : c && c.x != null ? [c.x, c.y] : e && e.x != null ? efeet(e) : null;
+    if (q) marcaDeLuta(q[0], q[1], DE_QUEM[s.id], r * 0.85);
+  }
 }
 const fxOf = s => {
   const f = SKFX[s.id] || FXP[s.fx] || FXP.slash;

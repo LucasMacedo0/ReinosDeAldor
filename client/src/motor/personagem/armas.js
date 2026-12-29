@@ -859,6 +859,7 @@ function armaDesenha(c, e, w, cx, by, sc, dir, frente, alpha) {
         Y = by + (p.y - 62) * sc,
         a1 = ((p.a - 90) * Math.PI) / 180,
         a0 = a1 + (p.ra * Math.PI) / 180;
+      if (g >= 2) e._ras = { t: now, x: X - cx, y: Y - by, r: R, a: a0, b: a1, cor };
       c.save();
       c.globalCompositeOperation = 'lighter';
       const N = 14;

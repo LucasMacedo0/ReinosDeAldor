@@ -43,6 +43,7 @@ import { $set_area } from '../../motor/desenho/quadro.js';
 import { log, banner, uiLoading, uiCloseAll, openWin } from '../../interface/base.js';
 import { uiMapChanged } from '../../interface/hud/hud.js';
 import { olHello } from '../../rede/online.js';
+import { chegada } from '../../motor/desenho/natureza.js';
 /* ---------------- entrar na cidade / dungeon ---------------- */
 function makePlayer(at) {
   const C = CLASSES[CH.cls];
@@ -247,7 +248,8 @@ async function startRun(d, floor, mode) {
   sfx('door');
   CH.idle = mode === 'idle' ? { id: d.id, floor } : null;
   saveAcct();
-  banner(
+  /* o nome grande com a tela abrindo do escuro (v166); antes era a faixa pequena, com o mesmo texto */
+  chegada(
     d.nome,
     `${fi.nome} · monstros nível ${fmt(monLevel())} · modo ${mode === 'idle' ? 'Idle (automático)' : 'Manual'}`,
   );

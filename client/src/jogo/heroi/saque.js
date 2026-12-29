@@ -9,6 +9,7 @@ import { DUNGEONS } from '../../dados/dungeons/dungeons.js';
 import { RUN } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { FXP, efeet } from '../../motor/efeitos/particulas.js';
+import { itemRaro } from '../../motor/desenho/natureza.js';
 import { log } from '../../interface/base.js';
 import { INV_MAX } from '../../interface/janelas/mochila.js';
 /* =====================================================================
@@ -105,6 +106,7 @@ function solta(m, o, run) {
   if (it.r >= 2) {
     const [x, y] = m.xy;
     FXP.loot(x, y, R.c);
+    if (it.r >= 4) itemRaro(x, y, R.c);
     track('rare');
     if (it.r >= 3) sfx('loot');
   }

@@ -15,6 +15,7 @@ import {
   refleteLiso,
   refletePocas,
 } from '../../motor/desenho/atmosfera.js';
+import { balancaPeca } from '../../motor/desenho/natureza.js';
 import { drawSprite } from '../../motor/personagem/sprites.js';
 import { bloqueados, CENARIOS, sorteio } from '../../compartilhado/cenarios.js';
 import { detalhaChao } from './detalhes-chao.js';
@@ -621,7 +622,7 @@ export function svPeca(g, o, eu) {
       y = eu.y * T;
     if (y < o.k && y > b.y + 14 && x > b.x + 6 && x < b.x + b.w - 6) a = 0.5;
   }
-  drawObj(g, o, a);
+  if (!balancaPeca(g, o, a, b)) drawObj(g, o, a);
 }
 /* chamas, brilhos e o que voa no ar: por cima de tudo */
 export function svLuzes(g, palco, ox, oy, vw, vh) {
