@@ -449,7 +449,371 @@ const RAIDES = {
 const RD_MIT = { guardiao: 0.45, guerreiro: 0.62, monge: 0.72, sacerdotisa: 0.88 }; // quem luta de perto aguenta mais
 const ARENA_B = [18.5, 8.5]; // centro do chefe na arena
 /* mapa em texto. A arena do chefe tem 38×32; as quests têm mais duas salas para baixo, separadas por portões */
-function chefeMapa(quest, forma = 0) {
+/* v175: cada quest do Santuário tem a planta do próprio lugar. ex, ey = distância até o meio da sala; m = coluna a partir do meio
+   (0 a 18), igual dos dois lados. '#' sozinho no meio do piso é coluna, estátua ou poste. O servidor usa a mesma planta */
+const oval = (x, y, a, b) => (x / a) ** 2 + (y / b) ** 2,
+  roda = (x, y, cx, cy, r) => Math.hypot(x - cx, y - cy) < r,
+  em = (L, m, y) => L.some(([a, b]) => a === m && b === y),
+  onda = (x, y, k, f) =>
+    1 + k * Math.sin(Math.atan2(y * 1.9, x) * 5 + f) + k * 0.6 * Math.sin(Math.atan2(y * 1.9, x) * 9 - f);
+const PLANTA_Q = {
+  /* jardim: clareira com sebes e, depois, canteiros em volta de dois laguinhos */
+  q1: [
+    (x, y, m) =>
+      oval(x, y, 17.2, 9.3) >= 1 || (m >= 7 && m <= 11 && Math.abs(y) === 4) || em([[14, 0]], m, y) ? '#' : '.',
+    (x, y, m) =>
+      Math.abs(x) > 16 || (Math.abs(x) > 13.5 && Math.abs(y) > 6)
+        ? '#'
+        : oval(Math.abs(x) - 11, y, 2.6, 2.1) < 1
+          ? '~'
+          : (m === 5 && Math.abs(y) >= 3 && Math.abs(y) <= 6) ||
+              em(
+                [
+                  [9, 5],
+                  [9, -5],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.',
+  ],
+  /* areia: dunas com ruínas e o salão das colunas */
+  q2: [
+    (x, y, m) =>
+      oval(x, y, 17.4, 9.4) >= onda(x, y, 0.05, 1) ||
+      em(
+        [
+          [5, 5],
+          [10, -4],
+          [13, 3],
+          [6, -5],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+    (x, y, m) =>
+      Math.abs(x) > 15 ||
+      (Math.abs(x) > 12 && Math.abs(y) > 6) ||
+      em(
+        [
+          [5, 5],
+          [5, 0],
+          [5, -5],
+          [10, 4],
+          [10, -4],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+  ],
+  /* navio: o convés, com a proa e a popa afinando, e o porão alagado */
+  q3: [
+    (x, y, m) =>
+      Math.abs(y) > 9 * (1 - (Math.abs(x) / 18.2) ** 3)
+        ? '#'
+        : (x < -8.5 && x > -12 && y > 1 && y < 5) || (x > 8.5 && x < 12 && y < -1 && y > -5)
+          ? '~'
+          : em(
+                [
+                  [6, 0],
+                  [12, 0],
+                  [4, 6],
+                  [4, -6],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.',
+    (x, y, m) =>
+      Math.abs(x) > 15.5 || (Math.abs(x) > 13 && Math.abs(y) > 6)
+        ? '#'
+        : Math.abs(x) > 12 && Math.abs(y) < 3
+          ? '~'
+          : em(
+                [
+                  [7, 4],
+                  [7, -4],
+                  [10, 6],
+                  [10, -6],
+                  [4, 7],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.',
+  ],
+  /* relógio: engrenagens encaixadas */
+  q4: [
+    (x, y, m) =>
+      (roda(x, y, 0, 0, 8.9) || roda(Math.abs(x), y, 11, 0, 6.4)) &&
+      !em(
+        [
+          [11, 0],
+          [5, 5],
+          [5, -5],
+        ],
+        m,
+        y,
+      )
+        ? '.'
+        : '#',
+    (x, y, m) =>
+      (roda(x, y, 0, 0, 8.9) || roda(Math.abs(x), Math.abs(y), 10.4, 4, 4.9)) &&
+      !em(
+        [
+          [10, 4],
+          [10, -4],
+          [5, 0],
+        ],
+        m,
+        y,
+      )
+        ? '.'
+        : '#',
+  ],
+  /* pico: lago congelado com buracos e o topo da montanha */
+  q5: [
+    (x, y, m) =>
+      oval(x, y, 16.6, 8.8) >= onda(x, y, 0.07, 2)
+        ? '#'
+        : roda(Math.abs(x), y, 9.5, 2, 1.7)
+          ? '~'
+          : em(
+                [
+                  [5, -5],
+                  [12, -2],
+                  [6, 6],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.',
+    (x, y, m) =>
+      oval(x, y, 16, 9) >= onda(x, y, 0.1, 5) ||
+      em(
+        [
+          [7, 3],
+          [7, -3],
+          [11, 0],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+  ],
+  /* vulcão: ilhas de pedra cercadas de lava */
+  q6: [
+    (x, y, m) => {
+      const e = oval(x, y, 15, 8.4) / onda(x, y, 0.09, 3);
+      return e >= 1.36
+        ? '#'
+        : e >= 1 || roda(Math.abs(x), y, 7.5, 0, 1.5)
+          ? '~'
+          : em(
+                [
+                  [11, 3],
+                  [11, -3],
+                  [4, 6],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.';
+    },
+    (x, y, m) => {
+      const d = Math.min(
+        Math.hypot(Math.abs(x) - 11, y) - 5,
+        Math.hypot(x, y) - 7.6,
+        Math.abs(x) < 11 ? Math.abs(y) - 1.6 : 9,
+      );
+      return d >= 2
+        ? '#'
+        : d >= 0
+          ? '~'
+          : em(
+                [
+                  [11, 0],
+                  [5, 4],
+                  [5, -4],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.';
+    },
+  ],
+  /* ninho: teia de oito lados */
+  q7: [
+    (x, y, m) =>
+      Math.max(Math.abs(x) * 0.53, Math.abs(y), (Math.abs(x) * 0.53 + Math.abs(y)) * 0.74) > 8.6 ||
+      em(
+        [
+          [5, 4],
+          [5, -4],
+          [10, 2],
+          [10, -2],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+    (x, y, m) =>
+      Math.max(Math.abs(x) * 0.55, Math.abs(y), (Math.abs(x) * 0.55 + Math.abs(y)) * 0.7) > 8.6 ||
+      em(
+        [
+          [6, 0],
+          [11, 3],
+          [11, -3],
+          [4, 6],
+          [4, -6],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+  ],
+  /* cidadela: torres ligadas por pontes, com o céu embaixo */
+  q8: [
+    (x, y, m) =>
+      (roda(x, y, 0, 0, 8.9) || roda(Math.abs(x), y, 13.6, 0, 4.4) || (Math.abs(x) < 14 && Math.abs(y) <= 1)) &&
+      !em(
+        [
+          [6, 4],
+          [6, -4],
+          [15, 0],
+        ],
+        m,
+        y,
+      )
+        ? '.'
+        : '#',
+    (x, y, m) =>
+      (Math.abs(x) < 4 ||
+        roda(Math.abs(x), Math.abs(y), 11, 4.4, 4.2) ||
+        (Math.abs(x) < 12 && Math.abs(Math.abs(y) - 4) <= 1) ||
+        (Math.abs(Math.abs(x) - 11) < 1.6 && Math.abs(y) < 5)) &&
+      !em(
+        [
+          [11, 5],
+          [11, -5],
+        ],
+        m,
+        y,
+      )
+        ? '.'
+        : '#',
+  ],
+  /* espelhos: salão reto e salão em losango */
+  q9: [
+    (x, y, m) =>
+      Math.abs(x) > 16 ||
+      em(
+        [
+          [5, 4],
+          [5, -4],
+          [10, 4],
+          [10, -4],
+          [10, 0],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+    (x, y, m) =>
+      Math.abs(x) / 17 + Math.abs(y) / 15 > 1 ||
+      em(
+        [
+          [5, 5],
+          [5, -5],
+          [9, 2],
+          [9, -2],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+  ],
+  /* trono: a nave da catedral e a rotunda dos reis */
+  q10: [
+    (x, y, m) =>
+      Math.abs(x) < 9 || (Math.abs(y) < 5 && Math.abs(x) < 17)
+        ? em(
+            [
+              [6, 6],
+              [6, 3],
+              [6, -3],
+              [6, -6],
+              [13, 3],
+              [13, -3],
+            ],
+            m,
+            y,
+          )
+          ? '#'
+          : '.'
+        : '#',
+    (x, y, m) =>
+      oval(x, y, 16.4, 9.2) >= 1 ||
+      em(
+        [
+          [4, 6],
+          [4, -6],
+          [10, 4],
+          [10, -4],
+          [13, 0],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+  ],
+};
+/* o que cada lugar faz com quem está dentro. Só vale nas duas salas, nunca na luta do chefe.
+   t: c = círculos, f = faixas, l = fios, meia = metade da sala, gira = ponteiro, parado = raio em quem não anda, espelho = o reflexo */
+const PERIGO_Q = {
+  q1: { t: 'c', q: 5, r: 1.6, dur: 2000, cada: 11, n: 'Os espinhos vão brotar!' },
+  q2: { t: 'c', q: 4, r: 2, dur: 1900, viva: 4200, cada: 13, n: 'Areia movediça: saia de cima!' },
+  q3: { t: 'meia', dur: 4000, viva: 2600, cada: 15, n: 'A maré vai subir: corra para o lado seco!' },
+  q4: { t: 'gira', dur: 3200, viva: 3000, cada: 14, n: 'O ponteiro vai passar: saia da área vermelha!' },
+  q5: { t: 'f', q: 3, dur: 2500, cada: 12, n: 'Avalanche: saia da frente!' },
+  q6: { t: 'c', q: 5, r: 2.1, dur: 2100, cada: 11, n: 'O chão vai explodir!' },
+  q7: { t: 'l', q: 3, dur: 2000, cada: 11, n: 'Fios da Tecelã: não toque!' },
+  q8: { t: 'parado', r: 1.7, dur: 1700, cada: 9, n: 'O raio procura quem fica parado!' },
+  q9: { t: 'espelho', r: 2.3, dur: 2200, cada: 10, n: 'O seu reflexo vai atacar do outro lado!' },
+  q10: { t: 'f', q: 2, h: 1, dur: 2300, cada: 12, n: 'Sentença do Primeiro Rei!' },
+};
+const PERIGO_DANO = 0.24;
+/* p está dentro do perigo? s = segundos desde que ele começou a valer */
+function noPerigo(e, p, s = 0) {
+  if (e.c) return e.c.some(([x, y]) => Math.hypot(p.x - x, (p.y - y) / 0.8) <= e.r + 0.3);
+  if (e.f) return e.f.some(([v, a, b]) => (v ? p.y : p.x) >= a && (v ? p.y : p.x) < b);
+  if (e.l) return e.l.some(([x, y, a]) => Math.abs((p.x - x) * Math.sin(a) - (p.y - y) * Math.cos(a)) <= 0.75);
+  if (e.meia) return e.meia < 0 ? p.x < 18.5 : p.x > 18.5;
+  if (e.gira) {
+    const a = e.a + e.gira * s,
+      dx = p.x - 18.5,
+      dy = p.y - e.cy;
+    return Math.hypot(dx, dy) < 17 && Math.abs(dx * Math.sin(a) - dy * Math.cos(a)) <= 0.8;
+  }
+  return false;
+}
+function chefeMapa(quest, forma = 0, id = '') {
   const W = 38,
     rows = [],
     ruido = (x, y) => {
@@ -474,17 +838,22 @@ function chefeMapa(quest, forma = 0) {
   const sala = (y0, y1, tipo) => {
     const cy = (y0 + y1) / 2,
       h = (y1 - y0) / 2;
+    const F = PLANTA_Q[id] && PLANTA_Q[id][y0 > 50 ? 0 : 1];
     for (let y = y0; y <= y1; y++) {
       let r = '';
       for (let x = 0; x < W; x++) {
         const ex = Math.abs(x - 18.5),
-          ey = Math.abs(y - cy),
-          dentro =
-            tipo === 0
-              ? (ex / 17) ** 2 + (ey / (h + 1.2)) ** 2 < 1
-              : tipo === 1
-                ? ex < 16 && ex + ey * 1.1 < 19
-                : ex < 13 + 3 * (Math.floor(y / 3) % 2);
+          ey = Math.abs(y - cy);
+        if (F) {
+          r += ex < 2 ? '.' : F(x - 18.5, y - cy, Math.floor(ex), y);
+          continue;
+        }
+        const dentro =
+          tipo === 0
+            ? (ex / 17) ** 2 + (ey / (h + 1.2)) ** 2 < 1
+            : tipo === 1
+              ? ex < 16 && ex + ey * 1.1 < 19
+              : ex < 13 + 3 * (Math.floor(y / 3) % 2);
         const mx = x > 18 ? 37 - x : x,
           col = dentro && (mx === 9 || mx === 13) && (y - y0) % 6 === 3 && ex > 4,
           agua = dentro && !col && ex > 7 && ex < 11 && ey < 2.4 && tipo !== 1 && y !== Math.round(cy);
@@ -503,6 +872,19 @@ function chefeMapa(quest, forma = 0) {
   sala(55, 71, forma % 3);
   rows.push('#'.repeat(W), '#'.repeat(W));
   for (const y of [35, 51, 55]) rows[y] = rows[y].slice(0, 17) + '....' + rows[y].slice(21);
+  if (PLANTA_Q[id]) {
+    /* pontinha de piso sem ligação com o resto vira parede: ninguém nasce onde não dá para chegar */
+    const V = new Set(),
+      q = [[18, 69]];
+    while (q.length) {
+      const [x, y] = q.pop(),
+        k = x + y * W;
+      if (V.has(k) || y < 0 || y >= rows.length || !rows[y][x] || '#~'.includes(rows[y][x])) continue;
+      V.add(k);
+      q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    rows.forEach((r, y) => (rows[y] = [...r].map((c, x) => (c === '.' && !V.has(x + y * W) ? '#' : c)).join('')));
+  }
   return rows;
 }
 const PORTAO = [53, 33],
@@ -775,4 +1157,4 @@ function questMescla(id, ed) {
   return Q;
 }
 
-export { QUESTS, RAIDES, RD_MIT, CHEFES, PORTAO, chefeMapa, NIVEIS_RAIDE, Q_DIAS, questMescla };
+export { PERIGO_Q, noPerigo, QUESTS, RAIDES, RD_MIT, CHEFES, PORTAO, chefeMapa, NIVEIS_RAIDE, Q_DIAS, questMescla };

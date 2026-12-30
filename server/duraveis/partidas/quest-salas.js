@@ -1,5 +1,6 @@
 /* Salas de desafio das quests: placas, reflexos e o que cada sala faz por passo. */
 import { pick, rnd } from '../../comum/numeros.js';
+import { PERIGO_Q } from '../../regras.js';
 
 const perto = (p, x, y, r) => Math.hypot(p.x - x, (p.y - y) / 0.8) <= r + 0.35;
 
@@ -74,6 +75,35 @@ export const QuestSalas = {
       I,
       L.sort(() => Math.random() - 0.5),
     );
+  },
+  /* monta o perigo do lugar em cima do piso da sala que está valendo */
+  lugar(I, V, L, t) {
+    const G = I.reg,
+      cy = (G.y0 + G.y1) / 2,
+      o = { viva: L.viva, pg: L.viva ? {} : undefined },
+      alvo = V.slice().sort(() => Math.random() - 0.5);
+    if (L.t === 'c')
+      Object.assign(o, {
+        r: L.r,
+        c: Array.from({ length: L.q }, (_, i) => (i < 2 && alvo[i] ? [alvo[i].x, alvo[i].y] : this.vaga(I, G, 0))),
+      });
+    if (L.t === 'f') {
+      /* faixas de 4 quadros que não se encostam: sempre sobra lugar entre elas */
+      const C = [4, 10, 16, 22, 28].sort(() => Math.random() - 0.5).slice(0, L.q);
+      o.f = C.map(a => [0, a, a + 4]);
+      if (L.h) o.f.push([1, G.y0 + 2 + Math.floor(Math.random() * 10), 0]);
+      if (L.h) o.f[o.f.length - 1][2] = o.f[o.f.length - 1][1] + 3;
+    }
+    if (L.t === 'l')
+      o.l = Array.from({ length: L.q }, (_, i) => {
+        const p = i ? this.vaga(I, G, 0) : [alvo[0].x, alvo[0].y];
+        return [p[0], p[1], Math.round(rnd(0, 3.14) * 100) / 100];
+      });
+    if (L.t === 'meia') o.meia = Math.random() < 0.5 ? -1 : 1;
+    if (L.t === 'gira') Object.assign(o, { a: rnd(0, 3.14), gira: Math.random() < 0.5 ? 0.5 : -0.5, cy });
+    if (L.t === 'parado') Object.assign(o, { r: L.r, c: V.map(p => [p.x, p.y]) });
+    if (L.t === 'espelho') Object.assign(o, { r: L.r, c: V.map(p => [37 - p.x, p.y]) });
+    this.ev(I, 'lugar', L.dur, o, t);
   },
   salaTick(I, V, t) {
     const E = I.Q.etapas[I.et],
@@ -221,6 +251,15 @@ export const QuestSalas = {
       if (k === 'abrigo')
         this.ev(I, k, 3200, { c: [this.vaga(I, { x0: 8, y0: I.reg.y0 + 2, x1: 29, y1: I.reg.y1 - 2 }, 4)], r: 2.4 }, t);
       else this.golpe(I, k, V, t, 1);
+    }
+    /* o perigo do próprio lugar: começa 9 s depois que a sala abre e não vem junto de outro igual */
+    const L = PERIGO_Q[I.Q.id];
+    if (L && !fim && V.length) {
+      q.lug = q.lug || t + 9000;
+      if (t > q.lug) {
+        q.lug = t + L.cada * 1000 * rnd(0.9, 1.15);
+        this.lugar(I, V, L, t);
+      }
     }
     if (I.ob !== ob) {
       I.ob = ob;

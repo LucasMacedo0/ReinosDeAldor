@@ -88,6 +88,15 @@ setInterval(() => {
 
 /* ---------- novidades ---------- */
 const NOVIDADES = [
+  [
+    175,
+    'Santuário: dez lugares novos',
+    [
+      'Os dez portais do Santuário foram refeitos. Cada quest acontece agora em um lugar só dela: jardim, templo na areia, navio, relógio gigante, pico gelado, vulcão, teia, torres nas nuvens, salão de espelhos e trono.',
+      'Cada lugar tem um perigo próprio nas duas primeiras salas. A maré sobe no navio, o ponteiro passa no relógio, o raio cai em quem fica parado na cidadela. O aviso aparece antes em vermelho no chão.',
+      'Os desafios, os chefes, os prêmios e os níveis continuam os mesmos.',
+    ],
+  ],
   [174, 'Neve só no inverno', ['No outono de Valdória não neva mais: agora chove, como nas outras cidades.']],
   [
     173,

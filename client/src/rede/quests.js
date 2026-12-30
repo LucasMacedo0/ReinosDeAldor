@@ -1004,4 +1004,4 @@ cv.addEventListener(
   true,
 );
 
-export { drawQPortal, questFim, questPremio, questPainel, questChao, questAviso, questDecora };
+export { QUESTS0, drawQPortal, questFim, questPremio, questPainel, questChao, questAviso, questDecora };

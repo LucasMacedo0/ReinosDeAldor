@@ -44,7 +44,7 @@ export const Quest = {
     I.Q = Q;
     I.pes = r.pes ? 1 : 0;
     I.tent = 0;
-    I.rows = chefeMapa(1, Q.forma);
+    I.rows = chefeMapa(1, Q.forma, Q.id);
     let i = 0;
     for (const p of I.P.values()) {
       p.f = F.get(p.uid);

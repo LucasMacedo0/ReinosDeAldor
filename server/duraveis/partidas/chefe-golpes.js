@@ -1,6 +1,7 @@
 /* Golpes do chefe gigante: escolha, aviso na tela, dano e fases. */
 import { dist, pick, rnd } from '../../comum/numeros.js';
 import { BX, PCT, SELOS, ang, at, mist } from './arena.js';
+import { PERIGO_DANO, noPerigo } from '../../regras.js';
 
 /* métodos de Partidas */
 export const ChefeGolpes = {
@@ -274,6 +275,12 @@ export const ChefeGolpes = {
   vivoTick(I, e, V, t) {
     const s = (t - e.at) / 1000,
       pode = (p, ms) => t - (e.pg[p.uid] || 0) > ms && (e.pg[p.uid] = t);
+    /* perigo que continua no chão: areia e maré vão tirando aos poucos; o ponteiro bate uma vez a cada passada */
+    if (e.k === 'lugar') {
+      const [ms, v] = e.gira ? [1500, PERIGO_DANO] : [650, 0.07];
+      for (const p of V) if (noPerigo(e, p, s) && pode(p, ms)) this.fere(I, [[p, v]], 'lugar');
+      return;
+    }
     if (e.k === 'giro') {
       const a = e.a + e.w * s;
       for (const p of V) {
@@ -317,6 +324,12 @@ export const ChefeGolpes = {
   resolve(I, e, V, t) {
     const k = e.k,
       P = PCT[k];
+    if (k === 'lugar')
+      return this.fere(
+        I,
+        V.filter(p => noPerigo(e, p)).map(p => [p, PERIGO_DANO]),
+        k,
+      );
     if (k === 'bote' || k === 'tiro') {
       if (e.sv && !I.sv.has(e.sv)) return;
       return this.fere(

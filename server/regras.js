@@ -8490,7 +8490,371 @@ const RAIDES = {
 const RD_MIT = { guardiao: 0.45, guerreiro: 0.62, monge: 0.72, sacerdotisa: 0.88 }; // quem luta de perto aguenta mais
 const ARENA_B = [18.5, 8.5]; // centro do chefe na arena
 /* mapa em texto. A arena do chefe tem 38×32; as quests têm mais duas salas para baixo, separadas por portões */
-function chefeMapa(quest, forma = 0) {
+/* v175: cada quest do Santuário tem a planta do próprio lugar. ex, ey = distância até o meio da sala; m = coluna a partir do meio
+   (0 a 18), igual dos dois lados. '#' sozinho no meio do piso é coluna, estátua ou poste. O servidor usa a mesma planta */
+const oval = (x, y, a, b) => (x / a) ** 2 + (y / b) ** 2,
+  roda = (x, y, cx, cy, r) => Math.hypot(x - cx, y - cy) < r,
+  em = (L, m, y) => L.some(([a, b]) => a === m && b === y),
+  onda = (x, y, k, f) =>
+    1 + k * Math.sin(Math.atan2(y * 1.9, x) * 5 + f) + k * 0.6 * Math.sin(Math.atan2(y * 1.9, x) * 9 - f);
+const PLANTA_Q = {
+  /* jardim: clareira com sebes e, depois, canteiros em volta de dois laguinhos */
+  q1: [
+    (x, y, m) =>
+      oval(x, y, 17.2, 9.3) >= 1 || (m >= 7 && m <= 11 && Math.abs(y) === 4) || em([[14, 0]], m, y) ? '#' : '.',
+    (x, y, m) =>
+      Math.abs(x) > 16 || (Math.abs(x) > 13.5 && Math.abs(y) > 6)
+        ? '#'
+        : oval(Math.abs(x) - 11, y, 2.6, 2.1) < 1
+          ? '~'
+          : (m === 5 && Math.abs(y) >= 3 && Math.abs(y) <= 6) ||
+              em(
+                [
+                  [9, 5],
+                  [9, -5],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.',
+  ],
+  /* areia: dunas com ruínas e o salão das colunas */
+  q2: [
+    (x, y, m) =>
+      oval(x, y, 17.4, 9.4) >= onda(x, y, 0.05, 1) ||
+      em(
+        [
+          [5, 5],
+          [10, -4],
+          [13, 3],
+          [6, -5],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+    (x, y, m) =>
+      Math.abs(x) > 15 ||
+      (Math.abs(x) > 12 && Math.abs(y) > 6) ||
+      em(
+        [
+          [5, 5],
+          [5, 0],
+          [5, -5],
+          [10, 4],
+          [10, -4],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+  ],
+  /* navio: o convés, com a proa e a popa afinando, e o porão alagado */
+  q3: [
+    (x, y, m) =>
+      Math.abs(y) > 9 * (1 - (Math.abs(x) / 18.2) ** 3)
+        ? '#'
+        : (x < -8.5 && x > -12 && y > 1 && y < 5) || (x > 8.5 && x < 12 && y < -1 && y > -5)
+          ? '~'
+          : em(
+                [
+                  [6, 0],
+                  [12, 0],
+                  [4, 6],
+                  [4, -6],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.',
+    (x, y, m) =>
+      Math.abs(x) > 15.5 || (Math.abs(x) > 13 && Math.abs(y) > 6)
+        ? '#'
+        : Math.abs(x) > 12 && Math.abs(y) < 3
+          ? '~'
+          : em(
+                [
+                  [7, 4],
+                  [7, -4],
+                  [10, 6],
+                  [10, -6],
+                  [4, 7],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.',
+  ],
+  /* relógio: engrenagens encaixadas */
+  q4: [
+    (x, y, m) =>
+      (roda(x, y, 0, 0, 8.9) || roda(Math.abs(x), y, 11, 0, 6.4)) &&
+      !em(
+        [
+          [11, 0],
+          [5, 5],
+          [5, -5],
+        ],
+        m,
+        y,
+      )
+        ? '.'
+        : '#',
+    (x, y, m) =>
+      (roda(x, y, 0, 0, 8.9) || roda(Math.abs(x), Math.abs(y), 10.4, 4, 4.9)) &&
+      !em(
+        [
+          [10, 4],
+          [10, -4],
+          [5, 0],
+        ],
+        m,
+        y,
+      )
+        ? '.'
+        : '#',
+  ],
+  /* pico: lago congelado com buracos e o topo da montanha */
+  q5: [
+    (x, y, m) =>
+      oval(x, y, 16.6, 8.8) >= onda(x, y, 0.07, 2)
+        ? '#'
+        : roda(Math.abs(x), y, 9.5, 2, 1.7)
+          ? '~'
+          : em(
+                [
+                  [5, -5],
+                  [12, -2],
+                  [6, 6],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.',
+    (x, y, m) =>
+      oval(x, y, 16, 9) >= onda(x, y, 0.1, 5) ||
+      em(
+        [
+          [7, 3],
+          [7, -3],
+          [11, 0],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+  ],
+  /* vulcão: ilhas de pedra cercadas de lava */
+  q6: [
+    (x, y, m) => {
+      const e = oval(x, y, 15, 8.4) / onda(x, y, 0.09, 3);
+      return e >= 1.36
+        ? '#'
+        : e >= 1 || roda(Math.abs(x), y, 7.5, 0, 1.5)
+          ? '~'
+          : em(
+                [
+                  [11, 3],
+                  [11, -3],
+                  [4, 6],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.';
+    },
+    (x, y, m) => {
+      const d = Math.min(
+        Math.hypot(Math.abs(x) - 11, y) - 5,
+        Math.hypot(x, y) - 7.6,
+        Math.abs(x) < 11 ? Math.abs(y) - 1.6 : 9,
+      );
+      return d >= 2
+        ? '#'
+        : d >= 0
+          ? '~'
+          : em(
+                [
+                  [11, 0],
+                  [5, 4],
+                  [5, -4],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.';
+    },
+  ],
+  /* ninho: teia de oito lados */
+  q7: [
+    (x, y, m) =>
+      Math.max(Math.abs(x) * 0.53, Math.abs(y), (Math.abs(x) * 0.53 + Math.abs(y)) * 0.74) > 8.6 ||
+      em(
+        [
+          [5, 4],
+          [5, -4],
+          [10, 2],
+          [10, -2],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+    (x, y, m) =>
+      Math.max(Math.abs(x) * 0.55, Math.abs(y), (Math.abs(x) * 0.55 + Math.abs(y)) * 0.7) > 8.6 ||
+      em(
+        [
+          [6, 0],
+          [11, 3],
+          [11, -3],
+          [4, 6],
+          [4, -6],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+  ],
+  /* cidadela: torres ligadas por pontes, com o céu embaixo */
+  q8: [
+    (x, y, m) =>
+      (roda(x, y, 0, 0, 8.9) || roda(Math.abs(x), y, 13.6, 0, 4.4) || (Math.abs(x) < 14 && Math.abs(y) <= 1)) &&
+      !em(
+        [
+          [6, 4],
+          [6, -4],
+          [15, 0],
+        ],
+        m,
+        y,
+      )
+        ? '.'
+        : '#',
+    (x, y, m) =>
+      (Math.abs(x) < 4 ||
+        roda(Math.abs(x), Math.abs(y), 11, 4.4, 4.2) ||
+        (Math.abs(x) < 12 && Math.abs(Math.abs(y) - 4) <= 1) ||
+        (Math.abs(Math.abs(x) - 11) < 1.6 && Math.abs(y) < 5)) &&
+      !em(
+        [
+          [11, 5],
+          [11, -5],
+        ],
+        m,
+        y,
+      )
+        ? '.'
+        : '#',
+  ],
+  /* espelhos: salão reto e salão em losango */
+  q9: [
+    (x, y, m) =>
+      Math.abs(x) > 16 ||
+      em(
+        [
+          [5, 4],
+          [5, -4],
+          [10, 4],
+          [10, -4],
+          [10, 0],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+    (x, y, m) =>
+      Math.abs(x) / 17 + Math.abs(y) / 15 > 1 ||
+      em(
+        [
+          [5, 5],
+          [5, -5],
+          [9, 2],
+          [9, -2],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+  ],
+  /* trono: a nave da catedral e a rotunda dos reis */
+  q10: [
+    (x, y, m) =>
+      Math.abs(x) < 9 || (Math.abs(y) < 5 && Math.abs(x) < 17)
+        ? em(
+            [
+              [6, 6],
+              [6, 3],
+              [6, -3],
+              [6, -6],
+              [13, 3],
+              [13, -3],
+            ],
+            m,
+            y,
+          )
+          ? '#'
+          : '.'
+        : '#',
+    (x, y, m) =>
+      oval(x, y, 16.4, 9.2) >= 1 ||
+      em(
+        [
+          [4, 6],
+          [4, -6],
+          [10, 4],
+          [10, -4],
+          [13, 0],
+        ],
+        m,
+        y,
+      )
+        ? '#'
+        : '.',
+  ],
+};
+/* o que cada lugar faz com quem está dentro. Só vale nas duas salas, nunca na luta do chefe.
+   t: c = círculos, f = faixas, l = fios, meia = metade da sala, gira = ponteiro, parado = raio em quem não anda, espelho = o reflexo */
+const PERIGO_Q = {
+  q1: { t: 'c', q: 5, r: 1.6, dur: 2000, cada: 11, n: 'Os espinhos vão brotar!' },
+  q2: { t: 'c', q: 4, r: 2, dur: 1900, viva: 4200, cada: 13, n: 'Areia movediça: saia de cima!' },
+  q3: { t: 'meia', dur: 4000, viva: 2600, cada: 15, n: 'A maré vai subir: corra para o lado seco!' },
+  q4: { t: 'gira', dur: 3200, viva: 3000, cada: 14, n: 'O ponteiro vai passar: saia da área vermelha!' },
+  q5: { t: 'f', q: 3, dur: 2500, cada: 12, n: 'Avalanche: saia da frente!' },
+  q6: { t: 'c', q: 5, r: 2.1, dur: 2100, cada: 11, n: 'O chão vai explodir!' },
+  q7: { t: 'l', q: 3, dur: 2000, cada: 11, n: 'Fios da Tecelã: não toque!' },
+  q8: { t: 'parado', r: 1.7, dur: 1700, cada: 9, n: 'O raio procura quem fica parado!' },
+  q9: { t: 'espelho', r: 2.3, dur: 2200, cada: 10, n: 'O seu reflexo vai atacar do outro lado!' },
+  q10: { t: 'f', q: 2, h: 1, dur: 2300, cada: 12, n: 'Sentença do Primeiro Rei!' },
+};
+const PERIGO_DANO = 0.24;
+/* p está dentro do perigo? s = segundos desde que ele começou a valer */
+function noPerigo(e, p, s = 0) {
+  if (e.c) return e.c.some(([x, y]) => Math.hypot(p.x - x, (p.y - y) / 0.8) <= e.r + 0.3);
+  if (e.f) return e.f.some(([v, a, b]) => (v ? p.y : p.x) >= a && (v ? p.y : p.x) < b);
+  if (e.l) return e.l.some(([x, y, a]) => Math.abs((p.x - x) * Math.sin(a) - (p.y - y) * Math.cos(a)) <= 0.75);
+  if (e.meia) return e.meia < 0 ? p.x < 18.5 : p.x > 18.5;
+  if (e.gira) {
+    const a = e.a + e.gira * s,
+      dx = p.x - 18.5,
+      dy = p.y - e.cy;
+    return Math.hypot(dx, dy) < 17 && Math.abs(dx * Math.sin(a) - dy * Math.cos(a)) <= 0.8;
+  }
+  return false;
+}
+function chefeMapa(quest, forma = 0, id = '') {
   const W = 38,
     rows = [],
     ruido = (x, y) => {
@@ -8515,17 +8879,22 @@ function chefeMapa(quest, forma = 0) {
   const sala = (y0, y1, tipo) => {
     const cy = (y0 + y1) / 2,
       h = (y1 - y0) / 2;
+    const F = PLANTA_Q[id] && PLANTA_Q[id][y0 > 50 ? 0 : 1];
     for (let y = y0; y <= y1; y++) {
       let r = '';
       for (let x = 0; x < W; x++) {
         const ex = Math.abs(x - 18.5),
-          ey = Math.abs(y - cy),
-          dentro =
-            tipo === 0
-              ? (ex / 17) ** 2 + (ey / (h + 1.2)) ** 2 < 1
-              : tipo === 1
-                ? ex < 16 && ex + ey * 1.1 < 19
-                : ex < 13 + 3 * (Math.floor(y / 3) % 2);
+          ey = Math.abs(y - cy);
+        if (F) {
+          r += ex < 2 ? '.' : F(x - 18.5, y - cy, Math.floor(ex), y);
+          continue;
+        }
+        const dentro =
+          tipo === 0
+            ? (ex / 17) ** 2 + (ey / (h + 1.2)) ** 2 < 1
+            : tipo === 1
+              ? ex < 16 && ex + ey * 1.1 < 19
+              : ex < 13 + 3 * (Math.floor(y / 3) % 2);
         const mx = x > 18 ? 37 - x : x,
           col = dentro && (mx === 9 || mx === 13) && (y - y0) % 6 === 3 && ex > 4,
           agua = dentro && !col && ex > 7 && ex < 11 && ey < 2.4 && tipo !== 1 && y !== Math.round(cy);
@@ -8544,6 +8913,19 @@ function chefeMapa(quest, forma = 0) {
   sala(55, 71, forma % 3);
   rows.push('#'.repeat(W), '#'.repeat(W));
   for (const y of [35, 51, 55]) rows[y] = rows[y].slice(0, 17) + '....' + rows[y].slice(21);
+  if (PLANTA_Q[id]) {
+    /* pontinha de piso sem ligação com o resto vira parede: ninguém nasce onde não dá para chegar */
+    const V = new Set(),
+      q = [[18, 69]];
+    while (q.length) {
+      const [x, y] = q.pop(),
+        k = x + y * W;
+      if (V.has(k) || y < 0 || y >= rows.length || !rows[y][x] || '#~'.includes(rows[y][x])) continue;
+      V.add(k);
+      q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+    rows.forEach((r, y) => (rows[y] = [...r].map((c, x) => (c === '.' && !V.has(x + y * W) ? '#' : c)).join('')));
+  }
   return rows;
 }
 const PORTAO = [53, 33],
@@ -9337,7 +9719,7 @@ function eventosConfere(c, fe, ant, fg) {
 }
 
 export function ficha(c, pvp) { CH = c; const b = c.buffs, h = c.house; c.buffs = []; c.house = null; const a = c._pvp, e = c._eqLvl; c._pvp = pvp || 0; c._eqLvl = 0; try { const S = calcStats(c); return { ...pvpFicha(S), S, pw: pvp ? 0 : power(c), xp: S.B.xp, ouro: S.B.gold, mf: S.B.mf, golpe: danoRoda(S, { tag: c.spec }) } } finally { c.buffs = b; if (h) c.house = h; else delete c.house; if (a === undefined) delete c._pvp; else c._pvp = a; if (e === undefined) delete c._eqLvl; else c._eqLvl = e; CH = null } }
-export { pvpConta, pvpLimite, pvpPar, miticoCusto, evoDegrau, evoCusto, OURO_DG, DG_XP, POUCO, evRende, DG_NV, DG_DROP, dgSorteia, dgPorNivel, dgDif, dgNova, DG_MON, dgConverte, xpPenalty, monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, RODS, BAITS, wheelPoints, wheelFor, RING_REQ, SPEC_SKILLS, PET_EVOLVE, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES, torreConfere, eventosConfere, TORRE_MARCOS, EV_TITS, evHora, evPremio, EV_TIPOS, EV_ORDEM, EV_GRANDE_P, EV_CIDADE, EV_USO, EV_USO_MAX, evGasto, TORRE_MARCOS2, TORRE_LOJA, EV_LOJA, RECIPES, SHOP_MARTA, DAILY_POOL, WEEKLY_POOL, SET_SLOTS, STORY as HISTORIA };
+export { pvpConta, pvpLimite, pvpPar, miticoCusto, evoDegrau, evoCusto, OURO_DG, DG_XP, POUCO, evRende, DG_NV, DG_DROP, dgSorteia, dgPorNivel, dgDif, dgNova, DG_MON, dgConverte, xpPenalty, monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, RODS, BAITS, wheelPoints, wheelFor, RING_REQ, SPEC_SKILLS, PET_EVOLVE, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, PERIGO_Q, PERIGO_DANO, noPerigo, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES, torreConfere, eventosConfere, TORRE_MARCOS, EV_TITS, evHora, evPremio, EV_TIPOS, EV_ORDEM, EV_GRANDE_P, EV_CIDADE, EV_USO, EV_USO_MAX, evGasto, TORRE_MARCOS2, TORRE_LOJA, EV_LOJA, RECIPES, SHOP_MARTA, DAILY_POOL, WEEKLY_POOL, SET_SLOTS, STORY as HISTORIA };
 export const MATS_ID = Object.keys(MATS);
 export const COS_Q = {}, ARMA_Q = {}, TIT_Q = {}, PET_Q = {}; for (const id in QUESTS) { const p = QUESTS[id].premio; for (const c of [p.cos, ...(p.coss || [])]) if (c) COS_Q[c] = id; if (p.arma) ARMA_Q[p.arma] = id; if (p.tit) TIT_Q[p.tit] = id; if (p.pet) PET_Q[p.pet] = id; COS_Q['pes_' + id] = 'p' + id }
 export const PRES_T = {"gue_viking":[900,"guerreiro"],"gue_samurai":[1200,"guerreiro"],"gue_gladiador":[1500,"guerreiro"],"gue_negro":[2000,"guerreiro"],"gue_dragao":[6000,"guerreiro"],"nec_vampiro":[900,"necromante"],"nec_peste":[1200,"necromante"],"nec_xama":[1500,"necromante"],"nec_ceifador":[2000,"necromante"],"nec_lich":[6000,"necromante"],"mon_mestre":[900,"monge"],"mon_ninja":[1200,"monge"],"mon_deserto":[1500,"monge"],"mon_tigre":[2000,"monge"],"mon_celestial":[6000,"monge"],"inv_domador":[900,"invocador"],"inv_cristal":[1200,"invocador"],"inv_abismo":[1500,"invocador"],"inv_tecela":[2000,"invocador"],"inv_portais":[6000,"invocador"],"gue_prata":[1000,"guerreiro"],"gue_barbaro":[1200,"guerreiro"],"gue_general":[1200,"guerreiro"],"gue_leao":[1400,"guerreiro"],"gue_azul":[1500,"guerreiro"],"gue_centuriao":[1600,"guerreiro"],"gue_cruzado":[1800,"guerreiro"],"gue_deserto":[2000,"guerreiro"],"gue_trovao":[5000,"guerreiro"],"gue_rei":[5000,"guerreiro"],"gue_divino":[15000,"guerreiro"],"gue_sombrio":[15000,"guerreiro"],"nec_corvos":[1000,"necromante"],"nec_rosa":[1200,"necromante"],"nec_alquimia":[1200,"necromante"],"nec_viuva":[1400,"necromante"],"nec_esquecido":[1500,"necromante"],"nec_sussurro":[1600,"necromante"],"nec_almas":[1800,"necromante"],"nec_gala":[2000,"necromante"],"nec_ouro":[2200,"necromante"],"nec_fantasma":[5000,"necromante"],"nec_divino":[15000,"necromante"],"nec_sombrio":[15000,"necromante"],"mon_jade":[1000,"monge"],"mon_lobo":[1200,"monge"],"mon_fogo":[1200,"monge"],"mon_lotus":[1400,"monge"],"mon_nevoa":[1500,"monge"],"mon_ronin":[1600,"monge"],"mon_garca":[1800,"monge"],"mon_trovao":[5000,"monge"],"mon_mestre2":[2200,"monge"],"mon_urso":[2500,"monge"],"mon_divino":[15000,"monge"],"mon_sombrio":[15000,"monge"],"inv_serpente":[1000,"invocador"],"inv_danca":[1200,"invocador"],"inv_raposa":[1200,"invocador"],"inv_coruja":[1400,"invocador"],"inv_druida":[1500,"invocador"],"inv_golem":[1600,"invocador"],"inv_fada":[1800,"invocador"],"inv_dragoes":[5000,"invocador"],"inv_ilhas":[2200,"invocador"],"inv_runas":[2500,"invocador"],"inv_divino":[15000,"invocador"],"inv_sombrio":[15000,"invocador"],"arq_celestial":[15000,"arqueira"],"arq_fenixsagrada":[15000,"arqueira"],"arq_tempestade":[15000,"arqueira"],"arq_estelar":[15000,"arqueira"],"arq_inverno":[15000,"arqueira"],"arq_faraonico":[15000,"arqueira"],"arq_feerico":[15000,"arqueira"],"arq_alfa":[15000,"arqueira"],"arq_senhor":[15000,"arqueira"],"arq_ceifador":[15000,"arqueira"],"arq_pesadelo":[15000,"arqueira"],"arq_cerejeira":[12000,"arqueira"],"arq_draconico":[12000,"arqueira"],"arq_carrasco":[12000,"arqueira"],"arq_cacador":[12000,"arqueira"],"arq_carmim":[12000,"arqueira"],"mag_solar":[15000,"mago"],"mag_cosmico":[15000,"mago"],"mag_julgamento":[15000,"mago"],"mag_trovao":[15000,"mago"],"mag_vazio":[15000,"mago"],"mag_abissal":[15000,"mago"],"mag_pesadelo":[15000,"mago"],"mag_peste":[15000,"mago"],"mag_alquimista":[12000,"mago"],"mag_carmesim":[12000,"mago"],"mag_ceifador":[12000,"mago"],"mag_vampiro":[12000,"mago"],"sac_luz":[15000,"sacerdotisa"],"sac_vida":[15000,"sacerdotisa"],"sac_alvorada":[15000,"sacerdotisa"],"sac_aguas":[15000,"sacerdotisa"],"sac_penumbra":[15000,"sacerdotisa"],"sac_ceifavida":[15000,"sacerdotisa"],"sac_eclipse":[15000,"sacerdotisa"],"sac_ceifalma":[15000,"sacerdotisa"],"sac_sangue":[12000,"sacerdotisa"],"sac_alqsangue":[12000,"sacerdotisa"],"sac_santificada":[12000,"sacerdotisa"],"sac_vital":[12000,"sacerdotisa"],"gua_fortaleza":[15000,"guardiao"],"gua_astral":[15000,"guardiao"],"gua_sol":[15000,"guardiao"],"gua_aurora":[15000,"guardiao"],"gua_vazio":[15000,"guardiao"],"gua_baluarte":[15000,"guardiao"],"gua_pesadelo":[15000,"guardiao"],"gua_abismo":[15000,"guardiao"],"gua_santificado":[12000,"guardiao"],"gua_carmesim":[12000,"guardiao"],"gua_cavaleiro":[12000,"guardiao"],"gua_monarca":[12000,"guardiao"]}, PRES_C = {"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_rosa":400,"aura_esmeralda":400,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600}, ARM_P = {"chamas":1400,"geada":1400,"sombras":1800,"aurora":1500,"rosas":1600,"trovao":1700,"oceano":1800,"floresta":1900,"ouro":2000,"sangue":2100,"lunar":2200,"dragao":2300,"veneno":2400,"divina":9000,"sombria":9000};

@@ -306,6 +306,7 @@ function pesDe(objs, W) {
 }
 const MOLHA = { terra: 0.34, barro: 0.5, cascalho: 0.26, gelo: 0.55, neve: 0.14 };
 function pocasDe(M) {
+  if (M.quest9) return M._poc; // v175: cada lugar já traz o próprio chão
   if (M._poc && M._pocO === M.objs && M._pocN === M.objs.length) return M._poc;
   M._pocO = M.objs;
   M._pocN = M.objs.length;

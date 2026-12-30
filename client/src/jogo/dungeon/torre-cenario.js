@@ -1005,4 +1005,4 @@ setInterval(() => {
   }
 }, 220);
 
-export { torreMapa, TORRE_CEU };
+export { torreMapa, TORRE_CEU, ceuTorre, emblemaTor, longeTor };

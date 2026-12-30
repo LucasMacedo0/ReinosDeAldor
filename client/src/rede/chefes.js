@@ -6,7 +6,7 @@ import { $, T, cheb, clamp, fmt, pl, pls } from '../core/util.js';
 import { STATS } from '../regras/atributos.js';
 import { CH } from '../servicos/conta.js';
 import { MONSTERS } from '../dados/monstros.js';
-import { PORTAO, chefeMapa, QUESTS, NIVEIS_RAIDE, CHEFES } from '../dados/chefes.js';
+import { PERIGO_Q, PORTAO, chefeMapa, QUESTS, NIVEIS_RAIDE, CHEFES } from '../dados/chefes.js';
 import { cw, ch_, now, P, MAP, TX, CORPSES, MONS, $set_MONS, CITIZ, A } from '../core/estado.js';
 import { sfx, playMusic } from '../motor/audio.js';
 import { ensureSprites, img } from '../motor/carregador.js';
@@ -22,7 +22,16 @@ import { isAdm } from '../adm/base.js';
 import { admHud, $set_admHud } from '../adm/desenho.js';
 import { OL } from './online.js';
 import { PT, tc, ptMsg, nomeDe, ptMorre, ptFere, SALA } from './partidas.js';
-import { questChao, questAviso, questDecora } from './quests.js';
+import { questChao, questAviso, questDecora, QUESTS0 } from './quests.js';
+import {
+  LUGAR,
+  luzesCenario,
+  montaQuest,
+  pisosProntos,
+  temaCenario,
+  temCenario,
+} from '../jogo/dungeon/quest-cenario.js';
+import { perigoBate, perigoChao } from '../jogo/dungeon/quest-perigos.js';
 /* =====================================================================
    CHEFES GIGANTES no jogo (v56) — raides e quests.
    Quem manda é o servidor (src/chefe.js); aqui ficam o mapa, o desenho do
@@ -40,7 +49,8 @@ function nvEscolhe(nv, lider, tst) {
 async function chefeCarrega(m) {
   const B = chefeDe(m.ch),
     Q = QUESTS[m.ch],
-    te = Q ? Q.tema : B.tema;
+    te = Q ? Q.tema : B.tema,
+    ag = Q && temaCenario(m.ch);
   A.gig = A.gig || {};
   const S = [...new Set([B.servo && B.servo.k, ...(Q ? Q.etapas.flatMap(e => [...(e.k || []), e.alvo]) : [])])]
     .filter(k => k && MONSTERS[k])
@@ -48,6 +58,8 @@ async function chefeCarrega(m) {
   await Promise.all([
     A.gig[B.art] || img(B.art).then(i => (A.gig[B.art] = i)),
     A.theme[te] || img(`assets/dungeon/${te}.webp?v=34`).then(i => (A.theme[te] = i)),
+    ag && !A.theme[ag] ? img(`assets/dungeon/${ag}.webp?v=34`).then(i => (A.theme[ag] = i)) : 0,
+    Q ? pisosProntos(m.ch) : 0,
     S.length ? ensureSprites(S) : 0,
   ]);
 }
@@ -69,31 +81,36 @@ function mapaChefe(m) {
   const Q = QUESTS[m.ch],
     B = chefeDe(m.ch),
     te = Q ? Q.tema : B.tema,
-    rows = chefeMapa(!!Q, Q ? Q.forma : 0),
+    rows = chefeMapa(!!Q, Q ? Q.forma : 0, m.ch),
     H = rows.length,
     W = 38,
     py = Q ? 69 : 28;
   rows[py] = rows[py].slice(0, 18) + 'P' + rows[py].slice(19);
-  const M = buildDungeon({
-      id: m.ch,
-      tema: te,
-      nome: Q ? Q.n : 'Santuário de ' + B.n,
-      mapa: rows,
-      cav: CAV_DO_TEMA[te],
-      soChao: 1,
-    }),
+  /* v175: cada quest tem o próprio lugar. Se o ADM trocou o mapa ou a cor, vale a pintura antiga com a escolha dele */
+  const cen = Q && temCenario(m.ch, Q, QUESTS0[m.ch]);
+  const M = cen
+      ? montaQuest(m.ch, rows, B)
+      : buildDungeon({
+          id: m.ch,
+          tema: te,
+          nome: Q ? Q.n : 'Santuário de ' + B.n,
+          mapa: rows,
+          cav: CAV_DO_TEMA[te],
+          soChao: 1,
+        }),
     g = M.ground.getContext('2d'),
     [r0, g0, b0] = B.cor;
-  M.objs = M.objs.filter(o => (Q ? o.by > 34 * T || o.by < 7 * T : o.by > 27 * T || o.by < 7 * T));
+  if (!cen) M.objs = M.objs.filter(o => (Q ? o.by > 34 * T || o.by < 7 * T : o.by > 27 * T || o.by < 7 * T));
   M.arena = 1;
   M.raide = 1;
   M.exit = null;
   M.amb = (Q && Q.amb) || [r0 * 0.08, g0 * 0.08, b0 * 0.14 + 14, 0.44];
-  if (Q) M.amb = [M.amb[0] * 0.6, M.amb[1] * 0.6, M.amb[2] * 0.6, Math.min(0.72, M.amb[3] + 0.18)];
+  if (cen) M.amb = Q.amb || LUGAR[m.ch].amb.slice();
+  else if (Q) M.amb = [M.amb[0] * 0.6, M.amb[1] * 0.6, M.amb[2] * 0.6, Math.min(0.72, M.amb[3] + 0.18)];
   for (let i = 0; i < W * H; i++) M.blk[i] = '#~'.includes(rows[(i / W) | 0][i % W]) ? 1 : 0;
   for (let y = 5; y <= 8; y++) for (let x = 14; x <= 23; x++) M.blk[y * W + x] = 1;
   g.save();
-  if (Q && Q.tinta) {
+  if (Q && Q.tinta && !cen) {
     g.globalCompositeOperation = 'soft-light';
     g.globalAlpha = 0.75;
     g.fillStyle = Q.tinta;
@@ -123,7 +140,7 @@ function mapaChefe(m) {
     g.stroke();
   }
   g.globalCompositeOperation = 'source-over';
-  if (Q) {
+  if (Q && !cen) {
     /* quests: chão mais escuro, sangue, rachaduras e a roda de velas e estacas */
     g.fillStyle = 'rgba(8,4,14,.28)';
     g.fillRect(0, 0, W * T, H * T);
@@ -184,20 +201,21 @@ function mapaChefe(m) {
   g.restore();
   const lz = (x, y, r = 260) => ({ x: x * T, y: y * T, r, c: B.cor, f: 1 });
   M.lights = [
+    ...(cen ? M.lights.slice(0, 14) : []),
     lz(8, 7),
     lz(29, 7),
     lz(5, 24),
     lz(32, 24),
     lz(18, 30),
     lz(19, 7, 400),
-    ...(Q ? [lz(8, 40), lz(29, 40), lz(18, 48), lz(8, 60), lz(29, 60), lz(18, 68)] : []),
+    ...(cen ? luzesCenario(m.ch) : Q ? [lz(8, 40), lz(29, 40), lz(18, 48), lz(8, 60), lz(29, 60), lz(18, 68)] : []),
   ];
-  M.flames = [];
+  if (!cen) M.flames = [];
   if (Q) {
     M.portoes = PORTAO.slice();
     portao(M, m.et || 0);
   }
-  if (Q) questDecora(M, m.ch);
+  if (Q && (!cen || QMAPA[m.ch])) questDecora(M, m.ch);
   return M;
 }
 /* portões das quests: fecham a passagem até a sala ser vencida */
@@ -368,9 +386,15 @@ function ptEvento(e) {
   const B = PT.B,
     mini = e.k === 'bote' || e.k === 'tiro';
   PT.ev.push(e);
-  let t = (B.txt || {})[e.k] || (GOLPE_TXT[e.k] ? GOLPE_TXT[e.k](e) : '');
+  let t = e.k === 'lugar' ? PERIGO_Q[PT.m.ch].n : (B.txt || {})[e.k] || (GOLPE_TXT[e.k] ? GOLPE_TXT[e.k](e) : '');
   if (e.k === 'anel') t = GOLPE_TXT.anel(e);
   if (e.k === 'marca') t = e.q.includes(OL.me) ? 'VOCÊ ESTÁ MARCADO: fique longe dos outros!' : t;
+  if (e.k === 'lugar') {
+    /* o perigo é do lugar: o chefe não se mexe por causa dele */
+    ptMsg(t, 0);
+    setTimeout(() => PT && PT.ev.includes(e) && MAP.quest9 && perigoBate(e, PT.m.ch), e.dur);
+    return;
+  }
   if (t && !mini) ptMsg(t, GRANDE.includes(e.k) || (e.k === 'marca' && e.q.includes(OL.me)) ? 1 : 0);
   if (GRANDE.includes(e.k)) sfx('bell');
   if (e.sv) {
@@ -649,6 +673,14 @@ setInterval(() => {
     ny = P.y + (h ? 0 : dy);
   if ((nx !== P.x || ny !== P.y) && !blocked(nx, ny, P) && Math.random() < 0.62) move(P, nx, ny, 170);
 }, 230);
+/* Cidadela da Tempestade: antes do raio o vento empurra quem está parado. Nunca joga no vazio: a beirada segura */
+setInterval(() => {
+  if (!PT || !P || P.dead || PT.m.ch !== 'q8') return;
+  const e = PT.ev.find(q => q.k === 'lugar' && now - q.t0 < q.dur);
+  if (!e || (P.esqT || 0) > now || P.moving) return;
+  const nx = P.x + (e.id % 2 ? 1 : -1);
+  if (!blocked(nx, P.y, P) && Math.random() < 0.5) move(P, nx, P.y, 190);
+}, 420);
 
 /* ---------- desenho no chão ---------- */
 function chefeChao(c) {
@@ -691,7 +723,9 @@ function chefeChao(c) {
       c.ellipse(X, Y, r * T, r * T * 0.8, 0, 0, 7);
       c.stroke();
     };
-    if (e.k === 'impacto' || e.k === 'meteoros' || e.k === 'bote' || e.k === 'tiro') {
+    if (e.k === 'lugar') {
+      if (MAP.quest9) perigoChao(c, e, PT.m.ch);
+    } else if (e.k === 'impacto' || e.k === 'meteoros' || e.k === 'bote' || e.k === 'tiro') {
       for (const [x, y] of e.c) {
         oval(x, y, e.r, k);
         if ((e.k === 'meteoros' || (e.k === 'tiro' && !e.sv)) && k > 0.5) {
