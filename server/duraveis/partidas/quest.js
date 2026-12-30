@@ -87,6 +87,21 @@ export const Quest = {
   /* sala que está valendo agora (0, 1) ou o chefe (2) */
   questTick(I, t) {
     if (t < I.t0) return;
+    /* a sala só começa quando todo mundo terminou de carregar (no máximo 25 s depois, para ninguém prender o grupo) */
+    if (!I.on) {
+      if (t < I.t0 + 25e3 && [...I.P.values()].some(p => p.uid > 0 && !p.off && !p.on)) {
+        if (I.ob !== 'Esperando todos carregarem') {
+          I.ob = 'Esperando todos carregarem';
+          I.suja = 1;
+        }
+        return this.estado(I, t);
+      }
+      I.on = 1;
+      I.ob = '';
+      I.t0 = t;
+      I.comeca = t + 1500;
+      I.suja = 1;
+    }
     if (I.deco) return this.estado(I, t);
     for (const p of I.P.values()) if (p.mt && t - p.mt > 1500 && !p.dead) p.hp <= 0 ? this.cai(I, p, t, 1) : (p.mt = 0);
     let V = this.vivos(I);

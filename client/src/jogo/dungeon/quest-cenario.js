@@ -21,7 +21,7 @@ import { blankMap } from '../mundo/mapas.js';
 import { mancha } from './cavernas.js';
 import { ceuTorre, emblemaTor, longeTor } from './torre-cenario.js';
 
-const SALA = [
+const MEIO = [
     [18.5, 63],
     [18.5, 43],
   ],
@@ -228,7 +228,7 @@ const naLinha = (g, cor, w, f) => {
 };
 const DETALHE = {
   jardim(g, K) {
-    for (const [x, y] of [...SALA, [18.5, 20]]) {
+    for (const [x, y] of [...MEIO, [18.5, 20]]) {
       K.flor(g, 'pedra_musgo', x * T + 16, y * T + 16, 92, 70);
     }
     K.tapete(g, 'pedra_musgo', 17, 31, 21, 73, 0.9);
@@ -260,13 +260,13 @@ const DETALHE = {
         g.fillRect(x + 5, y + 10, 2, 2);
       }
     }
-    for (const [x, y] of [...SALA, [18.5, 20]])
+    for (const [x, y] of [...MEIO, [18.5, 20]])
       emblemaTor(g, 'rosa', x * T + 16, y * T + 16, 4.4 * T, 'rgba(206,160,80,.55)', 'rgba(20,60,66,.6)');
     for (let i = 0; i < 70; i++)
       mancha(g, sorte(i, 1, 322) * 38 * T, sorte(i, 2, 322) * 74 * T, 60, i % 2 ? [20, 70, 66] : [0, 0, 0], 0.26);
   },
   relogio(g, K) {
-    for (const [i, [x, y]] of SALA.entries()) mostrador(g, x * T + 16, y * T + 16, 7.6 * T, i);
+    for (const [i, [x, y]] of MEIO.entries()) mostrador(g, x * T + 16, y * T + 16, 7.6 * T, i);
     mostrador(g, CHEFE[0] * T, 20 * T, 8.6 * T, 2);
     for (const [cx, cy, r] of K.rodas) aro(g, cx * T + 16, cy * T + 16, r * T);
   },
@@ -325,15 +325,15 @@ const DETALHE = {
       mancha(g, sorte(i, 1, 327) * 38 * T, sorte(i, 2, 327) * 74 * T, 46, [90, 20, 90], 0.24);
   },
   cidadela(g, K) {
-    for (const [x, y] of SALA)
+    for (const [x, y] of MEIO)
       emblemaTor(g, 'vento', x * T + 16, y * T + 16, 5.6 * T, 'rgba(62,92,180,.6)', 'rgba(210,226,255,.5)');
     emblemaTor(g, 'astro', CHEFE[0] * T, 21 * T, 6 * T, 'rgba(62,92,180,.55)', 'rgba(210,226,255,.5)');
     K.tapete(g, 'tapete_azul', 18, 31, 20, 73, 0.85);
-    for (const [x, y] of SALA) emblemaTor(g, 'vento', x * T + 16, y * T + 16, 2.6 * T, '#e8c25a', '#fff3c0');
+    for (const [x, y] of MEIO) emblemaTor(g, 'vento', x * T + 16, y * T + 16, 2.6 * T, '#e8c25a', '#fff3c0');
   },
   espelhos(g, K) {
     K.xadrez(g, 'marmore_preto', 'marmore', 2);
-    for (const [x, y] of [...SALA, [18.5, 20.5]])
+    for (const [x, y] of [...MEIO, [18.5, 20.5]])
       emblemaTor(g, 'lua', x * T + 16, y * T + 16, 5 * T, 'rgba(200,176,255,.8)', 'rgba(255,255,255,.7)');
     /* reflexos de luz no mármore */
     for (let i = 0; i < 60; i++) {

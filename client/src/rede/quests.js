@@ -593,7 +593,7 @@ function questAviso(m, eu, r) {
           placas: 'Decore a ordem das placas!',
           fogo: 'O frio tira a sua vida: acenda os braseiros!',
           sobrevive: 'Sobreviva!',
-          reflexo: 'Só um é de verdade!',
+          reflexo: 'Só um é de verdade: bata no que BRILHA!',
         }[m.tipo] || '',
         1,
       );
@@ -685,7 +685,40 @@ function questAviso(m, eu, r) {
   }
   return 0;
 }
+/* voltou da queda de conexão no meio da sala: as placas e os braseiros já estão lá */
+function questSala(s) {
+  PT.q =
+    s.k === 'placas'
+      ? {
+          t: 'placas',
+          L: s.L,
+          ord: s.ord,
+          t0: now - 700 - s.ord.length * 620 * (s.ok.length ? 1 : 0),
+          ok: s.ok.slice(),
+        }
+      : { t: 'fogo', L: s.L, s: s.s };
+}
 function questChao(c, tc, borda, pul) {
+  /* espelhos: o verdadeiro tem luz dourada no chão. Contorno escuro por fora para aparecer também no mármore branco */
+  for (const s of PT.sv.values())
+    if (s.e && s.tp === 'vero') {
+      const [X, Y] = efeet(s.e);
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      c.drawImage(brilhoTex(255, 190, 60), X - 90, Y - 78, 180, 144);
+      c.globalCompositeOperation = 'source-over';
+      for (const [w, cor] of [
+        [8, 'rgba(60,30,0,.75)'],
+        [4, '#ffcf4a'],
+      ]) {
+        c.lineWidth = w;
+        c.strokeStyle = cor;
+        c.beginPath();
+        c.ellipse(X, Y, 26 + 5 * pul, 17 + 3 * pul, 0, 0, 7);
+        c.stroke();
+      }
+      c.restore();
+    }
   const q = PT.q;
   if (!q || !q.t) return;
   if (q.t === 'placas') {
@@ -745,9 +778,19 @@ function questChao(c, tc, borda, pul) {
 setInterval(() => {
   if (!PT || PT.k !== 'quest') return;
   for (const s of PT.sv.values())
-    if (s.e && s.tp === 'vero' && Math.random() < 0.5) {
+    if (s.e && s.tp === 'vero') {
       const [x, y] = efeet(s.e);
-      part({ x: x + rnd(-8, 8), y: y - rnd(18, 34), vy: rnd(-26, -12), life: 900, s0: 3, col: '#fff6c8', keep: 1 });
+      for (let i = 0; i < 2; i++)
+        part({
+          x: x + rnd(-14, 14),
+          y: y - rnd(4, 40),
+          vy: rnd(-46, -20),
+          life: 1100,
+          s0: 4,
+          col: '#ffb81e',
+          blend: 'source-over',
+          keep: 1,
+        });
     }
 }, 260);
 /* o que a vitória deu: ouro, gemas, materiais e, na primeira vez, o prêmio principal */
@@ -1004,4 +1047,4 @@ cv.addEventListener(
   true,
 );
 
-export { QUESTS0, drawQPortal, questFim, questPremio, questPainel, questChao, questAviso, questDecora };
+export { questSala, QUESTS0, drawQPortal, questFim, questPremio, questPainel, questChao, questAviso, questDecora };

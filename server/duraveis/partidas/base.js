@@ -70,6 +70,10 @@ export class Partidas {
     const I = a.inst && this.inst.get(a.inst),
       p = I && I.P.get(a.uid);
     if (!p) return;
+    /* a posição ainda é da cidade: o jogo desta pessoa está carregando a partida */
+    if (a.map !== I.id) return;
+    p.on = 1;
+    if (p.dead) return; // caído não anda
     /* v107: anda no máximo 14 quadros por segundo (com folga para as habilidades de salto) e nunca sai do mapa */
     const t = Date.now(),
       W = I.k === 'batalha' ? BT.W : 80,

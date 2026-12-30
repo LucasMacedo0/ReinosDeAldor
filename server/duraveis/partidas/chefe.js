@@ -179,6 +179,7 @@ export const Chefe = {
       et: I.et,
       P: this.time(I),
       sv: this.svLista(I),
+      sala: I.Q && I.q ? this.salaAgora(I) : undefined,
     };
   },
   time(I) {

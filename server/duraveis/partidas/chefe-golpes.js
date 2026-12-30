@@ -81,6 +81,7 @@ export const ChefeGolpes = {
         for (const k in T) if (k !== q && T[k]) T[k] = Math.max(T[k], t + ms + 1500);
       },
       X = B.x || {};
+    if (q === 'servos' && !B.servo) q = ''; // o teste do ADM pedia alvos a um chefe que não tem, e a luta travava naquele instante
     if (q) T[q] = t + (M[q] ? M[q][1] : 50) * 1000 * (ph === nf ? 0.84 : 1);
     if (q === 'selos') {
       espera(11000);

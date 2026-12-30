@@ -83,7 +83,7 @@ import {
   chefeCarrega,
   nvEscolhe,
 } from './chefes.js';
-import { questFim, questPremio, questPainel } from './quests.js';
+import { questFim, questPremio, questPainel, questSala } from './quests.js';
 import { medRecv } from '../interface/janelas/hoje.js';
 /* =====================================================================
    RAIDE E BATALHA 5×5 (online)
@@ -368,7 +368,29 @@ function mapaBatalha(m) {
 const pick2 = (R, L) => L[Math.floor(R() * L.length)];
 
 /* ---------- entrar e sair ---------- */
+/* o que o servidor manda enquanto o mapa ainda está carregando fica guardado e entra em ordem. Antes ia para o lixo, e a sala
+   ficava sem monstro, sem placa e sem braseiro */
+let CARGA = null;
+const NA_CARGA = new Set(['xk', 'su', 'so', 'xe', 'xt', 'xo', 'bh', 'xf']);
 async function ptStart(m) {
+  const eu = (CARGA = { L: [], t: now });
+  try {
+    await ptEntra(m, eu);
+  } finally {
+    if (CARGA === eu) CARGA = null;
+  }
+  if (!PT || PT.m !== m) return;
+  for (const [t, q] of eu.L) {
+    /* golpe que já caiu não aparece de novo; o que ainda vai cair entra com o tempo que falta */
+    if (q.t === 'xe') {
+      const foi = now - t;
+      if (foi > q.e.dur) continue;
+      q.e.dur -= foi;
+    }
+    ptRecv(q);
+  }
+}
+async function ptEntra(m, eu) {
   if (PT) {
     const v = PT;
     PT = null;
@@ -389,10 +411,12 @@ async function ptStart(m) {
         ]);
     } else await chefeCarrega(m);
   } catch (e) {
+    if (CARGA !== eu) return;
     uiLoading(false);
     olSend({ t: 'xout' });
     return alertWin('Não foi possível carregar a partida. Tente de novo.');
   }
+  if (CARGA !== eu) return; // reconectou no meio: vale a entrada mais nova
   uiLoading(false);
   if (OL.dg) gClose(true);
   if (ARN) $set_ARN(null);
@@ -404,9 +428,9 @@ async function ptStart(m) {
     k: m.k,
     id: m.id,
     n: m.n,
-    t0: now + m.em,
+    t0: eu.t + m.em,
     fim: m.em + m.min,
-    fimT: now,
+    fimT: eu.t,
     P: new Map((m.P || m.S).map(p => [p.id, { ...p, hp: 100, rv: -1 }])),
     ev: [],
     acc: 0,
@@ -447,6 +471,7 @@ async function ptStart(m) {
   if (m.k !== 'batalha') {
     chefeNasce(m);
     svEntra(m.sv || []);
+    if (m.sala) questSala(m.sala);
   }
   OL.last = '';
   $set_area('');
@@ -538,6 +563,8 @@ let PTV = 0;
   $set_dmgMon(function (m, amount, o = {}) {
     if (!m || (!m.rd && !m.bt)) return d0(m, amount, o);
     if (!PT || now < PT.t0 || m.hp <= 0 || !P || P.dead) return 0;
+    /* reflexo falso só conta se a pessoa escolheu bater nele: golpe em área não estraga a sala */
+    if (m.falso && P.tgt !== m) return 0;
     let v = amount;
     if (m.rd === 2) PT.accS[m.sid] = (PT.accS[m.sid] || 0) + amount / atkRef();
     else if (m.rd) PT.acc += amount / atkRef();
@@ -703,6 +730,10 @@ const BANDS = [];
 
 /* ---------- mensagens ---------- */
 function ptRecv(m) {
+  if (CARGA && NA_CARGA.has(m.t)) {
+    CARGA.L.push([now, m]);
+    return true;
+  }
   switch (m.t) {
     case 'xs':
       SALA.L = m.rooms || [];
@@ -745,7 +776,7 @@ function ptRecv(m) {
       PTV = 0;
       ptStart(m);
       return true;
-    case 'sv':
+    case 'xk':
       if (PT) svEntra(m.L);
       return true;
     case 'su':

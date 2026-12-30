@@ -157,7 +157,9 @@ export const mensagensPresenca = {
     const old = a.map,
       novo = clip(m.map, 60);
     /* só os nomes que o jogo usa: cidade, estrada, salão da guilda e dungeon em grupo */
-    if (novo && !/^(c:|g:|gs:)[\w:.-]{1,56}$/.test(novo)) return;
+    /* quest, raide e batalha usam "r:" com o número da partida, e só vale a partida em que a pessoa está. A v163 esqueceu esse nome:
+       a posição nunca chegava, e para o servidor todo mundo ficava parado na entrada */
+    if (novo && !(/^(c:|g:|gs:)[\w:.-]{1,56}$/.test(novo) || (a.inst && novo === a.inst))) return;
     /* trocar de mapa manda a ficha de todo mundo de lá: ninguém troca 12 vezes em 10 segundos jogando */
     if (novo !== old && freio('mp' + a.uid, 12, 10e3)) return;
     a.map = novo;

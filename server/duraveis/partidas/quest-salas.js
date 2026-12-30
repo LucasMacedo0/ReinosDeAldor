@@ -52,6 +52,13 @@ export const QuestSalas = {
     if (E.t === 'reflexo') this.reflexos(I, t);
     I.suja = 1;
   },
+  /* o que está no chão da sala, para quem voltou da queda de conexão ver as placas e os braseiros */
+  salaAgora(I) {
+    const E = I.Q.etapas[I.et],
+      q = I.q;
+    if (E.t === 'placas') return { k: 'placas', L: q.L, ord: q.ord, ok: q.ord.slice(0, q.i) };
+    if (E.t === 'fogo') return { k: 'braseiros', L: q.L, s: E.s };
+  },
   placas(I, t) {
     const q = I.q,
       O = q.L.map((_, i) => i).sort(() => Math.random() - 0.5);
@@ -70,7 +77,7 @@ export const QuestSalas = {
       const [x, y] = this.vaga(I, I.reg, 3);
       L.push({ k: E.alvo, nome: E.nome, t: i ? 'falso' : 'vero', hp: i ? 0.6 : E.hp, x, y });
     }
-    q.fim = t + 14000;
+    q.fim = t + (E.tempo || 22) * 1000;
     this.chama(
       I,
       L.sort(() => Math.random() - 0.5),
@@ -139,7 +146,8 @@ export const QuestSalas = {
         nasce();
         q.sai++;
       }
-      const f = tot - q.sai + mobs;
+      /* conta de novo: o que acabou de nascer também falta. A conta subia e descia a cada monstro */
+      const f = tot - q.sai + [...I.sv.values()].filter(z => z.t === 'mob').length;
       ob = `Vença os monstros: ${tot - f}/${tot}`;
       fim = f <= 0;
     }
@@ -154,8 +162,12 @@ export const QuestSalas = {
             [0, 1].map(i => ({ k: pick(E.k), hp: 2.2, f: E.f * 1.25, cd: 1500, mv: 400, x: z.x + i, y: z.y })),
           );
         }
-      if (mobs < vivos) nasce();
-      ob = `Destrua: ${E.nome} (${A.length === 1 ? 'falta' : 'faltam'} ${A.length})`;
+      /* acabou o último alvo, para de chegar gente. Com ovo que choca a sala só termina sem monstro nenhum, e como sempre nascia
+         outro no lugar ela não terminava nunca */
+      if (A.length && mobs < vivos) nasce();
+      ob = A.length
+        ? `Destrua: ${E.nome} (${A.length === 1 ? 'falta' : 'faltam'} ${A.length})`
+        : `Vença os que sobraram: ${mobs}`;
       fim = !A.length && (!E.choca || !mobs);
     }
     if (E.t === 'sobrevive') {
@@ -241,7 +253,7 @@ export const QuestSalas = {
           q.nf = null;
         }
       }
-      ob = `Ache o verdadeiro: ele é o único que respira luz · ${q.vez}/${E.vezes}`;
+      ob = `Bata só no Reflexo que está brilhando: ${q.vez}/${E.vezes} · ${Math.max(0, Math.ceil((q.fim - t) / 1000))} s`;
     }
     if (E.mv && t > q.mv && !fim) {
       q.mv = t + E.cada * 1000 * rnd(0.85, 1.15);

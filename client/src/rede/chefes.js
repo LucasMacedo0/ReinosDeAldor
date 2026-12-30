@@ -305,6 +305,8 @@ function svEntra(L) {
         S0.e = ent({
           kind: 'm',
           rd: 2,
+          falso: t === 'falso' ? 1 : 0,
+          vero: t === 'vero' ? 1 : 0,
           sid: id,
           key: k,
           M,
@@ -320,7 +322,7 @@ function svEntra(L) {
           spr: monSprite(M0),
           scale: (M0.scale || 1) * (t === 'alvo' ? 1.25 : 1),
           fly: M0.fly,
-          aura: t === 'alvo' ? `rgb(${PT.B.cor})` : null,
+          aura: t === 'alvo' ? `rgb(${PT.B.cor})` : t === 'vero' ? '#ffcf4a' : null,
           anim: 'slash',
           home: { x, y },
           lastStep: 9e15,
@@ -332,6 +334,8 @@ function svEntra(L) {
         MONS.push(S0.e);
         const [X, Y] = efeet(S0.e);
         boom(X, Y - 12, PT.B.el, PT.B.gl, 'luz', 1);
+        /* nos espelhos quem escolhe o alvo é a pessoa: o jogo mirava sozinho em um falso */
+        if (t === 'falso' || t === 'vero') return;
         if (!P.tgt || PT.dorme || t === 'alvo') P.tgt = P.tgt && P.tgt.rd === 2 ? P.tgt : S0.e;
       },
       S0 = { tp: t };
@@ -359,7 +363,9 @@ function svSai(m) {
   if (!e) return;
   $set_MONS(MONS.filter(z => z !== e));
   if (P.tgt === e)
-    P.tgt = MONS.filter(z => z.rd === 2).sort((a, b) => cheb(P, a) - cheb(P, b))[0] || (PT.dorme ? null : PT.boss);
+    P.tgt =
+      MONS.filter(z => z.rd === 2 && !z.falso && !z.vero).sort((a, b) => cheb(P, a) - cheb(P, b))[0] ||
+      (PT.dorme ? null : PT.boss);
   CORPSES.push({ ...e, kind: 'c', deadT: now, moving: false, rd: 0 });
   const [x, y] = efeet(e);
   boom(x, y - 14, PT.B.el, PT.B.gl, 'luz', 1.3);

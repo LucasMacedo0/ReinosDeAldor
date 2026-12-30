@@ -59,7 +59,10 @@ function cdOf(s) {
   );
 }
 function nearest(from, maxD, n = 1, filter) {
-  return MONS.filter(m => m.hp > 0 && alcanca(from, m, maxD) && (!filter || filter(m)))
+  /* espelhos da quest: o jogo não escolhe reflexo sozinho, só usa o que a pessoa marcou */
+  return MONS.filter(
+    m => m.hp > 0 && (!(m.falso || m.vero) || m === P.tgt) && alcanca(from, m, maxD) && (!filter || filter(m)),
+  )
     .sort((a, b) => cheb(from, a) - cheb(from, b))
     .slice(0, n);
 }

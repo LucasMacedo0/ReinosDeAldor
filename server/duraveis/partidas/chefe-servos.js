@@ -1,6 +1,13 @@
 /* Servos do chefe e monstros das salas: nascer, andar, bater e cair. */
 import { dist, rnd } from '../../comum/numeros.js';
 
+const VIZ = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+];
+
 /* métodos de Partidas */
 export const ChefeServos = {
   /* monstros e alvos */
@@ -15,7 +22,7 @@ export const ChefeServos = {
       I.sv.set(s.id, s);
       return s;
     });
-    this.allIn(I, { t: 'sv', L: N.map(s => this.svPub(s)) });
+    this.allIn(I, { t: 'xk', L: N.map(s => this.svPub(s)) });
   },
   svMorre(I, s, p) {
     if (!I.sv.delete(s.id)) return;
@@ -33,6 +40,28 @@ export const ChefeServos = {
       if (this.livre(I, x, y) && (i > 40 || this.vivos(I).every(p => dist(p, x, y) >= longe))) return [x, y];
     }
     return [18, Math.round((G.y0 + G.y1) / 2)];
+  },
+  /* quantos passos faltam de cada quadro até a pessoa, dando a volta em coluna, buraco e água. Antes o monstro só andava reto e
+     ficava preso atrás da primeira parede. Refaz só quando a pessoa muda de quadro */
+  rota(I, p) {
+    const R = (I.rota = I.rota || new Map()),
+      k = p.x + ',' + p.y,
+      v = R.get(p.uid);
+    if (v && v.k === k) return v.D;
+    const D = new Map([[p.x + p.y * 64, 0]]),
+      F = [[p.x, p.y, 0]];
+    for (const [x, y, d] of F) {
+      if (d > 45) break;
+      for (const [a, b] of VIZ) {
+        const c = x + a + (y + b) * 64;
+        if (!D.has(c) && this.livre(I, x + a, y + b)) {
+          D.set(c, d + 1);
+          F.push([x + a, y + b, d + 1]);
+        }
+      }
+    }
+    R.set(p.uid, { k, D });
+    return D;
   },
   svTick(I, V, t) {
     const U = [];
@@ -54,25 +83,16 @@ export const ChefeServos = {
           );
         } else if (d > s.alc && t > s.st) {
           s.st = t + s.mv;
-          const O = (
-            Math.abs(dx) > Math.abs(dy)
-              ? [
-                  [Math.sign(dx), 0],
-                  [0, Math.sign(dy) || 1],
-                  [0, -(Math.sign(dy) || 1)],
-                ]
-              : [
-                  [0, Math.sign(dy)],
-                  [Math.sign(dx) || 1, 0],
-                  [-(Math.sign(dx) || 1), 0],
-                ]
-          )
-            .map(([a, b]) => [s.x + a, s.y + b])
-            .filter(
-              ([x, y]) => this.livre(I, x, y) && ![...I.sv.values()].some(z => z !== s && z.x === x && z.y === y),
-            );
+          const D = this.rota(I, q),
+            aqui = D.get(s.x + s.y * 64) ?? 99,
+            O = VIZ.map(([a, b]) => [s.x + a, s.y + b, D.get(s.x + a + (s.y + b) * 64) ?? 99])
+              .filter(
+                ([x, y, n]) =>
+                  n <= aqui && this.livre(I, x, y) && ![...I.sv.values()].some(z => z !== s && z.x === x && z.y === y),
+              )
+              .sort((a, b) => a[2] - b[2] || Math.random() - 0.5);
           if (O.length) {
-            [s.x, s.y] = O[Math.random() < 0.88 ? 0 : O.length - 1];
+            [s.x, s.y] = O[0];
             s.suja = 1;
           }
         }

@@ -89,6 +89,17 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    176,
+    'Quests, raides e 5×5 consertados',
+    [
+      'Os monstros voltaram a aparecer nas quests do Santuário, e os alvos dos chefes voltaram a aparecer nas raides.',
+      'Dentro de quest, raide e 5×5 o jogo não sabia onde você estava. Placas, braseiros, círculos e desvios voltaram a funcionar.',
+      'Quem demora para carregar não perde mais nada da sala. A quest espera todo o grupo entrar.',
+      'Salão dos Espelhos: o verdadeiro brilha em dourado, golpe em área não derruba os falsos e o tempo aumentou para 22 segundos.',
+      'Ninho da Tecelã: a sala dos ovos agora termina. E os monstros dão a volta nos obstáculos para chegar em você.',
+    ],
+  ],
+  [
     175,
     'Santuário: dez lugares novos',
     [
