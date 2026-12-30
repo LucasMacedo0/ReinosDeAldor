@@ -10,7 +10,7 @@ import { alvoVisivel } from '../hud/menu-grupos.js';
    Cada passo: texto, elemento para destacar (sel) e quando conclui (ok)
    ===================================================================== */
 const TUT = [
-  { t: 'Bem-vindo a Aldor! Clique no chão (ou use WASD) para andar.', ok: () => TUTS.moved >= 6 },
+  { t: 'Você chegou a Aldor! Clique no chão (ou use WASD) para andar.', ok: () => TUTS.moved >= 6 },
   {
     t: 'Esta é a Anciã Mirela. Clique nela para conversar.',
     ok: () => TUTS.npc,

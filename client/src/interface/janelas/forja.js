@@ -5,7 +5,7 @@ import { statLine, genItem, evoItem, evoCusto, evoDegrau, miticoCusto } from '..
 import { CH, saveAcct, salvaJa } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
 import { STAT_NAMES } from '../../dados/classes/base.js';
-import { GEM_TIERS, GEMS, REFINE_CHANCE, refineCost, MATS, GEM_VALUES, RARITIES } from '../../dados/itens.js';
+import { GEMS, REFINE_CHANCE, refineCost, MATS, GEM_VALUES, RARITIES, gemaCorte, matNome } from '../../dados/itens.js';
 import { gemIcon } from '../../dados/icones/itens.js';
 import { P } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
@@ -249,7 +249,7 @@ function openGemForge() {
     G => {
       const n = CH.gems[G.id + '_5'] || 0,
         m = CH.gems[G.id + '_6'] || 0;
-      return `<div class="gmf-c" style="--c:${G.c}">${ic(gemIcon(G.id, 6))}<b>${G.n} Mítica</b><small>${statLine(G.stat, GEM_VALUES[G.stat][5], 1)}<br>Imperial dá ${statLine(G.stat, GEM_VALUES[G.stat][4], 1)}</small><span class="${n >= 5 ? 'up' : 'down'}">${n} / 5 Imperiais</span>${m ? `<small>Você tem ${m}</small>` : ''}<button class="gbtn" data-gm="${G.id}" ${n >= 5 && mats ? '' : 'disabled'}>Forjar</button></div>`;
+      return `<div class="gmf-c" style="--c:${G.c}">${ic(gemIcon(G.id, 6))}<b>${G.n} ${gemaCorte(G.id, 6)}</b><small>${statLine(G.stat, GEM_VALUES[G.stat][5], 1)}<br>Imperial dá ${statLine(G.stat, GEM_VALUES[G.stat][4], 1)}</small><span class="${n >= 5 ? 'up' : 'down'}">${n} / 5 Imperiais</span>${m ? `<small>Você tem ${m}</small>` : ''}<button class="gbtn" data-gm="${G.id}" ${n >= 5 && mats ? '' : 'disabled'}>Forjar</button></div>`;
     },
   ).join('')}</div>
     <h4>Custo de cada uma</h4>${row('Ouro', CH.gold, c.gold)}${['fragmento', 'cristal', 'adamantita'].map(k => row(MATS[k].n, CH.mats[k] || 0, c[k])).join('')}${forjaFalta(c)}`;
@@ -369,7 +369,7 @@ function openForge(it) {
       .map(([k]) => {
         const [id, t] = k.split('_');
         const G = GEMS.find(x => x.id === id);
-        return `<option value="${k}">${G.n} ${GEM_TIERS[t - 1]} (${statLine(G.stat, GEM_VALUES[G.stat][t - 1], 1)})</option>`;
+        return `<option value="${k}">${G.n} ${gemaCorte(G.id, t)} (${statLine(G.stat, GEM_VALUES[G.stat][t - 1], 1)})</option>`;
       })
       .join('');
     det =
@@ -377,13 +377,13 @@ function openForge(it) {
       `<div class="forge"><h4>Refino +${sel.ref}${sel.ref >= 15 ? '' : ` → +${sel.ref + 1}`}</h4>${
         sel.ref >= 15
           ? '<p class="rew">Refino máximo!</p>'
-          : `<p>Chance de sucesso: <b>${ch}%</b>${sel.ref >= 7 ? ' · se falhar, pode cair 1 nível' : ''}</p><p>Custo: <b class="gold">${fmt(c.gold)} ouro</b> + <b>${c.oreN}× ${MATS[c.ore].n}</b> (você tem ${fmt(CH.mats[c.ore] || 0)})</p>${forjaFalta({ gold: c.gold, [c.ore]: c.oreN })}${(() => {
+          : `<p>Chance de sucesso: <b>${ch}%</b>${sel.ref >= 7 ? ' · se falhar, pode cair 1 nível' : ''}</p><p>Custo: <b class="gold">${fmt(c.gold)} ouro</b> + <b>${c.oreN}× ${matNome(c.ore, c.oreN)}</b> (você tem ${fmt(CH.mats[c.ore] || 0)})</p>${forjaFalta({ gold: c.gold, [c.ore]: c.oreN })}${(() => {
               const fc = 5 * (sel.ref + 1),
                 hv = CH.mats.fragmento || 0;
               return `<label class="sel"><input type="checkbox" id="fFrag" ${forgeFrag && hv >= fc ? 'checked' : ''} ${hv >= fc ? '' : 'disabled'}> Usar ${fc} Fragmentos Arcanos (+15% de chance) · você tem ${fmt(hv)}</label>`;
             })()}<div class="acts"><button class="gbtn" id="fRef" ${can ? '' : 'disabled'}>Refinar</button>${sel.ref < 15 ? `<select id="fAte" aria-label="Refinar até">${Array.from({ length: 15 - sel.ref }, (_, i) => `<option value="${sel.ref + 1 + i}" ${forgeAte === sel.ref + 1 + i ? 'selected' : ''}>até +${sel.ref + 1 + i}</option>`).join('')}</select><button class="sbtn" id="fRefAte" ${can ? '' : 'disabled'} title="Repete o refino até chegar lá ou até acabar o ouro ou o minério">Refinar até lá</button>` : ''}</div>`
       }
-    <h4>Engastes (${sel.sock.length})</h4>${sel.sock.length ? sel.sock.map((g, i) => (g ? `<div class="row"><div>Engaste ${i + 1}: ${GEMS.find(x => x.id === g.split('_')[0]).n} ${GEM_TIERS[g.split('_')[1] - 1]}</div><button data-rm="${i}">Remover</button></div>` : `<div class="row"><div>Engaste ${i + 1}: vazio</div>${gemOpts ? `<select data-g="${i}"><option value="">Escolher gema…</option>${gemOpts}</select>` : '<span class="mut">sem gemas</span>'}</div>`)).join('') : '<p class="mut">Itens raros ou melhores têm engastes.</p>'}</div>`;
+    <h4>Engastes (${sel.sock.length})</h4>${sel.sock.length ? sel.sock.map((g, i) => (g ? `<div class="row"><div>Engaste ${i + 1}: ${GEMS.find(x => x.id === g.split('_')[0]).n} ${gemaCorte(...g.split('_'))}</div><button data-rm="${i}">Remover</button></div>` : `<div class="row"><div>Engaste ${i + 1}: vazio</div>${gemOpts ? `<select data-g="${i}"><option value="">Escolher gema…</option>${gemOpts}</select>` : '<span class="mut">sem gemas</span>'}</div>`)).join('') : '<p class="mut">Itens raros ou melhores têm engastes.</p>'}</div>`;
   }
   openWin(
     'Forja do Mestre Brasa',
@@ -511,7 +511,7 @@ function openJeweler() {
         const k = G.id + '_' + t,
           n = CH.gems[k] || 0;
         return n >= 3
-          ? `<div class="row"><div>${ic(gemIcon(G.id, t), 'inl')} 3× ${G.n} ${GEM_TIERS[t - 1]} → 1× ${GEM_TIERS[t]}</div><button data-cb="${k}">Fundir (${n})</button></div>`
+          ? `<div class="row"><div>${ic(gemIcon(G.id, t), 'inl')} 3× ${G.n} ${gemaCorte(G.id, t)} → 1× ${gemaCorte(G.id, +t + 1)}</div><button data-cb="${k}">Fundir (${n})</button></div>`
           : '';
       })
       .join(''),

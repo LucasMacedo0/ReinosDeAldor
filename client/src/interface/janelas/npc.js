@@ -1,6 +1,6 @@
 import './guarda-roupa.js'; // ordem de carga
 import { RELOGIO } from '../../core/relogio.js';
-import { fmt, esc, pick, clamp } from '../../core/util.js';
+import { fmt, esc, pick, clamp, pl } from '../../core/util.js';
 import { daEpoca } from '../../dados/falas.js';
 import { calcStats } from '../../regras/atributos.js';
 import { statLine, genItem } from '../../regras/itens.js';
@@ -146,7 +146,7 @@ function openNpc(n) {
           ? 'Poções fresquinhas! Nas dungeons elas salvam vidas.'
           : 'Quitutes que dão aquele ânimo pra aventura!',
       ) +
-        `<p>Você tem <b class="gold">${fmt(CH.gold)} ouro</b> · ${fmt(CH.ph)} poções de vida · ${fmt(CH.pm)} de mana.</p>` +
+        `<p>Você tem <b class="gold">${fmt(CH.gold)} ouro</b> · ${pl(fmt(CH.ph), 'poção', 'poções')} de vida · ${fmt(CH.pm)} de mana.</p>` +
         shopRows(list, id),
       {
         after: b =>

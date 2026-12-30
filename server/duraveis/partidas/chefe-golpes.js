@@ -114,7 +114,7 @@ export const ChefeGolpes = {
         I,
         'abrigo',
         X.abrigo || 4000,
-        { c: Array.from({ length: n }, () => this.vaga(I, { x0: 6, y0: 13, x1: 31, y1: 28 }, 4)), r: 2.6 },
+        { c: this.abrigos(I, V, n, { x0: 6, y0: 13, x1: 31, y1: 28 }, X.abrigo || 4000), r: 2.6 },
         t,
       );
       return;
@@ -164,6 +164,22 @@ export const ChefeGolpes = {
       this.golpe(I, k, V, t, ph);
     }
   },
+  /* onde a luz do abrigo cai: num lugar a que todo mundo que está de pé consegue chegar correndo a tempo. Sorteada em qualquer
+     canto, uma em cada cinco vezes não dava para alcançar e era morte certa */
+  abrigos(I, V, n, G, dur) {
+    const D = V.map(p => this.rota(I, p)),
+      pode = (dur - 700) / 214, // quadros que dá para andar, já contando o susto
+      passos = (d, c) => Math.max(0, (d.get(c[0] + c[1] * 64) ?? 99) * 0.85 - 2.4),
+      pior = L => Math.max(0, ...D.map(d => Math.min(...L.map(c => passos(d, c)))));
+    let melhor = null;
+    for (let i = 0; i < 24; i++) {
+      const L = Array.from({ length: n }, () => this.vaga(I, G, 4)),
+        v = pior(L);
+      if (!melhor || v < melhor[1]) melhor = [L, v];
+      if (v <= pode) break;
+    }
+    return melhor[0];
+  },
   /* cada golpe com aviso no chão */
   golpe(I, k, V, t, ph = 1) {
     const L = mist(V),
@@ -202,18 +218,19 @@ export const ChefeGolpes = {
       const q = pick(L);
       this.ev(I, k, 1900, { x: q.x, y: q.y, r: 1.6 }, t);
     }
-    if (k === 'anel') this.ev(I, k, 2500, { dentro: Math.random() < 0.5 ? 1 : 0, r: 11 }, t);
+    if (k === 'anel') {
+      this.ev(I, k, 3200, { dentro: Math.random() < 0.5 ? 1 : 0, r: 11 }, t); // do meio até a beirada são 11 quadros
+      I.next = Math.max(I.next || 0, t + 2900);
+    }
     if (k === 'cone') {
       const q = pick(L),
         a = Math.atan2(q.y - 9, q.x - BX),
-        m = X.cone || (ph > 1 ? 3 : 1);
-      this.ev(
-        I,
-        k,
-        1700,
-        { a: Array.from({ length: m }, (_, i) => a + (i - (m - 1) / 2) * 1.05), w: m > 1 ? 0.3 : 0.46, r: 26 },
-        t,
-      );
+        m = X.cone || (ph > 1 ? 3 : 1),
+        w = m > 1 ? 0.3 : 0.46,
+        /* de longe o leque é largo: o aviso dura o tempo de sair de lado */
+        dur = Math.round(Math.max(1700, Math.min(3200, 650 + dist(q, BX, 9) * w * 1.15 * 214)));
+      I.next = Math.max(I.next || 0, t + dur - 300);
+      this.ev(I, k, dur, { a: Array.from({ length: m }, (_, i) => a + (i - (m - 1) / 2) * 1.05), w, r: 26 }, t);
     }
     if (k === 'giro')
       this.ev(
@@ -398,7 +415,7 @@ export const ChefeGolpes = {
     if (k === 'marca')
       for (const u of e.q) {
         const q = I.P.get(u);
-        if (!q || q.dead) continue;
+        if (!q || q.dead || q.off) continue; // caiu a internet dele: a marca some junto
         this.fere(
           I,
           V.filter(p => p !== q && at(p, q.x, q.y, e.r)).map(p => [p, P]),

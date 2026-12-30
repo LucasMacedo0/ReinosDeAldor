@@ -29,7 +29,7 @@ import {
 } from '../../core/estado.js';
 import { sfx, audioScene } from '../../motor/audio.js';
 import { TRAJES } from '../../dados/trajes/base.js';
-import { defaultLook, buildLook } from '../../motor/personagem/aparencia.js';
+import { defaultLook, buildLook, ela } from '../../motor/personagem/aparencia.js';
 import { objFoot, chaoObj, objSrc } from '../../motor/desenho/objetos.js';
 import { vruido, tex, chaoK, telaChao } from '../../motor/desenho/chao.js';
 import { rnd, part, ring, efeet, flash, burst, FX } from '../../motor/efeitos/particulas.js';
@@ -1021,7 +1021,7 @@ function updReinos() {
         const iv = typeof IV !== 'undefined' && IV.prox > RELOGIO.agora() ? (IV.prox - RELOGIO.agora()) / 6e4 : 99;
         if (iv < 15) t = `Preparem-se! A invasão começa em ${Math.max(1, Math.round(iv))} min!`;
         else if (REI1 && REI1.n && Math.random() < 0.2) t = `Um brinde a ${REI1.n}, o melhor da arena!`;
-        else if (Math.random() < 0.12) t = `Seja bem-vindo, ${CH.name}!`;
+        else if (Math.random() < 0.12) t = `Seja bem-${ela() ? 'vinda' : 'vindo'}, ${CH.name}!`;
       }
       if (t) bolhaNpc(e, t);
     }

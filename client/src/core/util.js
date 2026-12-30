@@ -31,7 +31,9 @@ function fmt(n) {
     n /= 1000;
     i++;
   }
-  return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)).replace('.', ',') + SUF[i];
+  return (
+    (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)).replace(/\.0+$/, '').replace('.', ',') + SUF[i]
+  ); // 25K, e não 25,0K
 }
 /* "1 item", "3 itens". O número pode já vir formatado. pls: só a palavra, para quando o número está em negrito */
 const pls = (v, um, mais) => (String(v) === '1' ? um : mais),

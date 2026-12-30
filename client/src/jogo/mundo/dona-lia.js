@@ -1,4 +1,5 @@
 import '../../interface/hud/arranjo.js'; // ordem de carga
+import { ela } from '../../motor/personagem/aparencia.js';
 import { today, esc, fmt, pl, pls } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
 import { calcStats, wheelPoints } from '../../regras/atributos.js';
@@ -55,7 +56,7 @@ function liaDicas() {
   if (me)
     ad(
       'backpack',
-      `Menino, tem <b>${me} ${me > 1 ? 'peças melhores' : 'peça melhor'}</b> na sua mochila do que o que você está vestindo. A cidade inteira já reparou.`,
+      `${ela() ? 'Menina' : 'Menino'}, tem <b>${me} ${me > 1 ? 'peças melhores' : 'peça melhor'}</b> na sua mochila do que o que você está vestindo. A cidade inteira já reparou.`,
       'Abrir a Mochila',
       () => openBag(),
     );

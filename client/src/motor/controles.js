@@ -257,7 +257,9 @@ cv.addEventListener('pointerdown', e => {
     /* vai até o ponto clicado, e não até o meio do quadro */
     if (P.path)
       P.path.length
-        ? Object.assign(P.path[P.path.length - 1], pontoLivre(tx, ty, wx / T - 0.5, wy / T - 0.7))
+        ? (([u]) => u.x === tx && u.y === ty && Object.assign(u, pontoLivre(tx, ty, wx / T - 0.5, wy / T - 0.7)))(
+            P.path.slice(-1),
+          )
         : P.path.push({ x: tx, y: ty, ...pontoLivre(tx, ty, wx / T - 0.5, wy / T - 0.7) });
   } else {
     $set_goal(null);

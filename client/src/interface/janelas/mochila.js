@@ -4,7 +4,7 @@ import { calcStats, power, itemStats } from '../../regras/atributos.js';
 import { itemValue, statLine, itemScore } from '../../regras/itens.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { CLASSES } from '../../dados/classes/base.js';
-import { RARITIES, GEM_TIERS, SLOTS, SETS, MATS, GEM_VALUES, GEMS } from '../../dados/itens.js';
+import { RARITIES, GEM_TIERS, SLOTS, SETS, MATS, GEM_VALUES, GEMS, gemaCorte } from '../../dados/itens.js';
 import { gemIcon, itemIconKey } from '../../dados/icones/itens.js';
 import { P, MAP } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
@@ -232,7 +232,7 @@ function itemInfo(it, cmp) {
     if (g) {
       const [id, t] = g.split('_');
       const G = GEMS.find(x => x.id === id);
-      h += `<li style="color:${G.c}">${ic(gemIcon(id, +t), 'inl')} ${G.n} ${GEM_TIERS[t - 1]}: ${statLine(G.stat, GEM_VALUES[G.stat][t - 1], 1)}</li>`;
+      h += `<li style="color:${G.c}">${ic(gemIcon(id, +t), 'inl')} ${G.n} ${gemaCorte(G.id, t)}: ${statLine(G.stat, GEM_VALUES[G.stat][t - 1], 1)}</li>`;
     } else h += `<li class="mut">◇ engaste vazio</li>`;
   });
   h += '</ul>';
@@ -329,7 +329,7 @@ function openBag() {
       .map(([k, n]) => {
         const [id, t] = k.split('_');
         const G = GEMS.find(x => x.id === id);
-        return `<div class="mcell" style="--rc:${G.c}">${ic(gemIcon(id, +t))}<b>${G.n} ${GEM_TIERS[t - 1]}</b><small>${statLine(G.stat, GEM_VALUES[G.stat][t - 1], 1)}</small><i>×${n}</i></div>`;
+        return `<div class="mcell" style="--rc:${G.c}">${ic(gemIcon(id, +t))}<b>${G.n} ${gemaCorte(G.id, t)}</b><small>${statLine(G.stat, GEM_VALUES[G.stat][t - 1], 1)}</small><i>×${n}</i></div>`;
       })
       .join('') || '<p class="mut">Nenhuma gema ainda. Elas caem de chefes e da mineração.</p>';
   const mats =

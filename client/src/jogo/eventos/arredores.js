@@ -22,7 +22,7 @@ import { shake, flash, ecen, rnd } from '../../motor/efeitos/particulas.js';
 import { isBlk, ent, findPath, face, move, vendo } from '../mundo/mapas.js';
 import { gameHour, climaAgora } from '../mundo/clima.js';
 import { startRun, leaveRun, $set_leaveRun } from '../mundo/viagem.js';
-import { monSprite, findFree, spawnBoss, stepToward } from '../combate/monstros.js';
+import { monSprite, findFree, spawnBoss, stepToward, chegaPerto } from '../combate/monstros.js';
 import {
   dmgMon,
   $set_dmgMon,
@@ -354,7 +354,7 @@ setInterval(() => {
     const dur = m.vel * 0.9 * lento;
     if (!alvo) {
       if (cheb(m, m.home) > 2) stepToward(m, m.home.x, m.home.y, dur * 1.3);
-    } else if (dist > (m.M.range || 1) || !vendo(m, alvo)) stepToward(m, alvo.x, alvo.y, dur);
+    } else if (dist > (m.M.range || 1) || !vendo(m, alvo)) chegaPerto(m, alvo, dur);
     else face(m, alvo);
   }
 }, 100);

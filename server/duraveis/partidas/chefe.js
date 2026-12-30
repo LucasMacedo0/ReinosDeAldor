@@ -168,6 +168,7 @@ export const Chefe = {
     I.rev = C.rev;
     I.end = I.t0 + R_MIN;
     I.reg = { x0: 2, y0: 9, x1: 36, y1: 31 };
+    I.rows = chefeMapa(0);
     this.acorda(I, I.t0);
     let i = 0;
     const M = {};
@@ -283,7 +284,6 @@ export const Chefe = {
   },
   raideTick(I, t) {
     if (t < I.t0) return;
-    if (!I.rows) I.rows = chefeMapa(0);
     for (const p of I.P.values()) if (p.mt && t - p.mt > 1500 && !p.dead) p.hp <= 0 ? this.cai(I, p, t, 1) : (p.mt = 0);
     /* quedas: volta em 10 s enquanto houver revividas. Amigo com menos da metade do nível do chefe volta sem gastar */
     for (const p of I.P.values())

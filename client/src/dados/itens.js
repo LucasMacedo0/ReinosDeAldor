@@ -145,6 +145,46 @@ const GEM_VALUES = {
   xp: [3, 6, 10, 15, 22, 31],
 };
 const GEM_TIERS = ['Lascada', 'Bruta', 'Lapidada', 'Perfeita', 'Imperial', 'Mítica']; // a Mítica (v58) só nasce na Forja de Gemas ou, com muita sorte, nas quests do Santuário
+/* "Topázio Mítico", "Safira Mítica": o corte concorda com a pedra */
+const GEM_M = { rubi: 1, topazio: 1 },
+  gemaCorte = (id, t) => {
+    const n = GEM_TIERS[t - 1] || '';
+    return GEM_M[id] ? n.replace(/a$/, 'o') : n;
+  };
+/* nome do material pela quantidade: "1 Cristal Arcano", "4 Cristais Arcanos". O número pode vir formatado */
+const NAO_CONTA = /^(Carvão|Mitril|Adamantita|Leite|Lã|Pó )/,
+  FORA_REGRA = { Raiz: 'Raízes', Coração: 'Corações', Fantasma: 'Fantasma', Koi: 'Koi' },
+  um2 = p =>
+    FORA_REGRA[p] ||
+    (/ão$/.test(p)
+      ? p.slice(0, -2) + 'ões'
+      : /[^aeiou]?[ae]l$/.test(p)
+        ? p.replace(/l$/, 'is').replace(/eis$/, 'éis')
+        : /ol$/.test(p)
+          ? p.replace(/ol$/, 'óis')
+          : /[rz]$/.test(p)
+            ? p + 'es'
+            : /m$/.test(p)
+              ? p.replace(/m$/, 'ns')
+              : p + 's');
+function plural(nome) {
+  if (NAO_CONTA.test(nome)) return nome;
+  /* só as palavras antes de "de", "do", "da" vão para o plural: Minérios de Ferro, Pedaços da Chave do Covil */
+  const [, antes, resto] = /^(.*?)( d[eoa]s? .*)?$/.exec(nome);
+  return (
+    antes
+      .split(' ')
+      .map(p => {
+        const [a, b] = p.split('-');
+        return b ? um2(a) + '-' + (/^[A-Z].*r$/.test(b) ? um2(b) : b) : um2(p);
+      })
+      .join(' ') + (resto || '')
+  );
+}
+const matNome = (k, q) => {
+  const n = MATS[k] ? MATS[k].n : k;
+  return String(q) === '1' ? n : plural(n);
+};
 /* Forja: chance de sucesso para ir de +n para +n+1. Falha a partir de +7 pode cair 1 nível. */
 const REFINE_CHANCE = [100, 95, 90, 85, 80, 70, 60, 50, 42, 35, 28, 22, 17, 12, 8];
 const REFINE_BONUS = 8; // % dos atributos base do item por nível de refino
@@ -602,6 +642,9 @@ export {
   RECIPES,
   GATHER,
   GEM_TIERS,
+  gemaCorte,
+  matNome,
+  plural,
   profXp,
   PETS,
   PET_EVOLVE,

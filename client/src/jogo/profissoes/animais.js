@@ -1,9 +1,9 @@
 import './horta.js'; // ordem de carga
 import { RELOGIO } from '../../core/relogio.js';
-import { fmt, ri, T } from '../../core/util.js';
+import { fmt, pls, ri, T } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
-import { MATS, RECIPES } from '../../dados/itens.js';
+import { MATS, RECIPES, matNome } from '../../dados/itens.js';
 import { CITIZ, now, TX, $set_CITIZ, MAP, A } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { burst, ecen } from '../../motor/efeitos/particulas.js';
@@ -228,7 +228,7 @@ function collectAnimal(e) {
   CH.mats[T0.prod] = (CH.mats[T0.prod] || 0) + q;
   faColhe(a, n);
   const [x, y] = ecen(e);
-  TX.push({ x, y: y - 30, t: `+${q} ${MATS[T0.prod].n}`, c: '#ffe9a0', t0: now, small: 1 });
+  TX.push({ x, y: y - 30, t: `+${q} ${matNome(T0.prod, q)}`, c: '#ffe9a0', t0: now, small: 1 });
   burst(x, y, { n: 10, col: ['#ffffff', '#ffe9a0'], spd: 70, life: 500, size: 4, up: 30 });
   sfx('harvest');
   track && track('farm');
@@ -267,14 +267,14 @@ function openBarn() {
         const T0 = FA_TYPES[a.t],
           n = faReady(a),
           left = Math.max(0, Math.ceil((T0.min * 60000 - ((RELOGIO.agora() - a.last) % (T0.min * 60000))) / 60000));
-        return `<div class="barnc" style="--rc:${n ? '#5bd06a' : '#8a7a62'}">${ic('fa:' + T0.prod)}<div><b>${T0.n}</b><small>${n ? `${n * T0.q} ${MATS[T0.prod].n} pronto` : `próximo em ${left} min`}</small></div><button class="xs" data-fs="${i}" title="Vender o animal pela metade do preço">✕</button></div>`;
+        return `<div class="barnc" style="--rc:${n ? '#5bd06a' : '#8a7a62'}">${ic('fa:' + T0.prod)}<div><b>${T0.n}</b><small>${n ? `${n * T0.q} ${matNome(T0.prod, n * T0.q)} ${pls(n * T0.q, 'pronto', 'prontos')}` : `próximo em ${left} min`}</small></div><button class="xs" data-fs="${i}" title="Vender o animal pela metade do preço">✕</button></div>`;
       }).join('') || '<p class="mut">Nenhum animal ainda.</p>'
     }</div>
     <div class="acts"><button class="gbtn" id="faAll">Coletar tudo</button></div>
     <h4>Comprar animal</h4>${Object.entries(FA_TYPES)
       .map(
         ([k, T0]) =>
-          `<div class="row"><div>${ic('fa:' + T0.prod, 'inl')} <b>${T0.n}</b><small>${T0.q} ${MATS[T0.prod].n} a cada ${T0.min} min</small></div><button data-fb="${k}" ${CH.gold >= T0.preco && L.length < mx ? '' : 'disabled'}>${fmt(T0.preco)} ouro</button></div>`,
+          `<div class="row"><div>${ic('fa:' + T0.prod, 'inl')} <b>${T0.n}</b><small>${T0.q} ${matNome(T0.prod, T0.q)} a cada ${T0.min} min</small></div><button data-fb="${k}" ${CH.gold >= T0.preco && L.length < mx ? '' : 'disabled'}>${fmt(T0.preco)} ouro</button></div>`,
       )
       .join('')}
     <h4>Vender produtos</h4>${

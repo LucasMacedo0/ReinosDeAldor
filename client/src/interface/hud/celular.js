@@ -275,7 +275,7 @@ setInterval(() => {
     s0();
     if (!celOn()) return;
     const t = {
-      0: 'Bem-vindo a Aldor! Toque no chão ou arraste o direcional para andar.',
+      0: 'Você chegou a Aldor! Toque no chão ou arraste o direcional para andar.',
       1: 'Esta é a Anciã Mirela. Toque nela para conversar.',
       5: 'Toque no primeiro botão da barra para usar uma habilidade.',
       6: 'Derrote 3 monstros: toque neles para atacar.',

@@ -15,6 +15,7 @@ import { runMon } from '../dungeon/andares.js';
 import { monLevel } from '../mundo/viagem.js';
 import { hurtPlayer, dmgMon } from './dano.js';
 import { log, banner } from '../../interface/base.js';
+import { gHost, gSend } from '../../rede/dungeon-grupo.js';
 import { passoIA, ataqueIA, pensaIA, alvoIA, recuaIA, golpeIA } from './jeitos.js';
 /* ---------------- monstros ---------------- */
 /* desenho do monstro (com a cor escolhida no editor ADM, se tiver) */
@@ -23,6 +24,12 @@ function monSprite(M) {
   if (M.cor && S.img) S.img = tintSheet(S.img, M.cor, M.corForca ?? 0.6);
   return S;
 }
+/* chefe feito de um monstro que não tem golpes de chefe: usa estes */
+const GOLPE_CHEFE = [
+  { k: 'circle', every: 5000, mult: 1.6, rad: 2 },
+  { k: 'ring', every: 9000, mult: 1.8, rad: 3 },
+];
+const golpesDe = M => M.boss || GOLPE_CHEFE;
 function makeMon(key, x, y, boss) {
   const M = runMon(key),
     L = monLevel(),
@@ -65,7 +72,7 @@ function makeMon(key, x, y, boss) {
     lastAtk: now + 400,
     slow: 0,
     dots: [],
-    bossT: boss ? M.boss.map(b => now + b.every * (0.5 + Math.random() * 0.5)) : null,
+    bossT: boss ? golpesDe(M).map(b => now + b.every * (0.5 + Math.random() * 0.5)) : null,
     dir: 0,
   });
 }
@@ -177,6 +184,56 @@ function stepToward(e, tx, ty, dur, avoid) {
   }
   return false;
 }
+/* quantos passos faltam até o herói, dando a volta em pedra e parede. Uma conta só serve para todos os monstros, e só é refeita
+   quando ele muda de quadro. Antes o monstro andava reto e ficava preso atrás da primeira quina */
+const VOLTAS = new WeakMap(); // uma conta por pessoa: no grupo o monstro também segue os amigos
+function volta(alvo) {
+  let V = VOLTAS.get(alvo);
+  if (!V) VOLTAS.set(alvo, (V = { M: null, k: '', D: null, R: 12, L: 25 }));
+  const k = alvo.x + ',' + alvo.y;
+  if (V.M === MAP && V.k === k) return V;
+  V.M = MAP;
+  V.k = k;
+  V.x0 = alvo.x - V.R;
+  V.y0 = alvo.y - V.R;
+  const D = (V.D = V.D || new Uint8Array(V.L * V.L)).fill(99),
+    F = [V.R + V.R * V.L];
+  D[F[0]] = 0;
+  for (const i of F) {
+    const x = i % V.L,
+      y = (i / V.L) | 0;
+    if (D[i] >= 18) break;
+    for (const [a, b] of D4) {
+      const X = x + a,
+        Y = y + b,
+        q = X + Y * V.L;
+      if (X < 0 || Y < 0 || X >= V.L || Y >= V.L || D[q] < 99 || isBlk(V.x0 + X, V.y0 + Y)) continue;
+      D[q] = D[i] + 1;
+      F.push(q);
+    }
+  }
+  return V;
+}
+function passoRota(m, dur, alvo = P) {
+  const V = volta(alvo),
+    em = (x, y) => {
+      const X = x - V.x0,
+        Y = y - V.y0;
+      return X < 0 || Y < 0 || X >= V.L || Y >= V.L ? 99 : V.D[X + Y * V.L];
+    },
+    aqui = em(m.x, m.y);
+  if (aqui > 18) return false;
+  const o = D8.map(([dx, dy]) => ({ x: m.x + dx, y: m.y + dy, d: dx && dy, n: em(m.x + dx, m.y + dy) }))
+    .filter(p => p.n < aqui && !(p.d && (isBlk(p.x, m.y) || isBlk(m.x, p.y))) && !blocked(p.x, p.y, m))
+    .sort((a, b) => a.n - b.n)[0];
+  if (!o) return false;
+  solto(m, o, dur);
+  return true;
+}
+/* vai até alguém dando a volta no que estiver no caminho */
+function chegaPerto(e, alvo, dur) {
+  return passoRota(e, dur, alvo) || stepToward(e, alvo.x, alvo.y, dur);
+}
 function updMonsters() {
   for (const m of MONS) {
     if (m.moving && now - m.mt >= m.dur) m.moving = false;
@@ -201,7 +258,7 @@ function updMonsters() {
       const dur = passo; // um passo emenda no outro, sem parada no meio
       if (d <= 8 && !ve) {
         const q = alvoIA(m, d);
-        stepToward(m, q.x, q.y, dur);
+        if ((q !== P && vendo(m, q)) || !passoRota(m, dur)) stepToward(m, q.x, q.y, dur);
       } else if (rng > 1 && (d <= 1 || recuaIA(m, d))) stepToward(m, P.x, P.y, dur, true);
       else if (d > 8 && Math.random() < 0.25) {
         const [dx, dy] = pick(D4);
@@ -221,12 +278,17 @@ function updMonsters() {
     if (m.boss || m.chefeIv) bossAI(m);
   }
 }
-function bossAI(m) {
-  m.M.boss.forEach((b, i) => {
-    if (now < m.bossT[i] || !P || P.dead) return;
+/* de longe, com o herói do outro lado do andar, o chefe não acerta ninguém */
+const CHEFE_VE = 16;
+function bossAI(m, alvo = P) {
+  if (!alvo || cheb(m, alvo) > CHEFE_VE) return;
+  const G = golpesDe(m.M);
+  if (!m.bossT) m.bossT = G.map(b => now + b.every);
+  G.forEach((b, i) => {
+    if (now < m.bossT[i] || !P || (alvo === P && P.dead)) return;
     m.bossT[i] = now + b.every;
     m.atkT = now;
-    const [px, py] = efeet(P),
+    const [px, py] = efeet(alvo),
       [bx, by] = efeet(m),
       R = (b.rad || 2) * T;
     if (b.k === 'circle') tele(px, py, R, 1300, m.atk * b.mult, m);
@@ -248,6 +310,8 @@ function bossAI(m) {
 }
 function tele(x, y, r, dur, dmg, m) {
   FX.tele.push({ x, y, r, t: 0, dur, dmg, m: m && m.dez ? m : null });
+  /* quem está no grupo também vê a marca no chão e precisa sair dela */
+  if (gHost()) gSend({ k: 'tele', f: RUN.floor, x: Math.round(x), y: Math.round(y), r, u: dur, a: dmg });
 }
 function updTele() {
   for (const t of FX.tele)
@@ -264,7 +328,20 @@ function updTele() {
   FX.tele = FX.tele.filter(t => !t.done);
 }
 
-export { viraElite, spawnBoss, spawnMon, stepToward, findFree, makeMon, updTele, updMonsters, monSprite, bossAI };
+export {
+  passoRota,
+  chegaPerto,
+  viraElite,
+  spawnBoss,
+  spawnMon,
+  stepToward,
+  findFree,
+  makeMon,
+  updTele,
+  updMonsters,
+  monSprite,
+  bossAI,
+};
 export function $set_makeMon(v) {
   return (makeMon = v);
 }

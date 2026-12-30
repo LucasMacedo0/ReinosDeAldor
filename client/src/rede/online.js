@@ -52,7 +52,7 @@ import { netSend, $set_netSend, NET, chatMudo, showBubble, chatPush, CHAT } from
 import { gRecv } from './dungeon-grupo.js';
 import { socRecv, SOC } from './social.js';
 import { inspRecv, inspAvisa } from './inspecionar.js';
-import { openPartidas } from './partidas.js';
+import { PT, openPartidas } from './partidas.js';
 import { ivRecv } from '../jogo/eventos/invasao.js';
 import { PTY } from '../interface/hud/arranjo.js';
 import { guildaRecv } from '../interface/janelas/guilda.js';
@@ -669,7 +669,7 @@ function olRecv(m) {
     case 'pinv':
       if (SOC.mute.has(m.from)) break;
       /* no meio de uma luta a janela tapava a tela e engolia as teclas */
-      if (emLuta()) {
+      if (emLuta() || PT) {
         log(`${m.from} chamou você para o grupo. Quando terminar, peça outro convite.`, 'p');
         break;
       }

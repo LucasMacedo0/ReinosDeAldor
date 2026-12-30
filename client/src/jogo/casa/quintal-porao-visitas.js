@@ -6,7 +6,7 @@ import '../../regras/itens.js';
 import { CH, saveAcct, ACCT } from '../../servicos/conta.js';
 import { cloudSave, api } from '../../servicos/nuvem.js';
 import { MONSTERS } from '../../dados/monstros.js';
-import { RARITIES, MATS, GEM_TIERS, GEMS, PETS } from '../../dados/itens.js';
+import { RARITIES, MATS, GEMS, PETS, gemaCorte } from '../../dados/itens.js';
 import { SHOPS_BASE } from '../../dados/lojas.js';
 import '../../dados/dungeons/niveis.js';
 import {
@@ -181,6 +181,10 @@ const YB = { on: false, sel: '', hov: null };
   $set_getCity(function (id) {
     const d = g0(id);
     if (!d || id !== 'casa' || !(VIS || CH)) return d;
+    if (VIS) {
+      d.nome = 'Casa de ' + VIS.ch.name;
+      d.zonas = d.zonas.map(z => (z.n === 'Sua Casa' ? { ...z, n: d.nome, s: 'visita' } : z));
+    }
     return quintal(d);
   });
 }
@@ -306,6 +310,7 @@ function yRefaz() {
   const p = [P.x, P.y];
   saveAcct();
   return enterCity(p, 'casa').then(() => {
+    if (!P || !MAP || MAP.id !== 'casa') return; // saiu do quintal enquanto o mapa era refeito
     /* a peça caiu em cima de quem estava arrumando: sai para a entrada em vez de ficar preso no vão */
     let n = 0;
     if (!isBlk(P.x, P.y)) findPath(P.x, P.y, () => (n++, false), 200);
@@ -814,7 +819,7 @@ function openVitrine(f) {
       v &&
       (f.id === 'vitrine'
         ? `${v.n}${v.ref ? ' +' + v.ref : ''}`
-        : (([g, t]) => `${GEMS.find(q => q.id === g).n} ${GEM_TIERS[t - 1]}`)(v.k.split('_')));
+        : (([g, t]) => `${GEMS.find(q => q.id === g).n} ${gemaCorte(g, t)}`)(v.k.split('_')));
   if (VIS)
     return openWin(
       FURN[f.id].n,
@@ -849,7 +854,7 @@ function openVitrine(f) {
     h = L.map((k, n) => {
       const [g, t] = k.split('_'),
         G = GEMS.find(q => q.id === g);
-      return `<button class="row" data-v="${n}"><b style="color:${G.c}">${G.n} ${GEM_TIERS[t - 1]}</b></button>`;
+      return `<button class="row" data-v="${n}"><b style="color:${G.c}">${G.n} ${gemaCorte(G.id, t)}</b></button>`;
     }).join('');
   }
   openWin(
@@ -1334,9 +1339,10 @@ function sairVisita() {
   $set_leaveHouse(function () {
     if (!VIS) return l0();
     const I = MAP.inside,
+      dono = CH,
       c0 = CH.city;
     enterCity(I.door, 'casa').then(() => {
-      CH.city = c0;
+      dono.city = c0; // o personagem pode ter sido trocado enquanto carregava
     });
     sfx('door');
   });

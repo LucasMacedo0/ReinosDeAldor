@@ -6,7 +6,7 @@ import { calcStats } from '../../regras/atributos.js';
 import { statLine } from '../../regras/itens.js';
 import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
-import { profXp, RECIPES, MATS } from '../../dados/itens.js';
+import { profXp, RECIPES, matNome } from '../../dados/itens.js';
 import { log, openWin, ic } from '../base.js';
 import { tpEv } from '../../jogo/temporada/avisos.js';
 /* ---------------- profissões ---------------- */
@@ -19,7 +19,7 @@ function openProf(kind) {
       .map(r => {
         const ok = Object.entries(r.need).every(([m, n]) => (CH.mats[m] || 0) >= n) && P2[cat].l >= r.lvl;
         return `<div class="row"><div>${ic(r.i, 'inl')} ${r.n}<small>${Object.entries(r.need)
-          .map(([m, n]) => `${n}× ${MATS[m].n} (${CH.mats[m] || 0})`)
+          .map(([m, n]) => `${n}× ${matNome(m, n)} (${CH.mats[m] || 0})`)
           .join(' · ')}${
           r.give.buff
             ? ' → ' +

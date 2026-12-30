@@ -138,7 +138,7 @@ function openSpriteImport() {
         q('#siCode').onclick = () => {
           q('#siOut').innerHTML = codeBox(
             `  ${SI.id}: { file: 'assets/custom/${SI.id}.png', fw: ${SI.out.fw}, fh: ${SI.out.fh}${SI.out.lpc ? ', lpc: 1' : ''} },`,
-            `1) Clique em "Baixar PNG" e coloque o arquivo em <b>assets/custom/${SI.id}.png</b>.<br>2) Cole esta linha dentro de CUSTOM_SPRITES em <b>js/data/sprites_custom.js</b>.<br>3) No monstro, use o desenho <b>cu:${SI.id}</b>.`,
+            `1) Clique em "Baixar PNG" e coloque o arquivo em <b>client/public/assets/custom/${SI.id}.png</b>.<br>2) Cole esta linha dentro de CUSTOM_SPRITES em <b>client/src/dados/sprites-importados.js</b>.<br>3) No monstro, use o desenho <b>cu:${SI.id}</b>.`,
           );
           bindCopy(q('#siOut'));
         };

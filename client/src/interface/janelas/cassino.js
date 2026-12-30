@@ -1,4 +1,5 @@
 import '../entrada/titulo.js'; // ordem de carga
+import { ela } from '../../motor/personagem/aparencia.js';
 import { $, fmt, ri, esc, pl, pls } from '../../core/util.js';
 import { CH, saveAcct, ACCT } from '../../servicos/conta.js';
 import { api, cloudFlush, CLOUD } from '../../servicos/nuvem.js';
@@ -37,7 +38,7 @@ function openCasino(game) {
   let body = '';
   if (g === 'caixa') {
     const st = CH.casino || { ganho: 0, perdido: 0 };
-    body = `<p class="say">“Bem-vindo ao salão! Aqui se joga só com fichas. Cada ficha vale ${FICHA} ouro, e você troca de volta quando quiser.”</p>
+    body = `<p class="say">“Bem-${ela() ? 'vinda' : 'vindo'} ao salão! Aqui se joga só com fichas. Cada ficha vale ${FICHA} ouro, e você troca de volta quando quiser.”</p>
       <div class="row"><div>Comprar fichas<small>${FICHA} ouro cada · com seu ouro dá para comprar até <b>${fmt(Math.floor(CH.gold / FICHA))}</b> ${pls(fmt(Math.floor(CH.gold / FICHA)), 'ficha', 'fichas')}</small></div><div class="cas-buy">${[10, 50, 100, 1000].map(n => `<button data-buy="${n}" ${CH.gold >= n * FICHA ? '' : 'disabled'} title="${CH.gold >= n * FICHA ? '' : 'Falta ' + fmt(n * FICHA - CH.gold) + ' ouro'}">+${fmt(n)}<small>${fmt(n * FICHA)} ouro</small></button>`).join('')}<button data-buy="max" ${CH.gold >= FICHA ? '' : 'disabled'}>Máximo<small>${pl(fmt(Math.floor(CH.gold / FICHA)), 'ficha', 'fichas')}</small></button></div></div>
       ${CH.gold < FICHA ? '<p class="down">Você não tem ouro suficiente. Ganhe ouro nas dungeons, vendendo itens ou minérios.</p>' : ''}${CAS.msg ? `<p class="up">${CAS.msg}</p>` : ''}
       <div class="row"><div>Trocar fichas por ouro<small>${FICHA} ouro cada</small></div><button data-sell="1" ${chips() ? '' : 'disabled'}>Trocar todas (${fmt(chips() * FICHA)} ouro)</button></div>

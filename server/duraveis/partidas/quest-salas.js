@@ -7,21 +7,22 @@ const perto = (p, x, y, r) => Math.hypot(p.x - x, (p.y - y) / 0.8) <= r + 0.35;
 
 /* métodos de Partidas */
 export const QuestSalas = {
+  /* n lugares da sala, cada um longe dos outros */
+  espalha(I, n, longe = 0, L = []) {
+    const fora = L.length;
+    for (let i = 0; i < n; i++) {
+      let c,
+        k = 0;
+      do c = this.vaga(I, I.reg, longe);
+      while (++k < 60 && L.some(([x, y]) => Math.hypot(x - c[0], y - c[1]) < (k < 40 ? 5 : 3)));
+      L.push(c);
+    }
+    return L.slice(fora);
+  },
   salaAbre(I, t) {
     const E = I.Q.etapas[I.et],
       q = (I.q = { t0: t, n: 0, mv: t + 5000, nas: t + 500, vez: 0 }),
-      G = I.reg,
-      espalha = n => {
-        const L = [];
-        for (let i = 0; i < n; i++) {
-          let c,
-            k = 0;
-          do c = this.vaga(I, G, 0);
-          while (++k < 40 && L.some(([x, y]) => Math.hypot(x - c[0], y - c[1]) < 5));
-          L.push(c);
-        }
-        return L;
-      };
+      espalha = n => this.espalha(I, n);
     this.allIn(I, { t: 'xo', k: 'sala', n: I.et, tipo: E.t }); // antes das placas e dos braseiros: o aviso limpa a sala na tela
     if (E.t === 'alvos') {
       q.falta = Math.round(E.n * (1 + 0.2 * (I.P.size - 1)));
@@ -181,7 +182,7 @@ export const QuestSalas = {
     }
     if (E.t === 'sobrevive') {
       if (mobs < vivos) nasce();
-      ob = `Sobreviva: ${Math.max(0, E.s - s)} segundos`;
+      ob = `Sobreviva: ${Math.max(0, E.s - s)} s`;
       fim = s >= E.s;
     }
     if (E.t === 'fogo') {
@@ -208,6 +209,7 @@ export const QuestSalas = {
       if (t > q.livre)
         q.L.forEach(([x, y], i) => {
           const em = V.some(p => Math.abs(p.x - x) <= 0.9 && Math.abs(p.y - y) <= 0.9);
+          if (t <= q.livre) return; // outra pessoa errou neste instante: a ordem já é outra
           if (em && !q.pis[i]) {
             q.pis[i] = 1;
             if (q.ord[q.i] === i) {
@@ -221,13 +223,17 @@ export const QuestSalas = {
                 'placas',
               );
               this.placas(I, t + 900);
+              /* quem continua parado em cima de uma placa precisa sair e pisar de novo: errava duas vezes sem se mexer */
+              q.L.forEach(([a, b], j) => {
+                if (V.some(p => Math.abs(p.x - a) <= 0.9 && Math.abs(p.y - b) <= 0.9)) q.pis[j] = 1;
+              });
             }
           } else if (!em) q.pis[i] = 0;
         });
       if (q.i >= q.L.length) {
         q.vez++;
         if (q.vez < E.vezes) {
-          q.L = q.L.map(() => this.vaga(I, I.reg, 2));
+          q.L = this.espalha(I, q.L.length, 2); // sorteadas uma a uma, duas podiam cair coladas e não dava para pisar numa só
           this.placas(I, t + 700);
         }
       }
@@ -270,7 +276,13 @@ export const QuestSalas = {
       if (k === q.uk && E.mv.length > 1) k = pick(E.mv);
       q.uk = k;
       if (k === 'abrigo')
-        this.ev(I, k, 3200, { c: [this.vaga(I, { x0: 8, y0: I.reg.y0 + 2, x1: 29, y1: I.reg.y1 - 2 }, 4)], r: 2.4 }, t);
+        this.ev(
+          I,
+          k,
+          3600,
+          { c: this.abrigos(I, V, 1, { x0: 8, y0: I.reg.y0 + 2, x1: 29, y1: I.reg.y1 - 2 }, 3600), r: 2.4 },
+          t,
+        );
       else this.golpe(I, k, V, t, 1);
     }
     /* o perigo do próprio lugar: começa 9 s depois que a sala abre e não vem junto de outro igual */

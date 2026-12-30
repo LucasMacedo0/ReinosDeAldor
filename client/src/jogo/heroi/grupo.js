@@ -7,7 +7,7 @@ import { ALLY, now, TX, P, MONS, MAP, $set_ALLY, RUN } from '../../core/estado.j
 import { buildLook } from '../../motor/personagem/aparencia.js';
 import { proj, burst, ecen, ring, decal, rnd } from '../../motor/efeitos/particulas.js';
 import { vendo, face, alcanca, ent } from '../mundo/mapas.js';
-import { $set_makeMon, makeMon, stepToward, findFree } from '../combate/monstros.js';
+import { $set_makeMon, makeMon, chegaPerto, stepToward, findFree } from '../combate/monstros.js';
 import { dmgMon, rollDmg } from '../combate/dano.js';
 import { AR_CLS } from '../combate/arena.js';
 import { chatPush } from '../../interface/hud/chat.js';
@@ -121,8 +121,8 @@ function updParty() {
           a.x = f[0];
           a.y = f[1];
         }
-      } else if (t && !alcanca(a, t, C.range)) stepToward(a, t.x, t.y, C.spd * 0.9);
-      else if (!t && dist > 2) stepToward(a, P.x, P.y, C.spd * 0.9);
+      } else if (t && !alcanca(a, t, C.range)) chegaPerto(a, t, C.spd * 0.9);
+      else if (!t && dist > 2) chegaPerto(a, P, C.spd * 0.9);
       else if (t && C.range > 1 && cheb(a, t) <= 1 && Math.random() < 0.5) stepToward(a, t.x, t.y, C.spd * 0.9, true);
     }
     if (t && alcanca(a, t, C.range) && now - a.lastAtk > C.aspd) {
@@ -144,6 +144,8 @@ function updParty() {
 function pmSpecial(a, t) {
   const C = AR_CLS[a.cls],
     [bx, by] = ecen(a);
+  /* líder caído: a cura e o escudo esperam ele levantar */
+  if (P.dead && (C.sp === 'shield' || C.sp === 'heal')) return;
   a.atkT = now;
   if (C.sp === 'whirl') {
     ring(bx, by + 14, { r: 60, col: C.col, life: 400, w: 6 });

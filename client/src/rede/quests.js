@@ -6,8 +6,8 @@ import { saveAcct, CH } from '../servicos/conta.js';
 import { cloudSave } from '../servicos/nuvem.js';
 import { CLASSES } from '../dados/classes/base.js';
 import { PULOS, QUESTS, CHEFES, PORTAO, Q_DIAS, questMescla } from '../dados/chefes.js';
-import { GEM_TIERS, MATS, GEMS } from '../dados/itens.js';
-import { MAP, zoom, camY, camX, P, now, CORPSES, MONS, $set_MONS, $set_goal } from '../core/estado.js';
+import { GEM_TIERS, GEMS, matNome, gemaCorte } from '../dados/itens.js';
+import { MAP, zoom, camY, camX, P, now, CORPSES, MONS, $set_MONS, $set_goal, goal } from '../core/estado.js';
 import { sfx } from '../motor/audio.js';
 import { ARMAS_V } from '../dados/trajes/base.js';
 import { brilhoTex, sombra } from '../motor/desenho/carimbos.js';
@@ -548,7 +548,7 @@ function openQuest(id) {
     };
   const lider = sala && sala.mem[0].id === OL.me;
   let h = `<div class="qs-h" style="--c:rgb(${B.cor})"><i class="gig-p" style="background-image:url('${B.art}')"></i><div><h3>${esc(Q.n)}</h3><p class="mut">${esc(Q.sub)}</p>${LORE[id] ? `<p class="qs-lore">${LORE[id]}</p>` : ''}<p><b class="${ok ? 'up' : 'down'}">Nível ${fmt(Q.nv)}</b> · chefe: <b>${esc(B.n)}</b></p><p>${Q.etapas.map((q, i) => `<span class="chip">${i + 1}ª sala: ${ET[q.t]}</span>`).join('')}<span class="chip">Chefe em 3 fases</span></p></div></div>
-    <div class="sl-m"><div class="sl-c"><b>Prêmio principal</b><small>${esc(Q.premio.txt)} e ouro</small><span class="${f ? 'mut' : 'up'}">${f ? 'Já recebido' : 'Uma vez por personagem'}</span></div><div class="sl-c"><b>Prêmio menor</b><small>Ouro, materiais, gemas e 5% de chance de uma Gema Mítica</small><span class="${e > 0 ? 'mut' : 'up'}">${e > 0 ? 'Volta em ' + durTxt(e) : 'Disponível (a cada 3 dias)'}</span></div></div>`;
+    <div class="sl-m"><div class="sl-c"><b>Prêmio principal</b><small>${esc(Q.premio.txt.replace(/ e (?=[^,]*$)/, ', '))} e ouro</small><span class="${f ? 'mut' : 'up'}">${f ? 'Já recebido' : 'Uma vez por personagem'}</span></div><div class="sl-c"><b>Prêmio menor</b><small>Ouro, materiais, gemas e 5% de chance de uma Gema Mítica</small><span class="${e > 0 ? 'mut' : 'up'}">${e > 0 ? 'Volta em ' + durTxt(e) : 'Disponível (a cada 3 dias)'}</span></div></div>`;
   if (f || isAdm())
     h += `<button class="nop" data-a="pes" role="switch" aria-checked="${!!pes}"><span><b>Pesadelo</b><small>O mesmo portal, com tudo muito mais forte. ${pesFeito(id) ? 'Você já tem o visual deste chefe: daqui em diante rende ouro.' : `Na primeira vitória você ganha ${esc(cosItem('pes_' + id).n)} e as gemas do prêmio principal de novo.`}</small></span><i></i></button>`;
   if (!window.ONLINE || !OL.on)
@@ -1073,6 +1073,8 @@ setInterval(() => {
   const [x, y] = efeet(P);
   eColumn(x, y, 30, 150, 'gelo', { life: 420 });
   sfx('click');
+  /* o clique era do outro lado: continua andando até lá */
+  if (goal) P.path = findPath(P.x, P.y, (a, b) => a === goal.x && b === goal.y, 6000);
 }, 60);
 /* o desenho dos saltos no chão */
 function saltosChao(c, tc) {
@@ -1135,7 +1137,7 @@ function questGanha(m) {
       for (const [g, t] of L || []) {
         const k = g + '_' + t;
         CH.gems[k] = (CH.gems[k] || 0) + 1;
-        pr.push(`${GEMS.find(q => q.id === g).n} ${GEM_TIERS[t - 1]}${t === 6 ? ' ✦ que sorte!' : ''}`);
+        pr.push(`${GEMS.find(q => q.id === g).n} ${gemaCorte(g, t)}${t === 6 ? ' ✦ que sorte!' : ''}`);
       }
     },
     mt = [];
@@ -1178,7 +1180,7 @@ function questGanha(m) {
     gem(o.gemas);
     for (const [k, n] of o.mats || []) {
       CH.mats[k] = (CH.mats[k] || 0) + n;
-      pr.push(`${n}× ${MATS[k].n}`);
+      pr.push(`${n}× ${matNome(k, n)}`);
     }
   }
   if (o.gold) {

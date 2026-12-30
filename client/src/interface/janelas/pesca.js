@@ -1,7 +1,7 @@
 import './viagem.js'; // ordem de carga
 import { fmt, esc, $ } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
-import { MATS, RARITIES } from '../../dados/itens.js';
+import { MATS, RARITIES, plural } from '../../dados/itens.js';
 import { BAITS, RODS, FISH } from '../../dados/peixes.js';
 import { now } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
@@ -216,7 +216,7 @@ function openBaitShop(n) {
   openWin(
     n.n,
     `<p class="say">“Uma boa vara deixa a barra maior. Uma boa isca atrai peixes raros!”</p><h4>Sua vara: ${RODS[r].n}</h4>${next ? `<div class="row"><div>${ic(next.i, 'inl')} ${next.n}<small>Barra maior e +${next.sorte}% de sorte</small></div><button id="bsRod" ${CH.gold >= next.preco ? '' : 'disabled'}>${fmt(next.preco)} ouro</button></div>` : '<p class="rew">Você tem a melhor vara de Aldor!</p>'}
-  <h4>Iscas ${CH.bait && CH.bait.n > 0 ? `<span class="mut">(você tem ${CH.bait.n} ${BAITS.find(b => b.id === CH.bait.id).n})</span>` : ''}</h4>${BAITS.map(b => `<div class="row"><div>${ic(b.i, 'inl')} ${b.n} ×${b.qtd}<small>+${b.sorte}% de chance de peixe raro</small></div><button data-bb="${b.id}" ${CH.gold >= b.preco ? '' : 'disabled'}>${fmt(b.preco)} ouro</button></div>`).join('')}`,
+  <h4>Iscas ${CH.bait && CH.bait.n > 0 ? `<span class="mut">(você tem ${CH.bait.n} ${iscaN(CH.bait)})</span>` : ''}</h4>${BAITS.map(b => `<div class="row"><div>${ic(b.i, 'inl')} ${b.n} ×${b.qtd}<small>+${b.sorte}% de chance de peixe raro</small></div><button data-bb="${b.id}" ${CH.gold >= b.preco ? '' : 'disabled'}>${fmt(b.preco)} ouro</button></div>`).join('')}`,
     {
       after: b => {
         const rb = b.querySelector('#bsRod');
@@ -238,7 +238,7 @@ function openBaitShop(n) {
               /* só cabe um tipo de isca: trocar jogava fora as outras sem avisar */
               if (tem && x.dataset.ok !== '1') {
                 x.dataset.ok = '1';
-                x.textContent = `Trocar? Perde ${tem.n} ${BAITS.find(b => b.id === tem.id).n}`;
+                x.textContent = `Trocar? Perde ${tem.n} ${iscaN(tem)}`;
                 return;
               }
               CH.gold -= B.preco;
@@ -250,6 +250,12 @@ function openBaitShop(n) {
       },
     },
   );
+}
+
+/* "1 Isca Lunar", "4 Iscas Lunares" */
+function iscaN(q) {
+  const n = BAITS.find(b => b.id === q.id).n;
+  return q.n === 1 ? n : plural(n);
 }
 
 export { uiFishing, drawFishUI, openFishLog, openBaitShop, openFishMarket };

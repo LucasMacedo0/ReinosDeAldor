@@ -190,7 +190,7 @@ function renderShopEd() {
         b.querySelector('#seCode').onclick = () => {
           b.querySelector('#seOut').innerHTML = codeBox(
             `  ${SE.id}: ${JSON.stringify(S)},`,
-            'Cole dentro de SHOPS_BASE em js/data/shops.js (substitua a loja com o mesmo id).',
+            'Cole dentro de SHOPS_BASE em client/src/dados/lojas.js (substitua a loja com o mesmo id).',
           );
           bindCopy(b.querySelector('#seOut'));
         };
@@ -213,7 +213,7 @@ function openShopList() {
     `<p class="mut">Escolha uma loja para editar os produtos e os preços. Para ligar uma loja a um NPC: editor da cidade → NPCs → Função "Loja configurável".</p>${shopIds()
       .map(id => {
         const S = getShop(id);
-        return `<div class="row"><div><b>${esc(S.n)}</b><small>${id} · ${S.itens.length} produtos${shopOverrides()[id] ? ' · editada' : ''}</small></div><button data-so="${id}">Editar</button></div>`;
+        return `<div class="row"><div><b>${esc(S.n)}</b><small>${id} · ${S.itens.length} ${S.itens.length === 1 ? 'produto' : 'produtos'}${shopOverrides()[id] ? ' · editada' : ''}</small></div><button data-so="${id}">Editar</button></div>`;
       })
       .join('')}
     <div class="acts"><input id="soNew" placeholder="id da loja nova (ex.: loja_porto)"><button class="gbtn" id="soAdd">Criar loja</button></div>`,

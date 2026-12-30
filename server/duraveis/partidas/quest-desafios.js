@@ -102,7 +102,12 @@ export const QuestDesafios = {
             'placas',
           );
         /* a folha voa para outro canto, e o pedido muda para um símbolo que está na sala */
-        [c[0], c[1]] = this.vaga(I, I.reg, 4);
+        [[c[0], c[1]]] = this.espalha(
+          I,
+          1,
+          4,
+          q.L.filter(z => z !== c).map(z => [z[0], z[1]]),
+        );
         q.pis[i] = 0;
         if (certo) {
           const S = [...new Set(q.L.map(z => z[2]))].filter(z => z !== q.quer);

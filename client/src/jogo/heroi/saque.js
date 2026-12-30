@@ -3,7 +3,7 @@ import { pick, fmt, pl } from '../../core/util.js';
 import { genItem, itemValue } from '../../regras/itens.js';
 import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
-import { GEM_TIERS, GEMS, RARITIES } from '../../dados/itens.js';
+import { GEMS, RARITIES, gemaCorte } from '../../dados/itens.js';
 import { dgPorNivel, DG_DROP } from '../../dados/dungeons/niveis.js';
 import { DUNGEONS } from '../../dados/dungeons/dungeons.js';
 import { RUN } from '../../core/estado.js';
@@ -128,7 +128,7 @@ function giveGem(t = 1, auto) {
   const G = pick(GEMS),
     k = G.id + '_' + t;
   CH.gems[k] = (CH.gems[k] || 0) + 1;
-  log(`Gema obtida: ${G.n} ${GEM_TIERS[t - 1]}.`, 'p');
+  log(`Gema obtida: ${G.n} ${gemaCorte(G.id, t)}.`, 'p');
 }
 
 export {

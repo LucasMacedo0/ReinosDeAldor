@@ -6,6 +6,15 @@ import { MATERIALS, SETS, BASE_NAMES, WEAPON_NAMES, AFFIXES, RARITIES, SLOTS, SE
 import { dgPorNivel, DG_DROP, dgSorteia } from '../dados/dungeons/niveis.js';
 /* ---------------- itens ---------------- */
 let UID = Date.now() % 1e7;
+/* o material concorda com a peça: "Espada Rúnica", "Perneiras Primordiais" */
+const FEMEA = /^(Espada|Maça|Foice|Manopla|Coroa|Couraça|Calças|Grevas|Perneiras|Sandálias|Botas)$/,
+  VARIOS = /^(Calças|Grevas|Perneiras|Sandálias|Botas|Escarpes)$/;
+function materialDe(base, tier) {
+  let m = MATERIALS[tier];
+  if (m.startsWith('de ')) return m;
+  if (FEMEA.test(base)) m = m.replace(/o$/, 'a');
+  return VARIOS.test(base) ? m.replace(/l$/, 'is').replace(/([ao])$/, '$1s') : m;
+}
 /* raridade: segue a dungeon (o.dg) ou, fora dela, a dungeon do nível do item. A Sorte aumenta a quantidade de itens, não a raridade */
 function genItem(ilvl, cls, o = {}) {
   const slot = o.slot || (o.set ? pick(SET_SLOTS) : pick(SLOTS).id),
@@ -33,7 +42,7 @@ function genItem(ilvl, cls, o = {}) {
   }
   const tier = Math.min(MATERIALS.length - 1, Math.floor(Math.log10(ilvl + 1) * 2.2));
   let base = slot === 'arma' ? WEAPON_NAMES[cls] : pick(BASE_NAMES[slot]);
-  let name = `${base} ${MATERIALS[tier]}`;
+  let name = `${base} ${materialDe(base, tier)}`;
   if (aff[0]) name += ' ' + aff[0].n;
   const it = {
     uid: ++UID,
@@ -82,7 +91,8 @@ function evoItem(it, para) {
   const a = Math.max(1, it.ilvl),
     f = { atk: L => 5 + L * 1.05, def: L => 2 + L * 0.5, hp: L => 6 + L * 1.3 },
     e = L => 1 + Math.log10(L + 1) * 0.35,
-    t = L => MATERIALS[Math.min(MATERIALS.length - 1, Math.floor(Math.log10(L + 1) * 2.2))],
+    grau = L => Math.min(MATERIALS.length - 1, Math.floor(Math.log10(L + 1) * 2.2)),
+    base = String(it.name).split(' ')[0],
     main = {};
   for (const k in it.main) main[k] = f[k] ? (it.main[k] * f[k](para)) / f[k](a) : it.main[k];
   return {
@@ -91,7 +101,12 @@ function evoItem(it, para) {
     main,
     aff: it.aff.map(q => ({ ...q, v: +((q.v * e(para)) / e(a)).toFixed(2) })),
     sock: [...it.sock],
-    name: it.set ? it.name : String(it.name).replace(t(a), t(para)),
+    name: it.set
+      ? it.name
+      : String(it.name)
+          .replace(materialDe(base, grau(a)), '§')
+          .replace(MATERIALS[grau(a)], '§')
+          .replace('§', materialDe(base, grau(para))),
   };
 }
 /* v53: roubo de vida só existe na arma. Nas outras peças antigas ele vira Vida, na mesma força */

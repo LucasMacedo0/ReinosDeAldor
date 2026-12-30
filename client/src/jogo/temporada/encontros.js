@@ -12,7 +12,7 @@ import { T, cheb } from '../../core/util.js';
 import { MONSTERS } from '../../dados/monstros.js';
 import { monStats, OURO_DG } from '../../regras/atributos.js';
 import { ent, move } from '../mundo/mapas.js';
-import { findFree, monSprite, stepToward } from '../combate/monstros.js';
+import { findFree, monSprite, chegaPerto } from '../combate/monstros.js';
 import { ensureSprites } from '../../motor/carregador.js';
 import { objBox, objsVis, objSrc, $set_objsVis } from '../../motor/desenho/objetos.js';
 import { npcSprite } from '../mundo/cidades.js';
@@ -313,7 +313,7 @@ function passo() {
       if (cheb(g, P) > 12) {
         const f = findFree(P.x, P.y);
         if (f) move(g, f[0], f[1], 240);
-      } else stepToward(g, P.x, P.y, 230);
+      } else chegaPerto(g, P, 230);
     }
     return;
   }

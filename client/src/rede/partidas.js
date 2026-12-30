@@ -473,6 +473,15 @@ async function ptEntra(m, eu) {
     svEntra(m.sv || []);
     if (m.sala) questSala(m.sala);
   }
+  if (m.eu) {
+    /* voltou da queda de conexão: a vida e a queda são as que o servidor guardou */
+    P.hp = STATS.mhp * m.eu.hp;
+    PT.hpS = m.eu.hp;
+    if (m.eu.dead) {
+      P.hp = 0;
+      ptMorre(m.eu.em);
+    }
+  }
   OL.last = '';
   $set_area('');
   uiMapChanged();
@@ -513,6 +522,7 @@ function ptSai(quieto) {
   }
   if (!quieto)
     enterCity().then(() => {
+      if (!P || !CH) return; // saiu para a tela de personagens no meio
       calcStats(CH);
       P.hp = STATS.mhp;
       P.mp = STATS.mmp;
@@ -1291,6 +1301,7 @@ function ptFim(m) {
   if (m.k === 'quest') return questFim(m);
   PT.over = 1;
   const B = PT.B,
+    nv0 = m.nv0 || PT.m.nv, // a janela abre depois: a pessoa pode já ter saído da partida
     L = m.L,
     top = (k, n) => {
       const s = L.slice().sort((a, b) => b[k] - a[k])[0];
@@ -1364,7 +1375,7 @@ function ptFim(m) {
             : m.win
               ? 'Vitória do seu time!'
               : 'Derrota',
-        `<p>${raide ? (m.win ? `Vocês venceram em <b>${mmss(m.tempo)}</b>.` : `${B.n} (nível ${fmt(m.nv0 || PT.m.nv)}) ficou com <b>${(m.hp * 100).toFixed(1).replace('.', ',')}%</b> de vida. Combinem quem segura, quem cura e quem vai em cada selo.`) : `Placar: <b style="color:${TIMEC[0]}">${m.pts[0]}</b> × <b style="color:${TIMEC[1]}">${m.pts[1]}</b> em ${mmss(m.tempo)}.`}</p>
+        `<p>${raide ? (m.win ? `Vocês venceram em <b>${mmss(m.tempo)}</b>.` : `${B.n} (nível ${fmt(nv0)}) ficou com <b>${(m.hp * 100).toFixed(1).replace('.', ',')}%</b> de vida. Combinem quem segura, quem cura e quem vai em cada selo.`) : `Placar: <b style="color:${TIMEC[0]}">${m.pts[0]}</b> × <b style="color:${TIMEC[1]}">${m.pts[1]}</b> em ${mmss(m.tempo)}.`}</p>
     <div class="sl-m tres">${raide ? top('dmg', 'Mais dano') + top('heal', 'Mais cura') + top('tank', 'Aguentou mais') : top('kills', 'Mais vitórias') + top('caps', 'Mais bandeiras') + top('heal', 'Mais cura')}</div>
     <div class="sl-tb"><table><tr><th>Jogador</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr>${ord.map(p => `<tr class="${p.id === OL.me ? 'eu' : ''}"><td${raide ? '' : ` style="color:${TIMEC[p.time]}"`}>${esc(p.name)}${p.fora ? ' (saiu)' : ''}</td>${cols.map(c => `<td>${fmt(p[c[0]] || 0)}</td>`).join('')}</tr>`).join('')}</table></div>
     ${pr.length ? `<h4>Você recebeu</h4>${pr.map(t => `<div class="row"><b>${esc(t)}</b></div>`).join('')}` : ''}${m.tst ? '<p class="mut">Teste do ADM: não vale prêmio nem conta vitória.</p>' : ''}${raide && m.win && !m.premio && !m.tst ? '<p class="mut">O prêmio grande deste modo é uma vez por semana.</p>' : ''}<div class="acts"><button class="gbtn" id="ptV">Voltar para a cidade</button></div>`,

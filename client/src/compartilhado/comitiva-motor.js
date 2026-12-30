@@ -500,7 +500,8 @@ export class Comitiva extends Sobrevivencia {
   /* o texto do objetivo, para a tela */
   objetivo() {
     const E = this.E;
-    if (E.obj === 'limpa') return `Onda ${Math.max(1, this.onda)} de ${E.ondas.length} · ${this.M.size} inimigos`;
+    if (E.obj === 'limpa')
+      return `Onda ${Math.max(1, this.onda)} de ${E.ondas.length} · ${this.M.size} ${this.M.size === 1 ? 'inimigo' : 'inimigos'}`;
     if (E.obj === 'resiste')
       return `Aguentem ${Math.max(0, Math.ceil((E.tempo - Math.max(0, this.t - this.t0)) / 1000))} s`;
     const pc = Math.round((100 * (this.rel.x - 4)) / (this.fimX - 4));

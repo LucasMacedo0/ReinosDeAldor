@@ -15,7 +15,7 @@ function openMissions() {
   const row = (m, w) => {
     const r = missionReward(CH, w),
       done = m.prog >= m.goal;
-    return `<div class="mis"><div><b>${esc(m.label)}</b><div class="pbar"><i style="width:${(100 * m.prog) / m.goal}%"></i><span>${fmt(m.prog)} / ${fmt(m.goal)}</span></div><small>Recompensa: ${fmt(r.gold)} ouro, ${r.gem} gema${r.gem > 1 ? 's' : ''}${r.item ? ', item Épico' : ''}</small></div><button class="gbtn" data-cl="${w ? 'w' : 'd'}:${m.id}" ${done && !m.claimed ? '' : 'disabled'}>${m.claimed ? 'Recebida' : 'Receber'}</button></div>`;
+    return `<div class="mis"><div><b>${esc(m.label.replace(/\d{4,}/, v => fmt(+v)))}</b><div class="pbar"><i style="width:${(100 * m.prog) / m.goal}%"></i><span>${fmt(m.prog)} / ${fmt(m.goal)}</span></div><small>Recompensa: ${fmt(r.gold)} ouro, ${r.gem} gema${r.gem > 1 ? 's' : ''}${r.item ? ', item Épico' : ''}</small></div><button class="gbtn" data-cl="${w ? 'w' : 'd'}:${m.id}" ${done && !m.claimed ? '' : 'disabled'}>${m.claimed ? 'Recebida' : 'Receber'}</button></div>`;
   };
   openWin(
     'Missões',

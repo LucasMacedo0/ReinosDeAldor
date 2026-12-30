@@ -615,6 +615,15 @@
   .tr-fila {
     grid-template-columns: repeat(4, 1fr);
   }
+  /* nome comprido desce para a segunda linha em vez de sumir */
+  .tr-fila span {
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: grid;
+    place-items: center;
+  }
   #trFan {
     left: 8px;
     transform: none;

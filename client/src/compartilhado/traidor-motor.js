@@ -668,7 +668,7 @@ export class Traidor extends Sobrevivencia {
       u: o ? o[0] : 0,
       b: this.t >= this.sinoT ? 1 : 0,
     };
-    if (reu) f.fr = Math.max(0, Math.round((this.fimR - this.t) / 1000));
+    if (reu) f.fr = Math.max(0, Math.round(((this.fimR || this.t) - this.t) / 1000));
     if (eu.papel && eu.vivo && !reu)
       f.pw = [
         Object.keys(PODERES).map(k => Math.max(0, Math.ceil((eu.cd[k] - this.t) / 1000))),

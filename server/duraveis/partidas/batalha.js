@@ -124,8 +124,7 @@ export const Batalha = {
         p.dead = 0;
         p.hp = p.mhp;
         p.prot = t + 3000;
-        p.x = BT.base[p.time][0];
-        p.y = BT.base[p.time][1];
+        this.leva(p, ...BT.base[p.time], t);
         this.allIn(I, { t: 'xo', k: 'nasceu', id: p.uid, at: BT.base[p.time] });
         p.suja = 1;
       }

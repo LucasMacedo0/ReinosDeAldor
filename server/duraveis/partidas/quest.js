@@ -73,12 +73,14 @@ export const Quest = {
     I.q = null;
     I.ev = [];
     for (const s of [...I.sv.values()]) this.svMorre(I, s);
+    I.vv = I.nj; // os servos do chefe mexem nisto: depois de recomeçar, os monstros do grupo vinham mais fracos
     I.hp = I.mhp;
     I.ph = 1;
     I.cura = null;
     I.escudo = 0;
     I.tonto = 0;
     I.luta = 0;
+    I.solo = 0;
     I.tm = {};
     I.ob = '';
     I.suja = 1;
@@ -105,6 +107,15 @@ export const Quest = {
     if (I.deco) return this.estado(I, t);
     for (const p of I.P.values()) if (p.mt && t - p.mt > 1500 && !p.dead) p.hp <= 0 ? this.cai(I, p, t, 1) : (p.mt = 0);
     let V = this.vivos(I);
+    /* quem está de pé só perdeu a conexão: a sala fica parada esperando, até a vaga dele acabar. Antes 3 segundos sem internet
+       recomeçavam a quest inteira, e o relógio de "sobreviva" continuava contando sem ninguém correr risco */
+    if (!V.length && [...I.P.values()].some(p => p.off && !p.dead)) {
+      this.adia(I, t - (I.ult || t));
+      I.ult = t;
+      I.vazio = 0;
+      return this.estado(I, t);
+    }
+    I.ult = t;
     if (!V.length) {
       I.vazio = I.vazio || t;
       if (t - I.vazio > 3000) {
@@ -119,7 +130,7 @@ export const Quest = {
           p.mt = 0;
           p.bg = 1.2;
           p.inv = t + 2500;
-          [p.x, p.y] = this.inicioQ(i++);
+          this.leva(p, ...this.inicioQ(i++), t);
           A[p.uid] = [p.x, p.y];
         }
         this.allIn(I, { t: 'xo', k: 'recomeca', at: A, n: I.tent });
@@ -161,11 +172,34 @@ export const Quest = {
         }
       } else if (t >= I.luta) {
         const D = V.filter(p => p.y < 33);
-        if (D.length) this.chefeTick(I, D, t);
+        if (D.length) {
+          I.solo = t;
+          this.chefeTick(I, D, t);
+        } else if (t - (I.solo = I.solo || t) > 8000 && I.hp < I.mhp && !I.tst) {
+          /* todos foram para o corredor: o chefe se recupera. Dava para bater, fugir, curar tudo e voltar quantas vezes quisesse */
+          if (!I.volt) this.allIn(I, { t: 'note', text: `${I.B.n} se recupera enquanto ninguém luta com ele.` });
+          I.volt = 1;
+          I.hp = Math.min(I.mhp, I.hp + I.mhp * 0.004);
+          I.suja = 1;
+        }
+        if (D.length) I.volt = 0;
       }
     }
     this.svTick(I, V, t);
     this.estado(I, t);
+  },
+  /* empurra todos os relógios da quest para a frente: o tempo em que ela ficou parada não conta */
+  adia(I, ms) {
+    if (!(ms > 0)) return;
+    const anda = o => {
+      for (const k in o) if (typeof o[k] === 'number' && o[k] > 1e12) o[k] += ms;
+    };
+    if (I.q) anda(I.q);
+    if (I.tm) anda(I.tm);
+    if (I.cura) anda(I.cura);
+    for (const s of I.sv.values()) anda(s);
+    for (const k of ['luta', 'next', 'auto', 'tonto', 'escudo', 'aura', 'comeca']) if (I[k] > 1e12) I[k] += ms;
+    I.ev = [];
   },
   async questEnd(I, t) {
     if (I.over) return;

@@ -32,7 +32,7 @@ function openViajante() {
     min = Math.max(1, Math.ceil((v.fim - RELOGIO.agora()) / 60e3));
   openWin(
     'Viajante misterioso',
-    `<div class="lj-h"><p class="say">“Cada peça veio de uma estrada diferente. Não trago duas iguais, e não faço desconto.”</p><span class="lj-o">${ic('coins', 'inl')}<b>${fmt(CH.gold)}</b><small>seu ouro</small></span></div><p class="mut">Ele vai embora em ${min} min. Tudo aqui é só visual: não muda atributo nenhum.</p><div class="lj-g">${VENDA.map(
+    `<div class="lj-h"><p class="say">“Cada peça veio de uma estrada diferente. Não trago duas iguais, e não faço desconto.”</p><span class="lj-o">${ic('coins', 'inl')}<b>${fmt(CH.gold)}</b><small>seu ouro</small></span></div><p class="mut">Ele vai embora em ${min < 60 ? min + ' min' : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`}. Tudo aqui é só visual: não muda atributo nenhum.</p><div class="lj-g">${VENDA.map(
       (q, i) => {
         const C = COSM.find(c => c.id === q[0]),
           tem = M.owned.includes(q[0]),

@@ -257,7 +257,7 @@ function renderDunEd() {
     const dd = dunObj();
     q('#deOut').innerHTML = codeBox(
       dunCode(dd),
-      'Cole este bloco em js/data/dungeons.js: substitua o bloco antiga desta dungeon (mesmo id) ou cole antes da linha "];" se for nova.',
+      'Cole este bloco em client/src/dados/dungeons/dungeons.js: substitua o bloco antigo desta dungeon (mesmo id) ou cole antes da linha "];" se for nova.',
     );
     bindCopy(q('#deOut'));
   };

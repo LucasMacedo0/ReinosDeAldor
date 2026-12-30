@@ -28,7 +28,7 @@ import { npcSprite, getCity } from './cidades.js';
 import { daEpoca, FALA_TAV, FALAS, FALA_POVO, FALA_VOLTA, FALA_VAI } from '../../dados/falas.js';
 import { face, ent, isBlk, move, blocked, pos, findPath } from './mapas.js';
 import { $set_enterCity, enterCity } from './viagem.js';
-import { stepToward, findFree } from '../combate/monstros.js';
+import { stepToward, chegaPerto, findFree } from '../combate/monstros.js';
 import { giveGem } from '../heroi/saque.js';
 import { $set_updCitizens } from '../pets/aliados.js';
 import { walkToDoor, cityDoors } from './interiores.js';
@@ -593,7 +593,7 @@ function updBichos() {
     if (e.segue > now && !e.moving && now - e.lastStep > 360) {
       e.lastStep = now;
       if (cheb(e, P) > 9) e.segue = 0;
-      else if (cheb(e, P) > 1) stepToward(e, P.x, P.y, 330);
+      else if (cheb(e, P) > 1) chegaPerto(e, P, 330);
       else face(e, P);
     }
     if (e.segue > now) e.lastStep = Math.max(e.lastStep, now - 500);

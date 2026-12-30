@@ -4940,6 +4940,46 @@ const GEM_VALUES = {
   xp: [3, 6, 10, 15, 22, 31],
 };
 const GEM_TIERS = ['Lascada', 'Bruta', 'Lapidada', 'Perfeita', 'Imperial', 'Mítica']; // a Mítica (v58) só nasce na Forja de Gemas ou, com muita sorte, nas quests do Santuário
+/* "Topázio Mítico", "Safira Mítica": o corte concorda com a pedra */
+const GEM_M = { rubi: 1, topazio: 1 },
+  gemaCorte = (id, t) => {
+    const n = GEM_TIERS[t - 1] || '';
+    return GEM_M[id] ? n.replace(/a$/, 'o') : n;
+  };
+/* nome do material pela quantidade: "1 Cristal Arcano", "4 Cristais Arcanos". O número pode vir formatado */
+const NAO_CONTA = /^(Carvão|Mitril|Adamantita|Leite|Lã|Pó )/,
+  FORA_REGRA = { Raiz: 'Raízes', Coração: 'Corações', Fantasma: 'Fantasma', Koi: 'Koi' },
+  um2 = p =>
+    FORA_REGRA[p] ||
+    (/ão$/.test(p)
+      ? p.slice(0, -2) + 'ões'
+      : /[^aeiou]?[ae]l$/.test(p)
+        ? p.replace(/l$/, 'is').replace(/eis$/, 'éis')
+        : /ol$/.test(p)
+          ? p.replace(/ol$/, 'óis')
+          : /[rz]$/.test(p)
+            ? p + 'es'
+            : /m$/.test(p)
+              ? p.replace(/m$/, 'ns')
+              : p + 's');
+function plural(nome) {
+  if (NAO_CONTA.test(nome)) return nome;
+  /* só as palavras antes de "de", "do", "da" vão para o plural: Minérios de Ferro, Pedaços da Chave do Covil */
+  const [, antes, resto] = /^(.*?)( d[eoa]s? .*)?$/.exec(nome);
+  return (
+    antes
+      .split(' ')
+      .map(p => {
+        const [a, b] = p.split('-');
+        return b ? um2(a) + '-' + (/^[A-Z].*r$/.test(b) ? um2(b) : b) : um2(p);
+      })
+      .join(' ') + (resto || '')
+  );
+}
+const matNome = (k, q) => {
+  const n = MATS[k] ? MATS[k].n : k;
+  return String(q) === '1' ? n : plural(n);
+};
 /* Forja: chance de sucesso para ir de +n para +n+1. Falha a partir de +7 pode cair 1 nível. */
 const REFINE_CHANCE = [100, 95, 90, 85, 80, 70, 60, 50, 42, 35, 28, 22, 17, 12, 8];
 const REFINE_BONUS = 8; // % dos atributos base do item por nível de refino
@@ -7349,6 +7389,15 @@ function dgConverte(c) {
 /* core/items.js */
 /* ---------------- itens ---------------- */
 let UID = Date.now() % 1e7;
+/* o material concorda com a peça: "Espada Rúnica", "Perneiras Primordiais" */
+const FEMEA = /^(Espada|Maça|Foice|Manopla|Coroa|Couraça|Calças|Grevas|Perneiras|Sandálias|Botas)$/,
+  VARIOS = /^(Calças|Grevas|Perneiras|Sandálias|Botas|Escarpes)$/;
+function materialDe(base, tier) {
+  let m = MATERIALS[tier];
+  if (m.startsWith('de ')) return m;
+  if (FEMEA.test(base)) m = m.replace(/o$/, 'a');
+  return VARIOS.test(base) ? m.replace(/l$/, 'is').replace(/([ao])$/, '$1s') : m;
+}
 /* raridade: segue a dungeon (o.dg) ou, fora dela, a dungeon do nível do item. A Sorte aumenta a quantidade de itens, não a raridade */
 function genItem(ilvl, cls, o = {}) {
   const slot = o.slot || (o.set ? pick(SET_SLOTS) : pick(SLOTS).id),
@@ -7376,7 +7425,7 @@ function genItem(ilvl, cls, o = {}) {
   }
   const tier = Math.min(MATERIALS.length - 1, Math.floor(Math.log10(ilvl + 1) * 2.2));
   let base = slot === 'arma' ? WEAPON_NAMES[cls] : pick(BASE_NAMES[slot]);
-  let name = `${base} ${MATERIALS[tier]}`;
+  let name = `${base} ${materialDe(base, tier)}`;
   if (aff[0]) name += ' ' + aff[0].n;
   const it = {
     uid: ++UID,
@@ -7425,7 +7474,8 @@ function evoItem(it, para) {
   const a = Math.max(1, it.ilvl),
     f = { atk: L => 5 + L * 1.05, def: L => 2 + L * 0.5, hp: L => 6 + L * 1.3 },
     e = L => 1 + Math.log10(L + 1) * 0.35,
-    t = L => MATERIALS[Math.min(MATERIALS.length - 1, Math.floor(Math.log10(L + 1) * 2.2))],
+    grau = L => Math.min(MATERIALS.length - 1, Math.floor(Math.log10(L + 1) * 2.2)),
+    base = String(it.name).split(' ')[0],
     main = {};
   for (const k in it.main) main[k] = f[k] ? (it.main[k] * f[k](para)) / f[k](a) : it.main[k];
   return {
@@ -7434,7 +7484,12 @@ function evoItem(it, para) {
     main,
     aff: it.aff.map(q => ({ ...q, v: +((q.v * e(para)) / e(a)).toFixed(2) })),
     sock: [...it.sock],
-    name: it.set ? it.name : String(it.name).replace(t(a), t(para)),
+    name: it.set
+      ? it.name
+      : String(it.name)
+          .replace(materialDe(base, grau(a)), '§')
+          .replace(MATERIALS[grau(a)], '§')
+          .replace('§', materialDe(base, grau(para))),
   };
 }
 /* v53: roubo de vida só existe na arma. Nas outras peças antigas ele vira Vida, na mesma força */

@@ -627,7 +627,13 @@ function gearFx(e) {
     part({ x: x + rnd(-8, 8), y: y + 14, vy: rnd(-40, -18), life: 520, s0: 4, col: '#ff3d5a' });
 }
 
+/* a heroína é chamada no feminino: "Bem-vinda", "Menina" */
+const ela = (ch = CH) => {
+  const C = ch && A.meta && A.meta.classes[ch.cls];
+  return !!C && ((ch.look && C.alt && ch.look.bt) || C.bt) === 'female';
+};
 export {
+  ela,
   FOLH,
   FOLW,
   camadaRef,

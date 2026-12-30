@@ -72,6 +72,17 @@ function quina(a, b) {
       }
     }
 }
+/* dois monstros encostados na diagonal: o caminho passa entre eles, mas andando um lado por vez o corpo batia nos dois e o herói
+   ficava preso ali. Encostado no canto, ele atravessa os dois lados juntos se o quadro da diagonal está livre */
+function vao(a, b) {
+  if (!a || !b) return false;
+  const m = Math.max(Math.abs(a), Math.abs(b)),
+    x = P.lx + Math.sign(a) * m,
+    y = P.ly + Math.sign(b) * m;
+  if (Math.round(x) === P.x || Math.round(y) === P.y || !cabe(x, y)) return false;
+  poe(x, y);
+  return true;
+}
 /* anda "dist" quadros na direção (dx, dy), que já vem com tamanho 1. Devolve quanto andou */
 function andaLivre(dx, dy, dist) {
   sincroniza();
@@ -85,7 +96,7 @@ function andaLivre(dx, dy, dist) {
       Y = P.ly;
     if (a && cabe(X + a, Y)) poe(X + a, Y);
     if (b && cabe(P.lx, Y + b)) poe(P.lx, Y + b);
-    if (P.lx === X && P.ly === Y) quina(a, b);
+    if (P.lx === X && P.ly === Y && !vao(a, b)) quina(a, b);
   }
   const foi = Math.hypot(P.lx - x0, P.ly - y0);
   /* no meio do golpe ele continua olhando para o alvo */

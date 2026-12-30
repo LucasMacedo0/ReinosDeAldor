@@ -8,7 +8,7 @@ import { CH, saveAcct } from '../servicos/conta.js';
 import { api, cloudFlush, cloudSave } from '../servicos/nuvem.js';
 import { CLASSES } from '../dados/classes/base.js';
 import { MONSTERS } from '../dados/monstros.js';
-import { RARITIES, MATS } from '../dados/itens.js';
+import { RARITIES, MATS, matNome } from '../dados/itens.js';
 import { dgNova, rarAte } from '../dados/dungeons/niveis.js';
 import { DUNGEONS, dgCaverna } from '../dados/dungeons/dungeons.js';
 import { RUN, MONS, now, P, MAP, $set_MONS, TX, CORPSES, $set_goal } from '../core/estado.js';
@@ -334,7 +334,7 @@ function giveReward(r) {
   }
   if (r.mat && MATS[r.mat]) {
     CH.mats[r.mat] = (CH.mats[r.mat] || 0) + (+r.matN || 1);
-    L.push(`${fmt(+r.matN || 1)} ${MATS[r.mat].n}`);
+    L.push(`${fmt(+r.matN || 1)} ${matNome(r.mat, +r.matN || 1)}`);
   }
   if (r.item != null) {
     const it = genItem(Math.max(1, r.nv || CH.lvl), CH.cls, { r: r.item });
@@ -697,10 +697,7 @@ function socRecv(m) {
       evBar();
       if (CH && SOC.ev) {
         const e = SOC.ev;
-        log(
-          `Evento ativo: ${[e.xp > 1 && `xp ×${e.xp}`, e.drop > 1 && `itens ×${e.drop}`, e.gold > 1 && `ouro ×${e.gold}`].filter(Boolean).join(', ')}!`,
-          'p',
-        );
+        log(`Evento ativo: ${evText()}!`, 'p');
         if (!m.quiet) banner('Evento!', evText());
       } else if (CH && !m.quiet) log('O evento terminou.', 'w');
       break;

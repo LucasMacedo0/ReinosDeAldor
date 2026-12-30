@@ -2,7 +2,7 @@ import './andares.js'; // ordem de carga
 import { fmt, cheb, $, T } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
-import { MATS, GATHER } from '../../dados/itens.js';
+import { MATS, GATHER, matNome } from '../../dados/itens.js';
 import { MAP, RUN, P, now, TX, A } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { flash, burst, shake, rnd, ecen } from '../../motor/efeitos/particulas.js';
@@ -260,7 +260,7 @@ function mineHit(n) {
     qty = 1 + Math.floor(pr.l / 15) + Math.floor(pickLv() / 2) + (Math.random() < depth * 0.05 ? 1 : 0);
   CH.mats[n.ore] = (CH.mats[n.ore] || 0) + qty;
   const [x, y] = ecen(P);
-  TX.push({ x: x + rnd(-10, 10), y: y - 46, t: `+${qty} ${MATS[n.ore].n}`, c: MATS[n.ore].c, t0: now, small: 1 });
+  TX.push({ x: x + rnd(-10, 10), y: y - 46, t: `+${qty} ${matNome(n.ore, qty)}`, c: MATS[n.ore].c, t0: now, small: 1 });
   if (Math.random() * 100 < 2 + depth) giveGem(depth >= 7 ? 3 : depth >= 4 ? 2 : 1);
   n.hp--;
   shake(2);
@@ -391,7 +391,7 @@ function openMines() {
     'Minas de Aldor',
     `<p class="say">“Dois jeitos de minerar, aventureiro: na pedreira da cidade, tranquilo e sem perigo, ou lá embaixo, na Sala de Mineração, onde a pedra é rica… e os bichos, bravos.”</p>
     <div class="minec"><div class="mcard"><h4>⛏ Pedreira da cidade · AFK</h4><p>Seu herói minera sozinho, sem monstros. Com o jogo fechado continua por até 12 h, a 35% do ritmo. Rende minérios comuns.</p>
-      <small>Por hora: ${rate.map(([m, n]) => `${fmt(n)} ${MATS[m].n}`).join(' · ')}</small><small>Picareta: <b>${pk ? PICKS[pk].n : 'nenhuma (compre com o Bento)'}</b> · Mineração nível ${CH.prof.min.l}</small>
+      <small>Por hora: ${rate.map(([m, n]) => `${fmt(n)} ${matNome(m, n)}`).join(' · ')}</small><small>Picareta: <b>${pk ? PICKS[pk].n : 'nenhuma (compre com o Bento)'}</b> · Mineração nível ${CH.prof.min.l}</small>
       <div class="acts"><button class="gbtn" id="mAfk">${CH.afkMine ? 'Minerando…' : 'Minerar AFK'}</button></div></div>
     <div class="mcard dark"><h4>💎 Sala de Mineração · manual</h4><p>Desça camada por camada, clique nos veios e enfrente monstros. Os monstros têm de 2 a 2,5 vezes o seu nível. Mitril e adamantita só existem nas camadas 9 e 10.</p>
       <div class="mine-l">${MINE_LAYERS.map((L, i) => {

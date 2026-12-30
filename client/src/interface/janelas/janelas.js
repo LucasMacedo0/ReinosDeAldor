@@ -612,7 +612,7 @@ $set_openMissions(function () {
   const row = (m, w) => {
     const r = missionReward(CH, w),
       ok = pr(m);
-    return `<div class="nmis${m.claimed ? ' ja' : ok ? ' ok' : ''}"><div class="nri">${ic(MIS_I[m.ev] || 'scroll-unfurled')}</div><div class="nrt"><b>${esc(m.label)}</b>${barra(m.prog, m.goal)}<div class="ning"><span class="tem">${ic('two-coins')}<b>${fmt(r.gold)}</b></span><span class="tem">${ic('cut-diamond')}<b>${r.gem}</b></span>${r.item ? `<span class="tem">${ic('chest')}<b>item ${RARITIES[rarAte(3, CH.lvl)].n}</b></span>` : ''}</div></div><div class="nrb">${m.claimed ? '<em>✓ recebida</em>' : `<button class="gbtn" data-cl="${w ? 'w' : 'd'}:${m.id}" ${ok ? '' : 'disabled'}>Receber</button>`}</div></div>`;
+    return `<div class="nmis${m.claimed ? ' ja' : ok ? ' ok' : ''}"><div class="nri">${ic(MIS_I[m.ev] || 'scroll-unfurled')}</div><div class="nrt"><b>${esc(m.label.replace(/\d{4,}/, v => fmt(+v)))}</b>${barra(m.prog, m.goal)}<div class="ning"><span class="tem">${ic('two-coins')}<b>${fmt(r.gold)}</b></span><span class="tem">${ic('cut-diamond')}<b>${r.gem}</b></span>${r.item ? `<span class="tem">${ic('chest')}<b>item ${RARITIES[rarAte(3, CH.lvl)].n}</b></span>` : ''}</div></div><div class="nrb">${m.claimed ? '<em>✓ recebida</em>' : `<button class="gbtn" data-cl="${w ? 'w' : 'd'}:${m.id}" ${ok ? '' : 'disabled'}>Receber</button>`}</div></div>`;
   };
   const falta = () => {
     const m = Math.floor(faltaDia(RELOGIO.agora()) / 60000);
@@ -679,7 +679,7 @@ $set_openMissions(function () {
             if (cheia(prontas.filter(([, w]) => missionReward(CH, w).item).length)) return;
             prontas.filter(([m]) => pr(m)).forEach(([m, w]) => dar(m, w));
             sfx('tadaa');
-            log(`${prontas.length} missões concluídas!`, 'y');
+            log(`${pl(prontas.length, 'missão concluída', 'missões concluídas')}!`, 'y');
             saveAcct();
             openMissions();
           };

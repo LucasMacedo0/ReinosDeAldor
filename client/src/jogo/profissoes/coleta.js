@@ -3,7 +3,7 @@ import { RELOGIO } from '../../core/relogio.js';
 import { T } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
-import { MATS, profXp, GATHER } from '../../dados/itens.js';
+import { MATS, profXp, GATHER, matNome } from '../../dados/itens.js';
 import { SHOPS_BASE } from '../../dados/lojas.js';
 import { now, TX, P, RUN, MAP } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
@@ -76,7 +76,7 @@ function updGather() {
     for (const m of got) {
       CH.mats[m] = (CH.mats[m] || 0) + qty;
       const [x, y] = ecen(P);
-      TX.push({ x: x + rnd(-10, 10), y: y - 46, t: `+${qty} ${MATS[m].n}`, c: MATS[m].c, t0: now, small: 1 });
+      TX.push({ x: x + rnd(-10, 10), y: y - 46, t: `+${qty} ${matNome(m, qty)}`, c: MATS[m].c, t0: now, small: 1 });
     }
     if (G.gem && Math.random() * 100 < G.gem) giveGem(pr.l >= 30 ? 2 : 1);
     pr.x += 10;

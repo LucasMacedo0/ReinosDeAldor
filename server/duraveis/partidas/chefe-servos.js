@@ -50,7 +50,20 @@ export const ChefeServos = {
         y = Math.floor(rnd(G.y0 + 1, G.y1));
       if (this.livre(I, x, y) && (i > 40 || this.vivos(I).every(p => dist(p, x, y) >= longe))) return [x, y];
     }
-    return [18, Math.round((G.y0 + G.y1) / 2)];
+    /* nada em 60 tentativas: o primeiro quadro livre da sala, a partir do meio. O meio exato pode ser um buraco */
+    const mx = 18,
+      my = Math.round((G.y0 + G.y1) / 2),
+      L = [];
+    for (let y = G.y0; y <= G.y1; y++) for (let x = G.x0; x <= G.x1; x++) if (this.livre(I, x, y)) L.push([x, y]);
+    return L.sort((a, b) => dist({ x: mx, y: my }, ...a) - dist({ x: mx, y: my }, ...b))[0] || [mx, my];
+  },
+  /* o tiro tem caminho livre? Água e buraco não seguram tiro, parede segura */
+  mira(I, a, b) {
+    const n = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+    for (let i = 1; i < n; i++)
+      if ((I.rows[Math.round(a.y + ((b.y - a.y) * i) / n)] || '')[Math.round(a.x + ((b.x - a.x) * i) / n)] === '#')
+        return false;
+    return true;
   },
   /* quantos passos faltam de cada quadro até a pessoa, dando a volta em coluna, buraco e água. Antes o monstro só andava reto e
      ficava preso atrás da primeira parede. Refaz só quando a pessoa muda de quadro */
@@ -81,8 +94,9 @@ export const ChefeServos = {
         const q = V.reduce((a, b) => (dist(b, s.x, s.y) < dist(a, s.x, s.y) ? b : a)),
           dx = q.x - s.x,
           dy = q.y - s.y,
-          d = Math.max(Math.abs(dx), Math.abs(dy));
-        if (d <= s.alc && t > s.at) {
+          d = Math.max(Math.abs(dx), Math.abs(dy)),
+          ve = d <= s.alc && (s.alc < 2 || this.mira(I, s, q)); // quem atira de longe acertava através da parede
+        if (ve && t > s.at) {
           s.at = t + s.cd * (0.85 + Math.random() * 0.3);
           s.st = t + 650;
           this.ev(
@@ -92,7 +106,7 @@ export const ChefeServos = {
             { c: [[q.x, q.y]], r: s.alc > 1 ? 1.35 : 1.05, sv: s.id, f: s.f },
             t,
           );
-        } else if (d > s.alc && t > s.st) {
+        } else if (!ve && t > s.st) {
           s.st = t + s.mv;
           const D = this.rota(I, q),
             aqui = D.get(s.x + s.y * 64) ?? 99,

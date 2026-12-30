@@ -228,13 +228,13 @@ function monEdBind(b) {
       if (!d)
         out.innerHTML = codeBox(
           `  ${k}: ${jsObj(o)},`,
-          'Cole esta linha dentro de MONSTERS em js/data/monsters.js (substituindo a antiga, se existir).',
+          'Cole esta linha dentro de MONSTERS em client/src/dados/monstros.js (substituindo a antiga, se existir).',
         );
       else {
         store(o);
         out.innerHTML = codeBox(
           dunCode(d),
-          `Substitua o bloco da dungeon "${d.id}" em js/data/dungeons.js por este (ele já inclui as mudanças dos monstros em mobs/andares).`,
+          `Substitua o bloco da dungeon "${d.id}" em client/src/dados/dungeons/dungeons.js por este (ele já inclui as mudanças dos monstros em mobs/andares).`,
         );
       }
       bindCopy(out);

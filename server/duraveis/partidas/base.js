@@ -82,8 +82,14 @@ export class Partidas {
     if (a.x < 0 || a.y < 0 || a.x >= W || a.y >= H) return;
     p.pb = Math.min(16, (p.pb ?? 16) + ((t - (p.pt0 || t)) / 1000) * 14);
     p.pt0 = t;
-    /* parede é parede: na quest o servidor conhece o mapa */
-    if (I.k === 'quest' && I.rows && (I.rows[a.y] || '')[a.x] === '#') return;
+    /* acabou de voltar para outro lugar (caiu, recomeçou): a posição velha ainda está chegando pela internet. Antes ele era levado de
+       volta para onde tinha caído, e apanhava lá */
+    if (t - (p.tp || 0) < 450) {
+      p.atras = 1;
+      return;
+    }
+    /* parede, água e buraco: na quest e na raide o servidor conhece o mapa */
+    if (I.rows && '#~'.includes((I.rows[a.y] || '')[a.x] || '#')) return;
     const d = Math.max(Math.abs(a.x - p.x), Math.abs(a.y - p.y));
     /* longe demais para o tempo que passou: anda na direção certa só o que dava. Antes a posição ficava parada, e quem tinha uma
        travada de internet maior que 16 quadros nunca mais era visto no lugar dele */
@@ -104,6 +110,15 @@ export class Partidas {
 
   lutou(I, p, t) {
     return (p.ac || 0) >= Math.max(1, Math.min(10, Math.floor(((t - I.t0) / 1000) * 0.03)));
+  }
+
+  /* trocou a pessoa de lugar por conta da partida */
+  leva(p, x, y, t) {
+    p.x = x;
+    p.y = y;
+    p.tp = t;
+    p.atras = 1;
+    p.pt0 = t;
   }
 
   gente(I) {
@@ -165,17 +180,29 @@ export class Partidas {
           min: I.end - Math.max(t, I.t0),
           at: [p.x, p.y],
           de: 1,
+          eu: this.comoEsta(I, p, t),
         };
       this.w.send(
         ws,
         I.k !== 'batalha'
-          ? { ...this.entrada(I, t), at: [p.x, p.y], de: 1 }
+          ? { ...this.entrada(I, t), at: [p.x, p.y], de: 1, eu: b.eu }
           : { ...b, time: p.time, S: this.lista(I), am: I.am, base: BT.base, torres: BT.torres, alvo: BT.alvo },
       );
       I.suja = 1;
-      p.suja = 1;
+      /* 5×5: quem volta precisa saber a vida de todos, e quem está caído */
+      for (const q of I.P.values()) q.suja = 1;
       return true;
     }
+  }
+
+  /* vida e queda de quem volta: o jogo dele recomeçava de pé e com a vida cheia, e para o servidor ele estava caído ou quase */
+  comoEsta(I, p, t) {
+    const bat = I.k === 'batalha';
+    return {
+      hp: Math.max(0, Math.min(1, bat ? p.hp / p.mhp : p.hp)),
+      dead: p.dead ? 1 : 0,
+      em: bat && p.dead ? Math.max(0, this.espera(I, t) - (t - p.deadT) / 1000) : 0,
+    };
   }
 
   fecha(I) {

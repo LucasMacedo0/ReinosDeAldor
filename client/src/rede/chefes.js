@@ -7,7 +7,7 @@ import { $, T, cheb, clamp, fmt, pl, pls } from '../core/util.js';
 import { STATS } from '../regras/atributos.js';
 import { CH } from '../servicos/conta.js';
 import { MONSTERS } from '../dados/monstros.js';
-import { PERIGO_Q, PORTAO, chefeMapa, QUESTS, NIVEIS_RAIDE, CHEFES } from '../dados/chefes.js';
+import { PULOS, PERIGO_Q, PORTAO, chefeMapa, QUESTS, NIVEIS_RAIDE, CHEFES } from '../dados/chefes.js';
 import { cw, ch_, now, P, MAP, TX, CORPSES, MONS, $set_MONS, CITIZ, A } from '../core/estado.js';
 import { sfx, playMusic } from '../motor/audio.js';
 import { ensureSprites, img } from '../motor/carregador.js';
@@ -103,6 +103,7 @@ function mapaChefe(m) {
     [r0, g0, b0] = B.cor;
   if (!cen) M.objs = M.objs.filter(o => (Q ? o.by > 34 * T || o.by < 7 * T : o.by > 27 * T || o.by < 7 * T));
   M.arena = 1;
+  M.saltos = Q && PULOS[m.ch];
   M.raide = 1;
   M.exit = null;
   M.amb = (Q && Q.amb) || [r0 * 0.08, g0 * 0.08, b0 * 0.14 + 14, 0.44];
@@ -659,7 +660,9 @@ function chefeBarra() {
   poe(
     $('bbN'),
     PT.cura
-      ? `Interrompa a cura! ${PT.cura.q || 0}/${PT.cura.g} jogadores batendo`
+      ? PT.cura.g > 1
+        ? `Interrompa a cura! ${PT.cura.q || 0}/${PT.cura.g} jogadores batendo`
+        : 'Interrompa a cura: bata sem parar!'
       : q
         ? `Escudo ativo: ${pls(q, 'falta', 'faltam')} ${pl(q, 'alvo', 'alvos')} (${Math.ceil((PT.esc - now) / 1000)} s)`
         : `${PT.B.n} · nível ${fmt(PT.m.nv)}`,

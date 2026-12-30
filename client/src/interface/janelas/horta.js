@@ -1,7 +1,7 @@
 import './pesca.js'; // ordem de carga
 import { esc, fmt, pl } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
-import { MATS } from '../../dados/itens.js';
+import { matNome } from '../../dados/itens.js';
 import { SEEDS, FARM_PLOT_COST } from '../../dados/horta.js';
 import { sfx } from '../../motor/audio.js';
 import { waterPlot, harvestPlot, readyPlots, farm, plantSeed, plotStage } from '../../jogo/profissoes/horta.js';
@@ -17,7 +17,7 @@ const mins = m =>
 function seedRow(S, i) {
   const have = CH.seeds[S.id] || 0,
     lock = CH.prof.erva.l < S.lvl;
-  return `<div class="row"><div>${ic(S.i, 'inl')} ${esc(S.n)}<small>${mins(S.min)} para crescer · dá ${S.da[1]}–${S.da[2]} ${MATS[S.da[0]].n}${lock ? ` · requer Herbalismo ${S.lvl}` : ''}</small></div>${i === undefined ? `<button data-buy="${S.id}" ${CH.gold >= S.preco && !lock ? '' : 'disabled'}>Comprar · ${fmt(S.preco)}</button>` : `<button data-pl="${S.id}" ${(have || CH.gold >= S.preco) && !lock ? '' : 'disabled'}>${have ? `Plantar (${have})` : 'Comprar e plantar · ' + fmt(S.preco)}</button>`}</div>`;
+  return `<div class="row"><div>${ic(S.i, 'inl')} ${esc(S.n)}<small>${mins(S.min)} para crescer · dá ${S.da[1]}–${S.da[2]} ${matNome(S.da[0], S.da[2])}${lock ? ` · requer Herbalismo ${S.lvl}` : ''}</small></div>${i === undefined ? `<button data-buy="${S.id}" ${CH.gold >= S.preco && !lock ? '' : 'disabled'}>Comprar · ${fmt(S.preco)}</button>` : `<button data-pl="${S.id}" ${(have || CH.gold >= S.preco) && !lock ? '' : 'disabled'}>${have ? `Plantar (${have})` : 'Comprar e plantar · ' + fmt(S.preco)}</button>`}</div>`;
 }
 function openPlot(i) {
   const F = farm();
@@ -61,7 +61,7 @@ function openPlot(i) {
   const S = SEEDS.find(q => q.id === p.s);
   if (s >= 1) {
     const r = harvestPlot(i);
-    if (r) log(`Colheu ${r.n}× ${MATS[r.S.da[0]].n}!`, 'y');
+    if (r) log(`Colheu ${r.n}× ${matNome(r.S.da[0], r.n)}!`, 'y');
     return;
   }
   const left = (1 - s) * S.min * (p.agua ? 0.8 : 1);

@@ -74,7 +74,7 @@ function openTheme() {
             `:root{${Object.entries(t)
               .map(([k, v]) => `${k}:${v}`)
               .join(';')}}`,
-            'Cole esta linha no fim de css/base.css para deixar estas cores para todo mundo.',
+            'Cole esta linha no fim de client/css/base/tema.css para deixar estas cores para todo mundo.',
           );
           bindCopy(b.querySelector('#thOut'));
         };

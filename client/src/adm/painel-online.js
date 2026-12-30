@@ -145,7 +145,7 @@ function admNumeros(d) {
       `<div class="numg" role="img" aria-label="Jogadores por dia nas últimas duas semanas">${d.dias
         .map(q => {
           const D = new Date(q.dia);
-          return `<div title="${D.toLocaleDateString('pt-BR')}: ${q.v} jogadores, ${q.n} contas novas, pico de ${q.p}"><b>${q.v || ''}</b><i style="height:${Math.round((84 * q.v) / md)}px"><u style="height:${q.v ? Math.min(100, Math.round((100 * q.n) / q.v)) : 0}%"></u></i><small>${String(D.getUTCDate()).padStart(2, '0')}</small></div>`;
+          return `<div title="${D.toLocaleDateString('pt-BR')}: ${q.v} ${q.v === 1 ? 'jogador' : 'jogadores'}, ${q.n} ${q.n === 1 ? 'conta nova' : 'contas novas'}, pico de ${q.p}"><b>${q.v || ''}</b><i style="height:${Math.round((84 * q.v) / md)}px"><u style="height:${q.v ? Math.min(100, Math.round((100 * q.n) / q.v)) : 0}%"></u></i><small>${String(D.getUTCDate()).padStart(2, '0')}</small></div>`;
         })
         .join(
           '',

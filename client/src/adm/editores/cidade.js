@@ -434,7 +434,7 @@ function bindCityEd() {
       'Código da cidade',
       codeBox(
         `/* ${d.nome} — gerado no modo ADM */\nregisterCity(${JSON.stringify(zipObjs(d))});\n`,
-        `Crie (ou substitua) o arquivo <b>js/data/cities/${d.id}.js</b> com este código${CITIES[d.id] || d.id === 'aurora' ? '' : ' e adicione a linha &lt;script src="js/data/cities/' + d.id + '.js"&gt; no index.html, junto das outras cidades'}.`,
+        `Crie (ou substitua) o arquivo <b>client/src/dados/cidades/${d.id}.js</b> com este código${CITIES[d.id] || d.id === 'aurora' ? '' : '. Cidade nova também entra na lista de tools/ordem.json'}.`,
       ),
       { after: bindCopy },
     );

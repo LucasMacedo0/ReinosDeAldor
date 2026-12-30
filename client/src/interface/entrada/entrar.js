@@ -1,4 +1,5 @@
 import '../../servicos/progresso-offline.js'; // ordem de carga
+import { ela } from '../../motor/personagem/aparencia.js';
 import { fmt, esc, MAXLVL, isXmas, $, pl } from '../../core/util.js';
 import { xpFor, calcStats, xpPenalty, danoRoda, OURO_DG, DG_XP, monStats } from '../../regras/atributos.js';
 import { genItem } from '../../regras/itens.js';
@@ -41,7 +42,7 @@ async function enterGame(c, volta) {
     onlineStart();
     olHello();
   }
-  log(`Bem-vindo a Aldor, ${CH.name}!`, 'b');
+  log(`Bem-${ela() ? 'vinda' : 'vindo'} a Aldor, ${CH.name}!`, 'b');
   if (CH._mback) {
     log(`As montarias saíram do jogo. Você recebeu ${pl(fmt(CH._mback), 'ficha', 'fichas')} de volta.`, 'y');
     delete CH._mback;

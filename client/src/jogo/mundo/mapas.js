@@ -373,7 +373,8 @@ function findPath(sx, sy, isGoal, max = 4000, who = P) {
     prev = new Map(),
     key = (x, y) => y * W + x,
     q = [sx, sy],
-    sk = key(sx, sy);
+    sk = key(sx, sy),
+    salto = who === P && MAP.saltos;
   prev.set(sk, -1);
   let qi = 0;
   while (qi < q.length && prev.size < max) {
@@ -386,8 +387,31 @@ function findPath(sx, sy, isGoal, max = 4000, who = P) {
         path.push({ x: k % W, y: (k / W) | 0 });
         k = prev.get(k);
       }
-      return path.reverse();
+      path.reverse();
+      /* o caminho passa por um salto (Lua Partida): vai até a ponta dele, e o salto faz o resto */
+      if (salto) {
+        const i = path.findIndex((p, n) => cheb(p, n ? path[n - 1] : { x: sx, y: sy }) > 1);
+        if (i >= 0) path.length = i;
+        /* já está em cima da ponta (acabou de chegar por ela): dá um passo para o lado. O caminho é refeito dali e pisa de novo no salto */
+        if (!i)
+          for (const [dx, dy] of D4)
+            if (!blocked(sx + dx, sy + dy, who)) {
+              path.push({ x: sx + dx, y: sy + dy });
+              break;
+            }
+      }
+      return path;
     }
+    if (salto)
+      for (const [a, b, c, d] of salto)
+        for (const [u, v, m, n] of [
+          [a, b, c, d],
+          [c, d, a, b],
+        ])
+          if (u === x && v === y && !prev.has(key(m, n))) {
+            prev.set(key(m, n), key(x, y));
+            q.push(m, n);
+          }
     for (const [dx, dy] of D4) {
       const nx = x + dx,
         ny = y + dy,

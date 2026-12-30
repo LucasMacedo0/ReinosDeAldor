@@ -5,7 +5,7 @@ import '../../regras/itens.js';
 import { CH, ACCT, salvaJa } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
 import { MONSTERS } from '../../dados/monstros.js';
-import { MATS } from '../../dados/itens.js';
+import { matNome } from '../../dados/itens.js';
 import { ESTRADAS } from '../../dados/estradas.js';
 import '../../dados/dungeons/niveis.js';
 import { DUNGEONS } from '../../dados/dungeons/dungeons.js';
@@ -527,7 +527,7 @@ function rotaPremio(x, y, grande) {
   sfx('tadaa');
   const mat = (k, n) => {
     CH.mats[k] = (CH.mats[k] || 0) + n;
-    pr.push(`${n}× ${MATS[k].n}`);
+    pr.push(`${n}× ${matNome(k, n)}`);
   };
   if (grande) {
     giveGem(2);

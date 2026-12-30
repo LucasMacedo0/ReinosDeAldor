@@ -8,7 +8,7 @@ import { rnd, part, ecen, burst } from '../../motor/efeitos/particulas.js';
 import { boom, HEAD, shot } from '../../motor/efeitos/pecas.js';
 import { SPG } from '../../motor/magias/receitas.js';
 import { move, blocked, isBlk, ent, face, alcanca } from '../mundo/mapas.js';
-import { stepToward, findFree } from '../combate/monstros.js';
+import { chegaPerto, findFree } from '../combate/monstros.js';
 import { dmgMon, rollDmg } from '../combate/dano.js';
 import { nearest } from '../combate/habilidades.js';
 import { stepDur } from '../heroi/movimento.js';
@@ -29,7 +29,7 @@ function updPet(a) {
   } else if (!a.moving && d > 1) {
     const x0 = a.x,
       y0 = a.y;
-    stepToward(a, P.x, P.y, d > 2 ? passo * 0.7 : passo);
+    chegaPerto(a, P, d > 2 ? passo * 0.7 : passo);
     if (a.x === x0 && a.y === y0) {
       a.trv = (a.trv || 0) + 1;
       if (a.trv > 25) {
@@ -81,8 +81,12 @@ function updAllies() {
     const t = (P.tgt && P.tgt.hp > 0 ? P.tgt : null) || nearest(a, 7, 1, m => !m.dummy)[0];
     if (!a.moving && now - a.lastStep > (a.spd || 300)) {
       a.lastStep = now;
-      if (t && !alcanca(a, t, a.rng || 1)) stepToward(a, t.x, t.y, a.spd || 260);
-      else if (!t && cheb(a, P) > 2) stepToward(a, P.x, P.y, a.spd || 260);
+      if (cheb(a, P) > 12) {
+        /* ficou para trás: volta para perto do dono */
+        const f = findFree(P.x, P.y);
+        if (f) [a.x, a.y] = [(a.fx = f[0]), (a.fy = f[1])];
+      } else if (t && !alcanca(a, t, a.rng || 1)) chegaPerto(a, t, a.spd || 260);
+      else if (!t && cheb(a, P) > 2) chegaPerto(a, P, a.spd || 260);
     }
     if (t && alcanca(a, t, a.rng || 1) && now - a.lastAtk > 1100) {
       a.lastAtk = now;

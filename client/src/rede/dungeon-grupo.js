@@ -7,7 +7,7 @@ import { MONSTERS } from '../dados/monstros.js';
 import { DUNGEONS } from '../dados/dungeons/dungeons.js';
 import { RUN, P, now, MONS, MAP, TX, $set_MONS } from '../core/estado.js';
 import { sfx } from '../motor/audio.js';
-import { flash, rnd, ecen, FXP } from '../motor/efeitos/particulas.js';
+import { FX, onIce, flash, rnd, ecen, FXP } from '../motor/efeitos/particulas.js';
 import { face, move, vendo, $set_buildDungeon, buildDungeon } from '../jogo/mundo/mapas.js';
 import { floorInfo, FLOORS_PER } from '../jogo/dungeon/andares.js';
 import {
@@ -24,6 +24,7 @@ import {
 import {
   makeMon,
   bossAI,
+  passoRota,
   stepToward,
   $set_updMonsters,
   $set_spawnBoss,
@@ -242,6 +243,7 @@ $set_updMonsters(function () {
 function gChase(m, r) {
   if (m.moving && now - m.mt >= m.dur) m.moving = false;
   if (ADMF.freeze) return;
+  if (onIce(m)) m.slow = Math.max(m.slow, now + 600);
   const M = m.M,
     slow = now < m.slow ? 1.8 : 1,
     d = cheb(m, r),
@@ -257,7 +259,7 @@ function gChase(m, r) {
   if (!m.moving && !(m.preso > now) && now - m.lastStep >= M.spd * slow) {
     m.lastStep = now;
     const dur = M.spd * slow;
-    if (!ve) stepToward(m, r.x, r.y, dur);
+    if (!ve) passoRota(m, dur, r) || stepToward(m, r.x, r.y, dur);
     else if (rng > 1 && d <= 1) stepToward(m, r.x, r.y, dur, true);
     if (ve) face(m, r);
   }
@@ -268,7 +270,7 @@ function gChase(m, r) {
     if (rng > 1) (FXP[M.shot] || FXP.shadowShot)(m, r, null, null);
     gSend({ k: 'dmg', n: m.nid, a: m.atk }, r.rid);
   }
-  if (m.boss) bossAI(m);
+  if (m.boss) bossAI(m, r);
 }
 /* a cada 200 ms o anfitrião manda onde estão os monstros e a vida deles */
 setInterval(() => {
@@ -550,7 +552,7 @@ function gRecv(m) {
       if (gGuest() && m.from === OL.dg.host) {
         const t = MONS.find(q => q.nid === d.n),
           K = (GDG.kr = GDG.kr && now - GDG.kr.t < 1000 ? GDG.kr : { t: now, n: 0 });
-        if (t && now - (t.nasc || 0) > 120 && ++K.n <= 8) {
+        if (t && now - (t.nasc || 0) > 120 && ++K.n <= 16) {
           GDG.allowKill = true;
           t.hp = 0;
           try {
@@ -583,6 +585,18 @@ function gRecv(m) {
       break;
     case 'chave':
       if (gHost() && RUN.d.caca && GDG.chave) GDG.chave(m.name, d.p);
+      break;
+    case 'tele':
+      if (gGuest() && m.from === OL.dg.host && d.f === RUN.floor && FX.tele.length < 60)
+        FX.tele.push({
+          x: +d.x || 0,
+          y: +d.y || 0,
+          r: clamp(+d.r || 0, 0, 400),
+          t: 0,
+          dur: clamp(+d.u || 1200, 900, 6000),
+          dmg: Math.max(0, +d.a || 0),
+          m: null,
+        });
       break;
     case 'dmg':
       if (gGuest() && m.from === OL.dg.host && P && !P.dead) {

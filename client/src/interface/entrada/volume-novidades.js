@@ -89,6 +89,19 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    179,
+    'Lutas e quests corrigidas',
+    [
+      'O herói não fica mais preso entre dois monstros na diagonal: ele passa pelo vão.',
+      'Quests, raides e 5×5: voltar da queda, da internet ou de um recomeço agora põe você no lugar certo, com a vida certa.',
+      'Golpes de fugir (luz, cone e anel) dão o tempo certo para sair andando, em todos os chefes.',
+      'Lua Partida: os saltos funcionam clicando do outro lado, e dá para terminar a quest.',
+      'Dungeon em grupo: o golpe especial do chefe agora vale para todos, e todo mundo vê a marca no chão.',
+      'Monstros, pets, invocações e companheiros dão a volta nas paredes em vez de empacar.',
+      'Dezenas de textos arrumados em itens, receitas, prêmios e avisos.',
+    ],
+  ],
+  [
     178,
     'Luz nova no mundo todo',
     [

@@ -1,10 +1,11 @@
 import '../mundo/interiores.js'; // ordem de carga
+import { ela } from '../../motor/personagem/aparencia.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { esc, fmt, T, $, pl } from '../../core/util.js';
 import { calcStats } from '../../regras/atributos.js';
 import { genItem } from '../../regras/itens.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
-import { MATS, RARITIES, SLOTS } from '../../dados/itens.js';
+import { MATS, RARITIES, SLOTS, matNome } from '../../dados/itens.js';
 import { SHOPS_BASE } from '../../dados/lojas.js';
 import { rarAte, rarMax } from '../../dados/dungeons/niveis.js';
 import {
@@ -350,7 +351,10 @@ function enterOwnHouse(d) {
   sfx('door');
   banner(`Casa de ${VIS ? VIS.ch.name : CH.name}`, VIS ? 'você está de visita' : 'Sua propriedade');
   if (VIS) return uiHouseBar();
-  log(`Bem-vindo à sua casa, ${CH.name}! Aperte o botão Construir para decorar. Conforto dá bônus de XP e ouro.`, 'b');
+  log(
+    `Bem-${ela() ? 'vinda' : 'vindo'} à sua casa, ${CH.name}! Aperte o botão Construir para decorar. Conforto dá bônus de XP e ouro.`,
+    'b',
+  );
   if (houseData().pres) {
     houseData().pres = 0;
     log('Presente: sua casa ganhou estante, armário, plantas e mais. As peças estão guardadas em Construir.', 'y');
@@ -587,7 +591,7 @@ function costHtml(c) {
     .filter(([, v]) => v > 0)
     .map(([k, v]) => {
       const have = k === 'gold' ? CH.gold : CH.mats[k] || 0;
-      return `<span class="${have >= v ? 'up' : 'down'}">${k === 'gold' ? fmt(v) + ' ouro' : fmt(v) + ' ' + (MATS[k] ? MATS[k].n : k)}</span>`;
+      return `<span class="${have >= v ? 'up' : 'down'}">${k === 'gold' ? fmt(v) + ' ouro' : fmt(v) + ' ' + matNome(k, v)}</span>`;
     })
     .join(' · ');
 }
@@ -608,7 +612,7 @@ function openHouseUpgrades() {
     .map(([k, S]) => {
       const L = H.st[k] || 0,
         c = L < 5 ? S.cost(L + 1) : null;
-      return `<div class="row"><div><b>${nomeEst(k)}</b> ${L ? `<span class="tag">nível ${L}</span>` : '<span class="mut">não construída</span>'}<small>${S.d}</small>${c ? `<small>${costHtml(c)}</small>` : ''}</div>${c ? `<button data-up="${k}" ${canPay(c) ? '' : 'disabled'}>${L ? 'Melhorar' : 'Construir'}</button>` : '<span class="tag">máximo</span>'}</div>`;
+      return `<div class="row"><div><b>${nomeEst(k)}</b> ${L ? `<span class="tag">nível ${L}</span>` : `<span class="mut">não ${/^(Caldeirão|Altar)/.test(nomeEst(k)) ? 'construído' : 'construída'}</span>`}<small>${S.d}</small>${c ? `<small>${costHtml(c)}</small>` : ''}</div>${c ? `<button data-up="${k}" ${canPay(c) ? '' : 'disabled'}>${L ? 'Melhorar' : 'Construir'}</button>` : '<span class="tag">máximo</span>'}</div>`;
     })
     .join('');
   openWin(
@@ -793,7 +797,7 @@ function openStation(id) {
             CH.mats[a] -= n * 5;
             CH.mats[b2] = (CH.mats[b2] || 0) + n;
             sfx('hammer');
-            log(`Fundido: +${fmt(n)} ${MATS[b2].n}.`, 'y');
+            log(`Fundido: +${fmt(n)} ${matNome(b2, n)}.`, 'y');
             openStation(id);
           }),
       );
@@ -914,7 +918,7 @@ Object.assign(FURN, {
 const MORDOMO_DECO = Object.keys(FURN).slice(Object.keys(FURN).indexOf('tapete_v'));
 SHOPS_BASE.mordomo = {
   n: 'Sebastião, o mordomo',
-  fala: 'Bem-vindo de volta! Quer deixar a casa mais bonita ou aumentar algum cômodo?',
+  fala: 'Que bom ver você de volta! Quer deixar a casa mais bonita ou aumentar algum cômodo?',
   itens: MORDOMO_DECO.map(id => ({
     t: 'furn',
     id,
