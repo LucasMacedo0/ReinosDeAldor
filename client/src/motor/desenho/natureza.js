@@ -69,7 +69,7 @@ function balanca(c, o, a, b) {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.imageSmoothingEnabled = false;
     c.drawImage(im, Math.round(b.x * q + m.e) - pad, Math.round(b.y * q + m.f) - 2);
-    c.setTransform(m);
+    c.setTransform(m.a, m.b, m.c, m.d, m.e, m.f);
     c.imageSmoothingEnabled = liso;
     if (a < 1) c.globalAlpha = 1;
     return true;
@@ -159,7 +159,7 @@ function capimVivo(c, gente) {
       c.setTransform(M.a * k, 0, M.a * s * k, M.d * k * alt, X * M.a + M.e, Y * M.d + M.f);
       c.drawImage(A.tufos, i * 28 * q, 0, 28 * q, 24 * q, -14, -21, 28, 24);
     }
-  c.setTransform(M);
+  c.setTransform(M.a, M.b, M.c, M.d, M.e, M.f);
   c.imageSmoothingEnabled = liso;
 }
 
@@ -283,7 +283,7 @@ function sombraDeGente(c, V) {
     c.setTransform(M.a, 0, -S.kx * M.a, S.ky * M.d, S.kx * v.pe * M.a + M.e, v.pe * (1 - S.ky) * M.d + M.f);
     c.drawImage(im, v.x - 13 * k, v.pe - 50 * k, 26 * k, 54 * k);
   }
-  c.setTransform(M);
+  c.setTransform(M.a, M.b, M.c, M.d, M.e, M.f);
   c.globalAlpha = 1;
 }
 
@@ -390,7 +390,7 @@ function raios(c, list) {
     c.globalAlpha = a * (0.78 + 0.22 * Math.sin(now / 1900 + r.x));
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(im, Math.round((r.x - im._l / 2) * m9.a + m9.e), Math.round(r.y * m9.d + m9.f));
-    c.setTransform(m9);
+    c.setTransform(m9.a, m9.b, m9.c, m9.d, m9.e, m9.f);
     c.save();
     c.transform(1, 0, 0.42, 1, r.x - r.y * 0.42, 0);
     /* poeira parada no feixe */
@@ -581,7 +581,7 @@ function bichos(c) {
             br * 0.75,
           );
         }
-        c.setTransform(M);
+        c.setTransform(M.a, M.b, M.c, M.d, M.e, M.f);
         c.globalAlpha = 1;
         c.globalCompositeOperation = 'source-over';
         n++;

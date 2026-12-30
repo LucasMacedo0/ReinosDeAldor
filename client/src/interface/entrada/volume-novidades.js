@@ -89,6 +89,15 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    182,
+    'Jogo mais leve',
+    [
+      'Mais quadros por segundo nas lutas, com o mesmo desenho: cada computador e celular agora usa o caminho mais rápido para ele.',
+      'O reflexo no piso de quem usa arma refinada não vira mais um clarão branco embaixo do herói.',
+      'Quem lutava num lugar forte demais para o seu nível sentia trancos a cada monstro derrotado. Não acontece mais.',
+    ],
+  ],
+  [
     181,
     'Prêmios dados pelo servidor',
     [

@@ -10,7 +10,7 @@
    ===================================================================== */
 import { T } from '../../core/util.js';
 import { A, now, camX, camY, vw, vh } from '../../core/estado.js';
-import { FX } from '../efeitos/particulas.js';
+import { FOTO, FX } from '../efeitos/particulas.js';
 import { brilhaEm, brilhoTex, CELULAR } from './carimbos.js';
 import { drawObj, objSrc, objBox, chaoObj } from './objetos.js';
 import { floorAt } from './chao.js';
@@ -450,7 +450,7 @@ function desenhaPocas(c, L, ox, oy, lw, lh, objs, so) {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.imageSmoothingEnabled = false;
       c.drawImage(p.im, Math.round((p.x - p.rx) * M.a + M.e), Math.round((p.y - p.ry) * M.d + M.f));
-      c.setTransform(M);
+      c.setTransform(M.a, M.b, M.c, M.d, M.e, M.f);
       c.imageSmoothingEnabled = true;
     } else c.drawImage(p.im, p.x - p.rx, p.y - p.ry, p.rx * 2, p.ry * 2);
   }
@@ -467,13 +467,86 @@ const pertoDe = (M, p) => {
 };
 /* quem está de pé na beirada aparece de cabeça para baixo na água.
    V = [{ x, pe, faz(g) }]: x = meio, pe = linha do pé, faz desenha a pessoa no lugar de sempre */
+/* v182: cada pessoa é fotografada uma vez, no tamanho da tela, e o reflexo é essa foto de cabeça para baixo. Antes a pessoa
+   inteira (corpo, traje, arma e brilho) era desenhada de novo em cada reflexo, até duas vezes por quadro. A foto é refeita a
+   cada 40 ms: a passada muda de 70 em 70. Cada pessoa tem a sua folha: mexer numa não mexe nas outras */
+const ESP = { q: 0, M: new Map(), livre: [] },
+  ESP_L = 128, // largura fotografada em volta do meio da pessoa
+  ESP_A = 72; // do pé para cima
+function fotoDe(v, q) {
+  const E = ESP,
+    w = Math.ceil(ESP_L * q),
+    h = Math.ceil(ESP_A * q);
+  if (E.q !== q) {
+    for (const f of E.M.values()) f.c.width = f.c.height = 0;
+    for (const f of E.livre) f.c.width = f.c.height = 0;
+    E.M.clear();
+    E.livre = [];
+    E.q = q;
+  }
+  let f = E.M.get(v.e);
+  if (f && now - f.t < 40 && now >= f.t) {
+    f.u = now;
+    return f;
+  }
+  if (!f) {
+    /* a folha de quem saiu da tela serve para quem chegou */
+    if (E.M.size > 11)
+      for (const [e, x] of E.M)
+        if (x.u !== now && now - x.u > 200) {
+          E.M.delete(e);
+          E.livre.push(x);
+        }
+    f = E.livre.pop();
+    if (!f) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      f = { c, g: c.getContext('2d'), w, h };
+    }
+    E.M.set(v.e, f);
+  }
+  f.t = f.u = now;
+  const g = f.g;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.save();
+  g.imageSmoothingEnabled = false;
+  g.setTransform(q, 0, 0, q, Math.round((ESP_L / 2 - v.x) * q), Math.round(h - (v.pe + 3) * q));
+  FOTO.on = 1;
+  try {
+    v.faz(g, 1);
+  } finally {
+    FOTO.on = 0;
+    g.restore();
+  }
+  return f;
+}
+/* cola a foto virada: só o pedaço de d0 a d1 abaixo do pé e até lado para cada lado do meio */
+function colaFoto(c, v, a, d0, d1, lado) {
+  const m = c.getTransform(),
+    q = m.a,
+    f = !m.b && !m.c && m.d === q && fotoDe(v, q);
+  if (!f) return;
+  const y0 = Math.round(d0 * q),
+    y1 = Math.min(f.h, Math.round(d1 * q)),
+    x0 = Math.max(0, Math.round((ESP_L / 2 - lado) * q)),
+    l = f.w - x0 * 2,
+    liso = c.imageSmoothingEnabled;
+  if (y1 <= y0) return;
+  c.globalAlpha = a;
+  c.imageSmoothingEnabled = false;
+  c.setTransform(1, 0, 0, -1, Math.round((v.x - ESP_L / 2) * q + m.e) + x0, Math.round((v.pe - 3) * q + m.f) + y1);
+  c.drawImage(f.c, x0, f.h - y1, l, y1 - y0, 0, 0, l, y1 - y0);
+  c.setTransform(m.a, 0, 0, m.d, m.e, m.f);
+  c.imageSmoothingEnabled = liso;
+  c.globalAlpha = 1;
+}
 function vira(c, v, a, corta) {
   c.save();
   corta(c);
   c.clip();
-  c.transform(1, 0, 0, -1, 0, v.pe * 2);
-  c.globalAlpha = a;
-  v.faz(c, a);
+  colaFoto(c, v, a, 0, ESP_A, ESP_L / 2);
   c.restore();
 }
 function refletePocas(c, L, V, max) {
@@ -494,10 +567,7 @@ function refleteLiso(c, V, max, a = 0.12) {
   let n = 0;
   for (const v of V) {
     if (++n > max) break;
-    vira(c, v, a, g => {
-      g.beginPath();
-      g.rect(v.x - 40, v.pe - 3, 80, 46);
-    });
+    colaFoto(c, v, a, 0, 46, 40);
   }
 }
 /* água do mapa: rio, lago, esgoto */
@@ -543,7 +613,7 @@ function halo(c, o, b) {
   c.globalCompositeOperation = 'lighter';
   c.setTransform(1, 0, 0, 1, 0, 0);
   carimba(c, m, cor, b.cx, b.foot - b.h * 0.45, r, 1, 0.09 + 0.025 * Math.sin(now / 700 + b.x));
-  c.setTransform(m);
+  c.setTransform(m.a, m.b, m.c, m.d, m.e, m.f);
   c.globalAlpha = 1;
   c.globalCompositeOperation = 'source-over';
   c.imageSmoothingEnabled = liso;
@@ -627,7 +697,7 @@ function luzNoChao(c, mons) {
     if (x < camX - r || x > camX + vw + r || y < camY - r || y > camY + vh + r || a < 0.01) continue;
     carimba(c, M, cor, x, y, r, 0.6, a);
   }
-  c.setTransform(M);
+  c.setTransform(M.a, M.b, M.c, M.d, M.e, M.f);
   c.globalAlpha = 1;
   c.globalCompositeOperation = 'source-over';
   c.imageSmoothingEnabled = liso;
@@ -635,9 +705,9 @@ function luzNoChao(c, mons) {
 
 export {
   carimba,
+  colaFoto,
   emite,
   MON_LUZ,
-  vira,
   sorte,
   forca,
   enfeitaDungeon,

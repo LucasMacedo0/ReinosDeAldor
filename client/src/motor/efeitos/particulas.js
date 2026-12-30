@@ -32,7 +32,12 @@ function hexA(h, a) {
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
+/* v182: on = o reflexo de alguém está sendo fotografado: a arma e o traje não soltam faísca uma segunda vez.
+   f = parte das faíscas de enfeite que sai neste quadro. O sorteio delas é feito a cada quadro: num monitor de 144 saíam mais que o
+   dobro de brasas e bolhas do que num de 60, e elas mesmas derrubavam o FPS. Agora todo mundo vê a quantidade dos 60 */
+const FOTO = { on: 0, f: 1 };
 function part(o) {
+  if (FOTO.on || (FOTO.f < 1 && Math.random() > FOTO.f)) return;
   if (typeof GFX !== 'undefined' && gq().pskip && !o.keep && Math.random() < gq().pskip) return;
   FX.parts.push({
     x: 0,
@@ -463,6 +468,32 @@ function drawDecals(c) {
     c.restore();
   }
 }
+/* bolha pronta, uma imagem para cada tamanho (de quarto em quarto de ponto) e cor */
+const BOLHAS = new Map();
+function bolhaTex(dentro, fora, n) {
+  const k = dentro + fora + n;
+  let q = BOLHAS.get(k);
+  if (q) return q;
+  if (BOLHAS.size > 300) BOLHAS.clear();
+  const s = n / 4,
+    l = Math.ceil(s + 1) * 2;
+  q = document.createElement('canvas');
+  q.width = q.height = l * 4;
+  const g = q.getContext('2d');
+  g.scale(4, 4);
+  g.translate(l / 2, l / 2);
+  g.fillStyle = dentro;
+  g.beginPath();
+  g.arc(0, 0, s, 0, 7);
+  g.fill();
+  g.strokeStyle = fora;
+  g.stroke();
+  g.globalAlpha = 0.8;
+  g.fillStyle = '#ffffff';
+  g.fillRect(-s * 0.45, -s * 0.5, Math.max(1, s * 0.35), Math.max(1, s * 0.35));
+  BOLHAS.set(k, q);
+  return q;
+}
 function drawFX(c) {
   c.save();
   for (const r of FX.rings) {
@@ -674,16 +705,8 @@ function drawFX(c) {
       c.fill();
     } else if (p.shape === 'bubble') {
       c.globalAlpha = Math.min(1, a * 1.3);
-      c.fillStyle = p.col2 || p.col;
-      c.beginPath();
-      c.arc(p.x, p.y, s, 0, 7);
-      c.fill();
-      c.strokeStyle = p.col;
-      c.lineWidth = 1;
-      c.stroke();
-      c.fillStyle = '#ffffff';
-      c.globalAlpha *= 0.8;
-      c.fillRect(p.x - s * 0.45, p.y - s * 0.5, Math.max(1, s * 0.35), Math.max(1, s * 0.35));
+      const im = bolhaTex(p.col2 || p.col, p.col, Math.max(1, Math.round(s * 4)));
+      c.drawImage(im, p.x - im.width / 8, p.y - im.width / 8, im.width / 4, im.width / 4);
       if (p.t > p.life - dt * 1.5 && !p.pop) {
         p.pop = 1;
         burst(p.x, p.y, { n: 4, col: p.col, spd: 50, life: 300, size: 2, shape: 'spark' });
@@ -1437,6 +1460,7 @@ const FXP = {
 export {
   rnd,
   part,
+  FOTO,
   ecen,
   glowTex,
   beam,

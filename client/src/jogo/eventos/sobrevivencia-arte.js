@@ -651,7 +651,7 @@ export function svLuzes(g, palco, ox, oy, vw, vh) {
       firme,
     );
   }
-  g.setTransform(M);
+  g.setTransform(M.a, M.b, M.c, M.d, M.e, M.f);
   g.imageSmoothingEnabled = true;
   const A1 = palco.ar;
   for (const p of A1.L) {

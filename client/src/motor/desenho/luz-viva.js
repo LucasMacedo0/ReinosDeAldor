@@ -12,7 +12,7 @@ import { T } from '../../core/util.js';
 import { MAP, MONS, WX, now, camX, camY, vw, vh } from '../../core/estado.js';
 import { brilhoTex, CELULAR } from './carimbos.js';
 import { chaoObj, drawObj, luzesDe, objBox, objSrc } from './objetos.js';
-import { carimba, emite, forca, MON_LUZ, sorte, vira } from './atmosfera.js';
+import { carimba, colaFoto, emite, forca, MON_LUZ, sorte } from './atmosfera.js';
 import { floorAt } from './chao.js';
 import { pos } from '../../jogo/mundo/mapas.js';
 
@@ -75,15 +75,8 @@ function refleteChao(c, V, max) {
     const preso = ty + 1 >= M.H || M.blk[(ty + 1) * M.W + tx],
       h = preso ? Math.max(8, (ty + 1) * T - v.pe + 6) : 44,
       h1 = Math.min(h, 22);
-    vira(c, v, a, g => {
-      g.beginPath();
-      g.rect(v.x - 40, v.pe - 3, 80, h1);
-    });
-    if (h > h1 && n < 4)
-      vira(c, v, a * 0.45, g => {
-        g.beginPath();
-        g.rect(v.x - 40, v.pe - 3 + h1, 80, h - h1);
-      });
+    colaFoto(c, v, a, 0, h1, 40);
+    if (h > h1 && n < 4) colaFoto(c, v, a * 0.45, h1, h, 40);
     if (++n >= max) return;
   }
 }
@@ -374,7 +367,7 @@ function brilhoVivo(c) {
     carimba(c, m, cor, x + 16, y + 8, 26 * Math.min(1.8, e.scale || 1), 1.1, 0.13);
     if (++n >= max) break;
   }
-  c.setTransform(m);
+  c.setTransform(m.a, m.b, m.c, m.d, m.e, m.f);
   c.globalAlpha = 1;
   if (GIG.brilho) for (const e of MONS) if (e.gig) GIG.brilho(c, e);
   c.globalAlpha = 1;

@@ -1,5 +1,6 @@
 import '../personagem/aparencia.js'; // ordem de carga
 import { now } from '../../core/estado.js';
+import { semPlaca } from './quadro.js';
 /* =====================================================================
    DESENHO RÁPIDO — guarda prontos os desenhos que antes eram refeitos a
    cada quadro (luzes, brilhos, nomes, sombras, bichos congelados).
@@ -74,16 +75,26 @@ function naEscala(im, w, h) {
 /* v166: cola um pedaço de imagem que já foi esticado para o tamanho exato da tela. O desenho é o mesmo; o que muda é que a
    conta de esticar é feita uma vez só, e não em todo quadro. Vale quando o zoom está parado e não há giro nem espelho.
    No celular e no Safari a placa de vídeo já estica de graça: lá continua direto */
-const COLA = { q: 0, n: 0, ok: false, M: new Map(), visto: new Map(), f: 0, px: 0, max: 24e6, v: 0 };
+const COLA = { reto: false, q: 0, n: 0, ok: false, M: new Map(), visto: new Map(), f: 0, px: 0, max: 24e6, v: 0 };
 function colaQuadro(q) {
   COLA.f++;
   if (q !== COLA.q) {
     COLA.visto.clear();
     COLA.q = q;
     COLA.n = 0;
-    COLA.ok = false;
+    COLA.ok = COLA.reto = false;
     if (COLA.px > 6e6) colaSolta();
-  } else if (!COLA.ok && ++COLA.n > 3) COLA.ok = !CELULAR && !APPLE;
+  } else if (!COLA.ok && ++COLA.n > 3) {
+    COLA.ok = guardaPronta();
+    COLA.reto = !COLA.ok && !CELULAR && !APPLE;
+  }
+}
+/* v182: imagem pronta no tamanho exato só compensa quando é o processador que desenha. Com placa de vídeo, esticar sai de graça, e
+   cada imagem guardada é mais uma para criar e mais uma troca para a placa: as lutas ficavam mais lentas, e não mais rápidas */
+let PRONTA = null;
+function guardaPronta() {
+  if (PRONTA == null) PRONTA = !CELULAR && !APPLE && semPlaca();
+  return PRONTA;
 }
 function colaSolta(parte = 1) {
   let n = Math.ceil(COLA.M.size * parte);
@@ -140,17 +151,34 @@ function colaTorta(c, m, im, sx, sy, sw, sh, x, y, w, h) {
   c.imageSmoothingEnabled = false;
   c.drawImage(q, Math.round(m.a * x + m.c * y + m.e + px), Math.round(m.b * x + m.d * y + m.f + py));
   c.imageSmoothingEnabled = liso;
-  c.setTransform(m);
+  c.setTransform(m.a, m.b, m.c, m.d, m.e, m.f);
 }
-/* só vale guardar o que volta em outro quadro com o mesmo tamanho: o que cresce ou gira sem parar nunca se repete */
+/* só vale guardar o que volta em outros quadros com o mesmo tamanho: o que cresce ou gira sem parar passa dois ou três quadros
+   igual e nunca mais se repete. v182: guardar isso criava 3 imagens novas por quadro na luta, mais caro que desenhar direto */
 function jaVisto(k) {
   const f = COLA.visto.get(k);
-  if (f !== undefined) return f !== COLA.f;
+  if (f && f.f === COLA.f) return f.n > 5;
+  if (f) {
+    f.f = COLA.f;
+    return ++f.n > 5;
+  }
   if (COLA.visto.size > 4000) COLA.visto.clear();
-  COLA.visto.set(k, COLA.f);
+  COLA.visto.set(k, { f: COLA.f, n: 1 });
   return false;
 }
 function cola(c, im, sx, sy, sw, sh, x, y, w, h) {
+  if (!COLA.ok && COLA.reto && w > 0 && h > 0) {
+    /* com placa de vídeo: direto, mas nos mesmos pontos inteiros da tela, para o desenho sair igual */
+    const m = c.getTransform();
+    if (!m.b && !m.c && m.a === COLA.q && m.d === COLA.q) {
+      const X = Math.round(x * m.a + m.e),
+        Y = Math.round(y * m.d + m.f),
+        W = Math.round((x + w) * m.a + m.e) - X,
+        H = Math.round((y + h) * m.d + m.f) - Y;
+      if (W > 0 && H > 0) c.drawImage(im, sx, sy, sw, sh, (X - m.e) / m.a, (Y - m.f) / m.d, W / m.a, H / m.d);
+      return;
+    }
+  }
   if (!COLA.ok || w <= 0 || h <= 0) return c.drawImage(im, sx, sy, sw, sh, x, y, w, h);
   const m = c.getTransform();
   if (m.b || m.c || m.a !== COLA.q || m.d !== COLA.q) return colaTorta(c, m, im, sx, sy, sw, sh, x, y, w, h);
@@ -187,7 +215,7 @@ function cola(c, im, sx, sy, sw, sh, x, y, w, h) {
   if (liso) c.imageSmoothingEnabled = false;
   c.drawImage(q, X, Y);
   if (liso) c.imageSmoothingEnabled = true;
-  c.setTransform(m);
+  c.setTransform(m.a, m.b, m.c, m.d, m.e, m.f);
 }
 setInterval(() => COLA.v++, 1000);
 /* imagem pronta que o próprio desenho pinta (árvore inclinada pelo vento, tufo de capim): fn(g) desenha uma vez, depois é só colar */
@@ -240,9 +268,13 @@ function comLuz(im, luz) {
   c = document.createElement('canvas');
   c.width = im.width;
   c.height = im.height;
-  const g = c.getContext('2d');
-  g.drawImage(im, 0, 0);
-  const d = g.getImageData(0, 0, c.width, c.height),
+  /* a conta é feita num rascunho da memória comum: ler de volta da placa de vídeo parava o jogo no meio da luta */
+  const r = document.createElement('canvas');
+  r.width = im.width;
+  r.height = im.height;
+  const t = r.getContext('2d', { willReadFrequently: true });
+  t.drawImage(im, 0, 0);
+  const d = t.getImageData(0, 0, c.width, c.height),
     b = d.data,
     f = 1 + luz;
   for (let j = 0; j < b.length; j += 4) {
@@ -265,7 +297,7 @@ function comLuz(im, luz) {
       b[j + 3] = a * q;
     }
   }
-  g.putImageData(d, 0, 0);
+  c.getContext('2d').putImageData(d, 0, 0);
   c._u = COLA.v;
   COM_LUZ.M.set(k, c);
   COM_LUZ.px += c.width * c.height;
@@ -328,7 +360,7 @@ function colaGiro(c, im, x, y, rot, raio) {
   c.imageSmoothingEnabled = false;
   c.drawImage(q, Math.round(x * m.a + m.e - D / 2), Math.round(y * m.d + m.f - D / 2));
   c.imageSmoothingEnabled = liso;
-  c.setTransform(m);
+  c.setTransform(m.a, m.b, m.c, m.d, m.e, m.f);
 }
 /* brilho redondo somado à tela: g já está em pontos da tela, com 'lighter' ligado. Com o zoom mexendo o tamanho muda a cada
    quadro: aí não vale a pena guardar */
@@ -339,7 +371,7 @@ const zoomFirme = q => {
   return ok;
 };
 function brilhaEm(g, im, x, y, w, h, firme) {
-  if (firme) {
+  if (firme && guardaPronta()) {
     const c = naEscala(im, w, h);
     g.imageSmoothingEnabled = false;
     g.drawImage(c, Math.round(x), Math.round(y));
@@ -389,7 +421,7 @@ class LuzGrande {
 }
 /* escuridão dos eventos (Traidor e Labirinto): im cobre o mundo a partir de (ox, oy) e mede larg × alt */
 function escuroNaTela(G, g, im, ox, oy, larg, alt) {
-  if (CELULAR || APPLE) {
+  if (!guardaPronta()) {
     g.imageSmoothingEnabled = true;
     g.drawImage(im, ox, oy, larg, alt);
     return;
@@ -519,6 +551,7 @@ const tampa = (el, v) => {
 };
 
 export {
+  guardaPronta,
   sombraTex,
   TINGIDA,
   ECON,

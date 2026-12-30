@@ -862,7 +862,52 @@ function pos88(row, col) {
   return [d, A[g[0] === 'wa' && col > 8 ? 0 : Math.min(A.length - 1, col)]];
 }
 /* ---------- capa: 9 gomos de pano com onda própria; anda, ela puxa para trás ---------- */
+/* v182: a capa são 12 a 15 recortes de pano por pessoa, e recorte é o desenho mais caro para a placa de vídeo. Agora ela é pintada
+   30 vezes por segundo numa folha da própria pessoa e colada nos outros quadros. O balanço é lento: a passada muda a cada 70 ms */
+const CAPAS = new WeakMap();
 function capa88(c, e, h, X, Y, sc, d, o, alpha) {
+  const m = e.pv ? null : c.getTransform(),
+    q = m && m.a;
+  if (!m || m.b || m.c || m.d !== q || !(q * sc > 0.5) || q * sc > 8) return capaPinta(c, e, h, X, Y, sc, d, o, alpha);
+  const W = Math.ceil(64 * sc * q),
+    H = Math.ceil(46 * sc * q);
+  let f = CAPAS.get(e);
+  if (!f) {
+    const k = document.createElement('canvas');
+    CAPAS.set(e, (f = { c: k, g: k.getContext('2d'), t: -1 }));
+  }
+  if (f.q !== q || f.sc !== sc) {
+    f.c.width = W;
+    f.c.height = H;
+    f.q = q;
+    f.sc = sc;
+    f.t = -1;
+  }
+  const anda = !!(e.moving && now - e.mt < e.dur);
+  if (f.t < 0 || now - f.t >= 33 || now < f.t || f.d !== d || f.id !== h.id || f.anda !== anda) {
+    const g = f.g;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, W, H);
+    /* o meio da folha é o X da pessoa; a linha do pé fica 34 pontos abaixo do topo dela */
+    g.setTransform(q, 0, 0, q, W / 2, 34 * sc * q);
+    capaPinta(g, e, h, 0, 0, sc, d, [0, 0, 0, 0], 1);
+    Object.assign(f, { t: now, d, id: h.id, anda });
+  }
+  const liso = c.imageSmoothingEnabled,
+    a = c.globalAlpha;
+  c.globalAlpha = alpha;
+  c.imageSmoothingEnabled = false;
+  c.drawImage(
+    f.c,
+    (Math.round((X + o[2] * sc) * q + m.e - W / 2) - m.e) / q,
+    (Math.round((Y + o[3] * sc - 34 * sc) * q + m.f) - m.f) / q,
+    W / q,
+    H / q,
+  );
+  c.imageSmoothingEnabled = liso;
+  c.globalAlpha = a;
+}
+function capaPinta(c, e, h, X, Y, sc, d, o, alpha) {
   const anda = e.moving && now - e.mt < e.dur,
     t = now / (anda ? 120 : 430) + (e.ph || 0) * 3,
     f = h.f,

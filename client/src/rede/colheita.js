@@ -132,11 +132,30 @@ function recebeOficio(d, auto) {
 }
 ENTREGA.of = (r, o) => r.d && recebeOficio(r.d, o.auto);
 
+/* v182: a ficha só é salva de novo se o herói mudou desde a última vez, ou depois de um minuto. Sem isso, quem estava fraco para o lugar salvava a conta
+   inteira a cada pacote de monstros, e o jogo dava trancos */
+const fichaDe = c => {
+  const E = c.eq || {};
+  let k = c.id + '|' + c.lvl + '|' + c.spec;
+  for (const s in E)
+    if (E[s]) k += '|' + E[s].uid + '+' + (E[s].ref || 0) + '/' + (E[s].enc ? JSON.stringify(E[s].enc) : '');
+  return k;
+};
+let fichaSalva = '',
+  fichaT = 0;
 function colheChega(m) {
   const q = COL.ida;
   if (!q || m.i !== q.o.i) return;
   if (m.fraco && !q.o.v && q.ch === CH) {
     q.o.v = 1;
+    const k = fichaDe(CH);
+    if (k === fichaSalva && Date.now() - fichaT < 60e3) {
+      q.t = Date.now();
+      SORTE.manda(q.o);
+      return;
+    }
+    fichaSalva = k;
+    fichaT = Date.now();
     q.t = Date.now() + 9000;
     CLOUD.dirty = true;
     Promise.resolve(cloudFlush()).finally(() => {

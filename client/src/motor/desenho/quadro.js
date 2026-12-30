@@ -7,6 +7,7 @@ import { CH, ACCT, ADMF } from '../../servicos/conta.js';
 import { QUESTS } from '../../dados/chefes.js';
 import { GATHER, PETS } from '../../dados/itens.js';
 import {
+  dt,
   now,
   P,
   ch_,
@@ -41,6 +42,7 @@ import {
   $set_cw,
 } from '../../core/estado.js';
 import {
+  guardaPronta,
   colaQuadro,
   brilhoTex,
   luzTex,
@@ -90,7 +92,7 @@ import {
   sombrasProntas,
   tempestade,
 } from './natureza.js';
-import { FX, drawFX, rnd, part, ecen, drawDecals } from '../efeitos/particulas.js';
+import { FOTO, FX, drawFX, rnd, part, ecen, drawDecals } from '../efeitos/particulas.js';
 import { drawAnims, animLights } from '../efeitos/animacoes.js';
 import { cityZone } from '../../jogo/mundo/cidades.js';
 import { pos } from '../../jogo/mundo/mapas.js';
@@ -662,7 +664,7 @@ function reflexos(c, list, pocas) {
       !e.lift &&
       !(e.M && e.M.fly)
     )
-      V.push({ eu: e === P, x: x + 16, pe: y + T - 2, faz: (g, a) => drawSprite(g, e, x, y, a) });
+      V.push({ e, eu: e === P, x: x + 16, pe: y + T - 2, faz: (g, a) => drawSprite(g, e, x, y, a) });
   /* o herói vem primeiro: se o limite acabar, é o reflexo dos outros que falta */
   V.sort((a, b) => (b.eu | 0) - (a.eu | 0));
   const max = f === 2 ? (CELULAR ? 3 : 8) : 2;
@@ -700,6 +702,8 @@ function render() {
     fy += cg[1];
   }
   novoQuadro();
+  const enfeite = Math.min(1, dt / 16.7);
+  FOTO.f = enfeite;
   const W = MAP.W * T,
     H = MAP.H * T;
   /* v79: o herói fica no centro do espaço livre entre os painéis, e perto da borda a câmera continua andando para ele não entrar embaixo de nada */
@@ -790,6 +794,7 @@ function render() {
   correnteza(ctx);
   marcas(ctx);
   pingos(ctx);
+  FOTO.f = 1;
   drawDecals(ctx);
   if (typeof drawAnims === 'function') drawAnims(ctx, 'g');
   drawCrops(ctx);
@@ -866,6 +871,7 @@ function render() {
     sombraDeGente(ctx, V);
     capimVivo(ctx, V);
   }
+  FOTO.f = enfeite;
   for (const it of list) {
     if (it.qp) {
       drawQPortal(ctx, it.qp);
@@ -985,7 +991,7 @@ function render() {
   /* na Baixa do celular a luz é refeita a cada 4 quadros e o clarão das magias não força uma luz nova por quadro. Ela vai direto
      para a tela: com placa de vídeo, a cópia grande (LuzGrande) é uma passada a mais */
   const pobre = CELULAR && GFX.lvl === 'baixa',
-    grande = !CELULAR && !APPLE,
+    grande = guardaPronta(),
     cl = pobre ? 0 : clarao(); // relâmpago: o escuro abre por um instante
   const novaLuz =
     !dia &&
@@ -1148,6 +1154,7 @@ function render() {
       y = MAP.exit[1] * T + 20;
     part({ x: x + rnd(-12, 12), y, vy: rnd(-50, -20), life: 800, s0: 5, col: '#9fd0ff' });
   }
+  FOTO.f = 1;
   brilhoVivo(ctx);
   raios(ctx, list);
   feixes(ctx);

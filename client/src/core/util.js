@@ -6,6 +6,17 @@ import { ADMF } from '../servicos/conta.js';
    NÚCLEO: utilidades, fórmulas de progressão, atributos, itens e saves
    ===================================================================== */
 const $ = id => document.getElementById(id);
+/* v182: esconder o que já está escondido fazia o navegador refazer a conta dos painéis umas 40 vezes por segundo */
+if (typeof HTMLElement !== 'undefined') {
+  const h = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'hidden');
+  if (h && h.set)
+    Object.defineProperty(HTMLElement.prototype, 'hidden', {
+      ...h,
+      set(v) {
+        if (typeof v !== 'boolean' || v !== this.hasAttribute('hidden')) h.set.call(this, v);
+      },
+    });
+}
 const esc = s =>
   String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
