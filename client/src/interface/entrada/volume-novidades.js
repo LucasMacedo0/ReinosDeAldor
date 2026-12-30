@@ -89,6 +89,15 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    181,
+    'Prêmios dados pelo servidor',
+    [
+      'Experiência, ouro, itens, gemas e peças de pet de cada monstro agora são calculados pelo servidor. Os valores e as chances são os mesmos.',
+      'Mineração, coleta, horta, pesca, porão e baús também.',
+      'Colheita ou baú aberto na hora em que a internet cai não se perde: chega quando a conexão volta.',
+    ],
+  ],
+  [
     180,
     'Itens feitos pelo servidor',
     [

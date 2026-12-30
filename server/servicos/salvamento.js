@@ -25,7 +25,7 @@ import { dgEditada, eventoDe, lojasEditadas } from '../persistencia/mundo-db.js'
 import { confere } from './conferencia.js';
 import { metaOf } from './conta.js';
 import { somaGuilda } from './guilda.js';
-import { selosDe } from './selo.js';
+import { seloCobra, selosDe } from './selo.js';
 import { ofensa } from './moderacao.js';
 import { mundo } from './mundo-vivo.js';
 import { DGN, andarMax, confereJogo, proprio, srvDe } from './progresso.js';
@@ -160,6 +160,7 @@ function checkChar(c, r, now, x) {
       lojas: x.lojas,
       cassino: cas,
       selo: x.selo,
+      cl: x.cl,
       ajuda: x.ajuda,
       amigo: x.amigo,
       andarMax: (k, l) => andarMax(k, l, x.ed),
@@ -410,8 +411,11 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
         antS = r ? JSON.parse(r.data) : null;
       } catch (e) {}
       const selo = await selosDe(env, uid, c, antS, srvDe(r), now);
+      /* null = o mundo não respondeu: vale a conta antiga, pelo ritmo máximo do lugar */
+      const co = seloCobra(env, now) ? await mundo(env, { act: 'colhido', uid, cid: c.id }) : {};
       K = checkChar(c, r, now, {
         selo,
+        cl: 'cl' in co ? co.cl || ['', 0, 0] : null,
         ed,
         ev,
         lojas,

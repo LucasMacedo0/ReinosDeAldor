@@ -1,4 +1,5 @@
 import './pesca.js'; // ordem de carga
+import { oficio } from '../../rede/colheita.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { T, ri, clamp } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
@@ -54,19 +55,31 @@ function waterPlot(i) {
     saveAcct();
   }
 }
-function harvestPlot(i) {
+function harvestPlot(i, veio) {
   if (VIS) return null; // a horta da visita é do dono
   const F = farm(),
     p = F.plots[i];
   if (!p || plotStage(p) < 1) return null;
   const S = SEEDS.find(x => x.id === p.s),
     pr = CH.prof.erva;
-  const n = ri(S.da[1], S.da[2]) + Math.floor(pr.l / 20);
-  CH.mats[S.da[0]] = (CH.mats[S.da[0]] || 0) + n;
+  const nd = MAP && MAP.nodes.find(q => q.k === 'horta' && q.i === i),
+    n = S.da[1] + Math.floor(pr.l / 20); // o mínimo garantido; o número certo vem do servidor
+  oficio('hor', { s: S.id }, d => {
+    if (veio) veio(d);
+    if (d.volta) CH.seeds[S.id] = (CH.seeds[S.id] || 0) + 1; // às vezes devolve uma semente
+    if (nd)
+      TX.push(
+        {
+          x: nd.x * T + 16,
+          y: nd.y * T - 10,
+          t: `+${d.mats[S.da[0]]} ${MATS[S.da[0]].n}`,
+          c: S.cor,
+          t0: now,
+        },
+        { certo: 1 },
+      );
+  });
   F.plots[i] = null;
-  if (Math.random() < 0.35) {
-    CH.seeds[S.id] = (CH.seeds[S.id] || 0) + 1;
-  } // às vezes devolve uma semente
   pr.x += 6 + Math.round(S.min / 4);
   while (pr.x >= profXp(pr.l)) {
     pr.x -= profXp(pr.l);
@@ -77,11 +90,9 @@ function harvestPlot(i) {
   tpEv('colheita');
   storyEvent('colher');
   sfx('harvest');
-  const nd = MAP && MAP.nodes.find(q => q.k === 'horta' && q.i === i);
   if (nd) {
     const x = nd.x * T + 16,
       y = nd.y * T + 10;
-    TX.push({ x, y: y - 20, t: `+${n} ${MATS[S.da[0]].n}`, c: S.cor, t0: now });
     burst(x, y, { n: 16, col: [S.cor, '#ffffff', S.folha], spd: 90, life: 700, size: 5, up: 60 });
   }
   return { S, n };

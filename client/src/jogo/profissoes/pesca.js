@@ -1,4 +1,5 @@
 import '../heroi/grupo.js'; // ordem de carga
+import { oficio } from '../../rede/colheita.js';
 import { fmt, ri, clamp } from '../../core/util.js';
 import '../../regras/itens.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
@@ -76,6 +77,26 @@ function startFishing(node) {
     hold: false,
     nextMove: 0,
   };
+  /* quem decide o peixe é o servidor: a resposta chega antes da fisgada. O sorteado aqui só segura o lugar */
+  if (window.ONLINE) {
+    const g = FISHG;
+    g.espera = 1;
+    oficio(
+      'isca',
+      { cid: MAP.id || 'aurora', sorte: g.sorte, noite: isNight() ? 1 : 0 },
+      d => {
+        g.f = g.f.ev ? g.f : FISH.find(q => q.id === d.peixe) || g.f;
+        g.espera = 0;
+      },
+      {
+        falhou: () => {
+          if (FISHG !== g || g.f.ev) return;
+          log('Sem conexão com o servidor: a pescaria parou.', 'w');
+          endFishing();
+        },
+      },
+    );
+  }
   if (CH.bait && CH.bait.n > 0) {
     CH.bait.n--;
     if (!CH.bait.n) log('Suas iscas acabaram.', 'w');
@@ -89,7 +110,7 @@ function updFishing() {
   if (g.map !== MAP || g.ch !== CH || P.dead) return endFishing(); // trocou de lugar ou de personagem: a linha fica para trás
   const k = dt / 1000;
   if (g.st === 'cast') {
-    if (now - g.t0 > g.wait) {
+    if (now - g.t0 > g.wait && (!g.espera || g.f.ev)) {
       g.st = 'reel';
       g.t0 = now;
       sfx('splash');
@@ -130,29 +151,29 @@ function updFishing() {
   }
 }
 function catchFish() {
-  const g = FISHG,
-    f = g.f,
-    L = g.sorte ?? fishLuck();
+  const g = FISHG;
+  if (g.puxou) return;
+  g.puxou = 1;
   g.st = 'won';
   g.t0 = now;
-  const kg = +(
-    f.kg[0] +
-    (f.kg[1] - f.kg[0]) * Math.min(1, Math.pow(Math.random(), 2.2 - Math.min(1.2, L / 150)))
-  ).toFixed(2);
+  oficio('pes', {}, d => FISHG === g && pescou(g, d), {
+    guardado: { peixe: g.f.id, sorte: g.sorte ?? fishLuck() },
+    falhou: () => FISHG === g && (log('O servidor não confirmou este peixe. Tente de novo.', 'w'), endFishing()),
+  });
+}
+function pescou(g, d) {
+  const f = g.f;
+  const kg = d.kg;
   g.kg = kg;
   const rec = CH.fish[f.id] || (CH.fish[f.id] = { n: 0, best: 0, have: 0 });
   rec.n++;
   g.record = kg > rec.best && rec.n > 1;
   if (kg > rec.best) rec.best = kg;
   if (f.tesouro) {
-    const gold = Math.floor((500 + CH.lvl * 120) * (1 + Math.random()));
-    CH.gold += gold;
-    giveGem(ri(1, 3));
-    g.extra = `+${fmt(gold)} ouro e uma gema`;
+    g.extra = `+${fmt(d.ouro)} ouro e uma gema`;
     sfx('coins');
   } else if (!f.lixo) {
     rec.have++;
-    CH.mats[f.id] = (CH.mats[f.id] || 0) + 1;
   }
   const pr = CH.prof.pesca;
   pr.x += 8 + f.r * 14;

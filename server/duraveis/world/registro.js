@@ -73,6 +73,7 @@ export const Registro = {
     for (const [k, v] of await S.list({ prefix: 'ep' })) if (t - ((v && v.t) || 0) > DIA) fora.push(k);
     for (const [k, v] of await S.list({ prefix: 'evp' }))
       if (!(Array.isArray(v) && v.some(q => t - q.em < 7 * DIA))) fora.push(k);
+    for (const [k, v] of await S.list({ prefix: 'cl' })) if (t - ((v && v.t) || 0) > 7 * DIA) fora.push(k); // o salvamento já contou
     for (const [k, v] of await S.list({ prefix: 'hf' })) if (t - v > DIA) fora.push(k);
     for (const [k, v] of await S.list({ prefix: 'cv' })) if (!(t - v < 36e5)) fora.push(k); // convite de grupo que ninguém aceitou
     for (let i = 0; i < fora.length; i += 128) await S.delete(fora.slice(i, i + 128));

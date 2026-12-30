@@ -1,0 +1,224 @@
+/* COLHEITA (v181): o prêmio de cada monstro sai daqui. O jogo manda os monstros que caíram, em pacotes de um segundo; o servidor
+   confere o lugar, o nível e se o herói dá conta desse ritmo, sorteia o saque e devolve experiência, ouro e itens já prontos.
+   Tudo o que foi dado soma numa conta (a.cl = [época, experiência, riqueza]) e o salvamento só aceita o que está nela. */
+import {
+  DG_NV,
+  DG_XP,
+  GEMS,
+  MONSTERS,
+  OURO_DG,
+  POUCO,
+  dgPorNivel,
+  dgSorteia,
+  genItem,
+  itemValue,
+  monStats,
+  petVenda,
+  xpPenalty,
+  ficha,
+} from '../../regras.js';
+import { petPecaNova } from '../../../client/src/compartilhado/oficina-regras.js';
+import { dgEditada, eventoDe } from '../../persistencia/mundo-db.js';
+import { MINA, lugar, matador } from '../../servicos/conferencia/ritmo.js';
+import { vItem, vMat } from '../../servicos/conferencia/valor.js';
+import { DGN, proprio, srvDe } from '../../servicos/progresso.js';
+import { sela, selaPet } from '../../servicos/selo.js';
+
+const SOLTOS = new Set(['fora', 'estrada']), // monstros do mundo aberto: não há dungeon aberta
+  LOTE = 40,
+  FICHA_MS = 45e3;
+const cl = (v, a, b) => (v > a ? (v < b ? v : b) : a), // número estranho cai no mínimo
+  um = L => L[Math.floor(Math.random() * L.length)],
+  ri = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
+/* balde que enche com o tempo: devolve quantos ainda cabem */
+function balde(B, k, t, porS, max) {
+  const q = B[k] || (B[k] = [max, t]);
+  q[0] = Math.min(Math.max(max, porS * 90), q[0] + (Math.max(0, t - q[1]) / 1000) * porS);
+  q[1] = t;
+  return q;
+}
+
+export const mensagensColheita = {
+  async mt({ ws, a, m, t, save }) {
+    if (!a.name || !a.cid) return;
+    const C = (this.colh = this.colh || new Map()),
+      id = m.i | 0;
+    let q = C.get(a.uid);
+    if (!q || q.cid !== a.cid) C.set(a.uid, (q = { cid: a.cid, B: {}, t: 0, id: 0, r: null }));
+    /* o pacote já chegou antes e só a resposta se perdeu: manda a mesma resposta */
+    if (id && id === q.id && !(q.r && q.r.fraco && m.v)) {
+      if (q.r) this.send(ws, q.r);
+      return;
+    }
+    q.id = id;
+    q.r = null;
+    const r = await this.colheFaz(a, m, t, q);
+    /* enquanto esperava o banco, um baú ou um minério pode ter entrado na conta */
+    const ja = (ws.deserializeAttachment() || {}).cl;
+    if (ja) {
+      a.cl = [ja[0], ja[1] + r.vx, ja[2] + r.vw];
+    } else if (a.cl && a.cl[0] === r.ep[0]) {
+      a.cl[1] += r.vx;
+      a.cl[2] += r.vw;
+    } else a.cl = [r.ep[0], r.vx, r.vw];
+    save();
+    q.r = { t: 'mtr', i: id, ...r.d };
+    this.send(ws, q.r);
+  },
+};
+
+export const Colheita = {
+  /* ficha do personagem salvo: relida de tempos em tempos, para o nível e o equipamento acompanharem */
+  async colheFicha(a, q, t) {
+    if (q.f && t - q.t < FICHA_MS) return q.f;
+    const r = await this.env.DB.prepare('SELECT data, srv, lvl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0')
+      .bind(a.uid, a.cid)
+      .first();
+    if (!r) return null;
+    const c = JSON.parse(r.data);
+    q.f = ficha(c);
+    q.c = { prof: c.prof || {}, pic: Math.max(0, Math.min(5, ((c.tools || {}).picareta || 0) | 0)), rod: c.rod | 0 };
+    q.ct = (srvDe(r).ct || []).some(c => c.u > t);
+    q.t = t;
+    return q.f;
+  },
+  async colheFaz(a, m, t, q) {
+    const d = { x: 0, g: 0, it: [], gm: [], pt: [], mt: {} },
+      nada = { ep: a.cl || [Math.random().toString(36).slice(2, 10)], vx: 0, vw: 0, d };
+    const naCidade = /^c:/.test(a.map || ''),
+      saiu = Array.isArray(a.rx) && a.rx[0] === m.d && t - a.rx[2] < 8000,
+      ONDE = saiu ? a.rx : Array.isArray(a.rn) && !naCidade ? a.rn : null,
+      rn = ONDE ? String(ONDE[0]) : '',
+      p = SOLTOS.has(m.p) && !rn ? m.p : rn;
+    if (!p || !Array.isArray(m.L) || !m.L.length) return nada;
+    if (m.v) q.f = null; // o jogo acabou de salvar o equipamento novo
+    const f = await this.colheFicha(a, q, t);
+    if (!f) return nada;
+    const ed = await dgEditada(this.env),
+      ev = await eventoDe(this.env),
+      lvl = Math.max(1, a.lvl || 1),
+      loc = { id: p, f: SOLTOS.has(p) ? 1 : ONDE[1] },
+      torre = p === 'torre',
+      mina = MINA(p),
+      T = torre ? { q: null, L: lvl, dif: 1, forca: 1 } : lugar(loc, lvl, k => proprio(ed, k) || proprio(DGN, k));
+    if (!T) return nada;
+    /* dungeon mexida pelo ADM tem nível por andar: vale o que o jogo diz, até onde o personagem alcança */
+    const livre = !!(proprio(ed, p) && ed[p][2] === true),
+      Lm = livre ? cl(m.nv, 1, lvl * 1.1 + 10) : torre || mina ? lvl : T.L;
+    /* ritmo: quantos monstros destes o herói derruba por segundo */
+    const ajuda = a.party ? 2 : q.ct ? 1 : 0,
+      k = torre ? 3.2 : matador(f, Lm, T.forca, ajuda),
+      B = balde(q.B, 'k', t, k * 1.25, k ? LOTE : 0),
+      BC = balde(q.B, 'c', t, 0.08, 4),
+      BE = balde(q.B, 'e', t, 0.1, 6),
+      BS = balde(q.B, 's', t, 0.01, 2);
+    /* pela ficha guardada o herói não daria conta deste lugar. Pode ter trocado de equipamento agora há pouco: o jogo salva e pede
+       de novo, uma vez só */
+    if (!k && !m.v) return { ...nada, d: { fraco: 1 } };
+    const mult = {
+      x: cl(m.bx, 0, (f.xp || 0) + 115),
+      g: cl(m.bg, 0, (f.ouro || 0) + 100),
+      mf: cl(m.bm, 0, (f.mf || 0) + 150),
+    };
+    const pm = cl(m.pm, 0.3, a.party ? 0.65 : 1),
+      evx = ev.xp || 1,
+      evg = ev.gold || 1,
+      evd = ev.drop || 1,
+      itens = !!T.q && !!proprio(DG_NV, p);
+    let vw = 0;
+    const da = (r, set, nv) => {
+      const it = genItem(Math.max(1, Math.floor(nv)), a.cls, { r, set });
+      d.it.push(it);
+      vw += Math.max(vItem(it), itemValue(it));
+    };
+    const gema = n => {
+      const g = um(GEMS).id + '_' + n;
+      d.gm.push(g);
+      vw += Math.max(400 * 3 ** (n - 1), (400 + lvl * 60) * 0.25 * 3 ** (n - 1)) * 1.01;
+    };
+    const mat = (key, n) => {
+      d.mt[key] = (d.mt[key] || 0) + n;
+      vw += vMat(key, lvl) * n;
+    };
+    for (const z of m.L.slice(0, LOTE)) {
+      if (!Array.isArray(z) || B[0] < 1) break;
+      B[0]--;
+      const chefe = !!z[1] && BC[0] >= 1,
+        elite = !chefe && z[2] === 1 && BE[0] >= 1,
+        guardiao = z[2] === 2 && BS[0] >= 1,
+        M = proprio(MONSTERS, String(z[0]));
+      if (chefe) BC[0]--;
+      if (elite) BE[0]--;
+      if (guardiao) BS[0]--;
+      /* quanto este monstro pode valer, e o que o jogo diz que ele vale: fica o menor */
+      const s = monStats(
+          M ? String(z[0]) : 'lobo',
+          Lm,
+          chefe,
+          M ? null : { hp: 1, atk: 1, def: 1, gold: 1.6, xp: 1.6 },
+          1,
+        ),
+        base = torre ? POUCO : mina ? 1.2 : T.dif,
+        folga = M ? 1.02 : 1.75, // monstro criado pelo ADM: o servidor não sabe o valor exato
+        hero = z[5] ? [1.3, 1.25] : [1, 1],
+        X =
+          s.xp *
+          base *
+          (T.q || livre ? DG_XP : 1) *
+          (guardiao ? 6 : 1) *
+          hero[0] *
+          (p === 'guilda' ? 2.5 : 1) *
+          folga *
+          (livre ? 2 : 1),
+        G =
+          s.gold *
+          base *
+          OURO_DG *
+          (elite ? 4 : 1) *
+          (guardiao ? 6 : 1) *
+          (p === 'estrada' ? 3 : 1) *
+          hero[1] *
+          folga *
+          (livre ? 2 : 1),
+        x = cl(z[3], 0, X) * (1 + mult.x / 100) * evx * xpPenalty(torre || mina ? lvl : Lm, lvl) * pm,
+        g = cl(z[4], 0, G) * (1 + mult.g / 100) * evg;
+      d.x += x;
+      d.g += g;
+      if (torre || p === 'guilda') continue;
+      /* saque: as mesmas chances de sempre */
+      const sorte = Math.min(1, 0.055 * (1 + (mult.mf + (z[5] ? cl(z[5], 0, 180) : 0)) / 200) * evd);
+      if (itens) {
+        const dg = dgPorNivel(lvl),
+          de = proprio(DG_NV, p) && DG_NV[p][0] <= DG_NV[dg][0] ? p : dg;
+        if (chefe || Math.random() < sorte) da(dgSorteia(de, chefe), false, Lm);
+        if (chefe) {
+          da(dgSorteia(de, true), Math.random() < 0.35, Lm);
+          if (Math.random() < 0.5 * evd) da(dgSorteia(de, true), false, Lm);
+        }
+      }
+      if (chefe && !z[6]) {
+        gema(ri(1, 2));
+        if (Math.random() < 0.4 * evd) d.pt.push(petPecaNova(Lm > 500 ? 2 : 1));
+        if (loc.id === 'caca') {
+          gema(2);
+          gema(2);
+        }
+      } else if (!SOLTOS.has(p) && !chefe && Math.random() < 0.004 * evd) d.pt.push(petPecaNova(0));
+      if (p === 'natal' && Math.random() < 0.12) mat('presente', 1);
+      if (loc.id === 'caca' && !chefe && Math.random() < 0.02 + 0.01 * cl(ONDE[1], 1, 10)) mat('pedaco_chave', 1);
+    }
+    for (const it of d.it) await sela(this.env, a.uid, a.cid, it, 1, 1);
+    for (const e of d.pt) {
+      await selaPet(this.env, a.uid, a.cid, e);
+      vw += petVenda(e);
+    }
+    return { ep: nada.ep, vx: d.x, vw: vw + d.g, d };
+  },
+  /* o que esta pessoa já recebeu, para a conferência do salvamento */
+  async colheConta(uid, cid) {
+    const x = this.all().find(([, b]) => b.uid === uid);
+    if (x && x[1].cid === cid && x[1].cl) return x[1].cl;
+    const g = await this.ctx.storage.get(`cl${uid}:${cid}`);
+    return g ? g.cl : null;
+  },
+};

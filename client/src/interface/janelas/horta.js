@@ -60,8 +60,10 @@ function openPlot(i) {
   }
   const S = SEEDS.find(q => q.id === p.s);
   if (s >= 1) {
-    const r = harvestPlot(i);
-    if (r) log(`Colheu ${r.n}× ${matNome(r.S.da[0], r.n)}!`, 'y');
+    harvestPlot(i, d => {
+      const k = Object.keys(d.mats)[0];
+      log(`Colheu ${d.mats[k]}× ${matNome(k, d.mats[k])}!`, 'y');
+    });
     return;
   }
   const left = (1 - s) * S.min * (p.agua ? 0.8 : 1);

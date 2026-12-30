@@ -20,17 +20,10 @@ export const MINA = id => /^mina/.test(id) && id !== 'minas'; // a mina da cidad
 const AND = { maxNatal: 2000 };
 const CACA = 0.1; // covil: rende 10% (o mesmo número do jogo)
 
-/* loc = { id, f, g }: dungeon, andar e se está em grupo. tab = nível de cada dungeon */
-export function ritmo(f, lvl, loc, tab, ev, ajuda) {
-  const o = { x: xpMob(lvl) * 1.3 * 0.35, w: 0, ok: 1, k: 0 }; // na cidade: invasão, missões, pesca
-  if (!loc || !loc.id) return o;
-  if (loc.id === 'torre') {
-    o.x += 3.2 * POUCO * xpMob(lvl) * 1.75 * (1 + (f.xp + 115) / 100) * (ev.xp || 1) * 1.3;
-    o.w += 3.2 * POUCO * OURO_DG * (4 + lvl * 1.1) * 2.4 * (1 + (f.ouro + 100) / 100) * (ev.gold || 1);
-    return o;
-  }
+/* nível, rendimento e força dos monstros de um lugar; null = lugar que não existe */
+export function lugar(loc, lvl, tab) {
   const q = tab(loc.id);
-  if (!q && !['natal', 'guilda', 'estrada', 'portal', 'fora', 'caca'].includes(loc.id) && !MINA(loc.id)) return o;
+  if (!q && !['natal', 'guilda', 'estrada', 'portal', 'fora', 'caca'].includes(loc.id) && !MINA(loc.id)) return null;
   const fl = Math.max(1, Math.floor(num(loc.f))),
     L = q
       ? q[0] + (fl - 1) * q[1]
@@ -45,6 +38,21 @@ export function ritmo(f, lvl, loc, tab, ev, ajuda) {
               : lvl + 25,
     dif = loc.id === 'caca' ? CACA : dgDif(loc.id),
     forca = q ? dif * (1 + ((fl - 1) % 10) * 0.06) * (1 + 0.12 * Math.log(1 + Math.floor((fl - 1) / 10))) : 1;
+  return { q, L, dif, forca, fl };
+}
+
+/* loc = { id, f, g }: dungeon, andar e se está em grupo. tab = nível de cada dungeon */
+export function ritmo(f, lvl, loc, tab, ev, ajuda) {
+  const o = { x: xpMob(lvl) * 1.3 * 0.35, w: 0, ok: 1, k: 0 }; // na cidade: invasão, missões, pesca
+  if (!loc || !loc.id) return o;
+  if (loc.id === 'torre') {
+    o.x += 3.2 * POUCO * xpMob(lvl) * 1.75 * (1 + (f.xp + 115) / 100) * (ev.xp || 1) * 1.3;
+    o.w += 3.2 * POUCO * OURO_DG * (4 + lvl * 1.1) * 2.4 * (1 + (f.ouro + 100) / 100) * (ev.gold || 1);
+    return o;
+  }
+  const lu = lugar(loc, lvl, tab);
+  if (!lu) return o;
+  const { q, L, dif, forca } = lu;
   /* em grupo a força é de todos, mas o amigo precisa ter pelo menos metade do nível dos monstros */
   const so = ajuda > 1 && f.amigo != null && f.amigo < L * 0.5,
     k = (o.k = matador(f, L, forca, so ? 0 : ajuda));

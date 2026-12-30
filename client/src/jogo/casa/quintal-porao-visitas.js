@@ -1,4 +1,5 @@
 import '../pets/lados.js'; // ordem de carga
+import { oficio } from '../../rede/colheita.js';
 import { $, D4, T, cheb, clamp, esc, fmt, pick, pl, pls, ri } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
 import { calcStats, STATS, monStats } from '../../regras/atributos.js';
@@ -1045,15 +1046,7 @@ function porCava(x, y) {
     txt(`+${fmt(v)} ouro`);
   }
   if (t === 'minerio') {
-    const m = pick(
-      p.n > 3
-        ? ['mitril', 'adamantita', 'cristal']
-        : p.n > 1
-          ? ['prata', 'ouro', 'mitril']
-          : ['cobre', 'ferro', 'prata'],
-    );
-    CH.mats[m] = (CH.mats[m] || 0) + 2;
-    txt(`+2 ${MATS[m].n}`);
+    oficio('por', { andar: p.n }, d => txt(`+2 ${MATS[Object.keys(d.mats)[0]].n}`), { certo: 1 });
   }
   if (t === 'bau') {
     p.b.push(k);

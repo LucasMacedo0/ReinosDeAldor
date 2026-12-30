@@ -92,7 +92,9 @@ export function confere(c, ant, b, now, o) {
     if (loc.f < 1) loc.id = '';
   }
   const R = [ritmo(fa, L0, loc, o.tab, ev, o.ajuda), ritmo(fa, L0, o.loc0, o.tab, ev, o.ajuda)],
-    rx = Math.max(R[0].x, R[1].x),
+    /* v181: o que os monstros renderam está na conta do servidor (o.cl). O ritmo do lugar só vale quando ela não veio */
+    CL = o.cl ? ritmo(fa, L0, null, o.tab, ev, 0) : null,
+    rx = CL ? CL.x : Math.max(R[0].x, R[1].x),
     P = c.prof || {},
     wb = 150 + Math.min(60, num(P.pesca && P.pesca.l)) * 9 + 0.5 * (L0 + 10), // missões, porão e baús do dia somam umas duas horas disto, e a sobra guardada cobre tudo de uma vez. Com 5, ficar parado na praça rendia mais que dungeon
     pr = P.min || {},
@@ -113,7 +115,7 @@ export function confere(c, ant, b, now, o) {
           (pl >= 25 ? vMat('ouro', L0) * 0.05 : 0),
         mina ? 1.4 * (mina >= 9 ? vMat('adamantita', L0) : mina >= 6 ? vMat('mitril', L0) : vMat('ouro', L0)) : 0,
       ),
-    rw = Math.max(R[0].w, R[1].w, wm) + wb;
+    rw = Math.max(CL ? 0 : Math.max(R[0].w, R[1].w), CL && !c.afkMine && !ant.afkMine ? 0 : wm) + wb;
   /* v95: quem ficou sem internet manda depois, de uma vez, o que jogou: o limite cresce com o tempo que passou (até 6 horas) */
   const maxX = Math.max(rx * Math.max(150, dt), xpMob(L0) * 260 + 1500),
     maxW = Math.max(rw * Math.max(240, dt), 2500 * (L0 + 10) + 300e3);
@@ -141,6 +143,13 @@ export function confere(c, ant, b, now, o) {
     C0 = ritmo(fa, L0, null, o.tab, ev, 0);
   b.x = Math.min(maxX, num(b.x) + (rx * fora + Math.min(rx, C0.x) * (1 - fora)) * dt);
   b.w = Math.min(maxW, num(b.w) + (rw * fora + Math.min(rw, wm + wb) * (1 - fora)) * dt);
+  if (o.cl) {
+    const [ep, x, w] = o.cl,
+      V = Array.isArray(b.cl) && b.cl[0] === ep ? b.cl : [ep, 0, 0];
+    b.x += Math.max(0, num(x) - num(V[1])) * 1.01;
+    b.w += Math.max(0, num(w) - num(V[2])) * 1.01;
+    b.cl = [ep, num(x), num(w)];
+  }
   /* v127: o crédito de lendário vem dos sorteios feitos no servidor (o.dr4 = total já sorteado para este personagem).
      A folga por tempo ficou 8 vezes menor: cobre só o que não passa pelo sorteio (lojas, missões, baús de NPC) */
   {

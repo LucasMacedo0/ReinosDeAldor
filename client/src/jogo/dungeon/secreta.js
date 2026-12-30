@@ -4,6 +4,7 @@
    guardião e, depois dele, um baú. O lugar sai do nome da dungeon e do
    andar, então é o mesmo para o grupo inteiro. No modo Idle ninguém acha.
    ===================================================================== */
+import { oficio } from '../../rede/colheita.js';
 import { T, cheb, fmt } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { OURO_DG } from '../../regras/atributos.js';
@@ -176,15 +177,19 @@ function bau() {
   MAP._fx = null;
   if (vazio) return log('O baú está vazio: você já pegou o que havia aqui há pouco.', 'w');
   const L = monLevel(),
-    ouro = Math.round((4 + L * 1.1) * OURO_DG * 30),
     eu = { lvl: L, x: P.x, y: P.y, boss: false, scale: 1 };
-  CH.gold += ouro;
-  RUN.gold += ouro;
-  log(`Baú escondido: ${fmt(ouro)} de ouro.`, 'y');
+  oficio(
+    'sec',
+    { nv: L },
+    d => {
+      if (RUN) RUN.gold += d.ouro;
+      log(`Baú escondido: ${fmt(d.ouro)} de ouro.`, 'y');
+      saveAcct();
+    },
+    { certo: 1, auto: 1 },
+  );
   dropItem(eu, {});
   if (Math.random() < 0.5) dropItem(eu, { set: window.ONLINE ? 1 : Math.random() < 0.3 });
-  giveGem(2, 1);
-  if (Math.random() < 0.15) petDrop(1, 0, 1);
   sfx('loot');
   banner('Baú escondido!', 'Pouca gente passa por aqui');
   saveAcct();

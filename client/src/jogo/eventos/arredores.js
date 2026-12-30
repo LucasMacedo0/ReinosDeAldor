@@ -6,6 +6,7 @@
    o jogo de um dos presentes manda onde eles estão e os outros acompanham. A vida
    é contada em partes, então cada um enfrenta a força do seu próprio nível.
    ===================================================================== */
+import { oficio } from '../../rede/colheita.js';
 import './arredores-desenho.js';
 import { mapaProprio } from '../../dados/dungeons/cavernas.js';
 import { $, fmt, cheb, esc } from '../../core/util.js';
@@ -570,27 +571,21 @@ function mat(k, n) {
   CH.mats[k] = (CH.mats[k] || 0) + n;
   log(`${MATS[k].n} ×${n}`, 'p');
 }
-const DROPS = {
-  noite() {
-    const r = Math.random();
-    if (r < 0.04) mat('presa_sombria', 1);
-    else if (r < 0.18) mat('couro_noturno', 1);
-    else if (r < 0.6) mat('po_lunar', 1);
-  },
-  neve() {
-    mat('coracao_gelo', 1 + (Math.random() < 0.3 ? 1 : 0));
-    giveGem(2, 1);
-  },
-  trovao() {
-    mat('pena_trovao', 1 + (Math.random() < 0.3 ? 1 : 0));
-    giveGem(2, 1);
-  },
-  heroi() {
-    banner('Descanse, herói', 'O fantasma finalmente encontrou paz');
-    giveGem(2, 1);
-    mat('po_lunar', 4);
-  },
-};
+/* o que cada monstro especial solta: quem sorteia é o servidor */
+const solta = q =>
+    oficio('arr', { q }, d => Object.keys(d.mats).forEach(k => log(`${MATS[k].n} ×${d.mats[k]}`, 'p')), {
+      certo: 1,
+      auto: 1,
+    }),
+  DROPS = {
+    noite: () => solta('noite'),
+    neve: () => solta('neve'),
+    trovao: () => solta('trovao'),
+    heroi() {
+      banner('Descanse, herói', 'O fantasma finalmente encontrou paz');
+      solta('heroi');
+    },
+  };
 {
   const antes = killMon;
   $set_killMon(function (m) {
@@ -632,16 +627,16 @@ function premioBau(id) {
   marcaFeito('campo', id);
   tpEv('acampamento', { tag: MAP.id });
   GRUPOS.delete(id);
-  const L = CH.lvl,
-    ouro = Math.round((4 + L * 1.1) * OURO_DG * 40);
-  CH.gold += ouro;
-  CH.ph = (CH.ph || 0) + 5;
-  CH.pm = (CH.pm || 0) + 5;
-  log(`Baú: ${fmt(ouro)} de ouro e 5 poções de cada.`, 'y');
-  const M = ['mitril', 'cristal', 'raiz'];
-  mat(M[Math.floor(Math.random() * 3)], 2 + Math.floor(Math.random() * 4));
-  if (Math.random() < 0.3) giveGem(2, 1);
-  if (Math.random() < 0.05) petDrop(1, 0, 1);
+  oficio(
+    'acamp',
+    {},
+    d => {
+      log(`Baú: ${fmt(d.ouro)} de ouro e 5 poções de cada.`, 'y');
+      for (const k in d.mats) log(`${MATS[k].n} ×${d.mats[k]}`, 'p');
+      saveAcct();
+    },
+    { certo: 1, auto: 1 },
+  );
   sfx('loot');
   saveAcct();
 }
@@ -695,9 +690,7 @@ function portalMorte(m) {
     tpEv('portal');
     flash('#c58cff', 0.3);
     sfx('tadaa');
-    giveGem(3, 1);
-    mat(Math.random() < 0.5 ? 'coracao_gelo' : 'pena_trovao', 2);
-    mat('presa_sombria', 2);
+    solta('portal');
     saveAcct();
     const run = RUN;
     setTimeout(() => RUN === run && leaveRun(), 7000);

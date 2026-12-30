@@ -16,6 +16,7 @@ import { giveGem, dropItem, dungeonDeItens } from '../heroi/saque.js';
 import { emLuta, marcaConta, fixo, clsSfx, pvpMul, pvpGolpe } from './habilidades.js';
 import { petDrop } from '../pets/equipamento.js';
 import { dummyHit } from './fantoches.js';
+import { colhe, colheOn } from '../../rede/colheita.js';
 import { arDown } from './arena.js';
 import { partyXpMul } from '../heroi/grupo.js';
 import { storyEvent } from '../heroi/historia.js';
@@ -284,31 +285,44 @@ function killMon(m) {
       ADMF.xp *
       (RUN && RUN.d.guilda ? 2.5 : 1) *
       (typeof partyXpMul === 'function' && !m.dummy ? partyXpMul() : 1);
-  CH.gold += gold;
-  gainXp(xp);
+  const deNovo = !!(RUN && RUN.d.prova && CH.prova && CH.prova[CH.spec]),
+    online = colheOn(); // v181: quem dá o prêmio é o servidor (rede/colheita.js)
+  if (online)
+    colhe(m, {
+      p: RUN ? '' : MAP && (MAP.rota || MAP.gruta) ? 'estrada' : 'fora',
+      pm: typeof partyXpMul === 'function' && !m.dummy ? partyXpMul() : 1,
+      novo: deNovo,
+    });
+  else {
+    CH.gold += gold;
+    gainXp(xp);
+  }
   if (RUN) {
-    RUN.gold += gold;
-    RUN.xp += xp;
+    if (!online) {
+      RUN.gold += gold;
+      RUN.xp += xp;
+    }
     RUN.killsTotal++;
   }
   const [x, y] = efeet(m);
   TX.push({ x, y: y - 50 * m.scale, t: '+' + fmt(gold) + ' ouro', c: '#f2c94c', t0: now, small: 1 });
   const chance = m.boss ? 1 : Math.min(1, 0.055 * (1 + (B.mf + (m.heroic || 0)) / 200) * ADMF.drop * evMul('drop'));
   const guilda = !!(RUN && RUN.d.guilda); // expedição da guilda: só ouro e experiência
-  if (Math.random() < chance) dropItem(m, {});
+  if (!online && Math.random() < chance) dropItem(m, {});
   if (guilda) {
     if (m.boss) track('boss');
   } else if (m.boss) {
-    dropItem(m, { set: window.ONLINE ? 1 : Math.random() < 0.35 });
-    if (Math.random() < 0.5 * evMul('drop')) dropItem(m, {});
+    if (!online) {
+      dropItem(m, { set: Math.random() < 0.35 });
+      if (Math.random() < 0.5 * evMul('drop')) dropItem(m, {});
+    }
     /* a prova já vencida pode ser refeita, mas não dá gema nem pet: em segundos se fazia outra e outra */
-    const deNovo = !!(RUN && RUN.d.prova && CH.prova && CH.prova[CH.spec]);
-    if (!deNovo) giveGem(ri(1, 2), 1);
+    if (!online && !deNovo) giveGem(ri(1, 2), 1);
     track('boss');
     if (RUN && !RUN.d.torre) tpEv('chefe', { tag: RUN.d.id });
-    if (!deNovo && Math.random() < 0.4 * evMul('drop')) petDrop(m.lvl > 500 ? 2 : 1, 0, 1);
-  } else if (RUN && Math.random() < 0.004 * evMul('drop')) petDrop(0, 0, 1);
-  if (RUN && RUN.d.id === 'natal' && Math.random() < 0.12) {
+    if (!online && !deNovo && Math.random() < 0.4 * evMul('drop')) petDrop(m.lvl > 500 ? 2 : 1, 0, 1);
+  } else if (!online && RUN && Math.random() < 0.004 * evMul('drop')) petDrop(0, 0, 1);
+  if (!online && RUN && RUN.d.id === 'natal' && Math.random() < 0.12) {
     CH.mats.presente = (CH.mats.presente || 0) + 1;
     log('Você recuperou um Presente Roubado!', 'y');
   }

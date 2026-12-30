@@ -1,5 +1,5 @@
 import './experiencia.js'; // ordem de carga
-import { ENTREGA, anota } from '../../rede/livro.js';
+import { ENTREGA, anota, encomenda } from '../../rede/livro.js';
 import { pick, fmt, pl } from '../../core/util.js';
 import { genItem, itemValue } from '../../regras/itens.js';
 import { guardaPeca } from '../pets/equipamento.js';
@@ -8,7 +8,7 @@ import { track } from '../../regras/missoes.js';
 import { GEMS, RARITIES, gemaCorte } from '../../dados/itens.js';
 import { dgPorNivel, DG_DROP } from '../../dados/dungeons/niveis.js';
 import { DUNGEONS } from '../../dados/dungeons/dungeons.js';
-import { RUN } from '../../core/estado.js';
+import { RUN, P } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
 import { FXP, efeet } from '../../motor/efeitos/particulas.js';
 import { itemRaro } from '../../motor/desenho/natureza.js';
@@ -123,7 +123,13 @@ function solta(m, o, run) {
   }
   handleLoot(it);
 }
+/* item que veio na colheita */
+function recebeItem(it, run) {
+  anota(it);
+  solta({ xy: P ? efeet(P) : [0, 0] }, { it }, run);
+}
 function giveGem(t = 1, auto) {
+  if (window.ONLINE) return void encomenda({ k: 'of', of1: 'gem', q: t, auto: auto ? 1 : 0 });
   if (auto && lootGem(t)) {
     CH.gold += gemVenda(t);
     return;
@@ -146,6 +152,7 @@ ENTREGA.item = r => {
 
 export {
   SORTE,
+  recebeItem,
   sorteChega,
   giveGem,
   dropItem,

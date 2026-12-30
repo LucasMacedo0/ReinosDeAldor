@@ -127,6 +127,10 @@ const comandos = {
     return r({ t: 'evfim', id: e.id, k: e.k, p: v, pos: 1, n: 1, s: q.s, f: q.f, L: [], fe, cid: o.cid, ...g });
   },
   // está mesmo numa dungeon com o grupo?
+  /* o que os monstros já renderam a este personagem (colheita.js) */
+  async colhido({ o, r }) {
+    return r({ cl: await this.colheConta(o.uid, String(o.cid || '')) });
+  },
   junto({ o, L, r }) {
     /* "g:quem abriu:andar". O andar não entra na conta: na troca de andar um chega antes do outro */
     const x = L.find(([, a]) => a.uid === o.uid),

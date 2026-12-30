@@ -19,7 +19,25 @@ ck = '';
 const r0 = await api('register', { login: LOGIN, email: LOGIN + '@t.co', senha: 'senha-teste-1' });
 T('conta', r0.s === 200, JSON.stringify(r0));
 const cid = 'c' + LOGIN + 'aa';
-let c = { id: cid, name: 'Oficina', cls: 'mago', spec: 'arcano', lvl: 1, xp: 0, gold: 100, fichas: 0, inv: [], eq: {}, mats: {}, gems: {}, wheel: {}, pets: { owned: {}, active: null }, buffs: [], dung: {}, story: { c: 0, p: 0 } },
+let c = {
+    id: cid,
+    name: 'Oficina',
+    cls: 'mago',
+    spec: 'arcano',
+    lvl: 1,
+    xp: 0,
+    gold: 100,
+    fichas: 0,
+    inv: [],
+    eq: {},
+    mats: {},
+    gems: {},
+    wheel: {},
+    pets: { owned: {}, active: null },
+    buffs: [],
+    dung: {},
+    story: { c: 0, p: 0 },
+  },
   rev = 0;
 const salva = async (d, sid = 'aba1') => {
   const r = await api('save', { sid, chars: [d], revs: { [cid]: rev }, del: [] });
@@ -41,7 +59,7 @@ let n = 0;
 ws.onmessage = e => {
   const m = JSON.parse(e.data);
   if (m.t === 'lvr' && esp.has(m.n)) esp.get(m.n)(m);
-  if (m.t === 'kr') esp.get('kr') && esp.get('kr')(m);
+  if (m.t === 'mtr' && esp.has('m' + m.i)) esp.get('m' + m.i)(m);
 };
 const pede = o =>
   new Promise(r => {
@@ -51,7 +69,20 @@ const pede = o =>
     setTimeout(() => r({ e: 'nada' }), 5000);
   });
 const dorme = ms => new Promise(r => setTimeout(r, ms));
-ws.send(JSON.stringify({ t: 'hello', cid, name: 'Oficina', cls: 'mago', spec: 'arcano', lvl: 1, map: 'c:aurora', x: 5, y: 5, look: {} }));
+ws.send(
+  JSON.stringify({
+    t: 'hello',
+    cid,
+    name: 'Oficina',
+    cls: 'mago',
+    spec: 'arcano',
+    lvl: 1,
+    map: 'c:aurora',
+    x: 5,
+    y: 5,
+    look: {},
+  }),
+);
 await dorme(1500);
 
 /* item novo do servidor entra; o mesmo item inventado não */
@@ -92,15 +123,25 @@ let i = r3,
   caiu = null;
 for (let k = 0; k < 40 && !caiu; k++) {
   q = await pede({ k: 'ref', i, alvo: i.ref < 8 ? 8 : 0, tem: { gold: 1e12, ferro: 1e6, mitril: 1e6 } });
-  if (q.e === 'calma') { await dorme(3000); continue; }
-  if (!q.it) { console.log('parou', q.e, i.ref); break; }
+  if (q.e === 'calma') {
+    await dorme(3000);
+    continue;
+  }
+  if (!q.it) {
+    console.log('parou', q.e, i.ref);
+    break;
+  }
   if (q.fim < 0 && !q.alvo && q.it.ref < i.ref) caiu = [i, q.it];
   i = q.it;
 }
 T('houve uma queda no refino', !!caiu);
 if (caiu) {
   await salva({ ...c, inv: [caiu[0]] });
-  T('guardar o item de antes da queda não vale', !c.inv[0] || c.inv[0].ref <= caiu[1].ref, c.inv[0] && c.inv[0].ref + ' > ' + caiu[1].ref);
+  T(
+    'guardar o item de antes da queda não vale',
+    !c.inv[0] || c.inv[0].ref <= caiu[1].ref,
+    c.inv[0] && c.inv[0].ref + ' > ' + caiu[1].ref,
+  );
 }
 /* encantar, forja mítica e evolução */
 await dorme(10500);
@@ -116,24 +157,111 @@ T('bigorna sem ter a bigorna é recusada ou limitada', q.e || q.it.r <= 1, q.it 
 q = await pede({ k: 'constructor' });
 T('pedido estranho', q.e === 'erro', q.e);
 /* repetir o mesmo pedido devolve o mesmo resultado */
-const [a1, a2] = [await pede({ k: 'item', por: 'loja', r: 0, id: 'igual' }), await pede({ k: 'item', por: 'loja', r: 0, id: 'igual' })];
+const [a1, a2] = [
+  await pede({ k: 'item', por: 'loja', r: 0, id: 'igual' }),
+  await pede({ k: 'item', por: 'loja', r: 0, id: 'igual' }),
+];
 T('pedido repetido não faz duas vezes', a1.it && a2.it && a1.it.uid === a2.it.uid && a1.it.g === a2.it.g);
 /* peça de pet */
 q = await pede({ k: 'pet', min: 1 });
 T('peça de pet', q.pet && q.pet.r >= 1 && q.pet.g, q.e);
 await salva({ ...c, pets: { owned: {}, active: null, itens: [q.pet, { u: 'falsa1', s: 'arma', r: 1, ref: 0 }] } });
-T('só a peça do servidor fica', c.pets.itens.length === 1 && c.pets.itens[0].u === q.pet.u, JSON.stringify(c.pets.itens));
+T(
+  'só a peça do servidor fica',
+  c.pets.itens.length === 1 && c.pets.itens[0].u === q.pet.u,
+  JSON.stringify(c.pets.itens),
+);
 /* o selo é da pessoa: outra conta não usa */
 const meu = a1.it,
   ck1 = ck;
 ck = '';
 const L2 = LOGIN + 'b';
 await api('register', { login: L2, email: L2 + '@t.co', senha: 'senha-teste-1' });
-const c2 = { ...structuredClone(c), id: 'c' + L2 + 'aa', name: 'Outra', inv: [], eq: {}, pets: { owned: {}, active: null } };
+const c2 = {
+  ...structuredClone(c),
+  id: 'c' + L2 + 'aa',
+  name: 'Outra',
+  inv: [],
+  eq: {},
+  pets: { owned: {}, active: null },
+};
 let s2 = await api('save', { sid: 'z', chars: [c2], revs: {}, del: [] });
 s2 = await api('save', { sid: 'z', chars: [{ ...c2, inv: [meu] }], revs: s2.revs, del: [] });
-T('item de outra conta não entra', s2.fix && s2.fix.tudo && s2.fix.tudo.inv.length === 0, JSON.stringify(s2).slice(0, 200));
+T(
+  'item de outra conta não entra',
+  s2.fix && s2.fix.tudo && s2.fix.tudo.inv.length === 0,
+  JSON.stringify(s2).slice(0, 200),
+);
 ck = ck1;
+/* COLHEITA (v181): monstros */
+let mi = 1000;
+const mata = (L, o = {}) =>
+  new Promise(r => {
+    const i = o.i || ++mi;
+    esp.set('m' + i, r);
+    ws.send(JSON.stringify({ t: 'mt', i, p: '', nv: 1, pm: 1, bx: 0, bg: 0, bm: 0, L, ...o }));
+    setTimeout(() => r({ x: -1, it: [], gm: [], nada: 1 }), 3000);
+  });
+const vai = async (map, r) => (
+  ws.send(JSON.stringify({ t: 'pos', map, x: 5, y: 5, dir: 0, ...(r ? { r } : {}) })),
+  await dorme(300)
+);
+const rato = ['rato', 0, 0, 1e9, 1e9, 0, 0];
+await vai('c:aurora');
+let k1 = await mata([rato, rato]);
+T('na cidade monstro não rende', k1.x === 0 && k1.g === 0, JSON.stringify(k1).slice(0, 120));
+await vai('', ['esgotos', 1]);
+k1 = await mata([rato]);
+T('nos Esgotos rende, e o valor é o do servidor', k1.x > 0 && k1.x < 50 && k1.g > 0 && k1.g < 100, k1.x + ' ' + k1.g);
+const k2 = await mata([rato], { i: mi });
+T('repetir o mesmo pacote devolve a mesma resposta', k2.x === k1.x && k2.g === k1.g, k2.x + ' ' + k1.x);
+{
+  let x = 0,
+    n = 0;
+  for (let j = 0; j < 12; j++) {
+    const q = await mata(Array(200).fill(rato));
+    x += q.x;
+    n++;
+  }
+  T('não dá para matar mais rápido do que o herói consegue', x < k1.x * 90, x / k1.x);
+}
+await dorme(6000);
+k1 = await mata([rato], { bx: 1e9, bg: 1e9, bm: 1e9 });
+T('bônus inventado tem limite', k1.x < 60 && k1.g < 200, k1.x + ' ' + k1.g);
+await vai('', ['ninho', 900]);
+k1 = await mata([['dragao', 1, 0, 1e30, 1e30, 0, 0]]);
+T('lugar acima da força do herói: primeiro pede para salvar', k1.fraco === 1 && !k1.x);
+k1 = await mata([['dragao', 1, 0, 1e30, 1e30, 0, 0]], { i: mi, v: 1 });
+T('e, insistindo, continua sem render', k1.x === 0 && k1.g === 0, k1.x);
+await vai('', ['naoexiste', 1]);
+k1 = await mata([rato]);
+T('lugar inventado não rende', k1.x === 0);
+await vai('c:aurora');
+{
+  const of = o => pede({ k: 'of', ...o });
+  T('veio da mina fora da mina é recusado', (await of({ of1: 'vei', ore: 'adamantita', andar: 10 })).e === 'item');
+  T('baú escondido fora da dungeon é recusado', (await of({ of1: 'sec', nv: 1e9 })).e === 'item');
+  T('peixe sem ter jogado a linha é recusado', (await of({ of1: 'pes' })).e === 'item');
+  let q = await of({ of1: 'isca', cid: 'aurora', sorte: 1e9 });
+  T('a linha traz um peixe do servidor', q.d && q.d.peixe, JSON.stringify(q));
+  T('puxar na mesma hora é recusado', (await of({ of1: 'pes' })).e === 'item');
+  q = await of({ of1: 'col', of: 'min' });
+  T('minerar dá minério do nível da pessoa', q.d && q.d.mats.carvao === 1 && !q.d.mats.ouro, JSON.stringify(q));
+  q = await of({ of1: 'constructor' });
+  T('ofício inventado é recusado', q.e === 'erro');
+  let n = 0;
+  await dorme(10500);
+  for (let j = 0; j < 45; j++) if ((await of({ of1: 'col', of: 'erva' })).d) n++;
+  T('coleta tem ritmo máximo', n <= 32, n);
+  await dorme(10500);
+}
+{
+  /* experiência e ouro que não passaram pela conta */
+  const antes = [c.lvl, c.gold];
+  await dorme(1500);
+  await salva({ ...c, lvl: c.lvl + 60, gold: c.gold + 5e7 });
+  T('nível e ouro escritos à mão são cortados', c.lvl < antes[0] + 12 && c.gold < 2e6, c.lvl + ' ' + c.gold);
+}
 ws.close();
 console.log(`Oficina: ${ok} passaram, ${ruim} falharam`);
 process.exit(ruim ? 1 : 0);

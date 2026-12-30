@@ -31,7 +31,7 @@ function manda(o) {
       clearTimeout(t);
       ok(r);
     });
-    if (!olSend({ t: 'lv', n, ...o })) {
+    if (!olSend({ ...o, t: 'lv', n })) {
       clearTimeout(t);
       LV.esp.delete(n);
       ok({ e: 'rede' });

@@ -66,7 +66,14 @@ export const mensagensPresenca = {
       const g = await guildaDe(this.env, a.uid).catch(() => null);
       if (g) a.g = g;
     }
+    const era = a.cid;
     await this.quem(a, m, t);
+    /* a conta do que os monstros renderam é de cada personagem (colheita.js) */
+    if (a.cid && (first || era !== a.cid)) {
+      if (era && a.cl) await this.ctx.storage.put(`cl${a.uid}:${era}`, { cl: a.cl, t });
+      const g = await this.ctx.storage.get(`cl${a.uid}:${a.cid}`);
+      a.cl = g ? g.cl : undefined;
+    }
     save();
     const inf = {
       ...this.visual(a, { look: small(m.look, 1500), cos: small(m.cos, 400), pet: small(m.pet, 120) }),
@@ -170,7 +177,10 @@ export const mensagensPresenca = {
     a.y = Math.max(-5, Math.min(2000, m.y | 0));
     a.dir = m.dir & 3;
     a.o = foraDoMeio(m.o);
-    a.rn = Array.isArray(m.r) ? [clip(m.r[0], 40), Math.max(1, m.r[1] | 0)] : undefined;
+    const rn = Array.isArray(m.r) ? [clip(m.r[0], 40), Math.max(1, m.r[1] | 0)] : undefined;
+    /* acabou de sair da dungeon: os últimos monstros dela ainda podem estar chegando (colheita.js) */
+    if (a.rn && (!rn || rn[0] !== a.rn[0])) a.rx = [a.rn[0], a.rn[1], t];
+    a.rn = rn;
     this.tpAnda(a, old, t);
     save();
     if (this.emDungeon(a) && (a.sv || a.tr || this.emEvento(a.uid))) this.entrouDungeon(ws, a);

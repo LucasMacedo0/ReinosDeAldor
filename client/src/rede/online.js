@@ -7,6 +7,7 @@ import { esc, fmt, cheb, pl } from '../core/util.js';
 import { RELOGIO } from '../core/relogio.js';
 import { STATS, calcStats, pvpFicha } from '../regras/atributos.js';
 import { livroChega } from './livro.js';
+import { colheChega } from './colheita.js';
 import { saveAcct, CH, ADMF } from '../servicos/conta.js';
 import { api, cloudFlush, cloudHalt, safeClear, CLOUD, checkVersion } from '../servicos/nuvem.js';
 import { CLASSES, ALLIES } from '../dados/classes/base.js';
@@ -620,6 +621,9 @@ function olRecv(m) {
     case 'tp':
     case 'tpno':
       if (TPEV.msg) TPEV.msg(m);
+      break;
+    case 'mtr':
+      colheChega(m);
       break;
     case 'lvr':
       livroChega(m);

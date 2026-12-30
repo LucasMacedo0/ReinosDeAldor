@@ -10,6 +10,8 @@ import { invCidade } from '../../client/src/compartilhado/invasao-motor.js';
 import { Agenda } from './world/agenda.js';
 import { Chat, mensagensChat } from './world/chat.js';
 import { mensagensArredores } from './world/arredores.js';
+import { Colheita, mensagensColheita } from './world/colheita.js';
+import { Oficios } from './world/oficios.js';
 import { Livro, mensagensLivro } from './world/livro.js';
 import { mensagensSorteios } from './world/sorteios.js';
 import { ChefeCidade, mensagensChefeCidade } from './world/chefe-cidade.js';
@@ -45,6 +47,7 @@ const MENSAGENS = tabela(
   mensagensArredores,
   mensagensSorteios,
   mensagensLivro,
+  mensagensColheita,
   mensagensTemporada,
   mensagensSobrevivencia,
   mensagensComitiva,
@@ -277,7 +280,8 @@ export class World extends DurableObject {
 
   /* freios e contas de quem saiu não ficam na memória */
   esquece(uid) {
-    for (const M of [this.ritmo, this.ctm, this.vtm, this.ivc, this.donos, this.curaQ, this.insC]) if (M) M.delete(uid);
+    for (const M of [this.colh, this.ritmo, this.ctm, this.vtm, this.ivc, this.donos, this.curaQ, this.insC])
+      if (M) M.delete(uid);
   }
 
   async gone(ws) {
@@ -293,6 +297,7 @@ export class World extends DurableObject {
       const o = this.all().find(([w, b]) => w !== ws && b.uid === a.vg);
       if (o) this.send(o[0], { t: 'vig', on: 0 });
     }
+    if (a.cl && a.cid) await this.ctx.storage.put(`cl${a.uid}:${a.cid}`, { cl: a.cl, t: Date.now() });
     if (a.tr) await this.trMuda();
     if (a.map && !a.fan)
       for (const [w, b] of this.all()) if (w !== ws && b.map === a.map) this.send(w, { t: 'leave', id: a.uid });
@@ -320,6 +325,8 @@ Object.assign(
   World.prototype,
   Ficha,
   Livro,
+  Oficios,
+  Colheita,
   Chat,
   Grupo,
   Pvp,

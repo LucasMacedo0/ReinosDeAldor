@@ -1,4 +1,5 @@
 import '../combate/golpe-final.js'; // ordem de carga
+import { oficio } from '../../rede/colheita.js';
 import { $, D4, T, cheb, clamp, esc, fmt, pick, pl, pls, ri, today } from '../../core/util.js';
 import { RELOGIO, sorteio } from '../../core/relogio.js';
 import '../../regras/itens.js';
@@ -520,31 +521,24 @@ function rotaDia() {
   return CH.rota;
 }
 function rotaPremio(x, y, grande) {
-  const L = CH.lvl,
-    ouro = Math.round((4 + L * 1.1) * (grande ? 110 : 32)),
-    pr = [`${fmt(ouro)} ouro`];
-  CH.gold += ouro;
   sfx('tadaa');
-  const mat = (k, n) => {
-    CH.mats[k] = (CH.mats[k] || 0) + n;
-    pr.push(`${n}× ${matNome(k, n)}`);
-  };
-  if (grande) {
-    giveGem(2);
-    pr.push('1 gema');
-    mat('cristal', ri(1, 2));
-  } else {
-    const q = Math.random();
-    if (q < 0.25) {
-      giveGem(1);
-      pr.push('1 gema');
-    } else if (q < 0.75) mat(pick(['ferro', 'prata', 'ouro']), ri(3, 7));
-    else {
-      CH.ph += 3;
-      CH.pm += 3;
-      pr.push('3 poções de vida e 3 de mana');
-    }
-  }
+  /* o que tem dentro é o servidor que diz */
+  oficio(
+    'bau',
+    { grande: grande ? 1 : 0 },
+    d => {
+      const pr = [
+        `${fmt(d.ouro)} ouro`,
+        ...d.gm.map(() => '1 gema'),
+        ...Object.keys(d.mats).map(k => `${d.mats[k]}× ${matNome(k, d.mats[k])}`),
+        ...(d.ph ? ['3 poções de vida e 3 de mana'] : []),
+      ];
+      banner(grande ? 'Tesouro da gruta!' : 'Baú aberto!', pr.join(' · '));
+      log(`Você achou: ${pr.join(', ')}.`, 'y');
+      salvaJa();
+    },
+    { certo: 1 },
+  );
   const X = x * T + 16,
     Y = y * T;
   for (let i = 0; i < 26; i++)
@@ -562,9 +556,6 @@ function rotaPremio(x, y, grande) {
       blend: 'source-over',
     });
   ring(X, Y + 8, { r: 70, col: '#ffd166', life: 700, fill: 1 });
-  banner(grande ? 'Tesouro da gruta!' : 'Baú aberto!', pr.join(' · '));
-  log(`Você achou: ${pr.join(', ')}.`, 'y');
-  salvaJa();
 }
 function rotaBau(n) {
   const D = rotaDia();

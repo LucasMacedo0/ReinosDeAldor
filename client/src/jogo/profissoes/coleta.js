@@ -1,4 +1,5 @@
 import '../combate/macro.js'; // ordem de carga
+import { oficio } from '../../rede/colheita.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { T } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
@@ -71,14 +72,19 @@ function updGather() {
       g.t0 = now;
       return;
     }
-    const got = G.drops.filter(([m, ch, l]) => pr.l >= l && Math.random() * 100 < ch).map(([m]) => m);
-    const qty = 1 + Math.floor(pr.l / 15) + (g.n.k === 'min' ? Math.floor(pickLv() / 2) : 0);
-    for (const m of got) {
-      CH.mats[m] = (CH.mats[m] || 0) + qty;
-      const [x, y] = ecen(P);
-      TX.push({ x: x + rnd(-10, 10), y: y - 46, t: `+${qty} ${matNome(m, qty)}`, c: MATS[m].c, t0: now, small: 1 });
-    }
-    if (G.gem && Math.random() * 100 < G.gem) giveGem(pr.l >= 30 ? 2 : 1);
+    oficio('col', { of: g.n.k }, d => {
+      for (const m in d.mats) {
+        const [x, y] = ecen(P);
+        TX.push({
+          x: x + rnd(-10, 10),
+          y: y - 46,
+          t: `+${d.mats[m]} ${matNome(m, d.mats[m])}`,
+          c: MATS[m].c,
+          t0: now,
+          small: 1,
+        });
+      }
+    });
     pr.x += 10;
     while (pr.x >= profXp(pr.l)) {
       pr.x -= profXp(pr.l);
@@ -90,7 +96,7 @@ function updGather() {
     storyEvent('coletar', g.n.k);
     sfx(g.n.k === 'min' ? 'mine' : 'harvest');
     const [x, y] = [g.n.x * T + 16, g.n.y * T + 20];
-    burst(x, y, { n: 10, col: [MATS[got[0] || 'ferro'].c, '#ffffff'], spd: 90, life: 500, size: 5, up: 40 });
+    burst(x, y, { n: 10, col: [MATS[G.drops[0][0]].c, '#ffffff'], spd: 90, life: 500, size: 5, up: 40 });
     g.t0 = now;
   }
 }

@@ -1,4 +1,5 @@
 import './andares.js'; // ordem de carga
+import { oficio } from '../../rede/colheita.js';
 import { fmt, cheb, $, T } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
@@ -255,13 +256,24 @@ function mineSetup() {
 }
 /* resultado de um golpe de picareta num veio */
 function mineHit(n) {
-  const pr = CH.prof.min,
-    depth = RUN ? RUN.floor : 1,
-    qty = 1 + Math.floor(pr.l / 15) + Math.floor(pickLv() / 2) + (Math.random() < depth * 0.05 ? 1 : 0);
-  CH.mats[n.ore] = (CH.mats[n.ore] || 0) + qty;
-  const [x, y] = ecen(P);
-  TX.push({ x: x + rnd(-10, 10), y: y - 46, t: `+${qty} ${matNome(n.ore, qty)}`, c: MATS[n.ore].c, t0: now, small: 1 });
-  if (Math.random() * 100 < 2 + depth) giveGem(depth >= 7 ? 3 : depth >= 4 ? 2 : 1);
+  const depth = RUN ? RUN.floor : 1;
+  oficio(
+    'vei',
+    { ore: n.ore, andar: depth },
+    d => {
+      const [x, y] = ecen(P);
+      for (const m in d.mats)
+        TX.push({
+          x: x + rnd(-10, 10),
+          y: y - 46,
+          t: `+${d.mats[m]} ${matNome(m, d.mats[m])}`,
+          c: MATS[m].c,
+          t0: now,
+          small: 1,
+        });
+    },
+    { veios: MINE_LAYERS.map(L => L.ores.map(o => o[0])) },
+  );
   n.hp--;
   shake(2);
   if (n.hp <= 0) {

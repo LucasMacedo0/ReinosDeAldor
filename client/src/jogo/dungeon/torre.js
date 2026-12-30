@@ -1,4 +1,5 @@
 import './torre-cenario.js'; // ordem de carga
+import { colhe, colheOn } from '../../rede/colheita.js';
 import { skinAtiva, skinUsa, skinPrevia } from '../pets/visual-loja.js';
 import { clamp, esc, fmt, $, pl } from '../../core/util.js';
 import { calcStats, STATS } from '../../regras/atributos.js';
@@ -166,10 +167,13 @@ function torreMata(m) {
   RUN.killsTotal++;
   const ouro = m.gold * (1 + STATS.B.gold / 100) * evMul('gold'),
     xp = m.xp * (1 + STATS.B.xp / 100) * evMul('xp');
-  CH.gold += ouro;
-  RUN.gold += ouro;
-  RUN.xp += xp;
-  gainXp(xp);
+  if (colheOn()) colhe(m);
+  else {
+    CH.gold += ouro;
+    RUN.gold += ouro;
+    RUN.xp += xp;
+    gainXp(xp);
+  }
   if (m.boss) {
     RUN.bossAlive = false;
     RUN.boss = null;

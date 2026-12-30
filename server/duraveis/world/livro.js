@@ -34,6 +34,7 @@ export const Livro = {
       if (freio('lp' + a.uid, 60, 60e3)) return { e: 'calma' };
       return { pet: await selaPet(this.env, a.uid, a.cid, petPecaNova(Math.max(0, Math.min(2, m.min | 0)))) };
     }
+    if (m.k === 'of') return this.oficioFaz(a, m);
     if (m.k === 'item') return this.livroItem(a, m);
     if (m.k === 'off') return this.livroFora(a, m);
     const F = Object.hasOwn(OFICINA, m.k) ? OFICINA[m.k] : null;

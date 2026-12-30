@@ -5,6 +5,7 @@
    altar que se abre com 5 pedaços de chave e chama a chefe.
    Sozinho a caverna é só sua; em grupo, todos lutam no mesmo lugar.
    ===================================================================== */
+import { colheOn } from '../../rede/colheita.js';
 import { T, cheb, pl, pls } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { atkRef, monStats } from '../../regras/atributos.js';
@@ -226,10 +227,12 @@ setInterval(() => {
     if (m.boss) {
       banner('O uivo parou', 'A Matriarca caiu');
       sfx('tadaa');
-      giveGem(2, 1);
-      giveGem(2, 1);
+      if (!colheOn()) {
+        giveGem(2, 1);
+        giveGem(2, 1);
+      }
       saveAcct();
-    } else if (Math.random() < 0.02 + 0.01 * RUN.floor) {
+    } else if (!colheOn() && Math.random() < 0.02 + 0.01 * RUN.floor) {
       CH.mats.pedaco_chave = pedacos() + 1;
       log(`Pedaço da Chave do Covil (${pedacos()} de ${PEDACOS}).`, 'y');
       sfx('loot');
