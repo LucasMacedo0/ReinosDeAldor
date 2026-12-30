@@ -30,9 +30,7 @@ export const Oficios = {
     if (k === 'sec' && !(Array.isArray(a.rn) && !/^c:/.test(a.map || ''))) return { e: 'item' };
     if (k === 'vei' && !(Array.isArray(a.rn) && /^mina/.test(String(a.rn[0])))) return { e: 'item' };
     const t = Date.now(),
-      C = (this.colh = this.colh || new Map());
-    let q = C.get(a.uid);
-    if (!q || q.cid !== a.cid) C.set(a.uid, (q = { cid: a.cid, B: {}, t: 0, id: 0, r: null }));
+      q = this.colheDe(a, t);
     if (!(await this.colheFicha(a, q, t))) return { e: 'salva' };
     const c = { ...q.c, lvl: Math.max(1, a.lvl || 1) };
     let e = null;

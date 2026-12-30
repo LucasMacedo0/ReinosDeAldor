@@ -7,12 +7,14 @@ import { SL, itensDe } from '../../servicos/conferencia/itens.js';
 import { vItem, vMat, vMit, vRef } from '../../servicos/conferencia/valor.js';
 import { freio } from '../../servicos/limites.js';
 import { srvDe } from '../../servicos/progresso.js';
-import { nucleo, sela, selaPet, seloDe } from '../../servicos/selo.js';
+import { nucleo, sela, selaPet, seloCobra, seloDe } from '../../servicos/selo.js';
+import { semTxt } from '../../../client/src/compartilhado/dias.js';
 
 const LIGADO = new Map(); // último pedido de cada conta: se a resposta se perder no caminho, repetir devolve a mesma
 
 /* item que não cai de monstro: [maior raridade, quantos a cada 10 minutos] */
-const VEM = { loja: [4, 200], dia: [4, 3], mis: [3, 12], hist: [4, 20], noel: [4, 60], cod: [4, 30], fora: [4, 80] };
+const VEM = { loja: [4, 200], dia: [4, 3], mis: [3, 12], hist: [4, 20], noel: [4, 60] },
+  HISTORIA_ITENS = R.STORY.flatMap(q => q.passos).filter(p => (p.recompensa || {}).item).length;
 
 export const mensagensLivro = {
   async lv({ ws, a, m }) {
@@ -22,7 +24,10 @@ export const mensagensLivro = {
     const u = LIGADO.get(a.uid);
     if (u && u.cid === a.cid && u.id && u.id === m.id) return volta(await u.p);
     if (freio('lv' + a.uid, 60, 10e3)) return volta({ e: 'calma' });
-    const p = this.livroFaz(a, m).catch(e => (this.falha('livro ' + m.k, e), { e: 'erro' }));
+    /* um pedido por vez em cada conta: vários juntos liam a mesma ficha e cada um sorteava a sua chance no mesmo item */
+    const p = Promise.resolve(u && u.p)
+      .then(() => this.livroFaz(a, m))
+      .catch(e => (this.falha('livro ' + m.k, e), { e: 'erro' }));
     LIGADO.set(a.uid, { cid: a.cid, id: m.id, p });
     volta(await p);
   },
@@ -86,13 +91,26 @@ export const Livro = {
   /* o que caiu enquanto o jogo estava fechado: até 40 itens, uma vez por volta */
   async livroFora(a, m) {
     if (freio('lo' + a.uid, 3, 900e3)) return { L: [] };
+    /* v183: só de quem ficou fora de verdade: /api/entrar anota quanto tempo pagou (srv.ofi), e o que caiu sai uma vez só */
+    const r = await this.env.DB.prepare(
+        "SELECT json_extract(srv, '$.ofi') AS s FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+      )
+        .bind(a.uid, a.cid)
+        .first(),
+      seg = r && r.s != null ? +r.s || 0 : seloCobra(this.env, Date.now()) ? 0 : 43200;
+    if (!(seg > 0)) return { L: [] };
+    if (r && r.s)
+      await this.env.DB.prepare("UPDATE chars SET srv = json_set(srv, '$.ofi', 0) WHERE user_id = ? AND id = ?")
+        .bind(a.uid, a.cid)
+        .run();
     const L = [],
+      cabe = Math.min(40, Math.ceil(seg * 0.15)),
       lvl = Math.max(1, Math.min(Math.floor(+m.l) || 1, (a.lvl || 1) * 1.6 + 5)),
       T = Object.keys(R.DG_DROP),
       teto = T.indexOf(R.dgPorNivel(a.lvl || 1)),
       i = T.indexOf(String(m.dg || '')),
       dg = T[Math.max(0, Math.min(i < 0 ? teto : i, teto))];
-    for (let n = Math.max(0, Math.min(40, m.q | 0)); n > 0; n--)
+    for (let n = Math.max(0, Math.min(cabe, m.q | 0)); n > 0; n--)
       L.push(await sela(this.env, a.uid, a.cid, R.genItem(lvl, a.cls, { r: R.dgSorteia(dg) }), 1));
     return { L };
   },
@@ -100,6 +118,7 @@ export const Livro = {
   async livroItem(a, m) {
     const V = Object.hasOwn(VEM, m.por) ? VEM[m.por] : null;
     if (!V || freio('li' + a.uid + m.por, V[1], 600e3)) return { e: 'calma' };
+    if (m.por !== 'loja' && !(await this.livroDireito(a, m))) return { e: 'item' };
     const lvl = Math.max(1, a.lvl || 1),
       r = m.por === 'noel' ? (Math.random() < 0.15 ? 4 : 3) : Math.max(0, Math.min(V[0], m.r | 0));
     return {
@@ -107,10 +126,56 @@ export const Livro = {
         this.env,
         a.uid,
         a.cid,
-        R.genItem(lvl, a.cls, { r: m.por === 'cod' ? r : R.rarAte(r, lvl), slot: SL.has(m.slot) ? m.slot : undefined }),
+        R.genItem(lvl, a.cls, { r: R.rarAte(r, lvl), slot: SL.has(m.slot) ? m.slot : undefined }),
         1,
         m.por === 'loja',
       ),
     };
+  },
+  /* v183: item de graça só para quem tem direito. O que já saiu fica anotado no mundo (li + conta + personagem): três missões por
+     semana, o prêmio de entrada uma vez por dia, os itens da história uma vez na vida e um item a cada cinco presentes */
+  async livroDireito(a, m) {
+    const k = `li${a.uid}:${a.cid}`,
+      q = (await this.ctx.storage.get(k)) || {},
+      t = Date.now();
+    if (m.por === 'mis') {
+      const s = semTxt(t);
+      if (q.ms !== s) Object.assign(q, { ms: s, mn: 0 });
+      if (q.mn >= 4) return false; // três, e uma que ficou para trás na virada da semana
+      q.mn++;
+    } else if (m.por === 'dia') {
+      const d = 'd' + (m.r > 3 ? 4 : 3); // no calendário de 7 dias há um Épico e um Lendário
+      if (t - (q[d] || 0) < 5.5 * 864e5) return false;
+      q[d] = t;
+    } else if (m.por === 'hist') {
+      if ((q.h || 0) >= HISTORIA_ITENS) return false;
+      q.h = (q.h || 0) + 1;
+    } else if (m.por === 'noel') {
+      await this.livroPresentes(a, q, 0);
+      if (q.pr < 5) return false;
+      q.pr -= 5;
+    }
+    await this.ctx.storage.put(k, q);
+    return true;
+  },
+  /* presentes do Natal que este personagem tem para trocar: os que já estavam salvos, os de código e os que caíram daqui em diante */
+  async livroPresentes(a, q, veio) {
+    const r = await this.env.DB.prepare(
+        "SELECT json_extract(data, '$.mats.presente') AS n, json_extract(srv, '$.cm.presente') AS c FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+      )
+        .bind(a.uid, a.cid)
+        .first(),
+      cod = Math.max(0, +(r && r.c) || 0);
+    if (q.pr == null) q.pr = Math.max(0, +(r && r.n) || 0);
+    else q.pr += Math.max(0, cod - (q.pc || 0));
+    q.pc = cod;
+    q.pr += veio;
+  },
+  async livroGuarda(a, veio) {
+    const k = `li${a.uid}:${a.cid}`,
+      q = (await this.ctx.storage.get(k)) || {};
+    if (q.pr == null) await this.livroPresentes(a, q, veio);
+    else q.pr += veio;
+    await this.ctx.storage.put(k, q);
   },
 };

@@ -280,8 +280,9 @@ export class World extends DurableObject {
 
   /* freios e contas de quem saiu não ficam na memória */
   esquece(uid) {
-    for (const M of [this.colh, this.ritmo, this.ctm, this.vtm, this.ivc, this.donos, this.curaQ, this.insC])
-      if (M) M.delete(uid);
+    const q = this.colh && this.colh.get(uid);
+    if (q) q.f = null; // os baldes e a última resposta ficam (colheita.js)
+    for (const M of [this.ritmo, this.ctm, this.vtm, this.ivc, this.donos, this.curaQ, this.insC]) if (M) M.delete(uid);
   }
 
   async gone(ws) {

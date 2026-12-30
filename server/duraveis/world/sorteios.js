@@ -7,8 +7,10 @@
 import { DG_DROP, dgPorNivel, dgSorteia, genItem } from '../../regras.js';
 import { sela } from '../../servicos/selo.js';
 
-const ROLO_S = 0.6, // sorteios de item por segundo, em média
-  ROLO_MAX = 40, // folga para rajadas (chefe, baú, vários monstros de uma vez)
+/* v183: os itens dos monstros saem da colheita (colheita.js). Por aqui só passam os do baú da sala secreta, um ou dois de cada vez:
+   com a conta antiga dava para pedir item de graça sem parar, e sem crédito ele ainda vinha, na raridade de baixo */
+const ROLO_S = 0.02, // sorteios de item por segundo, em média
+  ROLO_MAX = 8, // folga para vários baús seguidos
   ELITE = 0.03,
   TOTEM = 0.6,
   ORDEM = Object.keys(DG_DROP),
@@ -22,7 +24,8 @@ export const mensagensSorteios = {
     /* quem está na cidade não está na dungeon: dizer as duas coisas juntas dava sorteio parado na praça */
     const onde = Array.isArray(a.rn) && !/^c:/.test(a.map || '') ? String(a.rn[0]) : '';
     const L = Array.isArray(m.L) && onde && !SEM_ITEM.test(onde) ? m.L.slice(0, 24) : [],
-      c = Array.isArray(a.kr) ? a.kr : [ROLO_MAX, t],
+      B1 = this.colheDe(a, t).B, // o crédito é da conta: cair e voltar não enche
+      c = (B1.kr = B1.kr || [ROLO_MAX, t]),
       teto = ORDEM.indexOf(dgPorNivel(a.lvl || 1)),
       R = [];
     c[0] = Math.min(ROLO_MAX, c[0] + (Math.max(0, t - c[1]) / 1000) * ROLO_S);
@@ -49,7 +52,7 @@ export const mensagensSorteios = {
       const i = ORDEM.indexOf(String((q && q[0]) || '')),
         dg = ORDEM[Math.max(0, Math.min(i < 0 ? teto : i, teto))];
       if (c[0] < 1) {
-        R.push(await faz(DG_DROP[dg][0], q)); // sem crédito: cai a raridade de baixo, sem chance do degrau de cima
+        R.push(null); // o jogo pula quem veio vazio
         continue;
       }
       c[0]--;
@@ -69,7 +72,6 @@ export const mensagensSorteios = {
     N[0] -= s;
     let el = 0;
     for (let i = 0; i < s; i++) if (Math.random() < ELITE) el++;
-    a.kr = c;
     if (el) a.tel = Math.min(12, (a.tel || 0) + el); // crédito para a missão de elite da temporada
     save();
     if (l4)

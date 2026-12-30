@@ -48,19 +48,22 @@ const salva = async (d, sid = 'aba1') => {
   return r;
 };
 await salva(c);
-const ws = await new Promise(async res => {
-  const W = globalThis.WebSocket || (await import('ws')).default;
-  const w = new W(URL0.replace('http', 'ws') + '/api/ws', { headers: { cookie: ck } });
-  w.onopen = () => res(w);
-  w.onerror = e => (console.log('ws', e.message), res(null));
-});
+const abre = () =>
+  new Promise(async res => {
+    const W = globalThis.WebSocket || (await import('ws')).default;
+    const w = new W(URL0.replace('http', 'ws') + '/api/ws', { headers: { cookie: ck } });
+    w.onopen = () => res(w);
+    w.onerror = e => (console.log('ws', e.message), res(null));
+  });
+let ws = await abre();
 const esp = new Map();
 let n = 0;
-ws.onmessage = e => {
+const ouve = e => {
   const m = JSON.parse(e.data);
   if (m.t === 'lvr' && esp.has(m.n)) esp.get(m.n)(m);
   if (m.t === 'mtr' && esp.has('m' + m.i)) esp.get('m' + m.i)(m);
 };
+ws.onmessage = ouve;
 const pede = o =>
   new Promise(r => {
     const k = ++n;
@@ -171,6 +174,113 @@ T(
   c.pets.itens.length === 1 && c.pets.itens[0].u === q.pet.u,
   JSON.stringify(c.pets.itens),
 );
+/* v183: item de graça só para quem tem direito */
+{
+  await dorme(10500);
+  let v = 0;
+  for (let k = 0; k < 6; k++) if ((await pede({ k: 'item', por: 'mis', r: 3 })).it) v++;
+  T('missão da semana: no máximo quatro itens, contando o de antes', v === 3, v);
+  v = 0;
+  for (let k = 0; k < 4; k++) if ((await pede({ k: 'item', por: 'dia', r: k % 2 ? 4 : 3 })).it) v++;
+  T('prêmio de entrada: um Épico e um Lendário por volta do calendário', v === 2 || v === 3, v);
+  v = 0;
+  for (let k = 0; k < 6; k++) if ((await pede({ k: 'item', por: 'hist', r: 4 })).it) v++;
+  T('história: três itens na vida', v === 3, v);
+  q = await pede({ k: 'item', por: 'cod', r: 4 });
+  T('item de código não se pede por aqui', !!q.e, JSON.stringify(q).slice(0, 80));
+  q = await pede({ k: 'item', por: 'fora', r: 4 });
+  T('item de fora não se pede por aqui', !!q.e);
+  q = await pede({ k: 'item', por: 'noel', r: 3 });
+  T('Noel sem presentes', q.e === 'item', q.e);
+  await dorme(10500);
+  q = await pede({ k: 'off', q: 40, l: 1 });
+  T('jogo fechado sem ter ficado fora', q.L && q.L.length === 0, JSON.stringify(q).slice(0, 80));
+  /* andar inventado: o servidor só paga até onde o nível alcança */
+  ws.send(JSON.stringify({ t: 'pos', map: '', x: 1, y: 1, dir: 0, r: ['esgotos', 1000000] }));
+  await dorme(400);
+  const mt = await new Promise(r => {
+    esp.set('m77', r);
+    ws.send(
+      JSON.stringify({
+        t: 'mt',
+        i: 77,
+        p: '',
+        d: 'esgotos',
+        nv: 1e9,
+        pm: 1,
+        v: 1,
+        L: Array(20).fill(['lobo', 0, 0, 1e15, 1e15, 0, 0]),
+      }),
+    );
+    setTimeout(() => r({ e: 'nada' }), 5000);
+  });
+  T(
+    'andar um milhão não rende como um milhão',
+    mt.x >= 0 && mt.x < 1e5 && mt.g < 1e5 && (mt.it || []).every(i => i.ilvl < 60),
+    JSON.stringify(mt).slice(0, 120),
+  );
+  /* cair e voltar não enche o crédito de monstros de novo */
+  const ola = () =>
+      ws.send(
+        JSON.stringify({
+          t: 'hello',
+          cid,
+          name: 'Oficina',
+          cls: 'mago',
+          spec: 'arcano',
+          lvl: 1,
+          map: '',
+          x: 1,
+          y: 1,
+          look: {},
+        }),
+      ),
+    lote = i =>
+      new Promise(r => {
+        esp.set('m' + i, r);
+        ws.send(
+          JSON.stringify({
+            t: 'mt',
+            i,
+            p: '',
+            d: 'esgotos',
+            nv: 1,
+            pm: 1,
+            v: 1,
+            L: Array(40).fill(['rato', 0, 0, 1e6, 1e6, 0, 0]),
+          }),
+        );
+        setTimeout(() => r({ g: -1 }), 5000);
+      });
+  await lote(78);
+  const quanto = [];
+  for (let k = 0; k < 3; k++) {
+    ws.close();
+    await dorme(500);
+    ws = await abre();
+    ws.onmessage = ouve;
+    ola();
+    await dorme(700);
+    ws.send(JSON.stringify({ t: 'pos', map: '', x: 1, y: 1, dir: 0, r: ['esgotos', 1] }));
+    await dorme(300);
+    quanto.push((await lote(80 + k)).g);
+  }
+  T(
+    'reconectar não dá mais quarenta monstros',
+    quanto.every(g => g >= 0 && g < mt.g * 0.9 + 1),
+    JSON.stringify([mt.g, quanto]),
+  );
+  console.log('  ouro por lote', Math.round(mt.g), quanto.map(Math.round).join());
+  /* vários pedidos ao mesmo tempo no mesmo item: um de cada vez, e só o último resultado vale */
+  const R = await Promise.all(
+    [1, 2, 3, 4].map(() => pede({ k: 'ref', i, tem: { gold: 1e12, ferro: 1e6, mitril: 1e6 } })),
+  );
+  T(
+    'refinar o mesmo item quatro vezes ao mesmo tempo',
+    R.filter(x => x.it).length <= 1,
+    R.map(x => x.e || x.it.ref).join(),
+  );
+}
 /* o selo é da pessoa: outra conta não usa */
 const meu = a1.it,
   ck1 = ck;

@@ -21,7 +21,7 @@ import { petPecaNova } from '../../../client/src/compartilhado/oficina-regras.js
 import { dgEditada, eventoDe } from '../../persistencia/mundo-db.js';
 import { MINA, lugar, matador } from '../../servicos/conferencia/ritmo.js';
 import { vItem, vMat } from '../../servicos/conferencia/valor.js';
-import { DGN, proprio, srvDe } from '../../servicos/progresso.js';
+import { DGN, andarMax, proprio, srvDe } from '../../servicos/progresso.js';
 import { sela, selaPet } from '../../servicos/selo.js';
 
 const SOLTOS = new Set(['fora', 'estrada']), // monstros do mundo aberto: não há dungeon aberta
@@ -41,10 +41,8 @@ function balde(B, k, t, porS, max) {
 export const mensagensColheita = {
   async mt({ ws, a, m, t, save }) {
     if (!a.name || !a.cid) return;
-    const C = (this.colh = this.colh || new Map()),
-      id = m.i | 0;
-    let q = C.get(a.uid);
-    if (!q || q.cid !== a.cid) C.set(a.uid, (q = { cid: a.cid, B: {}, t: 0, id: 0, r: null }));
+    const id = m.i | 0,
+      q = this.colheDe(a, t);
     /* o pacote já chegou antes e só a resposta se perdeu: manda a mesma resposta */
     if (id && id === q.id && !(q.r && q.r.fraco && m.v)) {
       if (q.r) this.send(ws, q.r);
@@ -68,6 +66,20 @@ export const mensagensColheita = {
 };
 
 export const Colheita = {
+  /* conta desta pessoa na memória. Os baldes (B) são da conta, e não da conexão nem do personagem: cair e voltar, ou trocar de herói,
+     enchia tudo de novo, e cada volta valia quarenta monstros e quatro chefes de graça */
+  colheDe(a, t) {
+    const C = (this.colh = this.colh || new Map());
+    let q = C.get(a.uid);
+    if (!q || q.cid !== a.cid) {
+      q = { cid: a.cid, B: q ? q.B : {}, t: 0, id: 0, r: null };
+      C.delete(a.uid);
+      C.set(a.uid, q);
+      if (C.size > 400) for (const [k, v] of C) if (t - (v.u || 0) > 3600e3) C.delete(k);
+    }
+    q.u = t;
+    return q;
+  },
   /* ficha do personagem salvo: relida de tempos em tempos, para o nível e o equipamento acompanharem */
   async colheFicha(a, q, t) {
     if (q.f && t - q.t < FICHA_MS) return q.f;
@@ -100,16 +112,38 @@ export const Colheita = {
       loc = { id: p, f: SOLTOS.has(p) ? 1 : ONDE[1] },
       torre = p === 'torre',
       mina = MINA(p),
-      T = torre ? { q: null, L: lvl, dif: 1, forca: 1 } : lugar(loc, lvl, k => proprio(ed, k) || proprio(DGN, k));
+      tab = k => proprio(ed, k) || proprio(DGN, k);
+    /* v183: o andar vem do jogo. Vale até onde o nível do personagem alcança (a mesma folga do salvamento): em grupo a força não é
+       conferida, e dizer "andar um milhão" rendia experiência e itens de um milhão */
+    if (!torre && !mina && tab(p)) {
+      loc.f = Math.max(1, Math.min(loc.f | 0, andarMax(p, lvl * 1.1 + 8, ed)));
+    } else if (p === 'natal') loc.f = Math.min(loc.f, lvl + 50);
+    const T = torre ? { q: null, L: lvl, dif: 1, forca: 1 } : lugar(loc, lvl, tab);
     if (!T) return nada;
     /* dungeon mexida pelo ADM tem nível por andar: vale o que o jogo diz, até onde o personagem alcança */
     const livre = !!(proprio(ed, p) && ed[p][2] === true),
-      Lm = livre ? cl(m.nv, 1, lvl * 1.1 + 10) : torre || mina ? lvl : T.L;
+      Lm = livre ? cl(m.nv, 1, lvl * 1.1 + 10) : torre || mina ? lvl : T.q ? Math.min(T.L, lvl * 1.1 + 10) : T.L; // levado por um amigo a uma dungeon acima do nível dele: ganha como quem é do seu nível
     /* ritmo: quantos monstros destes o herói derruba por segundo */
-    const ajuda = a.party ? 2 : q.ct ? 1 : 0,
+    /* ajuda de amigo é de quem está na mesma dungeon em grupo ("g:quem abriu:andar") e tem pelo menos metade do nível dos monstros.
+       Uma segunda conta parada na praça valia como grupo */
+    const sala = v => (/^g:/.test(v || '') ? v.split(':')[1] : ''),
+      onde = sala(a.map);
+    if (
+      a.party &&
+      onde &&
+      this.all().some(
+        ([, b]) =>
+          b.uid !== a.uid && b.party === a.party && sala(b.map) === onde && (b.adm || (b.lvl || 1) >= Lm * 0.5),
+      )
+    )
+      q.am = t;
+    const amigo = !!a.party && t - (q.am || 0) < 12e3, // na troca de andar um chega antes do outro
+      ajuda = amigo ? 2 : q.ct ? 1 : 0,
       k = torre ? 3.2 : matador(f, Lm, T.forca, ajuda),
-      B = balde(q.B, 'k', t, k * 1.25, k ? LOTE : 0),
-      BC = balde(q.B, 'c', t, 0.08, 4),
+      /* no mundo aberto os monstros aparecem aos poucos: não há catorze vivos de cada vez como na dungeon */
+      solto = SOLTOS.has(p),
+      B = balde(q.B, solto ? 'ks' : 'k', t, (solto ? Math.min(1, k) : k) * 1.25, k ? LOTE : 0),
+      BC = balde(q.B, solto ? 'cs' : 'c', t, solto ? 0.01 : 0.06, 4),
       BE = balde(q.B, 'e', t, 0.1, 6),
       BS = balde(q.B, 's', t, 0.01, 2);
     /* pela ficha guardada o herói não daria conta deste lugar. Pode ter trocado de equipamento agora há pouco: o jogo salva e pede
@@ -212,6 +246,7 @@ export const Colheita = {
       await selaPet(this.env, a.uid, a.cid, e);
       vw += petVenda(e);
     }
+    if (d.mt.presente) await this.livroGuarda(a, d.mt.presente);
     return { ep: nada.ep, vx: d.x, vw: vw + d.g, d };
   },
   /* o que esta pessoa já recebeu, para a conferência do salvamento */

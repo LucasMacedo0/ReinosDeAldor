@@ -91,7 +91,7 @@ async function entraNoJogo({ req, env, u }) {
   const novo = { ...(run || { on: 0 }), t: now };
   if (el >= 60e3 && ((run && run.on) || r.am || !run)) {
     const q = await env.DB.prepare(
-      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.run', json(?), '$.ct', json(?), '$.fz', json(?), '$.off', COALESCE(json_extract(srv, '$.off'), 0) + ?" +
+      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.run', json(?), '$.ct', json(?), '$.fz', json(?), '$.off', COALESCE(json_extract(srv, '$.off'), 0) + ?, '$.ofi', ?" +
         cx +
         ") WHERE user_id = ? AND id = ? AND COALESCE(json_extract(srv, '$.run.t'), 0) = ?",
     )
@@ -100,6 +100,7 @@ async function entraNoJogo({ req, env, u }) {
         JSON.stringify(ct),
         JSON.stringify(dg ? { v: B.fica, t: now } : { v: B.agora, t: now }),
         el / 1000,
+        dg ? Math.round(el / 1000) : 0, // o que caiu lá fora: livro.js entrega uma vez
         u.id,
         id,
         (run && run.t) || 0,

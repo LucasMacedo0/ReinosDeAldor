@@ -89,6 +89,14 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    183,
+    'Prêmios mais justos',
+    [
+      'Experiência, ouro e itens passam por uma conferência mais firme no servidor. Para quem joga normalmente nada muda.',
+      'Quem é levado por um amigo a uma dungeon acima do próprio nível ganha como em um lugar do nível dele.',
+    ],
+  ],
+  [
     182,
     'Jogo mais leve',
     [
