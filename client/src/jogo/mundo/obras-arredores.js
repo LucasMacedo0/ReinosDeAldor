@@ -3,7 +3,7 @@ import { T } from '../../core/util.js';
 import { FLOORS } from '../../dados/pisos.js';
 import { ESTRADAS } from '../../dados/estradas.js';
 import { luzesObj, objBox, chaoObj, objSrc, objFoot } from '../../motor/desenho/objetos.js';
-import { buildCityMini, FLOOR_LIST } from '../../motor/desenho/chao.js';
+import { MINI, buildCityMini, FLOOR_LIST } from '../../motor/desenho/chao.js';
 import { estLinha } from '../../motor/desenho/estradas.js';
 import {
   $set_buildCityMap,
@@ -1064,13 +1064,20 @@ function obras102(M) {
   M.def.m102 = 1;
   M.def.zonas = M.zonas;
   luzesObj(M);
-  buildCityMini(M);
+  if (!MINI.pula) buildCityMini(M);
   return M;
 }
 {
   const b0 = buildCityMap;
   $set_buildCityMap(function (def) {
-    const M = b0(def);
-    return OBRAS102[def.id] && !def.m102 && def.W === 240 && def.H === 200 ? obras102(M) : M;
+    if (!(OBRAS102[def.id] && !def.m102 && def.W === 240 && def.H === 200)) return b0(def);
+    let M;
+    MINI.pula++;
+    try {
+      M = b0(def);
+    } finally {
+      MINI.pula--;
+    }
+    return obras102(M);
   });
 }

@@ -279,6 +279,13 @@ function decoAnim(M, s, px, py) {
     o.ph = Math.random() * 6;
   }
 }
+/* resumo de onde dá para andar neste mapa: o que foi calculado numa visita serve na outra enquanto ele não mudar */
+function codigoMapa(M) {
+  let h = 2166136261;
+  for (const L of [M.blk, M.auto || []])
+    for (let i = 0; i < L.length; i++) h = Math.imul(h ^ (L[i] + (i & 255) * 4), 16777619);
+  return h >>> 0;
+}
 const isBlk = (x, y) =>
   !MAP ||
   x < 0 ||
@@ -450,7 +457,22 @@ function ent(o) {
   };
 }
 
-export { pos, blankMap, buildDungeon, isBlk, ent, face, move, blocked, vendo, alcanca, findPath, estDungeon, decoAnim };
+export {
+  codigoMapa,
+  pos,
+  blankMap,
+  buildDungeon,
+  isBlk,
+  ent,
+  face,
+  move,
+  blocked,
+  vendo,
+  alcanca,
+  findPath,
+  estDungeon,
+  decoAnim,
+};
 export function $set_buildDungeon(v) {
   return (buildDungeon = v);
 }

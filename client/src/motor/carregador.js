@@ -189,6 +189,28 @@ function pet59(n) {
   const q = /^(pet_[a-z]+?)(?:_(ar|wp|som|div))?$/.exec(n);
   return q && (q[2] === 'som' || q[2] === 'div' || PET_NOVO.test(q[1])) ? [q[1], q[2] || ''] : null;
 }
+const urlMon = n =>
+  'assets/mon/' + n + ((A.monMeta[n] || {}).hd ? '.webp?v=90' : '.png' + (n.startsWith('pet_') ? '?v=46' : ''));
+/* v186: com o herói na cidade, baixa aos poucos as imagens da dungeon em que ele costuma entrar. Só guarda no aparelho (sw.js):
+   nada é aberto nem ocupa memória. Uma de cada vez, para não disputar a internet com o jogo */
+const ADIANTADO = new Set();
+async function adianta(keys, urls) {
+  const N = navigator;
+  if (!N.serviceWorker || !N.serviceWorker.controller || (N.connection && N.connection.saveData)) return;
+  for (const k of keys) {
+    const [t, n] = sprKey(k).split(':');
+    if (t === 'm3' && !A.mon[n] && !pet59(n)) urls.push(urlMon(n));
+  }
+  for (const u of urls) {
+    if (ADIANTADO.has(u) || IMGC[u]) continue;
+    ADIANTADO.add(u);
+    try {
+      await (await fetch(u, { priority: 'low' })).blob();
+    } catch (e) {
+      return;
+    }
+  }
+}
 async function ensureSprites(keys) {
   await Promise.all(
     keys.map(async k => {
@@ -208,10 +230,7 @@ async function ensureSprites(keys) {
         c.getContext('2d').drawImage(im, 0, Math.round((i * im.height) / (evo ? 2 : 3)), w, h, 0, 0, w, h);
         A.mon[n] = c;
       }
-      if (t === 'm3' && !A.mon[n])
-        A.mon[n] = await img(
-          'assets/mon/' + n + ((A.monMeta[n] || {}).hd ? '.webp?v=90' : '.png' + (n.startsWith('pet_') ? '?v=46' : '')),
-        );
+      if (t === 'm3' && !A.mon[n]) A.mon[n] = await img(urlMon(n));
       if (t === 'lpc' && !A.lpc[n]) A.lpc[n] = await img('assets/chars/' + n + '.png');
       if (t === 'st' && !A.st[n]) A.st[n] = await img('assets/st/' + n + '.png');
       if (t === 'cu' && !A.cu[n]) {
@@ -306,4 +325,4 @@ function spr(key) {
   };
 }
 
-export { img, json, ensureSprites, spr, customSprites, loadBase };
+export { img, json, adianta, ensureSprites, spr, customSprites, loadBase };

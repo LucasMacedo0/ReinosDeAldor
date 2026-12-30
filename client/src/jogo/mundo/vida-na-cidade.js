@@ -26,7 +26,7 @@ import { rnd, part, efeet } from '../../motor/efeitos/particulas.js';
 import { eFly } from '../../motor/efeitos/pecas.js';
 import { npcSprite, getCity } from './cidades.js';
 import { daEpoca, FALA_TAV, FALAS, FALA_POVO, FALA_VOLTA, FALA_VAI } from '../../dados/falas.js';
-import { face, ent, isBlk, move, blocked, pos, findPath } from './mapas.js';
+import { codigoMapa, face, ent, isBlk, move, blocked, pos, findPath } from './mapas.js';
 import { $set_enterCity, enterCity } from './viagem.js';
 import { stepToward, chegaPerto, findFree } from '../combate/monstros.js';
 import { giveGem } from '../heroi/saque.js';
@@ -82,10 +82,14 @@ function portaTaverna() {
   return d;
 }
 /* caminho de casa até a taverna: calculado uma vez, sem depender de quem está na frente */
+/* v186: o caminho é o mesmo em toda visita. Refazer todos a cada chegada era parte da espera da viagem */
+const ROTAS_NPC = new Map();
 function npcRota(n) {
   if (n.rota) return n.rota;
   const d = portaTaverna(),
-    e0 = MONS,
+    ch = d && `${MAP.id}|${n.id}|${n.cx},${n.cy}|${d.x},${d.y}|${codigoMapa(MAP)}`;
+  if (ch && ROTAS_NPC.has(ch)) return (n.rota = ROTAS_NPC.get(ch));
+  const e0 = MONS,
     e1 = NPCE,
     p0 = P;
   let r = null;
@@ -99,7 +103,9 @@ function npcRota(n) {
     $set_NPCE(e1);
     $set_P(p0);
   }
-  return (n.rota = [{ x: n.cx, y: n.cy }, ...(r || [])]);
+  n.rota = [{ x: n.cx, y: n.cy }, ...(r || [])];
+  if (ch) ROTAS_NPC.set(ch, n.rota);
+  return n.rota;
 }
 /* onde o NPC está nesta hora: índice no caminho, ou 'dentro' */
 function rotinaOnde(n, h) {

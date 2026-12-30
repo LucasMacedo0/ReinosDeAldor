@@ -20,7 +20,8 @@ import { MATS } from '../../dados/itens.js';
 import { ensureSprites } from '../../motor/carregador.js';
 import { sfx } from '../../motor/audio.js';
 import { shake, flash, ecen, rnd } from '../../motor/efeitos/particulas.js';
-import { isBlk, ent, findPath, face, move, vendo } from '../mundo/mapas.js';
+import { AQUECE } from '../../motor/desenho/chao.js';
+import { codigoMapa, isBlk, ent, findPath, face, move, vendo } from '../mundo/mapas.js';
 import { gameHour, climaAgora } from '../mundo/clima.js';
 import { startRun, leaveRun, $set_leaveRun } from '../mundo/viagem.js';
 import { monSprite, findFree, spawnBoss, stepToward, chegaPerto } from '../combate/monstros.js';
@@ -70,10 +71,17 @@ const feito = () => CH.arr || (CH.arr = {}),
   };
 
 /* ---------- lugares: clareiras longe do centro, alcançáveis a pé ---------- */
-const LUGARES = new WeakMap();
+const LUGARES = new WeakMap(),
+  VISTOS = new Map(); // de uma visita para a outra, enquanto o mapa for o mesmo
 function lugares() {
   let L = LUGARES.get(MAP);
   if (L) return L;
+  const ch = MAP.id + '|' + codigoMapa(MAP),
+    v = VISTOS.get(ch);
+  if (v && v.alcance.has(P.y * MAP.W + P.x) && !v.ok.some(q => q.x === P.x && q.y === P.y)) {
+    LUGARES.set(MAP, v.ok);
+    return v.ok;
+  }
   L = [];
   const cx = MAP.W / 2,
     cy = MAP.H / 2;
@@ -97,6 +105,7 @@ function lugares() {
     ok.push({ x, y });
   }
   LUGARES.set(MAP, ok);
+  VISTOS.set(ch, { alcance, ok });
   return ok;
 }
 /* cada acontecimento fica num lugar diferente dos outros que existem na mesma hora */
@@ -564,7 +573,7 @@ function passo() {
   }
   painel(true);
 }
-setInterval(passo, 500);
+setInterval(() => AQUECE.on || passo(), 500); // com a tela de viagem aberta, espera chegar
 
 /* ---------- prêmios ---------- */
 function mat(k, n) {

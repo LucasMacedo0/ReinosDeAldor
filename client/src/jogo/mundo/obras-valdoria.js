@@ -2,7 +2,7 @@ import './rotas.js'; // ordem de carga
 import { FLOORS } from '../../dados/pisos.js';
 import { ESTRADAS } from '../../dados/estradas.js';
 import { luzesObj, chaoObj, objSrc, objFoot, objBox } from '../../motor/desenho/objetos.js';
-import { buildCityMini, FLOOR_LIST } from '../../motor/desenho/chao.js';
+import { MINI, buildCityMini, FLOOR_LIST } from '../../motor/desenho/chao.js';
 import { estLinha } from '../../motor/desenho/estradas.js';
 import { $set_buildCityMap, buildCityMap, refreshAutoBlock } from './cidades.js';
 /* =====================================================================
@@ -180,13 +180,20 @@ function obras101(M) {
   M.def.m101 = 1;
   M.def.coleta = M.nodes;
   luzesObj(M);
-  buildCityMini(M);
+  if (!MINI.pula) buildCityMini(M);
   return M;
 }
 {
   const b0 = buildCityMap;
   $set_buildCityMap(function (def) {
-    const M = b0(def);
-    return def.id === 'nevalia' && !def.m101 ? obras101(M) : M;
+    if (!(def.id === 'nevalia' && !def.m101)) return b0(def);
+    let M;
+    MINI.pula++;
+    try {
+      M = b0(def);
+    } finally {
+      MINI.pula--;
+    }
+    return obras101(M);
   });
 }

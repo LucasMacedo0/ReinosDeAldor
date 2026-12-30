@@ -1,7 +1,32 @@
 /* Deixa o jogo instalável e abre mais rápido.
    Imagens e sons ficam guardados entre versões. Código e página buscam sempre a versão nova primeiro. */
 const CODIGO = 'aldor-codigo-v__VERSAO__';
-const IMAGENS = 'aldor-imagens-__IMAGENS__';
+/* v186: o nome não muda mais. Antes, uma imagem nova em qualquer lugar do jogo jogava fora todas as outras, e tudo era baixado de novo.
+   Agora a lista (imagens.json, feita na montagem) diz quais mudaram, e só essas saem */
+const IMAGENS = 'aldor-imagens-7541ac990a';
+const LISTA = '__IMAGENS__';
+const GUARDADA = './imagens-lista';
+
+async function trocaImagens() {
+  const c = await caches.open(IMAGENS),
+    v = await c.match(GUARDADA),
+    velha = v ? await v.json() : null;
+  if (velha && velha.h === LISTA) return;
+  try {
+    const r = await fetch('./imagens.json?h=' + LISTA, { cache: 'no-store' });
+    if (!r.ok) throw new Error('sem lista');
+    const f = await r.json();
+    /* sem lista guardada, só dá para confiar nas cópias da versão que deu nome a este cache */
+    const igual = k => (velha ? velha.f[k] === f[k] : IMAGENS === 'aldor-imagens-' + LISTA);
+    for (const q of await c.keys()) {
+      const i = q.url.indexOf('/assets/');
+      if (i >= 0 && !igual(decodeURIComponent(new URL(q.url).pathname.split('/assets/')[1]))) await c.delete(q);
+    }
+    await c.put(GUARDADA, new Response(JSON.stringify({ h: LISTA, f })));
+  } catch (e) {
+    await caches.delete(IMAGENS);
+  }
+}
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -9,6 +34,7 @@ self.addEventListener('activate', e => {
   const limpa = async () => {
     const chaves = await caches.keys();
     await Promise.all(chaves.filter(k => k !== CODIGO && k !== IMAGENS).map(k => caches.delete(k)));
+    await trocaImagens();
     await self.clients.claim();
   };
   e.waitUntil(limpa());

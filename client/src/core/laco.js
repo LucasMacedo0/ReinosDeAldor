@@ -31,7 +31,7 @@ import { updFishing } from '../jogo/profissoes/pesca.js';
 import { updWeather } from '../jogo/mundo/clima.js';
 import { render, zoomTela, ZOOM, gfxTick, sonda, LIMITE, GFX, placaVideo } from '../motor/desenho/quadro.js';
 import { CELULAR, ECON } from '../motor/desenho/carimbos.js';
-import { chaoFolga } from '../motor/desenho/chao.js';
+import { AQUECE, chaoFolga } from '../motor/desenho/chao.js';
 import { SCREEN, log } from '../interface/base.js';
 import { drawTitle } from '../interface/entrada/titulo.js';
 import { progParado } from '../servicos/progresso-offline.js';
@@ -152,6 +152,12 @@ function frame(t) {
 }
 function quadro(t) {
   if (CLOUD.halt) return; // conta aberta em outro lugar: o jogo para aqui
+  if (AQUECE.on && SCREEN === 'game') {
+    /* viajando: a tela está coberta, e todo o tempo vai para pintar o chão (chao.js) */
+    last = tAnt = t;
+    requestAnimationFrame(frame);
+    return;
+  }
   const ini = performance.now();
   if (t - last > 20000 && SCREEN === 'game') parado(t - last);
   gfxTick(t);

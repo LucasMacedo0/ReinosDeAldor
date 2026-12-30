@@ -89,6 +89,15 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    186,
+    'Viagem mais rápida',
+    [
+      'Cidades e estradas abrem mais rápido, principalmente no celular e em lugares onde você já esteve.',
+      'O chão e as imagens guardados no aparelho continuam valendo depois de uma atualização. Só o que mudou é baixado de novo.',
+      'Parado na cidade, o jogo já adianta as imagens das dungeons do seu nível.',
+    ],
+  ],
+  [
     185,
     'Chefes e temporada no servidor',
     [

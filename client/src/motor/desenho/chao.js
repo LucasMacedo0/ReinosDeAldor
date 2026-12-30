@@ -199,9 +199,6 @@ function terminaBloco() {
 }
 /* escala do próximo bloco: 0 = a da qualidade gráfica; 1 = rascunho leve, feito enquanto a pessoa anda */
 let K_PROX = 0;
-function blocoAosPoucos(M, cx, cy, ms) {
-  blocoAte(M, cx, cy, performance.now() + ms, 0, 0);
-}
 /* trabalha num bloco até a hora "ate". "pri" menor passa na frente; "disco" = só guardar, sem ficar na memória */
 function blocoAte(M, cx, cy, ate, pri, kq, disco) {
   const k = cx + ',' + cy;
@@ -750,6 +747,7 @@ function chaoFolga(ate, calmo) {
 /* v115: ao chegar numa cidade, pinta o chão atrás da tela "Viajando", para o jogo não engasgar pintando
    enquanto a pessoa já anda. O que aparece na tela vem primeiro e sempre; a volta dela só entra enquanto
    não passaram 0,8 s. "px, py" em quadros do mapa. */
+const AQUECE = { on: 0 };
 async function aquecerChao(M, px, py) {
   if (M.ground) return;
   const ini = performance.now(),
@@ -765,12 +763,30 @@ async function aquecerChao(M, px, py) {
       faltam.push({ cx, cy, fora: cx < ax || cx > bx || cy < ay || cy > by ? 1 : 0 });
   faltam.sort((a, b) => a.fora - b.fora);
   faltam.length = Math.min(faltam.length, CELULAR ? 20 : 28); // o que cabe na memória
-  while (MAP === M) {
-    const f = faltam.find(q => !M.chunks.has(q.cx + ',' + q.cy)),
-      t = performance.now() - ini;
-    if (!f || t > (f.fora ? 800 : 5000)) return;
-    if (!chaoVem(M, f.cx, f.cy)) blocoAosPoucos(M, f.cx, f.cy, 80);
-    await new Promise(r => setTimeout(r, 0));
+  /* v186: enquanto a tela de viagem cobre tudo, o jogo não desenha a cidade por trás dela. Isso levava mais tempo do que pintar o chão */
+  AQUECE.on++;
+  try {
+    while (MAP === M) {
+      const t = performance.now() - ini,
+        L = faltam.filter(q => !M.chunks.has(q.cx + ',' + q.cy));
+      if (!L.length || t > (L[0].fora ? 450 : 5000)) return;
+      /* o que está guardado no aparelho abre tudo junto; o resto é pintado enquanto isso */
+      let f = null;
+      for (const q of L)
+        if (
+          !chaoVem(M, q.cx, q.cy, 12) &&
+          !f &&
+          (CHAOG.abrindo.has(M.id + q.cx + ',' + q.cy) || !chaoTem(M, q.cx, q.cy))
+        )
+          f = q;
+      if (f && (!f.fora || f === L[0] || t < 450)) {
+        /* aparelho fraco: depois de meio segundo e pouco entra com o resto em rascunho, que vira HD logo em seguida */
+        blocoAte(M, f.cx, f.cy, performance.now() + 120, 0, t > 600 && chaoK() > 1 ? 1 : 0);
+      }
+      await new Promise(r => setTimeout(r, f ? 0 : 4));
+    }
+  } finally {
+    AQUECE.on--;
   }
 }
 /* solta a memória do chão da cidade que ficou para trás */
@@ -789,6 +805,8 @@ function soltaChao(M) {
     else c.width = c.height = 0;
   M.chunks.clear();
 }
+/* pula > 0: as obras do mapa ainda vão mexer nele e refazem o minimapa no fim */
+const MINI = { pula: 0 };
 /* minimapa: 4 px por quadro */
 function buildCityMini(M) {
   const c = M.mini || document.createElement('canvas');
@@ -799,12 +817,15 @@ function buildCityMini(M) {
   g.fillStyle = '#050608';
   g.fillRect(0, 0, c.width, c.height);
   if (d.base) g.drawImage(A.cityMini, d.ox * 4, d.oy * 4);
+  /* quadros iguais lado a lado saem de uma vez só: eram 48 mil retângulos por cidade */
   for (let y = 0; y < M.H; y++)
-    for (let x = 0; x < M.W; x++) {
-      const f = floorAt(M, x, y);
+    for (let x = 0; x < M.W;) {
+      const f = floorAt(M, x, y),
+        x0 = x++;
+      while (x < M.W && floorAt(M, x, y) === f) x++;
       if (f) {
         g.fillStyle = f.c;
-        g.fillRect(x * 4, y * 4, 4, 4);
+        g.fillRect(x0 * 4, y * 4, (x - x0) * 4, 4);
       }
     }
   estMini(g, M);
@@ -830,9 +851,12 @@ function buildCityMini(M) {
    travava ao andar pela cidade. Agora cada bloco pronto fica guardado no
    aparelho: na próxima vez ele só é aberto, fora do laço do jogo.
    A chave leva um resumo do pedaço do mapa. Se o chão mudar no editor, se
-   a estação virar ou se sair versão nova, o bloco é montado de novo.
+   a estação virar ou se mudar o jeito de pintar, o bloco é montado de novo.
    ===================================================================== */
 /* no computador cabem as três cidades inteiras; no celular, menos */
+/* v186: só muda quando muda alguma coisa que pinta o chão (vite.config.mjs). Com o número da versão, cada atualização do jogo jogava
+   fora todo o chão guardado, e a cidade inteira era pintada de novo */
+const CHAO_V = typeof __CHAO__ === 'string' ? __CHAO__ : APPV;
 const CHAOG = { db: null, tem: new Set(), abrindo: new Map(), fila: [], gravando: 0, max: CELULAR ? 260 : 640 };
 (function () {
   let abre;
@@ -847,7 +871,7 @@ const CHAOG = { db: null, tem: new Set(), abrindo: new Map(), fila: [], gravando
     const loja = db.transaction('b', 'readwrite').objectStore('b');
     const chaves = loja.getAllKeys();
     chaves.onsuccess = () => {
-      const versao = `${APPV}|`;
+      const versao = `${CHAO_V}|`;
       const boas = [];
       for (const k of chaves.result) {
         if (String(k).startsWith(versao)) boas.push(k);
@@ -877,13 +901,14 @@ function chaoChave(M, cx, cy, kk = chaoK()) {
     }
   }
   const estacao = typeof estDe === 'function' ? estDe(M) || '' : '';
-  return `${APPV}|${M.id}|${estacao}|${kk}|${cx},${cy}|${(h >>> 0).toString(36)}`;
+  return `${CHAO_V}|${M.id}|${estacao}|${kk}|${cx},${cy}|${(h >>> 0).toString(36)}`;
 }
 const chaoGuarda = M => !!(CHAOG.db && M && M.id && M.fl && M.def && !(typeof CE !== 'undefined' && CE.on));
 /* todas as imagens do piso já chegaram? Sem isso o bloco ainda vai ser refeito */
 const chaoCompleto = c => !c._falta && !c._velho && (!PISO9.im || PISO9.ok) && Object.values(ESTIM).every(q => q.ok);
+const chaoTem = (M, cx, cy) => chaoGuarda(M) && CHAOG.tem.has(chaoChave(M, cx, cy));
 /* true = o bloco está guardado e já vem; quem chamou não precisa montar */
-function chaoVem(M, cx, cy) {
+function chaoVem(M, cx, cy, max = 6) {
   if (!chaoGuarda(M)) return false;
   const pos = cx + ',' + cy;
   const id = M.id + pos;
@@ -891,7 +916,7 @@ function chaoVem(M, cx, cy) {
   if (vindo) return vindo.M === M && performance.now() - vindo.t < 900;
   const kk = chaoK(),
     k = chaoChave(M, cx, cy, kk);
-  if (!CHAOG.tem.has(k) || CHAOG.abrindo.size >= 6) return false;
+  if (!CHAOG.tem.has(k) || CHAOG.abrindo.size >= max) return false;
   const pedido = { M, t: performance.now() };
   CHAOG.abrindo.set(id, pedido);
   const fim = () => CHAOG.abrindo.get(id) === pedido && CHAOG.abrindo.delete(id);
@@ -964,6 +989,8 @@ export {
   pisoIm,
   chaoFolga,
   aquecerChao,
+  AQUECE,
+  MINI,
   soltaChao,
   dirtyTiles,
   CHUNK,

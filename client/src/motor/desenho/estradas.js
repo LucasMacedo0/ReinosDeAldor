@@ -415,11 +415,13 @@ function estMini(g, M) {
   if (!M.es) return;
   const w = M.W * 2;
   for (let y = 0; y < M.H * 2; y++)
-    for (let x = 0; x < w; x++) {
-      const v = M.es[y * w + x];
+    for (let x = 0; x < w;) {
+      const v = M.es[y * w + x],
+        x0 = x++;
+      while (x < w && M.es[y * w + x] === v) x++;
       if (v) {
         g.fillStyle = (ESTRADA_LIST[v - 1] || {}).c || '#8a7a5c';
-        g.fillRect(x * 2, y * 2, 2, 2);
+        g.fillRect(x0 * 2, y * 2, (x - x0) * 2, 2);
       }
     }
 }

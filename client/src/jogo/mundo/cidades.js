@@ -4,7 +4,7 @@ import { FLOOR_BY_CH } from '../../dados/pisos.js';
 import { NPCE, A } from '../../core/estado.js';
 import { defaultLook, buildLook } from '../../motor/personagem/aparencia.js';
 import { objBox, luzesObj } from '../../motor/desenho/objetos.js';
-import { FLOOR_LIST, voidAt, buildCityMini } from '../../motor/desenho/chao.js';
+import { MINI, FLOOR_LIST, voidAt, buildCityMini } from '../../motor/desenho/chao.js';
 import { estEnc, estDec, estMigra } from '../../motor/desenho/estradas.js';
 import { blankMap } from './mapas.js';
 /* =====================================================================
@@ -361,7 +361,7 @@ function buildCityMap(def) {
   M.amb = def.amb || null;
   M.clima = def.clima || 'auto';
   luzesObj(M);
-  buildCityMini(M);
+  if (!MINI.pula) buildCityMini(M);
   return M;
 }
 /* pisos de água/lava e o vazio sempre bloqueiam */

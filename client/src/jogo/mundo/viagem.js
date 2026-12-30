@@ -24,11 +24,12 @@ import {
   $set_P,
 } from '../../core/estado.js';
 import { audioScene, sfx } from '../../motor/audio.js';
-import { img, ensureSprites } from '../../motor/carregador.js';
+import { img, adianta, ensureSprites } from '../../motor/carregador.js';
+import { DUNGEONS } from '../../dados/dungeons/dungeons.js';
 import { effLook, folhaDe } from '../../motor/personagem/aparencia.js';
 import { FX, flash } from '../../motor/efeitos/particulas.js';
 import { getCity, npcSprite, buildCityMap } from './cidades.js';
-import { aquecerChao, soltaChao } from '../../motor/desenho/chao.js';
+import { AQUECE, aquecerChao, soltaChao } from '../../motor/desenho/chao.js';
 import { CIDADE_INICIAL } from './valdoria-principal.js';
 import { buildDungeon, isBlk, ent } from './mapas.js';
 import { FLOORS_PER, maxMon, floorInfo } from '../dungeon/andares.js';
@@ -139,6 +140,11 @@ async function enterCity(at, id) {
     const tela = telaViagem(def.nome);
     try {
       await aquecerChao(MAP, P.x, P.y);
+      /* os dois primeiros quadros montam muita coisa de uma vez: saem ainda atrás da tela, para o tranco não aparecer */
+      await Promise.race([
+        new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
+        new Promise(r => setTimeout(r, 1200)),
+      ]);
     } finally {
       tela.remove();
     }
@@ -191,20 +197,16 @@ function monLevel() {
   if (d.mina) return mineLevel(RUN.floor);
   return d.evento && d.evento.escala ? Math.max(1, CH.lvl - 2 + (RUN.floor - 1)) : RUN.fi.lvl;
 }
-async function startRun(d, floor, mode) {
-  if (d.mina) mode = 'manual';
-  const fi = floorInfo(d, floor);
-  if (CH.lvl < Math.max(fi.req, d.evento ? 1 : d.nivel || 1) && !livreNv()) {
-    log(`O ${fi.nome} de ${d.nome} exige nível ${fmt(fi.req)}.`, 'r');
-    return;
-  }
+const urlTema = t => 'assets/dungeon/' + t + '.webp?v=34';
+/* todas as imagens de monstro que a dungeon usa */
+function spritesDe(d) {
   const all = new Set([...d.monstros, d.chefe]);
   /* a mina carrega uma camada de cada vez (mineCarrega) */
   for (const a of d.mina ? [] : d.andares || []) {
     (a.monstros || []).forEach(k => all.add(k));
     if (a.chefe) all.add(a.chefe);
   }
-  const keys = [
+  return [
     ...new Set(
       [...all]
         .filter(k => MONSTERS[k])
@@ -213,6 +215,23 @@ async function startRun(d, floor, mode) {
         .concat(['m3:esqueleto', 'm3:lobo_cinza']),
     ),
   ];
+}
+/* parado na cidade: adianta a dungeon mais alta que o nível dele abre, e a de antes dela */
+setInterval(() => {
+  if (!CH || RUN || !MAP || MAP.kind !== 'city' || AQUECE.on || document.hidden) return;
+  for (const d of DUNGEONS.filter(d => !d.evento && d.nivel <= CH.lvl)
+    .sort((a, b) => b.nivel - a.nivel)
+    .slice(0, 2))
+    adianta(spritesDe(d), [d.tema, (CAV[d.cav || d.id] || {}).tex].filter(t => t && !A.theme[t]).map(urlTema));
+}, 20e3);
+async function startRun(d, floor, mode) {
+  if (d.mina) mode = 'manual';
+  const fi = floorInfo(d, floor);
+  if (CH.lvl < Math.max(fi.req, d.evento ? 1 : d.nivel || 1) && !livreNv()) {
+    log(`O ${fi.nome} de ${d.nome} exige nível ${fmt(fi.req)}.`, 'r');
+    return;
+  }
+  const keys = spritesDe(d);
   uiLoading(true);
   const dono = CH;
   try {
@@ -221,7 +240,7 @@ async function startRun(d, floor, mode) {
       d.mina ? mineCarrega(floor) : 0,
       ...[d.tema, (CAV[d.cav || d.id] || {}).tex]
         .filter(t => t && !A.theme[t])
-        .map(t => img('assets/dungeon/' + t + '.webp?v=34').then(i => (A.theme[t] = i))),
+        .map(t => img(urlTema(t)).then(i => (A.theme[t] = i))),
     ]);
   } catch (e) {
     uiLoading(false);
