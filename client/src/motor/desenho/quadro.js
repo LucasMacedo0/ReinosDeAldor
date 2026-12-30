@@ -69,6 +69,7 @@ import {
   refleteLiso,
   refletePocas,
 } from './atmosfera.js';
+import { abreNoEscuro, brilhoVivo, clarao, espelhaObjetos, GIG, lisoDe, refleteChao, tingeEscuro } from './luz-viva.js';
 import {
   balanca,
   bichos,
@@ -645,9 +646,9 @@ function camadasDoChao(S, P) {
 function reflexos(c, list, pocas) {
   const f = forca();
   if (!f || (MAP.inside && !MAP.inside.castelo)) return;
-  const gelo = MAP.theme === 'gelo' && !MAP.arena,
-    ag = MAP.liquid.length || (MAP.fl && MAP.water.length);
-  if (!gelo && !ag && !pocas.length && !MAP.inside) return;
+  const ag = MAP.liquid.length || (MAP.fl && MAP.water.length);
+  if (GIG.reflexo && lisoDe(MAP) && (f === 2 || !CELULAR))
+    for (const { e } of list) if (e && e.gig) GIG.reflexo(c, e, lisoDe(MAP));
   const V = [];
   for (const { e, x, y } of list)
     if (
@@ -666,8 +667,11 @@ function reflexos(c, list, pocas) {
   V.sort((a, b) => (b.eu | 0) - (a.eu | 0));
   const max = f === 2 ? (CELULAR ? 3 : 8) : 2;
   refletePocas(c, pocas, V, max);
-  if (gelo || MAP.inside) refleteLiso(c, V, CELULAR ? 1 : 3, 0.14);
-  else if (ag && !MAP.glow) refleteAgua(c, V, aguaEm, max);
+  if (MAP.inside) refleteLiso(c, V, CELULAR ? 1 : 3, 0.14);
+  else {
+    refleteChao(c, V, f === 2 ? (CELULAR ? 2 : 6) : 1);
+    if (ag && !MAP.glow) refleteAgua(c, V, aguaEm, max);
+  }
 }
 /* quadro de água: no mapa das dungeons e no piso das cidades */
 function aguaEm(x, y) {
@@ -736,6 +740,7 @@ function render() {
     sw = Math.min(W - sx, Math.ceil(vw) + 2),
     sh = Math.min(H - sy, Math.ceil(vh) + 2);
   if (MAP.ground && !MAP._atm && MAP.kind === 'dungeon') enfeitaDungeon(MAP);
+  if (MAP.ground) espelhaObjetos(MAP);
   colaQuadro(q);
   const pocas = pocasDe(MAP),
     sombras = sombrasProntas();
@@ -980,12 +985,14 @@ function render() {
   /* na Baixa do celular a luz é refeita a cada 4 quadros e o clarão das magias não força uma luz nova por quadro. Ela vai direto
      para a tela: com placa de vídeo, a cópia grande (LuzGrande) é uma passada a mais */
   const pobre = CELULAR && GFX.lvl === 'baixa',
-    grande = !CELULAR && !APPLE;
+    grande = !CELULAR && !APPLE,
+    cl = pobre ? 0 : clarao(); // relâmpago: o escuro abre por um instante
   const novaLuz =
     !dia &&
     (!LM ||
       LUZ9.M !== MAP ||
       (!pobre && (FX.lit || LUZ9.lit)) ||
+      cl !== LUZ9.cl ||
       ++LUZ9.n >= (pobre ? 4 : 3) ||
       LUZ9.vw !== vw ||
       Math.abs(camX - LM - LUZ9.x) > LM - 2 ||
@@ -1000,6 +1007,7 @@ function render() {
     LUZ9.M = MAP;
     LUZ9.vw = vw;
     LUZ9.lit = !!FX.lit;
+    LUZ9.cl = cl;
     LUZ9.x = camX - LM;
     LUZ9.y = camY - LM;
     const LX = LUZ9.x,
@@ -1007,7 +1015,7 @@ function render() {
     lx.setTransform(1, 0, 0, 1, 0, 0);
     lx.globalCompositeOperation = 'source-over';
     lx.clearRect(0, 0, lc.width, lc.height);
-    lx.fillStyle = `rgba(${amb[0] | 0},${amb[1] | 0},${amb[2] | 0},${amb[3]})`;
+    lx.fillStyle = `rgba(${amb[0] | 0},${amb[1] | 0},${amb[2] | 0},${amb[3] * (1 - 0.62 * cl)})`;
     lx.fillRect(0, 0, lc.width, lc.height);
     lx.globalCompositeOperation = 'destination-out';
     const LT = luzTex(),
@@ -1045,12 +1053,15 @@ function render() {
       const [cx, cy] = ecen(P);
       hole(cx, cy, MAP.kind === 'dungeon' ? 170 : 200, 0.8);
     }
+    abreNoEscuro(lx, LX, LY, L2, vw + LM * 2, vh + LM * 2, night);
     if (FX.lit) {
+      lx.globalCompositeOperation = 'destination-out';
       lx.globalAlpha = 0.85 * (1 - FX.lit.t / FX.lit.life);
       lx.fillStyle = '#000';
       lx.fillRect(0, 0, lc.width, lc.height);
       lx.globalAlpha = 1;
     }
+    tingeEscuro(lx, LX, LY, L2, vw + LM * 2, vh + LM * 2, night);
     // brilhos coloridos e vinheta entram no mesmo mapa de luz: uma única passada na tela inteira (era a parte mais pesada do quadro)
     if (gq().glow) {
       lx.globalCompositeOperation = 'lighter';
@@ -1137,6 +1148,7 @@ function render() {
       y = MAP.exit[1] * T + 20;
     part({ x: x + rnd(-12, 12), y, vy: rnd(-50, -20), life: 800, s0: 5, col: '#9fd0ff' });
   }
+  brilhoVivo(ctx);
   raios(ctx, list);
   feixes(ctx);
   bichos(ctx);

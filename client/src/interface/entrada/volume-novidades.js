@@ -89,6 +89,17 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    178,
+    'Luz nova no mundo todo',
+    [
+      'Piso liso agora reflete você, os monstros, o chefe e as colunas: mármore, gelo, vidro e convés molhado.',
+      'Raios de luz nas quests, raides e na Torre, cada lugar com a sua cor. Nas noites de céu limpo tem luar entre as árvores.',
+      'Lava, cristais, tochas e os olhos dos chefes ficam acesos no escuro e clareiam o que está em volta.',
+      'O Ninho ficou bem mais escuro, o Vulcão tem rocha preta e lava acesa, e o raio da Cidadela ilumina o chão por um instante.',
+      'No Trono, a luz dourada sai de trás do Rei.',
+    ],
+  ],
+  [
     177,
     'Santuário: dez quests novas',
     [

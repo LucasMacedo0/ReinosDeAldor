@@ -46,8 +46,21 @@ const TEMA = {
     r_pn: 'mar',
     r_na: 'neve',
   };
+/* v178: quest, raide e Torre têm a cor do próprio lugar */
+function tomProprio(M) {
+  const c = M.quest9 ? M.quest9.luz : M.torre || M.raide ? M.fog : null;
+  if (!c) return '';
+  const k = 'p' + c.join();
+  if (!TOM[k]) {
+    const m = (c[0] + c[1] + c[2]) / 3;
+    TOM[k] = [c.map(v => Math.round(112 + (v - m) * 0.62)).join(), 0.55, c.map(v => Math.round(v * 0.3)).join(), 0.1];
+  }
+  return k;
+}
 function tomDe(M) {
   if (!M) return '';
+  const p = tomProprio(M);
+  if (p) return p;
   if (M.inside || M.porao) return 'lar';
   return M.kind === 'dungeon' ? TEMA[M.theme] || 'fria' : LUGAR[M.id] || 'dourada';
 }

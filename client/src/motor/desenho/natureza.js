@@ -15,6 +15,7 @@ import { brilhoTex, CELULAR, colaFeita, colaServe, imId, sombraTex } from './car
 import { carimba, forca, sorte } from './atmosfera.js';
 import { chaoObj, drawObj, objBox, objCanvas, objSrc, objsVis } from './objetos.js';
 import { floorAt, GRAMAS } from './chao.js';
+import { avisaClarao, feixesDe, raioDoLugar } from './luz-viva.js';
 import { noRio, rio } from './rio.js';
 import { curvo } from './terreno.js';
 
@@ -312,6 +313,28 @@ const raioCor = cor =>
     g.fillStyle = cor;
     g.fillRect(0, 0, 64, 256);
   });
+/* o raio já inclinado e no tamanho da tela: colar sem girar nem esticar custa uma fração */
+const RAIO9 = new Map();
+function raioFeito(cor, l, h, k) {
+  l = Math.round(l / 8) * 8;
+  h = Math.round(h / 24) * 24;
+  const ch = cor + l + '|' + h + '|' + k;
+  let q = RAIO9.get(ch);
+  if (q) return q;
+  if (RAIO9.size > 30) RAIO9.clear();
+  q = document.createElement('canvas');
+  q.width = Math.ceil((l * 1.3 + h * 0.42) * k);
+  q.height = Math.ceil(h * k);
+  const g = q.getContext('2d'),
+    im = raioCor(cor);
+  g.setTransform(k, 0, 0.42 * k, k, (l / 2) * k, 0);
+  g.drawImage(im, -l / 2, 0, l, h);
+  g.globalCompositeOperation = 'lighter';
+  g.drawImage(im, l * 0.35, 0, l * 0.4, h * 0.85);
+  q._l = l;
+  RAIO9.set(ch, q);
+  return q;
+}
 function frestas(M) {
   if (M._fre) return M._fre;
   const L = [];
@@ -330,31 +353,46 @@ function raios(c, list) {
     a = 0.2,
     cor = '#ffeecb';
   if (MAP.kind === 'dungeon') {
-    if (!MAP.d || MAP.torre || MAP.raide) return;
-    L = frestas(MAP);
-    cor = LUZ_RAIO[MAP.theme] || cor;
+    const q = raioDoLugar(MAP);
+    if (q) {
+      /* quest, raide e Torre: raios com a cor do lugar */
+      [cor, a] = q;
+      L = feixesDe(MAP);
+    } else {
+      if (!MAP.d || MAP.torre || MAP.raide) return;
+      L = frestas(MAP);
+      cor = LUZ_RAIO[MAP.theme] || cor;
+    }
   } else {
     const h = gameHour();
-    if (!aoAr() || WX.type !== 'clear' || h < 6.5 || h > 17.8) return;
-    a = 0.2 * clamp(Math.min(h - 6.5, 17.8 - h), 0, 1);
+    if (!aoAr() || WX.type !== 'clear') return;
+    if (h < 5 || h > 19.5) {
+      /* noite de céu limpo: luar */
+      a = 0.13 * clamp(h < 5 ? 5 - h : (h - 19.5) * 2, 0, 1);
+      cor = '#b6caff';
+    } else if (h < 6.5 || h > 17.8) return;
+    else a = 0.2 * clamp(Math.min(h - 6.5, 17.8 - h), 0, 1);
     L = [];
     for (const { o, b } of list)
       if (o && o._pl && b.h > 88 && sorte(b.cx | 0, b.foot | 0, 98) < 0.24)
         L.push({ x: b.cx + b.w * 0.36, y: b.y + b.h * 0.1, l: 30, h: b.h * 1.05 });
   }
-  const im = raioCor(cor),
-    liso = c.imageSmoothingEnabled;
+  const liso = c.imageSmoothingEnabled,
+    m9 = c.getTransform(),
+    k9 = Math.round(m9.a * 100) / 100;
   let n = 0;
   c.globalCompositeOperation = 'lighter';
   c.imageSmoothingEnabled = true;
   for (const r of L) {
     if (r.x < camX - 120 || r.x > camX + vw + 40 || r.y + r.h < camY || r.y > camY + vh) continue;
-    if (++n > (f === 2 ? (CELULAR ? 4 : 8) : 2)) break;
+    if (++n > (f === 2 ? (CELULAR ? (r.pe ? 2 : 4) : r.pe ? 5 : 8) : CELULAR && r.pe ? 1 : 2)) break;
+    const im = raioFeito(cor, r.l, r.h, k9);
+    c.globalAlpha = a * (0.78 + 0.22 * Math.sin(now / 1900 + r.x));
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.drawImage(im, Math.round((r.x - im._l / 2) * m9.a + m9.e), Math.round(r.y * m9.d + m9.f));
+    c.setTransform(m9);
     c.save();
     c.transform(1, 0, 0.42, 1, r.x - r.y * 0.42, 0);
-    c.globalAlpha = a * (0.78 + 0.22 * Math.sin(now / 1900 + r.x));
-    c.drawImage(im, -r.l / 2, r.y, r.l, r.h);
-    c.drawImage(im, r.l * 0.35, r.y, r.l * 0.4, r.h * 0.85);
     /* poeira parada no feixe */
     c.fillStyle = cor;
     for (let i = 0; i < 7; i++) {
@@ -403,6 +441,7 @@ function relampago(c) {
   }
   if (em < 0 || em > 620 || CALMO.matches) return;
   const a = em < 90 ? em / 90 : em < 200 ? 0.45 : em < 260 ? 0.8 : 1 - (em - 260) / 360;
+  avisaClarao(Math.max(0, a));
   c.fillStyle = `rgba(206,222,255,${(0.24 * Math.max(0, a)).toFixed(3)})`;
   c.fillRect(camX - 2, camY - 2, vw + 4, vh + 4);
 }

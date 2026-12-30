@@ -1,4 +1,5 @@
 import './partidas.js'; // ordem de carga
+import { GIG, soLuz } from '../motor/desenho/luz-viva.js';
 import { CAV } from '../dados/dungeons/cavernas.js';
 import { objSrc, luzesObj } from '../motor/desenho/objetos.js';
 import { ronda } from '../jogo/dungeon/sombrio.js';
@@ -1045,6 +1046,85 @@ function chefeChao(c) {
   c.restore();
 }
 /* chefe gigante: 13 quadros de 320×312 (7 por linha), pé 48 px acima da base */
+/* qual quadro do chefe aparece agora */
+function quadroGig() {
+  const an = PT.an,
+    t = now - an.t0,
+    f = Math.floor(now / 320) % 4;
+  if (PT.morto || now < PT.nasce || PT.tonto > now) return 12;
+  if (an.k === 'ergue') return t < 260 ? 4 : 5;
+  if (an.k === 'soco') return t < 380 ? 6 : t < 620 ? 7 : f;
+  if (an.k === 'conjura') return t < 1700 ? 8 + (Math.floor(t / 180) % 2) : f;
+  return PT.cura ? 10 + (Math.floor(now / 200) % 2) : f;
+}
+function ondeGig(e) {
+  const B = PT.B,
+    z = B.z || 1,
+    w = 320 * z,
+    h = 312 * z;
+  return {
+    w,
+    h,
+    x: e.x * T + 32 - w / 2,
+    y: (e.y + 1) * T - h + 48 * z - 6 + (B.voa ? Math.sin(now / 520) * 7 - 8 : 0),
+  };
+}
+/* v178: o chefe refletido no piso liso. Cada quadro é virado e apagado aos poucos uma vez só */
+const VIRADO = new Map();
+GIG.reflexo = (c, e, a) => {
+  if (!PT || !PT.B || PT.morto || now < PT.nasce + 1500 || !e.spr.img) return;
+  const f = quadroGig(),
+    k = PT.B.art + f,
+    { w, x, y } = ondeGig(e),
+    S = soLuz(e.spr.img),
+    pe = S ? S.pes[f] : 298,
+    cor = 96;
+  let q = VIRADO.get(k);
+  if (!q) {
+    if (VIRADO.size > 40) VIRADO.clear();
+    q = document.createElement('canvas');
+    q.width = 160;
+    q.height = cor / 2;
+    const g = q.getContext('2d');
+    g.setTransform(0.5, 0, 0, -0.5, 0, pe / 2);
+    g.drawImage(e.spr.img, (f % 7) * 320, ((f / 7) | 0) * 312, 320, 312, 0, 0, 320, 312);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'destination-in';
+    const d = g.createLinearGradient(0, 0, 0, cor / 2);
+    d.addColorStop(0, 'rgba(0,0,0,1)');
+    d.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = d;
+    g.fillRect(0, 0, 160, cor / 2);
+    VIRADO.set(k, q);
+  }
+  const z = PT.B.z || 1,
+    liso = c.imageSmoothingEnabled;
+  c.globalAlpha = Math.min(0.6, a * 1.7);
+  c.imageSmoothingEnabled = true;
+  c.drawImage(q, x, y + (pe - 4) * z + (PT.B.voa ? 14 : 0), w, cor * z);
+  c.globalAlpha = 1;
+  c.imageSmoothingEnabled = liso;
+};
+/* olhos, cristais e brasas do chefe continuam acesos depois do escuro */
+GIG.brilho = (c, e) => {
+  if (!PT || !PT.B || PT.morto || now < PT.nasce || !e.spr.img) return;
+  const q = soLuz(e.spr.img);
+  if (!q) return;
+  const f = quadroGig(),
+    { w, x, y } = ondeGig(e),
+    W = q.cv.width / 7,
+    H = q.cv.height / 2;
+  c.globalAlpha = q.a * (0.42 + 0.1 * Math.sin(now / 420)) * clamp((now - PT.nasce) / 1500, 0, 1);
+  /* só a caixa do que é aceso: olho é pequeno, não precisa colar o chefe inteiro */
+  const [x0, y0, x1, y1] = q.cx[f],
+    k = w / W,
+    a = Math.max(0, x0 - 1),
+    b = Math.max(0, y0 - 1),
+    lw = Math.min(W, x1 + 2) - a,
+    lh = Math.min(H, y1 + 2) - b;
+  if (x1 < 0) return;
+  c.drawImage(q.cv, (f % 7) * W + a, ((f / 7) | 0) * H + b, lw, lh, x + a * k, y + b * k, lw * k, lh * k);
+};
 function drawGig(c, e) {
   if (!PT || !PT.B) return;
   const B = PT.B,

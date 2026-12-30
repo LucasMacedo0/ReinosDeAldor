@@ -635,6 +635,9 @@ function luzNoChao(c, mons) {
 
 export {
   carimba,
+  emite,
+  MON_LUZ,
+  vira,
   sorte,
   forca,
   enfeitaDungeon,

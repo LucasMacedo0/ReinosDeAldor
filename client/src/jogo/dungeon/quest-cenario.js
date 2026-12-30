@@ -14,6 +14,7 @@ import { $set_drawGround, drawGround, pisoIm, telaChao, texPiso, texXY } from '.
 import { objSrc, luzesObj } from '../../motor/desenho/objetos.js';
 import { brilhoTex, CELULAR } from '../../motor/desenho/carimbos.js';
 import { forca, sorte } from '../../motor/desenho/atmosfera.js';
+import { clarao } from '../../motor/desenho/luz-viva.js';
 import { part, rnd } from '../../motor/efeitos/particulas.js';
 import { hsh } from '../../motor/efeitos/pecas.js';
 import { SCREEN } from '../../interface/base.js';
@@ -1087,7 +1088,7 @@ const LUGAR = {
     luz: [255, 130, 50],
     tema: 'lava',
     sobe: ['#ffb04a', '#ff6a1a'],
-    amb: [40, 10, 2, 0.34],
+    amb: [26, 7, 3, 0.52],
   },
   q7: {
     fundo: 'ninho',
@@ -1110,7 +1111,7 @@ const LUGAR = {
     luz: [190, 90, 255],
     tema: 'abismo',
     fios: 1,
-    amb: [20, 6, 34, 0.5],
+    amb: [12, 4, 22, 0.66],
   },
   q8: {
     ceu: {
@@ -1140,7 +1141,7 @@ const LUGAR = {
     raios: 1,
     cai: ['#c8d8ff', '#ffffff'],
     vento: 1,
-    amb: [10, 16, 48, 0.3],
+    amb: [8, 12, 40, 0.44],
   },
   q9: {
     ceu: {
@@ -1171,7 +1172,7 @@ const LUGAR = {
     tema: 'cristal',
     espelha: 1,
     sobe: ['#e0d0ff', '#ffffff'],
-    amb: [20, 10, 50, 0.32],
+    amb: [16, 8, 42, 0.38],
   },
   q10: {
     ceu: {
@@ -1202,7 +1203,7 @@ const LUGAR = {
     luz: [255, 220, 130],
     tema: 'cripta',
     sobe: ['#ffe08a', '#fff3c4'],
-    amb: [34, 22, 6, 0.18],
+    amb: [30, 18, 6, 0.34],
   },
   q11: {
     fundo: 'biblioteca',
@@ -1288,7 +1289,7 @@ const LUGAR = {
     luz: [255, 160, 80],
     tema: 'mina',
     sobe: ['#ffb04a', '#ff7a2a'],
-    amb: [30, 14, 6, 0.42],
+    amb: [24, 11, 5, 0.5],
   },
   q14: {
     fundo: 'recife',
@@ -1314,7 +1315,7 @@ const LUGAR = {
     liqCor: '#3a5ad0',
     bolhas: 1,
     sobe: ['#8affea', '#ff9ae0'],
-    amb: [8, 14, 60, 0.42],
+    amb: [6, 11, 50, 0.48],
   },
   q15: {
     fundo: 'ossos',
@@ -1339,7 +1340,7 @@ const LUGAR = {
     luz: [150, 235, 170],
     tema: 'mina',
     sobe: ['#9affb8', '#d8ffe0'],
-    amb: [10, 24, 16, 0.4],
+    amb: [8, 20, 14, 0.44],
   },
   q16: {
     fundo: 'virada',
@@ -2009,7 +2010,9 @@ function montaQuest(id, rows, B) {
 /* luzes do lugar, no lugar das luzes iguais de antes */
 const luzesCenario = id => {
   const c = LUGAR[id].luz,
-    z = (x, y, r) => ({ x: x * T, y: y * T, r, c, f: LUGAR[id].tema === 'lava' ? 1 : undefined, p: 0 });
+    /* nos lugares escuros a luz da sala é menor: sobra sombra em volta */
+    e = { q6: 0.8, q7: 0.66, q8: 0.85, q10: 0.8, q13: 0.8, q14: 0.85 }[id] || 1,
+    z = (x, y, r) => ({ x: x * T, y: y * T, r: r * e, c, f: LUGAR[id].tema === 'lava' ? 1 : undefined, p: 0 });
   return [
     z(19, 63.5, 330),
     z(8, 63, 230),
@@ -2249,13 +2252,12 @@ function porCima(c, M) {
     c.restore();
   }
   if (L.raios) {
-    /* raio cruzando o céu atrás das torres: clarão curto e fraco */
-    const q = Math.floor(now / 7000),
-      k = (now % 7000) / 260;
-    if (hsh(q) < 0.6 && k < 1) {
+    /* raio cruzando o céu: clareia as torres e o chão por um instante */
+    const k = clarao();
+    if (k > 0) {
       c.save();
       c.globalCompositeOperation = 'lighter';
-      c.fillStyle = `rgba(130,150,230,${0.12 * (1 - k)})`;
+      c.fillStyle = `rgba(130,150,230,${0.15 * k})`;
       c.fillRect(camX - 4, camY - 4, vw + 8, vh + 8);
       c.restore();
     }
