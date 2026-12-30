@@ -110,6 +110,22 @@ q = await pede({ k: 'item', por: 'mis', r: 1, slot: 'elmo' });
   T('equipar e guardar no baú não são corrigidos', !(r.fix && r.fix.tudo), JSON.stringify(r).slice(0, 200));
   await salva({ ...c, inv: [it], eq: {}, house: { lvl: 1, chest: [] } });
 }
+/* cópias do mesmo item, novo ou velho, não entram */
+{
+  const novo = (await pede({ k: 'item', por: 'loja', r: 1, slot: 'botas' })).it,
+    copia = () => structuredClone(novo),
+    antes = structuredClone(c);
+  if (novo) {
+    await salva({
+      ...c,
+      inv: [it, structuredClone(it), novo, copia(), copia(), copia()],
+      house: { lvl: 1, chest: [copia()] },
+    });
+    const T1 = [...c.inv, ...((c.house || {}).chest || [])];
+    T('cópia de item não entra', T1.length === 2 && new Set(T1.map(i => i.uid)).size === 2, T1.length);
+  } else T('loja deu a bota', false);
+  await salva({ ...antes, inv: [it] });
+}
 /* refino */
 q = await pede({ k: 'ref', i: c.inv[0], tem: { gold: 100, ferro: 0 } });
 T('sem material não refina', q.e === 'falta', q.e);
@@ -195,6 +211,20 @@ T(
   await dorme(10500);
   q = await pede({ k: 'off', q: 40, l: 1 });
   T('jogo fechado sem ter ficado fora', q.L && q.L.length === 0, JSON.stringify(q).slice(0, 80));
+  /* prêmios de ofício: gema grande e minério do porão têm conta por dia */
+  await dorme(10500);
+  let g3 = 0;
+  for (let k = 0; k < 9; k++) {
+    const r = await pede({ k: 'of', of1: 'gem', q: 3 });
+    if (r.d && /_3$/.test(r.d.gm[0])) g3++;
+  }
+  T('gema grande tem limite por dia', g3 === 4, g3);
+  let po = 0;
+  for (let k = 0; k < 8; k++) if ((await pede({ k: 'of', of1: 'arr', q: 'portal' })).d) po++;
+  T('portal instável: dois prêmios seguidos no máximo', po === 2, po);
+  let gr = 0;
+  for (let k = 0; k < 8; k++) if ((await pede({ k: 'of', of1: 'bau', grande: 1 })).d) gr++;
+  T('tesouro de gruta tem limite por dia', gr === 5, gr);
   /* andar inventado: o servidor só paga até onde o nível alcança */
   ws.send(JSON.stringify({ t: 'pos', map: '', x: 1, y: 1, dir: 0, r: ['esgotos', 1000000] }));
   await dorme(400);
@@ -362,7 +392,7 @@ await vai('c:aurora');
   let n = 0;
   await dorme(10500);
   for (let j = 0; j < 45; j++) if ((await of({ of1: 'col', of: 'erva' })).d) n++;
-  T('coleta tem ritmo máximo', n <= 32, n);
+  T('coleta tem ritmo máximo', n >= 5 && n <= 14, n);
   await dorme(10500);
 }
 {

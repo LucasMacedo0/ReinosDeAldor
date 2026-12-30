@@ -398,11 +398,12 @@ const lista = (n, day, id = 'm') => ({
 /* elites sorteadas só em dungeon e no ritmo de quem joga */
 {
   let el = 0;
-  const pede = (a, s, t) =>
-    mensagensSorteios.kl.call(
-      { send: (w, o) => (el += o.el), falha() {} },
-      { ws: {}, a, m: { n: 1, L: [], s }, t, save() {} },
-    );
+  const conta = { B: {} },
+    pede = (a, s, t) =>
+      mensagensSorteios.kl.call(
+        { send: (w, o) => (el += o.el), falha() {}, colheDe: () => conta },
+        { ws: {}, a, m: { n: 1, L: [], s }, t, save() {} },
+      );
   const r0 = Math.random;
   Math.random = () => 0;
   const a = { name: 'A', cid: 'c', rn: ['toca', 3], lvl: 100 };

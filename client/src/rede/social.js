@@ -330,7 +330,8 @@ function giveReward(r) {
     L.push(`${pl(r.pm, 'poção', 'poções')} de mana`);
   }
   if (r.gemas) {
-    for (let i = 0; i < r.gemas; i++) giveGem(3);
+    if (r.gm) for (const k of r.gm) CH.gems[k] = (CH.gems[k] || 0) + 1;
+    else for (let i = 0; i < r.gemas; i++) giveGem(3);
     L.push(pl(r.gemas, 'gema lapidada', 'gemas lapidadas'));
   }
   if (r.mat && MATS[r.mat]) {

@@ -1,9 +1,9 @@
 /* Rotas sociais: presentes, fofocas, comparar, casa, amigos, códigos e denúncias. */
-import { genItem } from '../../regras.js';
+import { GEMS, genItem } from '../../regras.js';
 import { sela } from '../../servicos/selo.js';
 import { PRES_C, PRES_T, ficha } from '../../regras.js';
 import { CHAR_ID } from '../../config.js';
-import { num } from '../../comum/numeros.js';
+import { num, pick } from '../../comum/numeros.js';
 import { body } from '../../comum/pedido.js';
 import { err, json } from '../../comum/resposta.js';
 import { clip } from '../../comum/texto.js';
@@ -502,6 +502,8 @@ async function usaCodigo({ req, env, u }) {
         1,
       );
   }
+  /* e as gemas também: o jogo só guarda */
+  if (rw.gemas && b.eu) rw.gm = Array.from({ length: Math.min(200, rw.gemas | 0) }, () => pick(GEMS).id + '_3');
   return json({ ok: true, reward: rw });
 }
 

@@ -2,6 +2,7 @@
    sorteia e soma na mesma conta dos monstros (a.cl). As contas estão em compartilhado/oficios-regras.js. */
 import * as R from '../../regras.js';
 import { OFICIO } from '../../../client/src/compartilhado/oficios-regras.js';
+import { diaTxt } from '../../../client/src/compartilhado/dias.js';
 import { petPecaNova } from '../../../client/src/compartilhado/oficina-regras.js';
 import { freio } from '../../servicos/limites.js';
 import { vMat } from '../../servicos/conferencia/valor.js';
@@ -9,23 +10,61 @@ import { selaPet } from '../../servicos/selo.js';
 
 /* quantos de cada um cabem em quanto tempo */
 const LIM = {
-  col: [32, 30e3],
-  vei: [32, 30e3],
+  col: [70, 30e3],
+  vei: [70, 30e3], // o ritmo de verdade está em golpe()
   hor: [24, 60e3],
   isca: [12, 60e3],
   pes: [12, 60e3],
   por: [30, 60e3],
   bau: [12, 600e3],
-  acamp: [6, 600e3],
+  acamp: [4, 1200e3], // um em cada cidade a cada 20 minutos
   sec: [4, 600e3],
   arr: [40, 60e3],
   gem: [60, 600e3],
 };
 
+/* v184: quantos por dia cada personagem consegue de verdade. Fica guardado no mundo: desligar o servidor não zera */
+const POR_DIA = { por: 34, bau: 30, grande: 5, g2: 30, g3: 4, acamp: 150, sec: 100 },
+  /* dos monstros especiais só o vampiro da noite vem em bando. O portal abre a cada meia hora */
+  ARR = { neve: [8, 600e3], trovao: [8, 600e3], heroi: [6, 600e3], portal: [2, 1800e3] };
+
+/* cada golpe leva o tempo da ferramenta e da profissão (startGather, no jogo), com 30% de folga e dez guardados para a internet que falha */
+function golpe(q, c, k, t) {
+  const l = Math.max(1, ((c.prof || {})[k] || {}).l || 1),
+    dur = R.GATHER[k].time * Math.max(0.4, 1 - (l - 1) * 0.01) * (k === 'min' ? 1 - c.pic * 0.12 : 1),
+    B = q.B,
+    g = B.of || (B.of = [10, t]);
+  g[0] = Math.min(10, g[0] + ((t - g[1]) / dur) * 1.3);
+  g[1] = t;
+  if (g[0] < 1) return false;
+  g[0]--;
+  return true;
+}
+
 export const Oficios = {
+  /* mais um deste hoje? false = já passou do que dá para fazer num dia */
+  async oficioDia(a, q) {
+    const k = `od${a.uid}:${a.cid}`,
+      L = await this.ctx.storage.get(k),
+      d = diaTxt(Date.now()),
+      D = L && L.d === d ? L : { d };
+    if ((D[q] || 0) >= POR_DIA[q]) return false;
+    D[q] = (D[q] || 0) + 1;
+    await this.ctx.storage.put(k, D);
+    return true;
+  },
   async oficioFaz(a, m) {
     const k = m.of1;
     if (!Object.hasOwn(LIM, k)) return { e: 'erro' };
+    if (k === 'isca') {
+      /* a cidade e a noite são as do servidor: peixe raro de outro mar mordia em qualquer poça */
+      const h = this.horaJogo(Date.now());
+      m = {
+        ...m,
+        cid: /^c:/.test(a.map || '') ? a.map.slice(2).split(':')[0] : '',
+        noite: m.noite && (h >= 18 || h < 7) ? 1 : 0,
+      };
+    }
     if (freio('of' + k + a.uid, LIM[k][0], LIM[k][1])) return { e: 'calma' };
     if (k === 'sec' && !(Array.isArray(a.rn) && !/^c:/.test(a.map || ''))) return { e: 'item' };
     if (k === 'vei' && !(Array.isArray(a.rn) && /^mina/.test(String(a.rn[0])))) return { e: 'item' };
@@ -33,13 +72,27 @@ export const Oficios = {
       q = this.colheDe(a, t);
     if (!(await this.colheFicha(a, q, t))) return { e: 'salva' };
     const c = { ...q.c, lvl: Math.max(1, a.lvl || 1) };
+    if ((k === 'col' || k === 'vei') && !golpe(q, c, k === 'vei' || m.of === 'min' ? 'min' : 'erva', t))
+      return { e: 'item' };
     let e = null;
     if (k === 'pes') {
       e = q.isca;
       q.isca = null;
       if (!e || t - e.t < 2500 || t - e.t > 180e3) return { e: 'item' };
     }
-    const d = OFICIO[k](R, c, k === 'vei' ? { ...m, andar: Math.min(m.andar | 0, a.rn[1]) } : m, e);
+    /* camada da mina: até a que está salva, e mais as que dá tempo de descer desde então */
+    if (k === 'vei') m = { ...m, andar: Math.min(m.andar | 0, a.rn[1], c.mina + 2 + Math.floor((t - q.t) / 15e3)) };
+    /* a conta do dia vem por último: pedido recusado antes daqui não gasta nada */
+    if (k === 'arr' && Object.hasOwn(ARR, m.q) && freio('or' + m.q + a.uid, ...ARR[m.q])) return { e: 'item' };
+    if (k === 'gem') {
+      /* gema grande além da conta do dia vem pequena */
+      const g = Math.max(1, Math.min(3, m.q | 0));
+      m = { ...m, q: g > 1 && !(await this.oficioDia(a, 'g' + g)) ? 1 : g };
+    } else {
+      const dia = k === 'bau' && m.grande ? 'grande' : k;
+      if (Object.hasOwn(POR_DIA, dia) && !(await this.oficioDia(a, dia))) return { e: 'item' };
+    }
+    const d = OFICIO[k](R, c, m, e);
     if (!d) return { e: 'item' };
     if (k === 'isca') {
       q.isca = { peixe: d.peixe, sorte: d.sorte, t };

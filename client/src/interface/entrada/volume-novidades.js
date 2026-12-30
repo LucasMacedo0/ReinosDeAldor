@@ -89,6 +89,14 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    184,
+    'Ofícios conferidos',
+    [
+      'Mineração, coleta, pesca, baús e acampamentos passam pela mesma conferência dos monstros. Para quem joga normalmente nada muda.',
+      'Quem já tem a melhor picareta e a mineração alta não perde mais golpes por minerar rápido.',
+    ],
+  ],
+  [
     183,
     'Prêmios mais justos',
     [

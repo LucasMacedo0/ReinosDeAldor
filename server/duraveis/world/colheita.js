@@ -89,7 +89,12 @@ export const Colheita = {
     if (!r) return null;
     const c = JSON.parse(r.data);
     q.f = ficha(c);
-    q.c = { prof: c.prof || {}, pic: Math.max(0, Math.min(5, ((c.tools || {}).picareta || 0) | 0)), rod: c.rod | 0 };
+    q.c = {
+      prof: c.prof || {},
+      pic: Math.max(0, Math.min(5, ((c.tools || {}).picareta || 0) | 0)),
+      rod: c.rod | 0,
+      mina: Math.max(1, (c.dung || {}).minas_aldor | 0 || 1),
+    };
     q.ct = (srvDe(r).ct || []).some(c => c.u > t);
     q.t = t;
     return q.f;

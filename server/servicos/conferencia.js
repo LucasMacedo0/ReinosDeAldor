@@ -334,6 +334,44 @@ export function confere(c, ant, b, now, o) {
       duro = 1;
     }
   }
+  /* v184: cada item tem um número só dele. Cópia do mesmo item no salvamento não entra: o selo da cópia também valia, e um item recém
+     ganho (que não gasta o limite de riqueza) podia ser escrito dez vezes. O mesmo para peça de pet */
+  if (o.selo && o.selo.cobra) {
+    const quantos = (L, k) => L.reduce((M, i) => M.set(k(i), (M.get(k(i)) || 0) + 1), new Map()),
+      semCopia = (ant0, k) => {
+        const M = quantos(ant0, k),
+          vi = new Map();
+        return i => {
+          if (!i || typeof i !== 'object') return true;
+          const q = k(i),
+            n = (vi.get(q) || 0) + 1;
+          vi.set(q, n);
+          return n <= Math.max(1, M.get(q) || 0) || (copias++, false);
+        };
+      };
+    let copias = 0;
+    const cabe = semCopia(itensDe(ant), i => i.uid + '|' + i.slot);
+    for (const k in c.eq) if (!cabe(c.eq[k])) delete c.eq[k];
+    c.inv = c.inv.filter(cabe);
+    if (c.house && Array.isArray(c.house.chest)) c.house.chest = c.house.chest.filter(cabe);
+    const pecas = q => [
+        ...Object.values((q.pets || {}).owned || {}).flatMap(p => Object.values((p && p.eq) || {})),
+        ...((q.pets || {}).itens || []),
+      ],
+      cabeP = semCopia(
+        pecas(ant).filter(e => e && typeof e === 'object'),
+        e => e.u,
+      );
+    if (c.pets) {
+      for (const p of Object.values(c.pets.owned || {}))
+        for (const k in (p && p.eq) || {}) if (!cabeP(p.eq[k])) delete p.eq[k];
+      if (Array.isArray(c.pets.itens)) c.pets.itens = c.pets.itens.filter(cabeP);
+    }
+    if (copias) {
+      F.push(['item', `${copias} cópia(s) de item no salvamento`]);
+      duro = 1;
+    }
+  }
   /* itens raros novos */
   const tinha = new Map();
   const velhos = new Map();
