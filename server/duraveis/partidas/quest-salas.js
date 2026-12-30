@@ -2,6 +2,7 @@
 import { pick, rnd } from '../../comum/numeros.js';
 import { PERIGO_Q } from '../../regras.js';
 
+const NOVAS = new Set(['paginas', 'palco', 'segue', 'alavancas', 'vagoes']);
 const perto = (p, x, y, r) => Math.hypot(p.x - x, (p.y - y) / 0.8) <= r + 0.35;
 
 /* métodos de Partidas */
@@ -50,6 +51,7 @@ export const QuestSalas = {
       this.allIn(I, { t: 'xo', k: 'braseiros', L: q.L });
     }
     if (E.t === 'reflexo') this.reflexos(I, t);
+    if (NOVAS.has(E.t)) this.desafioAbre(I, t, espalha);
     I.suja = 1;
   },
   /* o que está no chão da sala, para quem voltou da queda de conexão ver as placas e os braseiros */
@@ -58,6 +60,7 @@ export const QuestSalas = {
       q = I.q;
     if (E.t === 'placas') return { k: 'placas', L: q.L, ord: q.ord, ok: q.ord.slice(0, q.i) };
     if (E.t === 'fogo') return { k: 'braseiros', L: q.L, s: E.s };
+    if (NOVAS.has(E.t)) return this.desafioFoto(I);
   },
   placas(I, t) {
     const q = I.q,
@@ -98,8 +101,12 @@ export const QuestSalas = {
       /* faixas de 4 quadros que não se encostam: sempre sobra lugar entre elas */
       const C = [4, 10, 16, 22, 28].sort(() => Math.random() - 0.5).slice(0, L.q);
       o.f = C.map(a => [0, a, a + 4]);
-      if (L.h) o.f.push([1, G.y0 + 2 + Math.floor(Math.random() * 10), 0]);
-      if (L.h) o.f[o.f.length - 1][2] = o.f[o.f.length - 1][1] + 3;
+      /* faixas deitadas: uma na metade de cima da sala e, se forem duas, outra na de baixo */
+      for (let i = 0; i < (L.h || 0); i++) {
+        const y =
+          L.h > 1 ? G.y0 + 1 + i * 8 + Math.floor(Math.random() * 5) : G.y0 + 2 + Math.floor(Math.random() * 10);
+        o.f.push([1, y, y + 3]);
+      }
     }
     if (L.t === 'l')
       o.l = Array.from({ length: L.q }, (_, i) => {
@@ -110,6 +117,7 @@ export const QuestSalas = {
     if (L.t === 'gira') Object.assign(o, { a: rnd(0, 3.14), gira: Math.random() < 0.5 ? 0.5 : -0.5, cy });
     if (L.t === 'parado') Object.assign(o, { r: L.r, c: V.map(p => [p.x, p.y]) });
     if (L.t === 'espelho') Object.assign(o, { r: L.r, c: V.map(p => [37 - p.x, p.y]) });
+    Object.assign(o, this.perigoNovo(I, V, L));
     this.ev(I, 'lugar', L.dur, o, t);
   },
   salaTick(I, V, t) {
@@ -119,10 +127,10 @@ export const QuestSalas = {
       s = Math.floor((t - q.t0) / 1000);
     let ob = '',
       fim = false;
-    const nasce = n => {
+    const nasce = G => {
         if (t < q.nas || !E.k) return;
         q.nas = t + 900;
-        const [x, y] = this.vaga(I, I.reg, 4),
+        const [x, y] = this.vaga(I, G || I.reg, 4),
           k = pick(E.k),
           lon = ['elemental_gelo', 'elemental_fogo', 'observador', 'sapo'].includes(k);
         this.chama(I, [
@@ -139,6 +147,7 @@ export const QuestSalas = {
         ]);
       },
       vivos = Math.round((E.vivos || 0) * (1 + 0.3 * (I.P.size - 1)));
+    if (NOVAS.has(E.t)) [ob, fim] = this.desafioPasso(I, V, t, { nasce, mobs, vivos });
     if (E.t === 'onda') {
       const tot = Math.round(E.n * (1 + 0.35 * (I.P.size - 1)));
       q.sai = q.sai || 0;

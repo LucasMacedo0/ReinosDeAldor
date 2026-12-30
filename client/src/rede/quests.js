@@ -5,7 +5,7 @@ import { calcStats, STATS } from '../regras/atributos.js';
 import { saveAcct, CH } from '../servicos/conta.js';
 import { cloudSave } from '../servicos/nuvem.js';
 import { CLASSES } from '../dados/classes/base.js';
-import { QUESTS, CHEFES, PORTAO, Q_DIAS, questMescla } from '../dados/chefes.js';
+import { PULOS, QUESTS, CHEFES, PORTAO, Q_DIAS, questMescla } from '../dados/chefes.js';
 import { GEM_TIERS, MATS, GEMS } from '../dados/itens.js';
 import { MAP, zoom, camY, camX, P, now, CORPSES, MONS, $set_MONS, $set_goal } from '../core/estado.js';
 import { sfx } from '../motor/audio.js';
@@ -107,6 +107,19 @@ function questDecora(M, id) {
       if (!M.blk[y * M.W + x]) questMapaPoe(M, L[(i >> 1) % L.length], x, y);
     });
 }
+/* os dez portais da v177: duas filas por dentro das antigas e dois no tapete do meio */
+const QP_NOVOS = [
+  { q: 'q11', x: 15, y: 14 },
+  { q: 'q12', x: 15, y: 21 },
+  { q: 'q13', x: 15, y: 28 },
+  { q: 'q14', x: 15, y: 35 },
+  { q: 'q15', x: 35, y: 14 },
+  { q: 'q16', x: 35, y: 21 },
+  { q: 'q17', x: 35, y: 28 },
+  { q: 'q18', x: 35, y: 35 },
+  { q: 'q19', x: 25, y: 20 },
+  { q: 'q20', x: 25, y: 12 },
+];
 /* ---------- o mapa do Santuário ---------- */
 (() => {
   const W = 50,
@@ -166,22 +179,25 @@ function questDecora(M, id) {
     ['x:pedra_runica', 32, 41],
   ])
     poe(s, x, y);
-  const qp = Object.keys(QUESTS0).map((q, i) => ({ q, x: i < 5 ? 9 : 41, y: 11 + (i % 5) * 7 }));
+  const qp = Object.keys(QUESTS0)
+    .slice(0, 10)
+    .map((q, i) => ({ q, x: i < 5 ? 9 : 41, y: 11 + (i % 5) * 7 }));
   qp[0].x = qp[5].x = 11;
   qp[0].y = qp[5].y = 11;
   qp[4].x = 12;
   qp[9].x = 38;
+  qp.push(...QP_NOVOS);
   const luz = (x, y, c, r = 200) => ({ x: x * T + 16, y: y * T, r, c, f: 1 });
   registerCity({
     id: 'santuario',
     nome: 'Santuário das Quests',
-    sub: 'Dez portais, dez lendas',
+    sub: 'Vinte portais, vinte lendas',
     nivel: 30,
     icone: 'portal',
     musica: 'cripta',
     clima: 'limpo',
     amb: [18, 14, 46],
-    desc: 'Uma ilha com 10 portais. Cada um leva a uma quest diferente, com desafios e um chefe no final.',
+    desc: 'Uma ilha com 20 portais. Cada um leva a uma quest diferente, com desafios e um chefe no final.',
     portais: [{ x: 25, y: 47, n: 'Portal das Cidades' }],
     inicio: [25, 44],
     passeio: [[20, 20, 30, 40]],
@@ -258,6 +274,9 @@ function questDecora(M, id) {
         }
     if (d && id === 'santuario') {
       d.qp = d.qp || (CITIES.santuario || {}).qp;
+      /* mapa editado antes da v177 só tem dez portais: os novos entram no lugar deles */
+      const falta = QP_NOVOS.filter(n => !d.qp.some(p => p.q === n.q));
+      if (falta.length) d.qp = [...d.qp, ...falta.map(n => ({ ...n }))];
       d.portais = d.portais && d.portais.length ? d.portais : [{ x: 25, y: 47, n: 'Portal das Cidades' }];
     }
     return d;
@@ -464,6 +483,16 @@ const LORE = {
   q8: 'A cidade subiu ao céu para fugir da guerra e esqueceu como descer. O que sobrou do povo reza para o trovão, e o trovão atende.',
   q9: 'Um mago cobriu as paredes de espelhos para nunca ficar sozinho. Um dos reflexos aprendeu a andar, e ninguém sabe qual dos dois saiu do salão.',
   q10: 'O primeiro rei trocou o nome de todos os súditos por uma coroa que não apodrece. Ele continua no trono, contando quem ainda falta.',
+  q11: 'A maré entrou pela porta da frente e ninguém gritou, porque gritar era proibido. O bibliotecário continua devolvendo cada livro ao lugar, mesmo os que já viraram lama.',
+  q12: 'O circo chegou numa noite sem lua e nunca foi embora. A plateia ainda bate palma. Quem olha por baixo da arquibancada vê os fios saindo das mãos deles.',
+  q13: 'Construíram uma máquina para cavar sozinha. Ela cavou. Quando acabou o carvão, começou a escolher outra coisa para queimar.',
+  q14: 'Os mergulhadores seguiam as luzes para achar pérolas. As luzes aprenderam a seguir os mergulhadores.',
+  q15: 'A colina tinha costelas. Os coveiros acharam graça e plantaram as cruzes assim mesmo. Na primeira geada, a colina virou de lado para dormir melhor.',
+  q16: 'Um lenhador cortou a árvore mais velha e ela caiu para cima. A mata inteira foi atrás. As raízes ainda procuram o chão.',
+  q17: 'O vidraceiro prometeu uma cidade em que ninguém tivesse segredos. Hoje se vê tudo através das paredes, menos os moradores.',
+  q18: 'O trem das onze levou os soldados para a guerra e não parou quando ela acabou. O maquinista cobra a passagem de volta, e ninguém tem o valor.',
+  q19: 'Quando a lua rachou, o mar esqueceu para onde ir. Ela ficou lá em cima catando os pedaços e chamando cada onda pelo nome.',
+  q20: 'Os mapas antigos terminavam num espaço em branco. O cartógrafo jurou que ali não havia nada. Para não passar por mentiroso, começou a apagar o que encontrou.',
 };
 function openQuests() {
   questPede();
@@ -511,6 +540,11 @@ function openQuest(id) {
       fogo: 'Braseiros no frio',
       sobrevive: 'Sobreviver aos golpes',
       reflexo: 'Achar o verdadeiro',
+      paginas: 'Juntar as páginas certas',
+      palco: 'Ficar na luz do picadeiro',
+      segue: 'Andar com a luz no escuro',
+      alavancas: 'Puxar as alavancas',
+      vagoes: 'Avançar pelos vagões',
     };
   const lider = sala && sala.mem[0].id === OL.me;
   let h = `<div class="qs-h" style="--c:rgb(${B.cor})"><i class="gig-p" style="background-image:url('${B.art}')"></i><div><h3>${esc(Q.n)}</h3><p class="mut">${esc(Q.sub)}</p>${LORE[id] ? `<p class="qs-lore">${LORE[id]}</p>` : ''}<p><b class="${ok ? 'up' : 'down'}">Nível ${fmt(Q.nv)}</b> · chefe: <b>${esc(B.n)}</b></p><p>${Q.etapas.map((q, i) => `<span class="chip">${i + 1}ª sala: ${ET[q.t]}</span>`).join('')}<span class="chip">Chefe em 3 fases</span></p></div></div>
@@ -594,6 +628,11 @@ function questAviso(m, eu, r) {
           fogo: 'O frio tira a sua vida: acenda os braseiros!',
           sobrevive: 'Sobreviva!',
           reflexo: 'Só um é de verdade: bata no que BRILHA!',
+          paginas: 'Olhe o símbolo pedido e pegue só essa página!',
+          palco: 'Fique dentro da luz do picadeiro!',
+          segue: 'O escuro machuca: ande junto com a luz!',
+          alavancas: 'Fique ao lado de cada alavanca até ela descer!',
+          vagoes: 'Limpe um vagão de cada vez!',
         }[m.tipo] || '',
         1,
       );
@@ -672,6 +711,36 @@ function questAviso(m, eu, r) {
     case 'braseiros':
       PT.q = { t: 'fogo', L: m.L, s: m.s || 6 };
       return 1;
+    /* salas novas (v177): o servidor manda a foto inteira do que está no chão quando muda */
+    case 'desafio': {
+      const v = PT.q && PT.q.t === m.d ? PT.q : null;
+      PT.q = { ...m, t: m.d, t0: v ? v.t0 : now, m0: now, de: v && v.c ? v.c : null };
+      if (m.d === 'palco' && v) {
+        ptMsg('A luz mudou de lugar: corra!', 0);
+        sfx('bell', 0.6);
+      }
+      if (m.d === 'vagoes' && v) {
+        ptMsg('Vagão livre: siga para o próximo!', 0);
+        sfx('quest', 0.6);
+      }
+      return 1;
+    }
+    case 'luz':
+      if (PT.q && PT.q.t === 'segue') Object.assign(PT.q, { de: luzOnde(PT.q), c: m.c, m0: now, ms: m.ms });
+      return 1;
+    case 'folha': {
+      const [X, Y] = tc(...m.at);
+      if (m.ok) {
+        eColumn(X, Y, 34, 170, 'luz', { life: 600 });
+        sfx('click');
+      } else {
+        boom(X, Y - 10, PT.B.el, PT.B.gl, 'fogo', 1.4);
+        ptMsg('Página errada!', 0, '#ff9a9a');
+        shake(6);
+        sfx('evil', 0.5);
+      }
+      return 1;
+    }
     case 'chocou': {
       const [X, Y] = tc(...m.at);
       boom(X, Y - 14, PT.B.el, PT.B.gl, 'pedra', 1.7);
@@ -685,8 +754,212 @@ function questAviso(m, eu, r) {
   }
   return 0;
 }
-/* voltou da queda de conexão no meio da sala: as placas e os braseiros já estão lá */
+/* os seis símbolos das páginas: cor e desenho bem diferentes, para quem não separa bem as cores também achar */
+const SIMB = [
+    ['#e0503a', 'sol'],
+    ['#3a8ae0', 'gota'],
+    ['#3aa85a', 'folha'],
+    ['#d8a030', 'coroa'],
+    ['#9a5ae0', 'lua'],
+    ['#303848', 'olho'],
+  ],
+  SIMB_N = ['do Sol', 'da Gota', 'da Folha', 'da Coroa', 'da Lua', 'do Olho'];
+function simbolo(c, i, X, Y, r) {
+  const [cor, k] = SIMB[i];
+  c.save();
+  c.translate(X, Y);
+  c.scale(r / 10, r / 10);
+  c.fillStyle = c.strokeStyle = cor;
+  c.lineWidth = 2;
+  c.beginPath();
+  if (k === 'sol') {
+    for (let q = 0; q < 16; q++) {
+      const a = q * 0.3927,
+        z = q % 2 ? 6 : 10;
+      c.lineTo(Math.cos(a) * z, Math.sin(a) * z);
+    }
+  } else if (k === 'gota') {
+    c.moveTo(0, -10);
+    c.bezierCurveTo(4, -3, 7, 1, 7, 4);
+    c.arc(0, 4, 7, 0, Math.PI);
+    c.bezierCurveTo(-7, 1, -4, -3, 0, -10);
+  } else if (k === 'folha') {
+    c.moveTo(-8, 8);
+    c.quadraticCurveTo(-9, -8, 9, -9);
+    c.quadraticCurveTo(9, 7, -8, 8);
+  } else if (k === 'coroa') {
+    for (const [x, y] of [
+      [-9, 7],
+      [-10, -6],
+      [-4, 0],
+      [0, -9],
+      [4, 0],
+      [10, -6],
+      [9, 7],
+    ])
+      c.lineTo(x, y);
+  } else if (k === 'lua') {
+    c.arc(0, 0, 9, 0.7, 5.6);
+    c.arc(4, 0, 6.4, 5.2, 1.1, true);
+  } else {
+    c.ellipse(0, 0, 10, 6, 0, 0, 7);
+    c.fill();
+    c.fillStyle = '#fff';
+    c.beginPath();
+    c.arc(0, 0, 3.4, 0, 7);
+  }
+  c.closePath();
+  c.fill();
+  c.restore();
+}
+function folhaDes(c, X, Y, i, e) {
+  c.save();
+  c.translate(X, Y);
+  c.scale(e, e);
+  c.fillStyle = 'rgba(0,0,0,.35)';
+  c.beginPath();
+  c.ellipse(0, 12, 20, 7, 0, 0, 7);
+  c.fill();
+  c.rotate(-0.08);
+  c.fillStyle = '#f4ead0';
+  c.fillRect(-17, -36, 34, 44);
+  c.strokeStyle = '#8a6a3a';
+  c.lineWidth = 2;
+  c.strokeRect(-17, -36, 34, 44);
+  c.restore();
+  simbolo(c, i, X, Y - 14 * e, 11 * e);
+}
+const DESAFIO = {
+  paginas(c, tc, q, pul) {
+    q.L.forEach(([x, y, i], n) => {
+      const [X, Y] = tc(x, y);
+      folhaDes(c, X, Y + Math.sin(now / 400 + n) * 3, i, 1);
+    });
+    /* o pedido fica em cima do herói: dá para ver também no celular */
+    if (P && !P.dead) {
+      const [X, Y] = efeet(P);
+      c.save();
+      c.globalAlpha = 0.95;
+      c.fillStyle = 'rgba(16,12,26,.85)';
+      c.beginPath();
+      c.arc(X, Y - 104, 23 + pul, 0, 7);
+      c.fill();
+      c.strokeStyle = '#ffd98a';
+      c.lineWidth = 2.5;
+      c.stroke();
+      c.fillStyle = '#f4ead0';
+      c.beginPath();
+      c.arc(X, Y - 104, 17, 0, 7);
+      c.fill();
+      simbolo(c, q.quer, X, Y - 104, 11);
+      c.restore();
+      label('Página ' + SIMB_N[q.quer], X, Y - 134, '#ffe9b0', '900 13px "Nunito Sans", sans-serif');
+    }
+  },
+  palco(c, tc, q, pul) {
+    const [X, Y] = tc(...q.c),
+      r = (q.r + 0.35) * T,
+      falta = Math.max(0, q.prox - (now - q.m0));
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.fillStyle = `rgba(255,220,140,${0.2 + 0.05 * pul})`;
+    c.beginPath();
+    c.ellipse(X, Y, r, r * 0.8, 0, 0, 7);
+    c.fill();
+    const g = c.createLinearGradient(0, Y - 420, 0, Y);
+    g.addColorStop(0, 'rgba(255,230,170,0)');
+    g.addColorStop(1, 'rgba(255,230,170,.2)');
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(X - 16, Y - 420);
+    c.lineTo(X + 16, Y - 420);
+    c.lineTo(X + r, Y);
+    c.lineTo(X - r, Y);
+    c.fill();
+    c.restore();
+    /* o contorno some um pouco antes de a luz trocar de lugar */
+    c.strokeStyle = falta < 2000 && Math.sin(now / 70) > 0 ? '#ff7a5a' : '#ffe28a';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.ellipse(X, Y, r, r * 0.8, 0, 0, 7);
+    c.stroke();
+  },
+  segue(c, tc, q, pul) {
+    const [X, Y] = tc(...luzOnde(q)),
+      r = (q.r + 0.35) * T;
+    c.save();
+    /* tudo escuro, menos o círculo */
+    c.fillStyle = 'rgba(2,4,20,.66)';
+    c.beginPath();
+    c.rect(X - 60 * T, Y - 60 * T, 120 * T, 120 * T);
+    c.ellipse(X, Y, r, r * 0.8, 0, 0, 6.2832, true);
+    c.fill('evenodd');
+    c.globalCompositeOperation = 'lighter';
+    c.drawImage(brilhoTex(150, 230, 255), X - r * 1.5, Y - r * 1.3, r * 3, r * 2.6);
+    c.globalCompositeOperation = 'source-over';
+    c.strokeStyle = `rgba(190,240,255,${0.7 + 0.3 * pul})`;
+    c.lineWidth = 4;
+    c.beginPath();
+    c.ellipse(X, Y, r, r * 0.8, 0, 0, 7);
+    c.stroke();
+    c.restore();
+  },
+  alavancas(c, tc, q) {
+    for (const [x, y, n] of q.L) {
+      const [X, Y] = tc(x, y),
+        k = Math.min(1, n / q.s),
+        ok = k >= 1,
+        r = 1.85 * T;
+      c.strokeStyle = ok ? 'rgba(120,255,160,.8)' : 'rgba(255,255,255,.55)';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.ellipse(X, Y, r, r * 0.8, 0, 0, 7);
+      c.stroke();
+      if (k > 0 && !ok) {
+        c.strokeStyle = '#ffd166';
+        c.lineWidth = 6;
+        c.beginPath();
+        c.ellipse(X, Y, r, r * 0.8, 0, -1.57, -1.57 + 6.283 * k);
+        c.stroke();
+      }
+      c.fillStyle = 'rgba(0,0,0,.4)';
+      c.beginPath();
+      c.ellipse(X, Y + 7, 24, 9, 0, 0, 7);
+      c.fill();
+      c.fillStyle = '#4a4a54';
+      c.fillRect(X - 17, Y - 10, 34, 17);
+      c.fillStyle = '#7a7e88';
+      c.fillRect(X - 17, Y - 14, 34, 6);
+      const a = -0.8 + 1.6 * k;
+      c.strokeStyle = '#c8ccd4';
+      c.lineWidth = 6;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(X, Y - 11);
+      c.lineTo(X + Math.sin(a) * 40, Y - 11 - Math.cos(a) * 40);
+      c.stroke();
+      c.fillStyle = ok ? '#5ad87a' : '#e0503a';
+      c.beginPath();
+      c.arc(X + Math.sin(a) * 40, Y - 11 - Math.cos(a) * 40, 8, 0, 7);
+      c.fill();
+    }
+  },
+  vagoes(c, tc, q, pul) {
+    const y0 = (P && P.y > 52 ? 55 : 35) * T,
+      [a, b] = q.v;
+    c.strokeStyle = `rgba(140,255,190,${0.4 + 0.35 * pul})`;
+    c.lineWidth = 4;
+    c.strokeRect(a * T, y0 + 2.6 * T, (b - a + 1) * T, 11.6 * T);
+  },
+};
+/* onde a luz está agora, no meio do passo */
+function luzOnde(q) {
+  const k = q.de && q.ms ? Math.min(1, (now - q.m0) / q.ms) : 1;
+  return q.de ? [q.de[0] + (q.c[0] - q.de[0]) * k, q.de[1] + (q.c[1] - q.de[1]) * k] : q.c;
+}
+/* voltou da queda de conexão no meio da sala: o que estava no chão já está lá */
 function questSala(s) {
+  if (s.k === 'desafio') return void questAviso(s);
   PT.q =
     s.k === 'placas'
       ? {
@@ -699,6 +972,7 @@ function questSala(s) {
       : { t: 'fogo', L: s.L, s: s.s };
 }
 function questChao(c, tc, borda, pul) {
+  if (PULOS[PT.m.ch]) saltosChao(c, tc);
   /* espelhos: o verdadeiro tem luz dourada no chão. Contorno escuro por fora para aparecer também no mármore branco */
   for (const s of PT.sv.values())
     if (s.e && s.tp === 'vero') {
@@ -721,6 +995,7 @@ function questChao(c, tc, borda, pul) {
     }
   const q = PT.q;
   if (!q || !q.t) return;
+  if (DESAFIO[q.t]) return DESAFIO[q.t](c, tc, q, pul);
   if (q.t === 'placas') {
     const t = now - q.t0 - 700,
       k = Math.floor(t / 620),
@@ -772,6 +1047,64 @@ function questChao(c, tc, borda, pul) {
         c.drawImage(brilhoTex(255, 170, 80), X - 110, Y - 100, 220, 200);
         c.globalCompositeOperation = 'source-over';
       }
+    }
+}
+/* Lua Partida: pisou na ponta do salto, cai na outra. Só vale de novo depois de sair de cima */
+setInterval(() => {
+  if (!PT || PT.k !== 'quest' || !P || P.dead) return;
+  const L = PULOS[PT.m.ch];
+  if (!L) return;
+  let para = null;
+  for (const [a, b, c, d] of L) {
+    if (P.x === a && P.y === b) para = [c, d];
+    if (P.x === c && P.y === d) para = [a, b];
+  }
+  if (!para) return void (PT.pulou = 0);
+  if (PT.pulou) return;
+  PT.pulou = 1;
+  const [x0, y0] = efeet(P);
+  boom(x0, y0 - 10, 'gelo', 'estrela', 'luz', 1);
+  P.x = P.fx = para[0];
+  P.y = P.fy = para[1];
+  P.lx = null;
+  P.path = P.seg = null;
+  P.moving = false;
+  OL.last = '';
+  const [x, y] = efeet(P);
+  eColumn(x, y, 30, 150, 'gelo', { life: 420 });
+  sfx('click');
+}, 60);
+/* o desenho dos saltos no chão */
+function saltosChao(c, tc) {
+  for (const [a, b, d, e] of PULOS[PT.m.ch] || [])
+    for (const [x, y, u, v] of [
+      [a, b, d, e],
+      [d, e, a, b],
+    ]) {
+      const [X, Y] = tc(x, y),
+        g = Math.atan2(v - y, u - x);
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      c.drawImage(brilhoTex(170, 210, 255), X - 46, Y - 40, 92, 80);
+      c.globalCompositeOperation = 'source-over';
+      c.strokeStyle = '#dce8ff';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.ellipse(X, Y, 19, 14, 0, 0, 7);
+      c.stroke();
+      c.translate(X, Y);
+      c.rotate(g);
+      c.fillStyle = '#ffffff';
+      for (let i = 0; i < 3; i++) {
+        const q = ((now / 260 + i) % 3) * 9;
+        c.globalAlpha = 1 - q / 30;
+        c.beginPath();
+        c.moveTo(q + 2, -7);
+        c.lineTo(q + 11, 0);
+        c.lineTo(q + 2, 7);
+        c.fill();
+      }
+      c.restore();
     }
 }
 /* o verdadeiro respira luz; as cópias não */

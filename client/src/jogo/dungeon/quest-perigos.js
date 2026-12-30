@@ -9,6 +9,7 @@ import { MAP, P, now } from '../../core/estado.js';
 import { flash, shake } from '../../motor/efeitos/particulas.js';
 import { boom, eColumn, eCrack, hsh } from '../../motor/efeitos/pecas.js';
 import { sfx } from '../../motor/audio.js';
+import { INVERTE } from '../heroi/movimento.js';
 
 const pc = (x, y) => [x * T + 16, y * T + 20],
   salaDe = e => {
@@ -40,9 +41,25 @@ function circulos(c, e, id, k, vivo, pul) {
         c.stroke();
       }
     }
+    if (id === 'q17') {
+      /* o vidro estalando: rachaduras saindo do meio */
+      c.strokeStyle = vivo ? 'rgba(20,30,60,.9)' : 'rgba(255,255,255,.9)';
+      c.lineWidth = vivo ? 3 : 1.8;
+      c.beginPath();
+      for (let i = 0; i < 9; i++) {
+        const a = i * 0.7 + x;
+        c.moveTo(X, Y);
+        c.lineTo(X + Math.cos(a) * r * 0.5 * k, Y + Math.sin(a) * r * 0.4 * k);
+        c.lineTo(X + Math.cos(a + 0.24) * r * k, Y + Math.sin(a + 0.24) * r * 0.8 * k);
+      }
+      c.stroke();
+      if (vivo) elip(0.8, 0.5, '14,20,44');
+    }
     if (vivo && !e.viva) continue;
-    elip(1, 0.16 + 0.1 * pul);
-    if (!vivo) elip(k, 0.26);
+    /* sombra por baixo do vermelho: o aviso aparece até em piso vermelho ou claro */
+    elip(1.06, 0.34, '14,4,8');
+    elip(1, 0.3 + 0.12 * pul);
+    if (!vivo) elip(k, 0.3);
     c.strokeStyle = 'rgba(255,130,110,.95)';
     c.lineWidth = 3;
     c.beginPath();
@@ -151,6 +168,102 @@ function ponteiro(c, e, t, k, vivo, pul) {
   c.fill();
   c.stroke();
 }
+/* carrinhos da mina: um por trilho, atravessando a sala. As contas são as mesmas do servidor (noPerigo, em dados/chefes.js) */
+function carrinhos(c, e, t, vivo, pul) {
+  const s = (t - e.dur) / 1000;
+  for (const [y, d] of e.v) {
+    const Y = y * T + 18;
+    c.fillStyle = `rgba(255,60,40,${vivo ? 0.12 : 0.16 + 0.1 * pul})`;
+    c.fillRect(2 * T, Y - T, 34 * T, 2 * T);
+    c.fillStyle = 'rgba(255,210,150,.9)';
+    if (!vivo)
+      for (let i = 0; i < 9; i++) {
+        const x = (d > 0 ? 3 + i * 4 : 35 - i * 4) * T + ((t / 9) % 60) * d;
+        c.beginPath();
+        c.moveTo(x, Y - 9);
+        c.lineTo(x + 13 * d, Y);
+        c.lineTo(x, Y + 9);
+        c.fill();
+      }
+    if (!vivo) continue;
+    const X = (d > 0 ? s * e.vel : 37 - s * e.vel) * T + 16;
+    if (X < 0 || X > 38 * T) continue;
+    c.save();
+    c.translate(X, Y);
+    c.fillStyle = 'rgba(0,0,0,.4)';
+    c.beginPath();
+    c.ellipse(0, 12, 54, 13, 0, 0, 7);
+    c.fill();
+    c.fillStyle = '#4a4a52';
+    c.beginPath();
+    c.moveTo(-50, -34);
+    c.lineTo(50, -34);
+    c.lineTo(40, 8);
+    c.lineTo(-40, 8);
+    c.fill();
+    c.fillStyle = '#8a8e96';
+    c.fillRect(-54, -40, 108, 9);
+    c.fillStyle = '#c07a3a';
+    for (let i = -1; i < 2; i++) c.fillRect(i * 30 - 3, -32, 6, 38);
+    for (let i = 0; i < 9; i++) {
+      c.fillStyle = i % 3 ? '#241c1a' : '#ff8a2a';
+      c.beginPath();
+      c.arc(-42 + i * 10.5, -43 - (i % 2) * 5, 9, 0, 7);
+      c.fill();
+    }
+    for (const w of [-26, 26]) {
+      c.fillStyle = '#1c1c22';
+      c.beginPath();
+      c.arc(w, 10, 12, 0, 7);
+      c.fill();
+      c.strokeStyle = '#9a9ea6';
+      c.lineWidth = 3;
+      c.beginPath();
+      for (let q = 0; q < 3; q++) {
+        const a = X / 12 + q * 1.047;
+        c.moveTo(w - Math.cos(a) * 9, 10 - Math.sin(a) * 9);
+        c.lineTo(w + Math.cos(a) * 9, 10 + Math.sin(a) * 9);
+      }
+      c.stroke();
+    }
+    c.restore();
+  }
+}
+/* pedaços do mapa que somem: riscados antes, em branco depois */
+function zonas(c, e, t, k, vivo, pul) {
+  for (const [a, b, x1, y1] of e.z) {
+    const X = a * T,
+      Y = b * T,
+      w = (x1 - a) * T,
+      h = (y1 - b) * T;
+    c.save();
+    c.beginPath();
+    c.rect(X, Y, w, h);
+    c.clip();
+    if (!vivo) {
+      c.fillStyle = `rgba(255,60,40,${0.12 + 0.1 * pul})`;
+      c.fillRect(X, Y, w, h);
+      c.strokeStyle = 'rgba(250,246,236,.85)';
+      c.lineWidth = 9;
+      c.beginPath();
+      for (let i = 0; i < 40 * k; i++) {
+        const y = Y + (i / 40) * h;
+        c.moveTo(X - 10, y);
+        c.lineTo(X + w + 10, y - 26);
+      }
+      c.stroke();
+    } else {
+      c.fillStyle = 'rgba(250,246,236,.93)';
+      c.fillRect(X, Y, w, h);
+    }
+    c.restore();
+    c.strokeStyle = vivo ? 'rgba(120,34,24,.9)' : 'rgba(255,130,110,.95)';
+    c.lineWidth = 3;
+    c.setLineDash(vivo ? [10, 8] : []);
+    c.strokeRect(X + 2, Y + 2, w - 4, h - 4);
+    c.setLineDash([]);
+  }
+}
 function perigoChao(c, e, id) {
   const t = now - e.t0,
     k = clamp(t / e.dur, 0, 1),
@@ -200,11 +313,33 @@ function perigoChao(c, e, id) {
     }
   }
   if (e.meia) mare(c, e, t, k, vivo, pul, y0, y1);
+  if (e.v) carrinhos(c, e, t, vivo, pul);
+  if (e.z) zonas(c, e, t, k, vivo, pul);
   if (e.gira) ponteiro(c, e, t, k, vivo, pul);
   c.restore();
 }
-const COR_Q = { q1: 'terra', q5: 'gelo', q6: 'fogo', q7: 'arcano', q8: 'raio', q9: 'arcano', q10: 'luz' };
+const COR_Q = {
+  q1: 'terra',
+  q5: 'gelo',
+  q6: 'fogo',
+  q7: 'arcano',
+  q8: 'raio',
+  q9: 'arcano',
+  q10: 'luz',
+  q11: 'terra',
+  q12: 'fogo',
+  q14: 'raio',
+  q15: 'terra',
+  q18: 'espectral',
+  q19: 'gelo',
+};
 function perigoBate(e, id) {
+  if (e.inv) {
+    INVERTE.ate = now + e.viva;
+    shake(6);
+    flash('#e08a34', 0.2);
+    sfx('evil', 0.5);
+  }
   if (e.viva) return;
   const el = COR_Q[id] || 'terra',
     [y0, y1] = salaDe(e),

@@ -1,5 +1,6 @@
 /* Servos do chefe e monstros das salas: nascer, andar, bater e cair. */
 import { dist, rnd } from '../../comum/numeros.js';
+import { PULOS } from '../../regras.js';
 
 const VIZ = [
   [1, 0],
@@ -7,6 +8,16 @@ const VIZ = [
   [0, 1],
   [0, -1],
 ];
+
+/* os vizinhos de um quadro, contando os saltos da Lua Partida */
+function vizinhos(I, x, y) {
+  const L = VIZ.map(([a, b]) => [x + a, y + b]);
+  for (const [a, b, c, d] of (I.Q && PULOS[I.Q.id]) || []) {
+    if (a === x && b === y) L.push([c, d]);
+    if (c === x && d === y) L.push([a, b]);
+  }
+  return L;
+}
 
 /* métodos de Partidas */
 export const ChefeServos = {
@@ -52,11 +63,11 @@ export const ChefeServos = {
       F = [[p.x, p.y, 0]];
     for (const [x, y, d] of F) {
       if (d > 45) break;
-      for (const [a, b] of VIZ) {
-        const c = x + a + (y + b) * 64;
-        if (!D.has(c) && this.livre(I, x + a, y + b)) {
+      for (const [a, b] of vizinhos(I, x, y)) {
+        const c = a + b * 64;
+        if (!D.has(c) && this.livre(I, a, b)) {
           D.set(c, d + 1);
-          F.push([x + a, y + b, d + 1]);
+          F.push([a, b, d + 1]);
         }
       }
     }
@@ -85,7 +96,8 @@ export const ChefeServos = {
           s.st = t + s.mv;
           const D = this.rota(I, q),
             aqui = D.get(s.x + s.y * 64) ?? 99,
-            O = VIZ.map(([a, b]) => [s.x + a, s.y + b, D.get(s.x + a + (s.y + b) * 64) ?? 99])
+            O = vizinhos(I, s.x, s.y)
+              .map(([a, b]) => [a, b, D.get(a + b * 64) ?? 99])
               .filter(
                 ([x, y, n]) =>
                   n <= aqui && this.livre(I, x, y) && ![...I.sv.values()].some(z => z !== s && z.x === x && z.y === y),

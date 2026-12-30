@@ -89,6 +89,17 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    177,
+    'Santuário: dez quests novas',
+    [
+      'O Santuário agora tem 20 portais. São dez lugares novos, dez chefes novos e dez prêmios novos, do nível 300 ao 2 bilhões.',
+      'Biblioteca Afogada, Circo da Meia-Noite, Mina do Coração de Ferro, Recife das Mil Luzes, Cemitério dos Gigantes, Floresta de Cabeça para Baixo, Cidade de Vidro, Trem dos Mortos, Lua Partida e O Fim do Mapa.',
+      'Salas de um jeito novo: juntar as páginas do símbolo certo, ficar na luz do picadeiro, andar com a luz no escuro, puxar alavancas e limpar um vagão de cada vez.',
+      'Golpe em área agora divide o dano certo entre os monstros da sala. Antes os monstros gastavam tudo e o alvo não caía.',
+      'Quem tem uma travada de internet volta a ser visto no lugar certo pelo chefe.',
+    ],
+  ],
+  [
     176,
     'Quests, raides e 5×5 consertados',
     [

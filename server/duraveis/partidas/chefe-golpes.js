@@ -278,7 +278,7 @@ export const ChefeGolpes = {
       pode = (p, ms) => t - (e.pg[p.uid] || 0) > ms && (e.pg[p.uid] = t);
     /* perigo que continua no chão: areia e maré vão tirando aos poucos; o ponteiro bate uma vez a cada passada */
     if (e.k === 'lugar') {
-      const [ms, v] = e.gira ? [1500, PERIGO_DANO] : [650, 0.07];
+      const [ms, v] = e.gira || e.v ? [1500, PERIGO_DANO] : [650, 0.07];
       for (const p of V) if (noPerigo(e, p, s) && pode(p, ms)) this.fere(I, [[p, v]], 'lugar');
       return;
     }

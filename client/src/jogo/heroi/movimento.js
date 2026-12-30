@@ -115,6 +115,9 @@ function toggleSeguir() {
   if (typeof qkDots === 'function') qkDots();
   saveAcct();
 }
+/* Floresta de Cabeça para Baixo: por alguns segundos os passos saem ao contrário */
+const INVERTE = { ate: 0 },
+  trocado = r => (r && now < INVERTE.ate && MAP && MAP.quest9 ? [-r[0], -r[1], r[2]] : r);
 function updPlayer() {
   if (!P || P.dead) return;
   sincroniza();
@@ -125,7 +128,7 @@ function updPlayer() {
   const idle = RUN && RUN.mode === 'idle';
   /* andar solto (v164): aqui se decide para onde ir; quem mexe o herói é o passo-livre.js */
   const vel = 1 / stepDur(),
-    r = P.presoT > now ? null : rumoAtual();
+    r = P.presoT > now ? null : trocado(rumoAtual());
   let andou = 0;
   if (P.saida && (r || P.seg || (P.path && P.path.length))) levanta();
   P.ritmo = 1;
@@ -368,7 +371,7 @@ function autoSkills() {
   }
 }
 
-export { held, KD, DIREC, rumo8, toggleSeguir, toggleAtk, stepDur, updPlayer };
+export { INVERTE, held, KD, DIREC, rumo8, toggleSeguir, toggleAtk, stepDur, updPlayer };
 export function $set_updPlayer(v) {
   return (updPlayer = v);
 }

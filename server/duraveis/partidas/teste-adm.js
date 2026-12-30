@@ -82,6 +82,7 @@ export const TesteAdm = {
       I.q = null;
       I.et = Math.max(0, Math.min(2, m.v | 0));
       I.comeca = t + 500;
+      I.ob = '';
       this.allIn(I, { t: 'xo', k: 'porta', n: I.et });
       return;
     }

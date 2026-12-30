@@ -12,7 +12,7 @@ export const SELOS = [
   [30, 25],
 ];
 
-export const NOPAPO = ['juntos', 'aura', 'furia', 'frio', 'selos'];
+export const NOPAPO = ['juntos', 'aura', 'furia', 'frio', 'escuro', 'selos'];
 export const at = (p, x, y, r) => Math.hypot(p.x - x, (p.y - y) / 0.8) <= r + 0.35;
 export const mist = L => L.slice().sort(() => Math.random() - 0.5);
 

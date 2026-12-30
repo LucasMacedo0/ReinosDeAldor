@@ -170,6 +170,28 @@ def _(w):
         bal = 1.4 * s_(w.p * 2 + i); c = w.q(x, y, 1.6) + v(bal, -r - 3, 0); w.sc.cone('ouro', w.q(x, y, 1.6), c + v(0, r, 0), .3, .3); w.sc.sphere('g_l', c, r * .84); [w.sc.ell('v' if j % 2 else 'l', c + v(s_(j * .56) * r * .9, 0, c_(j * .56) * r * .72), (.62, r * .82 * (1 - abs(j) * .1), .5)) for j in range(-3, 4)]
         for h in (r * .82, -r * .82): w.sc.ell('ouro', c + v(0, h, .5), (r * .52, .8, r * .5))
         [w.sc.cone('ouro', c + v(j * .7, -r, .8), c + v(j * .9 - bal * .4, -r - 4.2, .8), .32, .2) for j in (-1, 0, 1)]
+@asa('asa_lua', dict(a=mt('liso', '#e4e9ff', '#8a94c4'), b=mt('liso', '#b8c2ea', '#5a649c'), c=mt('liso', '#59639a', '#2a3064'), osso=mt('metal', '#eef1ff', '#9aa4d0', .4), g_l=mt('luz', '#ffffff')), glow=1.0)
+def _(w):
+    # cinco luas crescentes, da maior para a menor, e os cacos que se soltaram
+    w.cv('osso', [(0, 0, 0), (8, 10, .4), (22, 17, .6), (36, 24, .4)], 2.2, .9, 16, .6)
+    for i, (x, y, r, g) in enumerate(((35, 25, 11.5, 40), (36, 5, 9.2, 8), (25, -9, 7.8, -26), (13, -16, 6.2, -58))):
+        n = 64
+        for j in range(n): a = R(g - 118 + j * 236 / (n - 1)); e = r * .36 * math.sin(math.pi * (j + .7) / (n + .4)) ** 1.3 + .16; w.disco('a', x + c_(a) * (r - e), y + s_(a) * (r - e) * .96, e, e, 1 + i * .4, 0, .9)
+        for j in range(7): a = R(g - 60 + j * 20); w.pena('b' if j % 2 else 'a', x + c_(a) * r * .96, y + s_(a) * r * .94, math.degrees(a), r * .62, r * .13, .2 - i * .2)
+        w.bola('g_l', x - c_(R(g)) * r * .15, y - s_(R(g)) * r * .15, r * .15, 2)
+    for i in range(5): t = i / 4; w.pena('b', 8 + 24 * t, 10 + 14 * t, -62 + 46 * t, 17 + 5 * math.sin(3.1 * t), 2.1, -.6)
+@asa('asa_mapa', dict(a=mt('pano', '#f2e0b2', '#b08a50'), b=mt('pano', '#e2c88e', '#96703a'), r=mt('liso', '#c04a30', '#7a2414'), t=mt('liso', '#5a3818', '#2a1808'), osso=mt('metal', '#f0c060', '#8a5a1e', .6), g_l=mt('luz', '#fff0c0')))
+def _(w):
+    # folhas de pergaminho presas em varetas, com a rota em vermelho
+    J = (17, 21); P = [(50, 36), (54, 18), (51, 1), (41, -14), (27, -23), (12, -19)]
+    w.cv('osso', [(0, 0, 1), (7, 13, 1.4), (J[0], J[1], 1.6)], 2.4, 1.6, 12, .8)
+    for i in range(5):
+        for k in range(17):
+            t = k / 16; x, y = P[i][0] * (1 - t) + P[i + 1][0] * t, P[i][1] * (1 - t) + P[i + 1][1] * t; f = 1 - .12 * math.sin(math.pi * t); x, y = J[0] + (x - J[0]) * f, J[1] + (y - J[1]) * f; w.cv('a' if (i + k // 6) % 2 else 'b', [(J[0], J[1], .2), ((J[0] + x) / 2, (J[1] + y) / 2, .5 + .5 * math.sin(t * 6)), (x, y, .3 + .7 * math.sin(t * 6))], .35, 1.25, 7, .6)
+    for p in P: w.cv('osso', [(J[0], J[1], 1.2), ((J[0] + p[0]) / 2, (J[1] + p[1]) / 2, 1.5), (p[0], p[1], 1.2)], 1.05, .5, 9, .6); w.bola('osso', p[0], p[1], 1.5, 1.4)
+    for j in range(13): t = j / 12; a = R(52 - 118 * t); q = 16 + 3 * math.sin(t * 9); (j % 2 == 0) and w.disco('r', J[0] + c_(a) * q * 1.02, J[1] + s_(a) * q * 1.08, 1.5, .6, 2.4, math.degrees(a) + 90, .4)
+    for x, y, r in ((40, 15, 3.4), (33, -5, 3)): [w.disco('t', x + c_(R(j * 45)) * r, y + s_(R(j * 45)) * r, .8, .5, 2.2, j * 45, .4) for j in range(8)]
+    [w.disco('r', 41, -5, 3., .75, 2.8, z, .5) for z in (45, -45)]; w.bola('g_l', J[0], J[1], 2.2, 2.4)
 def quadros(nome, ps):
     f, m, kw = F[nome]; W, H = int(UW * PX), int(UH * PX); S = 2 * PX; p = subprocess.Popen([BIN], stdin=subprocess.PIPE, stdout=subprocess.PIPE); out = []; k = Mon(nome, 'asa', None, m, glow=kw.get('glow', .7))
     for q in ps: w = A(q, base=kw.get('base', 0)); f(w); t = k.texto(w.sc, W, S, RX, RY).split('\n', 1); p.stdin.write((f'{W} {H} {S} {RX} {RY} 8 {k.glow}\n' + t[1]).encode()); p.stdin.flush(); out.append(np.frombuffer(p.stdout.read(W * H * 4), np.uint8).reshape(H, W, 4))

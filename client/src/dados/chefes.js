@@ -1,4 +1,5 @@
-import './monstros.js'; // ordem de carga
+import './quests-novas.js'; // ordem de carga
+import { CHEFES_NOVOS, PERIGO_NOVO, PLANTA_NOVA, PULOS, QUESTS_NOVAS, em, onda, oval, roda } from './quests-novas.js';
 /* =====================================================================
    CHEFES GIGANTES (v56) — raides e quests do Santuário.
    O servidor (src/chefe.js) e o jogo leem este mesmo arquivo.
@@ -442,6 +443,7 @@ const CHEFES = {
     },
   },
 };
+Object.assign(CHEFES, CHEFES_NOVOS);
 const RAIDES = {
   5: { nome: 'Difícil', chefe: 'colosso', seg: 540, rev: 4, juntos: 3.2, selo: 1, quebra: 3 },
   10: { nome: 'Pesadelo', chefe: 'vorgath', seg: 620, rev: 5, juntos: 6.4, selo: 2, quebra: 6 },
@@ -451,11 +453,6 @@ const ARENA_B = [18.5, 8.5]; // centro do chefe na arena
 /* mapa em texto. A arena do chefe tem 38×32; as quests têm mais duas salas para baixo, separadas por portões */
 /* v175: cada quest do Santuário tem a planta do próprio lugar. ex, ey = distância até o meio da sala; m = coluna a partir do meio
    (0 a 18), igual dos dois lados. '#' sozinho no meio do piso é coluna, estátua ou poste. O servidor usa a mesma planta */
-const oval = (x, y, a, b) => (x / a) ** 2 + (y / b) ** 2,
-  roda = (x, y, cx, cy, r) => Math.hypot(x - cx, y - cy) < r,
-  em = (L, m, y) => L.some(([a, b]) => a === m && b === y),
-  onda = (x, y, k, f) =>
-    1 + k * Math.sin(Math.atan2(y * 1.9, x) * 5 + f) + k * 0.6 * Math.sin(Math.atan2(y * 1.9, x) * 9 - f);
 const PLANTA_Q = {
   /* jardim: clareira com sebes e, depois, canteiros em volta de dois laguinhos */
   q1: [
@@ -784,6 +781,7 @@ const PLANTA_Q = {
         : '.',
   ],
 };
+Object.assign(PLANTA_Q, PLANTA_NOVA);
 /* o que cada lugar faz com quem está dentro. Só vale nas duas salas, nunca na luta do chefe.
    t: c = círculos, f = faixas, l = fios, meia = metade da sala, gira = ponteiro, parado = raio em quem não anda, espelho = o reflexo */
 const PERIGO_Q = {
@@ -798,6 +796,7 @@ const PERIGO_Q = {
   q9: { t: 'espelho', r: 2.3, dur: 2200, cada: 10, n: 'O seu reflexo vai atacar do outro lado!' },
   q10: { t: 'f', q: 2, h: 1, dur: 2300, cada: 12, n: 'Sentença do Primeiro Rei!' },
 };
+Object.assign(PERIGO_Q, PERIGO_NOVO);
 const PERIGO_DANO = 0.24;
 /* p está dentro do perigo? s = segundos desde que ele começou a valer */
 function noPerigo(e, p, s = 0) {
@@ -805,6 +804,13 @@ function noPerigo(e, p, s = 0) {
   if (e.f) return e.f.some(([v, a, b]) => (v ? p.y : p.x) >= a && (v ? p.y : p.x) < b);
   if (e.l) return e.l.some(([x, y, a]) => Math.abs((p.x - x) * Math.sin(a) - (p.y - y) * Math.cos(a)) <= 0.75);
   if (e.meia) return e.meia < 0 ? p.x < 18.5 : p.x > 18.5;
+  /* carrinho: um por trilho, atravessa a sala no tempo em que está valendo */
+  if (e.v)
+    return e.v.some(([y, d]) => {
+      const x = d > 0 ? s * e.vel : 37 - s * e.vel;
+      return Math.abs(p.y - y) < 1 && Math.abs(p.x - x) <= 2.2;
+    });
+  if (e.z) return e.z.some(([a, b, c, d]) => p.x >= a && p.x < c && p.y >= b && p.y < d);
   if (e.gira) {
     const a = e.a + e.gira * s,
       dx = p.x - 18.5,
@@ -882,6 +888,10 @@ function chefeMapa(quest, forma = 0, id = '') {
       if (V.has(k) || y < 0 || y >= rows.length || !rows[y][x] || '#~'.includes(rows[y][x])) continue;
       V.add(k);
       q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+      for (const [a, b, c, d] of PULOS[id] || []) {
+        if (a === x && b === y) q.push([c, d]);
+        if (c === x && d === y) q.push([a, b]);
+      }
     }
     rows.forEach((r, y) => (rows[y] = [...r].map((c, x) => (c === '.' && !V.has(x + y * W) ? '#' : c)).join('')));
   }
@@ -894,7 +904,7 @@ const PORTAO = [53, 33],
     { y0: 9, y1: 30 },
   ]; // linha do portão que abre depois da 1ª e da 2ª sala
 /* =====================================================================
-   QUESTS DO SANTUÁRIO (v58) — 10 portais, 5 de cada lado.
+   QUESTS DO SANTUÁRIO — 20 portais (as dez novas estão em quests-novas.js).
    etapas: uma por sala, antes do chefe.
      onda      vencer n monstros (vivos = quantos ao mesmo tempo)
      alvos     destruir n alvos enquanto chegam monstros (choca = segundos até o alvo virar monstros)
@@ -1129,6 +1139,7 @@ const QUESTS = {
     },
   },
 };
+Object.assign(QUESTS, QUESTS_NOVAS);
 
 /* o que o ADM pode mudar em cada quest (painel Quests do Santuário). O servidor usa a mesma função */
 function questMescla(id, ed) {
@@ -1157,4 +1168,17 @@ function questMescla(id, ed) {
   return Q;
 }
 
-export { PERIGO_Q, noPerigo, QUESTS, RAIDES, RD_MIT, CHEFES, PORTAO, chefeMapa, NIVEIS_RAIDE, Q_DIAS, questMescla };
+export {
+  PULOS,
+  PERIGO_Q,
+  noPerigo,
+  QUESTS,
+  RAIDES,
+  RD_MIT,
+  CHEFES,
+  PORTAO,
+  chefeMapa,
+  NIVEIS_RAIDE,
+  Q_DIAS,
+  questMescla,
+};

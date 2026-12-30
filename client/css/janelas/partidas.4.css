@@ -3,6 +3,7 @@
 /* v56: raides */
 .gig-p {
   display: block;
+  flex: none;
   width: 150px;
   height: 146px;
   margin: -6px auto -4px;

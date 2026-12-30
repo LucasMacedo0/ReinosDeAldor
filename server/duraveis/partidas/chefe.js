@@ -31,16 +31,33 @@ const mensagensChefe = {
       p.mb -= d;
       return d * p.q;
     };
-    for (const [id, x] of S) {
-      const s = I.sv.get(+id);
-      if (!s || dist(p, s.x, s.y) > 13) continue;
-      const d = lim(x);
-      if (d) this.agiu(p, t);
-      s.hp -= d;
-      s.suja = 1;
-      p.dmg += d * 0.3;
-      s.q = p.uid;
-      if (s.hp <= 0) this.svMorre(I, s, p);
+    /* monstros e alvos têm conta própria, três vezes maior: golpe em área pega vários ao mesmo tempo. E o que passa do limite sai um
+       pouco de cada um. Antes era por ordem de chegada: com a sala cheia, os monstros comiam o dano todo e o alvo nunca caía */
+    if (S.length) {
+      if (t - (p.dts || 0) > 1000) {
+        p.dts = t;
+        p.das = 0;
+      }
+      p.mbs = Math.min(48 * U, (p.mbs ?? 48 * U) + ((t - (p.mts || t)) / 1000) * 10.5 * U);
+      p.mts = t;
+      const L = S.map(([id, x]) => [I.sv.get(+id), Math.max(0, +x || 0)]).filter(
+          ([s, x]) => s && x && dist(p, s.x, s.y) <= 13,
+        ),
+        soma = L.reduce((a, [, x]) => a + x, 0),
+        pode = Math.max(0, Math.min(soma, p.teto * 3 - p.das, p.mbs)),
+        k = soma ? pode / soma : 0;
+      p.das += pode;
+      p.mbs -= pode;
+      for (const [s, x] of L) {
+        /* um só não recebe mais do que o limite de sempre */
+        const d = Math.min(x * k, p.teto) * p.q;
+        if (d) this.agiu(p, t);
+        s.hp -= d;
+        s.suja = 1;
+        p.dmg += d * 0.3;
+        s.q = p.uid;
+        if (s.hp <= 0) this.svMorre(I, s, p);
+      }
     }
     if (!m.d || !I.luta || t < I.luta) return true;
     let d = lim(m.d);

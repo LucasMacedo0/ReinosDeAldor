@@ -1,7 +1,7 @@
 /* GERADO por tools/regras/gera.mjs — não edite. São as mesmas regras do jogo, para o servidor calcular a força de cada personagem. */
 const localStorage={getItem:()=>null,setItem(){}},ADMF={},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=L=>L[0],A={},document={createElement:()=>({getContext:()=>null})};let CH=null,P=null;const PVP_EQ_LVL=100;
 
-const COS_P={"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_colosso":5000,"aura_rosa":400,"aura_esmeralda":400,"aura_nevasca":0,"asa_trovoada":0,"r_noite":0,"aura_andarilho":0,"aura_ocaso":0,"asa_horizonte":0,"r_estradas":0,"aura_areia":0,"asa_mare":0,"asa_seda":0,"aura_trovao":0,"asa_vazio":0,"aura_vazio":0,"asa_rei":0,"aura_rei":0,"asa_infinito":0,"aura_infinito":0,"r_infinito":0,"asa_relogio":0,"asa_constela":0,"aura_tempo":0,"aura_galaxia":0,"r_tempo":0,"ch_relogio":0,"ch_eclipse":0,"asa_pavao":0,"asa_lanterna":0,"aura_doce":0,"aura_fogos":0,"r_lanternas":0,"r_serpentina":0,"asa_galhos":0,"asa_pipas":0,"aura_vagalumes":0,"aura_musica":0,"aura_labirinto":0,"r_vagalumes":0,"r_margaridas":0,"ch_galhos":0,"ch_pipoca":0,"ch_bobo":0,"ch_bolo":0,"asa_festa":0,"aura_festa":0,"r_confete":0,"r_magma":0,"r_vazio":0,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600,"asa_fantasma":0,"aura_cinzas":0,"aura_mare":0,"r_mare":0,"r_tinta":0,"r_caveiras":0,"r_ouro":0,"ch_gorro":0,"ch_polvo":0,"ch_almirante":0,"aura_santelmo":0,"aura_profunda":0,"aura_lua":0,"asa_arraia":0};
+const COS_P={"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_colosso":5000,"aura_rosa":400,"aura_esmeralda":400,"aura_nevasca":0,"asa_trovoada":0,"r_noite":0,"aura_andarilho":0,"aura_ocaso":0,"asa_horizonte":0,"r_estradas":0,"aura_areia":0,"asa_mare":0,"asa_seda":0,"aura_trovao":0,"asa_vazio":0,"aura_vazio":0,"asa_rei":0,"aura_rei":0,"asa_lua":0,"asa_mapa":0,"r_circo":0,"r_outono":0,"r_trem":0,"asa_infinito":0,"aura_infinito":0,"r_infinito":0,"asa_relogio":0,"asa_constela":0,"aura_tempo":0,"aura_galaxia":0,"r_tempo":0,"ch_relogio":0,"ch_eclipse":0,"asa_pavao":0,"asa_lanterna":0,"aura_doce":0,"aura_fogos":0,"r_lanternas":0,"r_serpentina":0,"asa_galhos":0,"asa_pipas":0,"aura_vagalumes":0,"aura_musica":0,"aura_labirinto":0,"r_vagalumes":0,"r_margaridas":0,"ch_galhos":0,"ch_pipoca":0,"ch_bobo":0,"ch_bolo":0,"asa_festa":0,"aura_festa":0,"r_confete":0,"r_magma":0,"r_vazio":0,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600,"asa_fantasma":0,"aura_cinzas":0,"aura_mare":0,"r_mare":0,"r_tinta":0,"r_caveiras":0,"r_ouro":0,"ch_gorro":0,"ch_polvo":0,"ch_almirante":0,"aura_santelmo":0,"aura_profunda":0,"aura_lua":0,"asa_arraia":0};
 /* data/classes.js */
 /* =====================================================================
    CLASSES, ESPECIALIZAÇÕES, HABILIDADES E RODAS DE HABILIDADE
@@ -8039,6 +8039,879 @@ const petKeys = (p, o) => [
   ...(o && (o.w || (o.eq && o.eq.arma)) ? [p.spr + '_wp'] : []),
 ];
 
+/* data/questsnovas.js */
+/* =====================================================================
+   DEZ QUESTS NOVAS DO SANTUÁRIO (v177) — plantas, perigos, desafios e
+   chefes. O servidor lê este mesmo arquivo.
+   Salas novas:
+     paginas    pegar as páginas do símbolo pedido, uma por vez
+     palco      ficar na luz do picadeiro, que troca de lugar
+     segue      andar junto com a luz que passeia no escuro
+     alavancas  segurar cada alavanca até o fim
+     vagoes     limpar um vagão de cada vez
+   ===================================================================== */
+/* ex, ey = distância até o meio da sala; m = coluna a partir do meio (0 a 18), igual dos dois lados */
+const oval = (x, y, a, b) => (x / a) ** 2 + (y / b) ** 2,
+  roda = (x, y, cx, cy, r) => Math.hypot(x - cx, y - cy) < r,
+  em = (L, m, y) => L.some(([a, b]) => a === m && b === y),
+  onda = (x, y, k, f) =>
+    1 + k * Math.sin(Math.atan2(y * 1.9, x) * 5 + f) + k * 0.6 * Math.sin(Math.atan2(y * 1.9, x) * 9 - f);
+const se = b => (b ? '.' : '#');
+const PLANTA_NOVA = {
+  /* biblioteca: corredores de estantes */
+  q11: [
+    (x, y, m) =>
+      se(
+        Math.abs(x) < 16 &&
+          !(Math.abs(y) === 5 && ((m >= 4 && m <= 6) || (m >= 9 && m <= 12))) &&
+          !(y === 0 && m >= 6 && m <= 9),
+      ),
+    (x, y, m) =>
+      se(
+        Math.abs(x) < 16.5 &&
+          !(Math.abs(x) > 13 && Math.abs(y) > 6) &&
+          !((m === 6 || m === 11) && Math.abs(y) >= 2 && Math.abs(y) <= 5),
+      ),
+  ],
+  /* circo: picadeiro e as três pistas */
+  q12: [
+    (x, y, m) =>
+      se(
+        oval(x, y, 16.6, 9.4) < 1 &&
+          !em(
+            [
+              [6, 5],
+              [6, -5],
+              [12, 0],
+            ],
+            m,
+            y,
+          ),
+      ),
+    (x, y, m) =>
+      se(
+        (roda(x, y, 0, 0, 9) || roda(Math.abs(x), y, 11.4, 0, 5.6)) &&
+          !em(
+            [
+              [11, 0],
+              [5, 6],
+              [5, -6],
+            ],
+            m,
+            y,
+          ),
+      ),
+  ],
+  /* mina: galeria torta e o cruzamento dos trilhos */
+  q13: [
+    (x, y, m) =>
+      se(
+        oval(x, y, 16.8, 9) < onda(x, y, 0.09, 4) &&
+          !em(
+            [
+              [7, 3],
+              [7, -3],
+              [12, 2],
+              [12, -3],
+            ],
+            m,
+            y,
+          ),
+      ),
+    (x, y, m) =>
+      se(
+        Math.abs(x) < 16 &&
+          !(m >= 5 && m <= 7 && Math.abs(y) >= 3 && Math.abs(y) <= 5) &&
+          !(m >= 11 && m <= 13 && Math.abs(y) >= 3 && Math.abs(y) <= 5) &&
+          !(Math.abs(x) > 14 && Math.abs(y) > 6),
+      ),
+  ],
+  /* recife: bancos de coral com poças fundas */
+  q14: [
+    (x, y, m) =>
+      oval(x, y, 16.6, 9) >= onda(x, y, 0.1, 1.5)
+        ? '#'
+        : roda(Math.abs(x), y, 10.5, -2.5, 1.7)
+          ? '~'
+          : em(
+                [
+                  [6, 4],
+                  [13, 3],
+                  [5, -5],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.',
+    (x, y, m) =>
+      oval(x, y, 16.2, 9.2) >= onda(x, y, 0.13, 3.4)
+        ? '#'
+        : roda(Math.abs(x), y, 7.5, 0, 1.7)
+          ? '~'
+          : em(
+                [
+                  [11, 4],
+                  [11, -4],
+                  [4, 6],
+                ],
+                m,
+                y,
+              )
+            ? '#'
+            : '.',
+  ],
+  /* cemitério dos gigantes: ilhas de terra ligadas por ossos, e o círculo dos túmulos */
+  q15: [
+    (x, y, m) =>
+      se(
+        (roda(x, y, 0, 0, 7.8) ||
+          roda(Math.abs(x), Math.abs(y), 11.6, 4.8, 4.1) ||
+          (Math.abs(x) < 12 && Math.abs(Math.abs(y) - 4) <= 1) ||
+          (Math.abs(Math.abs(x) - 11.5) < 1.6 && Math.abs(y) < 5)) &&
+          !em(
+            [
+              [11, 5],
+              [11, -5],
+            ],
+            m,
+            y,
+          ),
+      ),
+    (x, y, m) =>
+      se(
+        oval(x, y, 16.6, 9.2) < onda(x, y, 0.05, 2) &&
+          !em(
+            [
+              [5, 5],
+              [5, -5],
+              [10, 4],
+              [10, -4],
+              [13, 0],
+            ],
+            m,
+            y,
+          ),
+      ),
+  ],
+  /* floresta de cabeça para baixo: clareiras */
+  q16: [
+    (x, y, m) =>
+      se(
+        oval(x, y, 16.8, 9.2) < onda(x, y, 0.1, 0.6) &&
+          !em(
+            [
+              [5, 4],
+              [8, -4],
+              [11, 3],
+              [13, -2],
+            ],
+            m,
+            y,
+          ),
+      ),
+    (x, y, m) =>
+      se(
+        (roda(x, y, 0, 0, 7.6) || roda(Math.abs(x), y, 10.6, -2.6, 5) || roda(Math.abs(x), y, 9.4, 4, 4.4)) &&
+          !em(
+            [
+              [10, -3],
+              [9, 4],
+              [4, 5],
+            ],
+            m,
+            y,
+          ),
+      ),
+  ],
+  /* cidade de vidro: quarteirões */
+  q17: [
+    (x, y, m) =>
+      se(
+        Math.abs(x) < 16 &&
+          !(m >= 5 && m <= 8 && Math.abs(y) >= 3 && Math.abs(y) <= 5) &&
+          !(m >= 12 && m <= 14 && Math.abs(y) >= 3 && Math.abs(y) <= 5),
+      ),
+    (x, y, m) =>
+      se(
+        Math.abs(x) + Math.abs(y) * 0.9 < 18.4 &&
+          Math.abs(x) < 16 &&
+          !(m >= 6 && m <= 9 && Math.abs(y) <= 1) &&
+          !em(
+            [
+              [5, 5],
+              [5, -5],
+              [11, 4],
+              [11, -4],
+            ],
+            m,
+            y,
+          ),
+      ),
+  ],
+  /* trem: um vagão comprido e, depois, dois lado a lado */
+  q18: [
+    (x, y, m) => se((Math.abs(x) < 17 && Math.abs(y) <= 5 && !(m === 8 && Math.abs(y) >= 2)) || Math.abs(x) < 2),
+    (x, y, m) =>
+      se(
+        (Math.abs(x) < 17 && Math.abs(y) >= 2 && Math.abs(y) <= 7 && !(m === 8 && Math.abs(Math.abs(y) - 4.5) > 1)) ||
+          Math.abs(x) < 3,
+      ),
+  ],
+  /* lua partida: pedaços soltos. Só se chega nos de fora pelos saltos */
+  q19: [
+    (x, y, m) =>
+      se(
+        (roda(x, y, 0, 0, 7.6) || roda(Math.abs(x), y, 12.6, -4.4, 3.9) || roda(Math.abs(x), y, 12.6, 4.6, 3.7)) &&
+          !em(
+            [
+              [5, 4],
+              [5, -4],
+            ],
+            m,
+            y,
+          ),
+      ),
+    (x, y, m) =>
+      se(
+        (oval(x, y, 7.4, 8.8) < 1 || roda(Math.abs(x), y, 12.8, 0, 4.7)) &&
+          !em(
+            [
+              [4, 5],
+              [4, -5],
+            ],
+            m,
+            y,
+          ),
+      ),
+  ],
+  /* fim do mapa: a folha rasgada e a rosa dos ventos */
+  q20: [
+    (x, y, m) =>
+      se(
+        Math.abs(x) < 16.6 + 0.9 * Math.sin(y * 1.7) &&
+          Math.abs(x) * 0.5 + Math.abs(y) < 14.4 &&
+          !em(
+            [
+              [6, 4],
+              [6, -4],
+              [12, 2],
+              [12, -2],
+            ],
+            m,
+            y,
+          ),
+      ),
+    (x, y, m) =>
+      se(
+        oval(x, y, 17, 9.4) < (0.6 + 0.4 * Math.abs(Math.cos(2 * Math.atan2(y * 1.8, x)))) ** 2 * 1.02 &&
+          !em(
+            [
+              [8, 3],
+              [8, -3],
+            ],
+            m,
+            y,
+          ),
+      ),
+  ],
+};
+/* saltos: pisou em uma ponta, cai na outra */
+const PULOS = {
+  q19: [
+    [13, 60, 9, 59],
+    [24, 60, 28, 59],
+    [13, 66, 9, 67],
+    [24, 66, 28, 67],
+    [12, 43, 9, 43],
+    [25, 43, 28, 43],
+  ],
+};
+const PERIGO_NOVO = {
+  q11: { t: 'f', q: 3, dur: 2400, cada: 12, n: 'As estantes vão cair!' },
+  q12: { t: 'c', q: 5, r: 2.1, dur: 2000, cada: 10, n: 'Malabares caindo!' },
+  q13: { t: 'carro', q: 3, dur: 2200, viva: 2600, cada: 10, n: 'Carrinhos nos trilhos: saia da frente!' },
+  q14: { t: 'c', q: 6, r: 1.9, dur: 1900, cada: 9, n: 'As águas-vivas vão dar choque!' },
+  q15: { t: 'parado', r: 1.7, dur: 1700, cada: 9, n: 'Mãos saindo da terra: ande!' },
+  q16: { t: 'inverte', dur: 1500, viva: 5000, cada: 13, n: 'O mundo virou: seus passos estão trocados!' },
+  q17: { t: 'parado', r: 1.4, dur: 1500, viva: 4500, cada: 6, n: 'O vidro está rachando onde você pisa!' },
+  q18: { t: 'f', q: 0, h: 2, dur: 2300, cada: 9, n: 'Túnel: saia da linha do vento!' },
+  q19: { t: 'c', q: 6, r: 2, dur: 2000, cada: 10, n: 'Pedaços da lua caindo!' },
+  q20: {
+    t: 'zonas',
+    q: 3,
+    dur: 3600,
+    viva: 2400,
+    cada: 13,
+    n: 'O mapa está sendo apagado: vá para onde ainda tem desenho!',
+  },
+};
+/* gr = de qual degrau sai o prêmio menor (0 a 9): as novas pagam como a antiga de nível parecido */
+const QUESTS_NOVAS = {
+  q11: {
+    id: 'q11',
+    n: 'Biblioteca Afogada',
+    nv: 300,
+    gr: 0,
+    chefe: 'mudo',
+    tema: 'gelo',
+    forma: 0,
+    tinta: '#2f6a78',
+    sub: 'Silêncio é a única regra',
+    etapas: [
+      { t: 'paginas', n: 6, L: 8, k: ['esqueleto'], vivos: 3, f: 1, hp: 1.3 },
+      { t: 'onda', n: 17, vivos: 5, k: ['esqueleto', 'zumbi'], hp: 1.5, f: 1, mv: ['linhas'], cada: 8 },
+    ],
+    premio: { cos: 'aura_paginas', gemas: [4, 3], txt: 'Aura das Páginas Soltas e 3 gemas Perfeitas' },
+  },
+  q12: {
+    id: 'q12',
+    n: 'Circo da Meia-Noite',
+    nv: 2500,
+    gr: 1,
+    chefe: 'cordas',
+    tema: 'natal',
+    forma: 1,
+    tinta: '#a8283c',
+    sub: 'O último espetáculo não acaba',
+    etapas: [
+      { t: 'palco', s: 32, troca: 7, r: 3.2, k: ['duende_ladrao'], vivos: 3, f: 1, hp: 1.4 },
+      {
+        t: 'alvos',
+        n: 6,
+        alvo: 'boneco_maldito',
+        nome: 'Marionete',
+        hp: 6,
+        k: ['duende_ladrao', 'boneco_maldito'],
+        f: 1.05,
+        vivos: 4,
+      },
+    ],
+    premio: {
+      tit: 'Estrela do Picadeiro',
+      cos: 'r_circo',
+      gemas: [4, 3],
+      txt: 'Rastro do Picadeiro, título “Estrela do Picadeiro” e 3 gemas Perfeitas',
+    },
+  },
+  q13: {
+    id: 'q13',
+    n: 'Mina do Coração de Ferro',
+    nv: 7500,
+    gr: 2,
+    chefe: 'fornalha',
+    tema: 'mina',
+    forma: 2,
+    tinta: '#b8622a',
+    sub: 'A máquina ainda pede carvão',
+    etapas: [
+      { t: 'alavancas', n: 5, s: 4, k: ['mineiro_perdido'], vivos: 3, f: 1.05, hp: 1.6 },
+      { t: 'onda', n: 18, vivos: 6, k: ['mineiro_perdido', 'golem'], hp: 1.7, f: 1.1, mv: ['faixas'], cada: 9 },
+    ],
+    premio: { cos: 'aura_fornalha', gemas: [4, 4], txt: 'Aura da Fornalha e 4 gemas Perfeitas' },
+  },
+  q14: {
+    id: 'q14',
+    n: 'Recife das Mil Luzes',
+    nv: 25000,
+    gr: 3,
+    chefe: 'lumina',
+    tema: 'pantano',
+    forma: 0,
+    tinta: '#3a6ad0',
+    sub: 'Siga a luz, nunca o canto',
+    etapas: [
+      { t: 'segue', s: 34, r: 3, v: 2.4, dano: 0.05, k: ['lamia'], vivos: 2, f: 1.1, hp: 1.5 },
+      { t: 'onda', n: 19, vivos: 6, k: ['lamia', 'lodo_vivo'], hp: 1.75, f: 1.12, mv: ['pocas'], cada: 8 },
+    ],
+    premio: { cos: 'aura_recife', gemas: [4, 5], txt: 'Aura do Recife e 5 gemas Perfeitas' },
+  },
+  q15: {
+    id: 'q15',
+    n: 'Cemitério dos Gigantes',
+    nv: 75000,
+    gr: 4,
+    chefe: 'tita',
+    tema: 'esgoto',
+    forma: 1,
+    tinta: '#6a8a5a',
+    sub: 'Eles só estão deitados',
+    etapas: [
+      { t: 'placas', n: 6, vezes: 2, k: ['zumbi'], vivos: 3, mv: ['impacto'], cada: 6 },
+      {
+        t: 'alvos',
+        n: 7,
+        alvo: 'golem',
+        nome: 'Osso Desperto',
+        hp: 7,
+        k: ['zumbi', 'esqueleto', 'conde'],
+        f: 1.18,
+        vivos: 4,
+      },
+    ],
+    premio: {
+      tit: 'Coveiro de Titãs',
+      cos: 'aura_titas',
+      gemas: [5, 1],
+      txt: 'Aura dos Titãs, título “Coveiro de Titãs” e 1 gema Imperial',
+    },
+  },
+  q16: {
+    id: 'q16',
+    n: 'Floresta de Cabeça para Baixo',
+    nv: 500000,
+    gr: 5,
+    chefe: 'cervo',
+    tema: 'floresta',
+    forma: 2,
+    tinta: '#a8582a',
+    sub: 'As folhas caem para cima',
+    etapas: [
+      { t: 'sobrevive', s: 45, mv: ['linhas', 'impacto', 'pocas'], cada: 3.6, k: ['urso_raizes'], vivos: 3 },
+      { t: 'onda', n: 21, vivos: 6, k: ['urso_raizes', 'lobo_sombrio'], hp: 1.85, f: 1.2, mv: ['cruz'], cada: 8 },
+    ],
+    premio: { cos: 'r_outono', gemas: [5, 1], txt: 'Rastro do Outono Virado e 1 gema Imperial' },
+  },
+  q17: {
+    id: 'q17',
+    n: 'Cidade de Vidro',
+    nv: 5e6,
+    gr: 6,
+    chefe: 'vidraceiro',
+    tema: 'cristal',
+    forma: 0,
+    tinta: '#5ab8d8',
+    sub: 'Pise leve',
+    etapas: [
+      { t: 'paginas', n: 8, L: 9, k: ['golem_cristal'], vivos: 3, f: 1.2, hp: 1.8 },
+      {
+        t: 'sobrevive',
+        s: 55,
+        mv: ['linhas', 'cruz', 'xadrez'],
+        cada: 2.8,
+        k: ['golem_cristal', 'morcego_cristal'],
+        vivos: 3,
+      },
+    ],
+    premio: { cos: 'aura_vitral', gemas: [5, 2], txt: 'Aura do Vitral e 2 gemas Imperiais' },
+  },
+  q18: {
+    id: 'q18',
+    n: 'Trem dos Mortos',
+    nv: 5e7,
+    gr: 7,
+    chefe: 'maquinista',
+    tema: 'cripta',
+    forma: 1,
+    tinta: '#3a4a5a',
+    sub: 'Só ida',
+    etapas: [
+      { t: 'vagoes', por: 6, k: ['cavaleiro_vazio', 'noiva_palida'], vivos: 4, hp: 1.9, f: 1.28 },
+      {
+        t: 'alavancas',
+        n: 6,
+        s: 5,
+        k: ['cavaleiro_vazio', 'conde'],
+        vivos: 4,
+        f: 1.28,
+        hp: 1.8,
+        mv: ['linhas'],
+        cada: 6,
+      },
+    ],
+    premio: {
+      tit: 'Passageiro Sem Volta',
+      cos: 'r_trem',
+      gemas: [6, 1],
+      txt: 'Rastro do Último Trem, título “Passageiro Sem Volta” e 1 gema Mítica',
+    },
+  },
+  q19: {
+    id: 'q19',
+    n: 'Lua Partida',
+    nv: 5e8,
+    gr: 8,
+    chefe: 'dama',
+    tema: 'abismo',
+    forma: 2,
+    tinta: '#6a8ad0',
+    sub: 'A maré também sente falta dela',
+    etapas: [
+      {
+        t: 'alvos',
+        n: 8,
+        alvo: 'elemental_gelo',
+        nome: 'Caco de Lua',
+        hp: 6.5,
+        k: ['demonio_vazio', 'anjo_caido'],
+        f: 1.32,
+        vivos: 4,
+      },
+      {
+        t: 'segue',
+        s: 38,
+        r: 2.6,
+        v: 2.2,
+        dano: 0.06,
+        k: ['anjo_caido'],
+        vivos: 3,
+        f: 1.3,
+        hp: 1.9,
+        mv: ['meteoros'],
+        cada: 7,
+      },
+    ],
+    premio: {
+      coss: ['asa_lua', 'aura_mareviva'],
+      gemas: [6, 1],
+      txt: 'Asas da Lua Partida, Aura da Maré Viva e 1 gema Mítica',
+    },
+  },
+  q20: {
+    id: 'q20',
+    n: 'O Fim do Mapa',
+    nv: 2e9,
+    gr: 9,
+    chefe: 'cartografo',
+    tema: 'caverna',
+    forma: 0,
+    tinta: '#c8a860',
+    sub: 'Daqui em diante, ninguém desenhou',
+    etapas: [
+      {
+        t: 'paginas',
+        n: 10,
+        L: 10,
+        k: ['dragao_rubro', 'draco_geada'],
+        vivos: 4,
+        f: 1.4,
+        hp: 2.1,
+        mv: ['linhas'],
+        cada: 7,
+      },
+      {
+        t: 'onda',
+        n: 28,
+        vivos: 7,
+        k: ['dragao_rubro', 'draco_geada', 'dragao_musgo'],
+        hp: 2.2,
+        f: 1.42,
+        mv: ['cruz', 'meteoros', 'xadrez'],
+        cada: 5,
+      },
+    ],
+    premio: {
+      tit: 'Autor do Mapa',
+      coss: ['asa_mapa', 'aura_mapa'],
+      gemas: [6, 2],
+      txt: 'Asas de Pergaminho, Aura da Rosa dos Ventos, título “Autor do Mapa” e 2 gemas Míticas',
+    },
+  },
+};
+const chefeNovo = (id, o) => ({
+  art: `assets/chefes/${id}.webp?v=177`,
+  mus: 'batalha_chefe',
+  fases: 3,
+  ...o,
+});
+const CHEFES_NOVOS = {
+  mudo: chefeNovo('mudo', {
+    n: 'O Bibliotecário Mudo',
+    el: 'arcano',
+    el2: 'agua',
+    gl: 'estrela',
+    cor: [110, 210, 255],
+    d: 1.27,
+    r: 0.98,
+    seg: 206,
+    fala: '...',
+    g: [
+      ['linhas', 'impacto', 'faixas'],
+      ['linhas', 'cone', 'pocas'],
+      ['linhas', 'faixas', 'meteoros', 'cone'],
+    ],
+    m: { cura: [2, 46], abrigo: [3, 44] },
+    x: { cone: 2 },
+    f: ['As estantes começam a tombar', 'Ele arrancou as próprias páginas!'],
+    txt: {
+      linhas: 'Páginas cortantes!',
+      faixas: 'Estantes caindo!',
+      cone: 'Tinta: saia da frente!',
+      pocas: 'Tinta derramada no chão!',
+      meteoros: 'Chuva de livros!',
+      cura: 'ELE ESTÁ SE REESCREVENDO: BATA!',
+      abrigo: 'SILÊNCIO TOTAL: vá para a luz!',
+    },
+  }),
+  cordas: chefeNovo('cordas', {
+    n: 'O Mestre das Cordas',
+    el: 'vinganca',
+    el2: 'luz',
+    gl: 'estrela',
+    cor: [255, 110, 160],
+    d: 1.33,
+    r: 0.95,
+    seg: 222,
+    fala: 'Respeitável público! O prato de hoje é você.',
+    g: [
+      ['impacto', 'marca', 'linhas'],
+      ['xadrez', 'marca', 'giro'],
+      ['xadrez', 'giro', 'linhas', 'meteoros'],
+    ],
+    m: { servos: [2, 42], puxa: [2, 44] },
+    servo: { k: 'boneco_maldito', n: 4, nome: 'Marionete' },
+    x: { giro: 3, giroV: 0.5 },
+    f: ['As luzes do circo se apagam', 'Ele cortou as próprias cordas!'],
+    txt: {
+      linhas: 'Cordas esticadas!',
+      marca: 'O holofote está em você: fique longe dos outros!',
+      xadrez: 'O chão do picadeiro está abrindo!',
+      giro: 'Roda de facas: ande junto!',
+      meteoros: 'Malabares em chamas!',
+      servos: 'CORTE AS MARIONETES!',
+      puxa: 'ELE ESTÁ PUXANDO AS CORDAS: corra!',
+    },
+  }),
+  fornalha: chefeNovo('fornalha', {
+    n: 'A Fornalha Andante',
+    el: 'fogo',
+    el2: 'terra',
+    gl: 'chama',
+    cor: [255, 150, 60],
+    d: 1.38,
+    r: 0.92,
+    seg: 235,
+    fala: 'Mais carvão. Mais ferro. Mais você.',
+    g: [
+      ['impacto', 'cone', 'faixas'],
+      ['cone', 'pocas', 'cruz'],
+      ['anel', 'cone', 'faixas', 'pocas'],
+    ],
+    m: { servos: [2, 44], cura: [3, 46] },
+    servo: { k: 'elemental_fogo', n: 4, nome: 'Brasa Viva' },
+    x: { cone: 2, pocas: 11000 },
+    f: ['A caldeira passou do limite', 'O ferro derreteu: fuja dos vazamentos!'],
+    txt: {
+      cone: 'Bafo da caldeira!',
+      faixas: 'Trilhos em brasa: saia das faixas!',
+      cruz: 'Picareta em cruz!',
+      pocas: 'Ferro derretido no chão!',
+      servos: 'APAGUE AS BRASAS!',
+      cura: 'ELA ESTÁ COMENDO CARVÃO: BATA!',
+    },
+  }),
+  lumina: chefeNovo('lumina', {
+    n: 'Lumina, a Rainha Água-Viva',
+    el: 'agua',
+    el2: 'tempestade',
+    gl: 'bolha',
+    cor: [120, 200, 255],
+    d: 1.45,
+    r: 0.9,
+    seg: 246,
+    voa: 1,
+    fala: 'Que luz bonita você tem. Posso ficar com ela?',
+    g: [
+      ['linhas', 'pocas', 'impacto'],
+      ['onda', 'giro', 'pocas'],
+      ['onda', 'giro', 'linhas', 'meteoros'],
+    ],
+    m: { abrigo: [1, 38], servos: [2, 42] },
+    servo: { k: 'lodo_vivo', n: 4, nome: 'Filhote de Luz' },
+    x: { giro: 4, giroV: 0.4, onda: 0.27 },
+    f: ['O recife inteiro se apaga', 'Ela acendeu todos os tentáculos!'],
+    txt: {
+      linhas: 'Tentáculos elétricos!',
+      pocas: 'Água eletrificada!',
+      onda: 'Corrente forte: passe pela abertura!',
+      giro: 'Tentáculos girando: ande junto!',
+      meteoros: 'Bolhas de choque!',
+      abrigo: 'ESCURIDÃO: corra para a luz!',
+      servos: 'APAGUE OS FILHOTES!',
+    },
+  }),
+  tita: chefeNovo('tita', {
+    n: 'O Último Titã',
+    el: 'terra',
+    el2: 'selvagem',
+    gl: 'pedra',
+    cor: [140, 235, 160],
+    d: 1.52,
+    r: 0.94,
+    seg: 260,
+    fala: 'Vocês cavaram a minha cama.',
+    g: [
+      ['impacto', 'faixas', 'anel'],
+      ['anel', 'cruz', 'impacto'],
+      ['anel', 'faixas', 'meteoros', 'cruz'],
+    ],
+    m: { servos: [2, 42], abrigo: [2, 48] },
+    servo: { k: 'esqueleto', n: 5, nome: 'Osso Solto' },
+    f: ['Ele se apoia para levantar', 'O Titã ficou de pé!'],
+    txt: {
+      faixas: 'Mão aberta no chão: saia das faixas!',
+      cruz: 'Costelas em cruz!',
+      meteoros: 'Lápides caindo!',
+      servos: 'QUEBRE OS OSSOS!',
+      abrigo: 'ELE VAI BATER O PUNHO: vá para a luz!',
+    },
+  }),
+  cervo: chefeNovo('cervo', {
+    n: 'O Cervo Oco',
+    el: 'selvagem',
+    el2: 'espectral',
+    gl: 'folha',
+    cor: [170, 255, 180],
+    d: 1.58,
+    r: 0.88,
+    seg: 272,
+    fala: 'A floresta me esvaziou para ter onde morar.',
+    g: [
+      ['linhas', 'cone', 'pocas'],
+      ['cruz', 'cone', 'marca'],
+      ['cruz', 'linhas', 'onda', 'pocas'],
+    ],
+    m: { cura: [2, 44], puxa: [2, 42] },
+    x: { cone: 3, pocas: 10000 },
+    f: ['As raízes viraram galhos', 'A luz do peito dele se partiu!'],
+    txt: {
+      linhas: 'Galhadas em linha!',
+      cone: 'Investida: saia da frente!',
+      pocas: 'Folhas podres no chão!',
+      cruz: 'Raízes em cruz!',
+      marca: 'A lanterna escolheu você: fique longe dos outros!',
+      onda: 'Vendaval de folhas: passe pela abertura!',
+      cura: 'ELE ESTÁ BEBENDO A FLORESTA: BATA!',
+      puxa: 'O OCO ESTÁ PUXANDO: corra!',
+    },
+  }),
+  vidraceiro: chefeNovo('vidraceiro', {
+    n: 'O Vidraceiro',
+    el: 'precisao',
+    el2: 'fogo',
+    gl: 'estrela',
+    cor: [150, 230, 245],
+    d: 1.63,
+    r: 0.84,
+    seg: 285,
+    fala: 'Fique parado. Vou te soprar em forma de vaso.',
+    g: [
+      ['linhas', 'xadrez', 'cone'],
+      ['xadrez', 'giro', 'linhas'],
+      ['xadrez', 'giro', 'meteoros', 'cruz'],
+    ],
+    m: { servos: [1, 38], cura: [3, 44] },
+    servo: { k: 'golem_cristal', n: 4, nome: 'Vaso Vivo' },
+    x: { giro: 3, giroV: 0.52 },
+    f: ['O vidro começa a derreter', 'A cidade inteira está estilhaçando!'],
+    txt: {
+      linhas: 'Cacos em linha!',
+      xadrez: 'As lajes de vidro estão quebrando!',
+      cone: 'Sopro incandescente!',
+      giro: 'Vidro girando: ande junto!',
+      meteoros: 'Chuva de cacos!',
+      cruz: 'Corte de diamante!',
+      servos: 'QUEBRE OS VASOS!',
+      cura: 'ELE ESTÁ SE REMENDANDO: BATA!',
+    },
+  }),
+  maquinista: chefeNovo('maquinista', {
+    n: 'O Maquinista',
+    el: 'espectral',
+    el2: 'fogo',
+    gl: 'caveira',
+    cor: [150, 255, 190],
+    d: 1.7,
+    r: 0.8,
+    seg: 298,
+    fala: 'Bilhete, por favor. Serve a alma.',
+    g: [
+      ['faixas', 'impacto', 'linhas'],
+      ['faixas', 'onda', 'marca'],
+      ['faixas', 'onda', 'cruz', 'meteoros'],
+    ],
+    m: { puxa: [2, 40], servos: [2, 44], abrigo: [3, 42] },
+    servo: { k: 'cavaleiro_vazio', n: 4, nome: 'Passageiro' },
+    x: { onda: 0.25 },
+    f: ['O trem acelera', 'Os freios se soltaram!'],
+    txt: {
+      faixas: 'O trem vai passar: saia dos trilhos!',
+      linhas: 'Trilhos cruzados!',
+      onda: 'Apito: passe pela abertura!',
+      marca: 'O seu bilhete foi carimbado: fique longe dos outros!',
+      cruz: 'Cruzamento!',
+      meteoros: 'Carvão em brasa!',
+      puxa: 'O TREM ESTÁ PUXANDO TUDO: corra!',
+      servos: 'DERRUBE OS PASSAGEIROS!',
+      abrigo: 'TÚNEL: vá para a luz!',
+    },
+  }),
+  dama: chefeNovo('dama', {
+    n: 'A Dama da Maré',
+    el: 'gelo',
+    el2: 'luz',
+    gl: 'estrela',
+    cor: [190, 220, 255],
+    d: 1.82,
+    r: 0.75,
+    seg: 318,
+    voa: 1,
+    fala: 'Eu puxava os oceanos. Você não pesa nada.',
+    g: [
+      ['onda', 'linhas', 'meteoros'],
+      ['onda', 'giro', 'anel'],
+      ['onda', 'giro', 'xadrez', 'meteoros'],
+    ],
+    m: { puxa: [1, 38], servos: [2, 40], abrigo: [2, 46] },
+    servo: { k: 'elemental_gelo', n: 5, nome: 'Caco de Lua' },
+    x: { onda: 0.24, giro: 4, giroV: 0.45 },
+    f: ['A maré subiu até o céu', 'A lua terminou de se partir!'],
+    txt: {
+      onda: 'Maré alta: passe pela abertura!',
+      linhas: 'Raios de luar!',
+      meteoros: 'Pedaços da lua!',
+      giro: 'Órbita: ande junto!',
+      xadrez: 'O chão está perdendo o peso!',
+      puxa: 'A GRAVIDADE VIROU: corra!',
+      servos: 'QUEBRE OS CACOS DE LUA!',
+      abrigo: 'ECLIPSE: vá para a luz!',
+    },
+  }),
+  cartografo: chefeNovo('cartografo', {
+    n: 'O Cartógrafo',
+    el: 'juramento',
+    el2: 'arcano',
+    gl: 'estrela',
+    cor: [255, 215, 130],
+    d: 2,
+    r: 0.68,
+    seg: 345,
+    fala: 'Você não está no mapa. Vou corrigir isso.',
+    g: [
+      ['linhas', 'xadrez', 'cruz', 'impacto'],
+      ['xadrez', 'giro', 'onda', 'marca'],
+      ['xadrez', 'giro', 'onda', 'linhas', 'meteoros'],
+    ],
+    m: { abrigo: [1, 34], servos: [2, 38], puxa: [2, 42], cura: [3, 44] },
+    servo: { k: 'dragao_rubro', n: 4, nome: 'Aqui Há Dragões' },
+    x: { giro: 4, giroV: 0.52, onda: 0.22, abrigo: 3500 },
+    f: ['Ele começa a apagar as bordas', 'Acabou o papel: ele desenha em você!'],
+    txt: {
+      linhas: 'Riscos de tinta!',
+      xadrez: 'O mapa está sendo dobrado!',
+      cruz: 'Latitude e longitude!',
+      giro: 'Agulha da bússola: ande junto!',
+      onda: 'Borracha: passe pela abertura!',
+      marca: 'Um X em você: fique longe dos outros!',
+      meteoros: 'Pingos de tinta!',
+      abrigo: 'PÁGINA EM BRANCO: vá para onde ainda tem desenho!',
+      servos: 'AQUI HÁ DRAGÕES: DERRUBE TODOS!',
+      puxa: 'ELE ESTÁ ENROLANDO O MAPA: corra!',
+      cura: 'ELE ESTÁ SE REDESENHANDO: BATA!',
+    },
+  }),
+};
+
 /* data/chefes.js */
 /* =====================================================================
    CHEFES GIGANTES (v56) — raides e quests do Santuário.
@@ -8483,6 +9356,7 @@ const CHEFES = {
     },
   },
 };
+Object.assign(CHEFES, CHEFES_NOVOS);
 const RAIDES = {
   5: { nome: 'Difícil', chefe: 'colosso', seg: 540, rev: 4, juntos: 3.2, selo: 1, quebra: 3 },
   10: { nome: 'Pesadelo', chefe: 'vorgath', seg: 620, rev: 5, juntos: 6.4, selo: 2, quebra: 6 },
@@ -8492,11 +9366,6 @@ const ARENA_B = [18.5, 8.5]; // centro do chefe na arena
 /* mapa em texto. A arena do chefe tem 38×32; as quests têm mais duas salas para baixo, separadas por portões */
 /* v175: cada quest do Santuário tem a planta do próprio lugar. ex, ey = distância até o meio da sala; m = coluna a partir do meio
    (0 a 18), igual dos dois lados. '#' sozinho no meio do piso é coluna, estátua ou poste. O servidor usa a mesma planta */
-const oval = (x, y, a, b) => (x / a) ** 2 + (y / b) ** 2,
-  roda = (x, y, cx, cy, r) => Math.hypot(x - cx, y - cy) < r,
-  em = (L, m, y) => L.some(([a, b]) => a === m && b === y),
-  onda = (x, y, k, f) =>
-    1 + k * Math.sin(Math.atan2(y * 1.9, x) * 5 + f) + k * 0.6 * Math.sin(Math.atan2(y * 1.9, x) * 9 - f);
 const PLANTA_Q = {
   /* jardim: clareira com sebes e, depois, canteiros em volta de dois laguinhos */
   q1: [
@@ -8825,6 +9694,7 @@ const PLANTA_Q = {
         : '.',
   ],
 };
+Object.assign(PLANTA_Q, PLANTA_NOVA);
 /* o que cada lugar faz com quem está dentro. Só vale nas duas salas, nunca na luta do chefe.
    t: c = círculos, f = faixas, l = fios, meia = metade da sala, gira = ponteiro, parado = raio em quem não anda, espelho = o reflexo */
 const PERIGO_Q = {
@@ -8839,6 +9709,7 @@ const PERIGO_Q = {
   q9: { t: 'espelho', r: 2.3, dur: 2200, cada: 10, n: 'O seu reflexo vai atacar do outro lado!' },
   q10: { t: 'f', q: 2, h: 1, dur: 2300, cada: 12, n: 'Sentença do Primeiro Rei!' },
 };
+Object.assign(PERIGO_Q, PERIGO_NOVO);
 const PERIGO_DANO = 0.24;
 /* p está dentro do perigo? s = segundos desde que ele começou a valer */
 function noPerigo(e, p, s = 0) {
@@ -8846,6 +9717,13 @@ function noPerigo(e, p, s = 0) {
   if (e.f) return e.f.some(([v, a, b]) => (v ? p.y : p.x) >= a && (v ? p.y : p.x) < b);
   if (e.l) return e.l.some(([x, y, a]) => Math.abs((p.x - x) * Math.sin(a) - (p.y - y) * Math.cos(a)) <= 0.75);
   if (e.meia) return e.meia < 0 ? p.x < 18.5 : p.x > 18.5;
+  /* carrinho: um por trilho, atravessa a sala no tempo em que está valendo */
+  if (e.v)
+    return e.v.some(([y, d]) => {
+      const x = d > 0 ? s * e.vel : 37 - s * e.vel;
+      return Math.abs(p.y - y) < 1 && Math.abs(p.x - x) <= 2.2;
+    });
+  if (e.z) return e.z.some(([a, b, c, d]) => p.x >= a && p.x < c && p.y >= b && p.y < d);
   if (e.gira) {
     const a = e.a + e.gira * s,
       dx = p.x - 18.5,
@@ -8923,6 +9801,10 @@ function chefeMapa(quest, forma = 0, id = '') {
       if (V.has(k) || y < 0 || y >= rows.length || !rows[y][x] || '#~'.includes(rows[y][x])) continue;
       V.add(k);
       q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+      for (const [a, b, c, d] of PULOS[id] || []) {
+        if (a === x && b === y) q.push([c, d]);
+        if (c === x && d === y) q.push([a, b]);
+      }
     }
     rows.forEach((r, y) => (rows[y] = [...r].map((c, x) => (c === '.' && !V.has(x + y * W) ? '#' : c)).join('')));
   }
@@ -8935,7 +9817,7 @@ const PORTAO = [53, 33],
     { y0: 9, y1: 30 },
   ]; // linha do portão que abre depois da 1ª e da 2ª sala
 /* =====================================================================
-   QUESTS DO SANTUÁRIO (v58) — 10 portais, 5 de cada lado.
+   QUESTS DO SANTUÁRIO — 20 portais (as dez novas estão em quests-novas.js).
    etapas: uma por sala, antes do chefe.
      onda      vencer n monstros (vivos = quantos ao mesmo tempo)
      alvos     destruir n alvos enquanto chegam monstros (choca = segundos até o alvo virar monstros)
@@ -9170,6 +10052,7 @@ const QUESTS = {
     },
   },
 };
+Object.assign(QUESTS, QUESTS_NOVAS);
 
 /* o que o ADM pode mudar em cada quest (painel Quests do Santuário). O servidor usa a mesma função */
 function questMescla(id, ed) {
@@ -9719,10 +10602,10 @@ function eventosConfere(c, fe, ant, fg) {
 }
 
 export function ficha(c, pvp) { CH = c; const b = c.buffs, h = c.house; c.buffs = []; c.house = null; const a = c._pvp, e = c._eqLvl; c._pvp = pvp || 0; c._eqLvl = 0; try { const S = calcStats(c); return { ...pvpFicha(S), S, pw: pvp ? 0 : power(c), xp: S.B.xp, ouro: S.B.gold, mf: S.B.mf, golpe: danoRoda(S, { tag: c.spec }) } } finally { c.buffs = b; if (h) c.house = h; else delete c.house; if (a === undefined) delete c._pvp; else c._pvp = a; if (e === undefined) delete c._eqLvl; else c._eqLvl = e; CH = null } }
-export { pvpConta, pvpLimite, pvpPar, miticoCusto, evoDegrau, evoCusto, OURO_DG, DG_XP, POUCO, evRende, DG_NV, DG_DROP, dgSorteia, dgPorNivel, dgDif, dgNova, DG_MON, dgConverte, xpPenalty, monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, RODS, BAITS, wheelPoints, wheelFor, RING_REQ, SPEC_SKILLS, PET_EVOLVE, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, PERIGO_Q, PERIGO_DANO, noPerigo, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES, torreConfere, eventosConfere, TORRE_MARCOS, EV_TITS, evHora, evPremio, EV_TIPOS, EV_ORDEM, EV_GRANDE_P, EV_CIDADE, EV_USO, EV_USO_MAX, evGasto, TORRE_MARCOS2, TORRE_LOJA, EV_LOJA, RECIPES, SHOP_MARTA, DAILY_POOL, WEEKLY_POOL, SET_SLOTS, STORY as HISTORIA };
+export { pvpConta, pvpLimite, pvpPar, miticoCusto, evoDegrau, evoCusto, OURO_DG, DG_XP, POUCO, evRende, DG_NV, DG_DROP, dgSorteia, dgPorNivel, dgDif, dgNova, DG_MON, dgConverte, xpPenalty, monStats, xpFor, killsNeeded, itemValue, itemStats, petFeedCost, petVenda, petCusto, refineCost, MONSTERS, CLASSES, SLOTS, SETS, GEMS, PETS, RODS, BAITS, wheelPoints, wheelFor, RING_REQ, SPEC_SKILLS, PET_EVOLVE, FISH, STORY, COS_P, RARITIES, AFFIXES, CHEFES, RAIDES, QUESTS, NIVEIS_RAIDE, REF_NV, refNv, pesoGolpe, RD_MIT, ARENA_B, chefeMapa, PULOS, PERIGO_Q, PERIGO_DANO, noPerigo, SALAS_Q, PORTAO, questMescla, Q_DIAS, Q_MITICA, PET_LADO, GEM_VALUES, torreConfere, eventosConfere, TORRE_MARCOS, EV_TITS, evHora, evPremio, EV_TIPOS, EV_ORDEM, EV_GRANDE_P, EV_CIDADE, EV_USO, EV_USO_MAX, evGasto, TORRE_MARCOS2, TORRE_LOJA, EV_LOJA, RECIPES, SHOP_MARTA, DAILY_POOL, WEEKLY_POOL, SET_SLOTS, STORY as HISTORIA };
 export const MATS_ID = Object.keys(MATS);
 export const COS_Q = {}, ARMA_Q = {}, TIT_Q = {}, PET_Q = {}; for (const id in QUESTS) { const p = QUESTS[id].premio; for (const c of [p.cos, ...(p.coss || [])]) if (c) COS_Q[c] = id; if (p.arma) ARMA_Q[p.arma] = id; if (p.tit) TIT_Q[p.tit] = id; if (p.pet) PET_Q[p.pet] = id; COS_Q['pes_' + id] = 'p' + id }
 export const PRES_T = {"gue_viking":[900,"guerreiro"],"gue_samurai":[1200,"guerreiro"],"gue_gladiador":[1500,"guerreiro"],"gue_negro":[2000,"guerreiro"],"gue_dragao":[6000,"guerreiro"],"nec_vampiro":[900,"necromante"],"nec_peste":[1200,"necromante"],"nec_xama":[1500,"necromante"],"nec_ceifador":[2000,"necromante"],"nec_lich":[6000,"necromante"],"mon_mestre":[900,"monge"],"mon_ninja":[1200,"monge"],"mon_deserto":[1500,"monge"],"mon_tigre":[2000,"monge"],"mon_celestial":[6000,"monge"],"inv_domador":[900,"invocador"],"inv_cristal":[1200,"invocador"],"inv_abismo":[1500,"invocador"],"inv_tecela":[2000,"invocador"],"inv_portais":[6000,"invocador"],"gue_prata":[1000,"guerreiro"],"gue_barbaro":[1200,"guerreiro"],"gue_general":[1200,"guerreiro"],"gue_leao":[1400,"guerreiro"],"gue_azul":[1500,"guerreiro"],"gue_centuriao":[1600,"guerreiro"],"gue_cruzado":[1800,"guerreiro"],"gue_deserto":[2000,"guerreiro"],"gue_trovao":[5000,"guerreiro"],"gue_rei":[5000,"guerreiro"],"gue_divino":[15000,"guerreiro"],"gue_sombrio":[15000,"guerreiro"],"nec_corvos":[1000,"necromante"],"nec_rosa":[1200,"necromante"],"nec_alquimia":[1200,"necromante"],"nec_viuva":[1400,"necromante"],"nec_esquecido":[1500,"necromante"],"nec_sussurro":[1600,"necromante"],"nec_almas":[1800,"necromante"],"nec_gala":[2000,"necromante"],"nec_ouro":[2200,"necromante"],"nec_fantasma":[5000,"necromante"],"nec_divino":[15000,"necromante"],"nec_sombrio":[15000,"necromante"],"mon_jade":[1000,"monge"],"mon_lobo":[1200,"monge"],"mon_fogo":[1200,"monge"],"mon_lotus":[1400,"monge"],"mon_nevoa":[1500,"monge"],"mon_ronin":[1600,"monge"],"mon_garca":[1800,"monge"],"mon_trovao":[5000,"monge"],"mon_mestre2":[2200,"monge"],"mon_urso":[2500,"monge"],"mon_divino":[15000,"monge"],"mon_sombrio":[15000,"monge"],"inv_serpente":[1000,"invocador"],"inv_danca":[1200,"invocador"],"inv_raposa":[1200,"invocador"],"inv_coruja":[1400,"invocador"],"inv_druida":[1500,"invocador"],"inv_golem":[1600,"invocador"],"inv_fada":[1800,"invocador"],"inv_dragoes":[5000,"invocador"],"inv_ilhas":[2200,"invocador"],"inv_runas":[2500,"invocador"],"inv_divino":[15000,"invocador"],"inv_sombrio":[15000,"invocador"],"arq_celestial":[15000,"arqueira"],"arq_fenixsagrada":[15000,"arqueira"],"arq_tempestade":[15000,"arqueira"],"arq_estelar":[15000,"arqueira"],"arq_inverno":[15000,"arqueira"],"arq_faraonico":[15000,"arqueira"],"arq_feerico":[15000,"arqueira"],"arq_alfa":[15000,"arqueira"],"arq_senhor":[15000,"arqueira"],"arq_ceifador":[15000,"arqueira"],"arq_pesadelo":[15000,"arqueira"],"arq_cerejeira":[12000,"arqueira"],"arq_draconico":[12000,"arqueira"],"arq_carrasco":[12000,"arqueira"],"arq_cacador":[12000,"arqueira"],"arq_carmim":[12000,"arqueira"],"mag_solar":[15000,"mago"],"mag_cosmico":[15000,"mago"],"mag_julgamento":[15000,"mago"],"mag_trovao":[15000,"mago"],"mag_vazio":[15000,"mago"],"mag_abissal":[15000,"mago"],"mag_pesadelo":[15000,"mago"],"mag_peste":[15000,"mago"],"mag_alquimista":[12000,"mago"],"mag_carmesim":[12000,"mago"],"mag_ceifador":[12000,"mago"],"mag_vampiro":[12000,"mago"],"sac_luz":[15000,"sacerdotisa"],"sac_vida":[15000,"sacerdotisa"],"sac_alvorada":[15000,"sacerdotisa"],"sac_aguas":[15000,"sacerdotisa"],"sac_penumbra":[15000,"sacerdotisa"],"sac_ceifavida":[15000,"sacerdotisa"],"sac_eclipse":[15000,"sacerdotisa"],"sac_ceifalma":[15000,"sacerdotisa"],"sac_sangue":[12000,"sacerdotisa"],"sac_alqsangue":[12000,"sacerdotisa"],"sac_santificada":[12000,"sacerdotisa"],"sac_vital":[12000,"sacerdotisa"],"gua_fortaleza":[15000,"guardiao"],"gua_astral":[15000,"guardiao"],"gua_sol":[15000,"guardiao"],"gua_aurora":[15000,"guardiao"],"gua_vazio":[15000,"guardiao"],"gua_baluarte":[15000,"guardiao"],"gua_pesadelo":[15000,"guardiao"],"gua_abismo":[15000,"guardiao"],"gua_santificado":[12000,"guardiao"],"gua_carmesim":[12000,"guardiao"],"gua_cavaleiro":[12000,"guardiao"],"gua_monarca":[12000,"guardiao"]}, PRES_C = {"asa_celeste":1200,"asa_dourada":1800,"asa_corvo":1200,"asa_demonio":1500,"asa_diabo":1500,"asa_ossos":1300,"asa_fogo":2000,"asa_raio":2000,"asa_gelo":1400,"asa_borboleta":1000,"asa_folhas":1300,"asa_anjo":400,"asa_morcego":400,"asa_fada":600,"asa_dragao":900,"asa_fenix":1500,"aura_ouro":300,"aura_sombra":300,"aura_gelo":300,"aura_fogo":500,"aura_arco":800,"aura_abismo":900,"aura_sangue":900,"aura_necro":900,"aura_eclipse":1400,"aura_divina":1200,"aura_celestial":1200,"aura_tempestade":1000,"aura_rosa":400,"aura_esmeralda":400,"ch_coroa":600,"ch_festa":150,"ch_cartola":250,"ch_cozinheiro":200,"ch_rena":250,"ch_aureola":500,"ch_peixe":120,"ch_pato":180,"ch_bruxa":300,"ch_viking":400,"ch_tiara":500,"ch_chifres":400,"ch_flores":250,"ch_cogumelo":200,"ch_gato":250,"ch_pirata":350,"r_estrelas":250,"r_petalas":250,"r_fogo":400,"r_bolhas":200,"r_coracoes":300,"r_neve":200,"r_sombra":450,"r_raio":450,"r_folhas":250,"r_moedas":600,"r_arco":700,"r_almas":600}, ARM_P = {"chamas":1400,"geada":1400,"sombras":1800,"aurora":1500,"rosas":1600,"trovao":1700,"oceano":1800,"floresta":1900,"ouro":2000,"sangue":2100,"lunar":2200,"dragao":2300,"veneno":2400,"divina":9000,"sombria":9000};
 export const MOVEL_P = {"tapete":300,"cadeira":150,"mesa":450,"vaso":120,"barril":100,"armario":900,"estante":1400,"lareira":6000,"planta":260,"flor":260,"banco":500,"caixotes":200,"bandeira_v":1200,"bandeira_r":1200,"braseiro":1500,"urna":800,"guirlanda":600,"estatua":25000,"leao":18000,"coluna":9000,"tapete_v":1400,"tapete_a":1300,"tapete_e":1300,"tapete_o":1500,"petalas":700,"circulo":16000,"candelabro":4200,"velas":600,"lanterna_v":1600,"lanterna_a":1600,"vagalumes":1800,"rosas":900,"lavanda":900,"girassol":900,"jardineira":2200,"livros":1100,"espelho":12000,"mesa_f":5200,"armas":4800,"cristal_r":8000,"cristal_z":8000,"fonte":26000,"cavaleiro":28000,"trono":60000,"band_a":1500,"band_d":1500,"vitrine":40000,"vitrine_g":25000};
-export const TRAJE_CLS = {"gue_recruta":"guerreiro","gue_viking":"guerreiro","gue_samurai":"guerreiro","gue_gladiador":"guerreiro","gue_negro":"guerreiro","gue_dragao":"guerreiro","mag_real":"mago","mag_piromante":"mago","mag_gelo":"mago","mag_astronomo":"mago","arq_batedora":"arqueira","arq_noite":"arqueira","arq_neve":"arqueira","arq_pirata":"arqueira","arq_falcoeira":"arqueira","gua_vigia":"guardiao","gua_templario":"guardiao","gua_anao":"guardiao","gua_imperial":"guardiao","gua_cristal":"guardiao","sac_novica":"sacerdotisa","sac_sol":"sacerdotisa","sac_druida":"sacerdotisa","sac_lua":"sacerdotisa","sac_oraculo":"sacerdotisa","sac_serafim":"sacerdotisa","nec_coveiro":"necromante","nec_vampiro":"necromante","nec_peste":"necromante","nec_xama":"necromante","nec_ceifador":"necromante","nec_lich":"necromante","mon_andarilho":"monge","mon_mestre":"monge","mon_ninja":"monge","mon_deserto":"monge","mon_tigre":"monge","mon_celestial":"monge","inv_estudioso":"invocador","inv_domador":"invocador","inv_cristal":"invocador","inv_abismo":"invocador","inv_tecela":"invocador","inv_portais":"invocador","gue_prata":"guerreiro","gue_barbaro":"guerreiro","gue_general":"guerreiro","gue_leao":"guerreiro","gue_azul":"guerreiro","gue_centuriao":"guerreiro","gue_cruzado":"guerreiro","gue_deserto":"guerreiro","gue_trovao":"guerreiro","gue_rei":"guerreiro","gue_divino":"guerreiro","gue_sombrio":"guerreiro","nec_corvos":"necromante","nec_rosa":"necromante","nec_alquimia":"necromante","nec_viuva":"necromante","nec_esquecido":"necromante","nec_sussurro":"necromante","nec_almas":"necromante","nec_gala":"necromante","nec_ouro":"necromante","nec_fantasma":"necromante","nec_divino":"necromante","nec_sombrio":"necromante","mon_jade":"monge","mon_lobo":"monge","mon_fogo":"monge","mon_lotus":"monge","mon_nevoa":"monge","mon_ronin":"monge","mon_garca":"monge","mon_trovao":"monge","mon_mestre2":"monge","mon_urso":"monge","mon_divino":"monge","mon_sombrio":"monge","inv_serpente":"invocador","inv_danca":"invocador","inv_raposa":"invocador","inv_coruja":"invocador","inv_druida":"invocador","inv_golem":"invocador","inv_fada":"invocador","inv_dragoes":"invocador","inv_ilhas":"invocador","inv_runas":"invocador","inv_divino":"invocador","inv_sombrio":"invocador","npc_rei_aurora":"guardiao","npc_rei_porto":"guerreiro","npc_rei_nevalia":"guardiao","npc_mestre":"necromante","fes_gue":"guerreiro","fes_gua":"guardiao","fes_arq":"arqueira","fes_mag":"mago","fes_sac":"sacerdotisa","fes_nec":"necromante","fes_mon":"monge","fes_inv":"invocador","arq_celestial":"arqueira","arq_fenixsagrada":"arqueira","arq_tempestade":"arqueira","arq_estelar":"arqueira","arq_inverno":"arqueira","arq_faraonico":"arqueira","arq_feerico":"arqueira","arq_alfa":"arqueira","arq_senhor":"arqueira","arq_ceifador":"arqueira","arq_pesadelo":"arqueira","arq_cerejeira":"arqueira","arq_draconico":"arqueira","arq_carrasco":"arqueira","arq_cacador":"arqueira","arq_carmim":"arqueira","mag_solar":"mago","mag_cosmico":"mago","mag_julgamento":"mago","mag_trovao":"mago","mag_vazio":"mago","mag_abissal":"mago","mag_pesadelo":"mago","mag_peste":"mago","mag_alquimista":"mago","mag_carmesim":"mago","mag_ceifador":"mago","mag_vampiro":"mago","sac_luz":"sacerdotisa","sac_vida":"sacerdotisa","sac_alvorada":"sacerdotisa","sac_aguas":"sacerdotisa","sac_penumbra":"sacerdotisa","sac_ceifavida":"sacerdotisa","sac_eclipse":"sacerdotisa","sac_ceifalma":"sacerdotisa","sac_sangue":"sacerdotisa","sac_alqsangue":"sacerdotisa","sac_santificada":"sacerdotisa","sac_vital":"sacerdotisa","gua_fortaleza":"guardiao","gua_astral":"guardiao","gua_sol":"guardiao","gua_aurora":"guardiao","gua_vazio":"guardiao","gua_baluarte":"guardiao","gua_pesadelo":"guardiao","gua_abismo":"guardiao","gua_santificado":"guardiao","gua_carmesim":"guardiao","gua_cavaleiro":"guardiao","gua_monarca":"guardiao","tem_gue":"guerreiro","tem_gua":"guardiao","tem_arq":"arqueira","tem_mag":"mago","tem_sac":"sacerdotisa","tem_nec":"necromante","tem_mon":"monge","tem_inv":"invocador","ecl_gue":"guerreiro","ecl_gua":"guardiao","ecl_arq":"arqueira","ecl_mag":"mago","ecl_sac":"sacerdotisa","ecl_nec":"necromante","ecl_mon":"monge","ecl_inv":"invocador","bai_gue":"guerreiro","bai_gua":"guardiao","bai_arq":"arqueira","bai_mag":"mago","bai_sac":"sacerdotisa","bai_nec":"necromante","bai_mon":"monge","bai_inv":"invocador","car_gue":"guerreiro","car_gua":"guardiao","car_arq":"arqueira","car_mag":"mago","car_sac":"sacerdotisa","car_nec":"necromante","car_mon":"monge","car_inv":"invocador","flo_gue":"guerreiro","flo_gua":"guardiao","flo_arq":"arqueira","flo_mag":"mago","flo_sac":"sacerdotisa","flo_nec":"necromante","flo_mon":"monge","flo_inv":"invocador","lua_gue":"guerreiro","lua_gua":"guardiao","lua_arq":"arqueira","lua_mag":"mago","lua_sac":"sacerdotisa","lua_nec":"necromante","lua_mon":"monge","lua_inv":"invocador","mare_gue":"guerreiro","mare_gua":"guardiao","mare_arq":"arqueira","mare_mag":"mago","mare_sac":"sacerdotisa","mare_nec":"necromante","mare_mon":"monge","mare_inv":"invocador","tor_gue":"guerreiro","tor_gua":"guardiao","tor_arq":"arqueira","tor_mag":"mago","tor_sac":"sacerdotisa","tor_nec":"necromante","tor_mon":"monge","tor_inv":"invocador"}, COS_T = {"asa_celeste":"asas","asa_dourada":"asas","asa_corvo":"asas","asa_demonio":"asas","asa_diabo":"asas","asa_ossos":"asas","asa_fogo":"asas","asa_raio":"asas","asa_gelo":"asas","asa_borboleta":"asas","asa_folhas":"asas","asa_anjo":"asas","asa_morcego":"asas","asa_fada":"asas","asa_dragao":"asas","asa_fenix":"asas","aura_ouro":"aura","aura_sombra":"aura","aura_gelo":"aura","aura_fogo":"aura","aura_arco":"aura","aura_abismo":"aura","aura_sangue":"aura","aura_necro":"aura","aura_eclipse":"aura","aura_divina":"aura","aura_celestial":"aura","aura_tempestade":"aura","aura_colosso":"aura","aura_rosa":"aura","aura_esmeralda":"aura","aura_nevasca":"aura","asa_trovoada":"asas","r_noite":"rastro","aura_andarilho":"aura","aura_ocaso":"aura","asa_horizonte":"asas","r_estradas":"rastro","aura_areia":"aura","asa_mare":"asas","asa_seda":"asas","aura_trovao":"aura","asa_vazio":"asas","aura_vazio":"aura","asa_rei":"asas","aura_rei":"aura","asa_infinito":"asas","aura_infinito":"aura","r_infinito":"rastro","asa_relogio":"asas","asa_constela":"asas","aura_tempo":"aura","aura_galaxia":"aura","r_tempo":"rastro","ch_relogio":"chapeu","ch_eclipse":"chapeu","asa_pavao":"asas","asa_lanterna":"asas","aura_doce":"aura","aura_fogos":"aura","r_lanternas":"rastro","r_serpentina":"rastro","asa_galhos":"asas","asa_pipas":"asas","aura_vagalumes":"aura","aura_musica":"aura","aura_labirinto":"aura","r_vagalumes":"rastro","r_margaridas":"rastro","ch_galhos":"chapeu","ch_pipoca":"chapeu","ch_bobo":"chapeu","ch_bolo":"chapeu","asa_festa":"asas","aura_festa":"aura","r_confete":"rastro","r_magma":"rastro","r_vazio":"rastro","ch_coroa":"chapeu","ch_festa":"chapeu","ch_cartola":"chapeu","ch_cozinheiro":"chapeu","ch_rena":"chapeu","ch_aureola":"chapeu","ch_peixe":"chapeu","ch_pato":"chapeu","ch_bruxa":"chapeu","ch_viking":"chapeu","ch_tiara":"chapeu","ch_chifres":"chapeu","ch_flores":"chapeu","ch_cogumelo":"chapeu","ch_gato":"chapeu","ch_pirata":"chapeu","r_estrelas":"rastro","r_petalas":"rastro","r_fogo":"rastro","r_bolhas":"rastro","r_coracoes":"rastro","r_neve":"rastro","r_sombra":"rastro","r_raio":"rastro","r_folhas":"rastro","r_moedas":"rastro","r_arco":"rastro","r_almas":"rastro","asa_fantasma":"asas","aura_cinzas":"aura","aura_mare":"aura","r_mare":"rastro","r_tinta":"rastro","r_caveiras":"rastro","r_ouro":"rastro","ch_gorro":"chapeu","ch_polvo":"chapeu","ch_almirante":"chapeu","aura_santelmo":"aura","aura_profunda":"aura","aura_lua":"aura","asa_arraia":"asas"}, ESTILO_P = {"p":{"heroi":0,"guarda":150,"magia":250,"passo":150,"descanso":200,"meditar":400,"triunfo":350,"levita":600},"v":{"fogos":300,"coroa":400,"petalas":300,"trovao":500,"moedas":400,"gelo":500,"fenix":700,"sombra":700},"b":{"pergaminho":150,"ouro":400,"gelo":250,"fogo":300,"noite":350,"doce":200,"mata":200,"vazio":500},"e":{"raio":0,"petalas":400,"portal":400,"folhas":600,"chamas":800,"geada":800,"sombras":1000,"luz":1500,"dragao":3000},"t":200}, SEMENTE_P = {"trigo":40,"cenoura":90,"erva_s":160,"morango":300,"flor_l":520,"abobora":1200,"raiz_d":4000,"estrela":25000}, EF_LOJA = {"Pergaminho do Saber":{"b":{"xp":20},"min":30,"p":504,"pl":25.2},"Pergaminho da Fortuna":{"b":{"gold":20},"min":30,"p":504,"pl":25.2},"Pergaminho da Sorte":{"b":{"mf":30},"min":30,"p":1008,"pl":37.8},"Elixir da Fúria":{"b":{"atk":10},"min":20,"p":756,"pl":31.5},"Elixir de Pedra":{"b":{"def":10,"hp":10},"min":20,"p":756,"pl":31.5}}, EF_CASA = {"Elixir do Sábio (+25% XP, 40 min)":{"b":{"xp":25},"min":40,"l":2,"p":300,"pl":20},"Elixir do Guerreiro (+15% ataque, 30 min)":{"b":{"atk":15},"min":30,"l":3,"p":400,"pl":25},"Elixir da Muralha (+15% defesa e vida, 30 min)":{"b":{"def":15,"hp":15},"min":30,"l":3,"p":400,"pl":25},"Elixir da Sorte (+60% de sorte: mais itens, 30 min)":{"b":{"mf":60},"min":30,"l":4,"p":900,"pl":40},"Elixir Supremo (+10% em tudo, 30 min)":{"b":{"all":10},"min":30,"l":5,"p":3000,"pl":80}};
+export const TRAJE_CLS = {"gue_recruta":"guerreiro","gue_viking":"guerreiro","gue_samurai":"guerreiro","gue_gladiador":"guerreiro","gue_negro":"guerreiro","gue_dragao":"guerreiro","mag_real":"mago","mag_piromante":"mago","mag_gelo":"mago","mag_astronomo":"mago","arq_batedora":"arqueira","arq_noite":"arqueira","arq_neve":"arqueira","arq_pirata":"arqueira","arq_falcoeira":"arqueira","gua_vigia":"guardiao","gua_templario":"guardiao","gua_anao":"guardiao","gua_imperial":"guardiao","gua_cristal":"guardiao","sac_novica":"sacerdotisa","sac_sol":"sacerdotisa","sac_druida":"sacerdotisa","sac_lua":"sacerdotisa","sac_oraculo":"sacerdotisa","sac_serafim":"sacerdotisa","nec_coveiro":"necromante","nec_vampiro":"necromante","nec_peste":"necromante","nec_xama":"necromante","nec_ceifador":"necromante","nec_lich":"necromante","mon_andarilho":"monge","mon_mestre":"monge","mon_ninja":"monge","mon_deserto":"monge","mon_tigre":"monge","mon_celestial":"monge","inv_estudioso":"invocador","inv_domador":"invocador","inv_cristal":"invocador","inv_abismo":"invocador","inv_tecela":"invocador","inv_portais":"invocador","gue_prata":"guerreiro","gue_barbaro":"guerreiro","gue_general":"guerreiro","gue_leao":"guerreiro","gue_azul":"guerreiro","gue_centuriao":"guerreiro","gue_cruzado":"guerreiro","gue_deserto":"guerreiro","gue_trovao":"guerreiro","gue_rei":"guerreiro","gue_divino":"guerreiro","gue_sombrio":"guerreiro","nec_corvos":"necromante","nec_rosa":"necromante","nec_alquimia":"necromante","nec_viuva":"necromante","nec_esquecido":"necromante","nec_sussurro":"necromante","nec_almas":"necromante","nec_gala":"necromante","nec_ouro":"necromante","nec_fantasma":"necromante","nec_divino":"necromante","nec_sombrio":"necromante","mon_jade":"monge","mon_lobo":"monge","mon_fogo":"monge","mon_lotus":"monge","mon_nevoa":"monge","mon_ronin":"monge","mon_garca":"monge","mon_trovao":"monge","mon_mestre2":"monge","mon_urso":"monge","mon_divino":"monge","mon_sombrio":"monge","inv_serpente":"invocador","inv_danca":"invocador","inv_raposa":"invocador","inv_coruja":"invocador","inv_druida":"invocador","inv_golem":"invocador","inv_fada":"invocador","inv_dragoes":"invocador","inv_ilhas":"invocador","inv_runas":"invocador","inv_divino":"invocador","inv_sombrio":"invocador","npc_rei_aurora":"guardiao","npc_rei_porto":"guerreiro","npc_rei_nevalia":"guardiao","npc_mestre":"necromante","fes_gue":"guerreiro","fes_gua":"guardiao","fes_arq":"arqueira","fes_mag":"mago","fes_sac":"sacerdotisa","fes_nec":"necromante","fes_mon":"monge","fes_inv":"invocador","arq_celestial":"arqueira","arq_fenixsagrada":"arqueira","arq_tempestade":"arqueira","arq_estelar":"arqueira","arq_inverno":"arqueira","arq_faraonico":"arqueira","arq_feerico":"arqueira","arq_alfa":"arqueira","arq_senhor":"arqueira","arq_ceifador":"arqueira","arq_pesadelo":"arqueira","arq_cerejeira":"arqueira","arq_draconico":"arqueira","arq_carrasco":"arqueira","arq_cacador":"arqueira","arq_carmim":"arqueira","mag_solar":"mago","mag_cosmico":"mago","mag_julgamento":"mago","mag_trovao":"mago","mag_vazio":"mago","mag_abissal":"mago","mag_pesadelo":"mago","mag_peste":"mago","mag_alquimista":"mago","mag_carmesim":"mago","mag_ceifador":"mago","mag_vampiro":"mago","sac_luz":"sacerdotisa","sac_vida":"sacerdotisa","sac_alvorada":"sacerdotisa","sac_aguas":"sacerdotisa","sac_penumbra":"sacerdotisa","sac_ceifavida":"sacerdotisa","sac_eclipse":"sacerdotisa","sac_ceifalma":"sacerdotisa","sac_sangue":"sacerdotisa","sac_alqsangue":"sacerdotisa","sac_santificada":"sacerdotisa","sac_vital":"sacerdotisa","gua_fortaleza":"guardiao","gua_astral":"guardiao","gua_sol":"guardiao","gua_aurora":"guardiao","gua_vazio":"guardiao","gua_baluarte":"guardiao","gua_pesadelo":"guardiao","gua_abismo":"guardiao","gua_santificado":"guardiao","gua_carmesim":"guardiao","gua_cavaleiro":"guardiao","gua_monarca":"guardiao","tem_gue":"guerreiro","tem_gua":"guardiao","tem_arq":"arqueira","tem_mag":"mago","tem_sac":"sacerdotisa","tem_nec":"necromante","tem_mon":"monge","tem_inv":"invocador","ecl_gue":"guerreiro","ecl_gua":"guardiao","ecl_arq":"arqueira","ecl_mag":"mago","ecl_sac":"sacerdotisa","ecl_nec":"necromante","ecl_mon":"monge","ecl_inv":"invocador","bai_gue":"guerreiro","bai_gua":"guardiao","bai_arq":"arqueira","bai_mag":"mago","bai_sac":"sacerdotisa","bai_nec":"necromante","bai_mon":"monge","bai_inv":"invocador","car_gue":"guerreiro","car_gua":"guardiao","car_arq":"arqueira","car_mag":"mago","car_sac":"sacerdotisa","car_nec":"necromante","car_mon":"monge","car_inv":"invocador","flo_gue":"guerreiro","flo_gua":"guardiao","flo_arq":"arqueira","flo_mag":"mago","flo_sac":"sacerdotisa","flo_nec":"necromante","flo_mon":"monge","flo_inv":"invocador","lua_gue":"guerreiro","lua_gua":"guardiao","lua_arq":"arqueira","lua_mag":"mago","lua_sac":"sacerdotisa","lua_nec":"necromante","lua_mon":"monge","lua_inv":"invocador","mare_gue":"guerreiro","mare_gua":"guardiao","mare_arq":"arqueira","mare_mag":"mago","mare_sac":"sacerdotisa","mare_nec":"necromante","mare_mon":"monge","mare_inv":"invocador","tor_gue":"guerreiro","tor_gua":"guardiao","tor_arq":"arqueira","tor_mag":"mago","tor_sac":"sacerdotisa","tor_nec":"necromante","tor_mon":"monge","tor_inv":"invocador"}, COS_T = {"asa_celeste":"asas","asa_dourada":"asas","asa_corvo":"asas","asa_demonio":"asas","asa_diabo":"asas","asa_ossos":"asas","asa_fogo":"asas","asa_raio":"asas","asa_gelo":"asas","asa_borboleta":"asas","asa_folhas":"asas","asa_anjo":"asas","asa_morcego":"asas","asa_fada":"asas","asa_dragao":"asas","asa_fenix":"asas","aura_ouro":"aura","aura_sombra":"aura","aura_gelo":"aura","aura_fogo":"aura","aura_arco":"aura","aura_abismo":"aura","aura_sangue":"aura","aura_necro":"aura","aura_eclipse":"aura","aura_divina":"aura","aura_celestial":"aura","aura_tempestade":"aura","aura_colosso":"aura","aura_rosa":"aura","aura_esmeralda":"aura","aura_nevasca":"aura","asa_trovoada":"asas","r_noite":"rastro","aura_andarilho":"aura","aura_ocaso":"aura","asa_horizonte":"asas","r_estradas":"rastro","aura_areia":"aura","asa_mare":"asas","asa_seda":"asas","aura_trovao":"aura","asa_vazio":"asas","aura_vazio":"aura","asa_rei":"asas","aura_rei":"aura","asa_lua":"asas","asa_mapa":"asas","r_circo":"rastro","r_outono":"rastro","r_trem":"rastro","asa_infinito":"asas","aura_infinito":"aura","r_infinito":"rastro","asa_relogio":"asas","asa_constela":"asas","aura_tempo":"aura","aura_galaxia":"aura","r_tempo":"rastro","ch_relogio":"chapeu","ch_eclipse":"chapeu","asa_pavao":"asas","asa_lanterna":"asas","aura_doce":"aura","aura_fogos":"aura","r_lanternas":"rastro","r_serpentina":"rastro","asa_galhos":"asas","asa_pipas":"asas","aura_vagalumes":"aura","aura_musica":"aura","aura_labirinto":"aura","r_vagalumes":"rastro","r_margaridas":"rastro","ch_galhos":"chapeu","ch_pipoca":"chapeu","ch_bobo":"chapeu","ch_bolo":"chapeu","asa_festa":"asas","aura_festa":"aura","r_confete":"rastro","r_magma":"rastro","r_vazio":"rastro","ch_coroa":"chapeu","ch_festa":"chapeu","ch_cartola":"chapeu","ch_cozinheiro":"chapeu","ch_rena":"chapeu","ch_aureola":"chapeu","ch_peixe":"chapeu","ch_pato":"chapeu","ch_bruxa":"chapeu","ch_viking":"chapeu","ch_tiara":"chapeu","ch_chifres":"chapeu","ch_flores":"chapeu","ch_cogumelo":"chapeu","ch_gato":"chapeu","ch_pirata":"chapeu","r_estrelas":"rastro","r_petalas":"rastro","r_fogo":"rastro","r_bolhas":"rastro","r_coracoes":"rastro","r_neve":"rastro","r_sombra":"rastro","r_raio":"rastro","r_folhas":"rastro","r_moedas":"rastro","r_arco":"rastro","r_almas":"rastro","asa_fantasma":"asas","aura_cinzas":"aura","aura_mare":"aura","r_mare":"rastro","r_tinta":"rastro","r_caveiras":"rastro","r_ouro":"rastro","ch_gorro":"chapeu","ch_polvo":"chapeu","ch_almirante":"chapeu","aura_santelmo":"aura","aura_profunda":"aura","aura_lua":"aura","asa_arraia":"asas"}, ESTILO_P = {"p":{"heroi":0,"guarda":150,"magia":250,"passo":150,"descanso":200,"meditar":400,"triunfo":350,"levita":600},"v":{"fogos":300,"coroa":400,"petalas":300,"trovao":500,"moedas":400,"gelo":500,"fenix":700,"sombra":700},"b":{"pergaminho":150,"ouro":400,"gelo":250,"fogo":300,"noite":350,"doce":200,"mata":200,"vazio":500},"e":{"raio":0,"petalas":400,"portal":400,"folhas":600,"chamas":800,"geada":800,"sombras":1000,"luz":1500,"dragao":3000},"t":200}, SEMENTE_P = {"trigo":40,"cenoura":90,"erva_s":160,"morango":300,"flor_l":520,"abobora":1200,"raiz_d":4000,"estrela":25000}, EF_LOJA = {"Pergaminho do Saber":{"b":{"xp":20},"min":30,"p":504,"pl":25.2},"Pergaminho da Fortuna":{"b":{"gold":20},"min":30,"p":504,"pl":25.2},"Pergaminho da Sorte":{"b":{"mf":30},"min":30,"p":1008,"pl":37.8},"Elixir da Fúria":{"b":{"atk":10},"min":20,"p":756,"pl":31.5},"Elixir de Pedra":{"b":{"def":10,"hp":10},"min":20,"p":756,"pl":31.5}}, EF_CASA = {"Elixir do Sábio (+25% XP, 40 min)":{"b":{"xp":25},"min":40,"l":2,"p":300,"pl":20},"Elixir do Guerreiro (+15% ataque, 30 min)":{"b":{"atk":15},"min":30,"l":3,"p":400,"pl":25},"Elixir da Muralha (+15% defesa e vida, 30 min)":{"b":{"def":15,"hp":15},"min":30,"l":3,"p":400,"pl":25},"Elixir da Sorte (+60% de sorte: mais itens, 30 min)":{"b":{"mf":60},"min":30,"l":4,"p":900,"pl":40},"Elixir Supremo (+10% em tudo, 30 min)":{"b":{"all":10},"min":30,"l":5,"p":3000,"pl":80}};
 for (const id in QUESTS) COS_T['pes_' + id] = 'aura';

@@ -5,6 +5,7 @@ import { ChefeGolpes } from './chefe-golpes.js';
 import { ChefeServos } from './chefe-servos.js';
 import { Chefe } from './chefe.js';
 import { Mensagens } from './mensagens.js';
+import { QuestDesafios } from './quest-desafios.js';
 import { QuestSalas } from './quest-salas.js';
 import { Quest } from './quest.js';
 import { Salas } from './salas.js';
@@ -90,6 +91,7 @@ export class Partidas {
     p.pb -= d * f;
     p.x = f < 1 ? Math.round(p.x + (a.x - p.x) * f) : a.x;
     p.y = f < 1 ? Math.round(p.y + (a.y - p.y) * f) : a.y;
+    p.atras = f < 1; // ainda não chegou: o passo da partida continua levando, mesmo se a pessoa parar de andar
   }
 
   /* quem lutou de verdade: conta os segundos em que a pessoa fez alguma coisa. Um golpe só não vale o prêmio de uma luta inteira */
@@ -259,6 +261,12 @@ export class Partidas {
     for (const I of [...this.inst.values()]) {
       if (!I.over) this.medidor(I, t);
       for (const [u, p] of I.P)
+        if (p.atras && !p.dead && t - p.pt0 > 180) {
+          const s = this.sock(u);
+          if (s && s[1].inst === I.id) this.pos(s[1]);
+          else p.atras = 0;
+        }
+      for (const [u, p] of I.P)
         if (p.off && t - p.off > 90e3) {
           I.P.delete(u);
           I.saiu.push({ ...p, fora: 1 });
@@ -292,4 +300,5 @@ Object.assign(
   ChefeServos,
   Quest,
   QuestSalas,
+  QuestDesafios,
 );
