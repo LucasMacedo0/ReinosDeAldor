@@ -65,14 +65,28 @@ export const mensagensSorteios = {
     }
     /* monstros que nasceram: só em dungeon, até 5 por segundo. Pedir 40 a cada mensagem enchia o andar de elites */
     const N = Array.isArray(a.ks) ? a.ks : [60, t];
-    N[0] = Math.min(60, N[0] + (Math.max(0, t - N[1]) / 1000) * 5);
+    N[0] = Math.min(60, N[0] + (Math.max(0, t - N[1]) / 1000) * 4.5);
     N[1] = t;
     a.ks = N;
     const s = onde && !/^(arena|casa|dentro)/.test(onde) ? Math.max(0, Math.min(40, m.s | 0, Math.floor(N[0]))) : 0;
     N[0] -= s;
     let el = 0;
     for (let i = 0; i < s; i++) if (Math.random() < ELITE) el++;
-    if (el) a.tel = Math.min(12, (a.tel || 0) + el); // crédito para a missão de elite da temporada
+    /* crédito para a missão de elite da temporada (tel) e para o prêmio dele (tek). O elite do grupo vale para todos que estão lá */
+    if (el) {
+      const da = q => {
+          q.tel = Math.min(12, (q.tel || 0) + el);
+          q.tek = Math.min(12, (q.tek || 0) + el);
+        },
+        sala = /^g:/.test(a.map || '') ? a.map.split(':')[1] : '';
+      da(a);
+      if (sala && a.party)
+        for (const [w, b] of this.all())
+          if (b.uid !== a.uid && b.party === a.party && String(b.map).split(':')[1] === sala) {
+            da(b);
+            w.serializeAttachment(b);
+          }
+    }
     save();
     if (l4)
       try {

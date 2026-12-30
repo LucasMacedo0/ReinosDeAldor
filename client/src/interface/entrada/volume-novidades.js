@@ -89,6 +89,16 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    185,
+    'Chefes e temporada no servidor',
+    [
+      'O chefe de dungeon e o monstro de elite agora são conferidos pelo servidor. Para quem joga normalmente nada muda.',
+      'As missões da temporada contam o que o servidor pagou: baú, peixe, minério, acampamento, portal, monstros e chefes.',
+      'Em grupo, o elite derrotado conta na missão da temporada de todos que estão na dungeon.',
+      'Corrigido: a colheita da horta podia se perder se a internet caísse na hora.',
+    ],
+  ],
+  [
     184,
     'Ofícios conferidos',
     [

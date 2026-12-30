@@ -94,6 +94,19 @@ export const Oficios = {
     }
     const d = OFICIO[k](R, c, m, e);
     if (!d) return { e: 'item' };
+    /* temporada: conta o que foi pago aqui, e não o que o jogo diz */
+    if (k === 'vei' || (k === 'col' && m.of === 'min')) this.tpPago(a, 'minerio');
+    else if (k === 'hor') this.tpPago(a, 'colheita');
+    else if (k === 'acamp') this.tpPago(a, 'acampamento');
+    else if (k === 'bau') this.tpPago(a, m.grande ? 'gruta' : 'bau');
+    else if (k === 'arr' && m.q === 'portal') this.tpPago(a, 'portal');
+    else if (k === 'pes') {
+      const f = R.FISH.find(q => q.id === d.peixe);
+      if (f && !f.lixo && !f.tesouro) {
+        this.tpPago(a, 'peixe');
+        if (f.r >= 3) this.tpPago(a, 'peixeraro');
+      }
+    }
     if (k === 'isca') {
       q.isca = { peixe: d.peixe, sorte: d.sorte, t };
       return { d };

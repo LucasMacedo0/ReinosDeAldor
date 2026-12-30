@@ -22,6 +22,19 @@ const txt = v => String(v || '').slice(0, 24),
   },
   NO_LUGAR = new Set(['bau', 'acampamento', 'emboscada', 'vampiro']),
   SEM_CHEFE = /^(torre|guilda|arena|minas_aldor)/,
+  /* estes o servidor paga: só conta o que ele pagou */
+  COM_PREMIO = new Set([
+    'mob',
+    'chefe',
+    'bau',
+    'gruta',
+    'acampamento',
+    'portal',
+    'minerio',
+    'colheita',
+    'peixe',
+    'peixeraro',
+  ]),
   noite = h => h >= 19 || h < 6;
 
 /* só o que o servidor entende de cada aviso. Onde a pessoa está, se é noite, com quem está e se a dungeon é funda quem diz é o
@@ -82,7 +95,10 @@ export const mensagensTemporada = {
   async tp({ ws, a, m, t, save }) {
     if (!a.name || !a.cid || a.fan || !tpAtiva(t) || !Array.isArray(m.L) || t - (a.tpt || 0) < 1500) return;
     a.tpt = t;
-    const L = m.L.slice(0, 40).flatMap(e => limpaAviso(this, e, a, t) || []);
+    const q = this.colheDe(a, t),
+      L = m.L.slice(0, 40)
+        .flatMap(e => limpaAviso(this, e, a, t) || [])
+        .filter(e => e.enc || !COM_PREMIO.has(e.k) || this.tpUsa(q, e, t));
     if (!L.length) return save();
     const out = await tpMexe(this.env, a.uid, a.cid, (s, r) => tpAvisos(s, r, L, a, t));
     save();
@@ -110,6 +126,43 @@ export const mensagensTemporada = {
 
 /* métodos do World (fora da tabela de mensagens: o jogo não consegue chamar) */
 export const Temporada = {
+  /* v185: cada um destes avisos precisa do prêmio que o servidor pagou. O aviso pode chegar antes do prêmio: aí ele espera */
+  tpUsa(q, e, t) {
+    const C = q.tp || (q.tp = {});
+    if (C[e.k] >= 1) {
+      C[e.k]--;
+      return true;
+    }
+    const E = (q.tw || []).filter(x => t - x.t < 600e3);
+    if (E.length < 150) E.push({ e, t });
+    q.tw = E;
+    return false;
+  },
+  tpPago(a, k, n = 1) {
+    const t = Date.now();
+    if (!tpAtiva(t)) return;
+    const q = this.colheDe(a, t),
+      C = q.tp || (q.tp = {}),
+      L = [];
+    C[k] = Math.min(300, (C[k] || 0) + n);
+    if (!q.tw) return;
+    q.tw = q.tw.filter(x => {
+      if (x.e.k !== k || C[k] < 1) return t - x.t < 600e3;
+      C[k]--;
+      L.push(x.e);
+      return false;
+    });
+    if (!L.length) return;
+    const { uid, cid } = a;
+    this.ctx.waitUntil(
+      tpMexe(this.env, uid, cid, (s, r) => tpAvisos(s, r, L, a, t))
+        .then(out => {
+          const x = out && this.all().find(([, b]) => b.uid === uid && b.cid === cid);
+          if (x) this.send(x[0], { t: 'tp', s: out.s });
+        })
+        .catch(e => this.falha('temporada', e)),
+    );
+  },
   /* hora do jogo: 1 minuto de verdade = 1 hora (a mesma conta de jogo/mundo/clima.js) */
   horaJogo(t) {
     return (((t / 60000 + (this.tempo.off || 0)) % 24) + 24) % 24;

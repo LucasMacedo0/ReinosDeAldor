@@ -299,6 +299,21 @@ const lista = (n, day, id = 'm') => ({
 {
   const W = Object.assign(Object.create(Temporada), {
     tempo: { off: 0 },
+    /* aqui o teste é de lugar e hora: os prêmios já foram pagos (o crédito é testado na bateria da API) */
+    colheDe: () => ({
+      tp: {
+        mob: 99,
+        chefe: 99,
+        bau: 99,
+        gruta: 99,
+        acampamento: 99,
+        portal: 99,
+        minerio: 99,
+        colheita: 99,
+        peixe: 99,
+        peixeraro: 99,
+      },
+    }),
     emDungeon: a => Array.isArray(a.rn) && !/^(arena|casa|dentro:)/.test(a.rn[0]),
     gente: [],
     all() {

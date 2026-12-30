@@ -14,6 +14,8 @@ import {
   itemValue,
   monStats,
   petVenda,
+  pvpDano,
+  pvpLimite,
   xpPenalty,
   ficha,
 } from '../../regras.js';
@@ -150,7 +152,8 @@ export const Colheita = {
       B = balde(q.B, solto ? 'ks' : 'k', t, (solto ? Math.min(1, k) : k) * 1.25, k ? LOTE : 0),
       BC = balde(q.B, solto ? 'cs' : 'c', t, solto ? 0.01 : 0.06, 4),
       BE = balde(q.B, 'e', t, 0.1, 6),
-      BS = balde(q.B, 's', t, 0.01, 2);
+      BS = balde(q.B, 's', t, 0.01, 2),
+      BA = balde(q.B, 'a', t, 1 / 600, 2); // chefe fora da conta (a internet caiu no meio da luta): dois, e volta um a cada dez minutos
     /* pela ficha guardada o herói não daria conta deste lugar. Pode ter trocado de equipamento agora há pouco: o jogo salva e pede
        de novo, uma vez só */
     if (!k && !m.v) return { ...nada, d: { fraco: 1 } };
@@ -179,13 +182,40 @@ export const Colheita = {
       d.mt[key] = (d.mt[key] || 0) + n;
       vw += vMat(key, lvl) * n;
     };
+    const cred = { mob: 0, chefe: 0 };
     for (const z of m.L.slice(0, LOTE)) {
       if (!Array.isArray(z) || B[0] < 1) break;
       B[0]--;
-      const chefe = !!z[1] && BC[0] >= 1,
-        elite = !chefe && z[2] === 1 && BE[0] >= 1,
-        guardiao = z[2] === 2 && BS[0] >= 1,
-        M = proprio(MONSTERS, String(z[0]));
+      const M = proprio(MONSTERS, String(z[0]));
+      let chefe = !!z[1] && BC[0] >= 1;
+      if (
+        chefe &&
+        !this.chefeVale(a, q, t, {
+          p,
+          itens,
+          livre,
+          alto: andarMax(p, lvl * 1.1 + 8, ed),
+          f,
+          Lm,
+          M,
+          k: String(z[0]),
+          forca: T.forca,
+          amigo,
+        })
+      ) {
+        if (BA[0] >= 1) BA[0]--;
+        else chefe = false;
+      }
+      /* elite: só os que o servidor sorteou (sorteios.js) */
+      const elite = !chefe && z[2] === 1 && BE[0] >= 1 && (a.tek > 0 || BA[0] >= 1),
+        guardiao = z[2] === 2 && BS[0] >= 1;
+      if (elite) a.tek > 0 ? a.tek-- : BA[0]--;
+      cred.mob++;
+      if (chefe) {
+        cred.chefe++;
+        q.ck = 0;
+        q.cu = t;
+      } else q.ck = (q.ck || 0) + 1;
       if (chefe) BC[0]--;
       if (elite) BE[0]--;
       if (guardiao) BS[0]--;
@@ -251,8 +281,51 @@ export const Colheita = {
       await selaPet(this.env, a.uid, a.cid, e);
       vw += petVenda(e);
     }
+    if (cred.mob) this.tpPago(a, 'mob', cred.mob);
+    if (cred.chefe) this.tpPago(a, 'chefe', cred.chefe);
     if (d.mt.presente) await this.livroGuarda(a, d.mt.presente);
     return { ep: nada.ep, vx: d.x, vw: vw + d.g, d };
+  },
+  /* este chefe pode ter caído agora? O servidor sabe em que andar a pessoa está, quando chegou, quantos monstros caíram desde o último
+     chefe e quanta vida ele tem. Só há chefe de 10 em 10 andares: quem chega encontra um, e quem fica espera outra leva de monstros */
+  chefeVale(a, q, t, o) {
+    const leva = q.ck || 0;
+    if (o.p === 'portal') return leva >= 20;
+    if (!o.itens || o.livre) return true;
+    const no = h => !!h && h.d === o.p && h.f % 10 === 0,
+      A = a.rh && a.rh.a,
+      H = no(a.rh) ? a.rh : no(A) && t - A.s < 15e3 ? A : null;
+    if (!H || (!o.amigo && H.f > o.alto)) return false; // andar que o nível dele não abre
+    /* sair e entrar de novo no andar de um chefe que acabou de cair não traz ele de volta (chefeRecente, no jogo) */
+    const k = H.d + ':' + H.f,
+      C = q.cf || (q.cf = {}),
+      novo = H.t > (q.cu || 0) && (H.v || t - (C[k] || 0) > 180e3);
+    if (!novo && leva < 40) return false;
+    /* tempo mínimo de luta: a vida do chefe pelo dano que a ficha dele dá, com folga para habilidades, pets e amigos */
+    const S = o.f.S,
+      X = S.X || {},
+      n = v => +v || 0,
+      id = S.spec.id,
+      lim = pvpLimite(S, id),
+      /* a mesma conta do limite dos duelos, sem o equilíbrio deles e com os bônus da roda */
+      m =
+        ((1 + (n(X.all) + n(X.atk) + n(X.sk) + Math.max(n(X.aoe), n(X.dot), n(X.summ)) + n(X.cd)) / 100) /
+          pvpDano(id, S.real)) *
+        1.15 *
+        (o.amigo || q.ct ? 5 : 1),
+      hp = monStats(
+        o.M ? o.k : 'lobo',
+        o.Lm,
+        true,
+        o.M ? null : { hp: 1, atk: 1, def: 1, gold: 1, xp: 1 },
+        o.forca,
+      ).mhp,
+      min = Math.max(2.5, Math.min(60, (hp - lim.reserva * m) / Math.max(1, lim.ritmo * m) - 2)),
+      foi = (t - Math.max(H.t, q.cu || 0)) / 1000;
+    if (this.env.TESTE) console.log('CHEFE', o.p, id, 'luta', foi.toFixed(1), 'min', min.toFixed(1));
+    if (foi < min) return false;
+    C[k] = t;
+    return true;
   },
   /* o que esta pessoa já recebeu, para a conferência do salvamento */
   async colheConta(uid, cid) {

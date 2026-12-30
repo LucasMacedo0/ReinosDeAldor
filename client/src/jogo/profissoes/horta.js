@@ -64,21 +64,19 @@ function harvestPlot(i, veio) {
     pr = CH.prof.erva;
   const nd = MAP && MAP.nodes.find(q => q.k === 'horta' && q.i === i),
     n = S.da[1] + Math.floor(pr.l / 20); // o mínimo garantido; o número certo vem do servidor
-  oficio('hor', { s: S.id }, d => {
+  const chegou = d => {
     if (veio) veio(d);
     if (d.volta) CH.seeds[S.id] = (CH.seeds[S.id] || 0) + 1; // às vezes devolve uma semente
     if (nd)
-      TX.push(
-        {
-          x: nd.x * T + 16,
-          y: nd.y * T - 10,
-          t: `+${d.mats[S.da[0]]} ${MATS[S.da[0]].n}`,
-          c: S.cor,
-          t0: now,
-        },
-        { certo: 1 },
-      );
-  });
+      TX.push({
+        x: nd.x * T + 16,
+        y: nd.y * T - 10,
+        t: `+${d.mats[S.da[0]]} ${MATS[S.da[0]].n}`,
+        c: S.cor,
+        t0: now,
+      });
+  };
+  oficio('hor', { s: S.id }, chegou, { certo: 1 }); // colheita feita não se perde se a internet cair agora
   F.plots[i] = null;
   pr.x += 6 + Math.round(S.min / 4);
   while (pr.x >= profXp(pr.l)) {

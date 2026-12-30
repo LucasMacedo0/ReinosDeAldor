@@ -367,6 +367,29 @@ T('repetir o mesmo pacote devolve a mesma resposta', k2.x === k1.x && k2.g === k
 }
 await dorme(6000);
 k1 = await mata([rato], { bx: 1e9, bg: 1e9, bm: 1e9 });
+{
+  /* chefe só existe de 10 em 10 andares. Os dois primeiros passam pela folga de quem perdeu a conexão; o resto vale como monstro comum */
+  let g = 0;
+  for (let k = 0; k < 6; k++) {
+    const r = await mata([['rato', 1, 0, 1, 1, 0, 0]]);
+    g += r.gm.length ? 1 : 0;
+  }
+  T('chefe inventado fora do andar dele não paga', g <= 2, g);
+  /* temporada: aviso sem prêmio pago não conta. Quando o prêmio sai, o aviso que esperava conta sozinho */
+  let tp = 0;
+  const ouve = e => /^{"t":"tp"/.test(String(e.data)) && tp++;
+  ws.addEventListener('message', ouve);
+  await vai('c:r_ap');
+  await dorme(1600);
+  ws.send(JSON.stringify({ t: 'tp', L: [{ k: 'bau', tag: 'r_ap' }] }));
+  await dorme(1500);
+  T('missão da temporada não anda sem o baú pago', tp === 0, tp);
+  await pede({ k: 'of', of1: 'bau' });
+  await dorme(1500);
+  T('e anda quando o servidor paga o baú', tp === 1, tp);
+  ws.removeEventListener('message', ouve);
+  await vai('', ['esgotos', 1]);
+}
 T('bônus inventado tem limite', k1.x < 60 && k1.g < 200, k1.x + ' ' + k1.g);
 await vai('', ['ninho', 900]);
 k1 = await mata([['dragao', 1, 0, 1e30, 1e30, 0, 0]]);

@@ -47,7 +47,7 @@ export const mensagensPresenca = {
       this.saiDosEventos(a.uid);
       this.largaFilas(ws, a, '');
       a.duel = 0;
-      a.tel = 0; // elites sorteadas, encomenda e encontro da temporada eram do outro personagem
+      a.tel = a.tek = 0; // elites sorteadas, encomenda e encontro da temporada eram do outro personagem
       a.tpc = a.tpk = a.via = a.sai = null; // meia estrada andada com um não conta para o outro
       if (this.tpL) this.tpL.delete(a.uid);
       a.ev = null; // pontos do evento da hora: o prêmio cresce com o nível de quem recebe
@@ -180,6 +180,12 @@ export const mensagensPresenca = {
     const rn = Array.isArray(m.r) ? [clip(m.r[0], 40), Math.max(1, m.r[1] | 0)] : undefined;
     /* acabou de sair da dungeon: os últimos monstros dela ainda podem estar chegando (colheita.js) */
     if (a.rn && (!rn || rn[0] !== a.rn[0])) a.rx = [a.rn[0], a.rn[1], t];
+    /* em que andar está, desde quando (t) e se voltou do andar de baixo porque caiu (v). "a" é o andar de antes, com a hora em que saiu (s):
+       é por aqui que o servidor sabe quando o chefe apareceu */
+    if (rn && String(rn) !== String(a.rn)) {
+      const { a: _, ...antes } = a.rh || {};
+      a.rh = { d: rn[0], f: rn[1], t, v: antes.d === rn[0] && antes.f === rn[1] + 1 ? 1 : 0, a: { ...antes, s: t } };
+    }
     a.rn = rn;
     this.tpAnda(a, old, t);
     save();
