@@ -1,10 +1,11 @@
 import './guarda-roupa.js'; // ordem de carga
+import { oficina, pedeItens, reabre } from '../../rede/livro.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { fmt, esc, pick, clamp, pl } from '../../core/util.js';
 import { daEpoca } from '../../dados/falas.js';
 import { calcStats } from '../../regras/atributos.js';
 import { statLine, genItem } from '../../regras/itens.js';
-import { CH, saveAcct } from '../../servicos/conta.js';
+import { CH, saveAcct, salvaJa } from '../../servicos/conta.js';
 import { RARITIES, GEMS, SHOP_MARTA, SHOP_TOBIAS } from '../../dados/itens.js';
 import { SHOP_T, shopPrice, getShop } from '../../dados/lojas.js';
 import { rarAte } from '../../dados/dungeons/niveis.js';
@@ -193,11 +194,14 @@ function openNpc(n) {
           b.querySelector('#nT').onclick = () => {
             if ((CH.mats.presente || 0) < 5) return;
             if (CH.inv.length >= INV_MAX) return alertWin('Mochila cheia.');
-            CH.mats.presente -= 5;
-            const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: rarAte(Math.random() < 0.15 ? 4 : 3, CH.lvl) });
-            CH.inv.push(it);
-            log('Presente aberto: ' + it.name, 'loot', RARITIES[it.r].c);
-            openNpc(n);
+            oficina('item', { por: 'noel', r: 3 }, ({ it }) => {
+              if ((CH.mats.presente || 0) < 5) return;
+              CH.mats.presente -= 5;
+              CH.inv.push(it);
+              log('Presente aberto: ' + it.name, 'loot', RARITIES[it.r].c);
+              salvaJa();
+              reabre(() => openNpc(n));
+            });
           };
         },
       },
@@ -250,6 +254,23 @@ function shopBuy(s, k = 1) {
     alertWin('Mochila cheia.');
     return false;
   }
+  /* equipamento vem do servidor: cobra só os que chegaram */
+  if (s.t === 'equip') {
+    oficina(
+      'loja',
+      () => pedeItens('loja', Array(k).fill({ r: +s.r || 0, slot: s.slot || undefined })),
+      L => {
+        if (CH.gold < shopPrice(s) * L.length) return;
+        CH.gold -= shopPrice(s) * L.length;
+        CH.inv.push(...L);
+        if (L.length === 1) log(`Comprado: ${L[0].name}`, 'loot', RARITIES[L[0].r].c);
+        calcStats(CH);
+        sfx('coins');
+        salvaJa();
+      },
+    );
+    return true;
+  }
   CH.gold -= price;
   for (let i = 0; i < k; i++) {
     if (s.t === 'pot') CH[s.pot === 'h' ? 'ph' : 'pm'] += +s.q || 1;
@@ -258,10 +279,6 @@ function shopBuy(s, k = 1) {
       const G = s.gem ? GEMS.find(g => g.id === s.gem) : pick(GEMS),
         key = G.id + '_' + (+s.tier || 1);
       CH.gems[key] = (CH.gems[key] || 0) + 1;
-    } else if (s.t === 'equip') {
-      const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: rarAte(+s.r || 0, CH.lvl), slot: s.slot || undefined });
-      CH.inv.push(it);
-      if (k === 1) log(`Comprado: ${it.name}`, 'loot', RARITIES[it.r].c);
     } else if (s.t === 'buff') {
       const t = RELOGIO.agora(),
         v = CH.buffs.find(q => q.n === s.n && q.until > t);

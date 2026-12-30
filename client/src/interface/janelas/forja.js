@@ -1,7 +1,8 @@
 import './mochila.js'; // ordem de carga
 import { fmt, MAXLVL, esc } from '../../core/util.js';
 import { calcStats, itemStats } from '../../regras/atributos.js';
-import { statLine, genItem, evoItem, evoCusto, evoDegrau, miticoCusto } from '../../regras/itens.js';
+import { statLine, evoItem, evoCusto, evoDegrau, miticoCusto } from '../../regras/itens.js';
+import { oficina, gasta, reabre } from '../../rede/livro.js';
 import { CH, saveAcct, salvaJa } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
 import { STAT_NAMES } from '../../dados/classes/base.js';
@@ -30,9 +31,7 @@ const FORJA_N = {
 };
 const forjaTem = k => (k === 'gold' ? CH.gold : CH.mats[k] || 0),
   forjaPode = c => Object.keys(c).every(k => forjaTem(k) >= c[k]),
-  forjaPaga = c => {
-    for (const k in c) k === 'gold' ? (CH.gold -= c[k]) : (CH.mats[k] = (CH.mats[k] || 0) - c[k]);
-  };
+  forjaPaga = gasta;
 /* onde conseguir cada coisa: aparece embaixo de tudo o que está faltando */
 const ONDE = {
   gold: 'dungeons, eventos dos arredores e venda de itens',
@@ -117,17 +116,20 @@ function doEvo() {
   if (!sel || alvo <= sel.ilvl) return;
   const c = evoCusto(sel.ilvl, alvo);
   if (!forjaPode(c)) return;
-  forjaPaga(c);
-  Object.assign(sel, evoItem(sel, alvo));
-  forgeSel = sel.uid;
-  calcStats(CH);
-  salvaJa();
-  sfx('tadaa');
-  flash('#ff3d6e', 0.25);
-  const [x, y] = efeet(P);
-  FXP.loot(x, y, '#ff3d6e');
-  anim && anim('pilar', x, y, { pal: 'sangue', sc: 1.2, ay: 0.96, life: 1200 });
-  log(`${sel.name} evoluiu para o nível ${fmt(alvo)}!`, 'loot', '#ff3d6e');
+  oficina('evo', { i: sel }, r => {
+    gasta(r.custo);
+    Object.assign(sel, r.it, { sock: sel.sock });
+    forgeSel = sel.uid;
+    calcStats(CH);
+    salvaJa();
+    sfx('tadaa');
+    flash('#ff3d6e', 0.25);
+    const [x, y] = efeet(P);
+    FXP.loot(x, y, '#ff3d6e');
+    anim && anim('pilar', x, y, { pal: 'sangue', sc: 1.2, ay: 0.96, life: 1200 });
+    log(`${sel.name} evoluiu para o nível ${fmt(sel.ilvl)}!`, 'loot', '#ff3d6e');
+    reabre(openForge);
+  });
 }
 /* ---------- encantar com trava (v109): na forja e no altar da casa, onde sai mais barato ---------- */
 const ENC = { uid: 0, t: new Set() },
@@ -167,21 +169,16 @@ function encBind(b, it, desc, volta) {
   e.onclick = () => {
     const c = encCusto(it, desc);
     if (!forjaPode(c)) return;
-    forjaPaga(c);
-    const t = encTrava(it),
-      nw = genItem(it.ilvl, it.cls || CH.cls, { slot: it.slot, r: it.r }),
-      fica = new Set([...t].map(i => it.aff[i].stat)),
-      L = nw.aff.filter(a => !fica.has(a.stat));
-    it.aff = Array.from({ length: Math.max(RARITIES[it.r].aff, t.size) }, (_, i) =>
-      t.has(i) ? it.aff[i] : L.shift(),
-    ).filter(Boolean);
-    if (!it.set) it.name = nw.name.replace(nw.aff[0].n, it.aff[0].n || nw.aff[0].n);
-    calcStats(CH);
-    salvaJa();
-    sfx('magic');
-    const [x, y] = efeet(P);
-    FXP.loot(x, y, '#c58cff');
-    volta();
+    oficina('enc', { i: it, trava: [...encTrava(it)], casa: desc != null ? 1 : 0 }, r => {
+      gasta(r.custo);
+      Object.assign(it, r.it, { sock: it.sock });
+      calcStats(CH);
+      salvaJa();
+      sfx('magic');
+      const [x, y] = efeet(P);
+      FXP.loot(x, y, '#c58cff');
+      reabre(volta);
+    });
   };
 }
 function openEncForge() {
@@ -219,24 +216,27 @@ function doMythic() {
   if (!sel) return;
   const c = mythicCost(sel);
   if (!forjaPode(c)) return;
-  forjaPaga(c);
-  const it = genItem(Math.max(sel.ilvl, CH.lvl), sel.cls || CH.cls, { slot: sel.slot, r: 5, set: sel.set || null });
-  it.ref = sel.ref;
-  sel.sock.forEach((g, i) => {
-    if (g && i < it.sock.length) it.sock[i] = g;
+  oficina('mit', { i: sel }, r => {
+    const it = r.it;
+    if (!Object.values(CH.eq).includes(sel) && !CH.inv.includes(sel)) return;
+    gasta(r.custo);
+    sel.sock.forEach((g, i) => {
+      if (g && i < it.sock.length) it.sock[i] = g;
+    });
+    const eqSlot = Object.keys(CH.eq).find(k => CH.eq[k] === sel);
+    if (eqSlot) CH.eq[eqSlot] = it;
+    else CH.inv[CH.inv.indexOf(sel)] = it;
+    forgeSel = it.uid;
+    calcStats(CH);
+    salvaJa();
+    sfx('tadaa');
+    flash('#ff3d6e', 0.25);
+    const [x, y] = efeet(P);
+    FXP.loot(x, y, '#ff3d6e');
+    anim && anim('pilar', x, y, { pal: 'sangue', sc: 1.2, ay: 0.96, life: 1200 });
+    log(`Forja Mítica: ${it.name}!`, 'loot', '#ff3d6e');
+    reabre(openForge);
   });
-  const eqSlot = Object.keys(CH.eq).find(k => CH.eq[k] === sel);
-  if (eqSlot) CH.eq[eqSlot] = it;
-  else CH.inv[CH.inv.indexOf(sel)] = it;
-  forgeSel = it.uid;
-  calcStats(CH);
-  saveAcct();
-  sfx('tadaa');
-  flash('#ff3d6e', 0.25);
-  const [x, y] = efeet(P);
-  FXP.loot(x, y, '#ff3d6e');
-  anim && anim('pilar', x, y, { pal: 'sangue', sc: 1.2, ay: 0.96, life: 1200 });
-  log(`Forja Mítica: ${it.name}!`, 'loot', '#ff3d6e');
 }
 /* FORJA DE GEMAS (v58): 5 Imperiais iguais viram 1 Mítica */
 const gemaCusto = () => ({ gold: 60000 + CH.lvl * 1200, fragmento: 250, cristal: 60, adamantita: 40 });
@@ -322,7 +322,6 @@ function openForge(it) {
         if (m)
           m.onclick = () => {
             doMythic();
-            openForge();
           };
       },
     });
@@ -346,7 +345,6 @@ function openForge(it) {
         if (m)
           m.onclick = () => {
             doEvo();
-            openForge();
           };
         if (!ev) {
           const L = forjaItens(i => i.r >= 1);
@@ -400,69 +398,52 @@ function openForge(it) {
               openForge();
             }),
         );
-        /* um golpe de martelo: gasta, sorteia e devolve 1 (subiu), 0 (falhou) ou -1 (caiu um nível) */
-        const martelo = () => {
-          const c = refineCost(sel);
-          if (sel.ref >= 15 || CH.gold < c.gold || (CH.mats[c.ore] || 0) < c.oreN) return null;
-          CH.gold -= c.gold;
-          CH.mats[c.ore] -= c.oreN;
-          track('refine');
-          const fc = 5 * (sel.ref + 1),
-            useF = b.querySelector('#fFrag') && b.querySelector('#fFrag').checked && (CH.mats.fragmento || 0) >= fc;
-          forgeFrag = useF;
-          if (useF) CH.mats.fragmento -= fc;
-          if (Math.random() * 100 < REFINE_CHANCE[sel.ref] + (useF ? 15 : 0)) {
-            sel.ref++;
-            return 1;
-          }
-          if (sel.ref >= 7 && Math.random() < 0.5) {
-            sel.ref--;
-            return -1;
-          }
-          return 0;
+        /* o servidor bate o martelo: gasta, sorteia e devolve o item assinado. alvo = até que refino ir (sem alvo, um golpe só) */
+        const martelo = (alvo, faz) => {
+          const f = b.querySelector('#fFrag'),
+            c = refineCost(sel);
+          if (sel.ref >= 15 || CH.gold < c.gold || (CH.mats[c.ore] || 0) < c.oreN) return;
+          forgeFrag = !!(f && f.checked && (CH.mats.fragmento || 0) >= 5 * (sel.ref + 1));
+          const tem = { gold: CH.gold };
+          for (const k of ['ferro', 'mitril', 'fragmento']) tem[k] = CH.mats[k] || 0;
+          oficina('ref', { i: sel, frag: forgeFrag ? 1 : 0, alvo, tem }, r => {
+            gasta(r.custo);
+            Object.assign(sel, r.it, { sock: sel.sock });
+            track('refine', r.vezes);
+            faz(r);
+            calcStats(CH);
+            salvaJa();
+            reabre(openForge);
+          });
         };
         const f = b.querySelector('#fRef');
         if (f)
-          f.onclick = () => {
-            const r = martelo();
-            if (r == null) return;
-            sfx('hammer');
-            if (r > 0) {
-              log(`Sucesso! ${sel.name} agora é +${sel.ref}.`, 'y');
-              const [x, y] = efeet(P);
-              FXP.loot(x, y, '#f2d488');
-            } else log(r < 0 ? `O refino falhou e o item caiu para +${sel.ref}.` : 'O refino falhou.', 'r');
-            calcStats(CH);
-            openForge();
-          };
+          f.onclick = () =>
+            martelo(0, r => {
+              sfx('hammer');
+              if (r.fim > 0) {
+                log(`Sucesso! ${sel.name} agora é +${sel.ref}.`, 'y');
+                const [x, y] = efeet(P);
+                FXP.loot(x, y, '#f2d488');
+              } else log(r.fim < 0 ? `O refino falhou e o item caiu para +${sel.ref}.` : 'O refino falhou.', 'r');
+            });
         const ate = b.querySelector('#fRefAte');
         if (ate) {
           b.querySelector('#fAte').onchange = e => (forgeAte = +e.target.value);
           ate.onclick = () => {
-            const alvo = +b.querySelector('#fAte').value,
-              ouro = CH.gold;
-            let n = 0,
-              quedas = 0;
-            while (sel.ref < alvo && n < 500) {
-              const r = martelo();
-              if (r == null) break;
-              n++;
-              if (r < 0) quedas++;
-            }
-            if (!n) return;
-            sfx('hammer');
+            const alvo = +b.querySelector('#fAte').value;
             forgeAte = alvo;
-            log(
-              `${n} ${n === 1 ? 'tentativa' : 'tentativas'}, ${fmt(ouro - CH.gold)} de ouro${quedas ? ` e ${quedas} ${quedas === 1 ? 'queda' : 'quedas'}` : ''}: ${sel.name} ${sel.ref >= alvo ? 'chegou a' : 'parou em'} +${sel.ref}.`,
-              sel.ref >= alvo ? 'y' : 'w',
-            );
-            if (sel.ref >= alvo) {
-              const [x, y] = efeet(P);
-              FXP.loot(x, y, '#f2d488');
-            }
-            calcStats(CH);
-            saveAcct();
-            openForge();
+            martelo(alvo, r => {
+              sfx('hammer');
+              log(
+                `${r.vezes} ${r.vezes === 1 ? 'tentativa' : 'tentativas'}, ${fmt(r.custo.gold)} de ouro${r.quedas ? ` e ${r.quedas} ${r.quedas === 1 ? 'queda' : 'quedas'}` : ''}: ${sel.name} ${sel.ref >= alvo ? 'chegou a' : 'parou em'} +${sel.ref}.`,
+                sel.ref >= alvo ? 'y' : 'w',
+              );
+              if (sel.ref >= alvo) {
+                const [x, y] = efeet(P);
+                FXP.loot(x, y, '#f2d488');
+              }
+            });
           };
         }
         b.querySelectorAll('[data-g]').forEach(

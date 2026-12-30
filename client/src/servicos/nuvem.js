@@ -1,4 +1,5 @@
 import './conta.js'; // ordem de carga
+import { devolveRecentes } from '../rede/livro.js';
 import { fmt, esc } from '../core/util.js';
 import { RELOGIO } from '../core/relogio.js';
 import { calcStats, STATS } from '../regras/atributos.js';
@@ -201,6 +202,7 @@ async function cloudFlush() {
     if (CLOUD.busy || CLOUD.fails || !CLOUD.dirty) return CLOUD.busy || undefined;
   }
   const { b, texts, any } = cloudPack();
+  CLOUD.saiu = Date.now();
   CLOUD.dirty = false;
   if (!any) return;
   CLOUD.busy = (async () => {
@@ -281,10 +283,16 @@ function cloudFix(f) {
     return;
   }
   if (f.tudo) {
-    const lp = CH.loc;
+    const lp = CH.loc,
+      tinha = new Set(
+        [...Object.values(CH.eq || {}), ...(CH.inv || [])].filter(Boolean).map(i => i.uid + '|' + i.slot),
+      ),
+      fit = CH.fit;
     for (const k in CH) if (k[0] !== '_' && !(k in f.tudo)) delete CH[k];
     Object.assign(CH, f.tudo);
     CH.loc = lp;
+    if (fit) CH.fit = fit;
+    devolveRecentes(CLOUD.saiu || 0, tinha);
     CLOUD.sent[CH.id] = JSON.stringify(f.tudo);
     fixChar(CH);
     if (

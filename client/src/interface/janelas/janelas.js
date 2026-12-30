@@ -1,10 +1,11 @@
 import '../../jogo/mundo/dona-lia.js'; // ordem de carga
+import { encomenda, reabre } from '../../rede/livro.js';
 import { irAte, puxar } from '../../jogo/eventos/puxar.js';
 import { $, cheb, clamp, esc, fmt, isXmas, pl } from '../../core/util.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { faltaDia } from '../../compartilhado/dias.js';
 import { calcStats, power } from '../../regras/atributos.js';
-import { genItem, statLine } from '../../regras/itens.js';
+import { statLine } from '../../regras/itens.js';
 import { CH, saveAcct, $set_ACCT, $set_CH, ACCT } from '../../servicos/conta.js';
 import { api, cloudFlush, CLOUD } from '../../servicos/nuvem.js';
 import { missionReward, rollMissions, track } from '../../regras/missoes.js';
@@ -626,7 +627,7 @@ $set_openMissions(function () {
     m.claimed = true;
     CH.gold += r.gold;
     for (let i = 0; i < r.gem; i++) giveGem(w ? 2 : 1);
-    if (r.item) CH.inv.push(genItem(CH.lvl, CH.cls, { r: rarAte(3, CH.lvl) }));
+    if (r.item) encomenda({ k: 'item', por: 'mis', r: 3 });
   };
   openWin(
     'Missões',
@@ -649,9 +650,7 @@ $set_openMissions(function () {
             if (r.pot) CH[r.pot === 'h' ? 'ph' : 'pm'] += r.q;
             if (r.gem) giveGem(2);
             if (r.item) {
-              const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: rarAte(r.item, CH.lvl) });
-              CH.inv.push(it);
-              log('Você recebeu: ' + it.name, 'loot', RARITIES[it.r].c);
+              encomenda({ k: 'item', por: 'dia', r: r.item });
             }
             L.claimed = true;
             sfx('tadaa');
@@ -858,11 +857,12 @@ $set_openPets(async function (shop) {
           bau: () => {
             if (CH.gold < petBau() || petItens().length >= PET_MAX) return;
             CH.gold -= petBau();
-            const i = petDrop(Math.random() < 0.3 ? 1 : 0);
-            petPk = i.u;
-            petF = '';
-            sfx(i.r > 2 ? 'tadaa' : 'loot');
-            re();
+            petDrop(Math.random() < 0.3 ? 1 : 0, 0, 0, i => {
+              petPk = i.u;
+              petF = '';
+              sfx(i.r > 2 ? 'tadaa' : 'loot');
+              reabre(re);
+            });
           },
           poe: () => {
             if (!petItens().includes(sel)) return re(); // clique repetido: a peça já saiu da mochila

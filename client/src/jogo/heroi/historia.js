@@ -1,6 +1,8 @@
 import '../profissoes/animais.js'; // ordem de carga
+import { encomenda } from '../../rede/livro.js';
 import { fmt, pl } from '../../core/util.js';
 import { genItem } from '../../regras/itens.js';
+import { RARITIES } from '../../dados/itens.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { RODS } from '../../dados/peixes.js';
 import { STORY } from '../../dados/historia.js';
@@ -102,9 +104,8 @@ function giveStoryReward(r) {
     parts.push(pl(r.gemas, 'gema', 'gemas'));
   }
   if (r.item) {
-    const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: rarAte(Math.min(4, r.item), CH.lvl) });
-    CH.inv.push(it);
-    parts.push(it.name);
+    encomenda({ k: 'item', por: 'hist', r: Math.min(4, r.item) });
+    parts.push(`um item ${RARITIES[rarAte(Math.min(4, r.item), CH.lvl)].n}`);
   }
   if (r.vara && (CH.rod || 0) < r.vara) {
     CH.rod = r.vara;

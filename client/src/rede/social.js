@@ -1,4 +1,5 @@
 import './dungeon-grupo.js'; // ordem de carga
+import { encomenda } from './livro.js';
 import { SEGUE, segue } from '../jogo/heroi/seguir.js';
 import { $, cheb, fmt, esc, T, pl } from '../core/util.js';
 import { RELOGIO } from '../core/relogio.js';
@@ -336,10 +337,12 @@ function giveReward(r) {
     CH.mats[r.mat] = (CH.mats[r.mat] || 0) + (+r.matN || 1);
     L.push(`${fmt(+r.matN || 1)} ${matNome(r.mat, +r.matN || 1)}`);
   }
-  if (r.item != null) {
-    const it = genItem(Math.max(1, r.nv || CH.lvl), CH.cls, { r: r.item });
-    CH.inv.push(it);
-    L.push(`${it.name} (${RARITIES[it.r].n})`);
+  if (r.it) {
+    CH.inv.push(r.it);
+    L.push(`${r.it.name} (${RARITIES[r.it.r].n})`);
+  } else if (r.item != null) {
+    encomenda({ k: 'item', por: 'cod', r: r.item });
+    L.push(`um item ${RARITIES[r.item].n}`);
   }
   if (r.cosm) {
     const c = cosItem(r.cosm),

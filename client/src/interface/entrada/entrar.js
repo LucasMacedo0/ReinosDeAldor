@@ -1,9 +1,10 @@
 import '../../servicos/progresso-offline.js'; // ordem de carga
+import { encomenda, ENTREGA, reabre } from '../../rede/livro.js';
 import { ela } from '../../motor/personagem/aparencia.js';
 import { fmt, esc, MAXLVL, isXmas, $, pl } from '../../core/util.js';
 import { xpFor, calcStats, xpPenalty, danoRoda, OURO_DG, DG_XP, monStats } from '../../regras/atributos.js';
 import { genItem } from '../../regras/itens.js';
-import { CH, ACCT, fixChar, $set_CH } from '../../servicos/conta.js';
+import { CH, ACCT, fixChar, $set_CH, salvaJa } from '../../servicos/conta.js';
 import { track, rollMissions } from '../../regras/missoes.js';
 import { MATS, profXp } from '../../dados/itens.js';
 import { dgPorNivel, DG_DROP, dgDif } from '../../dados/dungeons/niveis.js';
@@ -122,17 +123,23 @@ function offlineGains(r) {
   const gold = kills * q.g,
     nItems = Math.min(40, Math.floor(kills * 0.055 * (1 + B.mf / 200))),
     items = [];
-  let sold = 0,
-    frags = 0;
-  for (let i = 0; i < nItems; i++) {
-    const it = genItem(L, CH.cls, { dg: DG_DROP[d.id] ? d.id : dgPorNivel(CH.lvl) });
-    const [a, v] = handleLoot(it, 1);
-    if (a === 'sold') sold += v;
-    else if (a === 'frag') frags += v;
-    else items.push(it);
-  }
+  /* os itens vêm do servidor logo depois; a janela é refeita quando chegam */
+  const saida = { el, foi: +r.foi || el, d, floor, kills, gold, xp: xpRaw, items, frags: 0, lv: 0 };
+  ENTREGA.off = res => {
+    for (const it of res.L || []) {
+      const [a, v] = handleLoot(it, 1);
+      if (a === 'sold') saida.gold += v;
+      else if (a === 'frag') saida.frags += v;
+      else saida.items.push(it);
+    }
+    salvaJa();
+  };
+  if (nItems)
+    encomenda({ k: 'off', q: nItems, l: L, dg: DG_DROP[d.id] ? d.id : dgPorNivel(CH.lvl) }, () =>
+      reabre(() => $('#offGo') && showOffline(saida)),
+    );
   const lv0 = CH.lvl;
-  CH.gold += gold + sold;
+  CH.gold += gold;
   CH.kills += kills;
   track('kill', kills);
   CH.xp += xpRaw;
@@ -140,7 +147,8 @@ function offlineGains(r) {
     CH.xp -= xpFor(CH.lvl);
     CH.lvl++;
   }
-  return { el, foi: +r.foi || el, d, floor, kills, gold: gold + sold, xp: xpRaw, items, frags, lv: CH.lvl - lv0 };
+  saida.lv = CH.lvl - lv0;
+  return saida;
 }
 function showOffline(o) {
   const h = Math.floor(o.el / 3600e3),

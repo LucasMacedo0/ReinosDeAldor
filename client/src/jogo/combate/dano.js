@@ -299,7 +299,7 @@ function killMon(m) {
   if (guilda) {
     if (m.boss) track('boss');
   } else if (m.boss) {
-    dropItem(m, { set: Math.random() < 0.35 });
+    dropItem(m, { set: window.ONLINE ? 1 : Math.random() < 0.35 });
     if (Math.random() < 0.5 * evMul('drop')) dropItem(m, {});
     /* a prova já vencida pode ser refeita, mas não dá gema nem pet: em segundos se fazia outra e outra */
     const deNovo = !!(RUN && RUN.d.prova && CH.prova && CH.prova[CH.spec]);

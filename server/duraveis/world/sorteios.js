@@ -4,7 +4,8 @@
    · totem do andar (60% dos andares comuns)
    O jogo avisa em pacotes (não uma mensagem por monstro). Cada lendário sorteado é anotado no personagem
    (chars.srv.dr4): é esse número que dá crédito para o item passar na conferência do salvamento. */
-import { DG_DROP, dgPorNivel, dgSorteia } from '../../regras.js';
+import { DG_DROP, dgPorNivel, dgSorteia, genItem } from '../../regras.js';
+import { sela } from '../../servicos/selo.js';
 
 const ROLO_S = 0.6, // sorteios de item por segundo, em média
   ROLO_MAX = 40, // folga para rajadas (chefe, baú, vários monstros de uma vez)
@@ -31,12 +32,24 @@ export const mensagensSorteios = {
     B[1] = t;
     a.kb = B;
     let l4 = 0;
+    /* v180: o item sai pronto e assinado daqui. q = [dungeon, chefe?, nível do monstro, pode ser de conjunto?] */
+    const faz = (r, q) =>
+      sela(
+        this.env,
+        a.uid,
+        a.cid,
+        genItem(Math.max(1, Math.min(Math.floor(+(q && q[2])) || 1, (a.lvl || 1) * 1.6 + 5)), a.cls, {
+          r,
+          set: !!(q && q[3]) && Math.random() < 0.35,
+        }),
+        1,
+      );
     for (const q of L) {
       /* a dungeon pedida não pode ser melhor que a do nível do personagem (o nível vem do banco) */
       const i = ORDEM.indexOf(String((q && q[0]) || '')),
         dg = ORDEM[Math.max(0, Math.min(i < 0 ? teto : i, teto))];
       if (c[0] < 1) {
-        R.push(DG_DROP[dg][0]); // sem crédito: cai a raridade de baixo, sem chance do degrau de cima
+        R.push(await faz(DG_DROP[dg][0], q)); // sem crédito: cai a raridade de baixo, sem chance do degrau de cima
         continue;
       }
       c[0]--;
@@ -45,7 +58,7 @@ export const mensagensSorteios = {
       if (chefe) B[0]--;
       const r = dgSorteia(dg, chefe);
       if (r >= 4) l4++;
-      R.push(r);
+      R.push(await faz(r, q));
     }
     /* monstros que nasceram: só em dungeon, até 5 por segundo. Pedir 40 a cada mensagem enchia o andar de elites */
     const N = Array.isArray(a.ks) ? a.ks : [60, t];

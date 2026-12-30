@@ -10,6 +10,7 @@ import { invCidade } from '../../client/src/compartilhado/invasao-motor.js';
 import { Agenda } from './world/agenda.js';
 import { Chat, mensagensChat } from './world/chat.js';
 import { mensagensArredores } from './world/arredores.js';
+import { Livro, mensagensLivro } from './world/livro.js';
 import { mensagensSorteios } from './world/sorteios.js';
 import { ChefeCidade, mensagensChefeCidade } from './world/chefe-cidade.js';
 import { Registro } from './world/registro.js';
@@ -43,6 +44,7 @@ const MENSAGENS = tabela(
   mensagensEventos,
   mensagensArredores,
   mensagensSorteios,
+  mensagensLivro,
   mensagensTemporada,
   mensagensSobrevivencia,
   mensagensComitiva,
@@ -317,6 +319,7 @@ export class World extends DurableObject {
 Object.assign(
   World.prototype,
   Ficha,
+  Livro,
   Chat,
   Grupo,
   Pvp,

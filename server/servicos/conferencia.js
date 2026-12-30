@@ -345,6 +345,33 @@ export function confere(c, ant, b, now, o) {
       encanto += encantou(i, velhos.get(k)); // atributo extra novo tem preço, mesmo se o jogo não cobrou
     } else novos.push(i);
   }
+  /* v180: item novo ou melhorado só com o selo do servidor. Sem selo, o melhorado volta ao que era e o novo não entra */
+  if (o.selo && o.selo.cobra) {
+    const S = o.selo,
+      fora = new Set();
+    let voltou = 0;
+    for (const i of itensDe(c)) {
+      if (S.ok.has(i)) continue;
+      const a = (velhos.get(chave(i)) || [])[0];
+      if (a) {
+        const sock = i.sock;
+        for (const q in i) delete i[q];
+        Object.assign(i, structuredClone(a), Array.isArray(sock) ? { sock: sock.slice(0, 3) } : {});
+        voltou++;
+      } else fora.add(i);
+    }
+    if (fora.size) {
+      const fica = L => (Array.isArray(L) ? L.filter(i => !fora.has(i)) : L);
+      c.inv = fica(c.inv);
+      if (c.house && c.house.chest) c.house.chest = fica(c.house.chest);
+      for (const k in c.eq) if (fora.has(c.eq[k])) delete c.eq[k];
+      for (let n = novos.length - 1; n >= 0; n--) if (fora.has(novos[n])) novos.splice(n, 1);
+    }
+    if (voltou || fora.size) {
+      F.push(['item', `${fora.size} item(ns) que o servidor não criou e ${voltou} melhoria(s) que ele não fez`]);
+      duro = 1;
+    }
+  }
   if (trocado) F.push(['item', `${trocado} item(ns) com conjunto ou atributo diferente do que tinha(m)`]);
   /* v109: Mítico que evoluiu. É o mesmo item (uid e lugar) num degrau que o nível permite: não gasta a cota de raros e vale só o que custou */
   const evol = [];
@@ -401,6 +428,10 @@ export function confere(c, ant, b, now, o) {
     return false;
   };
   for (const i of novos) {
+    if (o.selo && o.selo.cobra && i.r < 5) {
+      fixItem(i, c.lvl);
+      continue;
+    }
     if (i.r === 5) {
       if (b.r5 >= 1 && nasceu(i)) b.r5--;
       else {
@@ -424,6 +455,25 @@ export function confere(c, ant, b, now, o) {
   }
   /* riqueza */
   c.gold = Math.max(0, num(c.gold));
+  /* gasto na forja: o servidor anotou quanto custou. Quem não descontou paga aqui */
+  if (o.selo) {
+    evo += 0.95 * Math.max(0, o.selo.rg - (b.rg == null ? o.selo.rg : num(b.rg)));
+    evo -= o.selo.rv - (b.rv == null ? o.selo.rv : num(b.rv));
+    b.rv = o.selo.rv;
+    if (novo || b.sl == null || o.selo.sl > num(b.sl)) b.sl = o.selo.sl;
+    if (o.selo.cobra) for (const i of novos) if (o.selo.livre.has(i)) evo -= vItem(i);
+    b.rg = o.selo.rg;
+    if (o.selo.cobra && c.pets) {
+      const vale = e => !e || typeof e !== 'object' || o.selo.eram.has(e.u) || o.selo.pets.has(e.u);
+      if (Array.isArray(c.pets.itens) && !c.pets.itens.every(vale)) {
+        c.pets.itens = c.pets.itens.filter(vale);
+        duro = 1;
+        F.push(['item', 'peça de pet que o servidor não criou']);
+      }
+      for (const q of Object.values(c.pets.owned || {}))
+        for (const k in (q && q.eq) || {}) if (!vale(q.eq[k])) delete q.eq[k];
+    }
+  }
   evo += petPecas(c, ant, b, dr);
   for (const k of ['ph', 'pm', 'fichas']) if (c[k] != null) c[k] = clampN(c[k], 0, 1e9);
   for (const q of ['mats', 'gems']) {

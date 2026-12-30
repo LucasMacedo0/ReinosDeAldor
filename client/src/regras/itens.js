@@ -1,5 +1,5 @@
 import './atributos.js'; // ordem de carga
-import { fmt, pick } from '../core/util.js';
+import { fmt } from '../core/util.js';
 import { itemStats } from './atributos.js';
 import { STAT_NAMES } from '../dados/classes/base.js';
 import { MATERIALS, SETS, BASE_NAMES, WEAPON_NAMES, AFFIXES, RARITIES, SLOTS, SET_SLOTS } from '../dados/itens.js';
@@ -16,8 +16,10 @@ function materialDe(base, tier) {
   return VARIOS.test(base) ? m.replace(/l$/, 'is').replace(/([ao])$/, '$1s') : m;
 }
 /* raridade: segue a dungeon (o.dg) ou, fora dela, a dungeon do nível do item. A Sorte aumenta a quantidade de itens, não a raridade */
+/* sorteio de verdade: no servidor, pick() devolve sempre o primeiro */
+const umDe = L => L[Math.floor(Math.random() * L.length)];
 function genItem(ilvl, cls, o = {}) {
-  const slot = o.slot || (o.set ? pick(SET_SLOTS) : pick(SLOTS).id),
+  const slot = o.slot || (o.set ? umDe(SET_SLOTS) : umDe(SLOTS).id),
     S = SLOTS.find(s => s.id === slot);
   const r = o.r != null ? o.r : dgSorteia(o.dg && DG_DROP[o.dg] ? o.dg : dgPorNivel(ilvl), o.chefe),
     R = RARITIES[r];
@@ -41,7 +43,7 @@ function genItem(ilvl, cls, o = {}) {
     aff.push({ stat: a.stat, v: +(a.v * (r + 1) * scale * (0.7 + Math.random() * 0.6)).toFixed(2), n: a.n });
   }
   const tier = Math.min(MATERIALS.length - 1, Math.floor(Math.log10(ilvl + 1) * 2.2));
-  let base = slot === 'arma' ? WEAPON_NAMES[cls] : pick(BASE_NAMES[slot]);
+  let base = slot === 'arma' ? WEAPON_NAMES[cls] : umDe(BASE_NAMES[slot]);
   let name = `${base} ${materialDe(base, tier)}`;
   if (aff[0]) name += ' ' + aff[0].n;
   const it = {
@@ -58,7 +60,7 @@ function genItem(ilvl, cls, o = {}) {
     name,
   };
   if (o.set) {
-    const s = typeof o.set === 'string' ? o.set : pick(SETS).id;
+    const s = typeof o.set === 'string' ? o.set : umDe(SETS).id;
     it.set = s;
     it.name = `${base} · ${SETS.find(x => x.id === s).n}`;
   }

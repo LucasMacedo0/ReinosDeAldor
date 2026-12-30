@@ -89,6 +89,15 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    180,
+    'Itens feitos pelo servidor',
+    [
+      'Todo equipamento e toda peça de pet agora nascem no servidor: o que cai, o que você compra, forja, ganha em missão ou presente.',
+      'Refinar, encantar, evoluir e a Forja Mítica também. Se a internet cair no meio, o pedido não é cobrado duas vezes.',
+      'Prêmio que chega durante uma queda fica guardado e entra na mochila quando a conexão volta.',
+    ],
+  ],
+  [
     179,
     'Lutas e quests corrigidas',
     [

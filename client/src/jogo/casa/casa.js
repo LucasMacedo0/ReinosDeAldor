@@ -3,8 +3,8 @@ import { ela } from '../../motor/personagem/aparencia.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { esc, fmt, T, $, pl } from '../../core/util.js';
 import { calcStats } from '../../regras/atributos.js';
-import { genItem } from '../../regras/itens.js';
-import { CH, saveAcct } from '../../servicos/conta.js';
+import { oficina, gasta, reabre } from '../../rede/livro.js';
+import { CH, saveAcct, salvaJa } from '../../servicos/conta.js';
 import { MATS, RARITIES, SLOTS, matNome } from '../../dados/itens.js';
 import { SHOPS_BASE } from '../../dados/lojas.js';
 import { rarAte, rarMax } from '../../dados/dungeons/niveis.js';
@@ -702,12 +702,14 @@ function openStation(id) {
               };
             if (!canPay(c)) return;
             if (CH.inv.length >= INV_MAX) return alertWin('Mochila cheia.');
-            pay(c);
-            const it = genItem(CH.lvl, CH.cls, { slot: sl, r: R });
-            CH.inv.push(it);
-            sfx('hammer');
-            log(`Forjado: ${it.name}`, 'loot', RARITIES[R].c);
-            openStation(id);
+            oficina('big', { slot: sl, r: R }, q => {
+              gasta(q.custo);
+              CH.inv.push(q.it);
+              sfx('hammer');
+              log(`Forjado: ${q.it.name}`, 'loot', RARITIES[q.it.r].c);
+              salvaJa();
+              reabre(() => openStation(id));
+            });
           }),
       );
       const m = b.querySelector('#cfM');

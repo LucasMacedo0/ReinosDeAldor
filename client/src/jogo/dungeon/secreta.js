@@ -182,7 +182,7 @@ function bau() {
   RUN.gold += ouro;
   log(`Baú escondido: ${fmt(ouro)} de ouro.`, 'y');
   dropItem(eu, {});
-  if (Math.random() < 0.5) dropItem(eu, { set: Math.random() < 0.3 });
+  if (Math.random() < 0.5) dropItem(eu, { set: window.ONLINE ? 1 : Math.random() < 0.3 });
   giveGem(2, 1);
   if (Math.random() < 0.15) petDrop(1, 0, 1);
   sfx('loot');

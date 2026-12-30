@@ -25,6 +25,7 @@ import { dgEditada, eventoDe, lojasEditadas } from '../persistencia/mundo-db.js'
 import { confere } from './conferencia.js';
 import { metaOf } from './conta.js';
 import { somaGuilda } from './guilda.js';
+import { selosDe } from './selo.js';
 import { ofensa } from './moderacao.js';
 import { mundo } from './mundo-vivo.js';
 import { DGN, andarMax, confereJogo, proprio, srvDe } from './progresso.js';
@@ -158,6 +159,7 @@ function checkChar(c, r, now, x) {
       cm: srv.cm,
       lojas: x.lojas,
       cassino: cas,
+      selo: x.selo,
       ajuda: x.ajuda,
       amigo: x.amigo,
       andarMax: (k, l) => andarMax(k, l, x.ed),
@@ -403,7 +405,13 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
     let K = null;
     if (!adm) {
       const premio = tomaPremio(env, G, c, r, q);
+      let antS = null;
+      try {
+        antS = r ? JSON.parse(r.data) : null;
+      } catch (e) {}
+      const selo = await selosDe(env, uid, c, antS, srvDe(r), now);
       K = checkChar(c, r, now, {
+        selo,
         ed,
         ev,
         lojas,

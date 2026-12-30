@@ -75,7 +75,7 @@ const PEIXE = Object.fromEntries(FISH.map(f => [f.id, f.kg[1]])),
   ),
   REI_Q = { nevalia: 60, aurora: 12, porto: 2 },
   /* chaves de um item. O que não está aqui só ocupava espaço no salvamento */
-  ITEM = new Set(['uid', 'slot', 'cls', 'r', 'ilvl', 'main', 'aff', 'ref', 'sock', 'set', 'name', 'lock']),
+  ITEM = new Set(['uid', 'slot', 'cls', 'r', 'ilvl', 'main', 'aff', 'ref', 'sock', 'set', 'name', 'lock', 'g']),
   MISSAO = Object.fromEntries([...DAILY_POOL, ...WEEKLY_POOL].map(p => [p.id, p])),
   LIMPO = t => String(t).replace(/[<>&"`\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g, '');
 
@@ -441,6 +441,7 @@ function mochila(c, ant) {
   if (Array.isArray(H.chest)) corta(H.chest, obj(ant.house).chest, 30 * int(obj(H.st).bau, 1, 5));
   for (const i of itensDe(c)) {
     for (const k in i) if (!ITEM.has(k)) delete i[k];
+    if (i.g != null && (typeof i.g !== 'string' || i.g.length > 40)) delete i.g;
     if (i.lock != null) i.lock = !!i.lock;
     for (const q of lista(i.aff)) if (q && q.n != null) q.n = LIMPO(q.n).slice(0, 24);
     const a = V.get(i.uid + '|' + i.slot),

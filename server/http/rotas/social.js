@@ -1,4 +1,6 @@
 /* Rotas sociais: presentes, fofocas, comparar, casa, amigos, códigos e denúncias. */
+import { genItem } from '../../regras.js';
+import { sela } from '../../servicos/selo.js';
 import { PRES_C, PRES_T, ficha } from '../../regras.js';
 import { CHAR_ID } from '../../config.js';
 import { num } from '../../comum/numeros.js';
@@ -483,6 +485,22 @@ async function usaCodigo({ req, env, u }) {
         ? 'Você já usou este código.'
         : 'Este código já foi usado por todos os jogadores possíveis.',
     );
+  }
+  /* v180: o item do código sai pronto e assinado */
+  if (rw.item != null && b.eu) {
+    const q = await env.DB.prepare('SELECT cls, lvl FROM chars WHERE user_id = ? AND id = ?')
+      .bind(u.id, String(b.eu))
+      .first();
+    if (q)
+      rw.it = await sela(
+        env,
+        u.id,
+        String(b.eu),
+        genItem(Math.max(1, Math.min(+rw.nv || q.lvl, q.lvl * 1.6 + 5)), q.cls, {
+          r: Math.max(0, Math.min(5, rw.item | 0)),
+        }),
+        1,
+      );
   }
   return json({ ok: true, reward: rw });
 }

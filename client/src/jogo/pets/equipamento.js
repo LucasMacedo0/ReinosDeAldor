@@ -1,4 +1,5 @@
 import './aliados.js'; // ordem de carga
+import { encomenda } from '../../rede/livro.js';
 import { clamp, fmt, pick } from '../../core/util.js';
 import { CH } from '../../servicos/conta.js';
 import { RARITIES, PETS } from '../../dados/itens.js';
@@ -157,26 +158,12 @@ function petDano(p, o) {
   if (w) k += petItB(w)[0][2] / 100;
   return 25 * (1 + petAtkPct(o) / 100) * k;
 }
-/* peça nova. pMin = raridade mínima */
-function petPeca(min = 0) {
-  const W = [52, 27, 14, 5.6, 1.4, 0],
-    t = W.slice(min).reduce((a, b) => a + b, 0);
-  let q = Math.random() * t,
-    r = min;
-  for (; r < 5; r++) {
-    q -= W[r];
-    if (q <= 0) break;
-  }
-  return {
-    u: Date.now().toString(36) + ((Math.random() * 1e6) | 0).toString(36),
-    s: pick(['arma', 'armadura', 'amuleto']),
-    r,
-    ref: 0,
-  };
+/* a peça vem sorteada e assinada pelo servidor (v180). aoVir(peça) serve para a janela que está esperando */
+function petDrop(min, quieto, auto, aoVir) {
+  encomenda({ k: 'pet', min: min || 0, q: quieto ? 1 : 0, a: auto ? 1 : 0 }, aoVir && (r => aoVir(r.pet)));
 }
-function petDrop(min, quieto, auto) {
-  const L = petItens(),
-    i = petPeca(min || 0);
+function guardaPeca(i, quieto, auto) {
+  const L = petItens();
   if (auto && lootPet(i.r)) {
     const v = petVenda(i);
     CH.gold += v;
@@ -247,6 +234,7 @@ const petKeys = (p, o) => [
 export {
   petBonus,
   petDrop,
+  guardaPeca,
   petSprite,
   petKeys,
   petDano,

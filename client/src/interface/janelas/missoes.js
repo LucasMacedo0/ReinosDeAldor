@@ -1,4 +1,5 @@
 import './habilidades.js'; // ordem de carga
+import { encomenda } from '../../rede/livro.js';
 import { fmt, esc } from '../../core/util.js';
 import { genItem } from '../../regras/itens.js';
 import { CH } from '../../servicos/conta.js';
@@ -32,9 +33,7 @@ function openMissions() {
           if (r.pot) CH[r.pot === 'h' ? 'ph' : 'pm'] += r.q;
           if (r.gem) giveGem(2);
           if (r.item) {
-            const it = genItem(Math.max(1, CH.lvl), CH.cls, { r: rarAte(r.item, CH.lvl) });
-            CH.inv.push(it);
-            log('Você recebeu: ' + it.name, 'loot', RARITIES[it.r].c);
+            encomenda({ k: 'item', por: 'dia', r: r.item });
           }
           L.claimed = true;
           log('Recompensa de login: ' + r.n + '!', 'y');
@@ -49,7 +48,7 @@ function openMissions() {
               m.claimed = true;
               CH.gold += r.gold;
               for (let i = 0; i < r.gem; i++) giveGem(t === 'w' ? 2 : 1);
-              if (r.item) CH.inv.push(genItem(CH.lvl, CH.cls, { r: 3 }));
+              if (r.item) encomenda({ k: 'item', por: 'mis', r: 3 });
               log('Missão concluída!', 'y');
               openMissions();
             }),

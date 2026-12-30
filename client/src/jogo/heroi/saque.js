@@ -1,7 +1,9 @@
 import './experiencia.js'; // ordem de carga
+import { ENTREGA, anota } from '../../rede/livro.js';
 import { pick, fmt, pl } from '../../core/util.js';
 import { genItem, itemValue } from '../../regras/itens.js';
-import { CH } from '../../servicos/conta.js';
+import { guardaPeca } from '../pets/equipamento.js';
+import { CH, saveAcct } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
 import { GEMS, RARITIES, gemaCorte } from '../../dados/itens.js';
 import { dgPorNivel, DG_DROP } from '../../dados/dungeons/niveis.js';
@@ -52,8 +54,7 @@ const lootPet = r => (CH.set.lootPet || (CH.set.lootPet = [0, 0, 0, 0, 0, 0]))[r
 const gemVenda = t => Math.round((400 + CH.lvl * 60) * 0.25 * Math.pow(3, t - 1));
 /* ---------------------------------------------------------------------
    v127: online, quem sorteia a raridade é o servidor. O item que caiu entra numa fila e os pedidos saem em
-   pacotes; quando a resposta chega, o item aparece. Sem resposta em 12 s (internet ruim), o jogo sorteia
-   aqui mesmo para ninguém ficar sem o item, e a conferência do servidor continua valendo.
+   pacotes; quando a resposta chega, o item aparece, já pronto e assinado (v180). O jogo não cria item nenhum online.
    --------------------------------------------------------------------- */
 const SORTE = { fila: [], n: 0, t: 0, manda: null, nasc: 0, elite: 0, totem: null };
 const noServidor = () => !!(window.ONLINE && SORTE.manda && SORTE.manda());
@@ -61,9 +62,10 @@ const noServidor = () => !!(window.ONLINE && SORTE.manda && SORTE.manda());
 const dungeonDeItens = () => !!(RUN && !RUN.d.guilda && DUNGEONS.some(d => d.id === RUN.d.id));
 function dropItem(m, o = {}) {
   if (!dungeonDeItens()) return;
-  if (o.r != null || !noServidor()) return solta({ lvl: m.lvl, boss: m.boss, xy: efeet(m) }, o);
+  if (!window.ONLINE) return solta({ lvl: m.lvl, boss: m.boss, xy: efeet(m) }, o);
   const dg = RUN && DG_DROP[RUN.d.id] ? RUN.d.id : dgPorNivel(CH.lvl);
-  SORTE.fila.push({ m: { lvl: m.lvl, boss: m.boss, xy: efeet(m) }, o, dg, t: Date.now(), run: RUN, ch: CH });
+  if (SORTE.fila.length < 300)
+    SORTE.fila.push({ m: { lvl: m.lvl, boss: m.boss, xy: efeet(m) }, o, dg, t: Date.now(), run: RUN, ch: CH });
   if (!SORTE.t) SORTE.t = setTimeout(sortePede, 500);
 }
 function sortePede() {
@@ -72,7 +74,8 @@ function sortePede() {
   if (!L.length && !SORTE.nasc) return;
   const n = ++SORTE.n;
   for (const q of L) q.n = n;
-  if (!SORTE.manda({ t: 'kl', n, L: L.map(q => [q.dg, q.m.boss ? 1 : 0]), s: SORTE.nasc })) for (const q of L) q.n = 0;
+  if (!SORTE.manda({ t: 'kl', n, L: L.map(q => [q.dg, q.m.boss ? 1 : 0, q.m.lvl, q.o.set ? 1 : 0]), s: SORTE.nasc }))
+    for (const q of L) q.n = 0;
   else SORTE.nasc = 0;
 }
 /* resposta do servidor */
@@ -81,27 +84,27 @@ function sorteChega(m) {
   SORTE.elite = Math.min(6, SORTE.elite + (m.el | 0));
   const L = SORTE.fila.filter(q => q.n === m.n);
   SORTE.fila = SORTE.fila.filter(q => q.n !== m.n);
-  L.forEach(
-    (q, i) =>
-      q.ch === CH &&
-      solta(q.m, { ...q.o, r: Number.isInteger(m.L[i]) ? Math.max(0, Math.min(4, m.L[i])) : undefined }, q.run),
-  );
+  L.forEach((q, i) => q.ch === CH && m.L[i] && (anota(m.L[i]), solta(q.m, { it: m.L[i] }, q.run)));
 }
 setInterval(() => {
-  const t = Date.now(),
-    velhos = SORTE.fila.filter(q => t - q.t > 12000);
-  if (velhos.length) {
-    SORTE.fila = SORTE.fila.filter(q => t - q.t <= 12000);
-    for (const q of velhos) if (q.ch === CH) solta(q.m, q.o, q.run); // trocou de personagem: o item não vai para o outro
-  }
+  const t = Date.now();
+  /* sem resposta em 12 s (a internet caiu): o pedido volta para a fila e sai de novo quando ela voltar */
+  for (const q of SORTE.fila)
+    if (q.n && t - q.t > 12000) {
+      q.n = 0;
+      q.t = t;
+    }
+  SORTE.fila = SORTE.fila.filter(q => q.ch === CH); // trocou de personagem: o item não vai para o outro
   if ((SORTE.nasc >= 8 || SORTE.fila.some(q => !q.n)) && !SORTE.t && noServidor()) sortePede();
 }, 2500);
 function solta(m, o, run) {
-  const it = genItem(m.lvl, CH.cls, {
-    dg: RUN && DG_DROP[RUN.d.id] ? RUN.d.id : dgPorNivel(CH.lvl),
-    chefe: m.boss,
-    ...o,
-  });
+  const it =
+    o.it ||
+    genItem(m.lvl, CH.cls, {
+      dg: RUN && DG_DROP[RUN.d.id] ? RUN.d.id : dgPorNivel(CH.lvl),
+      chefe: m.boss,
+      ...o,
+    });
   const R = RARITIES[it.r];
   if (it.r >= 2) {
     const [x, y] = m.xy;
@@ -130,6 +133,16 @@ function giveGem(t = 1, auto) {
   CH.gems[k] = (CH.gems[k] || 0) + 1;
   log(`Gema obtida: ${G.n} ${gemaCorte(G.id, t)}.`, 'p');
 }
+
+ENTREGA.pet = (r, o) => {
+  guardaPeca(r.pet, o.q, o.a);
+  saveAcct();
+};
+ENTREGA.item = r => {
+  CH.inv.push(r.it);
+  log(`Você recebeu: ${r.it.name}`, 'loot', RARITIES[r.it.r].c);
+  saveAcct();
+};
 
 export {
   SORTE,

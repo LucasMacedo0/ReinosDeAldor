@@ -15,6 +15,7 @@ export async function schema(env) {
     env.DB.prepare(
       `CREATE TABLE IF NOT EXISTS saves (user_id INTEGER PRIMARY KEY, data TEXT NOT NULL, rev INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL)`,
     ),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS segredo (k TEXT PRIMARY KEY, v TEXT NOT NULL)`), // nunca sai por rota nenhuma
     env.DB.prepare(
       `CREATE TABLE IF NOT EXISTS world (k TEXT PRIMARY KEY, v TEXT NOT NULL, updated INTEGER NOT NULL, by_user INTEGER)`,
     ),

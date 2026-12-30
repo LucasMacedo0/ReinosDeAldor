@@ -538,51 +538,7 @@ const item = (o = {}) => ({
   name: 'Bastão',
   ...o,
 });
-await caso(
-  'item guardado não troca de conjunto, não melhora o atributo principal nem ganha atributo extra',
-  async () => {
-    const a = await gente('ferreiro', { inv: [item()] }),
-      c = await a.banco();
-    igual(c.inv.length, 1);
-    const f = structuredClone(c);
-    Object.assign(f.inv[0], { set: 'dragao', main: { atk: 8.4 } });
-    f.inv[0].aff.push({ stat: 'crit', v: 2, n: 'y' }, { stat: 'hp', v: 5, n: 'z' });
-    const r = await a.salva(f),
-      g = (await a.banco()).inv[0];
-    igual([g.set, g.main.atk, g.aff.length], [null, 7, 1]);
-    certo(r.d.fix, 'o jogo não foi avisado da correção');
-  },
-);
-await caso('encantar, refinar, equipar e guardar no baú não são corrigidos', async () => {
-  const a = await gente('honesto', {
-      gold: 5000,
-      inv: [
-        item({
-          r: 2,
-          sock: [null],
-          aff: [
-            { stat: 'atk', v: 3, n: 'x' },
-            { stat: 'hp', v: 4, n: 'y' },
-          ],
-        }),
-        item({ uid: 77002, slot: 'elmo', main: { def: 1, hp: 7 } }),
-      ],
-    }),
-    c = await a.banco();
-  c.inv[0].aff = [
-    { stat: 'crit', v: 2, n: 'k' },
-    { stat: 'hp', v: 4, n: 'y' },
-  ];
-  c.inv[0].ref = 1;
-  c.gold -= 500;
-  c.eq = { arma: c.inv[0] };
-  c.house = { lvl: 1, chest: [c.inv[1]] };
-  c.inv = [];
-  const r = await a.salva(c);
-  certo(!r.d.fix, 'corrigiu: ' + JSON.stringify(r.d.fix || '').slice(0, 200));
-  const g = await a.banco();
-  igual([g.eq.arma.aff[0].stat, g.eq.arma.ref, g.house.chest.length], ['crit', 1, 1]);
-});
+/* v180: trocar conjunto, atributo e refino, encantar e equipar estão em oficina.mjs, com itens assinados pelo servidor */
 await caso('ouro, fichas, gemas, materiais, pets, roda, torre, casa e item mítico forjados são cortados', async () => {
   const F = {
     gold: c => (c.gold = 1e9),
