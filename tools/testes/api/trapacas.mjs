@@ -610,15 +610,13 @@ await caso(
     const furn = [
         { id: 'cama', x: 12, y: 5, st: 1 },
         { id: 'vitrine', x: 3, y: 4 },
-        { id: 'vitrine_g', x: 5, y: 4 },
       ],
-      vit = { '3,4': { n: 'Lâmina', cls: 'mago', r: 3, ref: 7 }, '5,4': { k: 'rubi_4' } },
+      vit = { '3,4': { n: 'Lâmina', cls: 'mago', r: 3, ref: 7 } },
       yard = { casa: [14, 7], h3: [9, 20] };
     const b = await vai(
       { lvl: 1, furn, st: { cama: 2 }, yard, vit, est: 'inverno' },
       {
         farmA: [{ t: 'vaca', last: 1 }],
-        gems: { rubi_4: 1 },
         inv: [
           {
             uid: 1,

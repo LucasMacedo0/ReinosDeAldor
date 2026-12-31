@@ -75,7 +75,9 @@ export async function ranks(env, tipo, global) {
         .all()
         .then(r => r.results),
     g = ' LEFT JOIN guild_mem m ON m.user_id = r.user_id LEFT JOIN guilds g ON g.id = m.guild_id',
-    N = ` AND u.banned = 0 AND u.adm = 0 AND LOWER(u.login) <> '${String(env.ADMIN_LOGIN || '')
+    N = ` AND u.banned = 0 AND u.adm = 0 AND u.id NOT IN (SELECT user_id FROM vigia WHERE nivel = 2) AND LOWER(u.login) <> '${String(
+      env.ADMIN_LOGIN || '',
+    )
       .toLowerCase()
       .replace(/[^a-z0-9_]/g, '')}'`,
     J = `FROM rk r JOIN users u ON u.id = r.user_id${N}${g}`,

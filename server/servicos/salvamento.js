@@ -28,6 +28,7 @@ import { somaGuilda } from './guilda.js';
 import { seloCobra, selosDe } from './selo.js';
 import { ofensa } from './moderacao.js';
 import { mundo } from './mundo-vivo.js';
+import { aponta, restrito } from './vigia.js';
 import { DGN, andarMax, confereJogo, proprio, srvDe } from './progresso.js';
 import { VJ_VENDA } from '../../client/src/compartilhado/viajante-regras.js';
 
@@ -161,6 +162,7 @@ function checkChar(c, r, now, x) {
       cassino: cas,
       selo: x.selo,
       cl: x.cl,
+      vig: x.vig,
       ajuda: x.ajuda,
       amigo: x.amigo,
       andarMax: (k, l) => andarMax(k, l, x.ed),
@@ -359,6 +361,8 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
       return { error: 'Limite de personagens.' };
   }
   const ed = ids.length ? await dgEditada(env) : null;
+  const vig = !adm && ids.length ? await restrito(env, uid, now) : false,
+    provas = new Map();
   const lojas = !adm && ids.length ? await lojasEditadas(env) : {};
   let fix = null,
     G = [],
@@ -415,6 +419,7 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
       const co = seloCobra(env, now) ? await mundo(env, { act: 'colhido', uid, cid: c.id }) : {};
       K = checkChar(c, r, now, {
         selo,
+        vig,
         cl: 'cl' in co ? co.cl || ['', 0, 0] : null,
         ed,
         ev,
@@ -430,6 +435,7 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
         conflict.push(c.id);
         continue;
       }
+      for (const [t, w, forte] of K.F) if (forte && !provas.has(t)) provas.set(t, w);
       for (const [t, w] of K.F)
         q.push(
           env.DB.prepare(
@@ -539,5 +545,11 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
       ).bind(uid, r.id, uid, r.id, BACKUP_KEEP, now - 3 * 864e5),
     );
   if (q.length) await env.DB.batch(q);
+  /* anti-cheat: o que passou muito do possível vira prova (vigia.js) */
+  try {
+    for (const [k, w] of provas) if ((await aponta(env, uid, k, w, now)) === 2) await mundo(env, { act: 'vigia', uid });
+  } catch (e) {
+    console.log('vigia', String(e && e.message));
+  }
   return { ok: true, revs: out, conflict, backup: bks.length, fix: fix || undefined };
 }

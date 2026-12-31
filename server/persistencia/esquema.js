@@ -63,6 +63,9 @@ export async function schema(env) {
     env.DB.prepare(
       `CREATE TABLE IF NOT EXISTS admlog (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, login TEXT, what TEXT NOT NULL, ts INTEGER NOT NULL)`,
     ),
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS vigia (user_id INTEGER PRIMARY KEY, pts REAL NOT NULL DEFAULT 0, ts INTEGER NOT NULL, nivel INTEGER NOT NULL DEFAULT 0, det TEXT, livre INTEGER NOT NULL DEFAULT 0)`,
+    ),
     ...G_TABELAS.map(t => env.DB.prepare(t)),
   ]);
   try {
@@ -105,6 +108,7 @@ const TAB_ID = {
   grants: ['user_id'],
   reports: ['by_user', 'target'],
   flags: ['user_id'],
+  vigia: ['user_id'],
   admlog: ['user_id'],
   guild_mem: ['user_id'],
   guild_ped: ['user_id'],

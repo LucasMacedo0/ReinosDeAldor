@@ -6,6 +6,7 @@ import { tabela } from '../comum/tabela.js';
 import { schema } from '../persistencia/esquema.js';
 import { pedidosDemais } from '../servicos/limites.js';
 import { isAdmin, userOf } from '../servicos/sessao.js';
+import { aponta } from '../servicos/vigia.js';
 import * as adm from './rotas/adm.js';
 import * as admContas from './rotas/adm-contas.js';
 import * as contas from './rotas/contas.js';
@@ -55,7 +56,11 @@ export async function api(req, env, url) {
   if (comLogin) return comLogin({ req, env, url, m, p, ip, u });
   /* ferramentas do ADM */
   if (p.startsWith('/api/admin/')) {
-    if (!(await isAdmin(env, u))) return err('Só o ADM.', 403);
+    if (!(await isAdmin(env, u))) {
+      /* os comandos escritos no chat passam por outra porta: aqui só chega quem montou o pedido à mão */
+      await aponta(env, u.id, 'adm', 'pediu ' + p.slice(0, 60)).catch(() => 0);
+      return err('Só o ADM.', 403);
+    }
     let b = {};
     if (m === 'POST')
       try {

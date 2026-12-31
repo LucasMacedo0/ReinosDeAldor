@@ -237,7 +237,19 @@ export class World extends DurableObject {
     if (!a) return;
     const t = Date.now();
     this.conta('chegam');
-    if (this.rapido(a, t)) return; // limite de mensagens por segundo
+    if (this.rapido(a, t)) {
+      /* um segundo cheio pode ser a internet que voltou de uma vez. Um minuto inteiro assim, não */
+      const R = this.ritmo.get(a.uid);
+      if (R && R.n === (a.match || a.inst ? 91 : 51)) {
+        const F = (this.enx = this.enx || new Map()),
+          q = (F.get(a.uid) || []).filter(x => t - x < 60e3);
+        q.push(t);
+        F.set(a.uid, q);
+        if (F.size > 300) F.delete(F.keys().next().value);
+        if (q.length === 30) this.prova(a, 'ritmo', 'mandou mensagens demais por 30 segundos em um minuto');
+      }
+      return; // limite de mensagens por segundo
+    }
     /* v107: grava só o que ESTA mensagem mudou. Enquanto ela esperava o banco, outra pode ter mudado o resto (fim de luta, grupo…) */
     let base = structuredClone(a);
     const save = () => {

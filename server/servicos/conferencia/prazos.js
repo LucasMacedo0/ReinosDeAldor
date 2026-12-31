@@ -278,3 +278,71 @@ export function premios(c, ant, b, now) {
   }
   return v;
 }
+
+/* v192: o que se ganha fora de luta e o servidor consegue calcular só de olhar o personagem: porão, bichos da fazenda e carinho nos
+   bichos da cidade. Entra na caixinha, e o ouro sem origem quase não tem mais folga */
+const POR_W = 17,
+  resto = v => {
+    let h = 2166136261;
+    for (let i = 0; i < v.length; i++) h = Math.imul(h ^ v.charCodeAt(i), 16777619);
+    return (h >>> 0) % 977;
+  },
+  sorte = (id, n, x, y) => {
+    const s = Math.sin(x * 91.7 + y * 47.3 + n * 311.1 + id) * 43758.5453;
+    return s - Math.floor(s);
+  },
+  /* em prêmios de base: o mesmo que o jogo mostra ao cavar (porTem) */
+  embaixo = (id, n, k) => {
+    const [x, y] = String(k).split(',').map(Number),
+      r = sorte(id, n, x, y);
+    if (x === 3 + Math.floor(sorte(id, n, 501, 7) * POR_W) && y === 12 + Math.floor(sorte(id, n, 77, 503) * 3))
+      return 0;
+    return r < 0.06 ? 14 : r < 0.09 ? 5 : r < 0.102 && y > 6 ? 40 : r < 0.25 ? 0 : r < 0.5 ? 1 : 0;
+  },
+  FAZ = { galinha: [15, 50], ovelha: [45, 180], vaca: [40, 160], porco: [90, 420] };
+export function ganhos(c, ant, b, now, dr) {
+  const lvl = Math.max(1, num(c.lvl));
+  let v = 0;
+  {
+    const p = obj(obj(c.house).por),
+      a = obj(obj(ant.house).por);
+    if (Number.isInteger(p.d) && Number.isInteger(p.q)) {
+      const dias = num(p.d) - num(a.d),
+        cavou = clampN(dias > 0 ? 30 - p.q + (a.d ? clampN(a.q, 0, 30) : 0) : num(a.q) - p.q, 0, 60),
+        P = 60 + lvl * 6,
+        id = resto(String(c.id || '')),
+        mesmo = num(p.n) === num(a.n),
+        J = new Set(mesmo ? lista(a.a) : ['11,2', '11,3', '10,3', '12,3']),
+        T = lista(p.a)
+          .filter(k => !J.has(k))
+          .map(k => embaixo(id, num(p.n), k))
+          .sort((x, y) => y - x)
+          .slice(0, cavou);
+      v += T.reduce((s, q) => s + q, 0) * P;
+      /* desceu de subsolo: o que foi cavado no de cima não está mais à vista */
+      if (!mesmo && cavou) v += (40 + 3 * Math.max(0, cavou - T.length)) * P;
+    }
+  }
+  {
+    const q = obj(c.bichos),
+      a = obj(ant.bichos),
+      n = clampN(num(q.n) - (a.d === q.d ? num(a.n) : 0), 0, 5);
+    if (n)
+      v += Math.max(60 + lvl * 12, 400) * (n - conta(b, 'pb', String(q.d), [diaTxt(now), diaTxt(now - DIA)], n, 5));
+  }
+  for (const t in FAZ) {
+    const [min, vale] = FAZ[t],
+      de = L =>
+        lista(L)
+          .filter(a => a && a.t === t)
+          .map(a => num(a.last))
+          .sort((x, y) => x - y),
+      A = de(ant.farmA),
+      B = de(c.farmA);
+    A.forEach((l, i) => {
+      const ate = i < B.length ? B[i] : now; // vendido: o que já tinha feito fica com a pessoa
+      v += clampN(Math.ceil((ate - l) / (min * MIN)), 0, (3 + dr / 60 / min) | 0) * vale;
+    });
+  }
+  return v;
+}

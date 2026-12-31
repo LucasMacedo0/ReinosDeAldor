@@ -21,6 +21,11 @@ const foraDoMeio = o => {
 const CIDADES = /^c:(nevalia|aurora|porto)$/;
 
 export const mensagensPresenca = {
+  /* isca do anti-cheat: nome que só existe para quem abre o console e tenta mudar o jogo (rede/online.js) */
+  vg({ a, m }) {
+    if (freio('vg' + a.uid, 3, 60e3)) return;
+    this.prova(a, 'isca', 'mexeu em "' + clip(String(m.k || ''), 24).replace(/[^\w.]/g, '') + '" pelo console');
+  },
   /* erro que o jogo de alguém pegou e seguiu em frente (v124): fica guardado para o ADM ver */
   async erro({ a, m }) {
     /* por conta, não por conexão: sair e entrar de novo não dá mais cinco */

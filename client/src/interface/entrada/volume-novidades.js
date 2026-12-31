@@ -89,6 +89,14 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    192,
+    'Jogo mais justo',
+    [
+      'O reino ganhou um anti-cheat. Quem mexe no jogo para ter ouro, nível ou item que não ganhou sai dos ranks, e o PvP dele não vale pontos.',
+      'O ouro do porão, dos bichos da fazenda, do carinho nos bichos, da pesca e da arena agora é calculado pelo servidor e entra sempre inteiro.',
+    ],
+  ],
+  [
     191,
     'Prêmios garantidos',
     [

@@ -1,4 +1,5 @@
 /* Ficha do jogador no mundo: nome, classe, nível e força saem do banco, nunca do que o jogo diz. */
+import { aponta } from '../../servicos/vigia.js';
 import { TP_PREMIOS } from '../../../client/src/compartilhado/temporada-regras.js';
 import { CO_PREMIOS } from '../../../client/src/compartilhado/comitiva-motor.js';
 import { skinDona } from '../../../client/src/compartilhado/pet-skins.js';
@@ -320,6 +321,24 @@ export const Ficha = {
     q.lvl = a.lvl;
     i.snap = q;
     this.info.set(a.uid, i);
+  },
+  /* prova para o anti-cheat (servicos/vigia.js). Não segura a mensagem que está sendo tratada */
+  prova(a, k, txt) {
+    if (a.adm || !(a.uid > 0)) return;
+    aponta(this.env, a.uid, k, txt)
+      .then(n => {
+        if (n !== 2) return;
+        const x = this.all().find(([, b]) => b.uid === a.uid);
+        if (x) this.vigiaAvisa(...x);
+      })
+      .catch(e => this.falha('vigia', e));
+  },
+  vigiaAvisa(ws, a) {
+    this.send(ws, {
+      t: 'note',
+      text: 'O servidor encontrou valores impossíveis nesta conta. Por alguns dias ela fica fora dos ranks e o PvP não vale pontos.',
+    });
+    this.suspeito(a, 'restrita pelo anti-cheat');
   },
   suspeito(a, what) {
     this.env.DB.prepare('INSERT INTO flags (user_id, name, what, ts) VALUES (?, ?, ?, ?)')

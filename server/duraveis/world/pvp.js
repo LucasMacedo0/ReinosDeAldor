@@ -1,4 +1,5 @@
 /* PvP: fila, duelo, golpes conferidos e fim de luta. */
+import { restrito } from '../../servicos/vigia.js';
 import { pvpConta, pvpPar } from '../../regras.js';
 import { diaBR, dist } from '../../comum/numeros.js';
 import { small } from '../../comum/texto.js';
@@ -124,15 +125,25 @@ export const Pvp = {
       levou = win && (this.duo || new Map()).get(id + ':' + la.uid),
       imortal = !!levou && !!LT && this.passou(win[1], levou.tot, t - LT.t - 3000);
     if (imortal) this.suspeito(win[1], 'venceu no PvP depois de tomar mais dano do que aguenta');
-    const valeu = !!win && !!LT && !imortal && tot > 0 && (t - LT.t - 3000 >= PVP_RAPIDA || tot >= 0.85);
+    if (imortal) this.prova(win[1], 'pvp', 'venceu depois de tomar mais dano do que aguenta');
+    let valeu = !!win && !!LT && !imortal && tot > 0 && (t - LT.t - 3000 >= PVP_RAPIDA || tot >= 0.85);
     if (!win) {
       this.send(lw, { t: 'pend', win: false, pts: 0, duel: du });
       return;
     }
     const [ww, wa] = win;
+    /* o ouro da vitória (arenaGold, no jogo) */
+    if (LT && tot > 0 && wa.uid > 0 && !freio('ag' + wa.uid, 40, 864e5))
+      this.doa(wa.uid, (40 + (wa.lvl || 1) * 1.1 * 12) * 1.1);
     wa.match = '';
     wa.q = 0;
     ww.serializeAttachment(wa);
+    /* quem está restrito pelo anti-cheat luta, mas não mexe no ranking */
+    let preso = false;
+    if (valeu && !du && ((await restrito(this.env, wa.uid)) || (await restrito(this.env, la.uid)))) {
+      preso = true;
+      valeu = false;
+    }
     /* conta os encontros da dupla antes de anunciar: a tela dizia +15 pontos mesmo quando a luta não valia mais */
     let muitas = false,
       pts = 0;
@@ -157,9 +168,11 @@ export const Pvp = {
     if (!valeu) {
       this.send(ww, {
         t: 'note',
-        text: imortal
-          ? 'O servidor não confirmou esta vitória: não valeu pontos no ranking.'
-          : 'O oponente saiu antes de lutar: não valeu pontos no ranking.',
+        text: preso
+          ? 'Esta luta não valeu pontos no ranking.'
+          : imortal
+            ? 'O servidor não confirmou esta vitória: não valeu pontos no ranking.'
+            : 'O oponente saiu antes de lutar: não valeu pontos no ranking.',
       });
       return;
     }

@@ -195,6 +195,13 @@ export const Colheita = {
         mf: cl(m.bm, 0, solta ? (f.mf || 0) + 150 : teto.mf),
       },
       heroi = q.her || solta;
+    /* acabou a reserva e continua dizendo que tem muito mais: não é poção que ainda não salvou */
+    if (alem && !solta && (m.bx > teto.x + 25 || m.bg > teto.g + 25 || m.bm > teto.mf + 60))
+      this.prova(
+        a,
+        'bonus',
+        `disse ter +${Math.round(m.bx)}% de experiência, e o personagem tem +${Math.round(teto.x)}%`,
+      );
     if (this.env.TESTE && alem)
       console.log('BONUS', p, m.bx, m.bg, m.bm, JSON.stringify(teto), 'reserva', RB[0].toFixed(0));
     const pm = cl(m.pm, 0.3, a.party ? 0.65 : q.gn ? (1 + 0.3 * q.gn) / (1 + q.gn) + 0.001 : 1),

@@ -510,11 +510,19 @@ async function admLive(tab, b) {
       );
     }
     if (tab === 'Denúncias') {
-      const [R, F] = await Promise.all([get('reports'), get('flags')]),
+      const [R, F, V] = await Promise.all([get('reports'), get('flags'), get('vigia').catch(() => [])]),
         G = {};
       for (const f of F) (G[f.user_id] = G[f.user_id] || { ...f, L: [] }).L.push(f);
       put(
         `${sect('Denúncias', R.map(r => `<div class="rpt${r.done ? ' done' : ''}"><div class="row"><div><b>${esc(r.target_name)}</b> <small>conta ${esc(r.tlogin || '?')} · denunciado por ${esc(r.by_name)} ${ago(r.ts)}</small><p>${esc(r.why)}</p></div>${r.done ? '<span class="mut">resolvida</span>' : `<div class="acts" style="margin:0"><button class="sbtn" data-rd="${r.id}">Resolvida</button><button class="sbtn" data-kick="${esc(r.tlogin || '')}">Expulsar</button><button class="gbtn red" data-ban="${esc(r.tlogin || '')}">Banir</button></div>`}</div><details><summary>Últimas mensagens dele (${r.msgs.length})</summary>${r.msgs.map(m => `<p class="lgl"><small>${new Date(m.ts || 0).toLocaleTimeString('pt-BR').slice(0, 5)} [${esc(m.ch)}]</small> ${esc(m.text)}</p>`).join('') || '<p class="mut">Ele não escreveu nada.</p>'}</details></div>`).join('') || '<p class="mut">Nenhuma denúncia.</p>')}
+        ${sect(
+          'Anti-cheat',
+          V.map(
+            g =>
+              `<div class="row"><div><b>${esc(g.name || g.login)}</b> <small>conta ${esc(g.login)} · ${g.pts} pontos</small> <span class="tag">${g.nivel === 2 ? 'restrita: fora dos ranks' : g.nivel === 1 ? 'em observação' : 'poucos indícios'}</span>${g.L.map(q => `<small>${q.forte ? '<b>Prova forte:</b> ' : ''}${esc(q.k)} · ${q.n} vez${q.n === 1 ? '' : 'es'} · ${ago(q.t)}<br>${esc(q.x || '')}</small>`).join('')}</div><div class="acts" style="margin:0"><button class="sbtn" data-fd="${g.user_id}">Está tudo bem</button><button class="sbtn" data-bk="${g.user_id}" data-n="${esc(g.login)}">Cópias</button><button class="gbtn red" data-ban="${esc(g.login)}">Banir</button></div></div>`,
+          ).join('') || '<p class="mut">Nenhuma conta com provas.</p>',
+          'Cada prova soma pontos, que somem com o tempo. Com 30 pontos a conta sai dos ranks sozinha e volta quando eles caem. Uma prova fraca repetida não basta. Banir é sempre decisão sua. "Está tudo bem" zera e não conta nada por 7 dias.',
+        )}
         ${sect(
           'Suspeitas e mensagens barradas',
           Object.values(G)

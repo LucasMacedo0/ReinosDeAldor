@@ -13,7 +13,7 @@ import { diaTxt } from '../../client/src/compartilhado/dias.js';
 import { limpa } from './conferencia/limpeza.js';
 import { nivelDe, xpTotal } from './conferencia/nivel.js';
 import { MINA, foraMax, matador, ritmo, xpMob } from './conferencia/ritmo.js';
-import { prazos, premios } from './conferencia/prazos.js';
+import { ganhos, prazos, premios } from './conferencia/prazos.js';
 import { efeitos } from './conferencia/efeitos.js';
 import { petPecas } from './conferencia/pet-pecas.js';
 import { miudos } from './conferencia/miudos.js';
@@ -64,7 +64,7 @@ export function confere(c, ant, b, now, o) {
   /* v156: a classe nasce com o personagem. Trocar no salvamento dava outro herói, com o nível e os itens deste */
   if (c.cls !== ant.cls) {
     c.cls = ant.cls;
-    F.push(['classe', 'classe diferente da que o personagem tem']);
+    F.push(['classe', 'classe diferente da que o personagem tem', 1]);
     duro = 1;
   }
   /* o nome também: muda-se só com o ADM. Trocar no salvamento servia para se passar por outra pessoa */
@@ -100,7 +100,10 @@ export function confere(c, ant, b, now, o) {
        e escrever a experiência no salvamento rendia um nível a cada poucos minutos */
     rx = CL ? CL.x * 0.05 : xLugar,
     P = c.prof || {},
-    wb = (CL ? 25 : 150) + Math.min(60, num(P.pesca && P.pesca.l)) * 2 + (CL ? 0.25 : 0.5) * (L0 + 10), // missões, porão e baús do dia somam umas duas horas disto, e a sobra guardada cobre tudo de uma vez. Com 5, ficar parado na praça rendia mais que dungeon
+    wb =
+      (CL ? (o.vig ? 1 : 4) : 150) +
+      Math.min(60, num(P.pesca && P.pesca.l)) * (CL ? 0 : 2) +
+      (CL ? (o.vig ? 0.01 : 0.04) : 0.5) * (L0 + 10), // missões, porão e baús do dia somam umas duas horas disto, e a sobra guardada cobre tudo de uma vez. Com 5, ficar parado na praça rendia mais que dungeon
     pr = P.min || {},
     pl = Math.min(num(pr.l) || 1, (num(((ant.prof || {}).min || {}).l) || 1) + 10),
     pk = pic(ant),
@@ -131,7 +134,7 @@ export function confere(c, ant, b, now, o) {
     const dia = diaTxt(now),
       W = b.wd && b.wd.d === dia ? b.wd : (b.wd = { d: dia, s: 0 }),
       cheio = Math.min(dt, Math.max(0, 4 * 3600 - num(W.s)));
-    wbMais = 125 * Math.min(dt, Math.max(0, 1800 - num(W.s))); // a primeira meia hora do dia vale mais: é quando se recebe missão e entrada
+    wbMais = (o.vig ? 5 : 40) * Math.min(dt, Math.max(0, 1800 - num(W.s))); // a primeira meia hora do dia vale mais: é quando se recebe missão e entrada
     W.s = Math.round(num(W.s) + cheio);
     wbFora = wb * (dt - cheio) * 0.9;
   }
@@ -146,7 +149,7 @@ export function confere(c, ant, b, now, o) {
   /* a caixinha cresce com o nível, mas enchia devagar: quem subia rápido e recebia as missões da semana perdia metade do ouro delas. Agora
      cada nível novo já traz a sua parte */
   if (b.lw != null && L0 > num(b.lw)) {
-    b.w = num(b.w) + 2500 * (L0 - num(b.lw));
+    b.w = num(b.w) + 400 * (L0 - num(b.lw));
     b.x = num(b.x) + 60 * Math.max(0, xpMob(L0) - xpMob(Math.max(1, num(b.lw))));
   }
   b.lw = L0;
@@ -166,6 +169,7 @@ export function confere(c, ant, b, now, o) {
     C0 = ritmo(fa, L0, null, o.tab, ev, 0);
   b.x = Math.min(maxX, num(b.x) + (rx * fora + Math.min(rx, C0.x) * (1 - fora)) * dt);
   b.w = Math.min(maxW, num(b.w) + (rw * fora + Math.min(rw, (CL ? 0 : wm) + wb) * (1 - fora)) * dt + wbMais - wbFora);
+  if (CL && !novo) b.w += ganhos(c, ant, b, now, dr) * 1.01;
   if (o.cl) {
     const [ep, x, w] = o.cl,
       V = Array.isArray(b.cl) && b.cl[0] === ep ? b.cl : [ep, 0, 0];
@@ -323,7 +327,11 @@ export function confere(c, ant, b, now, o) {
     if (g > pode * 1.001 + 60) {
       const [l, x] = nivelDe(t0 + pode);
       if (g > pode * 1.15 + 300)
-        F.push(['nivel', `subiu do nível ${L0} para ${c.lvl} em ${Math.round(dt)} s (o possível era ${l})`]);
+        F.push([
+          'nivel',
+          `subiu do nível ${L0} para ${c.lvl} em ${Math.round(dt)} s (o possível era ${l})`,
+          g > pode * 3 + xpMob(L0) * 500 ? 1 : 0, // muito além: não é arredondamento nem internet ruim
+        ]);
       c.lvl = l;
       c.xp = x;
       b.x = 0;
@@ -393,7 +401,7 @@ export function confere(c, ant, b, now, o) {
       if (Array.isArray(c.pets.itens)) c.pets.itens = c.pets.itens.filter(cabeP);
     }
     if (copias) {
-      F.push(['item', `${copias} cópia(s) de item no salvamento`]);
+      F.push(['item', `${copias} cópia(s) de item no salvamento`, 1]);
       duro = 1;
     }
   }
@@ -440,7 +448,11 @@ export function confere(c, ant, b, now, o) {
       for (let n = novos.length - 1; n >= 0; n--) if (fora.has(novos[n])) novos.splice(n, 1);
     }
     if (voltou || fora.size) {
-      F.push(['item', `${fora.size} item(ns) que o servidor não criou e ${voltou} melhoria(s) que ele não fez`]);
+      F.push([
+        'item',
+        `${fora.size} item(ns) que o servidor não criou e ${voltou} melhoria(s) que ele não fez`,
+        fora.size + voltou > 2 ? 1 : 0,
+      ]);
       duro = 1;
     }
   }
@@ -572,6 +584,7 @@ export function confere(c, ant, b, now, o) {
     F.push([
       'ouro',
       `ganhou ${Math.round(ganho).toLocaleString('pt-BR')} em ouro e bens em ${Math.round(dt)} s (o possível era ${Math.round(podeW).toLocaleString('pt-BR')})`,
+      ganho > podeW * 3 + 5e4 + L0 * 500 ? 1 : 0,
     ]);
     duro = 1;
     b.w = 0;

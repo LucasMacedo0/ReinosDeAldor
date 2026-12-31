@@ -86,6 +86,7 @@ export const Registro = {
         t - 30 * DIA,
       ),
       D('DELETE FROM flags WHERE done = 1 AND ts < ?', t - 30 * DIA), // suspeita já resolvida
+      D('DELETE FROM vigia WHERE ts < ? AND livre < ?', t - 40 * DIA, t),
       D('DELETE FROM reports WHERE done = 1 AND ts < ?', t - 60 * DIA), // denúncia já fechada
       D('DELETE FROM admlog WHERE ts < ?', t - 90 * DIA),
       D('DELETE FROM visitas WHERE dia < ?', hoje - 60), // os números do painel usam 14 dias

@@ -246,6 +246,24 @@ SORTE.manda = o => {
   if (o && ok) olSend(o);
   return ok;
 };
+/* iscas: estes nomes não servem para nada no jogo. Só quem abre o console e tenta mudar um valor chega neles */
+{
+  const viu = k => {
+      if (OL.ws && OL.ws.readyState === 1) olSend({ t: 'vg', k });
+      return 0;
+    },
+    H = {};
+  for (const k of ['ouro', 'gold', 'nivel', 'level', 'xp', 'vida', 'fichas', 'ataque'])
+    Object.defineProperty(H, k, { enumerable: true, get: () => 1, set: () => viu('heroi.' + k) });
+  for (const [k, v] of Object.entries({
+    heroi: H,
+    darOuro: () => viu('darOuro'),
+    darItem: () => viu('darItem'),
+    setNivel: () => viu('setNivel'),
+    modoDeus: () => viu('modoDeus'),
+  }))
+    if (!(k in window)) Object.defineProperty(window, k, { value: v, enumerable: false });
+}
 window.olErro = e => {
   if (OL.ws && OL.ws.readyState === 1)
     olSend({

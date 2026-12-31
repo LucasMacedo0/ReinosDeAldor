@@ -3,6 +3,7 @@
 import { confere } from '../../../server/servicos/conferencia.js';
 import { andarMax, DGN } from '../../../server/servicos/progresso.js';
 import { diaTxt, semTxt } from '../../../client/src/compartilhado/dias.js';
+import { julga, soma } from '../../../server/servicos/vigia.js';
 import { DAILY_POOL, WEEKLY_POOL } from '../../../server/regras.js';
 
 let mal = 0;
@@ -62,14 +63,15 @@ const caixa = t => ({
   lw: 1e9,
   wd: { d: diaTxt(t), s: 14400 },
 });
+const LIM = [
+  [1, 6e5],
+  [100, 9e5],
+  [1000, 4e6],
+  [6000, 24e6],
+];
 const T0 = Date.parse('2027-01-05T09:00:00-03:00');
 
-for (const [L, max] of [
-  [1, 1.6e6],
-  [100, 2.6e6],
-  [1000, 11e6],
-  [6000, 56e6],
-]) {
+for (const [L, max] of LIM) {
   let ant = heroi(L, T0),
     b = { ...caixa(T0), wd: undefined, w: 1e9 };
   const g0 = ant.gold;
@@ -109,5 +111,105 @@ for (const L of [5, 300, 6000]) {
     d.gold < c.gold + ganhou * 0.2 + 5000,
     `nível ${L}: marcar como não recebida e pegar outra vez não paga (${d.gold - c.gold})`,
   );
+}
+/* porão, bichos da fazenda e carinho, com a caixinha vazia. O sorteio do que está embaixo é o do jogo (quintal-porao-visitas.js) */
+{
+  const strHash = s => {
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    },
+    CH = { id: 'c1' },
+    porRng = (p, x, y) => {
+      const s = Math.sin(x * 91.7 + y * 47.3 + p.n * 311.1 + (strHash(CH.id) % 977)) * 43758.5453;
+      return s - Math.floor(s);
+    },
+    porTem = (p, x, y) => {
+      const e = [3 + Math.floor(porRng(p, 501, 7) * 17), 12 + Math.floor(porRng(p, 77, 503) * 3)];
+      if (x === e[0] && y === e[1]) return 'escada';
+      const r = porRng(p, x, y);
+      return r < 0.06
+        ? 'bau'
+        : r < 0.09
+          ? 'sala'
+          : r < 0.102 && y > 6
+            ? 'chefe'
+            : r < 0.25
+              ? 'minerio'
+              : r < 0.5
+                ? 'ouro'
+                : '';
+    },
+    dia = Math.floor((T0 - 3 * 36e5) / 864e5);
+  for (const L of [5, 300, 6000]) {
+    let ant = heroi(L, T0),
+      certo = 1,
+      tot = 0;
+    ant.house.por = { n: 1, a: ['11,2', '11,3', '10,3', '12,3'], b: [], d: dia, q: 30 };
+    ant.farmA = [
+      { t: 'porco', last: T0 - 300 * 60e3 },
+      { t: 'galinha', last: T0 - 60 * 60e3 },
+    ];
+    ant.bichos = { d: diaTxt(T0), n: 0, c: {} };
+    const b = { ...caixa(T0), lw: L };
+    let t = T0;
+    for (let i = 0; i < 30; i++) {
+      const c = structuredClone(ant),
+        p = c.house.por,
+        [x, y] = [3 + (i % 17), 4 + ((i / 17) | 0)],
+        q = porTem(p, x, y),
+        v = { ouro: 1, bau: 14, sala: 5, chefe: 40 }[q] || 0;
+      p.q--;
+      if (!p.a.includes(x + ',' + y)) p.a.push(x + ',' + y);
+      if (q === 'bau') p.b.push(x + ',' + y);
+      c.gold += (60 + L * 6) * v;
+      if (i === 3) {
+        c.mats.trufa = 3;
+        c.farmA[0].last = t;
+      }
+      if (i === 4) {
+        c.mats.ovo = 6;
+        c.farmA[1].last = t;
+      }
+      if (i > 5 && i < 11) {
+        c.gold += 60 + L * 12;
+        c.bichos.n++;
+      }
+      const alvo = [c.gold, c.mats.trufa, c.mats.ovo].join();
+      tot = c.gold;
+      confere(c, ant, b, (t += 3000), o);
+      if ([c.gold, c.mats.trufa, c.mats.ovo].join() !== alvo) certo = 0;
+      ant = c;
+    }
+    ok(certo, `nível ${L}: porão inteiro, bichos e carinho entram sem folga nenhuma (${Math.round(tot)})`);
+  }
+}
+/* anti-cheat: prova fraca repetida não pune; três tipos, ou prova forte, sim; e tudo cai com o tempo */
+{
+  const junta = (L, cada = 700e3) => {
+    let D = {},
+      t = T0,
+      ts = T0;
+    for (const k of L) {
+      const N = soma(D, k, 'x', t, ts);
+      if (N) {
+        D = N;
+        ts = t;
+      }
+      t += cada;
+    }
+    return [D, ts];
+  };
+  ok(julga(junta(Array(500).fill('ouro'))[0]) < 2, 'o mesmo engano repetido 500 vezes não restringe');
+  ok(julga(junta([...Array(40).fill('ouro'), ...Array(40).fill('nivel')])[0]) < 2, 'dois tipos fracos não restringem');
+  const [D, ts] = junta(['ouro', 'nivel', 'item'].flatMap(k => Array(8).fill(k)));
+  ok(julga(D) === 2, 'três tipos fracos, várias vezes cada, restringem');
+  ok(julga(junta(['isca', 'isca'], 61e3)[0]) === 2, 'mexer nas iscas duas vezes restringe');
+  ok(julga(junta(['isca'])[0]) === 1, 'uma vez só fica em observação');
+  const N = soma(D, 'andar', 'x', ts + 12 * 864e5, ts);
+  ok(julga(N, true) === 0, 'doze dias depois os pontos caíram');
 }
 if (mal) process.exit(1);

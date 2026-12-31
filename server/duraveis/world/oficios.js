@@ -113,6 +113,12 @@ export const Oficios = {
     }
     let vw = (d.ouro || 0) + ((d.ph || 0) + (d.pm || 0)) * 20;
     for (const id in d.mats) vw += vMat(id, c.lvl) * d.mats[id];
+    /* o pescador experiente vende melhor (sellFish, no jogo): a diferença também entra na conta */
+    if (k === 'pes' && d.mats[d.peixe]) {
+      const f = R.FISH.find(q => q.id === d.peixe),
+        l = ((c.prof || {}).pesca || {}).l || 1;
+      vw += Math.max(0, ((f.preco * (f.kg[0] + f.kg[1])) / 2) * (1 + (l + 5) * 0.02) - vMat(d.peixe, c.lvl));
+    }
     d.gm = d.gemas.map(n => {
       vw += Math.max(400 * 3 ** (n - 1), (400 + c.lvl * 60) * 0.25 * 3 ** (n - 1)) * 1.01;
       return R.GEMS[Math.floor(Math.random() * R.GEMS.length)].id + '_' + n;

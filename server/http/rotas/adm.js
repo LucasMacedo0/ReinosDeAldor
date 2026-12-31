@@ -1,4 +1,5 @@
 /* Rotas do ADM: tempo, códigos, eventos, chefe, avisos, invasão, suspeitos, cópia e números. As de "rotasAdm" só são chamadas depois que o roteador confere o ADM. */
+import { lista, perdoa } from '../../servicos/vigia.js';
 import { horasOk } from '../../../client/src/compartilhado/invasao-motor.js';
 import { num } from '../../comum/numeros.js';
 import { body } from '../../comum/pedido.js';
@@ -183,7 +184,10 @@ async function copiaJogadores({ env, url }) {
   return json({ ...extra, L, prox: L.length === 40 ? L[39].r : 0 });
 }
 
+const listaVigia = async ({ env }) => json(await lista(env));
+
 async function fechaSuspeito({ env, b }) {
+  if (b.uid) await perdoa(env, +b.uid);
   if (b.uid)
     await env.DB.prepare(
       "UPDATE chars SET srv = json_set(srv, '$.b.s', 0) WHERE user_id = ? AND json_extract(srv, '$.b.s') > 0",
@@ -269,6 +273,7 @@ export const rotasAdm = {
   'POST /api/admin/say': avisaTodos,
   'POST /api/admin/errs': apagaErros,
   'GET /api/admin/flags': listaSuspeitos,
+  'GET /api/admin/vigia': listaVigia,
   'GET /api/admin/copia': copiaJogadores,
   'POST /api/admin/flags': fechaSuspeito,
   'GET /api/admin/numeros': painelNumeros,
