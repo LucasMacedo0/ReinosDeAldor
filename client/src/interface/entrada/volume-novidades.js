@@ -88,6 +88,7 @@ setInterval(() => {
 
 /* ---------- novidades ---------- */
 const NOVIDADES = [
+  [188, 'Arena', ['Corrigido: sair da arena com um tiro ainda no ar fazia o jogo tropeçar num erro.']],
   [
     187,
     'Ganhos conferidos',

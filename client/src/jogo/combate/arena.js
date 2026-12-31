@@ -545,6 +545,8 @@ const AR_FORCA = 3.2,
   pvpDampB = () => 0.6; // robôs: cura e escudo um pouco menores que os do jogador
 function arHit(src, tgt, pct, col) {
   if (!tgt || (tgt.hp <= 0 && tgt !== P)) return;
+  /* tiro que ainda voava quando a pessoa saiu da arena: o alvo ficou para trás, e o jogo tropeçava */
+  if (!MAP || !MAP.arena || (tgt !== P && !MONS.includes(tgt) && !ALLY.includes(tgt))) return;
   if (src.bs) {
     const C = AR_CLS[src.cls],
       k = pct / C.hit,
