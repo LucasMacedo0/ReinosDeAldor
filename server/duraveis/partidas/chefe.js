@@ -1,8 +1,8 @@
 /* CHEFES GIGANTES: raide (5 e 10) e quests do Santuário. Tudo que decide a luta fica no servidor:
    vida e nível do chefe, golpes, vida de cada herói, monstros das salas, esquiva, quedas e prêmio.
    O dano do jogador chega em "vezes o ataque" e vira a força de verdade dele (ficha do banco), contra a régua do nível do chefe. */
-import { CHEFES, RAIDES, RD_MIT, chefeMapa, pesoGolpe, refNv } from '../../regras.js';
-import { dist, semana } from '../../comum/numeros.js';
+import { CHEFES, GEMS, RAIDES, RD_MIT, chefeMapa, pesoGolpe, refNv } from '../../regras.js';
+import { dist, pick, semana } from '../../comum/numeros.js';
 import { tabela } from '../../comum/tabela.js';
 import { BX, BY, NOPAPO, R_MIN, SELOS } from './arena.js';
 
@@ -368,7 +368,8 @@ export const Chefe = {
       fora: p.fora,
     }));
     for (const p of G) {
-      let pr = 0;
+      let pr = 0,
+        gm;
       const nv = Math.min(p.lvl, I.nv);
       if (win && !I.tst) {
         const v = (await this.w.ctx.storage.get('rw' + p.uid)) || {};
@@ -376,10 +377,12 @@ export const Chefe = {
           v[I.n] = s;
           await this.w.ctx.storage.put('rw' + p.uid, v);
           pr = 1;
+          /* as gemas grandes já saem daqui: pedidas uma a uma, esbarravam no limite por dia e viravam pequenas */
+          gm = Array.from({ length: I.n === 10 ? 5 : 3 }, () => pick(GEMS).id + '_3');
         }
         if (fez(p)) {
           await this.w.rdMarca(p.uid, p.cid, I.n === 10 ? 10 : 5, pr);
-          this.w.doa(p.uid, 3000 + nv * 200 + (pr ? 6e4 + nv * 500 : 0));
+          this.w.doa(p.uid, 3000 + nv * 200 + (pr ? 6e4 + nv * 500 + gm.length * 4000 : 0));
         }
       }
       this.entrega(p, {
@@ -394,6 +397,7 @@ export const Chefe = {
         hp: Math.max(0, I.hp / I.mhp),
         L,
         premio: pr,
+        gm,
       });
     }
     if (win && !I.tst)

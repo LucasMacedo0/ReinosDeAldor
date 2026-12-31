@@ -13,7 +13,8 @@ import { semTxt } from '../../../client/src/compartilhado/dias.js';
 const LIGADO = new Map(); // último pedido de cada conta: se a resposta se perder no caminho, repetir devolve a mesma
 
 /* item que não cai de monstro: [maior raridade, quantos a cada 10 minutos] */
-const VEM = { loja: [4, 200], dia: [4, 3], mis: [3, 12], hist: [4, 20], noel: [4, 60] },
+const VEM = { loja: [4, 200], dia: [4, 3], mis: [3, 12], hist: [4, 20], noel: [4, 60], rei: [4, 6], cod: [4, 6] },
+  COD_ATE = Date.UTC(2027, 0, 10),
   HISTORIA_ITENS = R.STORY.flatMap(q => q.passos).filter(p => (p.recompensa || {}).item).length;
 
 export const mensagensLivro = {
@@ -117,7 +118,8 @@ export const Livro = {
   /* loja, missão, prêmio do dia, história, presente */
   async livroItem(a, m) {
     const V = Object.hasOwn(VEM, m.por) ? VEM[m.por] : null;
-    if (!V || freio('li' + a.uid + m.por, V[1], 600e3)) return { e: 'calma' };
+    if (!V) return { e: 'item' }; // pedido que não existe não pode ficar preso na fila, segurando os outros
+    if (freio('li' + a.uid + m.por, V[1], 600e3)) return { e: 'calma' };
     if (m.por !== 'loja' && !(await this.livroDireito(a, m))) return { e: 'item' };
     const lvl = Math.max(1, a.lvl || 1),
       r = m.por === 'noel' ? (Math.random() < 0.15 ? 4 : 3) : Math.max(0, Math.min(V[0], m.r | 0));
@@ -154,8 +156,47 @@ export const Livro = {
       await this.livroPresentes(a, q, 0);
       if (q.pr < 5) return false;
       q.pr -= 5;
+    } else if (m.por === 'rei') {
+      /* a peça do rei: uma por castelo, com 6 favores (o último pode ainda não estar salvo) */
+      const id = String(m.rei || ''),
+        r = await this.env.DB.prepare(
+          "SELECT json_extract(data, '$.favor') AS f FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+        )
+          .bind(a.uid, a.cid)
+          .first(),
+        F = JSON.parse((r && r.f) || '{}');
+      if (!Object.hasOwn(F, id) || !(F[id] >= 5) || (q.rei || []).includes(id)) return false;
+      q.rei = [...(q.rei || []), id];
+    } else if (m.por === 'cod') {
+      /* v190: prêmio que ficou preso na fila desde a v180. Só com prova: compra da guilda que não foi entregue, ou a peça do rei
+         já marcada como recebida. Depois do prazo, não vale mais */
+      if (t > COD_ATE || !(await this.livroDevido(a, m, q))) return false;
     }
     await this.ctx.storage.put(k, q);
+    return true;
+  },
+  async livroDevido(a, m, q) {
+    const [g, r] = await Promise.all([
+        this.env.DB.prepare('SELECT compras AS c FROM guild_mem WHERE user_id = ?').bind(a.uid).first(),
+        this.env.DB.prepare(
+          "SELECT json_extract(data, '$.favorP') AS p FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+        )
+          .bind(a.uid, a.cid)
+          .first(),
+      ]),
+      C = JSON.parse((g && g.c) || '{}'),
+      kg = 'lg' + a.uid, // a compra é da conta, e não do personagem
+      D = (await this.ctx.storage.get(kg)) || {},
+      i = m.r > 3 ? 'lendario' : 'epico';
+    if (m.r >= 3 && (C[i] || 0) - (C['ok_' + i] || 0) - (D[i] || 0) > 0) {
+      D[i] = (D[i] || 0) + 1;
+      await this.ctx.storage.put(kg, D);
+      return true;
+    }
+    const P = JSON.parse((r && r.p) || '{}'),
+      id = Object.keys(P).find(x => Array.isArray(P[x]) && P[x].includes(1) && !(q.rei || []).includes(x));
+    if (!id) return false;
+    q.rei = [...(q.rei || []), id];
     return true;
   },
   /* presentes do Natal que este personagem tem para trocar: os que já estavam salvos, os de código e os que caíram daqui em diante */

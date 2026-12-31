@@ -1,5 +1,7 @@
 /* Chefe da cidade: a vida é uma só, para todos. */
-import { EV_CIDADE, MONSTERS } from '../../regras.js';
+import { pick } from '../../comum/numeros.js';
+import { EV_CIDADE, GEMS, MONSTERS, genItem, rarAte } from '../../regras.js';
+import { sela } from '../../servicos/selo.js';
 import { CHEFES_HORA } from '../../config.js';
 
 /* Chefe da semana (v124): sexta, sábado e domingo às 20h (Brasília), um em cada cidade.
@@ -113,6 +115,25 @@ export const ChefeCidade = {
         .filter(x => x.d >= Math.max(20, b.mhp * 0.005))
         .sort((x, y) => y.d - x.d),
       tot = rank.reduce((a, x) => a + x.d, 0) || 1;
+    /* o equipamento do prêmio sai pronto daqui, para o personagem que lutou. Antes o jogo pedia depois, e o pedido não era aceito */
+    const itens = new Map();
+    if (win && !b.ev)
+      await Promise.all(
+        this.all().map(async ([, a]) => {
+          const i = rank.findIndex(x => x.id === a.uid);
+          if (i < 0 || i >= 60 || !a.cid || itens.has(a.uid) || b.dmg[a.uid].c !== a.cid) return;
+          itens.set(a.uid, null);
+          const lvl = Math.max(1, a.lvl || 1);
+          try {
+            itens.set(
+              a.uid,
+              await sela(this.env, a.uid, a.cid, genItem(lvl, a.cls, { r: rarAte(i < 3 ? 4 : 3, lvl) }), 1),
+            );
+          } catch (e) {
+            this.falha('chefe: item do prêmio', e);
+          }
+        }),
+      );
     for (const [ws, a] of this.all()) {
       const i = rank.findIndex(x => x.id === a.uid);
       this.send(ws, {
@@ -125,6 +146,10 @@ export const ChefeCidade = {
         pos: i + 1,
         pct: i >= 0 ? rank[i].d / tot : 0,
         meu: (b.dmg[a.uid] || {}).c || '',
+        /* as gemas do prêmio já saem daqui: pedidas uma a uma, esbarravam no limite por dia */
+        it: itens.get(a.uid) || undefined,
+        gm:
+          win && !b.ev && i >= 0 && i < 60 ? Array.from({ length: i ? 1 : 3 }, () => pick(GEMS).id + '_3') : undefined,
       });
     }
     /* missões da temporada: quem lutou de verdade, vencendo ou não */

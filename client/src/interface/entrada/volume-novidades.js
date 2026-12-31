@@ -89,6 +89,15 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    190,
+    'Prêmios que não chegavam',
+    [
+      'O equipamento do chefe da cidade, o Épico e o Lendário da loja da guilda e a peça do rei voltaram a chegar na mochila. A compra da guilda desta semana e a peça do rei que ficaram para trás chegam sozinhas.',
+      'Um prêmio parado segurava os outros. As entregas presas foram soltas.',
+      'As gemas grandes da raide, da guilda e do chefe da cidade vêm todas grandes, mesmo ganhando várias no mesmo dia.',
+    ],
+  ],
+  [
     189,
     'Livro de monstros e missões',
     [

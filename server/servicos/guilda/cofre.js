@@ -1,13 +1,15 @@
 /* Ações do dia a dia da guilda: edição, nível, salão, doação, bênção, loja, metas e expedição. */
-import { diaBR } from '../../comum/numeros.js';
+import { diaBR, pick } from '../../comum/numeros.js';
 import { err, json } from '../../comum/resposta.js';
 import { tem } from '../../comum/tabela.js';
 import { clip } from '../../comum/texto.js';
 import { CHAR_ID } from '../../config.js';
+import { GEMS, genItem } from '../../regras.js';
 import { cobra, recusou } from '../cobranca.js';
 import { freio } from '../limites.js';
 import { BEN, EXP_MS, G_MAX, LOJA, METAS, benCusto, brasaoOk, doaMax, ouroG, tempoG, xpG } from '../guilda.js';
 import { ofensa } from '../moderacao.js';
+import { sela } from '../selo.js';
 import { mundo } from '../mundo-vivo.js';
 import { SAL_N, SAL_P, salao } from '../salao.js';
 import { comprasDaSemana } from './contexto.js';
@@ -138,7 +140,7 @@ async function bencao({ b, DB, now, run, diz, toca, ok, gid, g, eu, pode, nao })
   return ok();
 }
 
-async function compra({ u, b, m, now, one, run, ok, gid, g }) {
+async function compra({ env, u, b, m, now, one, run, ok, gid, g }) {
   const { cp0, cp } = comprasDaSemana(m, now);
   const it = LOJA.find(x => x[0] === b.item);
   if (!it) return err('Item inválido.');
@@ -155,6 +157,7 @@ async function compra({ u, b, m, now, one, run, ok, gid, g }) {
   }
   if ((cp[it[0]] || 0) >= it[5]) return err('Você já comprou o limite desta semana.');
   cp[it[0]] = (cp[it[0]] || 0) + 1;
+  if (it[6].item != null) cp['ok_' + it[0]] = (cp['ok_' + it[0]] || 0) + 1; // já sai entregue (livroDevido)
   const r = await run(
     "UPDATE guild_mem SET moedas = moedas - ?1, compras = ?2 WHERE user_id = ?3 AND guild_id = ?4 AND moedas >= ?1 AND COALESCE(compras, '') = ?5",
     it[3],
@@ -173,7 +176,33 @@ async function compra({ u, b, m, now, one, run, ok, gid, g }) {
       u.id,
       String(b.id || ''),
     );
-  return ok({ premio: it[6], nome: it[1] });
+  /* o valor comprado entra na conta do personagem, e as gemas já saem daqui: pedidas uma a uma, esbarravam no limite por dia */
+  const p = { ...it[6] },
+    vale =
+      (p.fichas || 0) * 10 +
+      (p.matN || 0) * 500 +
+      (p.gemas || 0) * 4000 +
+      (p.item != null ? 2e6 : 0) +
+      (p.ph || 0) * 20;
+  if (!p.buff && vale)
+    await run(
+      'INSERT INTO grants (user_id, gold, ts, cid) VALUES (?, ?, ?, ?)',
+      u.id,
+      vale,
+      now,
+      CHAR_ID.test(String(b.id || '')) ? String(b.id) : null,
+    );
+  /* o equipamento também sai pronto (feito e assinado aqui). Antes o jogo pedia depois, e o pedido não era aceito */
+  if (p.item != null) {
+    const c = await one(
+      'SELECT cls, lvl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0',
+      u.id,
+      String(b.id || ''),
+    );
+    p.it = await sela(env, u.id, String(b.id), genItem(Math.max(1, c.lvl), c.cls, { r: p.item }), 1);
+  }
+  if (p.gemas) p.gm = Array.from({ length: p.gemas }, () => pick(GEMS).id + '_3');
+  return ok({ premio: p, nome: it[1] });
 }
 
 async function meta({ u, b, m, now, run, ok, g }) {

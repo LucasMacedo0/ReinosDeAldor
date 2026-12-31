@@ -266,7 +266,10 @@ export const Batalha = {
       tor: p.tor,
       fora: p.fora,
     }));
-    for (const p of I.P.values())
+    for (const p of I.P.values()) {
+      const premio = !I.am && t - I.t0 > 60e3 && fez(p);
+      /* o prêmio entra na conta do servidor (batalhaPremio, no jogo): ouro mais as fichas, que valem 10 cada */
+      if (premio && !I.tst && p.uid > 0) this.w.doa(p.uid, 3600 + (p.lvl || 1) * 95);
       this.entrega(p, {
         t: 'xf',
         tst: I.tst,
@@ -279,8 +282,9 @@ export const Batalha = {
         L,
         am: I.am,
         /* parado na base não ganha o prêmio */
-        premio: !I.am && t - I.t0 > 60e3 && fez(p),
+        premio,
       });
+    }
   },
 };
 

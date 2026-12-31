@@ -46,6 +46,7 @@ import { wardOf } from '../../interface/janelas/guarda-roupa.js';
 import { NPC_FN } from '../../interface/janelas/npc.js';
 import { olHello } from '../../rede/online.js';
 import { giveReward } from '../../rede/social.js';
+import { encomenda } from '../../rede/livro.js';
 import { IV } from '../eventos/invasao.js';
 import { bolhaNpc } from './vida-na-cidade.js';
 import { daEpoca } from '../../dados/falas.js';
@@ -864,7 +865,11 @@ function saltaPara(v) {
 const favorDe = id => (CH.favor = CH.favor || {})[id] || 0;
 const PREMIOS_REI = [
   [3, '200 fichas do cassino', () => giveReward({ fichas: 200 })],
-  [6, 'uma peça de equipamento boa para o seu nível', () => giveReward({ item: rarAte(4, CH.lvl) })],
+  [
+    6,
+    'uma peça de equipamento boa para o seu nível',
+    id => encomenda({ k: 'item', por: 'rei', rei: id, r: rarAte(4, CH.lvl) }),
+  ],
   [
     10,
     'traje e arma divinos da sua classe',
@@ -964,7 +969,7 @@ function openRei(n) {
               const i = +x.dataset.pr;
               if (favorDe(id) < PREMIOS_REI[i][0] || G[id].includes(i)) return;
               G[id].push(i);
-              PREMIOS_REI[i][2]();
+              PREMIOS_REI[i][2](id);
               saveAcct();
               openRei(n);
             }),

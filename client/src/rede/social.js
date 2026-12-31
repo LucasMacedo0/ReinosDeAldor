@@ -10,7 +10,7 @@ import { api, cloudFlush, cloudSave } from '../servicos/nuvem.js';
 import { CLASSES } from '../dados/classes/base.js';
 import { MONSTERS } from '../dados/monstros.js';
 import { RARITIES, MATS, matNome } from '../dados/itens.js';
-import { dgNova, rarAte } from '../dados/dungeons/niveis.js';
+import { dgNova } from '../dados/dungeons/niveis.js';
 import { DUNGEONS, dgCaverna } from '../dados/dungeons/dungeons.js';
 import { RUN, MONS, now, P, MAP, $set_MONS, TX, CORPSES, $set_goal } from '../core/estado.js';
 import { sfx } from '../motor/audio.js';
@@ -557,8 +557,9 @@ function wbEnd(r) {
       : {
           gold: Math.round((400 + CH.lvl * 90) * (1 + r.pct * 4)),
           fichas: r.pos === 1 ? 200 : r.pos <= 3 ? 120 : 60,
-          item: rarAte(r.pos <= 3 ? 4 : 3, CH.lvl),
+          it: r.it,
           gemas: r.pos === 1 ? 3 : 1,
+          gm: r.gm,
         },
     L = giveReward(rw);
   openWin(

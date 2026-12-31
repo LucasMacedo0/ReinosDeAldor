@@ -40,6 +40,8 @@ export const InvasaoCidade = {
           'invasao',
         ).catch(() => {});
         this.tpDe(luta, 'invasao').catch(() => {});
+        /* o ouro, as fichas e as poções do fim (ivFim, no jogo) entram na conta do servidor */
+        for (const [, a] of this.all()) if (luta.includes(a.uid)) this.doa(a.uid, 2600 + (a.lvl || 1) * 60);
         const s = JSON.stringify({ t: 'iv', k: 'fim', c, ...r });
         for (const [w, a] of this.all())
           if (a.name)

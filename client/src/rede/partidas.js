@@ -1254,6 +1254,7 @@ function raidePremio(m) {
       w = wardOf();
     rw.fichas += dez ? 2500 : 800;
     rw.gemas = dez ? 5 : 3;
+    rw.gm = m.gm;
     CH.tits = CH.tits || [];
     const ti = dez ? 'Domador do Vazio' : 'Quebra-Colosso';
     if (!CH.tits.includes(ti)) {
