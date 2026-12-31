@@ -11,4 +11,5 @@ for i in $(seq 60); do curl -s -m 2 "127.0.0.1:$PORTA/api/health" | grep -q '"ok
 cd "$ORIG"; node "$AQUI/testes.mjs" --url "http://127.0.0.1:$PORTA" --vazio "$@"; R=$?
 if [ -f "$AQUI/oficina.mjs" ]; then node "$AQUI/oficina.mjs" --url "http://127.0.0.1:$PORTA" || R=1; fi
 if [ -f "$AQUI/trapacas.mjs" ]; then node "$AQUI/trapacas.mjs" --url "http://127.0.0.1:$PORTA" || R=1; fi
+if [ -f "$AQUI/seguranca.mjs" ]; then node "$AQUI/seguranca.mjs" --url "http://127.0.0.1:$PORTA" || R=1; fi
 ER=$(grep -cE "\[ERROR\]|Uncaught|^erro " "$LOG"); echo "Erros no registro do servidor: $ER"; [ "$ER" != 0 ] && grep -E "\[ERROR\]|Uncaught|^erro " "$LOG" | sort | uniq -c | sort -rn | head -12; exit $R

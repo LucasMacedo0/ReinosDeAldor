@@ -213,6 +213,49 @@ const barra = (v, m, txt, c) =>
 const matIc = k => ic(MATS[k].i);
 /* ---------- MENU ---------- */
 let menuTab = 'jogo';
+/* senha e aparelhos (v193) */
+function openSeguranca() {
+  const campo = (id, t, ac) =>
+    `<label for="${id}">${t}</label><input id="${id}" class="inp" type="password" maxlength="128" autocomplete="${ac}" style="width:100%;margin:4px 0 10px">`;
+  openWin(
+    'Segurança da conta',
+    `<p class="mut">Nunca passe a sua senha para ninguém. Quem cuida do jogo não pede senha.</p>
+    <h4>Trocar a senha</h4>${campo('sgA', 'Senha atual', 'current-password')}${campo('sgN', 'Senha nova', 'new-password')}${campo('sgR', 'Senha nova outra vez', 'new-password')}
+    <p class="lerr" id="sgE" role="alert"></p><div class="acts"><button class="gbtn" id="sgT">Trocar a senha</button></div>
+    <h4>Outros aparelhos</h4><p class="mut">Entrou num computador que não é seu, ou desconfia que alguém usa a sua conta? Tire todos os outros de uma vez. Este continua dentro.</p><div class="acts"><button class="sbtn" id="sgS">Sair dos outros aparelhos</button></div>`,
+    {
+      after: b => {
+        const v = i => b.querySelector(i).value,
+          e = b.querySelector('#sgE'),
+          fora = n =>
+            n
+              ? `${pl(n, 'outro aparelho saiu', 'outros aparelhos saíram')} da conta.`
+              : 'Nenhum outro aparelho estava na conta.';
+        b.querySelector('#sgT').onclick = async x => {
+          e.textContent = '';
+          if (v('#sgN') !== v('#sgR')) return void (e.textContent = 'As senhas novas não são iguais.');
+          x.target.disabled = true;
+          try {
+            const r = await api('senha', { method: 'POST', body: { atual: v('#sgA'), nova: v('#sgN') } });
+            alertWin('Senha trocada. ' + fora(r.n));
+          } catch (er) {
+            e.textContent = er.message;
+            x.target.disabled = false;
+          }
+        };
+        b.querySelector('#sgS').onclick = async x => {
+          x.target.disabled = true;
+          try {
+            alertWin(fora((await api('sairtodos', { method: 'POST' })).n));
+          } catch (er) {
+            e.textContent = er.message;
+          }
+          x.target.disabled = false;
+        };
+      },
+    },
+  );
+}
 $set_openMenu(function (tab) {
   if (typeof tab === 'string') menuTab = tab;
   const liga = (id, n, on, d) =>
@@ -273,7 +316,7 @@ $set_openMenu(function (tab) {
       .join(
         '',
       )}</div><div class="acts">${ehCel() ? '' : '<button class="gbtn" id="oKeys">Mudar as teclas</button>'}<button class="sbtn" id="oTut">Rever o tutorial</button></div>`,
-    conta: `<div class="nper"><canvas id="mFig" width="128" height="128"></canvas><div><b>${esc(CH.name)}</b><span>${CLASSES[CH.cls].nome} · nível ${fmt(CH.lvl)}</span><small>Poder ${fmt(power(CH))}</small></div></div><div class="ngrid">${atl('hourglass', 'Salvar agora', 'guarda o progresso', 'oSave')}${atl('male', 'Trocar personagem', 'voltar para a lista', 'oChars')}${installEvt ? atl('castle', 'Instalar o jogo', 'abre como aplicativo', 'oInst') : ''}${atl('dungeon-gate', 'Sair da conta', '', 'oOut', 'verm')}</div>`,
+    conta: `<div class="nper"><canvas id="mFig" width="128" height="128"></canvas><div><b>${esc(CH.name)}</b><span>${CLASSES[CH.cls].nome} · nível ${fmt(CH.lvl)}</span><small>Poder ${fmt(power(CH))}</small></div></div><div class="ngrid">${atl('hourglass', 'Salvar agora', 'guarda o progresso', 'oSave')}${atl('male', 'Trocar personagem', 'voltar para a lista', 'oChars')}${installEvt ? atl('castle', 'Instalar o jogo', 'abre como aplicativo', 'oInst') : ''}${ACCT && ACCT.online ? atl('visored-helm', 'Segurança', 'senha e aparelhos', 'oSeg') : ''}${atl('dungeon-gate', 'Sair da conta', '', 'oOut', 'verm')}</div>`,
   };
   openWin(
     'Menu',
@@ -384,6 +427,7 @@ $set_openMenu(function (tab) {
           $set_RUN(null);
           bootChars();
         });
+        q('#oSeg', openSeguranca);
         q('#oOut', async () => {
           saveAcct();
           if (ACCT && ACCT.online) {

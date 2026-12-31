@@ -405,6 +405,22 @@ export function confere(c, ant, b, now, o) {
       duro = 1;
     }
   }
+  /* v193: o Lendário que já virou Mítico sai quando o Mítico aparece. b.mf = os que já foram gastos assim (livro.js não aceita de novo) */
+  if (Array.isArray(o.mz) && o.mz.length) {
+    const U = new Set(itensDe(c).map(i => i.uid)),
+      foi = new Set(Array.isArray(b.mf) ? b.mf : []);
+    for (const [k, filho] of o.mz) if (U.has(filho)) foi.add(k);
+    b.mf = [...foi].slice(-120);
+    const fica = i => !i || !(i.r === 4 && foi.has(i.uid + '|' + i.slot)) || (gastoM++, false);
+    let gastoM = 0;
+    for (const k in c.eq) if (!fica(c.eq[k])) delete c.eq[k];
+    c.inv = c.inv.filter(fica);
+    if (c.house && Array.isArray(c.house.chest)) c.house.chest = c.house.chest.filter(fica);
+    if (gastoM) {
+      F.push(['item', `${gastoM} Lendário(s) que já tinha(m) virado Mítico`, 1]);
+      duro = 1;
+    }
+  }
   /* itens raros novos */
   const tinha = new Map();
   const velhos = new Map();

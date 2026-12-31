@@ -9,7 +9,7 @@ async function abreWebSocket({ req, env, url, u }) {
   const id = env.WORLD.idFromName('aldor'),
     stub = env.WORLD.get(id);
   const fwd = new URL(req.url);
-  fwd.search = `?uid=${u.id}&login=${encodeURIComponent(u.login)}&adm=${(await isAdmin(env, u)) ? 1 : 0}`;
+  fwd.search = `?uid=${u.id}&login=${encodeURIComponent(u.login)}&adm=${(await isAdmin(env, u)) ? 1 : 0}&s=${u.token.slice(0, 16)}`;
   return stub.fetch(new Request(fwd, req));
 }
 

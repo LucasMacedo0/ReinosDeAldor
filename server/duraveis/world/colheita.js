@@ -133,19 +133,20 @@ export const Colheita = {
       ev = await eventoDe(this.env),
       lvl = Math.max(1, a.lvl || 1),
       loc = { id: p, f: SOLTOS.has(p) ? 1 : ONDE[1] },
+      ate = a.party ? lvl * 1.1 + 8 : lvl * 1.05 + 3, // até que nível de lugar alcança. Sozinho a folga é só a do nível que ainda não salvou
       torre = p === 'torre',
       mina = MINA(p),
       tab = k => proprio(ed, k) || proprio(DGN, k);
     /* v183: o andar vem do jogo. Vale até onde o nível do personagem alcança (a mesma folga do salvamento): em grupo a força não é
        conferida, e dizer "andar um milhão" rendia experiência e itens de um milhão */
     if (!torre && !mina && tab(p)) {
-      loc.f = Math.max(1, Math.min(loc.f | 0, andarMax(p, lvl * 1.1 + 8, ed)));
+      loc.f = Math.max(1, Math.min(loc.f | 0, andarMax(p, ate, ed)));
     } else if (p === 'natal') loc.f = Math.min(loc.f, lvl + 50);
     const T = torre ? { q: null, L: lvl, dif: 1, forca: 1 } : lugar(loc, lvl, tab);
     if (!T) return nada;
     /* dungeon mexida pelo ADM tem nível por andar: vale o que o jogo diz, até onde o personagem alcança */
     const livre = !!(proprio(ed, p) && ed[p][2] === true),
-      Lm = livre ? cl(m.nv, 1, lvl * 1.1 + 10) : torre || mina ? lvl : T.q ? Math.min(T.L, lvl * 1.1 + 10) : T.L; // levado por um amigo a uma dungeon acima do nível dele: ganha como quem é do seu nível
+      Lm = livre ? cl(m.nv, 1, lvl * 1.1 + 10) : torre || mina ? lvl : T.q ? Math.min(T.L, ate + 2) : T.L; // levado por um amigo a uma dungeon acima do nível dele: ganha como quem é do seu nível
     /* ritmo: quantos monstros destes o herói derruba por segundo */
     /* ajuda de amigo é de quem está na mesma dungeon em grupo ("g:quem abriu:andar") e tem pelo menos metade do nível dos monstros.
        Uma segunda conta parada na praça valia como grupo */
@@ -236,7 +237,7 @@ export const Colheita = {
           p,
           itens,
           livre,
-          alto: andarMax(p, lvl * 1.1 + 8, ed),
+          alto: andarMax(p, ate, ed),
           f,
           Lm,
           M,

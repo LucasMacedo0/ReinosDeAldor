@@ -66,6 +66,13 @@ export const Livro = {
         it.ref = Math.min(it.ref || 0, rf[k][1]);
       } else if (!g && (!salvo || nucleo(salvo) !== nucleo(it))) return { e: 'salva' };
     }
+    /* v193: um Lendário vira um Mítico só. Pedir outra vez com o mesmo devolve o mesmo Mítico (a resposta pode ter se perdido), e depois
+       que ele já apareceu no salvamento o Lendário não vale mais. Antes, dez pedidos com o mesmo Lendário davam dez Míticos */
+    const fk = m.k === 'mit' ? `mz${a.uid}:${a.cid}` : '',
+      lk = it && `${it.uid}|${it.slot}`,
+      FJ = fk ? (await this.ctx.storage.get(fk)) || {} : {};
+    if (fk && ((s.b || {}).mf || []).includes(lk)) return { e: 'item' };
+    if (fk && Object.hasOwn(FJ, lk)) return structuredClone(FJ[lk]);
     /* o nível que o servidor aceita desta pessoa agora: pode ter subido desde o último salvamento */
     const nv = Math.max(r.lvl, Math.min(a.lvl || 1, Math.ceil(r.lvl * 1.06 + 12)));
     const antes = it ? vItem(it) + vRef(it) + vMit(it) : 0;
@@ -78,15 +85,30 @@ export const Livro = {
       subiu = Math.round(val(q.it) - antes);
     let custo = 0;
     for (const k in q.custo) custo += q.custo[k] * (k === 'gold' ? 1 : vMat(k, r.lvl));
+    const meus = new Set(itensDe(c).map(i => `${i.uid}|${i.slot}`)),
+      mz = fk ? [...(Array.isArray(s.mz) ? s.mz : []), [lk, q.it.uid]].slice(-80) : null;
     const sel = parseInt(q.it.g, 36), // o momento vem antes do ponto
       novo = Object.entries({ ...rf, [`${q.it.uid}|${q.it.slot}`]: [sel, q.it.ref || 0] })
         .sort((x, y) => y[1][0] - x[1][0])
-        .slice(0, 60);
+        /* os 60 últimos e os de todo item que a pessoa ainda tem: refinar 60 peças baratas apagava a marca de uma que tinha caído, e a versão
+           de antes da queda voltava a valer */
+        .filter(([k], i) => i < 60 || (i < 500 && meus.has(k)));
     await this.env.DB.prepare(
-      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.rf', json(?), '$.rg', COALESCE(json_extract(srv, '$.rg'), 0) + ?, '$.rv', COALESCE(json_extract(srv, '$.rv'), 0) + ?) WHERE user_id = ? AND id = ? AND deleted = 0",
+      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.rf', json(?), '$.rg', COALESCE(json_extract(srv, '$.rg'), 0) + ?, '$.rv', COALESCE(json_extract(srv, '$.rv'), 0) + ?, '$.mz', json(COALESCE(?, json_extract(srv, '$.mz'), '[]'))) WHERE user_id = ? AND id = ? AND deleted = 0",
     )
-      .bind(JSON.stringify(Object.fromEntries(novo)), Math.round(custo), subiu, a.uid, a.cid)
+      .bind(
+        JSON.stringify(Object.fromEntries(novo)),
+        Math.round(custo),
+        subiu,
+        mz ? JSON.stringify(mz) : null,
+        a.uid,
+        a.cid,
+      )
       .run();
+    if (fk) {
+      const L = Object.entries({ ...FJ, [lk]: q }).slice(-40);
+      await this.ctx.storage.put(fk, Object.fromEntries(L));
+    }
     return q;
   },
   /* o que caiu enquanto o jogo estava fechado: até 40 itens, uma vez por volta */

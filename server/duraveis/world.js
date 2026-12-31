@@ -107,6 +107,7 @@ export class World extends DurableObject {
     const me = {
       uid: +u.searchParams.get('uid'),
       login: clip(u.searchParams.get('login'), 20),
+      ses: clip(u.searchParams.get('s'), 16),
       adm: u.searchParams.get('adm') === '1',
       name: '',
       map: '',

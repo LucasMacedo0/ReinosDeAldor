@@ -485,7 +485,7 @@ function gRecv(m) {
       break; // vida e lugar de quem está no grupo
     case 'open': {
       d.f = Math.floor(+d.f);
-      if (!(d.f >= 1 && d.f <= 1e9) || typeof d.d !== 'string' || typeof d.key !== 'string') break;
+      if (!(d.f >= 1 && d.f <= 1e9) || typeof d.d !== 'string' || typeof d.key !== 'string' || d.d in {}) break;
       if (OL.dg || (MAP && MAP.arena)) {
         log(`${m.name} entrou numa dungeon com o grupo. Saia de onde está e use /grupo para entrar junto.`, 'b');
         GDG.lastOpen = { ...d, host: m.from, hostName: m.name };

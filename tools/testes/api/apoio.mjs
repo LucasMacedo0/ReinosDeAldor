@@ -18,8 +18,8 @@ export class Cliente {
   /* cada cliente finge um endereço diferente: assim o limite de cadastros por hora não atrapalha */
   constructor(nome, ip) { this.nome = nome; this.ip = ip || `10.${Math.random() * 250 | 0}.${Math.random() * 250 | 0}.${1 + Math.random() * 250 | 0}`; this.ck = '' }
   async cru(m, p, corpo, h = {}) {
-    const r = await fetch(URL0 + p, { method: m, redirect: 'manual', headers: { 'cf-connecting-ip': this.ip, ...(this.ck ? { cookie: this.ck } : {}), ...(m === 'GET' ? {} : { 'x-aldor': '1' }), ...h }, body: corpo });
-    const sc = r.headers.get('set-cookie'); if (sc) { this.ultCookie = sc; const v = sc.split(';')[0]; this.ck = v.endsWith('=') ? '' : v } return r;
+    const r = await fetch(URL0 + p, { method: m, redirect: 'manual', headers: { 'cf-connecting-ip': this.ip, ...(this.ck || this.marca ? { cookie: [this.ck, this.marca && 'aldor_d=' + this.marca].filter(Boolean).join('; ') } : {}), ...(m === 'GET' ? {} : { 'x-aldor': '1' }), ...h }, body: corpo });
+    for (const sc of r.headers.getSetCookie()) { const v = sc.split(';')[0]; if (v.startsWith('aldor_d=')) { this.marca = v.slice(8); continue } this.ultCookie = sc; this.ck = v.endsWith('=') ? '' : v } return r;
   }
   /* devolve { st, d, h } e guarda o formato da resposta em R.http[rótulo] */
   async api(m, p, o, rot) {

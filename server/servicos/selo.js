@@ -21,7 +21,7 @@ async function chaveDe(env) {
   );
   return CHAVE;
 }
-async function mac(env, t) {
+export async function mac(env, t) {
   const b = new Uint8Array(await crypto.subtle.sign('HMAC', await chaveDe(env), new TextEncoder().encode(t)));
   return btoa(String.fromCharCode(...b.subarray(0, 12)))
     .replace(/\+/g, '-')

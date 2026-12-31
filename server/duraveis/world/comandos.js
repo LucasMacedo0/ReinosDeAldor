@@ -187,6 +187,17 @@ const comandos = {
     return r({ n: L.length });
   },
   /* a conta ganhou ou perdeu o ADM: quem já está conectado muda na hora */
+  /* trocou a senha ou saiu de todos os aparelhos: quem está jogando por outra sessão cai */
+  async sessao({ o, L, r }) {
+    for (const [ws, a] of L)
+      if (a.uid === o.uid && a.ses !== o.fica) {
+        try {
+          ws.close(4004, 'sessão encerrada');
+        } catch (e) {}
+        await this.gone(ws);
+      }
+    return r({ ok: 1 });
+  },
   /* a conta acabou de passar do limite do anti-cheat */
   vigia({ o, L, r }) {
     for (const [ws, a] of L) if (a.uid === o.uid) this.vigiaAvisa(ws, a);

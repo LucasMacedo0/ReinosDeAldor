@@ -10,6 +10,7 @@ import { freio } from '../limites.js';
 import { BEN, EXP_MS, G_MAX, LOJA, METAS, benCusto, brasaoOk, doaMax, ouroG, tempoG, xpG } from '../guilda.js';
 import { ofensa } from '../moderacao.js';
 import { sela } from '../selo.js';
+import { vMat } from '../conferencia/valor.js';
 import { mundo } from '../mundo-vivo.js';
 import { SAL_N, SAL_P, salao } from '../salao.js';
 import { comprasDaSemana } from './contexto.js';
@@ -178,7 +179,16 @@ async function compra({ env, u, b, m, now, one, run, ok, gid, g }) {
     );
   /* o valor comprado entra na conta do personagem, e as gemas já saem daqui: pedidas uma a uma, esbarravam no limite por dia */
   const p = { ...it[6] },
-    vale = (p.fichas || 0) * 10 + (p.matN || 0) * 500 + (p.gemas || 0) * 4000 + (p.ph || 0) * 40; // o equipamento sai assinado e não precisa de crédito em ouro
+    nv =
+      (
+        (await one('SELECT lvl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0', u.id, String(b.id || ''))) ||
+        {}
+      ).lvl || 1,
+    vale =
+      (p.fichas || 0) * 10 +
+      (p.matN || 0) * Math.max(500, p.mat ? vMat(p.mat, nv * 1.1 + 10) : 0) +
+      (p.gemas || 0) * 4000 +
+      (p.ph || 0) * 40; // o equipamento sai assinado e não precisa de crédito em ouro
   if (!p.buff && vale)
     await run(
       'INSERT INTO grants (user_id, gold, ts, cid) VALUES (?, ?, ?, ?)',

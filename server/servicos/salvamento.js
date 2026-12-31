@@ -162,6 +162,7 @@ function checkChar(c, r, now, x) {
       cassino: cas,
       selo: x.selo,
       cl: x.cl,
+      mz: srv.mz,
       vig: x.vig,
       ajuda: x.ajuda,
       amigo: x.amigo,

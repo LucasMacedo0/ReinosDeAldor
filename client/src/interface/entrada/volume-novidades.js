@@ -89,6 +89,17 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    193,
+    'Sua conta mais segura',
+    [
+      'Menu → Conta → Segurança: agora dá para trocar a senha e sair de todos os outros aparelhos de uma vez.',
+      'Quem erra a sua senha de propósito não consegue mais deixar você do lado de fora.',
+      'Senhas fáceis de adivinhar, como 12345678, não são mais aceitas em contas novas.',
+      'Minério ganho em código, quest e loja da guilda entra inteiro também nos níveis altos.',
+      'Correções de segurança na forja, no refino e nas dungeons.',
+    ],
+  ],
+  [
     192,
     'Jogo mais justo',
     [
