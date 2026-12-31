@@ -9,6 +9,7 @@ import { ARM_P, PRES_T, STORY, dgConverte, evoCusto, evoDegrau, ficha, torreConf
 import { CHAVE, clampN, num, tem } from './conferencia/base.js';
 import { chave, fixItem, itemNovo, encantou, itemVelho, itensDe } from './conferencia/itens.js';
 import { bens, bensLimpa, bensVolta, mobiliada, vVara } from './conferencia/bens.js';
+import { diaTxt } from '../../client/src/compartilhado/dias.js';
 import { limpa } from './conferencia/limpeza.js';
 import { nivelDe, xpTotal } from './conferencia/nivel.js';
 import { MINA, foraMax, matador, ritmo, xpMob } from './conferencia/ritmo.js';
@@ -94,7 +95,10 @@ export function confere(c, ant, b, now, o) {
   const R = [ritmo(fa, L0, loc, o.tab, ev, o.ajuda), ritmo(fa, L0, o.loc0, o.tab, ev, o.ajuda)],
     /* v181: o que os monstros renderam está na conta do servidor (o.cl). O ritmo do lugar só vale quando ela não veio */
     CL = o.cl ? ritmo(fa, L0, null, o.tab, ev, 0) : null,
-    rx = CL ? CL.x : Math.max(R[0].x, R[1].x),
+    xLugar = Math.max(R[0].x, R[1].x),
+    /* v187: monstro, invasão e evento já estão na conta. De fora dela sobra só o chefe do porão. Com o ritmo inteiro, ficar parado na praça
+       e escrever a experiência no salvamento rendia um nível a cada poucos minutos */
+    rx = CL ? CL.x * 0.05 : xLugar,
     P = c.prof || {},
     wb = 150 + Math.min(60, num(P.pesca && P.pesca.l)) * 9 + 0.5 * (L0 + 10), // missões, porão e baús do dia somam umas duas horas disto, e a sobra guardada cobre tudo de uma vez. Com 5, ficar parado na praça rendia mais que dungeon
     pr = P.min || {},
@@ -119,6 +123,15 @@ export function confere(c, ant, b, now, o) {
   /* v95: quem ficou sem internet manda depois, de uma vez, o que jogou: o limite cresce com o tempo que passou (até 6 horas) */
   const maxX = Math.max(rx * Math.max(150, dt), xpMob(L0) * 260 + 1500),
     maxW = Math.max(rw * Math.max(240, dt), 2500 * (L0 + 10) + 300e3);
+  /* o ouro que não passa pela conta (missões, entrada, porão, venda de peixe) cabe em quatro horas deste ritmo por dia; depois enche devagar */
+  let wbFora = 0;
+  if (CL) {
+    const dia = diaTxt(now),
+      W = b.wd && b.wd.d === dia ? b.wd : (b.wd = { d: dia, s: 0 }),
+      cheio = Math.min(dt, Math.max(0, 4 * 3600 - num(W.s)));
+    W.s = Math.round(num(W.s) + cheio);
+    wbFora = wb * (dt - cheio) * 0.8;
+  }
   if (novo) {
     b.x = maxX;
     b.w = maxW;
@@ -142,7 +155,7 @@ export function confere(c, ant, b, now, o) {
         : 0),
     C0 = ritmo(fa, L0, null, o.tab, ev, 0);
   b.x = Math.min(maxX, num(b.x) + (rx * fora + Math.min(rx, C0.x) * (1 - fora)) * dt);
-  b.w = Math.min(maxW, num(b.w) + (rw * fora + Math.min(rw, wm + wb) * (1 - fora)) * dt);
+  b.w = Math.min(maxW, num(b.w) + (rw * fora + Math.min(rw, wm + wb) * (1 - fora)) * dt - wbFora);
   if (o.cl) {
     const [ep, x, w] = o.cl,
       V = Array.isArray(b.cl) && b.cl[0] === ep ? b.cl : [ep, 0, 0];
@@ -165,8 +178,10 @@ export function confere(c, ant, b, now, o) {
   /* tempo fora: 40% do ritmo, uma vez só (vem de /api/entrar) */
   const of = clampN(o.off, 0, 12 * 3600),
     fm = of ? foraMax(fa, L0, o.loc0, o.tab, ev, o.run) : null,
-    exX = (fm ? Math.min(fm.x, rx * 0.5) : o.run && !o.run.on ? 0 : rx * 0.5) * of + (b.xo || 0),
-    exW = (fm ? Math.min(fm.w, rw * 0.5) * of + fm.i : Math.max(rw * 0.5, 0) * of) + (b.wo || 0),
+    /* jogo fechado: vale o ritmo do lugar em que ele ficou, e não o de dentro da conta (v187) */
+    wLugar = Math.max(rw, R[0].w + wb, R[1].w + wb),
+    exX = (fm ? Math.min(fm.x, xLugar * 0.5) : o.run && !o.run.on ? 0 : rx * 0.5) * of + (b.xo || 0),
+    exW = (fm ? Math.min(fm.w, wLugar * 0.5) * of + fm.i : Math.max(rw * 0.5, 0) * of) + (b.wo || 0),
     tf0 = num((ant.torre || {}).f),
     tf1 = num((c.torre || {}).f);
   /* um andar da Torre pede 50 monstros, com 14 vivos de cada vez e 4,5 s para cada um voltar: ninguém vence em menos de uns 14 s.

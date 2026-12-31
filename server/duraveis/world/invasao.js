@@ -1,6 +1,8 @@
 /* Invasão da cidade: os monstros são os mesmos para todos. */
 import { INVS, Invasao, invCidade, proxInvasao } from '../../../client/src/compartilhado/invasao-motor.js';
 
+import { monStats } from '../../regras.js';
+
 /* métodos do World */
 export const InvasaoCidade = {
   invProx() {
@@ -31,7 +33,7 @@ export const InvasaoCidade = {
         clearInterval(this.invT);
         const cids = this.ivp || new Map(); // conta → personagem que lutou
         this.inv = null;
-        this.ivc = this.ivp = null;
+        this.ivc = this.ivp = this.ivx = null;
         const luta = r.L.filter(q => q.d >= 1).map(q => q.id); // d = parte do dano, em %
         this.festaGrande(
           luta.map(u => [u, cids.get(u)]),
@@ -61,7 +63,7 @@ export const InvasaoCidade = {
 
 /* mensagens que chegam do jogo ("this" é o World; a = dados do jogador; save grava o que mudou) */
 export const mensagensInvasao = {
-  ivh({ a, m, t }) {
+  ivh({ a, m, t, save }) {
     if (!this.inv || !a.name || a.fan || !this.podeEvento(a) || a.map !== 'c:' + this.invC || !Array.isArray(m.L))
       return;
     this.ivc = this.ivc || new Map();
@@ -73,13 +75,22 @@ export const mensagensInvasao = {
     /* rajada de 120 num segundo; sem parar, 45 por segundo */
     c.v = Math.min(240, c.v + ((t - c.u) / 1000) * 45);
     c.u = t;
+    let xp = 0;
     for (const [id, d] of m.L.slice(0, 26).filter(Array.isArray)) {
       const q = this.inv.M.get(+id);
       if (!q || Math.max(Math.abs(a.x - q.x), Math.abs(a.y - q.y)) > 24) continue; // monstro do outro lado da cidade
       const v = Math.max(0, Math.min(+d || 0, 25, 120 - c.d, c.v));
       c.d += v;
       c.v -= v;
-      if (v) this.inv.golpe(a.uid, a.name, +id, v, t);
+      if (!v) continue;
+      this.inv.golpe(a.uid, a.name, +id, v, t);
+      /* v187: a experiência deste monstro entra na conta do servidor na primeira vez que a pessoa acerta nele (é como o jogo paga) */
+      const X = (this.ivx = this.ivx || new Map()),
+        eu = X.get(a.uid) || new Set();
+      if (eu.has(+id)) continue;
+      eu.add(+id);
+      X.set(a.uid, eu);
+      xp += monStats(q.key, Math.max(1, a.lvl || 1), !!q.b).xp * (q.b ? 4 : 1) * 1.05;
     }
     if (c.d) {
       this.ejMarca(a, t);
@@ -87,5 +98,9 @@ export const mensagensInvasao = {
       if (!this.ivp.has(a.uid)) this.ivp.set(a.uid, a.cid || '');
     }
     this.ivc.set(a.uid, c);
+    if (xp > 0 && a.cid) {
+      a.cl = a.cl ? [a.cl[0], a.cl[1] + xp, a.cl[2]] : [Math.random().toString(36).slice(2, 10), xp, 0];
+      save();
+    }
   },
 };

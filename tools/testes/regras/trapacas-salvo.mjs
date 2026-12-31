@@ -1,6 +1,8 @@
 /* v158: cada trapaça pelo salvamento tem dois lados aqui: quem inventa perde, quem pagou não perde nada.
    npx esbuild tools/testes/regras/trapacas-salvo.mjs --bundle --platform=node --format=esm --external:cloudflare:workers --outfile=/tmp/le.mjs && node /tmp/le.mjs */
 import { saveAccount } from '../../../server/servicos/salvamento.js';
+import { confere } from '../../../server/servicos/conferencia.js';
+import { andarMax, DGN } from '../../../server/servicos/progresso.js';
 import { petCusto, wheelFor } from '../../../server/regras.js';
 import { lookLimpo } from '../../../server/comum/texto.js';
 import { Sobrevivencia, SV } from '../../../client/src/compartilhado/sobrevivencia-motor.js';
@@ -347,6 +349,43 @@ ok(SV.golpe > 0.8, 'golpear não trava o passo');
   ok(!r.mats.presente, 'presente roubado não aparece longe da Oficina Gelada');
   r = await salva(heroi({ loc: { id: 'natal', f: 1 } }), c => (c.mats.presente = 50), 0, srv);
   ok(r.mats.presente === 50, 'na Oficina Gelada o presente entra normalmente');
+}
+/* v187: parado na praça, escrevendo experiência e ouro no salvamento, um dia inteiro */
+{
+  const base = { tab: k => DGN[k], andarMax: (k, l) => andarMax(k, l), ev: {}, cl: ['a', 0, 0], ajuda: 0 },
+    b = {},
+    t0 = Date.UTC(2027, 0, 5, 12);
+  let c = heroi({ lvl: 100, gold: 0, dung: {} });
+  for (let i = 0; i < 144; i++) {
+    const n = structuredClone(c);
+    n.lvl += 5;
+    n.gold += 1e7;
+    confere(n, c, b, t0 + i * 600e3, { ...base });
+    c = n;
+  }
+  ok(c.lvl < 150, 'um dia parado inventando experiência rende pouco: nível 100 → ' + c.lvl);
+  ok(c.gold < 1.2e7, 'e pouco ouro: ' + Math.round(c.gold));
+}
+/* jogo fechado: o que o jogo calcula para duas horas numa dungeon do nível dele entra inteiro */
+{
+  const agora = Date.now(),
+    a = heroi({ lvl: 1900, gold: 0, dung: { covil: 10 } }),
+    c = structuredClone(a),
+    b = { t: agora - 20e3, x: 0, w: 0, cl: ['a', 0, 0] };
+  c.lvl = 1935;
+  c.gold = 6e6;
+  confere(c, a, b, agora, {
+    tab: k => DGN[k],
+    andarMax: (k, l) => andarMax(k, l),
+    ev: {},
+    cl: ['a', 0, 0],
+    ajuda: 2, // o herói deste teste está sem equipamento: conta com o grupo
+    loc0: { id: 'covil', f: 10 },
+    off: 7200,
+    run: { on: 1, x: 0, k: 0, n: 0 },
+  });
+  ok(c.lvl === 1935, 'ganho com o jogo fechado entra inteiro: nível ' + c.lvl);
+  ok(c.gold === 6e6, 'e o ouro também: ' + c.gold);
 }
 console.log(mal ? `${mal} falharam` : 'tudo certo');
 process.exit(mal ? 1 : 0);

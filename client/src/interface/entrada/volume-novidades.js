@@ -89,6 +89,15 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    187,
+    'Ganhos conferidos',
+    [
+      'A experiência da invasão agora entra na conta do servidor.',
+      'O ganho com o jogo fechado passa a valer pelo ritmo da dungeon em que o herói ficou, sem ser cortado.',
+      'Se o jogo for atualizado enquanto você luta, o que você acabou de ganhar não se perde.',
+    ],
+  ],
+  [
     186,
     'Viagem mais rápida',
     [

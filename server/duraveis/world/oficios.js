@@ -127,6 +127,10 @@ export const Oficios = {
       const b = x[1];
       b.cl = b.cl ? [b.cl[0], b.cl[1], b.cl[2] + vw] : [Math.random().toString(36).slice(2, 10), 0, vw];
       x[0].serializeAttachment(b);
+      if (vw > 0 && t - (q.gt || 0) > 6000) {
+        q.gt = t; // vai para o disco, como a conta dos monstros (colheita.js)
+        await this.ctx.storage.put(`cl${a.uid}:${a.cid}`, { cl: b.cl, t });
+      }
     }
     return { d };
   },

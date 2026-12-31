@@ -62,6 +62,12 @@ export const mensagensColheita = {
       a.cl[2] += r.vw;
     } else a.cl = [r.ep[0], r.vx, r.vw];
     save();
+    /* v187: a conta vai para o disco de tempos em tempos. Quando o jogo era atualizado, a conexão caía sem aviso e o que veio depois do último
+       salvamento sumia da conta: a pessoa perdia a experiência e os itens desses segundos */
+    if (r.vx + r.vw > 0 && t - (q.gt || 0) > 6000) {
+      q.gt = t;
+      await this.ctx.storage.put(`cl${a.uid}:${a.cid}`, { cl: a.cl, t });
+    }
     q.r = { t: 'mtr', i: id, ...r.d };
     this.send(ws, q.r);
   },
