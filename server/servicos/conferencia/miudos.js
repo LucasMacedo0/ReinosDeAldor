@@ -616,7 +616,8 @@ function resto(c, ant, now, antes) {
 export function miudos(c, ant, b, now, antes, off, fa, dado = {}) {
   /* arredondar o ouro e jogar fora sobra não é correção: não faz o jogo recarregar o personagem a cada salvamento */
   arredonda(c);
-  const j0 = canon(c),
+  /* o livro de monstros é acertado em silêncio: recarregar o personagem por causa dele dava um tranco no jogo */
+  const j0 = canon({ ...c, best: 0 }),
     dr = antes ? clampN((now - antes) / 1000, 0, 6 * 3600) : 600;
   resto(c, ant, now, antes);
   const n = contadores(c, ant, b, dr, off);
@@ -628,5 +629,5 @@ export function miudos(c, ant, b, now, antes, off, fa, dado = {}) {
   casa(c, ant);
   horta(c, ant);
   aparencia(c, ant);
-  return canon(c) !== j0;
+  return canon({ ...c, best: 0 }) !== j0;
 }

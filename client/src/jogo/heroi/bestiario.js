@@ -1,6 +1,7 @@
 import '../eventos/viajante.js'; // ordem de carga
 import { fmt, esc } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
+import { MONS } from '../../core/estado.js';
 import { MONSTERS } from '../../dados/monstros.js';
 import { DUNGEONS } from '../../dados/dungeons/dungeons.js';
 import { TIT_LIVRO } from '../../compartilhado/titulos-livro.js';
@@ -39,11 +40,15 @@ const completa = p => p.mons.every(k => livro()[k] > 0);
 /* conta a derrota (só monstro de verdade: fantoche, totem e chefe do mundo ficam de fora) */
 const killMon0 = killMon;
 $set_killMon(function (m) {
-  const antes = m && m.hp;
+  const antes = m && m.hp,
+    n0 = CH && CH.kills;
   const r = killMon0(m);
   /* uma vez por monstro; em grupo, quem entrou conta quando dá o golpe final no seu jogo */
   if (CH && m && m.key && MONSTERS[m.key] && !m.dummy && !m.totem && !m.wb && !m._lv && !(antes > 0)) {
     m._lv = 1;
+    /* na Torre e em outras lutas o monstro entrava no livro e não na conta de derrotados. O servidor compara as duas: tirava do livro e
+       recarregava o personagem a cada salvamento */
+    if (CH.kills === n0 && !MONS.includes(m)) CH.kills++;
     const B = livro(),
       novo = !B[m.key];
     B[m.key] = (B[m.key] || 0) + 1;

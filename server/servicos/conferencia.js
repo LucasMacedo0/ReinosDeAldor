@@ -140,6 +140,13 @@ export function confere(c, ant, b, now, o) {
     b.f = 5;
     b.h = 10;
   }
+  /* a caixinha cresce com o nível, mas enchia devagar: quem subia rápido e recebia as missões da semana perdia metade do ouro delas. Agora
+     cada nível novo já traz a sua parte */
+  if (b.lw != null && L0 > num(b.lw)) {
+    b.w = num(b.w) + 2500 * (L0 - num(b.lw));
+    b.x = num(b.x) + 60 * Math.max(0, xpMob(L0) - xpMob(Math.max(1, num(b.lw))));
+  }
+  b.lw = L0;
   /* v155: o tempo dentro de um evento não rende como dungeon (o prêmio do evento chega à parte, pelos grants) */
   const ej = Array.isArray(o.ej) ? o.ej.map(num) : [0, 0],
     antes = num(b.t),

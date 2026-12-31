@@ -88,6 +88,14 @@ setInterval(() => {
 
 /* ---------- novidades ---------- */
 const NOVIDADES = [
+  [
+    189,
+    'Livro de monstros e missões',
+    [
+      'Corrigido: lutar na Torre dava pequenos trancos e apagava monstros do Livro. Agora eles também contam como derrotados.',
+      'Corrigido: quem subia de nível rápido podia perder parte do ouro das missões da semana.',
+    ],
+  ],
   [188, 'Arena', ['Corrigido: sair da arena com um tiro ainda no ar fazia o jogo tropeçar num erro.']],
   [
     187,
