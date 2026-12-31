@@ -250,3 +250,31 @@ export function prazos(c, ant, b, now, antes) {
   if (antes) m.push(fazenda(c, ant, antes, now), missoes(c, ant, b, now), favor(c, ant, b, now));
   return m.some(Boolean);
 }
+
+/* v191: quanto valem, em ouro, os prêmios recebidos desde o salvamento anterior: missões do dia e da semana, entrada e rei. O servidor sabe
+   a conta de cada um, então eles entram inteiros, sem gastar a folga do que não tem registro. Chamar depois de conferir as missões */
+export function premios(c, ant, b, now) {
+  const lvl = Math.max(1, num(c.lvl)),
+    dias = [diaTxt(now), diaTxt(now - DIA)],
+    sems = [semTxt(now), semTxt(now - 7 * DIA)],
+    um = Math.floor(150 + lvl * 35),
+    novos = (campo, chave, valem, n, max) => (n > 0 ? n - conta(b, campo, chave, valem, n, max) : 0);
+  let v = 0;
+  if (c.daily && typeof c.daily === 'object')
+    v += um * novos('pd', c.daily.day, dias, recebidas(c.daily, obj(ant.daily), 'day'), 4);
+  if (c.weekly && typeof c.weekly === 'object')
+    v += um * 8 * novos('ps', c.weekly.week, sems, recebidas(c.weekly, obj(ant.weekly), 'week'), 3);
+  const L = obj(c.login),
+    A = obj(ant.login);
+  if (L.claimed && !(A.claimed && A.last === L.last))
+    v += (300 + lvl * 50) * (num(L.streak) === 4 ? 2 : 1) * novos('pl', L.last, dias, 1, 1);
+  for (const k of REIS) {
+    const q = obj(obj(c.mrei)[k]),
+      a = obj(obj(ant.mrei)[k]);
+    if (num(q.ac) === 2 && !(num(a.ac) === 2 && a.d === q.d))
+      v += (Math.round(1500 + lvl * 140) + 800) * novos('pr' + k[0], q.d, dias, 1, 1);
+    const P0 = lista(obj(ant.favorP)[k]);
+    for (const i of lista(obj(c.favorP)[k])) if (!P0.includes(i)) v += [2000, 0, 15000][i] || 0;
+  }
+  return v;
+}

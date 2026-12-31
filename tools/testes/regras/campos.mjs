@@ -1028,13 +1028,13 @@ await passa(
       : [g.ward, g.fichas],
 );
 await passa(
-  'encantar troca o nome do item e fica',
+  'encantar sem a assinatura do servidor volta ao que era',
   c => {
     c.gold -= 3e5;
     c.inv[0].aff = [{ stat: 'def', v: 4, n: 'da Muralha' }];
     c.inv[0].name = 'Elmo de Ferro da Muralha';
   },
-  g => (g.inv[0].name === 'Elmo de Ferro da Muralha' ? 0 : g.inv[0]),
+  g => (g.inv[0].aff[0].stat === 'hp' ? 0 : g.inv[0]),
 );
 await passa(
   'ouro quebrado é só arredondado',

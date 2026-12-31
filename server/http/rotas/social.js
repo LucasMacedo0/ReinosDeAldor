@@ -442,7 +442,7 @@ async function usaCodigo({ req, env, u }) {
       (rw.fichas || 0) * 10 +
       (rw.matN || 0) * 500 +
       (rw.gemas || 0) * 4000 +
-      (rw.item != null ? 2e6 : 0) +
+      (rw.item === 5 ? 2e6 : 0) + // só o Mítico: os outros saem assinados, e o valor deles não gasta o limite
       (rw.item === 5
         ? 2e5 +
           1500 *

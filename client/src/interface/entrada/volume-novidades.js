@@ -89,6 +89,15 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    191,
+    'Prêmios garantidos',
+    [
+      'Missões do dia e da semana, prêmio de entrada e missão do rei agora entram sempre inteiros, mesmo recebidos todos de uma vez.',
+      'O servidor passou a calcular os bônus de experiência, ouro e sorte de cada um. Poção, casa, guilda e equipamento continuam valendo igual.',
+      'Correções de segurança na loja da guilda e no chefe da cidade.',
+    ],
+  ],
+  [
     190,
     'Prêmios que não chegavam',
     [

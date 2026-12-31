@@ -330,7 +330,7 @@ ok(SV.golpe > 0.8, 'golpear não trava o passo');
     },
   });
   r = await salva(tres, c => (c.pets.itens = [peca('b4', 3, 0)]));
-  ok(r.gold === tres.gold && r.pets.itens.length === 1, 'fundir três peças de pet não custa nada a mais');
+  ok(r.gold === tres.gold && !r.pets.itens.length, 'peça de pet fundida sem a assinatura do servidor não entra');
   const L = lookLimpo({ hairC: '"><img>', skin: '#aabbcc', tt: 'x<b>' });
   ok(
     L.hairC === '#808080' && L.skin === '#aabbcc' && !/[<>]/.test(L.tt),

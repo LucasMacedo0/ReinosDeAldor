@@ -178,12 +178,7 @@ async function compra({ env, u, b, m, now, one, run, ok, gid, g }) {
     );
   /* o valor comprado entra na conta do personagem, e as gemas já saem daqui: pedidas uma a uma, esbarravam no limite por dia */
   const p = { ...it[6] },
-    vale =
-      (p.fichas || 0) * 10 +
-      (p.matN || 0) * 500 +
-      (p.gemas || 0) * 4000 +
-      (p.item != null ? 2e6 : 0) +
-      (p.ph || 0) * 20;
+    vale = (p.fichas || 0) * 10 + (p.matN || 0) * 500 + (p.gemas || 0) * 4000 + (p.ph || 0) * 40; // o equipamento sai assinado e não precisa de crédito em ouro
   if (!p.buff && vale)
     await run(
       'INSERT INTO grants (user_id, gold, ts, cid) VALUES (?, ?, ?, ?)',

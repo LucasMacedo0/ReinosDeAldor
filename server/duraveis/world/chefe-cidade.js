@@ -166,11 +166,19 @@ export const ChefeCidade = {
       return;
     }
     if (win) {
-      const st = rank
-        .slice(0, 60)
-        .map(x =>
-          this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)').bind(x.id, 5e6, Date.now()),
-        );
+      /* o valor do prêmio de cada um (wbend, no jogo): ouro, fichas e gemas. Eram 5 milhões para todos, bem mais do que se ganha */
+      const nv = new Map(this.all().map(([, a]) => [a.uid, a.lvl || 1])),
+        st = rank
+          .slice(0, 60)
+          .filter(x => nv.has(x.id))
+          .map((x, i) =>
+            this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts, cid) VALUES (?, ?, ?, ?)').bind(
+              x.id,
+              Math.round((400 + nv.get(x.id) * 1.1 * 90 + 900) * (1 + (x.d / tot) * 4)) + 2000 + (i ? 4000 : 12000),
+              Date.now(),
+              (b.dmg[x.id] || {}).c || null,
+            ),
+          );
       if (st.length)
         try {
           await this.env.DB.batch(st);

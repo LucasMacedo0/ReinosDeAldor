@@ -13,7 +13,7 @@ import { diaTxt } from '../../client/src/compartilhado/dias.js';
 import { limpa } from './conferencia/limpeza.js';
 import { nivelDe, xpTotal } from './conferencia/nivel.js';
 import { MINA, foraMax, matador, ritmo, xpMob } from './conferencia/ritmo.js';
-import { prazos } from './conferencia/prazos.js';
+import { prazos, premios } from './conferencia/prazos.js';
 import { efeitos } from './conferencia/efeitos.js';
 import { petPecas } from './conferencia/pet-pecas.js';
 import { miudos } from './conferencia/miudos.js';
@@ -100,7 +100,7 @@ export function confere(c, ant, b, now, o) {
        e escrever a experiência no salvamento rendia um nível a cada poucos minutos */
     rx = CL ? CL.x * 0.05 : xLugar,
     P = c.prof || {},
-    wb = 150 + Math.min(60, num(P.pesca && P.pesca.l)) * 9 + 0.5 * (L0 + 10), // missões, porão e baús do dia somam umas duas horas disto, e a sobra guardada cobre tudo de uma vez. Com 5, ficar parado na praça rendia mais que dungeon
+    wb = (CL ? 25 : 150) + Math.min(60, num(P.pesca && P.pesca.l)) * 2 + (CL ? 0.25 : 0.5) * (L0 + 10), // missões, porão e baús do dia somam umas duas horas disto, e a sobra guardada cobre tudo de uma vez. Com 5, ficar parado na praça rendia mais que dungeon
     pr = P.min || {},
     pl = Math.min(num(pr.l) || 1, (num(((ant.prof || {}).min || {}).l) || 1) + 10),
     pk = pic(ant),
@@ -119,18 +119,21 @@ export function confere(c, ant, b, now, o) {
           (pl >= 25 ? vMat('ouro', L0) * 0.05 : 0),
         mina ? 1.4 * (mina >= 9 ? vMat('adamantita', L0) : mina >= 6 ? vMat('mitril', L0) : vMat('ouro', L0)) : 0,
       ),
-    rw = Math.max(CL ? 0 : Math.max(R[0].w, R[1].w), CL && !c.afkMine && !ant.afkMine ? 0 : wm) + wb;
+    rw = Math.max(CL ? 0 : Math.max(R[0].w, R[1].w, wm)) + wb, // com a conta do servidor, o minério de quem está jogando já vem nela
+    wmFora = ant.afkMine ? wm / (mina ? 3 : 1) : 0; // mineração com o jogo fechado: só a pedreira da cidade
   /* v95: quem ficou sem internet manda depois, de uma vez, o que jogou: o limite cresce com o tempo que passou (até 6 horas) */
   const maxX = Math.max(rx * Math.max(150, dt), xpMob(L0) * 260 + 1500),
     maxW = Math.max(rw * Math.max(240, dt), 2500 * (L0 + 10) + 300e3);
   /* o ouro que não passa pela conta (missões, entrada, porão, venda de peixe) cabe em quatro horas deste ritmo por dia; depois enche devagar */
-  let wbFora = 0;
+  let wbFora = 0,
+    wbMais = 0;
   if (CL) {
     const dia = diaTxt(now),
       W = b.wd && b.wd.d === dia ? b.wd : (b.wd = { d: dia, s: 0 }),
       cheio = Math.min(dt, Math.max(0, 4 * 3600 - num(W.s)));
+    wbMais = 125 * Math.min(dt, Math.max(0, 1800 - num(W.s))); // a primeira meia hora do dia vale mais: é quando se recebe missão e entrada
     W.s = Math.round(num(W.s) + cheio);
-    wbFora = wb * (dt - cheio) * 0.8;
+    wbFora = wb * (dt - cheio) * 0.9;
   }
   if (novo) {
     b.x = maxX;
@@ -162,7 +165,7 @@ export function confere(c, ant, b, now, o) {
         : 0),
     C0 = ritmo(fa, L0, null, o.tab, ev, 0);
   b.x = Math.min(maxX, num(b.x) + (rx * fora + Math.min(rx, C0.x) * (1 - fora)) * dt);
-  b.w = Math.min(maxW, num(b.w) + (rw * fora + Math.min(rw, wm + wb) * (1 - fora)) * dt - wbFora);
+  b.w = Math.min(maxW, num(b.w) + (rw * fora + Math.min(rw, (CL ? 0 : wm) + wb) * (1 - fora)) * dt + wbMais - wbFora);
   if (o.cl) {
     const [ep, x, w] = o.cl,
       V = Array.isArray(b.cl) && b.cl[0] === ep ? b.cl : [ep, 0, 0];
@@ -186,9 +189,9 @@ export function confere(c, ant, b, now, o) {
   const of = clampN(o.off, 0, 12 * 3600),
     fm = of ? foraMax(fa, L0, o.loc0, o.tab, ev, o.run) : null,
     /* jogo fechado: vale o ritmo do lugar em que ele ficou, e não o de dentro da conta (v187) */
-    wLugar = Math.max(rw, R[0].w + wb, R[1].w + wb),
+    wLugar = Math.max(rw, wmFora + wb, R[0].w + wb, R[1].w + wb),
     exX = (fm ? Math.min(fm.x, xLugar * 0.5) : o.run && !o.run.on ? 0 : rx * 0.5) * of + (b.xo || 0),
-    exW = (fm ? Math.min(fm.w, wLugar * 0.5) * of + fm.i : Math.max(rw * 0.5, 0) * of) + (b.wo || 0),
+    exW = (fm ? Math.min(fm.w, wLugar * 0.5) * of + fm.i : Math.max(rw, wmFora + wb) * 0.5 * of) + (b.wo || 0),
     tf0 = num((ant.torre || {}).f),
     tf1 = num((c.torre || {}).f);
   /* um andar da Torre pede 50 monstros, com 14 vivos de cada vez e 4,5 s para cada um voltar: ninguém vence em menos de uns 14 s.
@@ -258,7 +261,7 @@ export function confere(c, ant, b, now, o) {
   };
   let a0 = pos(st0),
     a1 = pos(st1),
-    hist = 0;
+    hist = novo ? 0 : premios(c, ant, b, now);
   const T9 = STORY.flatMap(q => q.passos.map(p => ({ ...p, L: q.lvl }))),
     pago = Math.max(num(b.hs), a0);
   /* v107: cada passo pede o nível do capítulo, o nível e o andar certos, e cada prêmio sai uma vez só */

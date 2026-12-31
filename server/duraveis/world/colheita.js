@@ -28,7 +28,8 @@ import { sela, selaPet } from '../../servicos/selo.js';
 
 const SOLTOS = new Set(['fora', 'estrada']), // monstros do mundo aberto: não há dungeon aberta
   LOTE = 40,
-  FICHA_MS = 45e3;
+  FICHA_MS = 45e3,
+  CASA_XP = [0, 4, 7, 10, 14, 20]; // bônus máximo da casa em cada nível (HOUSE_LV)
 const cl = (v, a, b) => (v > a ? (v < b ? v : b) : a), // número estranho cai no mínimo
   um = L => L[Math.floor(Math.random() * L.length)],
   ri = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
@@ -103,7 +104,13 @@ export const Colheita = {
       rod: c.rod | 0,
       mina: Math.max(1, (c.dung || {}).minas_aldor | 0 || 1),
     };
-    q.ct = (srvDe(r).ct || []).some(c => c.u > t);
+    const ct = (srvDe(r).ct || []).filter(c => c.u > t).length,
+      P = c.party && typeof c.party === 'object' ? c.party : {};
+    q.ct = ct > 0;
+    q.gn = Math.min(ct, Array.isArray(P.members) ? P.members.length : 0);
+    q.her = q.gn > 0 && !!P.heroic;
+    q.casa = CASA_XP[Math.max(0, Math.min(5, ((c.house || {}).lvl || 0) | 0))];
+    q.bf = (Array.isArray(c.buffs) ? c.buffs : []).filter(f => f && f.b && f.until > t).map(f => [+f.until || 0, f.b]);
     q.t = t;
     return q.f;
   },
@@ -116,7 +123,10 @@ export const Colheita = {
       rn = ONDE ? String(ONDE[0]) : '',
       p = SOLTOS.has(m.p) && !rn ? m.p : rn;
     if (!p || !Array.isArray(m.L) || !m.L.length) return nada;
-    if (m.v) q.f = null; // o jogo acabou de salvar o equipamento novo
+    if (m.v && t - (q.vt || 0) > 3000) {
+      q.vt = t;
+      q.f = null;
+    } // o jogo acabou de salvar o equipamento novo
     const f = await this.colheFicha(a, q, t);
     if (!f) return nada;
     const ed = await dgEditada(this.env),
@@ -163,12 +173,31 @@ export const Colheita = {
     /* pela ficha guardada o herói não daria conta deste lugar. Pode ter trocado de equipamento agora há pouco: o jogo salva e pede
        de novo, uma vez só */
     if (!k && !m.v) return { ...nada, d: { fraco: 1 } };
+    /* v191: bônus de experiência, ouro e sorte: os do equipamento salvo, das poções em uso, da casa e da guilda. O jogo dizia quanto tinha
+       e valia até +115% sem poção nenhuma. Quem bebeu ou trocou de peça agora há pouco ainda não salvou: isso cabe numa reserva de
+       cinco minutos, que volta devagar */
+    const RB = balde(q.B, 'bf', t, 0.05, 300),
+      passou = Math.max(0.5, Math.min(5, (t - (q.bt || t)) / 1000)),
+      pocao = k => q.bf.reduce((s, [u, b]) => s + (u > t ? +b[k] || 0 : 0), 0),
+      gui = a.g ? 1 : 0,
+      teto = {
+        x: (f.xp || 0) + pocao('xp') + q.casa + gui * 25 + 8,
+        g: (f.ouro || 0) + pocao('gold') + q.casa + gui * 30 + 8,
+        mf: (f.mf || 0) + pocao('mf') + gui * 25 + 8,
+      },
+      alem = m.bx > teto.x || m.bg > teto.g || m.bm > teto.mf || (!q.her && m.L.some(z => Array.isArray(z) && z[5])),
+      solta = alem && RB[0] >= passou;
+    q.bt = t;
+    if (solta) RB[0] -= passou;
     const mult = {
-      x: cl(m.bx, 0, (f.xp || 0) + 115),
-      g: cl(m.bg, 0, (f.ouro || 0) + 100),
-      mf: cl(m.bm, 0, (f.mf || 0) + 150),
-    };
-    const pm = cl(m.pm, 0.3, a.party ? 0.65 : 1),
+        x: cl(m.bx, 0, solta ? (f.xp || 0) + 115 : teto.x),
+        g: cl(m.bg, 0, solta ? (f.ouro || 0) + 100 : teto.g),
+        mf: cl(m.bm, 0, solta ? (f.mf || 0) + 150 : teto.mf),
+      },
+      heroi = q.her || solta;
+    if (this.env.TESTE && alem)
+      console.log('BONUS', p, m.bx, m.bg, m.bm, JSON.stringify(teto), 'reserva', RB[0].toFixed(0));
+    const pm = cl(m.pm, 0.3, a.party ? 0.65 : q.gn ? (1 + 0.3 * q.gn) / (1 + q.gn) + 0.001 : 1),
       evx = ev.xp || 1,
       evg = ev.gold || 1,
       evd = ev.drop || 1,
@@ -235,7 +264,7 @@ export const Colheita = {
         ),
         base = torre ? POUCO : mina ? 1.2 : T.dif,
         folga = M ? 1.02 : 1.75, // monstro criado pelo ADM: o servidor não sabe o valor exato
-        hero = z[5] ? [1.3, 1.25] : [1, 1],
+        hero = z[5] && heroi ? [1.3, 1.25] : [1, 1],
         X =
           s.xp *
           base *
@@ -261,7 +290,10 @@ export const Colheita = {
       d.g += g;
       if (torre || p === 'guilda') continue;
       /* saque: as mesmas chances de sempre */
-      const sorte = Math.min(1, 0.055 * (1 + (mult.mf + (z[5] ? cl(z[5], 0, 180) : 0)) / 200) * evd);
+      const sorte = Math.min(
+        1,
+        0.055 * (1 + (mult.mf + (z[5] && heroi ? cl(z[5], 0, q.gn ? 60 * q.gn : 180) : 0)) / 200) * evd,
+      );
       if (itens) {
         const dg = dgPorNivel(lvl),
           de = proprio(DG_NV, p) && DG_NV[p][0] <= DG_NV[dg][0] ? p : dg;
