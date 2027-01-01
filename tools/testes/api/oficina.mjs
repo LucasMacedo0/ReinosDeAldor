@@ -90,7 +90,9 @@ await dorme(1500);
 
 /* item novo do servidor entra; o mesmo item inventado não */
 let q = await pede({ k: 'item', por: 'loja', r: 1, slot: 'arma' });
-T('loja devolve item', q.it && q.it.slot === 'arma' && q.it.g, JSON.stringify(q).slice(0, 200));
+T('loja não entrega o que não vende', !q.it, JSON.stringify(q).slice(0, 200));
+q = await pede({ k: 'item', por: 'loja', r: 1 });
+T('loja devolve item', q.it && q.it.r === 1 && q.it.g, JSON.stringify(q).slice(0, 200));
 c.inv.push(q.it);
 await salva(c);
 T('item assinado fica', c.inv.length === 1, c.inv.length);
@@ -106,13 +108,13 @@ await salva({ ...c, inv: [{ ...structuredClone(it), set: 'dragao', main: { atk: 
 T('conjunto e atributo principal escritos à mão voltam', c.inv[0].set === it.set && c.inv[0].main.atk === it.main.atk);
 q = await pede({ k: 'item', por: 'mis', r: 1, slot: 'elmo' });
 {
-  const r = await salva({ ...c, inv: [], eq: { arma: it }, house: { lvl: 1, chest: [q.it] } });
+  const r = await salva({ ...c, inv: [], eq: { [it.slot]: it }, house: { lvl: 1, chest: [q.it] } });
   T('equipar e guardar no baú não são corrigidos', !(r.fix && r.fix.tudo), JSON.stringify(r).slice(0, 200));
   await salva({ ...c, inv: [it], eq: {}, house: { lvl: 1, chest: [] } });
 }
 /* cópias do mesmo item, novo ou velho, não entram */
 {
-  const novo = (await pede({ k: 'item', por: 'loja', r: 1, slot: 'botas' })).it,
+  const novo = (await pede({ k: 'item', por: 'loja', r: 1 })).it,
     copia = () => structuredClone(novo),
     antes = structuredClone(c);
   if (novo) {
@@ -123,7 +125,7 @@ q = await pede({ k: 'item', por: 'mis', r: 1, slot: 'elmo' });
     });
     const T1 = [...c.inv, ...((c.house || {}).chest || [])];
     T('cópia de item não entra', T1.length === 2 && new Set(T1.map(i => i.uid)).size === 2, T1.length);
-  } else T('loja deu a bota', false);
+  } else T('loja deu outra peça', false);
   await salva({ ...antes, inv: [it] });
 }
 /* refino */
@@ -177,12 +179,12 @@ q = await pede({ k: 'constructor' });
 T('pedido estranho', q.e === 'erro', q.e);
 /* repetir o mesmo pedido devolve o mesmo resultado */
 const [a1, a2] = [
-  await pede({ k: 'item', por: 'loja', r: 0, id: 'igual' }),
-  await pede({ k: 'item', por: 'loja', r: 0, id: 'igual' }),
+  await pede({ k: 'item', por: 'loja', r: 1, id: 'igual' }),
+  await pede({ k: 'item', por: 'loja', r: 1, id: 'igual' }),
 ];
 T('pedido repetido não faz duas vezes', a1.it && a2.it && a1.it.uid === a2.it.uid && a1.it.g === a2.it.g);
 /* peça de pet */
-q = await pede({ k: 'pet', min: 1 });
+q = await pede({ k: 'pet', min: 1, rec: 1 });
 T('peça de pet', q.pet && q.pet.r >= 1 && q.pet.g, q.e);
 await salva({ ...c, pets: { owned: {}, active: null, itens: [q.pet, { u: 'falsa1', s: 'arma', r: 1, ref: 0 }] } });
 T(

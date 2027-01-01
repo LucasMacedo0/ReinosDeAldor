@@ -24,7 +24,21 @@ const LIM = {
 };
 
 /* v184: quantos por dia cada personagem consegue de verdade. Fica guardado no mundo: desligar o servidor não zera */
-const POR_DIA = { por: 34, bau: 30, grande: 5, g2: 30, g3: 4, acamp: 150, sec: 100 },
+const POR_DIA = {
+    por: 34,
+    bau: 30,
+    grande: 5,
+    g2: 30,
+    g3: 4,
+    acamp: 150,
+    sec: 100,
+    g1: 120,
+    kl: 200,
+    rec: 30,
+    neve: 150,
+    trovao: 150,
+    heroi: 80,
+  },
   /* dos monstros especiais só o vampiro da noite vem em bando. O portal abre a cada meia hora */
   ARR = { neve: [8, 600e3], trovao: [8, 600e3], heroi: [6, 600e3], portal: [2, 1800e3] };
 
@@ -35,6 +49,19 @@ function golpe(q, c, k, t) {
     B = q.B,
     g = B.of || (B.of = [10, t]);
   g[0] = Math.min(10, g[0] + ((t - g[1]) / dur) * 1.3);
+  g[1] = t;
+  if (g[0] < 1) return false;
+  g[0]--;
+  return true;
+}
+
+/* três hortas cheias guardadas, e daí em diante o que dá tempo de crescer, com folga */
+function canteiro(B, s, t) {
+  const min = Object.hasOwn(R.SEMENTES_MIN, s) ? R.SEMENTES_MIN[s] : 0;
+  if (!min) return false;
+  const H = B.hor || (B.hor = {}),
+    g = H[s] || (H[s] = [24, t]);
+  g[0] = Math.min(24, g[0] + ((t - g[1]) / (min * 60e3)) * 8 * 2.5);
   g[1] = t;
   if (g[0] < 1) return false;
   g[0]--;
@@ -70,6 +97,8 @@ export const Oficios = {
     if (k === 'vei' && !(Array.isArray(a.rn) && /^mina/.test(String(a.rn[0])))) return { e: 'item' };
     const t = Date.now(),
       q = this.colheDe(a, t);
+    /* v194: a mesma horta não se colhe sem parar: são 8 canteiros, e cada semente tem o seu tempo */
+    if (k === 'hor' && !canteiro(q.B, m.s, t)) return { e: 'item' };
     if (!(await this.colheFicha(a, q, t))) return { e: 'salva' };
     const c = { ...q.c, lvl: Math.max(1, a.lvl || 1) };
     if ((k === 'col' || k === 'vei') && !golpe(q, c, k === 'vei' || m.of === 'min' ? 'min' : 'erva', t))
@@ -84,10 +113,14 @@ export const Oficios = {
     if (k === 'vei') m = { ...m, andar: Math.min(m.andar | 0, a.rn[1], c.mina + 2 + Math.floor((t - q.t) / 15e3)) };
     /* a conta do dia vem por último: pedido recusado antes daqui não gasta nada */
     if (k === 'arr' && Object.hasOwn(ARR, m.q) && freio('or' + m.q + a.uid, ...ARR[m.q])) return { e: 'item' };
+    if (k === 'arr' && Object.hasOwn(POR_DIA, m.q) && m.q !== 'portal' && !(await this.oficioDia(a, m.q)))
+      return { e: 'item' };
     if (k === 'gem') {
       /* gema grande além da conta do dia vem pequena */
-      const g = Math.max(1, Math.min(3, m.q | 0));
-      m = { ...m, q: g > 1 && !(await this.oficioDia(a, 'g' + g)) ? 1 : g };
+      let g = Math.max(1, Math.min(3, m.q | 0));
+      if (g > 1 && !(await this.oficioDia(a, 'g' + g))) g = 1;
+      if (g === 1 && !(await this.oficioDia(a, 'g1'))) return { e: 'item' };
+      m = { ...m, q: g };
     } else {
       const dia = k === 'bau' && m.grande ? 'grande' : k;
       if (Object.hasOwn(POR_DIA, dia) && !(await this.oficioDia(a, dia))) return { e: 'item' };

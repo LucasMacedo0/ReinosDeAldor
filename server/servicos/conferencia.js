@@ -15,12 +15,14 @@ import { nivelDe, xpTotal } from './conferencia/nivel.js';
 import { MINA, foraMax, matador, ritmo, xpMob } from './conferencia/ritmo.js';
 import { ganhos, prazos, premios } from './conferencia/prazos.js';
 import { efeitos } from './conferencia/efeitos.js';
-import { petPecas } from './conferencia/pet-pecas.js';
+import { petPecas, petVolta } from './conferencia/pet-pecas.js';
 import { miudos } from './conferencia/miudos.js';
 import { pic, profTot, riqueza, vCusto, vItem, vMat, vMit, vRef } from './conferencia/valor.js';
 
 /* v63: quatro trajes da arqueira saíram da loja e as fichas voltam uma vez só. Vale apenas para quem já tinha o traje guardado aqui; ninguém consegue colocá-lo de novo. */
 const TRAJE_SAIU = { arq_arconte: 15000, arq_astral: 15000, arq_abismo: 15000, arq_monarca: 12000 };
+
+const chaveU = i => i.uid + '|' + i.slot;
 
 /* materiais que vieram de código: srv.cm guarda o total de cada um. O que ainda não foi visto aqui entra uma vez */
 function dadosMat(b, cm) {
@@ -33,13 +35,17 @@ function dadosMat(b, cm) {
   }
   return D;
 }
-function trajeDevolve(ant, c) {
+function trajeDevolve(ant, c, b) {
   const A = ant && ant.ward && Array.isArray(ant.ward.o) ? ant.ward.o : [],
     W = c.ward;
   let f = 0;
   if (W && Array.isArray(W.o)) W.o = W.o.filter(v => !tem(TRAJE_SAIU, v) || A.includes(v));
   const B = W && Array.isArray(W.o) ? W.o : [];
-  for (const v in TRAJE_SAIU) if (A.includes(v) && !B.includes(v)) f += TRAJE_SAIU[v] * 10;
+  for (const v in TRAJE_SAIU)
+    if (A.includes(v) && !B.includes(v) && !(Array.isArray(b.td9) && b.td9.includes(v))) {
+      b.td9 = [...(b.td9 || []), v]; // uma vez só, mesmo que a pessoa restaure uma cópia antiga
+      f += TRAJE_SAIU[v] * 10;
+    }
   return f;
 }
 
@@ -208,7 +214,7 @@ export function confere(c, ant, b, now, o) {
       num(b.gd) +
       num(o.doado) +
       casaNova +
-      trajeDevolve(ant, c) +
+      trajeDevolve(ant, c, b) +
       torreConfere(c, ant, (sobe - 4) * 2, L0, o.ajuda === 2 ? Math.floor(b.td) : 0) * 10;
   if (casaNova) b.mb = 1;
   b.tw = Math.max(0, b.tw - Math.max(0, num((c.torre || {}).f) - tf0));
@@ -444,10 +450,13 @@ export function confere(c, ant, b, now, o) {
   /* v180: item novo ou melhorado só com o selo do servidor. Sem selo, o melhorado volta ao que era e o novo não entra */
   if (o.selo && o.selo.cobra) {
     const S = o.selo,
-      fora = new Set();
+      fora = new Set(),
+      /* v194: item bom que já saiu do personagem (vendido, desmontado ou gasto) não volta a entrar: o selo dele continuava valendo */
+      foram = new Set(Array.isArray(b.ft) ? b.ft : []);
     let voltou = 0;
+    if (foram.size) for (const i of novos) if (foram.has(chaveU(i))) fora.add(i);
     for (const i of itensDe(c)) {
-      if (S.ok.has(i)) continue;
+      if (S.ok.has(i) || fora.has(i)) continue;
       const a = (velhos.get(chave(i)) || [])[0];
       if (a) {
         const sock = i.sock;
@@ -564,7 +573,11 @@ export function confere(c, ant, b, now, o) {
     if (o.selo.cobra) for (const i of novos) if (o.selo.livre.has(i)) evo -= vItem(i);
     b.rg = o.selo.rg;
     if (o.selo.cobra && c.pets) {
-      const vale = e => !e || typeof e !== 'object' || o.selo.eram.has(e.u) || o.selo.pets.has(e.u);
+      const vale = e =>
+        !e ||
+        typeof e !== 'object' ||
+        o.selo.eram.has(e.u) ||
+        (o.selo.pets.has(e.u) && !petVolta(b, o.selo.pets.get(e.u)));
       if (Array.isArray(c.pets.itens) && !c.pets.itens.every(vale)) {
         c.pets.itens = c.pets.itens.filter(vale);
         duro = 1;
@@ -574,7 +587,7 @@ export function confere(c, ant, b, now, o) {
         for (const k in (q && q.eq) || {}) if (!vale(q.eq[k])) delete q.eq[k];
     }
   }
-  evo += petPecas(c, ant, b, dr);
+  evo += petPecas(c, ant, b, dr, o.selo && o.selo.cobra ? o.selo.pets : null);
   for (const k of ['ph', 'pm', 'fichas']) if (c[k] != null) c[k] = clampN(c[k], 0, 1e9);
   for (const q of ['mats', 'gems']) {
     if (!c[q] || typeof c[q] !== 'object') c[q] = {};
@@ -755,6 +768,15 @@ export function confere(c, ant, b, now, o) {
   }
   if (duro && o.ajuda !== 2) b.s = Math.min(20, num(b.s) + 1);
   else if (b.s) b.s = Math.max(0, b.s - dt / 86400); // uma correção some depois de um dia sem outra
+  /* o que saiu neste salvamento, só do que vale a pena repetir */
+  if (o.selo && o.selo.cobra) {
+    const fica = new Set(itensDe(c).map(chaveU)),
+      saiu = itensDe(ant)
+        .filter(i => (num(i.r) >= 4 || num(i.ref) >= 5) && !fica.has(chaveU(i)))
+        .map(chaveU);
+    if (saiu.length || b.ft)
+      b.ft = [...new Set([...(Array.isArray(b.ft) ? b.ft : []), ...saiu])].filter(k => !fica.has(k)).slice(-150);
+  }
   const lf = loc && loc.id ? { id: loc.id, f: Math.floor(loc.f), g: loc.g } : null;
   return { F, duro, toca, b, loc: lf, forte: R[0].ok, k: Math.max(R[0].k, R[1].k) };
 }

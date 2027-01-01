@@ -594,7 +594,7 @@ $set_openProf(function (kind) {
               if (n < 1 || PR[profTab].l < r.lvl) return;
               for (const [m, k] of Object.entries(r.need)) CH.mats[m] -= k * n;
               if (r.give.pot) CH[r.give.pot === 'h' ? 'ph' : 'pm'] += r.give.n * n;
-              if (r.give.pet) for (let k = 0; k < n; k++) petDrop(1);
+              if (r.give.pet) for (let k = 0; k < n; k++) petDrop(1, 0, 0, null, 1);
               if (r.give.buff) {
                 const v = CH.buffs.find(z => z.n === r.n && z.until > RELOGIO.agora());
                 CH.buffs = CH.buffs.filter(z => z.n !== r.n);

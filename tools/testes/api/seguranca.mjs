@@ -349,5 +349,184 @@ await caso(
     certo((r.x || 0) < 20000 && (r.g || 0) < 20000, `nível 1 ganhou ${r.x} de experiência e ${r.g} de ouro`);
   },
 );
+grupo('S4. Gastar e continuar valendo, receber duas vezes');
+const MINERIOS = ['cobre', 'ferro', 'prata', 'ouro', 'mitril', 'cristal', 'adamantita', 'carvao', 'fragmento'],
+  TEM = { gold: 9e9, ...Object.fromEntries(MINERIOS.map(k => [k, 9e5])) };
+/* refina sem queda até o nível pedido (abaixo de +7 o item nunca cai) */
+async function refina(q, it, alvo, c = {}) {
+  for (let i = 0; i < 12 && it.ref < alvo; i++) {
+    const r = await q.livro({ k: 'ref', i: it, alvo, tem: TEM, id: 'f' + letras(6) });
+    it = r.it;
+    for (const k in r.custo) c[k] = (c[k] || 0) + r.custo[k];
+  }
+  return it;
+}
+const paga = (c, custo) => {
+  for (const k in custo) k === 'gold' ? (c.gold -= custo[k]) : (c.mats[k] -= custo[k]);
+};
+/* gasta a folga do ouro sem registro, para medir só o que o servidor cobra */
+async function seca(q) {
+  for (let i = 0; i < 2; i++) {
+    const c = await q.banco();
+    await q.salva({ ...c, gold: c.gold + 9e7 });
+  }
+  q.c = await q.banco();
+}
+await caso(
+  'loja: só sai o que ela vende, no nível certo, e quem não desconta o preço paga na conferência',
+  async () => {
+    const a = await (await gente('freguesa')).entra();
+    await ganha(a, { gold: 2e5 });
+    await seca(a);
+    for (const o of [
+      { r: 4 },
+      { r: 3 },
+      { r: 4, slot: 'arma' },
+      { r: 2, slot: 'anel' },
+      { r: 0 },
+      { r: 2, slot: '__proto__' },
+    ])
+      igual(
+        (await a.livro({ k: 'item', por: 'loja', id: letras(8), ...o })).it,
+        undefined,
+        'vendeu ' + JSON.stringify(o),
+      );
+    const c = structuredClone(a.c);
+    for (let i = 0; i < 50; i++) {
+      await espera(100);
+      const r = await a.livro({ k: 'item', por: 'loja', r: 1, id: 'l' + i });
+      certo(r.it, JSON.stringify(r));
+      c.inv.push(r.it);
+    }
+    await a.salva(c);
+    const d = await a.banco(),
+      pagou = a.c.gold - d.gold;
+    info('50 peças da loja de 134 de ouro (6.700): pagou', pagou);
+    certo(pagou >= 2000, 'pagou ' + pagou);
+  },
+);
+await caso('peça de pet vendida não volta, e a raridade escrita no salvamento não vale', async () => {
+  const a = await (await gente('fusao')).entra();
+  await ganha(a, { gold: 3e6 });
+  await seca(a);
+  const P = [];
+  for (let i = 0; i < 12; i++) P.push((await a.livro({ k: 'pet', min: 0, id: 'q' + i })).pet);
+  let c = structuredClone(a.c);
+  c.gold -= 12 * 5180;
+  c.pets.itens = P;
+  await a.salva(c);
+  const peso = d => d.pets.itens.reduce((s, e) => s + 3 ** e.r, 0),
+    p0 = peso(await a.banco());
+  /* vende as doze, guarda, e põe de volta */
+  c = await a.banco();
+  c.pets.itens = [];
+  await a.salva(c);
+  c = await a.banco();
+  const g1 = c.gold;
+  c.pets.itens = P;
+  await a.salva(c);
+  let d = await a.banco();
+  info('peças vendidas que voltaram / ouro que custou', [d.pets.itens.length, g1 - d.gold]);
+  certo(d.pets.itens.length <= 2 || g1 - d.gold >= 8000, `voltaram ${d.pets.itens.length} por ${g1 - d.gold}`);
+  const g2 = d.gold,
+    X = (await a.livro({ k: 'pet', min: 0, id: 'alta' })).pet;
+  c = d;
+  c.gold -= 5180;
+  c.pets.itens = [...c.pets.itens, { ...X, r: 5 }];
+  await a.salva(c);
+  d = await a.banco();
+  const e = d.pets.itens.find(z => z.u === X.u);
+  info('peça comum escrita como Mítica: ficou na raridade / custou', [e && e.r, g2 - d.gold]);
+  certo(!e || e.r === X.r || g2 - d.gold > 2e5, 'Mítica por ' + (g2 - d.gold));
+  info('peso das 12 primeiras', p0);
+});
+await caso('item vendido ou desmontado não volta para a mochila', async () => {
+  const a = await (await gente('revende')).entra();
+  await ganha(a, { gold: 5e6, item: 4, nv: 1 });
+  for (const mat of MINERIOS) await ganha(a, { mat, matN: 20000 });
+  let it = await refina(
+    a,
+    a.c.inv.find(i => i.r === 4),
+    7,
+  );
+  let c = structuredClone(a.c);
+  c.inv = [it];
+  await a.salva(c);
+  c = await a.banco();
+  it = c.inv.find(i => i.r === 4);
+  certo(it && it.ref === 7, 'não refinou: ' + JSON.stringify(it).slice(0, 120));
+  c.inv = [];
+  c.mats.fragmento += 50;
+  await a.salva(c);
+  c = await a.banco();
+  c.inv = [it];
+  c.gold -= 1e5;
+  await a.salva(c);
+  const d = await a.banco();
+  igual(d.inv.filter(i => i.r === 4).length, 0, 'Lendário desmontado que voltou');
+});
+await caso('restaurar uma cópia não devolve o que foi gasto na forja deixando o item pronto', async () => {
+  const a = await (await gente('volta')).entra();
+  await ganha(a, { gold: 5e6, item: 4, nv: 1 });
+  for (const mat of MINERIOS) await ganha(a, { mat, matN: 20000 });
+  await seca(a);
+  const B = (await a.pronto('GET', 'backups')).backups;
+  /* uma cópia com o item cru: a feita ao restaurar o próprio estado de agora */
+  await a.pronto('POST', 'restore', { bid: B[0].bid });
+
+  const cru = (await a.pronto('GET', 'backups')).backups.find(q => q.why === 'antes de restaurar');
+  await a.pronto('POST', 'restore', { bid: cru.bid });
+  const antes = await a.banco(),
+    it0 = antes.inv.find(i => i.r === 4);
+  certo(it0, 'a cópia não tem o Lendário');
+  const custo = {},
+    pronto = await refina(a, it0, 7, custo),
+    me = await a.pronto('GET', 'me');
+  a.revs = me.revs;
+  const c = structuredClone(antes);
+  c.inv = c.inv.map(i => (i.uid === it0.uid ? pronto : i));
+  paga(c, custo);
+  let r = await a.salva(c);
+  certo(r.st === 200 && !(r.d.conflict || []).length, 'conflito: ' + JSON.stringify(r.d).slice(0, 200));
+  const feito = await a.banco();
+  info('refinar até +7 custou', antes.gold - feito.gold);
+  await a.pronto('POST', 'restore', { bid: cru.bid });
+  const m2 = await a.pronto('GET', 'me');
+  a.revs = m2.revs;
+  const x = await a.banco();
+  x.inv = x.inv.map(i => (i.uid === it0.uid ? pronto : i));
+  r = await a.salva(x);
+  certo(r.st === 200 && !(r.d.conflict || []).length, 'conflito: ' + JSON.stringify(r.d).slice(0, 200));
+  const d = await a.banco(),
+    fim = d.inv.find(i => i.uid === it0.uid);
+  info('depois de restaurar: refino / ouro', [fim && fim.ref, antes.gold, feito.gold, d.gold]);
+  certo(fim, 'o item sumiu');
+  igual(fim.ref, 7, 'a melhoria continua');
+  certo(d.gold <= feito.gold + 1000, `+${fim.ref} com ${d.gold - feito.gold} de ouro de volta`);
+});
+await caso('restaurar a cópia de antes da Forja Mítica: fica um item só, e ele não some', async () => {
+  const a = await (await gente('mitica')).entra();
+  await ganha(a, { gold: 9e7, item: 4, nv: 1 });
+  for (const mat of MINERIOS) await ganha(a, { mat, matN: 20000 });
+  const revs = async () => (a.revs = (await a.pronto('GET', 'me')).revs),
+    copia = async () => (await a.pronto('GET', 'backups')).backups;
+  await a.pronto('POST', 'restore', { bid: (await copia())[0].bid });
+  const bid = (await copia()).find(q => q.why === 'antes de restaurar').bid;
+  await a.pronto('POST', 'restore', { bid });
+  await revs();
+  const c = await a.banco(),
+    it = c.inv.find(i => i.r === 4),
+    m = (await a.livro({ k: 'mit', i: it, id: 'mm' })).it;
+  certo(m && m.r === 5, 'não forjou');
+  c.inv = c.inv.map(i => (i.uid === it.uid ? m : i));
+  await a.salva(c);
+  await a.pronto('POST', 'restore', { bid });
+  await revs();
+  let d = await a.banco();
+  d.inv.push(it, m);
+  await a.salva(d);
+  d = await a.banco();
+  igual([d.inv.filter(i => i.r === 5).length, d.inv.filter(i => i.r === 4).length], [1, 0], 'Míticos e Lendários');
+});
 console.log(`\n${R.ok} passaram, ${R.falhas.length} falharam em ${Math.round((Date.now() - R.t0) / 1000)} s`);
 process.exit(R.falhas.length ? 1 : 0);

@@ -59,7 +59,7 @@ function openProf(kind) {
               if (Object.entries(r.need).some(([m, n]) => !(CH.mats[m] >= n))) return openProf(kind);
               for (const [m, n] of Object.entries(r.need)) CH.mats[m] -= n;
               if (r.give.pot) CH[r.give.pot === 'h' ? 'ph' : 'pm'] += r.give.n;
-              if (r.give.pet) petDrop(1);
+              if (r.give.pet) petDrop(1, 0, 0, null, 1);
               if (r.give.buff) {
                 CH.buffs = CH.buffs.filter(q => q.n !== r.n);
                 CH.buffs.push({ n: r.n, b: r.give.buff, until: RELOGIO.agora() + r.give.dur });

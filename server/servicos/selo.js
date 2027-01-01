@@ -57,6 +57,8 @@ export async function sela(env, uid, cid, it, novo, pago) {
   return it;
 }
 export async function selaPet(env, uid, cid, e) {
+  /* v194: a raridade com que a peça nasceu fica escrita no número dela, que o selo cobre */
+  if (!/_r\d$/.test(e.u)) e.u += '_r' + (e.r | 0);
   const n = agora().toString(36);
   e.g = n + '.' + (await mac(env, `p|${uid}|${cid}|${n}|${peca(e)}`));
   return e;
@@ -83,7 +85,7 @@ export async function selosDe(env, uid, c, ant, srv, now) {
     rf = srv.rf || {},
     ok = new Set(),
     velho = new Set(),
-    pets = new Set();
+    pets = new Map(); // número da peça → momento do selo
   for (const i of itensDe(c).slice(0, 900)) {
     const k = `${i.uid}|${i.slot}`,
       era = tinha.has(nucleo(i)),
@@ -107,6 +109,9 @@ export async function selosDe(env, uid, c, ant, srv, now) {
     ],
     eram = new Set(P(ant).map(e => e && e.u));
   for (const e of P(c))
-    if (e && typeof e === 'object' && !eram.has(e.u) && (await seloPet(env, uid, c.id, e))) pets.add(e.u);
+    if (e && typeof e === 'object' && !eram.has(e.u)) {
+      const n = await seloPet(env, uid, c.id, e);
+      if (n) pets.set(e.u, n);
+    }
   return { sl, livre, ok, velho, pets, eram, cobra: seloCobra(env, now), rg: +srv.rg || 0, rv: +srv.rv || 0 };
 }

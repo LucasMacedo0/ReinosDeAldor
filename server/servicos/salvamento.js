@@ -305,6 +305,15 @@ function tomaPremio(env, G, c, r, q) {
   return { ouro: s, xp: x };
 }
 
+/* v194: quanto a pessoa já tinha gasto na forja e nas lojas quando cada cópia foi feita (b.rh = [[hora da cópia, total]]). Restaurar uma
+   cópia devolvia o ouro do refino e da compra, e a peça pronta continuava valendo */
+export function marcaForja(s, now) {
+  const b = s.b || {};
+  return [...(Array.isArray(b.rh) ? b.rh : []).filter(q => now - q[0] < 15 * 864e5), [now, +(b.rg ?? s.rg) || 0]].slice(
+    -40,
+  );
+}
+
 /* um salvamento por vez em cada conta */
 const FILA = new Map();
 
@@ -503,8 +512,10 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
         ).bind(uid, clip(c.name, 40), clip(t + ': ' + w, 200), now, uid, now - 1800e3, t),
       );
     text = JSON.stringify(c);
-    if (r && now - (r.lastbk || 0) >= BACKUP_MS)
+    if (r && now - (r.lastbk || 0) >= BACKUP_MS) {
       bk(c.id, r.name, r.lvl, r.data, r.lastbk ? 'a cada 30 min' : 'primeira cópia');
+      if (K) K.b.rh = marcaForja(srvDe(r), now);
+    }
     const rev = (r ? r.rev : 0) + 1;
     out[c.id] = rev;
     q.push(

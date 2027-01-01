@@ -9,7 +9,8 @@ import { loadAccountOnce } from '../../servicos/conta.js';
 import { guildaCurta } from '../../servicos/guilda.js';
 import { SALVA } from '../../servicos/limites.js';
 import { bancoFora, srvDe } from '../../servicos/progresso.js';
-import { saveAccount } from '../../servicos/salvamento.js';
+import { marcaForja, saveAccount } from '../../servicos/salvamento.js';
+import { juntaForja } from '../../servicos/restaura.js';
 import { isAdmin } from '../../servicos/sessao.js';
 
 async function salva({ req, env, u }) {
@@ -221,6 +222,22 @@ async function restaura({ req, env, u }) {
       dep = +(a && (srvDe(a).cas || {}).n) || 0,
       deu = (await env.DB.prepare('SELECT COUNT(*) AS n FROM presentes WHERE de = ? AND ts > ?').bind(uid, bkT).first())
         .n;
+    if (a) {
+      /* v194: a cópia traz de volta o que sumiu, mas não desfaz a forja nem a loja: o que foi melhorado continua melhorado, e o que foi
+         gasto lá continua gasto */
+      let at = null;
+      try {
+        at = JSON.parse(a.d);
+      } catch (e) {}
+      const s = srvDe(a),
+        divida = at ? juntaForja(c, at, s, bkT) : 0;
+      data = JSON.stringify(c);
+      await env.DB.prepare(
+        "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.b.rh', json(?), '$.b.dv', COALESCE(json_extract(srv, '$.b.dv'), 0) + ?) WHERE user_id = ? AND id = ? AND json_extract(srv, '$.b') IS NOT NULL",
+      )
+        .bind(JSON.stringify(marcaForja(s, now)), divida, uid, id)
+        .run();
+    }
     if (a && (dep > (+(c.casino && c.casino.sn) || 0) || deu)) {
       c.gold = Math.min(+c.gold || 0, Math.max(0, +a.g || 0));
       c.fichas = Math.min(+c.fichas || 0, Math.max(0, +a.f || 0));

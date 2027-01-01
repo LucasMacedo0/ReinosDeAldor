@@ -14,9 +14,15 @@ const pecas = c => {
 const peso = L => L.reduce((s, e) => s + 3 ** num(e.r), 0);
 const RITMO = 0.15; // peso por segundo que os monstros soltam, com folga: na dungeon é uns 0,1
 const MEDIA = 5.2; // peso médio de um baú de pet
+const FOLGA = 2 * 60e3; // o mesmo pacote de peças pode chegar fora de ordem
 
-/* devolve o ouro que as peças novas custam. Peça que cai dos monstros não custa: tem uma folga que enche com o tempo */
-export function petPecas(c, ant, b, dr) {
+/* v194: peça que o servidor já viu sair (vendida ou usada na fusão) não volta. Só vale a que nasceu depois do último salvamento */
+export const petVolta = (b, n) => n > 1e6 && n < num((b.cx || {}).pn) - FOLGA;
+
+/* devolve o ouro que as peças novas custam. selos = número da peça nova → momento do selo (v194): cada uma vale o peso com que nasceu,
+   uma vez só. Antes a raridade vinha escrita pelo jogo, e uma folga que enchia sozinha pagava peça que ninguém ganhou.
+   Sem selos (regra antiga), peça que cai dos monstros tem uma folga que enche com o tempo */
+export function petPecas(c, ant, b, dr, selos) {
   const A = pecas(ant),
     C = pecas(c),
     M = new Map(A.map(e => [e.u, e]));
@@ -27,8 +33,24 @@ export function petPecas(c, ant, b, dr) {
       de = a ? Math.max(0, num(a.ref) - 2 * Math.max(0, num(e.r) - num(a.r))) : 0;
     for (let n = de; n < Math.min(10, num(e.ref)); n++) ouro += petCusto({ r, ref: n }).ouro * 0.6;
   }
-  const B = (b.cx = b.cx && typeof b.cx === 'object' ? b.cx : {}),
-    livre = Math.min(
+  const B = (b.cx = b.cx && typeof b.cx === 'object' ? b.cx : {});
+  if (selos) {
+    let nasceu = 0,
+      ult = num(B.pn);
+    for (const e of C) {
+      const n = M.has(e.u) ? 0 : num(selos.get(e.u));
+      if (n <= num(B.pn)) continue;
+      ult = Math.max(ult, n);
+      const r = /_r(\d)$/.exec(e.u);
+      nasceu += r ? 3 ** r[1] : 1;
+    }
+    B.pn = ult;
+    const sobra = Math.min(15, (B.pg == null ? 15 : num(B.pg)) + dr * 0.0005),
+      a_mais = Math.max(0, peso(C) - peso(A) - nasceu);
+    B.pg = +Math.max(0, sobra - a_mais).toFixed(2);
+    return Math.round(ouro + (Math.max(0, a_mais - sobra) / MEDIA) * (5000 + num(ant.lvl) * 180));
+  }
+  const livre = Math.min(
       Math.max(250, dr * RITMO),
       (B.pg == null ? 250 : Math.min(num(B.pg), Math.max(250, dr * RITMO))) + dr * RITMO,
     ),

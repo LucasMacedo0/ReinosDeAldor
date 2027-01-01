@@ -1,5 +1,5 @@
 /* Leitura, com memória curta, do que o ADM editou: dungeons e evento de xp, ouro e itens. */
-import { dgNova } from '../regras.js';
+import { LOJA_EQUIP, dgNova } from '../regras.js';
 
 const MUNDO_DG = { t: 0, ed: false }; // o ADM mudou as dungeons? Então o nível exigido vem da edição dele e não desta tabela
 
@@ -25,21 +25,42 @@ export async function dgEditada(env) {
 }
 
 /* v163: poções e pergaminhos que o ADM pôs nas lojas: nome → { b, min, preco } */
-const LOJAS = { t: 0, v: {} };
+const LOJAS = { t: 0, v: {}, eq: {} };
 
 export async function lojasEditadas(env) {
   const n = Date.now();
   if (n - LOJAS.t < 300e3) return LOJAS.v;
   LOJAS.t = n;
   const r = await env.DB.prepare("SELECT v FROM world WHERE k = 'aldor-adm-shops'").first(),
-    N = {};
+    N = {},
+    E = { ...LOJA_EQUIP };
   try {
-    for (const l of Object.values(JSON.parse((r && r.v) || '{}')))
-      for (const s of (l && l.itens) || [])
+    for (const [id, l] of Object.entries(JSON.parse((r && r.v) || '{}'))) {
+      if (!l) continue;
+      E[id] = [];
+      for (const s of l.itens || []) {
+        if (s && s.t === 'equip')
+          E[id].push([Math.min(4, +s.r || 0), s.slot || '', +s.p || 0, +s.pl || 0, +s.lvl || 0]);
         if (s && s.t === 'buff' && typeof s.n === 'string' && s.b)
           N[s.n] = { b: s.b, min: +s.min || 10, preco: L => (+s.p || 0) + (+s.pl || 0) * L };
+      }
+    }
   } catch (e) {}
+  LOJAS.eq = E;
   return (LOJAS.v = N);
+}
+/* v194: por quanto as lojas vendem esta peça a quem é deste nível. null = nenhuma vende */
+const NV_LOJA = [0, 0, 500, 1500, 5000]; // a loja só vende a raridade que já cai no nível da pessoa (shopNivel, no jogo)
+export async function precoEquip(env, r, slot, lvl) {
+  await lojasEditadas(env);
+  let p = null;
+  for (const L of Object.values(LOJAS.eq))
+    for (const [q, s, base, pl, nv] of L)
+      if (q === r && s === slot && lvl >= Math.max(nv, NV_LOJA[q] || 0)) {
+        const v = Math.max(0, Math.round(base + pl * lvl));
+        if (p == null || v < p) p = v;
+      }
+  return p;
 }
 
 /* evento de xp, ouro e itens ligado pelo ADM */

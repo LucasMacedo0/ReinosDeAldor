@@ -39,6 +39,10 @@ export const COS_Q = {}, ARMA_Q = {}, TIT_Q = {}, PET_Q = {}; for (const id in Q
   const C = f => fs.readFileSync(new URL('../../client/src/' + f, import.meta.url), 'utf8'),
     pega = (f, n) => new Function('return ' + C(f).match(new RegExp(`const ${n} = (\\[[\\s\\S]*?\\n\\]);`))[1])();
   s += `\nexport const SEMENTES = ${JSON.stringify(Object.fromEntries(pega('dados/horta.js', 'SEEDS').map(q => [q.id, q.da])))};`;
+  s += `\nexport const SEMENTES_MIN = ${JSON.stringify(Object.fromEntries(pega('dados/horta.js', 'SEEDS').map(q => [q.id, q.min])))};`;
+  /* equipamento à venda nas lojas do jogo: [raridade, lugar, preço, por nível, nível mínimo] */
+  const SB = new Function('return ' + C('dados/lojas.js').match(/const SHOPS_BASE = (\{[\s\S]*?\n\});/)[1])();
+  s += `\nexport const LOJA_EQUIP = ${JSON.stringify(Object.fromEntries(Object.entries(SB).map(([k, l]) => [k, l.itens.filter(q => q.t === 'equip').map(q => [q.r, q.slot || '', q.p, q.pl || 0, q.lvl || 0])])))};`;
   s += `\nexport const VEIOS = ${JSON.stringify(pega('jogo/dungeon/minas.js', 'MINE_LAYERS').map(q => q.ores.map(o => o[0])))};\n`;
 }
 s = s.replace(

@@ -5,6 +5,7 @@ import * as R from '../../regras.js';
 import { OFICINA, PRECISA, petPecaNova } from '../../../client/src/compartilhado/oficina-regras.js';
 import { SL, itensDe } from '../../servicos/conferencia/itens.js';
 import { vItem, vMat, vMit, vRef } from '../../servicos/conferencia/valor.js';
+import { precoEquip } from '../../persistencia/mundo-db.js';
 import { freio } from '../../servicos/limites.js';
 import { srvDe } from '../../servicos/progresso.js';
 import { nucleo, sela, selaPet, seloCobra, seloDe } from '../../servicos/selo.js';
@@ -38,7 +39,7 @@ export const Livro = {
   async livroFaz(a, m) {
     if (m.k === 'pet') {
       if (freio('lp' + a.uid, 60, 60e3)) return { e: 'calma' };
-      return { pet: await selaPet(this.env, a.uid, a.cid, petPecaNova(Math.max(0, Math.min(2, m.min | 0)))) };
+      return this.livroPeca(a, m);
     }
     if (m.k === 'of') return this.oficioFaz(a, m);
     if (m.k === 'item') return this.livroItem(a, m);
@@ -142,19 +143,48 @@ export const Livro = {
     const V = Object.hasOwn(VEM, m.por) ? VEM[m.por] : null;
     if (!V) return { e: 'item' }; // pedido que não existe não pode ficar preso na fila, segurando os outros
     if (freio('li' + a.uid + m.por, V[1], 600e3)) return { e: 'calma' };
-    if (m.por !== 'loja' && !(await this.livroDireito(a, m))) return { e: 'item' };
-    const lvl = Math.max(1, a.lvl || 1),
-      r = m.por === 'noel' ? (Math.random() < 0.15 ? 4 : 3) : Math.max(0, Math.min(V[0], m.r | 0));
-    return {
-      it: await sela(
+    const lvl = Math.max(1, a.lvl || 1);
+    /* v194: a loja só entrega o que ela vende, e o preço fica anotado aqui. Antes dava para pedir Lendário, que loja nenhuma tem, e
+       pagar só o valor de revenda */
+    let preco = null;
+    if (m.por === 'loja') {
+      preco = await precoEquip(
         this.env,
-        a.uid,
-        a.cid,
-        R.genItem(lvl, a.cls, { r: R.rarAte(r, lvl), slot: SL.has(m.slot) ? m.slot : undefined }),
-        1,
-        m.por === 'loja',
-      ),
-    };
+        Math.max(0, Math.min(V[0], m.r | 0)),
+        typeof m.slot === 'string' ? m.slot : '',
+        lvl,
+      );
+      if (preco == null) return { e: 'item' };
+    } else if (!(await this.livroDireito(a, m))) return { e: 'item' };
+    const r = m.por === 'noel' ? (Math.random() < 0.15 ? 4 : 3) : Math.max(0, Math.min(V[0], m.r | 0));
+    const it = await sela(
+      this.env,
+      a.uid,
+      a.cid,
+      R.genItem(lvl, a.cls, { r: R.rarAte(r, lvl), slot: SL.has(m.slot) ? m.slot : undefined }),
+      1,
+      m.por === 'loja',
+    );
+    if (preco != null && !(await this.livroCobra(a, preco, vItem(it)))) return { e: 'salva' };
+    return { it };
+  },
+  /* anota um gasto feito na oficina. O salvamento cobra de quem não descontar; subiu = quanto a pessoa ganhou em troca */
+  async livroCobra(a, custo, subiu) {
+    const r = await this.env.DB.prepare(
+      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.rg', COALESCE(json_extract(srv, '$.rg'), 0) + ?, '$.rv', COALESCE(json_extract(srv, '$.rv'), 0) + ?) WHERE user_id = ? AND id = ? AND deleted = 0",
+    )
+      .bind(Math.round(custo), Math.round(subiu), a.uid, a.cid)
+      .run();
+    return !!r.meta.changes;
+  },
+  /* v194: peça de pet do baú comprado ou da receita do arreio. O preço de cada uma fica anotado */
+  async livroPeca(a, m) {
+    const e = petPecaNova(Math.max(0, Math.min(2, m.min | 0))),
+      rec = !!m.rec && (await this.oficioDia(a, 'rec'));
+    await selaPet(this.env, a.uid, a.cid, e);
+    /* quem subiu de nível com a janela aberta pagou o preço de antes: a conta usa o nível salvo */
+    const custo = rec ? 120 : 5000 + Math.max(1, a.lvl || 1) * 180;
+    return (await this.livroCobra(a, custo, R.petVenda(e))) ? { pet: e } : { e: 'salva' };
   },
   /* v183: item de graça só para quem tem direito. O que já saiu fica anotado no mundo (li + conta + personagem): três missões por
      semana, o prêmio de entrada uma vez por dia, os itens da história uma vez na vida e um item a cada cinco presentes */

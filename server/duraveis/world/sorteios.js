@@ -30,10 +30,6 @@ export const mensagensSorteios = {
       R = [];
     c[0] = Math.min(ROLO_MAX, c[0] + (Math.max(0, t - c[1]) / 1000) * ROLO_S);
     c[1] = t;
-    const B = Array.isArray(a.kb) ? a.kb : [10, t];
-    B[0] = Math.min(10, B[0] + (Math.max(0, t - B[1]) / 1000) * 0.2);
-    B[1] = t;
-    a.kb = B;
     let l4 = 0;
     /* v180: o item sai pronto e assinado daqui. q = [dungeon, chefe?, nível do monstro, pode ser de conjunto?] */
     const faz = (r, q) =>
@@ -56,10 +52,12 @@ export const mensagensSorteios = {
         continue;
       }
       c[0]--;
-      /* chefe tem o dobro da chance do degrau de cima. Só aparece de 10 em 10 andares: dizer que todo item veio de um não vale */
-      const chefe = !!(q && q[1]) && B[0] >= 1;
-      if (chefe) B[0]--;
-      const r = dgSorteia(dg, chefe);
+      /* v194: dois por baú escondido, no máximo, e baú não é chefe. Sem esta conta dava para pedir mais de mil itens por dia */
+      if (!(await this.oficioDia(a, 'kl'))) {
+        R.push(null);
+        continue;
+      }
+      const r = dgSorteia(dg, false);
       if (r >= 4) l4++;
       R.push(await faz(r, q));
     }

@@ -89,6 +89,15 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    194,
+    'Trocas mais justas',
+    [
+      'Restaurar uma cópia antiga não desfaz mais a forja: o item continua com a melhoria e o Lendário que virou Mítico volta como Mítico.',
+      'Ao restaurar uma cópia, as peças Épicas ou melhores que você ganhou depois dela ficam com você. O que foi gasto na forja e nas lojas continua gasto.',
+      'Lojas, baú do pet, fusão, horta e baús escondidos agora são conferidos um a um pelo servidor.',
+    ],
+  ],
+  [
     193,
     'Sua conta mais segura',
     [
