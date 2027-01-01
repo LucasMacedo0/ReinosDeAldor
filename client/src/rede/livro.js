@@ -146,6 +146,7 @@ function entrega(o, r) {
   const v = AOVIR.get(o.f);
   AOVIR.delete(o.f);
   for (const i of r.L || [r.it]) if (i) anota(i);
+  if (o.pg) CH.gold = Math.max(0, CH.gold - o.pg); // pago quando chega: o ouro sai junto com a peça que entra
   if (ENTREGA[o.k]) ENTREGA[o.k](r, o);
   if (v) v(r);
 }

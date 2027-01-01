@@ -24,15 +24,8 @@ const PRECO = {
 
 for (const f of FISH) PRECO[f.id] = ((f.preco * (f.kg[0] + f.kg[1])) / 2) * 1.6;
 
-/* gema: cada nível vale 3 do anterior; a Mítica vale 5 Imperiais. A gema engastada conta igual à guardada */
-const vGema = k => {
-  const t = clampN(String(k).split('_')[1], 1, 6) | 0;
-  return 400 * Math.pow(3, t - 1) * (t === 6 ? 5 / 3 : 1);
-};
-
-export const vItem = i =>
-  (10 + num(i.ilvl) * 2.2) * Math.pow(num(i.r) + 1, 2.1) +
-  (Array.isArray(i.sock) ? i.sock : []).reduce((s, g) => (g ? s + vGema(g) : s), 0);
+/* o item sem as gemas: elas são contadas à parte, pelo nível de quem as tem (riqueza) */
+export const vItem = i => (10 + num(i.ilvl) * 2.2) * Math.pow(num(i.r) + 1, 2.1);
 
 const refSoma = [];
 
@@ -81,6 +74,18 @@ export const PP = Object.fromEntries(PETS.map(p => [p.id, p.price || 0]));
 const ORE = { carvao: 4, cobre: 8, ferro: 12, prata: 25, ouro: 50, mitril: 80, cristal: 60, adamantita: 150 };
 export const vMat = (k, L) =>
   tem(ORE, k) ? Math.max(PRECO[k], ORE[k] * (1 + L * 0.05)) : tem(PRECO, k) ? PRECO[k] : 15;
+/* gema: cada nível vale 3 do anterior, e o preço acompanha o nível de quem vende, como na venda do jogo (gemVenda). A Mítica vale 5 Imperiais
+   e mais o que a Forja de Gemas cobra. v195: era um preço fixo, o do nível 1, e no nível alto uma Imperial saía por quase nada.
+   k = "rubi_3" ou só o tamanho */
+export function vGema(k, L = 1) {
+  const t = clampN(typeof k === 'number' ? k : String(k).split('_')[1], 1, 6) | 0,
+    v = Math.max(400, (400 + L * 60) * 0.25) * 3 ** (t - 1);
+  return t < 6
+    ? v
+    : (v * 5) / 3 +
+        0.7 * (60000 + 1200 * L + 250 * PRECO.fragmento + 60 * vMat('cristal', L) + 40 * vMat('adamantita', L));
+}
+const gemasDe = (i, L) => (Array.isArray(i.sock) ? i.sock : []).reduce((s, g) => (g ? s + vGema(g, L) : s), 0);
 const PICARETA = [0, 800, 6800, 46800, 296800, 1796800]; // somadas: pular direto para a última saía mais barato
 export const PIC_NV = [0, 0, 15, 40, 90, 200];
 export const pic = c => clampN(c.tools && c.tools.picareta, 0, 5) | 0;
@@ -88,10 +93,10 @@ export const pic = c => clampN(c.tools && c.tools.picareta, 0, 5) | 0;
 export function riqueza(c, NV) {
   const LV = Math.max(1, num(NV || c.lvl));
   let v = Math.max(0, num(c.gold)) + 10 * Math.max(0, num(c.fichas));
-  for (const i of itensDe(c)) v += vItem(i) + vRef(i) + vMit(i);
+  for (const i of itensDe(c)) v += vItem(i) + vRef(i) + vMit(i) + gemasDe(i, LV);
   for (const k in c.mats || {}) v += num(c.mats[k]) * vMat(k, LV);
   v += 0.9 * PICARETA[pic(c)];
-  for (const k in c.gems || {}) v += num(c.gems[k]) * vGema(k);
+  for (const k in c.gems || {}) v += num(c.gems[k]) * vGema(k, LV);
   const pt = c.pets || {};
   for (const k in pt.owned || {}) {
     const o = pt.owned[k];

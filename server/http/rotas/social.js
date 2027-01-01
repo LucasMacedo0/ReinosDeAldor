@@ -1,7 +1,7 @@
 /* Rotas sociais: presentes, fofocas, comparar, casa, amigos, códigos e denúncias. */
 import { GEMS, genItem } from '../../regras.js';
 import { sela } from '../../servicos/selo.js';
-import { vMat } from '../../servicos/conferencia/valor.js';
+import { vGema, vMat } from '../../servicos/conferencia/valor.js';
 import { PRES_C, PRES_T, ficha } from '../../regras.js';
 import { CHAR_ID } from '../../config.js';
 import { num, pick } from '../../comum/numeros.js';
@@ -445,7 +445,7 @@ async function usaCodigo({ req, env, u }) {
       (rw.gold || 0) +
       (rw.fichas || 0) * 10 +
       (rw.matN || 0) * Math.max(500, vMat(rw.mat, ((quem && quem.lvl) || 1) * 1.1 + 10)) + // o minério vale mais em nível alto
-      (rw.gemas || 0) * 4000 +
+      (rw.gemas || 0) * vGema(3, ((quem && quem.lvl) || 1) * 1.1 + 10) +
       (rw.item === 5 ? 2e6 : 0) + // só o Mítico: os outros saem assinados, e o valor deles não gasta o limite
       (rw.item === 5
         ? 2e5 +

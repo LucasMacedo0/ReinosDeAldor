@@ -159,9 +159,10 @@ function petDano(p, o) {
   return 25 * (1 + petAtkPct(o) / 100) * k;
 }
 /* a peça vem sorteada e assinada pelo servidor (v180). aoVir(peça) serve para a janela que está esperando */
-function petDrop(min, quieto, auto, aoVir, rec) {
+/* pg = preço, para a peça comprada: sai do ouro quando ela chega */
+function petDrop(min, quieto, auto, aoVir, rec, pg) {
   encomenda(
-    { k: 'pet', min: min || 0, q: quieto ? 1 : 0, a: auto ? 1 : 0, rec: rec ? 1 : 0 },
+    { k: 'pet', min: min || 0, q: quieto ? 1 : 0, a: auto ? 1 : 0, rec: rec ? 1 : 0, ...(pg ? { pg } : {}) },
     aoVir && (r => aoVir(r.pet)),
   );
 }

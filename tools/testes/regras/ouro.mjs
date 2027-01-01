@@ -4,7 +4,7 @@ import { confere } from '../../../server/servicos/conferencia.js';
 import { andarMax, DGN } from '../../../server/servicos/progresso.js';
 import { diaTxt, semTxt } from '../../../client/src/compartilhado/dias.js';
 import { julga, soma } from '../../../server/servicos/vigia.js';
-import { DAILY_POOL, WEEKLY_POOL } from '../../../server/regras.js';
+import { DAILY_POOL, PET_LADO, WEEKLY_POOL } from '../../../server/regras.js';
 
 let mal = 0;
 const ok = (c, t) => (c ? console.log('ok   ' + t) : (mal++, console.log('FALHOU ' + t)));
@@ -211,5 +211,24 @@ for (const L of [5, 300, 6000]) {
   ok(julga(junta(['isca'])[0]) === 1, 'uma vez só fica em observação');
   const N = soma(D, 'andar', 'x', ts + 12 * 864e5, ts);
   ok(julga(N, true) === 0, 'doze dias depois os pontos caíram');
+}
+{
+  /* v195: evoluir o pet (nível 1.000) e trocar de lado custam o preço do jogo */
+  const t = Date.now(),
+    com = (lado, gold, mats) => ({
+      ...heroi(6000, t),
+      gold,
+      mats: { ...mats },
+      pets: { owned: { lobo: { lvl: 1000, eq: {}, ...(lado ? { lado } : {}) } }, active: null, itens: [] },
+    }),
+    L = Object.keys(PET_LADO),
+    roda = (ant, c) => (confere(c, ant, caixa(t), t, o), c),
+    M = { cristal: 500, adamantita: 500 },
+    d1 = roda(com(null, 3e7, M), com(L[0], 3e7, M));
+  ok(!d1.pets.owned.lobo.lado && d1.gold >= 3e7 - 1, 'pet evoluído sem pagar volta, e o ouro fica');
+  const d2 = roda(com(null, 3e7, M), com(L[0], 5e6, { cristal: 400, adamantita: 440 }));
+  ok(d2.pets.owned.lobo.lado === L[0] && d2.gold === 5e6, 'quem pagou fica com a evolução');
+  const d3 = roda(com(L[0], 3e7, M), com(L[1], 3e7, M));
+  ok(d3.pets.owned.lobo.lado === L[0], 'trocar de lado sem pagar volta ao de antes');
 }
 if (mal) process.exit(1);

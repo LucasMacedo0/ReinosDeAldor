@@ -899,14 +899,22 @@ $set_openPets(async function (shop) {
           lote: () => sobe(lote),
           dez: () => sobe(10),
           bau: () => {
-            if (CH.gold < petBau() || petItens().length >= PET_MAX) return;
-            CH.gold -= petBau();
-            petDrop(Math.random() < 0.3 ? 1 : 0, 0, 0, i => {
-              petPk = i.u;
-              petF = '';
-              sfx(i.r > 2 ? 'tadaa' : 'loot');
-              reabre(re);
-            });
+            /* as que já foram pedidas e ainda não chegaram contam no ouro e no espaço */
+            const V = (CH.fit || []).filter(q => q.pg);
+            if (CH.gold < petBau() + V.reduce((s, q) => s + q.pg, 0) || petItens().length + V.length >= PET_MAX) return;
+            petDrop(
+              Math.random() < 0.3 ? 1 : 0,
+              0,
+              0,
+              i => {
+                petPk = i.u;
+                petF = '';
+                sfx(i.r > 2 ? 'tadaa' : 'loot');
+                reabre(re);
+              },
+              0,
+              petBau(),
+            );
           },
           poe: () => {
             if (!petItens().includes(sel)) return re(); // clique repetido: a peça já saiu da mochila

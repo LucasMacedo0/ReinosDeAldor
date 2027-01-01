@@ -8010,9 +8010,10 @@ function petDano(p, o) {
   return 25 * (1 + petAtkPct(o) / 100) * k;
 }
 /* a peça vem sorteada e assinada pelo servidor (v180). aoVir(peça) serve para a janela que está esperando */
-function petDrop(min, quieto, auto, aoVir, rec) {
+/* pg = preço, para a peça comprada: sai do ouro quando ela chega */
+function petDrop(min, quieto, auto, aoVir, rec, pg) {
   encomenda(
-    { k: 'pet', min: min || 0, q: quieto ? 1 : 0, a: auto ? 1 : 0, rec: rec ? 1 : 0 },
+    { k: 'pet', min: min || 0, q: quieto ? 1 : 0, a: auto ? 1 : 0, rec: rec ? 1 : 0, ...(pg ? { pg } : {}) },
     aoVir && (r => aoVir(r.pet)),
   );
 }
@@ -10653,6 +10654,7 @@ export const MATS_ID = Object.keys(MATS);
 export const COS_Q = {}, ARMA_Q = {}, TIT_Q = {}, PET_Q = {}; for (const id in QUESTS) { const p = QUESTS[id].premio; for (const c of [p.cos, ...(p.coss || [])]) if (c) COS_Q[c] = id; if (p.arma) ARMA_Q[p.arma] = id; if (p.tit) TIT_Q[p.tit] = id; if (p.pet) PET_Q[p.pet] = id; COS_Q['pes_' + id] = 'p' + id }
 
 export const SEMENTES = {"trigo":["trigo",3,5],"cenoura":["cenoura",2,4],"erva_s":["erva",4,7],"morango":["morango",3,6],"flor_l":["flor",4,8],"abobora":["abobora",1,3],"raiz_d":["raiz",4,8],"estrela":["estrela",1,2]};
+export const LADO_CUSTO = {"evolui":{"gold":25000000,"cristal":100,"adamantita":60},"troca":{"gold":60000000,"fichas":1500}};
 export const SEMENTES_MIN = {"trigo":3,"cenoura":8,"erva_s":12,"morango":20,"flor_l":30,"abobora":60,"raiz_d":120,"estrela":360};
 export const LOJA_EQUIP = {"armeiro":[[1,"",120,14,0],[2,"",900,60,0],[3,"",6000,320,30],[2,"arma",1400,80,0],[3,"arma",9000,420,40],[3,"anel",7000,360,40]],"minerios":[],"arcano":[],"moveis":[],"ferramentas":[],"suprimentos":[]};
 export const VEIOS = [["carvao","cobre"],["cobre","carvao","ferro"],["ferro","cobre","prata"],["ferro","prata","ouro"],["prata","ouro"],["prata","ouro","cristal"],["ouro","cristal"],["ouro","cristal"],["mitril","adamantita","cristal"],["adamantita","mitril","cristal"]];

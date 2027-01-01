@@ -67,6 +67,8 @@ export const Livro = {
         it.ref = Math.min(it.ref || 0, rf[k][1]);
       } else if (!g && (!salvo || nucleo(salvo) !== nucleo(it))) return { e: 'salva' };
     }
+    /* v195: o que já foi vendido, desmontado ou gasto não entra na forja (b.ft, na conferência) */
+    if (it && ((s.b || {}).ft || []).includes(`${it.uid}|${it.slot}`)) return { e: 'item' };
     /* v193: um Lendário vira um Mítico só. Pedir outra vez com o mesmo devolve o mesmo Mítico (a resposta pode ter se perdido), e depois
        que ele já apareceu no salvamento o Lendário não vale mais. Antes, dez pedidos com o mesmo Lendário davam dez Míticos */
     const fk = m.k === 'mit' ? `mz${a.uid}:${a.cid}` : '',
@@ -165,26 +167,36 @@ export const Livro = {
       1,
       m.por === 'loja',
     );
-    if (preco != null && !(await this.livroCobra(a, preco, vItem(it)))) return { e: 'salva' };
+    if (preco != null && !(await this.livroAnota(a, `${it.uid}|${it.slot}`, preco))) return { e: 'salva' };
     return { it };
   },
-  /* anota um gasto feito na oficina. O salvamento cobra de quem não descontar; subiu = quanto a pessoa ganhou em troca */
-  async livroCobra(a, custo, subiu) {
+  /* v195: o preço do que se compra fica anotado junto do número da peça (srv.lp), e a conferência cobra quando ela aparece no salvamento,
+     ao mesmo tempo que o ouro sai. Antes a cobrança entrava na hora do pedido: um salvamento automático no meio de uma compra grande
+     via o preço sem ver o ouro sair, e tirava as peças de quem tinha pago */
+  async livroAnota(a, chave, custo, peso = 0) {
     const r = await this.env.DB.prepare(
-      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.rg', COALESCE(json_extract(srv, '$.rg'), 0) + ?, '$.rv', COALESCE(json_extract(srv, '$.rv'), 0) + ?) WHERE user_id = ? AND id = ? AND deleted = 0",
+      "SELECT json_extract(srv, '$.lp') AS lp FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
     )
-      .bind(Math.round(custo), Math.round(subiu), a.uid, a.cid)
+      .bind(a.uid, a.cid)
+      .first();
+    if (!r) return false;
+    const L = Object.entries(JSON.parse(r.lp || '{}')).slice(-149);
+    L.push([chave, [Math.round(custo), Date.now(), peso]]);
+    await this.env.DB.prepare(
+      "UPDATE chars SET srv = json_set(COALESCE(srv, '{}'), '$.lp', json(?)) WHERE user_id = ? AND id = ? AND deleted = 0",
+    )
+      .bind(JSON.stringify(Object.fromEntries(L)), a.uid, a.cid)
       .run();
-    return !!r.meta.changes;
+    return true;
   },
-  /* v194: peça de pet do baú comprado ou da receita do arreio. O preço de cada uma fica anotado */
+  /* v194: peça de pet do baú comprado ou da receita do arreio */
   async livroPeca(a, m) {
     const e = petPecaNova(Math.max(0, Math.min(2, m.min | 0))),
+      caiu = !m.rec && !!m.a && (await this.oficioDia(a, 'pd')),
       rec = !!m.rec && (await this.oficioDia(a, 'rec'));
     await selaPet(this.env, a.uid, a.cid, e);
-    /* quem subiu de nível com a janela aberta pagou o preço de antes: a conta usa o nível salvo */
-    const custo = rec ? 120 : 5000 + Math.max(1, a.lvl || 1) * 180;
-    return (await this.livroCobra(a, custo, R.petVenda(e))) ? { pet: e } : { e: 'salva' };
+    const custo = caiu ? 0 : rec ? 120 : 5000 + Math.max(1, a.lvl || 1) * 180;
+    return (await this.livroAnota(a, e.u, custo, 3 ** e.r)) ? { pet: e } : { e: 'salva' };
   },
   /* v183: item de graça só para quem tem direito. O que já saiu fica anotado no mundo (li + conta + personagem): três missões por
      semana, o prêmio de entrada uma vez por dia, os itens da história uma vez na vida e um item a cada cinco presentes */

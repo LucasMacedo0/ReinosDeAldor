@@ -4,6 +4,7 @@
 import { CHEFES, GEMS, RAIDES, RD_MIT, chefeMapa, pesoGolpe, refNv } from '../../regras.js';
 import { dist, pick, semana } from '../../comum/numeros.js';
 import { tabela } from '../../comum/tabela.js';
+import { vGema } from '../../servicos/conferencia/valor.js';
 import { BX, BY, NOPAPO, R_MIN, SELOS } from './arena.js';
 
 /* mensagens que chegam do jogo ("this" é Partidas). Devolver true = já tratada */
@@ -382,7 +383,10 @@ export const Chefe = {
         }
         if (fez(p)) {
           await this.w.rdMarca(p.uid, p.cid, I.n === 10 ? 10 : 5, pr);
-          this.w.doa(p.uid, 3000 + nv * 200 + (pr ? 6e4 + nv * 500 + gm.length * 4000 : 0));
+          this.w.doa(
+            p.uid,
+            3000 + nv * 200 + (pr ? 6e4 + nv * 500 + gm.length * vGema(3, (p.lvl || 1) * 1.1 + 10) : 0),
+          );
         }
       }
       this.entrega(p, {

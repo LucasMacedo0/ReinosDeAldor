@@ -15,7 +15,7 @@ import { nivelDe, xpTotal } from './conferencia/nivel.js';
 import { MINA, foraMax, matador, ritmo, xpMob } from './conferencia/ritmo.js';
 import { ganhos, prazos, premios } from './conferencia/prazos.js';
 import { efeitos } from './conferencia/efeitos.js';
-import { petPecas, petVolta } from './conferencia/pet-pecas.js';
+import { petLados, petPecas, petVolta } from './conferencia/pet-pecas.js';
 import { miudos } from './conferencia/miudos.js';
 import { pic, profTot, riqueza, vCusto, vItem, vMat, vMit, vRef } from './conferencia/valor.js';
 
@@ -176,12 +176,14 @@ export function confere(c, ant, b, now, o) {
   b.x = Math.min(maxX, num(b.x) + (rx * fora + Math.min(rx, C0.x) * (1 - fora)) * dt);
   b.w = Math.min(maxW, num(b.w) + (rw * fora + Math.min(rw, (CL ? 0 : wm) + wb) * (1 - fora)) * dt + wbMais - wbFora);
   if (CL && !novo) b.w += ganhos(c, ant, b, now, dr) * 1.01;
+  let pesoPet = 0;
   if (o.cl) {
     const [ep, x, w] = o.cl,
       V = Array.isArray(b.cl) && b.cl[0] === ep ? b.cl : [ep, 0, 0];
     b.x += Math.max(0, num(x) - num(V[1])) * 1.01;
     b.w += Math.max(0, num(w) - num(V[2])) * 1.01;
-    b.cl = [ep, num(x), num(w)];
+    pesoPet = Math.max(0, num(o.cl[3]) - num(V[3]));
+    b.cl = [ep, num(x), num(w), num(o.cl[3])];
   }
   /* v127: o crédito de lendário vem dos sorteios feitos no servidor (o.dr4 = total já sorteado para este personagem).
      A folga por tempo ficou 8 vezes menor: cobre só o que não passa pelo sorteio (lojas, missões, baús de NPC) */
@@ -194,6 +196,7 @@ export function confere(c, ant, b, now, o) {
   b.r5 = Math.min(Math.max(3, dt / 90), num(b.r5) + dt / 90);
   b.f = Math.min(Math.max(6, dt / 13), num(b.f) + dt / 13);
   b.h = Math.min(Math.max(10, dt / 20), num(b.h) + dt / 20);
+  b.ta = num(b.t);
   b.t = now;
   /* tempo fora: 40% do ritmo, uma vez só (vem de /api/entrar) */
   const of = clampN(o.off, 0, 12 * 3600),
@@ -563,15 +566,28 @@ export function confere(c, ant, b, now, o) {
     duro = 1;
   }
   /* riqueza */
+  let adiou = 0;
   c.gold = Math.max(0, num(c.gold));
   /* gasto na forja: o servidor anotou quanto custou. Quem não descontou paga aqui */
   if (o.selo) {
-    evo += 0.95 * Math.max(0, o.selo.rg - (b.rg == null ? o.selo.rg : num(b.rg)));
-    evo -= o.selo.rv - (b.rv == null ? o.selo.rv : num(b.rv));
-    b.rv = o.selo.rv;
+    const adia = !o.selo.chegou && b.rg != null && o.selo.rg > num(b.rg) && (b.ad == null || now - b.ad < 60e3);
+    if (adia) b.ad ??= now;
+    else {
+      evo += 0.95 * Math.max(0, o.selo.rg - (b.rg == null ? o.selo.rg : num(b.rg)));
+      evo -= o.selo.rv - (b.rv == null ? o.selo.rv : num(b.rv));
+      b.rv = o.selo.rv;
+      b.rg = o.selo.rg;
+      if (b.ad != null) {
+        adiou = 1;
+        delete b.ad;
+      }
+    }
+    /* comprado na loja: paga quando aparece */
+    if (o.selo.cobra)
+      for (const i of novos)
+        if (Object.hasOwn(o.selo.lp, chaveU(i))) evo += 0.95 * num(o.selo.lp[chaveU(i)][0]) - vItem(i);
     if (novo || b.sl == null || o.selo.sl > num(b.sl)) b.sl = o.selo.sl;
     if (o.selo.cobra) for (const i of novos) if (o.selo.livre.has(i)) evo -= vItem(i);
-    b.rg = o.selo.rg;
     if (o.selo.cobra && c.pets) {
       const vale = e =>
         !e ||
@@ -587,7 +603,9 @@ export function confere(c, ant, b, now, o) {
         for (const k in (q && q.eq) || {}) if (!vale(q.eq[k])) delete q.eq[k];
     }
   }
-  evo += petPecas(c, ant, b, dr, o.selo && o.selo.cobra ? o.selo.pets : null);
+  let lados = petLados(c, ant);
+  evo += lados;
+  evo += petPecas(c, ant, b, dr, o.selo && o.selo.cobra ? o.selo.pets : null, o.selo && o.selo.lp, pesoPet);
   for (const k of ['ph', 'pm', 'fichas']) if (c[k] != null) c[k] = clampN(c[k], 0, 1e9);
   for (const q of ['mats', 'gems']) {
     if (!c[q] || typeof c[q] !== 'object') c[q] = {};
@@ -625,6 +643,16 @@ export function confere(c, ant, b, now, o) {
     /* casa, horta, habilidade ou engaste que apareceu sem o ouro ter saído: volta antes de mexer no ouro */
     if (bens(c) - bens(ant) > Math.max(0, num(ant.gold) - c.gold) + 100) {
       bensVolta(c, ant);
+      ex = Math.max(0, rq() - w0 - cas + evo - podeW);
+    }
+    if (lados) {
+      for (const k in c.pets.owned) {
+        const de = (((ant.pets || {}).owned || {})[k] || {}).lado;
+        if (c.pets.owned[k] && c.pets.owned[k].lado !== de)
+          de ? (c.pets.owned[k].lado = de) : delete c.pets.owned[k].lado;
+      }
+      evo -= lados;
+      lados = 0;
       ex = Math.max(0, rq() - w0 - cas + evo - podeW);
     }
     c.gold -= corta(c.gold - num(ant.gold), 1);
@@ -678,6 +706,10 @@ export function confere(c, ant, b, now, o) {
         if (i.ref > v) i.ref = v;
       }
     }
+    /* gema que apareceu no engaste de um item novo sai antes do item */
+    for (const i of novos)
+      if (rq() - w0 - cas + evo - podeW > 0 && Array.isArray(i.sock) && i.sock.some(Boolean))
+        i.sock = i.sock.map(() => null);
     ex = rq() - w0 - cas + evo - podeW;
     if (ex > 0)
       for (const i of novos.sort((p, q) => vItem(q) + vMit(q) - vItem(p) - vMit(p))) {
@@ -733,7 +765,7 @@ export function confere(c, ant, b, now, o) {
     }
     if (sobra() > 1 && pic(c) > pic(ant)) c.tools.picareta = pic(ant);
     if (sobra() > 1) {
-      const deve = Math.min(sobra(), Math.max(0, -cas));
+      const deve = Math.min(sobra(), adiou ? Infinity : Math.max(0, -cas));
       if (deve > 1) b.dv = num(b.dv) + deve;
       if (sobra() - deve > 1)
         for (const k of [

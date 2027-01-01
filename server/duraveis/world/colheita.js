@@ -1,6 +1,6 @@
 /* COLHEITA (v181): o prêmio de cada monstro sai daqui. O jogo manda os monstros que caíram, em pacotes de um segundo; o servidor
    confere o lugar, o nível e se o herói dá conta desse ritmo, sorteia o saque e devolve experiência, ouro e itens já prontos.
-   Tudo o que foi dado soma numa conta (a.cl = [época, experiência, riqueza]) e o salvamento só aceita o que está nela. */
+   Tudo o que foi dado soma numa conta (a.cl = [época, experiência, riqueza, peso das peças de pet]) e o salvamento só aceita o que está nela. */
 import {
   DG_NV,
   DG_XP,
@@ -22,7 +22,7 @@ import {
 import { petPecaNova } from '../../../client/src/compartilhado/oficina-regras.js';
 import { dgEditada, eventoDe } from '../../persistencia/mundo-db.js';
 import { MINA, lugar, matador } from '../../servicos/conferencia/ritmo.js';
-import { vItem, vMat } from '../../servicos/conferencia/valor.js';
+import { vGema, vItem, vMat } from '../../servicos/conferencia/valor.js';
 import { DGN, andarMax, proprio, srvDe } from '../../servicos/progresso.js';
 import { sela, selaPet } from '../../servicos/selo.js';
 
@@ -57,11 +57,12 @@ export const mensagensColheita = {
     /* enquanto esperava o banco, um baú ou um minério pode ter entrado na conta */
     const ja = (ws.deserializeAttachment() || {}).cl;
     if (ja) {
-      a.cl = [ja[0], ja[1] + r.vx, ja[2] + r.vw];
+      a.cl = [ja[0], ja[1] + r.vx, ja[2] + r.vw, (ja[3] || 0) + r.vp];
     } else if (a.cl && a.cl[0] === r.ep[0]) {
       a.cl[1] += r.vx;
       a.cl[2] += r.vw;
-    } else a.cl = [r.ep[0], r.vx, r.vw];
+      a.cl[3] = (a.cl[3] || 0) + r.vp;
+    } else a.cl = [r.ep[0], r.vx, r.vw, r.vp];
     save();
     /* v187: a conta vai para o disco de tempos em tempos. Quando o jogo era atualizado, a conexão caía sem aviso e o que veio depois do último
        salvamento sumia da conta: a pessoa perdia a experiência e os itens desses segundos */
@@ -116,7 +117,7 @@ export const Colheita = {
   },
   async colheFaz(a, m, t, q) {
     const d = { x: 0, g: 0, it: [], gm: [], pt: [], mt: {} },
-      nada = { ep: a.cl || [Math.random().toString(36).slice(2, 10)], vx: 0, vw: 0, d };
+      nada = { ep: a.cl || [Math.random().toString(36).slice(2, 10)], vx: 0, vw: 0, vp: 0, d };
     const naCidade = /^c:/.test(a.map || ''),
       saiu = Array.isArray(a.rx) && a.rx[0] === m.d && t - a.rx[2] < 8000,
       ONDE = saiu ? a.rx : Array.isArray(a.rn) && !naCidade ? a.rn : null,
@@ -219,7 +220,7 @@ export const Colheita = {
     const gema = n => {
       const g = um(GEMS).id + '_' + n;
       d.gm.push(g);
-      vw += Math.max(400 * 3 ** (n - 1), (400 + lvl * 60) * 0.25 * 3 ** (n - 1)) * 1.01;
+      vw += vGema(n, lvl) * 1.01;
     };
     const mat = (key, n) => {
       d.mt[key] = (d.mt[key] || 0) + n;
@@ -330,7 +331,8 @@ export const Colheita = {
     if (cred.mob) this.tpPago(a, 'mob', cred.mob);
     if (cred.chefe) this.tpPago(a, 'chefe', cred.chefe);
     if (d.mt.presente) await this.livroGuarda(a, d.mt.presente);
-    return { ep: nada.ep, vx: d.x, vw: vw + d.g, d };
+    /* vp = o peso das peças de pet que caíram: a conferência aceita a fusão delas (pet-pecas.js) */
+    return { ep: nada.ep, vx: d.x, vw: vw + d.g, vp: d.pt.reduce((s, e) => s + 3 ** e.r, 0), d };
   },
   /* este chefe pode ter caído agora? O servidor sabe em que andar a pessoa está, quando chegou, quantos monstros caíram desde o último
      chefe e quanta vida ele tem. Só há chefe de 10 em 10 andares: quem chega encontra um, e quem fica espera outra leva de monstros */

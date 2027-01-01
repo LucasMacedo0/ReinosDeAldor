@@ -1,6 +1,7 @@
 /* Chefe da cidade: a vida é uma só, para todos. */
 import { pick } from '../../comum/numeros.js';
 import { EV_CIDADE, GEMS, MONSTERS, genItem, rarAte } from '../../regras.js';
+import { vGema } from '../../servicos/conferencia/valor.js';
 import { sela } from '../../servicos/selo.js';
 import { CHEFES_HORA } from '../../config.js';
 
@@ -174,7 +175,9 @@ export const ChefeCidade = {
           .map((x, i) =>
             this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts, cid) VALUES (?, ?, ?, ?)').bind(
               x.id,
-              Math.round((400 + nv.get(x.id) * 1.1 * 90 + 900) * (1 + (x.d / tot) * 4)) + 2000 + (i ? 4000 : 12000),
+              Math.round((400 + nv.get(x.id) * 1.1 * 90 + 900) * (1 + (x.d / tot) * 4)) +
+                2000 +
+                vGema(3, nv.get(x.id) * 1.1 + 10) * (i ? 1 : 3) * 1.1,
               Date.now(),
               (b.dmg[x.id] || {}).c || null,
             ),

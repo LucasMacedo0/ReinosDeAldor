@@ -80,7 +80,11 @@ export async function selosDe(env, uid, c, ant, srv, now) {
   /* livre = item novo que o servidor deu de graça depois do último salvamento: o valor dele não gasta o limite de riqueza */
   const visto = +((srv.b || {}).sl || 0);
   let sl = visto;
-  const livre = new Set();
+  const livre = new Set(),
+    /* a última passagem pela forja, se foi agora há pouco. Se o salvamento ainda não a tem, ele saiu antes de a resposta chegar: o custo
+       fica para o próximo (v195) */
+    [ulto, ultR] = Object.entries(srv.rf || {}).sort((x, y) => y[1][0] - x[1][0])[0] || ['', [0]];
+  let chegou = !ulto || now - ultR[0] > 30e3;
   const tinha = new Set(itensDe(ant || {}).map(nucleo)),
     rf = srv.rf || {},
     ok = new Set(),
@@ -98,11 +102,15 @@ export async function selosDe(env, uid, c, ant, srv, now) {
         ok.add(i);
       }
     } else if (n || era) {
+      if (k === ulto) chegou = true;
       ok.add(i);
       if (n > 1e6) sl = Math.max(sl, n);
       if (n > visto && n > 1e6 && !rf[k] && !i.g.endsWith('$')) livre.add(i);
     }
   }
+  /* estava guardado e já não está mais: foi vendido depois da forja, e o custo vale agora */
+  if (!chegou && itensDe(ant || {}).some(i => `${i.uid}|${i.slot}` === ulto))
+    chegou = !itensDe(c).some(i => `${i.uid}|${i.slot}` === ulto);
   const P = q => [
       ...(Array.isArray(((q || {}).pets || {}).itens) ? q.pets.itens : []),
       ...Object.values(((q || {}).pets || {}).owned || {}).flatMap(o => Object.values((o && o.eq) || {})),
@@ -113,5 +121,17 @@ export async function selosDe(env, uid, c, ant, srv, now) {
       const n = await seloPet(env, uid, c.id, e);
       if (n) pets.set(e.u, n);
     }
-  return { sl, livre, ok, velho, pets, eram, cobra: seloCobra(env, now), rg: +srv.rg || 0, rv: +srv.rv || 0 };
+  return {
+    sl,
+    livre,
+    ok,
+    velho,
+    pets,
+    eram,
+    cobra: seloCobra(env, now),
+    rg: +srv.rg || 0,
+    rv: +srv.rv || 0,
+    lp: srv.lp || {},
+    chegou,
+  };
 }

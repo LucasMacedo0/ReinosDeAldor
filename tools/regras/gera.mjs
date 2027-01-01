@@ -39,6 +39,7 @@ export const COS_Q = {}, ARMA_Q = {}, TIT_Q = {}, PET_Q = {}; for (const id in Q
   const C = f => fs.readFileSync(new URL('../../client/src/' + f, import.meta.url), 'utf8'),
     pega = (f, n) => new Function('return ' + C(f).match(new RegExp(`const ${n} = (\\[[\\s\\S]*?\\n\\]);`))[1])();
   s += `\nexport const SEMENTES = ${JSON.stringify(Object.fromEntries(pega('dados/horta.js', 'SEEDS').map(q => [q.id, q.da])))};`;
+  s += `\nexport const LADO_CUSTO = ${JSON.stringify(new Function('return ' + C('jogo/pets/lados.js').match(/const LADO_CUSTO = (\{[^;]*\});/)[1])())};`;
   s += `\nexport const SEMENTES_MIN = ${JSON.stringify(Object.fromEntries(pega('dados/horta.js', 'SEEDS').map(q => [q.id, q.min])))};`;
   /* equipamento à venda nas lojas do jogo: [raridade, lugar, preço, por nível, nível mínimo] */
   const SB = new Function('return ' + C('dados/lojas.js').match(/const SHOPS_BASE = (\{[\s\S]*?\n\});/)[1])();

@@ -464,6 +464,8 @@ await caso('item vendido ou desmontado não volta para a mochila', async () => {
   await a.salva(c);
   const d = await a.banco();
   igual(d.inv.filter(i => i.r === 4).length, 0, 'Lendário desmontado que voltou');
+  for (const k of ['mit', 'ref', 'enc'])
+    igual((await a.livro({ k, i: it, tem: TEM, id: 'z' + k })).it, undefined, `forja (${k}) com item que já foi`);
 });
 await caso('restaurar uma cópia não devolve o que foi gasto na forja deixando o item pronto', async () => {
   const a = await (await gente('volta')).entra();
@@ -527,6 +529,93 @@ await caso('restaurar a cópia de antes da Forja Mítica: fica um item só, e el
   await a.salva(d);
   d = await a.banco();
   igual([d.inv.filter(i => i.r === 5).length, d.inv.filter(i => i.r === 4).length], [1, 0], 'Míticos e Lendários');
+});
+grupo('S5. Coisa rara escrita no salvamento');
+await caso('visual, traje, arma, título, móvel e pet exclusivos não entram sem ter sido ganhos', async () => {
+  const REG = await import('../../../server/regras.js'),
+    a = await gente('vitrine', {}, 'mago', 'fogo'),
+    c = await a.banco();
+  const sem = (T, P) => Object.keys(T).filter(k => !P[k]),
+    MOV = ['co_braseiro', 'mv_leme', 'mv_canhao', 'en_moedas'],
+    TIT = [
+      ...REG.TORRE_MARCOS,
+      ...REG.TORRE_MARCOS2,
+      ...REG.EV_TITS.map(q => [0, q[0]]),
+      ...[...Object.keys(REG.TIT_Q), 'Quebra-Colosso', 'Domador do Vazio', 'Lenda da Comitiva', 'Almirante Negro'].map(
+        t => [0, t],
+      ),
+    ].map(q => q[1]),
+    PET = Object.keys(REG.PET_Q).concat(REG.PETS.filter(q => !q.price).map(q => q.id));
+  const ficou = [];
+  for (const [nome, L, poe, le] of [
+    ['visuais', sem(REG.COS_T, REG.COS_P), (d, L) => (d.cosm = { owned: L, on: {} }), d => (d.cosm || {}).owned],
+    [
+      'trajes',
+      sem(REG.TRAJE_CLS, REG.PRES_T).filter(k => REG.TRAJE_CLS[k] === 'mago'),
+      (d, L) => (d.ward = { ...d.ward, o: L }),
+      d => (d.ward || {}).o,
+    ],
+    [
+      'armas',
+      ['colosso', 'relogio', 'vazio', 'infinito', 'mare'],
+      (d, L) => (d.ward = { ...d.ward, a: L }),
+      d => (d.ward || {}).a,
+    ],
+    ['títulos', TIT, (d, L) => (d.tits = L), d => d.tits],
+    [
+      'móveis',
+      MOV,
+      (d, L) => (d.house = { ...(d.house || { lvl: 1 }), stock: Object.fromEntries(L.map(k => [k, 5])) }),
+      d => Object.keys((d.house || {}).stock || {}),
+    ],
+    [
+      'pets',
+      PET,
+      (d, L) => (d.pets = { owned: Object.fromEntries(L.map(k => [k, { lvl: 1, eq: {} }])), active: null, itens: [] }),
+      d => Object.keys((d.pets || {}).owned || {}),
+    ],
+  ]) {
+    const e = structuredClone(c);
+    poe(e, L);
+    await a.salva(e);
+    const d = le(await a.banco()) || [],
+      q = L.filter(k => d.includes(k));
+    info(`${nome}: de ${L.length} exclusivos ficaram`, q);
+    ficou.push(...q);
+  }
+  igual(ficou, [], 'exclusivos sem prova');
+});
+await caso('gema Mítica escrita no salvamento custa o que a forja cobra', async () => {
+  const a = await gente('gemas'),
+    c = await a.banco();
+  await seca(a);
+  const g0 = (await a.banco()).gold;
+  const d0 = await a.banco();
+  d0.gems = { rubi_6: 3 };
+  await a.salva(d0);
+  const d = await a.banco();
+  info('gemas Míticas que ficaram / ouro', [d.gems.rubi_6 || 0, g0, d.gold, c.gold]);
+  certo(!d.gems.rubi_6, 'ficaram ' + d.gems.rubi_6);
+});
+await caso('item novo não traz gema escrita nos engastes', async () => {
+  const a = await (await gente('engaste')).entra();
+  await ganha(a, { gold: 1e5 });
+  await seca(a);
+  const code = 'S' + letras(9).toUpperCase();
+  await D.pronto('POST', 'admin/codes', { code, reward: { item: 4, nv: 1 }, max: 1, days: 1 });
+  const it = (await a.pronto('POST', 'gift', { code, eu: a.c.id })).reward.it,
+    c = await a.banco();
+  certo(it && it.sock.length, 'item sem engaste: ' + JSON.stringify(it).slice(0, 200));
+  c.inv.push({ ...it, sock: it.sock.map(() => 'rubi_6') });
+  await a.salva(c);
+  const d = await a.banco(),
+    n = d.inv.flatMap(i => i.sock || []).filter(Boolean).length;
+  info('gemas Míticas de graça / ouro antes e depois', [n, c.gold, d.gold]);
+  igual(n, 0, 'gemas que ficaram');
+  certo(
+    d.inv.some(i => i.uid === it.uid),
+    'o item honesto sumiu',
+  );
 });
 console.log(`\n${R.ok} passaram, ${R.falhas.length} falharam em ${Math.round((Date.now() - R.t0) / 1000)} s`);
 process.exit(R.falhas.length ? 1 : 0);

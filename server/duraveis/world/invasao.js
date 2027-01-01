@@ -101,7 +101,7 @@ export const mensagensInvasao = {
     }
     this.ivc.set(a.uid, c);
     if (xp > 0 && a.cid) {
-      a.cl = a.cl ? [a.cl[0], a.cl[1] + xp, a.cl[2]] : [Math.random().toString(36).slice(2, 10), xp, 0];
+      a.cl = a.cl ? [a.cl[0], a.cl[1] + xp, a.cl[2], a.cl[3] || 0] : [Math.random().toString(36).slice(2, 10), xp, 0];
       save();
     }
   },

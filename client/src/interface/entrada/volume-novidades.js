@@ -89,6 +89,16 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    195,
+    'Gemas e pets no valor certo',
+    [
+      'Gemas de raid, quests, chefes da cidade, guilda e códigos agora entram com o valor do seu nível: em nível alto, nenhuma se perde na hora de guardar ou vender.',
+      'Corrigido: em nível alto, comprar várias peças de uma vez na loja podia devolver parte da compra.',
+      'Forja de Gemas, engastes e a evolução do pet no nível 1.000 passam a ser conferidos pelo servidor.',
+      'Item que já foi vendido, desmontado ou gasto não pode mais ser usado na forja.',
+    ],
+  ],
+  [
     194,
     'Trocas mais justas',
     [

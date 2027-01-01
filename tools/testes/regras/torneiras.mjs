@@ -3,6 +3,7 @@
 import { Oficios } from '../../../server/duraveis/world/oficios.js';
 import { mensagensSorteios } from '../../../server/duraveis/world/sorteios.js';
 import { petPecas, petVolta } from '../../../server/servicos/conferencia/pet-pecas.js';
+import { riqueza, vGema } from '../../../server/servicos/conferencia/valor.js';
 import { juntaForja } from '../../../server/servicos/restaura.js';
 
 let mal = 0,
@@ -106,6 +107,31 @@ for (const [nome, o, max, at] of [
   );
 }
 {
+  /* v195: fundir antes de o jogo salvar. O servidor só vê a peça que ficou */
+  const p = (i, r, r0 = r) => ({ u: `n${i}_r${r0}`, s: 'arma', r, ref: 0 }),
+    H = L => ({ lvl: 300, pets: { itens: L, owned: {} } }),
+    T0 = 1.8e12,
+    sel = (L, n) => new Map(L.map(e => [e.u, n])),
+    fund = Array.from({ length: 10 }, (_, i) => p('q' + i, 2, 1));
+  ok(
+    petPecas(H(fund), H([]), {}, 60, sel(fund, T0), {}, 90) === 0,
+    '30 que caíram, fundidas em 10 antes de salvar: de graça',
+  );
+  ok(petPecas(H(fund), H([]), {}, 60, sel(fund, T0), {}, 0) > 1e5, 'a mesma coisa sem ter caído nada: paga');
+  const preco = 59000,
+    lp = Object.fromEntries(Array.from({ length: 14 }, (_, i) => [`k${i}_r1`, [preco, T0, 3]])),
+    L = [0, 1, 2, 3]
+      .map(i => ({ u: `k${i}_r1`, s: 'arma', r: 2, ref: 0 }))
+      .concat([12, 13].map(i => ({ u: `k${i}_r1`, s: 'arma', r: 1, ref: 0 }))),
+    b = { ta: T0 - 60e3 },
+    v = petPecas(H(L), H([]), b, 60, sel(L, T0), lp, 0);
+  ok(
+    v > 0.6 * 14 * preco && v <= 14 * preco,
+    `14 baús comprados e fundidos antes de salvar custam os 14 (${v} de ${14 * preco})`,
+  );
+  ok(petPecas(H(L), H(L), b, 60, new Map(), lp, 0) === 0, 'e não são cobrados de novo no salvamento seguinte');
+}
+{
   /* restaurar cópia */
   const i = (uid, r, ref, o) => ({ uid, slot: 'arma', r, ref, ilvl: 10, sock: [null], ...o }),
     c = { gold: 1000, inv: [i(1, 2, 0), i(2, 4, 3, { sock: ['rubi_3', null] }), i(3, 3, 0)], eq: {} },
@@ -114,10 +140,10 @@ for (const [nome, o, max, at] of [
       c,
       at,
       {
-        rg: 5000,
+        rg: 103400,
         mz: [['2|arma', 20]],
         b: {
-          rg: 5000,
+          rg: 103400,
           rh: [
             [50, 3400],
             [90, 4000],
@@ -130,7 +156,28 @@ for (const [nome, o, max, at] of [
   ok(c.inv[1].uid === 20 && c.inv[1].sock[0] === 'rubi_3', 'o Lendário forjado volta como o Mítico dele, com a gema');
   ok(c.inv[2].uid === 3, 'o que sumiu volta');
   ok(c.inv.length === 4 && c.inv[3].uid === 7, 'o Lendário ganho depois fica, e o item comum não entulha a mochila');
-  ok(c.gold === 0 && falta === 600, `o gasto da forja continua gasto (ouro ${c.gold}, falta ${falta})`);
+  ok(c.gold === 0 && falta === 99000, `o gasto da forja continua gasto (ouro ${c.gold}, falta ${falta})`);
+  const c2 = { gold: 1e6, inv: [i(1, 2, 0)], eq: {} };
+  juntaForja(c2, { gold: 10, inv: [i(1, 2, 9)], eq: {} }, { rg: 9e9, b: { rg: 9e9 } }, 50);
+  ok(c2.gold < 1e6 - 1000, `cópia antiga, sem a marca: paga pelo menos o que a peça subiu (ouro ${c2.gold})`);
+}
+{
+  /* v195: gema vale o preço do nível, solta ou no engaste, e nada na loja, na fusão ou na Forja de Gemas dá lucro */
+  for (const L of [1, 60, 300, 6000]) {
+    const c = o => ({ lvl: L, gold: 0, inv: [], eq: {}, mats: {}, gems: {}, ...o }),
+      it = sock => ({ uid: 1, slot: 'arma', r: 4, ilvl: L, ref: 0, sock }),
+      solta = riqueza(c({ gems: { rubi_5: 1 }, inv: [it([null, null])] })),
+      presa = riqueza(c({ inv: [it(['rubi_5', null])] })),
+      forja = { gold: 60000 + L * 1200, mats: { fragmento: 250, cristal: 60, adamantita: 40 }, gems: { rubi_5: 5 } };
+    ok(Math.abs(solta - presa) < 1, `nível ${L}: gema solta e engastada valem igual`);
+    ok(Math.abs(3 * vGema(2, L) - vGema(3, L)) < 1, `nível ${L}: fundir três não muda o valor`);
+    ok(riqueza(c(forja)) >= riqueza(c({ gems: { rubi_6: 1 } })), `nível ${L}: forjar a Mítica não dá lucro`);
+    ok(
+      riqueza(c({ gems: { rubi_6: 1 } })) > 5 * vGema(5, L) + 0.5 * forja.gold,
+      `nível ${L}: escrever uma Mítica custa as cinco Imperiais e a forja`,
+    );
+    ok(630 + 63 * L >= vGema(1, L) && 3276 + 226.8 * L >= vGema(2, L), `nível ${L}: comprar na loja não dá lucro`);
+  }
 }
 console.log(mal ? `${mal} FALHOU` : 'tudo certo');
 process.exit(mal ? 1 : 0);

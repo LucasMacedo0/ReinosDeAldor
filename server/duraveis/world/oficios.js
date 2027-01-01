@@ -5,7 +5,7 @@ import { OFICIO } from '../../../client/src/compartilhado/oficios-regras.js';
 import { diaTxt } from '../../../client/src/compartilhado/dias.js';
 import { petPecaNova } from '../../../client/src/compartilhado/oficina-regras.js';
 import { freio } from '../../servicos/limites.js';
-import { vMat } from '../../servicos/conferencia/valor.js';
+import { vGema, vMat } from '../../servicos/conferencia/valor.js';
 import { selaPet } from '../../servicos/selo.js';
 
 /* quantos de cada um cabem em quanto tempo */
@@ -35,6 +35,7 @@ const POR_DIA = {
     g1: 120,
     kl: 200,
     rec: 30,
+    pd: 20, // peça de pet que caiu com a internet fora: chega depois, pela fila
     neve: 150,
     trovao: 150,
     heroi: 80,
@@ -153,7 +154,7 @@ export const Oficios = {
       vw += Math.max(0, ((f.preco * (f.kg[0] + f.kg[1])) / 2) * (1 + (l + 5) * 0.02) - vMat(d.peixe, c.lvl));
     }
     d.gm = d.gemas.map(n => {
-      vw += Math.max(400 * 3 ** (n - 1), (400 + c.lvl * 60) * 0.25 * 3 ** (n - 1)) * 1.01;
+      vw += vGema(n, c.lvl) * 1.01;
       return R.GEMS[Math.floor(Math.random() * R.GEMS.length)].id + '_' + n;
     });
     if (d.pet) {
@@ -164,7 +165,10 @@ export const Oficios = {
     const x = this.all().find(([, b]) => b.uid === a.uid);
     if (x && x[1].cid === a.cid) {
       const b = x[1];
-      b.cl = b.cl ? [b.cl[0], b.cl[1], b.cl[2] + vw] : [Math.random().toString(36).slice(2, 10), 0, vw];
+      const vp = d.pet ? 3 ** d.pet.r : 0;
+      b.cl = b.cl
+        ? [b.cl[0], b.cl[1], b.cl[2] + vw, (b.cl[3] || 0) + vp]
+        : [Math.random().toString(36).slice(2, 10), 0, vw, vp];
       x[0].serializeAttachment(b);
       if (vw > 0 && t - (q.gt || 0) > 6000) {
         q.gt = t; // vai para o disco, como a conta dos monstros (colheita.js)

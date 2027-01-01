@@ -3,7 +3,7 @@
    Se todos caem, recomeça. Prêmios decididos e registrados aqui (storage e chars.srv.qs). */
 import { CHEFES, GEMS, QUESTS, Q_DIAS, Q_MITICA, SALAS_Q, chefeMapa, questMescla } from '../../regras.js';
 import { dist, pick } from '../../comum/numeros.js';
-import { vMat } from '../../servicos/conferencia/valor.js';
+import { vGema, vMat } from '../../servicos/conferencia/valor.js';
 
 /* métodos de Partidas */
 /* Pesadelo: quantas vezes o portal fica mais forte (vida inteira; os golpes sobem pela raiz disso) */
@@ -241,7 +241,7 @@ export const Quest = {
         await S.put(k, v);
         this.w.doa(
           p.uid,
-          o.gold + (o.gemasM || []).reduce((s, [, g]) => s + 400 * 3 ** (g - 1) * (g === 6 ? 2 : 1), 0) * 1.1,
+          o.gold + (o.gemasM || []).reduce((s, [, g]) => s + vGema(g, (p.lvl || 1) * 1.1 + 10), 0) * 1.1,
         );
       } else if (fez && !I.tst) {
         v.v[Q.id] = (v.v[Q.id] || 0) + 1;
@@ -277,7 +277,7 @@ export const Quest = {
         this.w.doa(
           p.uid,
           o.gold +
-            G.reduce((s, [, g]) => s + 400 * 3 ** (g - 1) * (g === 6 ? 2 : 1), 0) * 1.1 +
+            G.reduce((s, [, g]) => s + vGema(g, (p.lvl || 1) * 1.1 + 10), 0) * 1.1 +
             (o.mats || []).reduce((s, [k, n]) => s + n * Math.max(450, vMat(k, (p.lvl || 1) * 1.1 + 10)), 0) +
             (o.maior ? 2e4 : 0),
         );
