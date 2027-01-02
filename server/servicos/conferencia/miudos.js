@@ -579,6 +579,10 @@ function resto(c, ant, now, antes) {
   for (const k in obj(c.prof)) if (!PROF.includes(k)) delete c.prof[k];
   if (ehObj(c.tools)) for (const k in c.tools) if (k !== 'picareta') delete c.tools[k];
   if (c.dung) delete c.dung.torre;
+  /* grupo no lugar de lista (ou o contrário) travava o jogo de quem abrisse o personagem */
+  if (c.farmA != null && !Array.isArray(c.farmA)) c.farmA = Array.isArray(ant.farmA) ? structuredClone(ant.farmA) : [];
+  for (const k of ['seeds', 'arr', 'notifSent'])
+    if (c[k] != null && !ehObj(c[k])) c[k] = ehObj(ant[k]) ? structuredClone(ant[k]) : {};
   if (ehObj(c.idle)) c.idle = { id: c.idle.id, floor: Math.max(1, Math.floor(num(c.idle.floor))) };
   if (ehObj(c.party)) {
     c.party.heroic = !!c.party.heroic;
@@ -590,6 +594,7 @@ function resto(c, ant, now, antes) {
   }
   const S = c.story;
   if (ehObj(S)) {
+    if (num(S.c) > STORY.length) S.c = Math.max(STORY.length, num(obj(ant.story).c));
     const p = ((STORY[int(S.c, 0, 999)] || {}).passos || [])[int(S.p, 0, 99)];
     S.prog = int(S.prog, 0, p ? Math.max(1, num(p.qtd)) : 0);
   }

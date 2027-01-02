@@ -617,5 +617,34 @@ await caso('item novo não traz gema escrita nos engastes', async () => {
     'o item honesto sumiu',
   );
 });
+grupo('S6. Progresso escrito sem jogar');
+await caso('andar da Torre não sobe sem os monstros que o servidor viu cair', async () => {
+  const a = await gente('alpinista');
+  for (let i = 0; i < 12; i++) {
+    const c = await a.banco();
+    c.torre = { ...(c.torre || { loja: {} }), f: ((c.torre || {}).f || 0) + 100 };
+    await a.salva(c);
+  }
+  const f = ((await a.banco()).torre || {}).f || 0;
+  info('andares depois de doze tentativas', f);
+  certo(f <= 12, 'chegou ao andar ' + f);
+});
+await caso('personagem novo não nasce sabendo todas as habilidades', async () => {
+  const a = await gente('sabichona', { apr: null }),
+    c = await a.banco();
+  certo(c.apr && !Object.keys(c.apr).length, 'apr ficou ' + JSON.stringify(c.apr));
+});
+await caso('campo com o tipo errado volta ao que era, e não trava o jogo', async () => {
+  const a = await gente('baguncada'),
+    c = await a.banco();
+  Object.assign(c, { farmA: { a: 1 }, seeds: [1], arr: 'x', story: { ...c.story, c: 1e9 } });
+  await a.salva(c);
+  const d = await a.banco();
+  certo(
+    Array.isArray(d.farmA) && !Array.isArray(d.seeds) && typeof d.arr !== 'string',
+    JSON.stringify([d.farmA, d.seeds, d.arr]),
+  );
+  certo(d.story.c < 1000, 'história no capítulo ' + d.story.c);
+});
 console.log(`\n${R.ok} passaram, ${R.falhas.length} falharam em ${Math.round((Date.now() - R.t0) / 1000)} s`);
 process.exit(R.falhas.length ? 1 : 0);

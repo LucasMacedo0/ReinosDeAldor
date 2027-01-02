@@ -77,7 +77,8 @@ export const mensagensInvasao = {
     /* rajada de 120 num segundo; sem parar, 45 por segundo */
     c.v = Math.min(240, c.v + ((t - c.u) / 1000) * 45);
     c.u = t;
-    let xp = 0;
+    let xp = 0,
+      novos = 0;
     for (const [id, d] of m.L.slice(0, 26).filter(Array.isArray)) {
       const q = this.inv.M.get(+id);
       if (!q || Math.max(Math.abs(a.x - q.x), Math.abs(a.y - q.y)) > 24) continue; // monstro do outro lado da cidade
@@ -91,6 +92,7 @@ export const mensagensInvasao = {
         eu = X.get(a.uid) || new Set();
       if (eu.has(+id)) continue;
       eu.add(+id);
+      novos++;
       X.set(a.uid, eu);
       xp += monStats(q.key, Math.max(1, a.lvl || 1), !!q.b).xp * (q.b ? 4 : 1) * 1.05;
     }
@@ -101,7 +103,7 @@ export const mensagensInvasao = {
     }
     this.ivc.set(a.uid, c);
     if (xp > 0 && a.cid) {
-      a.cl = a.cl ? [a.cl[0], a.cl[1] + xp, a.cl[2], a.cl[3] || 0] : [Math.random().toString(36).slice(2, 10), xp, 0];
+      a.cl = somaConta(a.cl, [xp, 0, 0, 0, 0, novos]);
       save();
     }
   },

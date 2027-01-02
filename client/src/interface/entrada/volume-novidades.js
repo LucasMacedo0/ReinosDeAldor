@@ -89,6 +89,16 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    196,
+    'Mais correções',
+    [
+      'Torre Infinita: o andar vencido agora é confirmado pelo servidor.',
+      'Guilda: a experiência vem só dos monstros que caíram de verdade.',
+      'Batalha 5×5: ninguém sai da base antes do sinal.',
+      'Fechar o jogo no meio de um duelo balanceado não deixa mais a força diferente quando você volta.',
+    ],
+  ],
+  [
     195,
     'Gemas e pets no valor certo',
     [

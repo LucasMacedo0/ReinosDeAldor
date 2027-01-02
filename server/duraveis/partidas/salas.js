@@ -228,6 +228,7 @@ export const mensagensSalas = {
     return true;
   },
   xq({ a }) {
+    if (!this.roomOf(a.uid)) return true; // sair sem estar em sala nenhuma mandava a lista para todo mundo
     this.leaveRoom(a.uid);
     this.push();
     return true;

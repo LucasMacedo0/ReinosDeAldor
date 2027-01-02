@@ -25,7 +25,7 @@ export async function dgEditada(env) {
 }
 
 /* v163: poções e pergaminhos que o ADM pôs nas lojas: nome → { b, min, preco } */
-const LOJAS = { t: 0, v: {}, eq: {} };
+const LOJAS = { t: 0, v: {}, eq: {}, fr: [[189, 2.52]] };
 
 export async function lojasEditadas(env) {
   const n = Date.now();
@@ -33,7 +33,8 @@ export async function lojasEditadas(env) {
   LOJAS.t = n;
   const r = await env.DB.prepare("SELECT v FROM world WHERE k = 'aldor-adm-shops'").first(),
     N = {},
-    E = { ...LOJA_EQUIP };
+    E = { ...LOJA_EQUIP },
+    F = [[189, 2.52]]; // Fragmento Arcano, por unidade: [preço, por nível]
   try {
     for (const [id, l] of Object.entries(JSON.parse((r && r.v) || '{}'))) {
       if (!l) continue;
@@ -41,14 +42,18 @@ export async function lojasEditadas(env) {
       for (const s of l.itens || []) {
         if (s && s.t === 'equip')
           E[id].push([Math.min(4, +s.r || 0), s.slot || '', +s.p || 0, +s.pl || 0, +s.lvl || 0]);
+        if (s && s.t === 'mat' && s.id === 'fragmento') F.push([(+s.p || 0) / (+s.q || 1), (+s.pl || 0) / (+s.q || 1)]);
         if (s && s.t === 'buff' && typeof s.n === 'string' && s.b)
           N[s.n] = { b: s.b, min: +s.min || 10, preco: L => (+s.p || 0) + (+s.pl || 0) * L };
       }
     }
   } catch (e) {}
   LOJAS.eq = E;
+  LOJAS.fr = F;
   return (LOJAS.v = N);
 }
+/* v196: o menor preço do Fragmento Arcano nas lojas, no nível da pessoa */
+export const precoFrag = L => Math.min(...LOJAS.fr.map(([p, pl]) => p + pl * L));
 /* v194: por quanto as lojas vendem esta peça a quem é deste nível. null = nenhuma vende */
 const NV_LOJA = [0, 0, 500, 1500, 5000]; // a loja só vende a raridade que já cai no nível da pessoa (shopNivel, no jogo)
 export async function precoEquip(env, r, slot, lvl) {

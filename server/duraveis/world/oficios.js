@@ -4,6 +4,7 @@ import * as R from '../../regras.js';
 import { OFICIO } from '../../../client/src/compartilhado/oficios-regras.js';
 import { diaTxt } from '../../../client/src/compartilhado/dias.js';
 import { petPecaNova } from '../../../client/src/compartilhado/oficina-regras.js';
+import { somaConta } from '../../comum/conta.js';
 import { freio } from '../../servicos/limites.js';
 import { vGema, vMat } from '../../servicos/conferencia/valor.js';
 import { selaPet } from '../../servicos/selo.js';
@@ -39,6 +40,7 @@ const POR_DIA = {
     neve: 150,
     trovao: 150,
     heroi: 80,
+    portal: 50, // abre a cada meia hora: 48 por dia
   },
   /* dos monstros especiais só o vampiro da noite vem em bando. O portal abre a cada meia hora */
   ARR = { neve: [8, 600e3], trovao: [8, 600e3], heroi: [6, 600e3], portal: [2, 1800e3] };
@@ -114,8 +116,7 @@ export const Oficios = {
     if (k === 'vei') m = { ...m, andar: Math.min(m.andar | 0, a.rn[1], c.mina + 2 + Math.floor((t - q.t) / 15e3)) };
     /* a conta do dia vem por último: pedido recusado antes daqui não gasta nada */
     if (k === 'arr' && Object.hasOwn(ARR, m.q) && freio('or' + m.q + a.uid, ...ARR[m.q])) return { e: 'item' };
-    if (k === 'arr' && Object.hasOwn(POR_DIA, m.q) && m.q !== 'portal' && !(await this.oficioDia(a, m.q)))
-      return { e: 'item' };
+    if (k === 'arr' && Object.hasOwn(POR_DIA, m.q) && !(await this.oficioDia(a, m.q))) return { e: 'item' };
     if (k === 'gem') {
       /* gema grande além da conta do dia vem pequena */
       let g = Math.max(1, Math.min(3, m.q | 0));
@@ -166,9 +167,7 @@ export const Oficios = {
     if (x && x[1].cid === a.cid) {
       const b = x[1];
       const vp = d.pet ? 3 ** d.pet.r : 0;
-      b.cl = b.cl
-        ? [b.cl[0], b.cl[1], b.cl[2] + vw, (b.cl[3] || 0) + vp]
-        : [Math.random().toString(36).slice(2, 10), 0, vw, vp];
+      b.cl = somaConta(b.cl, [0, vw, vp]);
       x[0].serializeAttachment(b);
       if (vw > 0 && t - (q.gt || 0) > 6000) {
         q.gt = t; // vai para o disco, como a conta dos monstros (colheita.js)

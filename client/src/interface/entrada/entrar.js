@@ -26,6 +26,7 @@ import { olHello, onlineStart } from '../../rede/online.js';
 async function enterGame(c, volta) {
   $set_CH(fixChar(c));
   ACCT.last = c.id;
+  CH._pvp = CH._eqLvl = 0; // fechou o jogo no meio de uma luta balanceada: voltava para a cidade com a força dela
   rollMissions(CH);
   calcStats(CH);
   $('log').innerHTML = '';

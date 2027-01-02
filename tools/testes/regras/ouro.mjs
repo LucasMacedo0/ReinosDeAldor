@@ -213,6 +213,62 @@ for (const L of [5, 300, 6000]) {
   ok(julga(N, true) === 0, 'doze dias depois os pontos caíram');
 }
 {
+  /* v196: fragmento que não saiu de item nenhum custa o preço da loja */
+  const t = Date.now(),
+    pf = L => 189 + 2.52 * L,
+    selo = c => ({
+      cobra: true,
+      chegou: true,
+      rg: 0,
+      rv: 0,
+      sl: 0,
+      lp: {},
+      livre: new Set(),
+      ok: new Set([...c.inv]),
+      velho: new Set(),
+      pets: new Map(),
+      eram: new Set(),
+    }),
+    it = (uid, r) => ({
+      uid,
+      slot: 'arma',
+      cls: 'mago',
+      r,
+      ilvl: 6000,
+      main: {},
+      aff: [],
+      ref: 0,
+      sock: [],
+      name: 'x',
+    }),
+    com = (fragmento, gold, inv = []) => ({ ...heroi(6000, t), gold, mats: { fragmento }, inv }),
+    roda = (ant, c, cl, b = caixa(t)) => (
+      confere(c, ant, { ...b, cl: ['e', 0, 0, 0, 0], rg: 0, rv: 0 }, t, {
+        ...o,
+        cl: ['e', 0, cl * 30, 0, cl],
+        selo: selo(c),
+        precoFrag: pf,
+      }),
+      c
+    ),
+    a = roda(com(0, 5e7), com(3000, 5e7), 0);
+  ok(a.gold < 5e7 - 2e7, `3.000 fragmentos do nada custam o preço da loja (pagou ${Math.round(5e7 - a.gold)})`);
+  const b = roda(com(0, 5e7), com(3000, 5e7), 3000);
+  ok(b.gold === 5e7 && b.mats.fragmento === 3000, 'dos itens que caíram: de graça');
+  const q = roda(com(0, 5e7), com(3000, 5e7 - 3000 * pf(6000)), 0);
+  ok(q.mats.fragmento === 3000 && Math.abs(q.gold - (5e7 - 3000 * pf(6000))) < 2, 'quem comprou não paga de novo');
+  const d = roda(
+    com(
+      0,
+      5e7,
+      Array.from({ length: 60 }, (_, i) => it(i + 1, 4)),
+    ),
+    com(960, 5e7),
+    0,
+  );
+  ok(d.gold === 5e7 && d.mats.fragmento === 960, '60 Lendários da mochila desmontados: de graça');
+}
+{
   /* v195: evoluir o pet (nível 1.000) e trocar de lado custam o preço do jogo */
   const t = Date.now(),
     com = (lado, gold, mats) => ({
@@ -230,5 +286,27 @@ for (const L of [5, 300, 6000]) {
   ok(d2.pets.owned.lobo.lado === L[0] && d2.gold === 5e6, 'quem pagou fica com a evolução');
   const d3 = roda(com(L[0], 3e7, M), com(L[1], 3e7, M));
   ok(d3.pets.owned.lobo.lado === L[0], 'trocar de lado sem pagar volta ao de antes');
+}
+{
+  /* v196: o andar da Torre só sobe com os monstros que o servidor viu cair */
+  const sobe = (min, andares, mobs) => {
+    let ant = { ...heroi(6000, T0), torre: { f: 0, loja: {} } },
+      n = 0;
+    const b = { ...caixa(T0), wd: undefined };
+    for (let i = 1; i <= min; i++) {
+      const c = structuredClone(ant);
+      c.torre.f += andares;
+      for (let k = 0; k < andares; k++) n += mobs((ant.torre.f || 0) + k + 1);
+      confere(c, ant, b, T0 + i * 60e3, { ...o, cl: ['a', 0, 0, 0, 0, n] });
+      ant = c;
+    }
+    return ant.torre.f;
+  };
+  const nada = sobe(1440, 50, () => 0);
+  ok(nada <= 21, `Torre: escrever o andar o dia inteiro sem entrar nela dá ${nada} andares`);
+  const certo = sobe(200, 2, f => (f % 10 ? 50 : 1));
+  ok(certo === 400, `Torre: quem subiu de verdade fica com tudo (${certo} de 400)`);
+  const chefes = sobe(9, 1, () => 1);
+  ok(chefes === 9, `Torre: nove andares sem internet ficam (${chefes})`);
 }
 if (mal) process.exit(1);

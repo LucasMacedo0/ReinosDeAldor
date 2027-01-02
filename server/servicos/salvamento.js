@@ -21,7 +21,7 @@ import {
 } from '../regras.js';
 import { BACKUP_KEEP, BACKUP_MS, CHAR_ID, MAX_CHARS, MAX_SAVE } from '../config.js';
 import { clip } from '../comum/texto.js';
-import { dgEditada, eventoDe, lojasEditadas } from '../persistencia/mundo-db.js';
+import { dgEditada, eventoDe, lojasEditadas, precoFrag } from '../persistencia/mundo-db.js';
 import { confere } from './conferencia.js';
 import { metaOf } from './conta.js';
 import { somaGuilda } from './guilda.js';
@@ -52,6 +52,7 @@ const NASCE = {
   buffs: [],
   dung: {},
   story: { c: 0, p: 0 },
+  apr: {}, // v196: sem a lista o jogo entende "já sabe todas": personagem novo nascia com as dez habilidades sem pagar mestre nenhum
 };
 
 /* resultados do cassino que este salvamento já conta (ou que têm mais de 2 minutos: aí contam de qualquer jeito) */
@@ -159,6 +160,7 @@ function checkChar(c, r, now, x) {
       gu: srv.gu,
       cm: srv.cm,
       lojas: x.lojas,
+      precoFrag,
       cassino: cas,
       selo: x.selo,
       cl: x.cl,
@@ -493,6 +495,7 @@ async function saveAccount1(env, uid, b, now = Date.now(), adm = false) {
         : ed,
       K ? Math.min(6, K.k + 1) : 6,
       adm || exped === 1 || exped === c.id,
+      K && K.b,
     );
     if (K) J.run.loc = K.loc;
     if (J.solta || (K && K.hard && K.b.s >= 4)) {

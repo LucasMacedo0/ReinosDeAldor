@@ -172,6 +172,27 @@ for (const id of Object.keys(QUESTS)) {
   const m = w.S.msgs.find(q => q.t === 'xi');
   certo('volta caído', m && m.eu && m.eu.dead === 1 && m.eu.hp === 0, JSON.stringify(m && m.eu));
 }
+{
+  /* v196: antes do sinal do 5×5 ninguém sai de perto da própria base */
+  const w = mundo([1, 2]),
+    px = new Partidas(w);
+  px.batStart({ mem: [1, 2], k: 'batalha', n: 10, am: 1, id: 's1' }, T);
+  const I = [...px.inst.values()][0],
+    a = w.S[0][1],
+    p = I.P.get(1);
+  a.map = I.id;
+  const [x0] = [p.x];
+  for (let i = 0; i < 10; i++) {
+    T += 200;
+    [a.x, a.y] = [p.time ? 6 : 89, 24];
+    px.pos(a);
+  }
+  certo('5×5: parado na base antes do sinal', Math.abs(p.x - x0) <= 9, `${x0} -> ${p.x}`);
+  T = I.t0 + 100;
+  [a.x, a.y] = [x0 + (p.time ? -5 : 5), 24];
+  px.pos(a);
+  certo('5×5: depois do sinal anda', Math.abs(p.x - x0) === 5, `${x0} -> ${p.x}`);
+}
 Date.now = real;
 console.log(`Partidas por dentro: ${ok} passaram, ${ruim} falharam`);
 process.exit(ruim ? 1 : 0);

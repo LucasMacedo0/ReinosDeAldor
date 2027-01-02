@@ -38,7 +38,8 @@ export function andarMax(id, lvl, ed) {
   return lvl < q[0] ? 0 : Math.floor((lvl - q[0]) / q[1]) + 1;
 }
 
-export function confereJogo(c, r, now, ed, kMax = 6, exped = true) {
+/* b.kg = monstros que o servidor viu cair (conferencia.js). Sem ela, vale só o ritmo */
+export function confereJogo(c, r, now, ed, kMax = 6, exped = true, b = null) {
   if (!exped && c.idle && c.idle.id === 'guilda') c.idle = null;
   if (c.idle && typeof c.idle.id !== 'string') c.idle = null;
   dgConverte(c);
@@ -82,7 +83,10 @@ export function confereJogo(c, r, now, ed, kMax = 6, exped = true) {
   /* monstros para a guilda: nunca mais do que 6 por segundo */
   if (r) {
     const dt = Math.min(300, Math.max(0, (now - r.updated) / 1000)),
-      k = Math.floor(Math.min(kMax * dt, Math.max(0, (+c.kills || 0) - (+r.kills0 || 0))));
+      /* v196: a contagem do jogo sozinha dava experiência para a guilda sem ninguém lutar */
+      viu = b && b.kg != null ? b.kg : Infinity,
+      k = Math.floor(Math.min(kMax * dt, viu, Math.max(0, (+c.kills || 0) - (+r.kills0 || 0))));
+    if (viu < Infinity) b.kg -= k;
     if (id === 'guilda' && run.id === 'guilda') run.ge = (run.ge || 0) + k;
     else run.gk = (run.gk || 0) + k;
   }

@@ -80,6 +80,13 @@ export class Partidas {
       W = I.k === 'batalha' ? BT.W : 80,
       H = I.k === 'batalha' ? BT.H : 110;
     if (a.x < 0 || a.y < 0 || a.x >= W || a.y >= H) return;
+    /* v196: antes do sinal ninguém sai de perto da base. Sem isto dava para aparecer ao lado da bandeira do outro time no primeiro segundo */
+    if (
+      I.k === 'batalha' &&
+      t < I.t0 &&
+      Math.max(Math.abs(a.x - BT.base[p.time][0]), Math.abs(a.y - BT.base[p.time][1])) > 9
+    )
+      return;
     p.pb = Math.min(16, (p.pb ?? 16) + ((t - (p.pt0 || t)) / 1000) * 14);
     p.pt0 = t;
     /* acabou de voltar para outro lugar (caiu, recomeçou): a posição velha ainda está chegando pela internet. Antes ele era levado de

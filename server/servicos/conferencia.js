@@ -22,6 +22,22 @@ import { pic, profTot, riqueza, vCusto, vItem, vMat, vMit, vRef } from './confer
 /* v63: quatro trajes da arqueira saíram da loja e as fichas voltam uma vez só. Vale apenas para quem já tinha o traje guardado aqui; ninguém consegue colocá-lo de novo. */
 const TRAJE_SAIU = { arq_arconte: 15000, arq_astral: 15000, arq_abismo: 15000, arq_monarca: 12000 };
 
+/* v196: Fragmento Arcano sai de item desmontado, e quem compra paga bem mais do que os 20 de ouro que ele conta na riqueza. Vale de graça o que os
+   itens que caíram (pela conta do servidor) e os que saíram da mochila rendem. O resto custa o preço da loja */
+function fragmentos(c, ant, b, dr, veio, preco) {
+  const fica = new Set(itensDe(c).map(chaveU)),
+    saiu = itensDe(ant).reduce(
+      (s, i) => (fica.has(chaveU(i)) ? s : s + Math.ceil(2 ** num(i.r) * (1 + num(i.ref) * 0.3))),
+      0,
+    ),
+    B = (b.cx = b.cx && typeof b.cx === 'object' ? b.cx : {}),
+    novo = veio + saiu,
+    tem = Math.min((B.fr == null ? 400 : num(B.fr)) + dr * 0.01, 1e5) + novo,
+    g = num((c.mats || {}).fragmento) - num((ant.mats || {}).fragmento);
+  B.fr = Math.round(Math.min(Math.max(400, novo), tem - Math.max(0, Math.min(g, tem))));
+  return Math.max(0, g - tem) * Math.max(0, 0.9 * preco - 20);
+}
+const TORRE_M = 30; // monstros por andar da Torre: pede 50, e o de chefe pode ter menos
 const chaveU = i => i.uid + '|' + i.slot;
 
 /* materiais que vieram de código: srv.cm guarda o total de cada um. O que ainda não foi visto aqui entra uma vez */
@@ -79,7 +95,8 @@ export function confere(c, ant, b, now, o) {
   bensLimpa(c, ant);
   const prazo = prazos(c, ant, b, now, novo ? 0 : num(b.t));
   const f0 = ficha(ant),
-    mexeu = miudos(c, ant, b, now, novo ? 0 : num(b.t), clampN(o.off, 0, 12 * 3600), f0, dadosMat(b, o.cm)),
+    matDado = dadosMat(b, o.cm),
+    mexeu = miudos(c, ant, b, now, novo ? 0 : num(b.t), clampN(o.off, 0, 12 * 3600), f0, matDado),
     E = efeitos(c, ant, b, now, o);
   if (N) {
     F.push(['item', `${N} item(ns) com atributos impossíveis`]);
@@ -176,14 +193,19 @@ export function confere(c, ant, b, now, o) {
   b.x = Math.min(maxX, num(b.x) + (rx * fora + Math.min(rx, C0.x) * (1 - fora)) * dt);
   b.w = Math.min(maxW, num(b.w) + (rw * fora + Math.min(rw, (CL ? 0 : wm) + wb) * (1 - fora)) * dt + wbMais - wbFora);
   if (CL && !novo) b.w += ganhos(c, ant, b, now, dr) * 1.01;
-  let pesoPet = 0;
+  let pesoPet = 0,
+    frag = 0,
+    naTorre = 0;
   if (o.cl) {
     const [ep, x, w] = o.cl,
       V = Array.isArray(b.cl) && b.cl[0] === ep ? b.cl : [ep, 0, 0];
     b.x += Math.max(0, num(x) - num(V[1])) * 1.01;
     b.w += Math.max(0, num(w) - num(V[2])) * 1.01;
     pesoPet = Math.max(0, num(o.cl[3]) - num(V[3]));
-    b.cl = [ep, num(x), num(w), num(o.cl[3])];
+    frag = Math.max(0, num(o.cl[4]) - num(V[4]));
+    naTorre = Math.max(0, num(o.cl[5]) - num(V[5]));
+    b.cl = [ep, num(x), num(w), num(o.cl[3]), num(o.cl[4]), num(o.cl[5]), num(o.cl[6])];
+    b.kg = Math.min(1500, (b.kg == null ? 300 : num(b.kg)) + Math.max(0, num(o.cl[6]) - num(V[6]))); // monstros que o servidor viu cair e a guilda ainda não contou
   }
   /* v127: o crédito de lendário vem dos sorteios feitos no servidor (o.dr4 = total já sorteado para este personagem).
      A folga por tempo ficou 8 vezes menor: cobre só o que não passa pelo sorteio (lojas, missões, baús de NPC) */
@@ -210,7 +232,14 @@ export function confere(c, ant, b, now, o) {
   /* um andar da Torre pede 50 monstros, com 14 vivos de cada vez e 4,5 s para cada um voltar: ninguém vence em menos de uns 14 s.
      td = o mesmo para a Torre em dupla */
   for (const k of ['tw', 'td']) b[k] = Math.min(Math.max(6, dt / 12), (b[k] == null ? 6 : num(b[k])) + dt / 12);
-  const sobe = tf1 > tf0 && matador(fa, Math.max(1, Math.min(tf1, tf0 + b.tw) * 0.6), 1, 0) ? Math.floor(b.tw) : 0, // sobe-se sozinho: aventureiro contratado não entra na conta
+  /* v196: cada andar pede os monstros dele, e o servidor viu cada um cair (colheita.js). Antes o andar subia sem ninguém entrar na Torre. Os dez de
+     reserva são de quem ficou sem internet no meio da subida e dos andares que só têm o chefe */
+  if (CL)
+    b.tk = Math.min(TORRE_M * 20, (b.tk == null ? TORRE_M * 10 : num(b.tk)) + (dr * TORRE_M * 10) / 86400 + naTorre);
+  const sobe =
+      tf1 > tf0 && matador(fa, Math.max(1, Math.min(tf1, tf0 + b.tw) * 0.6), 1, 0)
+        ? Math.min(Math.floor(b.tw), CL ? Math.floor(b.tk / TORRE_M) : 1e6)
+        : 0, // sobe-se sozinho: aventureiro contratado não entra na conta
     td0 = num((ant.torre || {}).d),
     casaNova = b.mb ? 0 : mobiliada(c, ant),
     doa =
@@ -221,6 +250,7 @@ export function confere(c, ant, b, now, o) {
       torreConfere(c, ant, (sobe - 4) * 2, L0, o.ajuda === 2 ? Math.floor(b.td) : 0) * 10;
   if (casaNova) b.mb = 1;
   b.tw = Math.max(0, b.tw - Math.max(0, num((c.torre || {}).f) - tf0));
+  if (CL) b.tk = +Math.max(0, b.tk - TORRE_M * Math.max(0, num((c.torre || {}).f) - tf0)).toFixed(2);
   b.td = Math.max(0, b.td - Math.max(0, num((c.torre || {}).d) - td0));
   b.xo = b.wo = 0;
   if (of) {
@@ -603,6 +633,8 @@ export function confere(c, ant, b, now, o) {
         for (const k in (q && q.eq) || {}) if (!vale(q.eq[k])) delete q.eq[k];
     }
   }
+  if (CL && o.selo && o.selo.cobra && o.precoFrag)
+    evo += fragmentos(c, ant, b, dr, frag + (of ? 2000 : 0) + num(matDado.fragmento), o.precoFrag(L0));
   let lados = petLados(c, ant);
   evo += lados;
   evo += petPecas(c, ant, b, dr, o.selo && o.selo.cobra ? o.selo.pets : null, o.selo && o.selo.lp, pesoPet);
