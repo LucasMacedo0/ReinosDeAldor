@@ -89,6 +89,16 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    197,
+    'Internet ruim não atrapalha mais',
+    [
+      'Se a internet piscar na hora de carregar, o jogo tenta de novo sozinho. Antes a dungeon parava de abrir, ou monstros, asas e sons sumiam até recarregar a página.',
+      'O seu grupo não se desfaz mais quando o jogo é atualizado.',
+      'Atualização no meio do evento da hora não tira mais os seus pontos.',
+      'Quando o servidor corrige algum valor, o que você ganhou naquele instante não se perde.',
+    ],
+  ],
+  [
     196,
     'Mais correções',
     [

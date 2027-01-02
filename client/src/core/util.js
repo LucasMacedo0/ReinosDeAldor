@@ -55,4 +55,12 @@ const weekId = () => semTxt(RELOGIO.agora());
 const isXmas = () => (typeof ADMF !== 'undefined' && ADMF.xmas != null ? ADMF.xmas : window.NATAL === true);
 const MAXLVL = 1e9;
 
-export { clamp, fmt, pl, pls, pick, esc, today, weekId, T, $, isXmas, D4, cheb, ri, MAXLVL };
+/* imagem que não chegou (a internet piscou) é pedida de novo, cada vez com mais calma. Antes ela sumia até a pessoa recarregar a página */
+function teima(im) {
+  let n = 0;
+  im.addEventListener('error', () => {
+    if (n++ < 8) setTimeout(() => (im.src = String(im.src)), Math.min(30e3, 1000 * 2 ** n));
+  });
+  return im;
+}
+export { teima, clamp, fmt, pl, pls, pick, esc, today, weekId, T, $, isXmas, D4, cheb, ri, MAXLVL };

@@ -2,7 +2,8 @@ import './conta.js'; // ordem de carga
 import { devolveRecentes } from '../rede/livro.js';
 import { fmt, esc } from '../core/util.js';
 import { RELOGIO } from '../core/relogio.js';
-import { calcStats, STATS } from '../regras/atributos.js';
+import { calcStats, STATS, xpFor } from '../regras/atributos.js';
+import { gainXp } from '../jogo/heroi/experiencia.js';
 import { saveAcct, loadStore, CH, ACCT, fixChar, ADMF, ADMF0, $set_ACCT } from './conta.js';
 import { P, RUN } from '../core/estado.js';
 import { musicVolume, CFG } from '../motor/audio.js';
@@ -211,7 +212,7 @@ async function cloudFlush() {
       Object.assign(CLOUD.revs, r.revs || {});
       CLOUD.del = CLOUD.del.filter(id => !b.del.includes(id));
       for (const k in texts) if (k === '_meta' || (r.revs || {})[k]) CLOUD.sent[k] = texts[k];
-      if (r.fix) cloudFix(r.fix);
+      if (r.fix) cloudFix(r.fix, texts[r.fix.id]);
       if (r.conflict && r.conflict.length) {
         cloudHalt(
           'Este personagem foi salvo por outro aparelho',
@@ -268,7 +269,50 @@ function cloudHalt(title, text) {
   d.querySelector('#haltGo').onclick = () => location.reload();
   CLOUD.halt = 1;
 }
-function cloudFix(f) {
+/* v197: o que aconteceu entre a saída do salvamento e a volta da resposta. A correção traz o personagem de quando ele saiu: o que a pessoa
+   ganhou, gastou ou vendeu nesse meio-tempo precisa valer. Antes, tudo isso se perdia */
+const CONTAS = ['gold', 'fichas', 'ph', 'pm'],
+  PILHAS = ['mats', 'gems', 'seeds'],
+  numero = v => (Number.isFinite(+v) ? +v : 0),
+  chaveDe = i => i.uid + '|' + i.slot,
+  todosDe = c =>
+    [...Object.values(c.eq || {}), ...(c.inv || []), ...((c.house && c.house.chest) || [])].filter(Boolean);
+function meioTempo(foi, c) {
+  let a = null;
+  try {
+    a = JSON.parse(foi);
+  } catch (e) {}
+  if (!a) return null;
+  const d = { n: {}, m: {}, xp: numero(c.xp) - numero(a.xp) },
+    tem = new Set(todosDe(c).map(chaveDe)),
+    pecas = new Set(((a.pets && a.pets.itens) || []).map(e => e && e.u));
+  for (const k of CONTAS) d.n[k] = numero(c[k]) - numero(a[k]);
+  for (const k of PILHAS) {
+    const A = a[k] || {},
+      B = c[k] || {};
+    for (const i of new Set([...Object.keys(A), ...Object.keys(B)])) {
+      const v = numero(B[i]) - numero(A[i]);
+      if (v) (d.m[k] ||= {})[i] = v;
+    }
+  }
+  for (let l = a.lvl; l < c.lvl && l < a.lvl + 500; l++) d.xp += xpFor(l);
+  d.saiu = new Set(
+    todosDe(a)
+      .map(chaveDe)
+      .filter(k => !tem.has(k)),
+  );
+  d.pecas = ((c.pets && c.pets.itens) || []).filter(e => e && !pecas.has(e.u));
+  return d;
+}
+function poeMeioTempo(d) {
+  for (const k in d.n) if (d.n[k]) CH[k] = Math.max(0, numero(CH[k]) + d.n[k]);
+  for (const k in d.m) for (const i in d.m[k]) (CH[k] ||= {})[i] = Math.max(0, numero((CH[k] || {})[i]) + d.m[k][i]);
+  if (d.saiu.size) CH.inv = (CH.inv || []).filter(i => !i || !d.saiu.has(chaveDe(i)));
+  if (d.pecas.length && CH.pets) CH.pets.itens = [...(CH.pets.itens || []), ...d.pecas];
+  if (d.xp > 0) P ? gainXp(d.xp) : (CH.xp += d.xp);
+  CLOUD.dirty = true;
+}
+function cloudFix(f, foi) {
   if (!f.tudo && ('torre' in f || 'fest' in f)) {
     const c = ACCT.chars.find(q => q.id === f.id);
     if (c) for (const k of ['torre', 'fest']) if (f[k]) c[k] = f[k];
@@ -287,7 +331,8 @@ function cloudFix(f) {
       tinha = new Set(
         [...Object.values(CH.eq || {}), ...(CH.inv || [])].filter(Boolean).map(i => i.uid + '|' + i.slot),
       ),
-      fit = CH.fit;
+      fit = CH.fit,
+      meio = foi ? meioTempo(foi, CH) : null;
     for (const k in CH) if (k[0] !== '_' && !(k in f.tudo)) delete CH[k];
     Object.assign(CH, f.tudo);
     CH.loc = lp;
@@ -295,6 +340,7 @@ function cloudFix(f) {
     devolveRecentes(CLOUD.saiu || 0, tinha);
     CLOUD.sent[CH.id] = JSON.stringify(f.tudo);
     fixChar(CH);
+    if (meio) poeMeioTempo(meio);
     if (
       RUN &&
       !(OL.dg && OL.dg.role === 'guest') &&

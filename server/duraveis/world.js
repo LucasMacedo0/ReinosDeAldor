@@ -63,6 +63,7 @@ const CARAS = { sv: 12, co: 12, tr: 12, lb: 12, mu: 12, semr: 6, plist: 8, ql: 8
 export class World extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    this.ligado = Date.now();
     this.env = env;
     this.info = new Map();
     this.boss = null;

@@ -3,9 +3,27 @@ import { CUSTOM_SPRITES } from '../dados/sprites-importados.js';
 import { A } from '../core/estado.js';
 /* ---------------- carregamento ---------------- */
 const IMGC = {};
+/* v197: a internet pisca, e uma imagem só não pode estragar a partida: tenta mais quatro vezes, em uns 11 segundos. Se não veio mesmo, a falha
+   não fica guardada. Antes ficava, e a dungeon não abria mais (ou o monstro vinha invisível) até recarregar a página */
+const PAUSA = [500, 1500, 3000, 6000];
+async function insiste(pede) {
+  for (let n = 0; ; n++)
+    try {
+      return await pede();
+    } catch (e) {
+      if (n >= PAUSA.length || e.fim) throw e;
+      await new Promise(r => setTimeout(r, PAUSA[n]));
+    }
+}
 function img(src) {
-  if (IMGC[src]) return IMGC[src];
-  return (IMGC[src] = new Promise((ok, no) => {
+  if (!IMGC[src]) {
+    const p = (IMGC[src] = insiste(() => abre(src)));
+    p.catch(() => IMGC[src] === p && delete IMGC[src]);
+  }
+  return IMGC[src];
+}
+function abre(src) {
+  return new Promise((ok, no) => {
     const i = new Image();
     i.onload = () =>
       i.decode
@@ -16,13 +34,14 @@ function img(src) {
         : ok(i);
     i.onerror = () => no(new Error('Falha ao carregar ' + src));
     i.src = src;
-  }));
+  });
 }
-async function json(src) {
-  const r = await fetch(src);
-  if (!r.ok) throw new Error('Falha ao carregar ' + src);
-  return r.json();
-}
+const json = src =>
+  insiste(async () => {
+    const r = await fetch(src);
+    if (!r.ok) throw Object.assign(new Error('Falha ao carregar ' + src), { fim: r.status < 500 }); // não existe: insistir não adianta
+    return r.json();
+  });
 async function loadBase(progress) {
   const NPCS_L = [
     'mirela',
@@ -183,8 +202,7 @@ async function loadBase(progress) {
   );
 }
 /* pets da v59: folhas empilhadas num arquivo só (base, armadura e arma; ou os lados Sombrio e Divino) */
-const PET_NOVO = /^pet_(lobo|tartaruga|coruja|golem|espirito|corvo|tigre|astro|nevasca)$/,
-  PACP = {};
+const PET_NOVO = /^pet_(lobo|tartaruga|coruja|golem|espirito|corvo|tigre|astro|nevasca)$/;
 function pet59(n) {
   const q = /^(pet_[a-z]+?)(?:_(ar|wp|som|div))?$/.exec(n);
   return q && (q[2] === 'som' || q[2] === 'div' || PET_NOVO.test(q[1])) ? [q[1], q[2] || ''] : null;
@@ -219,7 +237,7 @@ async function ensureSprites(keys) {
         const [b, q] = pet59(n),
           evo = q === 'som' || q === 'div',
           F = evo ? b + '_evo' : b,
-          im = await (PACP[F] = PACP[F] || img(`assets/mon/${F}.webp?v=59`)),
+          im = await img(`assets/mon/${F}.webp?v=59`),
           m = A.monMeta[n] || A.monMeta[b],
           w = m.fw * 7,
           h = m.fw * 9,

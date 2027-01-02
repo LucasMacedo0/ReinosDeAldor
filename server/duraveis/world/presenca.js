@@ -118,7 +118,9 @@ export const mensagensPresenca = {
     if (first && !a.party) {
       const g = await this.ctx.storage.get('g' + a.uid);
       if (g) {
-        if (t - g.t < (g.s ? 10 * 60e3 : 6 * 36e5) && (g.s || m.volta)) {
+        /* v197: o servidor acabou de ligar (atualização): a conexão de todos caiu sem aviso, e ninguém saiu do grupo de verdade */
+        const ligou = t - this.ligado < 3 * 60e3;
+        if (t - g.t < (g.s ? 10 * 60e3 : 6 * 36e5) && (g.s || m.volta || ligou)) {
           // caiu: tem 10 minutos para voltar ao grupo
           if (this.all().filter(([, b]) => b.party === g.p && b.uid !== a.uid).length >= 5) {
             await this.ctx.storage.delete('g' + a.uid);

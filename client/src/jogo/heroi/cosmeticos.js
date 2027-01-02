@@ -1,5 +1,5 @@
 import '../casa/casa.js'; // ordem de carga
-import { T, fmt, pick, clamp, pl } from '../../core/util.js';
+import { T, fmt, pick, clamp, pl, teima } from '../../core/util.js';
 import { TAU } from '../../motor/efeitos/pecas.js';
 import { CH, ACCT, saveAcct } from '../../servicos/conta.js';
 import { now, P } from '../../core/estado.js';
@@ -826,7 +826,7 @@ function asaCem(im, e) {
 const COSIMG = {};
 function cosImg(n) {
   if (COSIMG[n] !== undefined) return COSIMG[n] && COSIMG[n].complete && COSIMG[n].naturalWidth ? COSIMG[n] : null;
-  const im = new Image();
+  const im = teima(new Image());
   im.src = 'assets/cos/' + n + '.webp?v=137';
   COSIMG[n] = im;
   return null;

@@ -1,6 +1,6 @@
 import './horta.js'; // ordem de carga
 import { RELOGIO } from '../../core/relogio.js';
-import { fmt, pls, ri, T } from '../../core/util.js';
+import { fmt, pls, ri, T, teima } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { track } from '../../regras/missoes.js';
 import { MATS, RECIPES, matNome } from '../../dados/itens.js';
@@ -80,7 +80,7 @@ const FA_ROW = { galinha: 0, ovelha: 1, vaca: 2, porco: 3 },
 let FA_SHEET = null;
 function faSheet() {
   if (!FA_SHEET) {
-    FA_SHEET = new Image();
+    FA_SHEET = teima(new Image());
     FA_SHEET.src = 'assets/farm/farm.png?v=18';
   }
   return FA_SHEET.complete && FA_SHEET.naturalWidth ? FA_SHEET : null;

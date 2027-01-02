@@ -4,7 +4,7 @@ import '../../jogo/temporada/encontros.js'; // ordem de carga
    moedas, as missões (com o botão Finalizar) e a loja com a prévia no herói.
    ===================================================================== */
 import { skinAtiva, skinUsa } from '../../jogo/pets/visual-loja.js';
-import { T, esc, pl } from '../../core/util.js';
+import { T, esc, pl, teima } from '../../core/util.js';
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { now, P } from '../../core/estado.js';
 import { sfx } from '../../motor/audio.js';
@@ -237,7 +237,7 @@ function pintaPrevia(c, t) {
     g.drawImage(q.im, x, y, w, h, (192 - w * k) / 2, (192 - h * k) / 2, w * k, h * k);
   } else if (tipo === 'pet') {
     const k = id.slice(4),
-      im = (PETIMG[k] ||= Object.assign(new Image(), { src: `assets/mon/pet_${k}.webp` }));
+      im = (PETIMG[k] ||= Object.assign(teima(new Image()), { src: `assets/mon/pet_${k}.webp` }));
     if (im.complete && im.naturalWidth) {
       const fw = im.naturalWidth / 7,
         f = 1 + (Math.floor(t / 140) % 6);

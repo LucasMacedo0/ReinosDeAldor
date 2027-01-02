@@ -34,11 +34,12 @@ import {
   tpTroca,
 } from '../../compartilhado/temporada-regras.js';
 import { TPEV } from './avisos.js';
+import { teima } from '../../core/util.js';
 
 /* ---------- prêmios que são móveis ou títulos ---------- */
 /* [x, y, largura, altura] de cada desenho em assets/temporada/moveis.webp (tools/arte/pintura/mare_moveis.py) */
 const PECAS = {};
-const atlas = new Image();
+const atlas = teima(new Image());
 function peca(n) {
   if (!atlas.src) atlas.src = 'assets/temporada/moveis.webp?v=133';
   const r = PECAS[n];

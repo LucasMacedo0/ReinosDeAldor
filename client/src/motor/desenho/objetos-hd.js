@@ -2,6 +2,7 @@ import '../../jogo/mundo/passagem.js'; // ordem de carga
 import { A } from '../../core/estado.js';
 import { $set_objSrc, objSrc, rFull, OBJC } from './objetos.js';
 import { GFX } from './quadro.js';
+import { teima } from '../../core/util.js';
 /* peças da cidade em HD (v138/v139): mesmo tamanho e lugar no mapa, só o desenho tem mais detalhe.
    O desenho antigo continua em S.im/S.r (editor e miniaturas); o novo vai em S.hd.
    As folhas HD só são baixadas quando alguma peça delas aparece. */
@@ -10,7 +11,7 @@ const HD = new Map(),
 function folhaHD(i) {
   let p = PAG[i];
   if (p) return p.ok ? p.im : null;
-  p = PAG[i] = { im: new Image(), ok: 0 };
+  p = PAG[i] = { im: teima(new Image()), ok: 0 };
   const pronta = () => {
     p.ok = 1;
     OBJC.clear();

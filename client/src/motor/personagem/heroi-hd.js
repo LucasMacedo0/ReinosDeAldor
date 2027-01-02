@@ -4,6 +4,7 @@ import { GFX, gq } from '../desenho/quadro.js';
 import { FOLH, FOLW, camada, camadaRef, faixa, tinge, tingeTraje } from './aparencia.js';
 import { OFI, blobDe, ofiPede } from './oficina.js';
 import { $set_sv93, sv93 } from './suavizacao.js';
+import { teima } from '../../core/util.js';
 /* personagens em HD (v141): as mesmas camadas com o dobro do detalhe (quadros de 128), montadas só para
    os heróis que estão aparecendo. A folha antiga continua valendo até a HD ficar pronta. */
 const W = FOLW * 2,
@@ -112,14 +113,21 @@ function pede(im) {
     if (velha) solta(velha);
   }
   VIVAS.add(im);
-  fila = fila.then(() => monta(im)).catch(e => console.warn('herói HD', e && e.message)); // se falhar, fica a folha antiga
+  fila = fila
+    .then(() => monta(im))
+    .catch(e => {
+      console.warn('herói HD', e && e.message); // se falhar, fica a folha antiga
+      /* internet que piscou: daqui a pouco ele entra na fila de novo. Antes ficava sem HD até recarregar a página */
+      im._hdF = (im._hdF || 0) + 1;
+      if (im._hdF < 7) setTimeout(() => !im._hd && VIVAS.delete(im), 5000 * im._hdF);
+    });
   return null;
 }
 /* moradores com desenho pronto (um arquivo só): o navegador cuida da memória da imagem, sem ocupar vaga de herói */
 function pedeNpc(im) {
   let h = im._hd;
   if (!h) {
-    const c = new Image();
+    const c = teima(new Image());
     h = im._hd = { c, q: new Map(), ok: 0 };
     c.onload = () => (h.ok = 1);
     c.src = `assets/chars/hd/npc_${im._npc}.webp?v=144`;

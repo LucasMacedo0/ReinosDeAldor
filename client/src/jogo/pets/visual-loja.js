@@ -2,6 +2,7 @@ import './equipamento.js'; // ordem de carga
 import { CH, saveAcct } from '../../servicos/conta.js';
 import { ensureSprites } from '../../motor/carregador.js';
 import { olHello } from '../../rede/online.js';
+import { teima } from '../../core/util.js';
 
 /* prêmios que a temporada já entregou (a loja dela preenche) */
 const DONO = { tp: [] };
@@ -29,7 +30,7 @@ function skinUsa(k) {
 /* prévia animada do visual (a folha tem 7 quadros por linha; a segunda linha de baixo é o pet de frente) */
 const FOLHAS = {};
 function skinPrevia(c, k) {
-  const im = (FOLHAS[k] ||= Object.assign(new Image(), { src: `assets/mon/pet_${k}.webp` })),
+  const im = (FOLHAS[k] ||= Object.assign(teima(new Image()), { src: `assets/mon/pet_${k}.webp` })),
     g = c.getContext('2d');
   const l = () => {
     if (!c.isConnected) return;

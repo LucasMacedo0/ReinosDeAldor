@@ -136,7 +136,10 @@ async function abuf(name) {
   return (ABUF[name] = fetch('assets/audio/sfx/' + name + '.ogg')
     .then(r => r.arrayBuffer())
     .then(b => new Promise((ok, no) => ACX.decodeAudioData(b, ok, no)))
-    .catch(() => null));
+    .catch(() => {
+      delete ABUF[name]; // a internet piscou: na próxima vez tenta de novo, em vez de ficar mudo
+      return null;
+    }));
 }
 function sfx(kind, vol = 1) {
   if (!ACX || CFG.mute || !CFG.sfx) return;
@@ -227,6 +230,14 @@ function playMusic(track) {
   a.volume = 0;
   a.preload = 'auto';
   MUS.el = a;
+  let erros = 0;
+  a.onerror = () =>
+    ++erros < 7 &&
+    setTimeout(() => {
+      if (MUS.el !== a) return;
+      a.load();
+      a.play().catch(() => {});
+    }, 4000 * erros);
   a.play().catch(() => {});
   let v = 0;
   const tgt = () => (CFG.mute ? 0 : CFG.music);

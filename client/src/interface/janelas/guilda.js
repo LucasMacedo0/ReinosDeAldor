@@ -1,5 +1,5 @@
 import './brasoes.js'; // ordem de carga
-import { esc, fmt, pick, ri, $, pl } from '../../core/util.js';
+import { esc, fmt, pick, ri, $, pl, teima } from '../../core/util.js';
 import { RELOGIO } from '../../core/relogio.js';
 import { calcStats } from '../../regras/atributos.js';
 import { statLine } from '../../regras/itens.js';
@@ -87,7 +87,7 @@ const GPRE = [
   '3.10.12.1.15.12',
   '0.5.15.3.17.2',
 ];
-const GIMG = new Image();
+const GIMG = teima(new Image());
 GIMG.src = 'assets/ui/guilda_hd.webp?v=61';
 const GBR = new Map();
 GIMG.onload = () => GBR.clear();

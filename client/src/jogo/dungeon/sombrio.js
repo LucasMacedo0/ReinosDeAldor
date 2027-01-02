@@ -5,7 +5,7 @@ import '../../motor/desenho/objetos.js'; // ordem de carga
    do próprio mapa (o mesmo andar fica sempre igual) e sem fechar passagem.
    Desenhos: tools/arte/pintura/sombrio.py
    ===================================================================== */
-import { T } from '../../core/util.js';
+import { T, teima } from '../../core/util.js';
 import { seeded } from './andares.js';
 import { objSrc, $set_objSrc } from '../../motor/desenho/objetos.js';
 
@@ -25,7 +25,7 @@ const PECAS = {
   sarcofago: [468, 0, 72, 36],
   caldeirao: [540, 0, 46, 52],
 };
-const atlas = new Image(),
+const atlas = teima(new Image()),
   vazio = document.createElement('canvas');
 vazio.width = vazio.height = 1;
 {

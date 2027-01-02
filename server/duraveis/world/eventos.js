@@ -182,6 +182,13 @@ export const mensagensEventos = {
       this.ejMarca(a, t);
       if (!a.ev || a.ev[0] !== id) await this.ctx.storage.delete('ep' + a.uid);
       a.ev = [id, v, 0, de];
+      /* v197: guardado de tempos em tempos. Numa atualização do jogo a conexão cai sem aviso, e os pontos iam embora com ela */
+      const G = (this.epG = this.epG || new Map());
+      if (t - (G.get(a.uid) || 0) > 15e3) {
+        G.set(a.uid, t);
+        if (G.size > 600) G.delete(G.keys().next().value);
+        await this.ctx.storage.put('ep' + a.uid, { id, v, cid: a.cid || '', t });
+      }
     } else if (a.ev) a.ev[1] = 0;
     save();
     if (t - (this.evt || 0) > 1200) {
