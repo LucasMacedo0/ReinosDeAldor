@@ -81,6 +81,7 @@ export class World extends DurableObject {
         if (/^i\d+$/.test(k)) aqui.has(+k.slice(1)) ? this.info.set(+k.slice(1), v) : velhas.push(k);
       this.boss = (await ctx.storage.get('boss')) || null;
       this.evx = (await ctx.storage.get('evx')) || null;
+      this.invOn = (await ctx.storage.get('invon')) || null; // invasão que estava acontecendo quando o servidor reiniciou
       this.svAb = (await ctx.storage.get('svab')) || 0;
       /* 'c' + número da conta: últimas falas. 'cv…' são convites de grupo: vencido não volta a valer */
       for (const [k, v] of await ctx.storage.list({ prefix: 'c' }))

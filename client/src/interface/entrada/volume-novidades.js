@@ -89,6 +89,15 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    198,
+    'Nenhum prêmio se perde',
+    [
+      'Lutou contra o chefe da cidade ou na invasão e a internet caiu bem no final? O prêmio chega quando você voltar.',
+      'Item de missão, da história, do prêmio do dia e do rei não some mais se o servidor demorar para responder.',
+      'Se o jogo for atualizado no meio de uma invasão, ela recomeça. Antes os monstros ficavam parados na praça.',
+    ],
+  ],
+  [
     197,
     'Internet ruim não atrapalha mais',
     [

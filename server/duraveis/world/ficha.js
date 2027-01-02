@@ -1,4 +1,5 @@
 /* Ficha do jogador no mundo: nome, classe, nível e força saem do banco, nunca do que o jogo diz. */
+import { teima } from '../../comum/teima.js';
 import { aponta } from '../../servicos/vigia.js';
 import { TP_PREMIOS } from '../../../client/src/compartilhado/temporada-regras.js';
 import { CO_PREMIOS } from '../../../client/src/compartilhado/comitiva-motor.js';
@@ -273,10 +274,11 @@ export const Ficha = {
   },
   /* prêmio dado pelo servidor: a conferência passa a aceitar esse valor */
   doa(uid, v) {
-    this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)')
-      .bind(uid, Math.round(v), Date.now())
-      .run()
-      .catch(() => {});
+    return teima(() =>
+      this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)')
+        .bind(uid, Math.round(v), Date.now())
+        .run(),
+    ).catch(e => this.falha('prêmio não anotado', e));
   },
   /* ficha de luta: sai do personagem salvo, com as regras do jogo. O que o jogo mandar só vale até PVP_FOLGA acima disso */
   async snapV(a, s, eq = true) {

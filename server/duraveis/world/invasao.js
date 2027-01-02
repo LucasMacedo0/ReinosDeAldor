@@ -14,11 +14,22 @@ export const InvasaoCidade = {
       c: this.invH && this.invH.length ? invCidade(proxInvasao(this.invH)) : '',
     };
   },
-  invIni() {
-    const c = (this.invC = invCidade()),
+  /* v198: o servidor reiniciou no meio da invasão (atualização do jogo): ela recomeça quando o primeiro jogador volta. Antes sumia sem
+     fim e sem prêmio, e os monstros ficavam parados na praça de quem estava lá */
+  invVolta(t) {
+    const q = this.invOn;
+    if (!q || this.inv) return;
+    this.invOn = null;
+    if (t - q.t < 9 * 60e3) this.invIni(q.c, q.t);
+    else this.ctx.storage.delete('invon');
+  },
+  invIni(cidade, desde) {
+    this.invOn = null;
+    const c = (this.invC = INVS[cidade] ? cidade : invCidade()),
       mapa = 'c:' + INVS[c].cidade,
       na = () => this.all().filter(([, a]) => a.map === mapa && a.name),
       alvos = () => na().filter(([, a]) => !a.fan); // monstro correndo atrás de quem ninguém vê entregava o ADM invisível
+    this.ctx.storage.put('invon', { t: desde || Date.now(), c });
     for (const [w, a] of this.all()) if (a.name) this.send(w, { t: 'iv', k: 'ini', c });
     this.inv = new Invasao(
       o => {
@@ -33,6 +44,7 @@ export const InvasaoCidade = {
         clearInterval(this.invT);
         const cids = this.ivp || new Map(); // conta → personagem que lutou
         this.inv = null;
+        this.ctx.storage.delete('invon');
         this.ivc = this.ivp = this.ivx = null;
         const luta = r.L.filter(q => q.d >= 1).map(q => q.id); // d = parte do dano, em %
         this.festaGrande(
@@ -41,13 +53,21 @@ export const InvasaoCidade = {
         ).catch(() => {});
         this.tpDe(luta, 'invasao').catch(() => {});
         /* o ouro, as fichas e as poções do fim (ivFim, no jogo) entram na conta do servidor */
-        for (const [, a] of this.all()) if (luta.includes(a.uid)) this.doa(a.uid, 2600 + (a.lvl || 1) * 60);
+        for (const [, a] of this.all()) if (r.L.some(q => q.id === a.uid)) this.doa(a.uid, 2600 + (a.lvl || 1) * 60);
         const s = JSON.stringify({ t: 'iv', k: 'fim', c, ...r });
         for (const [w, a] of this.all())
           if (a.name)
             try {
               w.send(cids.has(a.uid) ? JSON.stringify({ t: 'iv', k: 'fim', c, ...r, meu: cids.get(a.uid) }) : s);
             } catch (e) {}
+        this.faltam(luta.map(u => [u, cids.get(u)]))
+          .then(async F => {
+            for (const [u, cid, lvl] of F) {
+              await this.guardaEv(u, { t: 'iv', k: 'fim', c, ...r, meu: cid, cid });
+              if (!this.all().some(([, a]) => a.uid === u)) this.doa(u, 2600 + lvl * 60);
+            }
+          })
+          .catch(e => this.falha('invasão: prêmio atrasado', e));
       },
       Date.now(),
       c,

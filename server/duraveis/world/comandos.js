@@ -119,10 +119,7 @@ const comandos = {
     const q = evPremio(e.k, v, 1, 1),
       fe = await this.festaDa({ uid: o.uid, cid: o.cid }, q.s, e.k, false, e.id);
     if (!fe) return r({ no: 1 });
-    if (q.f)
-      await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)')
-        .bind(o.uid, q.f * 10, t)
-        .run();
+    if (q.f) await this.doa(o.uid, q.f * 10);
     const g = await this.rende(o.uid, o.cid, Q.dur * Math.min(1, v / Q.meta));
     return r({ t: 'evfim', id: e.id, k: e.k, p: v, pos: 1, n: 1, s: q.s, f: q.f, L: [], fe, cid: o.cid, ...g });
   },

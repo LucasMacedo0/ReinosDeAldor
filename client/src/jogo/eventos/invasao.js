@@ -38,6 +38,13 @@ function ivRecv(m) {
       IV.prox = m.t0;
       IV.horas = m.horas || [];
       IV.pc = INVS[m.c] ? m.c : '';
+      /* acabou de se conectar: se a invasão ainda existe, o servidor avisa em seguida. Se não, estes monstros não são de ninguém */
+      if (IV.on && !IV.loc) {
+        IV.on = 0;
+        IV.est = null;
+        IV.acc = {};
+        if (MONS.some(q => q.iv)) $set_MONS(MONS.filter(q => !q.iv));
+      }
       break;
     case 'aviso':
       if (INVS[m.c]) IV.pc = m.c;

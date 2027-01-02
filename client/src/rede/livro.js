@@ -160,6 +160,12 @@ async function anda() {
         r = await manda({ id: o.f, ...o });
       if (CH !== c) break;
       if (r.e === 'rede' || r.e === 'calma' || r.e === 'entra') break; // tenta de novo daqui a pouco
+      /* o servidor tropeçou, ou ainda não viu o personagem salvo: o prêmio espera na fila. Antes era jogado fora */
+      if ((r.e === 'erro' || r.e === 'salva') && (o.x = (o.x || 0) + 1) < 40) {
+        if (r.e === 'salva') cloudFlush();
+        c.fit = [...c.fit.slice(1), o]; // vai para o fim: não segura os outros
+        break;
+      }
       c.fit = c.fit.filter(q => q !== o);
       if (!r.e) entrega(o, r);
     }

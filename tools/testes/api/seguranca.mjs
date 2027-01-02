@@ -646,5 +646,56 @@ await caso('campo com o tipo errado volta ao que era, e não trava o jogo', asyn
   );
   certo(d.story.c < 1000, 'história no capítulo ' + d.story.c);
 });
+grupo('S7. Prêmio que se perde no caminho');
+await caso('pedir o mesmo prêmio outra vez devolve o mesmo item, e não outro', async () => {
+  const a = await (await gente('extraviada', { lvl: 50 })).entra();
+  const p1 = await a.livro({ k: 'item', por: 'dia', r: 3, id: 'premio1' });
+  certo(p1.it, JSON.stringify(p1));
+  /* outros pedidos no meio, mais do que o servidor guarda na memória */
+  for (let i = 0; i < 14; i++) await a.livro({ k: 'item', por: 'loja', r: 0, slot: 'elmo', id: 'outro' + i });
+  const p2 = await a.livro({ k: 'item', por: 'dia', r: 3, id: 'premio1' });
+  certo(p2.it && p2.it.uid === p1.it.uid && p2.it.g === p1.it.g, 'veio ' + JSON.stringify(p2).slice(0, 120));
+  const p3 = await a.livro({ k: 'item', por: 'dia', r: 3, id: 'premio2' });
+  certo(!p3.it, 'um número novo deu outro item');
+});
+await caso('chefe da cidade: quem lutou e caiu no último segundo recebe quando volta, uma vez só', async () => {
+  const a = await (await gente('azarada', { lvl: 20 })).entra(),
+    b = await (await gente('parceira', { lvl: 20 })).entra();
+  await D.pronto('POST', 'admin/boss', { act: 'del' });
+  await D.pronto('POST', 'admin/boss', {
+    key: 'rei',
+    name: 'Rei',
+    spr: 'rei',
+    city: 'nevalia',
+    x: 121,
+    y: 118,
+    hp: 100,
+    min: 5,
+  });
+  for (const q of [a, b]) q.manda({ t: 'pos', map: 'c:nevalia', x: 121, y: 117, dir: 0 });
+  await espera(300);
+  a.manda({ t: 'wbh', d: 25 });
+  await espera(1100);
+  a.manda({ t: 'wbh', d: 25 });
+  await espera(300);
+  a.ws.close();
+  await espera(400);
+  for (let i = 0; i < 6; i++) {
+    b.manda({ t: 'wbh', d: 25 });
+    await espera(600);
+  }
+  await b.ve('wbend');
+  await espera(500);
+  a.limpa();
+  await a.entra();
+  const r = await a.ve('wbend', 4000, 'prêmio atrasado');
+  certo(r.win && r.pos === 1 && r.it && r.it.g && r.gm.length, JSON.stringify(r).slice(0, 300));
+  a.ws.close();
+  await espera(400);
+  a.limpa();
+  await a.entra();
+  await espera(800);
+  await a.naoVe('wbend', 800);
+});
 console.log(`\n${R.ok} passaram, ${R.falhas.length} falharam em ${Math.round((Date.now() - R.t0) / 1000)} s`);
 process.exit(R.falhas.length ? 1 : 0);

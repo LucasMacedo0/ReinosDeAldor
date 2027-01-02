@@ -11,7 +11,11 @@ import { srvDe } from '../../servicos/progresso.js';
 import { nucleo, sela, selaPet, seloCobra, seloDe } from '../../servicos/selo.js';
 import { semTxt } from '../../../client/src/compartilhado/dias.js';
 
-const LIGADO = new Map(); // último pedido de cada conta: se a resposta se perder no caminho, repetir devolve a mesma
+/* os últimos pedidos de cada conta: se a resposta se perder no caminho, repetir devolve a mesma. Com um só guardado, bastava pedir outra
+   coisa antes da repetição para o prêmio que tinha se perdido não voltar mais */
+const LIGADO = new Map(),
+  GUARDA = 12,
+  PASSA = new Set(['erro', 'calma', 'salva']); // estes não são resposta: da próxima vez tenta de verdade
 
 /* item que não cai de monstro: [maior raridade, quantos a cada 10 minutos] */
 const VEM = { loja: [4, 200], dia: [4, 3], mis: [3, 12], hist: [4, 20], noel: [4, 60], rei: [4, 6], cod: [4, 6] },
@@ -23,15 +27,25 @@ export const mensagensLivro = {
     const n = m.n | 0,
       volta = o => this.send(ws, { t: 'lvr', ...o, n });
     if (!a.name || !a.cid) return volta({ e: 'entra' });
-    const u = LIGADO.get(a.uid);
-    if (u && u.cid === a.cid && u.id && u.id === m.id) return volta(await u.p);
+    let u = LIGADO.get(a.uid);
+    const id = typeof m.id === 'string' && m.id.length < 40 ? m.id : '',
+      ch = a.cid + '|' + id;
+    if (id && u && u.L.has(ch)) return volta(await u.L.get(ch));
     if (freio('lv' + a.uid, 60, 10e3)) return volta({ e: 'calma' });
     /* um pedido por vez em cada conta: vários juntos liam a mesma ficha e cada um sorteava a sua chance no mesmo item */
     const p = Promise.resolve(u && u.p)
       .then(() => this.livroFaz(a, m))
       .catch(e => (this.falha('livro ' + m.k, e), { e: 'erro' }));
-    LIGADO.set(a.uid, { cid: a.cid, id: m.id, p });
-    volta(await p);
+    u = u || { L: new Map() };
+    u.p = p;
+    if (id) u.L.set(ch, p);
+    if (u.L.size > GUARDA) u.L.delete(u.L.keys().next().value);
+    LIGADO.delete(a.uid);
+    LIGADO.set(a.uid, u);
+    if (LIGADO.size > 600) LIGADO.delete(LIGADO.keys().next().value);
+    const r = await p;
+    if (r && PASSA.has(r.e)) u.L.delete(ch);
+    volta(r);
   },
 };
 
@@ -148,8 +162,16 @@ export const Livro = {
     const lvl = Math.max(1, a.lvl || 1);
     /* v194: a loja só entrega o que ela vende, e o preço fica anotado aqui. Antes dava para pedir Lendário, que loja nenhuma tem, e
        pagar só o valor de revenda */
+    const loja = m.por === 'loja',
+      id = !loja && typeof m.id === 'string' && m.id.length < 40 ? m.id : '',
+      ku = `li${a.uid}:${a.cid}`;
+    /* v198: o prêmio que já saiu fica guardado. Pedir outra vez com o mesmo número devolve o mesmo item, mesmo que o servidor tenha reiniciado */
+    if (id) {
+      const saiu = (((await this.ctx.storage.get(ku)) || {}).it || []).find(x => x[0] === id);
+      if (saiu) return { it: saiu[1] };
+    }
     let preco = null;
-    if (m.por === 'loja') {
+    if (loja) {
       preco = await precoEquip(
         this.env,
         Math.max(0, Math.min(V[0], m.r | 0)),
@@ -165,8 +187,13 @@ export const Livro = {
       a.cid,
       R.genItem(lvl, a.cls, { r: R.rarAte(r, lvl), slot: SL.has(m.slot) ? m.slot : undefined }),
       1,
-      m.por === 'loja',
+      loja,
     );
+    if (id) {
+      const q = (await this.ctx.storage.get(ku)) || {};
+      q.it = [...(q.it || []), [id, it]].slice(-6);
+      await this.ctx.storage.put(ku, q);
+    }
     if (preco != null && !(await this.livroAnota(a, `${it.uid}|${it.slot}`, preco))) return { e: 'salva' };
     return { it };
   },

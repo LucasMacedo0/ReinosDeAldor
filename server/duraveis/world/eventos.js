@@ -1,4 +1,5 @@
 /* Eventos: o jogo manda os pontos; o servidor confere, junta a colocação e entrega os selos. */
+import { teima } from '../../comum/teima.js';
 import { EV_CIDADE, EV_GRANDE_P, EV_TIPOS, evHora, evPremio, evRende } from '../../regras.js';
 import { clip } from '../../comum/texto.js';
 
@@ -34,10 +35,7 @@ export const Eventos = {
         if (!fe) return;
         this.tpDe([b.uid], 'evento', e.k).catch(() => {});
         const g = await this.rende(b.uid, b.cid, (EV_TIPOS[e.k].dur * Math.min(1, b.ev[1] / EV_TIPOS[e.k].meta)) | 0);
-        if (r.f)
-          await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts) VALUES (?, ?, ?)')
-            .bind(b.uid, r.f * 10, Date.now())
-            .run();
+        if (r.f) await this.doa(b.uid, r.f * 10);
         if (w)
           this.send(w, {
             t: 'evfim',
@@ -62,11 +60,13 @@ export const Eventos = {
     try {
       /* v153: só grava se ninguém mexeu nos selos desde a leitura (dois eventos acabando juntos perdiam um dos prêmios) */
       for (let vez = 0; vez < 4; vez++) {
-        const r = await this.env.DB.prepare(
-          "SELECT json_extract(srv, '$.fe') AS fe FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
-        )
-          .bind(b.uid, b.cid)
-          .first();
+        const r = await teima(() =>
+          this.env.DB.prepare(
+            "SELECT json_extract(srv, '$.fe') AS fe FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+          )
+            .bind(b.uid, b.cid)
+            .first(),
+        );
         if (!r) return null;
         let fe = { s: 0, n: 0, w: {} };
         try {
@@ -100,15 +100,19 @@ export const Eventos = {
   async rende(uid, cid, seg) {
     if (!cid || !(seg > 0)) return {};
     try {
-      const r = await this.env.DB.prepare('SELECT lvl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0')
-        .bind(uid, cid)
-        .first();
+      const r = await teima(() =>
+        this.env.DB.prepare('SELECT lvl FROM chars WHERE user_id = ? AND id = ? AND deleted = 0')
+          .bind(uid, cid)
+          .first(),
+      );
       if (!r) return {};
       const v = evRende(r.lvl, seg);
       if (!v.xp && !v.ouro) return {};
-      await this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts, cid, xp) VALUES (?, ?, ?, ?, ?)')
-        .bind(uid, v.ouro, Date.now(), cid, v.xp)
-        .run();
+      await teima(() =>
+        this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts, cid, xp) VALUES (?, ?, ?, ?, ?)')
+          .bind(uid, v.ouro, Date.now(), cid, v.xp)
+          .run(),
+      );
       return v;
     } catch (e) {
       this.falha('evento: xp e ouro', e);
@@ -125,10 +129,32 @@ export const Eventos = {
         if (!o.cid || a.cid === o.cid) foi = 1;
       }
     if (foi || !o.cid) return;
+    await this.guardaEv(uid, o);
+  },
+  async guardaEv(uid, o) {
     const k = 'evp' + uid,
       L = ((await this.ctx.storage.get(k)) || []).filter(q => Date.now() - q.em < 7 * 864e5);
     L.push({ em: Date.now(), o: { ...o, tarde: 1 } });
     await this.ctx.storage.put(k, L.slice(-6));
+  },
+  /* v198: quem lutou até o fim e estava sem conexão (ou com outro personagem) bem no último segundo. L = [[conta, personagem], ...].
+     Devolve [conta, personagem, nível, classe] de cada um que não vai ouvir o resultado agora */
+  async faltam(L) {
+    const aqui = new Set(this.all().map(([, a]) => a.uid + '|' + a.cid)),
+      F = L.filter(([u, c]) => c && !aqui.has(u + '|' + c));
+    if (!F.length) return [];
+    const R = await teima(() =>
+      this.env.DB.batch(
+        F.map(([u, c]) =>
+          this.env.DB.prepare(
+            "SELECT lvl, json_extract(data, '$.cls') AS cls FROM chars WHERE user_id = ? AND id = ? AND deleted = 0",
+          ).bind(u, c),
+        ),
+      ),
+    );
+    return F.map(([u, c], i) => [u, c, R[i].results[0]])
+      .filter(q => q[2])
+      .map(([u, c, r]) => [u, c, r.lvl || 1, r.cls]);
   },
   async evAtrasado(a, ws) {
     const k = 'evp' + a.uid,

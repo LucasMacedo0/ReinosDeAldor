@@ -1,4 +1,5 @@
 /* Chefe da cidade: a vida é uma só, para todos. */
+import { teima } from '../../comum/teima.js';
 import { pick } from '../../comum/numeros.js';
 import { EV_CIDADE, GEMS, MONSTERS, genItem, rarAte } from '../../regras.js';
 import { vGema } from '../../servicos/conferencia/valor.js';
@@ -135,9 +136,9 @@ export const ChefeCidade = {
           }
         }),
       );
-    for (const [ws, a] of this.all()) {
-      const i = rank.findIndex(x => x.id === a.uid);
-      this.send(ws, {
+    const fim = (uid, it) => {
+      const i = rank.findIndex(x => x.id === uid);
+      return {
         t: 'wbend',
         ev: b.ev,
         id: b.id,
@@ -146,13 +147,29 @@ export const ChefeCidade = {
         top: rank.slice(0, 5).map(x => ({ n: x.n, p: Math.round((x.d / tot) * 100) })),
         pos: i + 1,
         pct: i >= 0 ? rank[i].d / tot : 0,
-        meu: (b.dmg[a.uid] || {}).c || '',
+        meu: (b.dmg[uid] || {}).c || '',
         /* as gemas do prêmio já saem daqui: pedidas uma a uma, esbarravam no limite por dia */
-        it: itens.get(a.uid) || undefined,
+        it: it || undefined,
         gm:
           win && !b.ev && i >= 0 && i < 60 ? Array.from({ length: i ? 1 : 3 }, () => pick(GEMS).id + '_3') : undefined,
-      });
-    }
+      };
+    };
+    for (const [ws, a] of this.all()) this.send(ws, fim(a.uid, itens.get(a.uid)));
+    /* quem caiu no último segundo recebe quando voltar */
+    const nv = new Map(this.all().map(([, a]) => [a.uid, a.lvl || 1]));
+    if (win)
+      try {
+        for (const [uid, cid, lvl, cls] of await this.faltam(
+          rank.slice(0, 60).map(x => [x.id, (b.dmg[x.id] || {}).c]),
+        )) {
+          const i = rank.findIndex(x => x.id === uid),
+            it = b.ev ? null : await sela(this.env, uid, cid, genItem(lvl, cls, { r: rarAte(i < 3 ? 4 : 3, lvl) }), 1);
+          nv.set(uid, lvl);
+          await this.guardaEv(uid, { ...fim(uid, it), cid });
+        }
+      } catch (e) {
+        this.falha('chefe: prêmio atrasado', e);
+      }
     /* missões da temporada: quem lutou de verdade, vencendo ou não */
     if (b.ev || b.sem != null)
       await this.tpDe(
@@ -168,24 +185,25 @@ export const ChefeCidade = {
     }
     if (win) {
       /* o valor do prêmio de cada um (wbend, no jogo): ouro, fichas e gemas. Eram 5 milhões para todos, bem mais do que se ganha */
-      const nv = new Map(this.all().map(([, a]) => [a.uid, a.lvl || 1])),
-        st = rank
-          .slice(0, 60)
-          .filter(x => nv.has(x.id))
-          .map((x, i) =>
-            this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts, cid) VALUES (?, ?, ?, ?)').bind(
-              x.id,
-              Math.round((400 + nv.get(x.id) * 1.1 * 90 + 900) * (1 + (x.d / tot) * 4)) +
-                2000 +
-                vGema(3, nv.get(x.id) * 1.1 + 10) * (i ? 1 : 3) * 1.1,
-              Date.now(),
-              (b.dmg[x.id] || {}).c || null,
-            ),
-          );
+      const st = rank
+        .slice(0, 60)
+        .filter(x => nv.has(x.id))
+        .map((x, i) =>
+          this.env.DB.prepare('INSERT INTO grants (user_id, gold, ts, cid) VALUES (?, ?, ?, ?)').bind(
+            x.id,
+            Math.round((400 + nv.get(x.id) * 1.1 * 90 + 900) * (1 + (x.d / tot) * 4)) +
+              2000 +
+              vGema(3, nv.get(x.id) * 1.1 + 10) * (i ? 1 : 3) * 1.1,
+            Date.now(),
+            (b.dmg[x.id] || {}).c || null,
+          ),
+        );
       if (st.length)
         try {
-          await this.env.DB.batch(st);
-        } catch (e) {}
+          await teima(() => this.env.DB.batch(st));
+        } catch (e) {
+          this.falha('chefe: prêmio não anotado', e);
+        }
     }
   },
 };

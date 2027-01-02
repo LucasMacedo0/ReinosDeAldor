@@ -155,6 +155,7 @@ export const mensagensPresenca = {
       this.visita(a);
       this.send(ws, this.invProx());
       if (this.inv) this.send(ws, { t: 'iv', k: 'ini', c: this.invC });
+      else this.invVolta(t);
       if (this.boss) this.send(ws, { t: 'wb', b: this.bpub() });
       if (this.evx && t < this.evx.fim) this.send(ws, { t: 'evx', e: this.evx });
       const ev = await this.env.DB.prepare("SELECT v FROM world WHERE k = '_evento'").first();
