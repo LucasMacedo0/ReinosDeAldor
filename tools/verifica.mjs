@@ -33,6 +33,45 @@ if (!wrangler.includes('"database_id": "DEFINIDO_NA_PUBLICACAO"'))
   erros.push('wrangler.jsonc está com o ID do banco escrito.');
 if (/TESTE/.test(wrangler)) erros.push('wrangler.jsonc está com uma variável de teste.');
 
+/* 4. import esquecido: o servidor só descobre na hora em que alguém passa por ali (a invasão parou de contar os golpes assim, na v196) */
+const lista = d =>
+  fs
+    .readdirSync(path.join(RAIZ, d), { withFileTypes: true })
+    .flatMap(e => (e.isDirectory() ? lista(`${d}/${e.name}`) : /\.js$/.test(e.name) ? [`${d}/${e.name}`] : []));
+const limpo = s =>
+  s
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|\s)\/\/.*$/gm, '')
+    .replace(/`(?:[^`\\]|\\.)*`/g, q => (q.match(/\$\{[^}]*\}/g) || []).map(x => x.slice(1)).join(';'))
+    .replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g, "''");
+const doServidor = lista('server').filter(f => f !== 'server/regras.js'),
+  nomes = new Set();
+for (const f of [...doServidor, 'server/regras.js', ...lista('client/src/compartilhado')]) {
+  const s = le(f);
+  for (const m of s.matchAll(/^export (?:async )?(?:function\*?|const|let|class) ([\w$]+)/gm)) nomes.add(m[1]);
+  for (const m of s.matchAll(/^export \{([^}]*)\}/gm))
+    for (const n of m[1].split(','))
+      if (n.trim())
+        nomes.add(
+          n
+            .trim()
+            .split(/\s+as\s+/)
+            .pop(),
+        );
+}
+for (const f of doServidor) {
+  const s = limpo(le(f));
+  for (const m of new Set([...s.matchAll(/(?<![\w$.])([A-Za-z_$][\w$]*)(?=\s*[(.[])/g)].map(q => q[1]))) {
+    if (!nomes.has(m)) continue;
+    const n = m.replace(/\$/g, '\\$&'),
+      tem = new RegExp(
+        `import[^;]*[{,\\s]${n}[\\s,}][^;]*from|(?:const|let|var|function\\*?|class|async)\\s+${n}\\b|[,{(\\[]\\s*${n}\\s*(?:=(?!=)|[,})\\]])|^\\s*(?:async )?${n}\\s*\\(.*\\{\\s*$|\\b${n}\\s*=>`,
+        'm',
+      ).test(s);
+    if (!tem) erros.push(`${f}: usa ${m} e não importa.`);
+  }
+}
+
 if (erros.length) {
   console.error(erros.join('\n'));
   process.exit(1);

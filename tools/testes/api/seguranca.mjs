@@ -1,6 +1,8 @@
 /* Segurança (v193): ataques à conta do jogador, pedidos repetidos ao mesmo tempo e trapaças de forja. Só contra servidor LOCAL.
    Roda depois de testes.mjs (usa a conta ADM guardada em .adm_local.json). node seguranca.mjs --url http://127.0.0.1:8920 */
 import fs from 'node:fs';
+import { INVS } from '../../../client/src/compartilhado/invasao-motor.js';
+import { monStats, xpFor } from '../../../server/regras.js';
 import { R, caso, grupo, igual, certo, info, Cliente, heroi, ola, espera, URL0 as URLB } from './apoio.mjs';
 
 const S = Date.now().toString(36).slice(-6),
@@ -696,6 +698,23 @@ await caso('chefe da cidade: quem lutou e caiu no último segundo recebe quando 
   await a.entra();
   await espera(800);
   await a.naoVe('wbend', 800);
+});
+await caso('invasão: os golpes contam e a experiência dos monstros é aceita', async () => {
+  const total = c => Array.from({ length: c.lvl - 1 }, (_, i) => xpFor(i + 1)).reduce((x, y) => x + y, c.xp),
+    a = await (await gente('defensora', { lvl: 50 })).entra(),
+    nv = Math.min(50, Math.ceil((await a.banco()).lvl * 1.06 + 12)); // o nível que o mundo aceita (ficha.js)
+  await D.pronto('POST', 'admin/invasao', { act: 'ja' });
+  const C = INVS[(await a.ve(m => m.t === 'iv' && m.k === 'ini')).c],
+    antes = total(await a.banco());
+  a.manda({ t: 'pos', map: 'c:' + C.cidade, x: C.centro[0], y: C.centro[1], dir: 0 });
+  const M = (await a.ve(m => m.t === 'iv' && m.M && m.M.length, 20000, 'primeira onda')).M;
+  a.manda({ t: 'ivh', L: M.slice(0, 4).map(q => [q[0], 20]) });
+  await espera(600);
+  const ganho = Math.floor(M.slice(0, 4).reduce((s, q) => s + monStats(q[1], nv, false).xp, 0));
+  a.c.xp = 1e6;
+  await a.salva();
+  const veio = total(await a.banco()) - antes;
+  certo(ganho > 50 && veio >= ganho && veio < ganho * 1.5 + 200, `ganhou ${ganho} e entraram ${veio}`);
 });
 console.log(`\n${R.ok} passaram, ${R.falhas.length} falharam em ${Math.round((Date.now() - R.t0) / 1000)} s`);
 process.exit(R.falhas.length ? 1 : 0);

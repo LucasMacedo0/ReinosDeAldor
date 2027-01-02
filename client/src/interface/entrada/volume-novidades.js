@@ -89,6 +89,13 @@ setInterval(() => {
 /* ---------- novidades ---------- */
 const NOVIDADES = [
   [
+    199,
+    'Experiência da invasão',
+    [
+      'A experiência dos monstros da invasão volta a ficar com você. Desde ontem à noite ela aparecia na tela e sumia no fim.',
+    ],
+  ],
+  [
     198,
     'Nenhum prêmio se perde',
     [

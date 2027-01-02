@@ -1,6 +1,7 @@
 /* Invasão da cidade: os monstros são os mesmos para todos. */
 import { INVS, Invasao, invCidade, proxInvasao } from '../../../client/src/compartilhado/invasao-motor.js';
 
+import { somaConta } from '../../comum/conta.js';
 import { monStats } from '../../regras.js';
 
 /* métodos do World */
